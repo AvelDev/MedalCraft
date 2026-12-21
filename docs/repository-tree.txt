@@ -11,19 +11,34 @@ MedalCraft/
 │   │   └── Cargo.toml
 │   └── desktop/
 │       ├── src/
+│       │   ├── form.rs
+│       │   ├── gui.rs
 │       │   └── main.rs
-│       └── Cargo.toml
+│       ├── ui/
+│       │   └── app.slint
+│       ├── Cargo.toml
+│       └── build.rs
 ├── config/
 │   └── default.toml
 ├── crates/
 │   ├── capture/
 │   │   ├── src/
+│   │   │   ├── ts/
+│   │   │   │   ├── demux.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   └── mux.rs
 │   │   │   ├── audio.rs
+│   │   │   ├── bitstream.rs
 │   │   │   ├── encoder.rs
+│   │   │   ├── ffmpeg.rs
+│   │   │   ├── host.rs
 │   │   │   ├── lib.rs
+│   │   │   ├── library.rs
 │   │   │   ├── mux.rs
 │   │   │   ├── replay.rs
 │   │   │   └── video.rs
+│   │   ├── tests/
+│   │   │   └── pipeline.rs
 │   │   └── Cargo.toml
 │   ├── cloud/
 │   │   ├── migrations/
@@ -32,15 +47,20 @@ MedalCraft/
 │   │   │   ├── credentials.rs
 │   │   │   ├── google_drive.rs
 │   │   │   ├── lib.rs
+│   │   │   ├── oauth.rs
 │   │   │   └── queue.rs
 │   │   └── Cargo.toml
 │   ├── core/
 │   │   ├── src/
 │   │   │   ├── audio.rs
+│   │   │   ├── clock.rs
 │   │   │   ├── cloud.rs
+│   │   │   ├── config.rs
 │   │   │   ├── detection.rs
 │   │   │   ├── error.rs
+│   │   │   ├── hotkey.rs
 │   │   │   ├── lib.rs
+│   │   │   ├── library.rs
 │   │   │   ├── media.rs
 │   │   │   └── video.rs
 │   │   ├── tests/
@@ -48,24 +68,39 @@ MedalCraft/
 │   │   └── Cargo.toml
 │   ├── engine/
 │   │   ├── src/
+│   │   │   ├── config.rs
+│   │   │   ├── lib.rs
+│   │   │   ├── policy.rs
+│   │   │   ├── tests.rs
+│   │   │   └── uploads.rs
+│   │   ├── tests/
+│   │   │   └── uploads.rs
+│   │   └── Cargo.toml
+│   ├── platform/
+│   │   ├── src/
+│   │   │   ├── linux/
+│   │   │   │   ├── mod.rs
+│   │   │   │   ├── pipewire.rs
+│   │   │   │   ├── portal.rs
+│   │   │   │   ├── processes.rs
+│   │   │   │   ├── pulse.rs
+│   │   │   │   └── x11.rs
+│   │   │   ├── windows/
+│   │   │   │   ├── displays.rs
+│   │   │   │   ├── hotkeys.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   └── wasapi.rs
+│   │   │   ├── catalog.rs
+│   │   │   ├── detection.rs
+│   │   │   ├── displays.rs
+│   │   │   ├── hotkeys.rs
 │   │   │   └── lib.rs
 │   │   └── Cargo.toml
-│   └── platform/
+│   └── runtime/
 │       ├── src/
-│       │   ├── linux/
-│       │   │   ├── mod.rs
-│       │   │   ├── pipewire.rs
-│       │   │   ├── portal.rs
-│       │   │   ├── processes.rs
-│       │   │   ├── pulse.rs
-│       │   │   └── x11.rs
-│       │   ├── windows/
-│       │   │   ├── graphics_capture.rs
-│       │   │   ├── mod.rs
-│       │   │   ├── processes.rs
-│       │   │   └── wasapi.rs
-│       │   ├── lib.rs
-│       │   └── stub.rs
+│       │   └── lib.rs
+│       ├── tests/
+│       │   └── engine_e2e.rs
 │       └── Cargo.toml
 ├── docs/
 │   ├── architecture.md
@@ -77,6 +112,7 @@ MedalCraft/
 │   └── check.sh
 ├── .editorconfig
 ├── .env.example
+├── .gitattributes
 ├── .gitignore
 ├── CONTRIBUTING.md
 ├── Cargo.lock

@@ -32,12 +32,16 @@ jobs:
           libx11-xcb-dev libxcb-shape0-dev libxcb-xfixes0-dev libegl1-mesa-dev
       - run: rustup show
       - run: cargo check -p medalcraft-cli --features linux-native,ffmpeg,cloud --locked
-      - run: cargo check -p medalcraft-desktop --features gui --locked
+      - run: cargo clippy -p medalcraft-cloud -p medalcraft-runtime --features medalcraft-runtime/cloud --all-targets --locked -- -D warnings
+      - run: cargo test -p medalcraft-cloud --features google-drive,sqlite-queue --locked
+      - run: cargo check -p medalcraft-desktop --features gui,cloud --locked
   windows-integrations:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
       - run: rustup show
       - run: cargo check -p medalcraft-cli --features windows-native,cloud --locked
-      - run: cargo check -p medalcraft-desktop --features gui --locked
+      - run: cargo clippy -p medalcraft-cloud -p medalcraft-runtime --features medalcraft-runtime/cloud --all-targets --locked -- -D warnings
+      - run: cargo test -p medalcraft-cloud --features google-drive,sqlite-queue --locked
+      - run: cargo check -p medalcraft-desktop --features gui,cloud --locked
       # FFmpeg Windows requires a pinned shared SDK + import libraries; see docs/development.md.

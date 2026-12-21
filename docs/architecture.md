@@ -17,8 +17,7 @@ flowchart LR
     Q --> C[CloudUploader / Google Drive]
 ```
 
-To projekt przepływu; szkielet nie uruchamia workerów ani połączeń między portami.
-Engine ma być jedynym właścicielem lifecycle sesji. Maszyna stanów:
+Engine jest jedynym właścicielem lifecycle sesji. Maszyna stanów:
 Idle → AwaitingPermission → Capturing → Saving → Capturing → Stopping → Idle.
 Saving oznacza snapshot w tle; przechwytywanie trwa. Błędy przechodzą do Faulted,
 anulowanie kończy zadania i zwalnia zasoby w ich właściwych wątkach.
@@ -90,7 +89,8 @@ CloudUploader jest portem dostawcy; kolejka i harmonogram są niezależne od Goo
 OAuth: aplikacja typu Desktop, systemowa przeglądarka, losowy state, PKCE S256,
 jednorazowy listener 127.0.0.1 z losowym portem, timeout i anulowanie. Nie umieszczamy
 client secret w aplikacji; tokeny i URL sesji uploadu trafiają do keyring.
-Secret Service może być niedostępny/zablokowany — zwracamy błąd, bez zapisu tokenu
+Usługę otwiera silnik w tle przez UploadSinkFactory: przy starcie i po zmianie ustawień
+chmury, więc zablokowany keyring nie opóźnia nagrywania. Secret Service może być niedostępny/zablokowany — zwracamy błąd, bez zapisu tokenu
 jawnym tekstem. CredentialRef/UploadSession.id to wyłącznie referencje.
 
 Minimalny zakres to drive.file. Upload resumable: chunk 8 MiB, wielokrotność 256 KiB,
@@ -98,20 +98,24 @@ wyjątek dla ostatniego chunka. Po HTTP 308 potwierdzony offset pochodzi z Range
 a po niejednoznacznym błędzie od query_status; nie z liczby wysłanych bajtów.
 Postęp oznacza potwierdzone bajty, callback jest szybki i wywoływany poza capture.
 
-SQLite WAL utrwala job i checkpoint. Migracje wersjonuje przyszły runner.
-Claim jest transakcją z lease; po awarii lease wygasa. Retry dla 429/5xx z jitterem,
-Retry-After i limitem prób; 401 odświeża token jednokrotnie, 403 wymaga klasyfikacji,
-404 wygasłej sesji rozpoczyna nową sesję. Finalizacja z remote_id ogranicza duplikaty,
+SQLite WAL utrwala job i checkpoint; migracje wersjonuje user_version.
+Claim jest transakcją z lease, odnawianym w trakcie wysyłki; po awarii lease wygasa.
+Retry dla błędów sieci, 429/5xx i 403 z powodem *RateLimitExceeded z jitterem i limitem
+prób (Retry-After nie jest jeszcze odczytywany); dwa chunki bez postępu przerywają próbę.
+401 odświeża token jednokrotnie, 404 wygasłej sesji rozpoczyna nową sesję.
+Zadania wysyła jeden worker; max_parallel_uploads jest zarezerwowane. Finalizacja z remote_id ogranicza duplikaty,
 ale brak transakcji obejmującej API i lokalną bazę wymaga reconciliacji po awarii.
-Klip jest niezmienny od enqueue; worker sprawdza rozmiar i odcisk pliku przed retry.
+Klip jest niezmienny od enqueue; worker sprawdza rozmiar pliku przed wysłaniem,
+a zmiana nazwy klipu z aktywnym uploadem jest odrzucana.
 Anulowanie i usuwanie lokalnych danych są osobnymi działaniami. Chmura domyślnie
 wyłączona, brak automatycznego publicznego udostępniania plików.
 
 ## Zakres testów
 
-Testy szkieletu sprawdzają zgodność portów z dyn i brak fałszywych capabilities.
-Docelowe testy: deterministyczny zegar i granice GOP, backpressure, drift audio,
+Testy obejmują m.in. granice GOP, potok z syntetycznym źródłem, kolejkę/lease, OAuth
+state mismatch, anulowanie, resume 308 i wygaśnięcie sesji (atrapa HTTP).
+Docelowy zakres: deterministyczny zegar i granice GOP, backpressure, drift audio,
 restart kolejki/lease, OAuth state mismatch, timeout/anulowanie, resume 308,
 wygaśnięcie sesji, utrata urządzenia i odmowa portalu. Testy sprzętowe muszą
 obejmować X11, GNOME/KDE Wayland, Wine/Proton, Windows oraz GPU różnych producentów.
-CI kompilujące stuby nie potwierdza tych funkcji.
+CI nie potwierdza działania na sprzęcie.

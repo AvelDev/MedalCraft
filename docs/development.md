@@ -3,7 +3,7 @@
 ## Wspólne
 
 Rust przez rustup; wersja w rust-toolchain.toml. Cargo.lock jest wersjonowany.
-Toolchain 1.99.1 jest punktem reprodukowalności szkieletu, nie deklaracją MSRV.
+Toolchain 1.99.1 jest punktem reprodukowalności, nie deklaracją MSRV.
 Po aktualizacji zależności uruchom cały CI. GitHub URL w workspace.package to
 placeholder do zastąpienia przed publikacją. Repo nie zawiera sekretów ani SDK GPU.
 
@@ -58,17 +58,20 @@ CI Windows celowo nie pobiera nieprzypiętych binariów FFmpeg; feature ffmpeg j
 kompilowany na Linux. Przed wydaniem Windows dodaj zweryfikowane źródło SDK,
 wersję, checksumy, licencje i packaging DLL do osobnego zadania CI.
 
-## Google Drive (dopiero przy implementacji adaptera)
+## Google Drive
 
 Utwórz własny projekt Google Cloud, włącz Drive API i skonfiguruj consent screen
 oraz klienta OAuth typu Desktop. Użyj drive.file i PKCE, dodaj konta testowe zgodnie
-z trybem projektu. .env.example dokumentuje publiczny client ID, ale szkielet
-jeszcze go nie odczytuje. Nie commituj refresh/access tokenów. Korzystanie z chmury
+z trybem projektu. Zbuduj aplikację z `--features cloud`, włącz chmurę w ustawieniach
+i podaj client ID (lub MEDALCRAFT_GOOGLE_CLIENT_ID). Jeżeli Google wymaga przy wymianie
+kodu sekretu klienta Desktop, ustaw MEDALCRAFT_GOOGLE_CLIENT_SECRET w środowisku.
+Logowanie: GUI → Ustawienia → Zaloguj albo polecenie `login` w konsoli CLI.
+Tokeny trafiają do systemowego magazynu poświadczeń. Nie commituj refresh/access tokenów. Korzystanie z chmury
 podlega limitom i warunkom dostawcy; projekt nie oferuje własnego hostingu.
 
-## Pierwszy moduł
+## Nowy adapter
 
-Zaimplementuj port za fasadą Send, zachowując natywne zasoby na ich wątku.
-Podmień Stub* w apps/cli/src/main.rs. W feature flags nie dodawaj fikcyjnych
-capabilities; zwracaj Unsupported dla niedostępnych opcji. GUI ma otrzymać
-model statusu i komendy poprzez kanały, bez bezpośredniego dostępu do COM/PipeWire.
+Zaimplementuj port za fasadą Send, zachowując natywne zasoby na ich wątku, i podłącz go
+w crates/runtime/src/lib.rs. W feature flags nie dodawaj fikcyjnych capabilities;
+zwracaj Unsupported dla niedostępnych opcji. GUI otrzymuje model statusu i komendy
+przez kanały, bez bezpośredniego dostępu do COM/PipeWire.

@@ -41,7 +41,7 @@ ignored = []                 # executable names never treated as games
 enabled = false
 provider = "google-drive"
 chunk_bytes = 8388608
-max_parallel_uploads = 1
+max_parallel_uploads = 1     # reserved; clips are uploaded one at a time
 client_id = ""               # or MEDALCRAFT_GOOGLE_CLIENT_ID
 folder_name = "MedalCraft"
 
