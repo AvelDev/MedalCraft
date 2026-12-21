@@ -269,7 +269,7 @@ fn harness(settings: Settings) -> Harness {
         muxer: Arc::new(FileMuxer),
         library: Arc::new(FsClipLibrary::new(dir.path(), None).unwrap()),
         hotkeys: Box::new(FakeHotkeys(hotkeys.clone())),
-        uploads: None,
+        uploads: Some(Arc::new(FakeUploads)),
     };
     let (handle, task) = spawn(services, settings);
     Harness {
@@ -504,6 +504,111 @@ async fn reload_validates_and_reregisters_hotkey() {
     })
     .await;
     assert_eq!(s.settings.clips.hotkey, "Alt+F10");
+    h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+}
+
+/// Opens a sink that finishes instantly and reports the client id as its provider.
+struct FakeUploads;
+
+struct FakeSink {
+    state: Mutex<CloudState>,
+    library: Arc<dyn ClipLibrary>,
+}
+
+#[async_trait]
+impl UploadSinkFactory for FakeUploads {
+    async fn open(
+        &self,
+        settings: &Settings,
+        library: Arc<dyn ClipLibrary>,
+    ) -> Result<Option<Arc<dyn UploadSink>>> {
+        if !settings.cloud.enabled {
+            return Ok(None);
+        }
+        if settings.cloud.client_id.is_empty() {
+            return Err(Error::config("no client id"));
+        }
+        Ok(Some(Arc::new(FakeSink {
+            state: Mutex::new(CloudState {
+                available: true,
+                provider: settings.cloud.client_id.clone(),
+                signed_in: true,
+                ..CloudState::default()
+            }),
+            library,
+        })))
+    }
+}
+
+#[async_trait]
+impl UploadSink for FakeSink {
+    async fn upload(&self, clip: ClipRecord) -> Result<()> {
+        self.library.set_remote_id(&clip.id, "remote").await?;
+        self.state.lock().unwrap().uploads.push(UploadStatus {
+            job_id: "j".into(),
+            clip_id: clip.id,
+            title: clip.title,
+            confirmed_bytes: 1,
+            total_bytes: 1,
+            phase: uploads::UploadPhase::Done {
+                remote_id: "remote".into(),
+            },
+        });
+        Ok(())
+    }
+    async fn sign_in(&self) -> Result<()> {
+        Ok(())
+    }
+    async fn sign_out(&self) -> Result<()> {
+        Ok(())
+    }
+    fn state(&self) -> CloudState {
+        self.state.lock().unwrap().clone()
+    }
+    async fn shutdown(&self) {}
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cloud_settings_apply_without_restart_and_uploads_refresh_the_library() {
+    let mut settings = Settings::default();
+    settings.detection.trigger = Trigger::Always;
+    settings.clips.clip_seconds = 1;
+    let h = harness(settings.clone());
+    let s = wait_for(&h.handle, "buffer", |s| {
+        s.buffered > Duration::from_millis(300)
+    })
+    .await;
+    assert!(!s.cloud.available);
+
+    let reload = |s: &Settings| Command::ReloadSettings(Box::new(s.clone()));
+    settings.cloud.enabled = true;
+    h.handle.send(reload(&settings)).await.unwrap();
+    wait_for(&h.handle, "missing client id reported", |s| {
+        s.warning.as_ref().is_some_and(|w| w.contains("client id"))
+    })
+    .await;
+    settings.cloud.client_id = "abc".into();
+    h.handle.send(reload(&settings)).await.unwrap();
+    wait_for(&h.handle, "cloud available", |s| s.cloud.provider == "abc").await;
+
+    h.handle
+        .send(Command::SaveClip { seconds: None })
+        .await
+        .unwrap();
+    let s = wait_for(&h.handle, "clip saved", |s| s.clips.len() == 1).await;
+    h.handle
+        .send(Command::UploadClip(s.clips[0].id.clone()))
+        .await
+        .unwrap();
+    wait_for(&h.handle, "clip marked as uploaded", |s| {
+        s.clips[0].remote_id.as_deref() == Some("remote")
+    })
+    .await;
+
+    settings.cloud.enabled = false;
+    h.handle.send(reload(&settings)).await.unwrap();
+    wait_for(&h.handle, "cloud detached", |s| !s.cloud.available).await;
     h.handle.send(Command::Shutdown).await.unwrap();
     h.task.await.unwrap();
 }

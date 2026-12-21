@@ -27,7 +27,7 @@ use std::{
 };
 use tokio::sync::{broadcast, mpsc, watch};
 use tokio_util::sync::CancellationToken;
-pub use uploads::{CloudState, UploadSink, UploadStatus};
+pub use uploads::{CloudState, UploadSink, UploadSinkFactory, UploadStatus};
 
 pub type DetectorFactory = Box<dyn Fn(&Settings) -> Result<Box<dyn GameDetector>> + Send + Sync>;
 pub type AudioEncoderFactory = Box<dyn Fn(&Settings) -> Box<dyn AudioEncoder> + Send + Sync>;
@@ -40,7 +40,7 @@ pub struct EngineServices {
     pub muxer: Arc<dyn ClipMuxer>,
     pub library: Arc<dyn ClipLibrary>,
     pub hotkeys: Box<dyn HotkeyService>,
-    pub uploads: Option<Arc<dyn UploadSink>>,
+    pub uploads: Option<Arc<dyn UploadSinkFactory>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -156,6 +156,7 @@ enum Wake {
     Game(Option<GameEvent>),
     Hotkey,
     Saved(Result<ClipRecord>),
+    Uploads(u64, OpenedUploads),
     Tick,
 }
 
@@ -163,6 +164,8 @@ const PACKET_QUEUE: usize = 4096;
 const PCM_QUEUE: usize = 1024;
 const MAX_BACKOFF: Duration = Duration::from_secs(60);
 const STABLE_SESSION: Duration = Duration::from_secs(30);
+
+type OpenedUploads = Result<Option<Arc<dyn UploadSink>>>;
 
 pub struct Engine {
     video: Box<dyn VideoCapturer>,
@@ -174,7 +177,13 @@ pub struct Engine {
     muxer: Arc<dyn ClipMuxer>,
     library: Arc<dyn ClipLibrary>,
     hotkeys: Box<dyn HotkeyService>,
+    uploads_factory: Option<Arc<dyn UploadSinkFactory>>,
     uploads: Option<Arc<dyn UploadSink>>,
+    /// Bumped on every (re)open so that late results of older opens are dropped.
+    uploads_generation: u64,
+    uploads_tx: mpsc::Sender<(u64, OpenedUploads)>,
+    uploads_rx: mpsc::Receiver<(u64, OpenedUploads)>,
+    finished_uploads: usize,
     settings: Settings,
     status: EngineStatus,
     status_tx: watch::Sender<EngineStatus>,
@@ -201,6 +210,14 @@ fn now_unix_ms() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| d.as_millis() as u64)
+}
+
+fn finished(state: &CloudState) -> usize {
+    state
+        .uploads
+        .iter()
+        .filter(|u| matches!(u.phase, uploads::UploadPhase::Done { .. }))
+        .count()
 }
 
 /// Spawn the engine on the current Tokio runtime (multi-threaded recommended).
@@ -240,6 +257,7 @@ impl Engine {
         let (events_tx, _) = broadcast::channel(64);
         let (save_tx, save_rx) = mpsc::channel(16);
         let (hotkey_tx, hotkey_rx) = mpsc::channel(8);
+        let (uploads_tx, uploads_rx) = mpsc::channel(4);
         let (game_tx, game_rx) = mpsc::channel(64);
         let engine = Self {
             video: services.video,
@@ -251,7 +269,12 @@ impl Engine {
             muxer: services.muxer,
             library: services.library,
             hotkeys: services.hotkeys,
-            uploads: services.uploads,
+            uploads_factory: services.uploads,
+            uploads: None,
+            uploads_generation: 0,
+            uploads_tx,
+            uploads_rx,
+            finished_uploads: 0,
             settings,
             status,
             status_tx,
@@ -277,9 +300,7 @@ impl Engine {
 
     fn publish(&mut self) {
         self.status.settings = self.settings.clone();
-        if let Some(u) = &self.uploads {
-            self.status.cloud = u.state();
-        }
+        self.status.cloud = self.uploads.as_ref().map(|u| u.state()).unwrap_or_default();
         self.status_tx.send_replace(self.status.clone());
     }
 
@@ -307,6 +328,7 @@ impl Engine {
     pub async fn run(mut self, mut commands: mpsc::Receiver<Command>) {
         self.register_hotkeys();
         self.start_detector();
+        self.open_uploads();
         self.refresh_library().await;
         self.reconcile().await;
         self.publish();
@@ -326,6 +348,7 @@ impl Engine {
                     g = self.game_rx.recv() => Wake::Game(g),
                     Some(_) = self.hotkey_rx.recv() => Wake::Hotkey,
                     Some(r) = self.save_rx.recv() => Wake::Saved(r),
+                    Some((g, r)) = self.uploads_rx.recv() => Wake::Uploads(g, r),
                     _ = tick.tick() => Wake::Tick,
                 }
             };
@@ -343,6 +366,7 @@ impl Engine {
                 Wake::Game(None) => {}
                 Wake::Hotkey => self.save_clip(None),
                 Wake::Saved(result) => self.on_saved(result).await,
+                Wake::Uploads(g, r) => self.on_uploads_opened(g, r),
                 Wake::Tick => self.on_tick().await,
             }
         }
@@ -353,6 +377,9 @@ impl Engine {
             c.cancel();
         }
         self.shutdown.cancel();
+        if let Some(u) = self.uploads.take() {
+            u.shutdown().await;
+        }
         self.set_state(EngineState::Idle);
     }
 
@@ -377,7 +404,16 @@ impl Engine {
                 self.refresh_library().await;
             }
             Command::RenameClip { id, title } => {
-                if let Err(e) = self.library.rename(&id, &title).await {
+                // Renaming moves the file that the queued job points to.
+                let uploading = self.uploads.as_ref().is_some_and(|u| {
+                    u.state()
+                        .uploads
+                        .iter()
+                        .any(|u| u.clip_id == id && u.is_active())
+                });
+                if uploading {
+                    self.warn("the clip is being uploaded; rename it afterwards".into());
+                } else if let Err(e) = self.library.rename(&id, &title).await {
                     self.warn(format!("cannot rename clip: {e}"));
                 }
                 self.refresh_library().await;
@@ -388,7 +424,9 @@ impl Engine {
                 if let Some(u) = self.uploads.clone() {
                     let tx = self.events_tx.clone();
                     tokio::spawn(async move {
-                        if let Err(e) = u.sign_in().await {
+                        if let Err(e) = u.sign_in().await
+                            && !matches!(e, Error::Cancelled)
+                        {
                             let _ = tx.send(EngineEvent::Warning(format!("sign-in failed: {e}")));
                         }
                     });
@@ -425,10 +463,50 @@ impl Engine {
             Some(record) => {
                 if let Err(e) = uploads.upload(record).await {
                     self.warn(format!("cannot queue upload: {e}"));
+                } else if !uploads.state().signed_in {
+                    self.warn("clip queued; sign in to start uploading".into());
                 }
             }
             None => self.warn(format!("clip {id} not found")),
         }
+    }
+
+    /// (Re)open uploads in the background: a locked keyring must not delay recording.
+    fn open_uploads(&mut self) {
+        self.uploads_generation += 1;
+        let old = self.uploads.take();
+        let Some(factory) = self.uploads_factory.clone() else {
+            return;
+        };
+        let generation = self.uploads_generation;
+        let (settings, library) = (self.settings.clone(), Arc::clone(&self.library));
+        let tx = self.uploads_tx.clone();
+        tokio::spawn(async move {
+            if let Some(old) = old {
+                old.shutdown().await;
+            }
+            let opened = factory.open(&settings, library).await;
+            if let Err(mpsc::error::SendError((_, Ok(Some(late))))) =
+                tx.send((generation, opened)).await
+            {
+                late.shutdown().await;
+            }
+        });
+    }
+
+    fn on_uploads_opened(&mut self, generation: u64, opened: OpenedUploads) {
+        match opened {
+            Ok(Some(sink)) if generation != self.uploads_generation => {
+                tokio::spawn(async move { sink.shutdown().await });
+            }
+            _ if generation != self.uploads_generation => {}
+            Ok(sink) => {
+                self.finished_uploads = sink.as_ref().map_or(0, |s| finished(&s.state()));
+                self.uploads = sink;
+            }
+            Err(e) => self.warn(format!("cloud uploads disabled: {e}")),
+        }
+        self.publish();
     }
 
     fn register_hotkeys(&mut self) {
@@ -701,6 +779,12 @@ impl Engine {
         self.status.buffered = stats.buffered;
         self.status.buffer_bytes = stats.bytes;
         self.status.dropped_packets = stats.dropped_packets;
+        // Finished uploads mark their clips in the library.
+        let done = self.uploads.as_ref().map_or(0, |u| finished(&u.state()));
+        if done != self.finished_uploads {
+            self.finished_uploads = done;
+            self.refresh_library().await;
+        }
         self.publish();
     }
 
@@ -821,6 +905,9 @@ impl Engine {
         }
         if old.detection != self.settings.detection {
             self.start_detector();
+        }
+        if old.cloud != self.settings.cloud {
+            self.open_uploads();
         }
         if old.clips.directory != self.settings.clips.directory {
             self.warn("the clip folder change applies after restarting MedalCraft".into());

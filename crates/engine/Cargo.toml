@@ -20,4 +20,5 @@ tracing.workspace = true
 
 [dev-dependencies]
 medalcraft-capture.workspace = true
+medalcraft-cloud = { workspace = true, features = ["sqlite-queue"] }
 tempfile.workspace = true

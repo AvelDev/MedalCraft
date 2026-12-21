@@ -24,6 +24,9 @@ pub enum Error {
     NotFound(String),
     #[error("network: {0}")]
     Network(String),
+    /// Unexpected HTTP status from a provider (no URLs or tokens in the message).
+    #[error("HTTP {0}: {1}")]
+    Http(u16, String),
     #[error("storage: {0}")]
     Storage(String),
 }
@@ -40,6 +43,14 @@ impl Error {
     }
     pub fn format(message: impl Into<String>) -> Self {
         Self::Format(message.into())
+    }
+    /// Worth retrying with backoff (network trouble, throttling, server errors).
+    pub fn is_transient(&self) -> bool {
+        match self {
+            Self::Network(_) | Self::Io(_) => true,
+            Self::Http(status, _) => *status == 408 || *status == 429 || *status >= 500,
+            _ => false,
+        }
     }
 }
 

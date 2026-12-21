@@ -1,6 +1,7 @@
-PRAGMA journal_mode = WAL;
 CREATE TABLE IF NOT EXISTS upload_jobs (
     id TEXT PRIMARY KEY,
+    clip_id TEXT NOT NULL,
+    title TEXT NOT NULL,
     provider TEXT NOT NULL,
     path TEXT NOT NULL,
     mime_type TEXT NOT NULL,
@@ -13,6 +14,7 @@ CREATE TABLE IF NOT EXISTS upload_jobs (
     retry_at_unix_ms INTEGER,
     attempts INTEGER NOT NULL DEFAULT 0,
     remote_id TEXT,
-    last_error TEXT
+    last_error TEXT,
+    created_unix_ms INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS queue_ready ON upload_jobs(state, retry_at_unix_ms);

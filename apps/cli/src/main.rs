@@ -6,7 +6,7 @@ use medalcraft_core::{
     library::ClipLibrary,
 };
 use medalcraft_runtime::engine::{
-    Command, EngineEvent, EngineHandle, EngineState, config as settings_io,
+    Command, EngineEvent, EngineHandle, EngineState, config as settings_io, uploads::UploadPhase,
 };
 use std::{
     io::BufRead,
@@ -22,7 +22,8 @@ UŻYCIE:
 
 POLECENIA:
     run                 Nagrywaj w tle (domyślne). Skrót zapisuje klip; w konsoli:
-                        s = zapisz klip, start/stop, status, q = wyjście
+                        s = zapisz klip, start/stop, status, q = wyjście;
+                        chmura: login, logout, upload (wysyła najnowszy klip)
     probe               Sprawdź FFmpeg, enkodery sprzętowe, monitory i audio
     clips               Lista zapisanych klipów
     displays            Lista monitorów
@@ -132,6 +133,17 @@ fn describe_state(state: &EngineState) -> String {
     }
 }
 
+fn describe_upload(phase: &UploadPhase) -> String {
+    match phase {
+        UploadPhase::Queued => "w kolejce".into(),
+        UploadPhase::Uploading => "wysyłanie".into(),
+        UploadPhase::Retrying { in_seconds } => format!("ponowienie za {in_seconds} s"),
+        UploadPhase::Done { .. } => "wysłano".into(),
+        UploadPhase::Failed(e) => format!("błąd: {e}"),
+        UploadPhase::Cancelled => "anulowano".into(),
+    }
+}
+
 fn print_status(handle: &EngineHandle) {
     let s = handle.status();
     println!(
@@ -146,6 +158,26 @@ fn print_status(handle: &EngineHandle) {
             &s.pipeline
         }
     );
+    if s.cloud.available {
+        println!(
+            "chmura: {} | {}",
+            s.cloud.provider,
+            if s.cloud.signed_in {
+                "zalogowano"
+            } else {
+                "nie zalogowano (login)"
+            }
+        );
+        for u in s.cloud.uploads.iter().rev().take(5) {
+            println!(
+                "  {}: {} / {} — {}",
+                u.title,
+                human_size(u.confirmed_bytes),
+                human_size(u.total_bytes),
+                describe_upload(&u.phase)
+            );
+        }
+    }
 }
 
 async fn run(settings: Settings) -> Result<()> {
@@ -221,9 +253,18 @@ async fn run(settings: Settings) -> Result<()> {
                     "start" => handle.send(Command::StartCapture).await?,
                     "stop" => handle.send(Command::StopCapture).await?,
                     "status" => print_status(&handle),
+                    "login" => handle.send(Command::CloudSignIn).await?,
+                    "logout" => handle.send(Command::CloudSignOut).await?,
+                    "upload" => {
+                        let s = handle.status();
+                        match s.clips.iter().max_by_key(|c| c.created_unix_ms) {
+                            Some(c) => handle.send(Command::UploadClip(c.id.clone())).await?,
+                            None => println!("brak klipów do wysłania"),
+                        }
+                    }
                     "q" | "quit" | "exit" => break,
                     "" => {}
-                    other => println!("nieznane polecenie '{other}' (s, start, stop, status, q)"),
+                    other => println!("nieznane polecenie '{other}' (s, start, stop, status, login, logout, upload, q)"),
                 }
             }
         }

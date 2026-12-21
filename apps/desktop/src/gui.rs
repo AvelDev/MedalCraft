@@ -3,7 +3,8 @@
 use crate::form::{self, FormValues};
 use medalcraft_core::{config::Settings, library::ClipRecord};
 use medalcraft_engine::{
-    Command, EngineEvent, EngineHandle, EngineState, EngineStatus, config as settings_io,
+    Command, EngineEvent, EngineHandle, EngineState, EngineStatus, UploadStatus,
+    config as settings_io, uploads::UploadPhase,
 };
 use slint::{ComponentHandle, Image, ModelRc, SharedString, VecModel};
 use std::{
@@ -105,21 +106,28 @@ fn snapshot(s: &EngineStatus) -> Snapshot {
     } else if cloud.signing_in {
         "Logowanie w przeglądarce…".to_string()
     } else if cloud.signed_in {
-        let active = cloud
-            .uploads
-            .iter()
-            .filter(|u| {
-                !matches!(
-                    u.phase,
-                    medalcraft_engine::uploads::UploadPhase::Done { .. }
-                        | medalcraft_engine::uploads::UploadPhase::Cancelled
-                )
-            })
-            .count();
-        format!(
+        let active = cloud.uploads.iter().filter(|u| u.is_active()).count();
+        let mut text = format!(
             "Zalogowano ({}). Aktywne wysyłki: {active}.",
             cloud.provider
-        )
+        );
+        if let Some(u) = cloud
+            .uploads
+            .iter()
+            .find(|u| u.phase == UploadPhase::Uploading)
+        {
+            let percent = u.confirmed_bytes * 100 / u.total_bytes.max(1);
+            text.push_str(&format!(" „{}”: {percent}%.", u.title));
+        }
+        if let Some(UploadStatus {
+            title,
+            phase: UploadPhase::Failed(e),
+            ..
+        }) = cloud.uploads.last()
+        {
+            text.push_str(&format!(" Nie wysłano „{title}”: {e}."));
+        }
+        text
     } else {
         "Nie zalogowano.".to_string()
     };

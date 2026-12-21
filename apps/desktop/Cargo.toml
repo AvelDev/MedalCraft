@@ -27,3 +27,4 @@ slint-build = { workspace = true, optional = true }
 default = ["windows-native"]
 gui = ["dep:slint", "dep:slint-build"]
 windows-native = ["medalcraft-runtime/windows-native"]
+cloud = ["medalcraft-runtime/cloud"]

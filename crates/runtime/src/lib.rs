@@ -54,7 +54,7 @@ pub fn locate_ffmpeg(settings: &Settings) -> Result<Ffmpeg> {
     Ffmpeg::locate(Some(&settings.ffmpeg.path))
 }
 
-/// Build every adapter. Cloud uploads are attached separately (see `cloud`).
+/// Build every adapter, including cloud uploads when compiled with the `cloud` feature.
 pub fn build(settings: &Settings) -> Result<EngineServices> {
     let ffmpeg = locate_ffmpeg(settings)?;
     let video = FfmpegVideoCapturer::new(ffmpeg.clone())
@@ -78,6 +78,9 @@ pub fn build(settings: &Settings) -> Result<EngineServices> {
         muxer: Arc::new(FfmpegClipMuxer::new(ffmpeg)),
         library: Arc::new(library),
         hotkeys: default_hotkeys(),
+        #[cfg(feature = "cloud")]
+        uploads: Some(Arc::new(cloud::GoogleDriveUploads)),
+        #[cfg(not(feature = "cloud"))]
         uploads: None,
     })
 }
@@ -133,4 +136,56 @@ pub fn probe(settings: &Settings) -> ProbeReport {
             medalcraft_platform::windows::wasapi::WasapiAudioCapturer::microphones();
     }
     report
+}
+
+/// Google Drive uploads (`cloud` feature); the engine opens them when settings enable it.
+#[cfg(feature = "cloud")]
+mod cloud {
+    use async_trait::async_trait;
+    use medalcraft_cloud::{
+        credentials::KeyringCredentialStore,
+        google_drive::{GoogleDriveConfig, GoogleDriveUploader},
+        queue::SqliteUploadQueue,
+    };
+    use medalcraft_core::{Error, Result, config::Settings, library::ClipLibrary};
+    use medalcraft_engine::{
+        config::{ENV_GOOGLE_CLIENT_SECRET, data_dir},
+        uploads::{UploadManager, UploadSink, UploadSinkFactory},
+    };
+    use std::sync::Arc;
+
+    pub struct GoogleDriveUploads;
+
+    #[async_trait]
+    impl UploadSinkFactory for GoogleDriveUploads {
+        async fn open(
+            &self,
+            settings: &Settings,
+            library: Arc<dyn ClipLibrary>,
+        ) -> Result<Option<Arc<dyn UploadSink>>> {
+            let cloud = &settings.cloud;
+            if !cloud.enabled {
+                return Ok(None);
+            }
+            if cloud.client_id.trim().is_empty() {
+                return Err(Error::config(
+                    "cloud.enabled needs cloud.client_id or MEDALCRAFT_GOOGLE_CLIENT_ID",
+                ));
+            }
+            let mut config = GoogleDriveConfig::new(cloud.client_id.trim(), &cloud.folder_name);
+            config.client_secret = std::env::var(ENV_GOOGLE_CLIENT_SECRET)
+                .ok()
+                .filter(|s| !s.trim().is_empty());
+            let uploader = GoogleDriveUploader::new(config, Arc::new(KeyringCredentialStore))?;
+            let queue = SqliteUploadQueue::open(&data_dir().join("uploads.sqlite"))?;
+            let manager = UploadManager::start(
+                Arc::new(uploader),
+                Arc::new(queue),
+                library,
+                cloud.chunk_bytes,
+            )
+            .await;
+            Ok(Some(manager))
+        }
+    }
 }

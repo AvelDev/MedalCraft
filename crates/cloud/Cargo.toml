@@ -11,21 +11,38 @@ workspace = true
 [dependencies]
 medalcraft-core.workspace = true
 async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
 tokio-util.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+wiremock.workspace = true
 
 [features]
 default = []
-google-drive = ["dep:reqwest", "dep:oauth2", "dep:keyring"]
+google-drive = ["dep:reqwest", "dep:keyring", "dep:sha2", "dep:base64", "dep:getrandom", "dep:open"]
 sqlite-queue = ["dep:rusqlite"]
 [dependencies.reqwest]
-workspace = true
-optional = true
-[dependencies.oauth2]
 workspace = true
 optional = true
 [dependencies.keyring]
 workspace = true
 optional = true
 [dependencies.rusqlite]
+workspace = true
+optional = true
+[dependencies.sha2]
+workspace = true
+optional = true
+[dependencies.base64]
+workspace = true
+optional = true
+[dependencies.getrandom]
+workspace = true
+optional = true
+[dependencies.open]
 workspace = true
 optional = true

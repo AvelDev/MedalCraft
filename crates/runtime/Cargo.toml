@@ -14,6 +14,7 @@ medalcraft-platform.workspace = true
 medalcraft-capture.workspace = true
 medalcraft-cloud.workspace = true
 medalcraft-engine.workspace = true
+async-trait = { workspace = true, optional = true }
 tokio.workspace = true
 tracing.workspace = true
 
@@ -23,3 +24,4 @@ tempfile.workspace = true
 [features]
 default = []
 windows-native = ["medalcraft-platform/windows-native"]
+cloud = ["dep:async-trait", "medalcraft-cloud/google-drive", "medalcraft-cloud/sqlite-queue"]
