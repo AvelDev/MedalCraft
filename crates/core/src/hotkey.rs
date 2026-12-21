@@ -1,0 +1,185 @@
+//! Global hotkey contract. Parsing is platform-independent; registration is an adapter.
+use crate::{Error, Result};
+use std::fmt;
+use tokio::sync::mpsc;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct Modifiers {
+    pub ctrl: bool,
+    pub alt: bool,
+    pub shift: bool,
+    /// Windows / Super key.
+    pub meta: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Key {
+    /// F1..=F24
+    F(u8),
+    /// 'A'..='Z'
+    Letter(char),
+    /// '0'..='9'
+    Digit(char),
+    PrintScreen,
+    Insert,
+    Delete,
+    Home,
+    End,
+    PageUp,
+    PageDown,
+    Pause,
+    ScrollLock,
+    Space,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Hotkey {
+    pub modifiers: Modifiers,
+    pub key: Key,
+}
+
+impl Hotkey {
+    /// Parse chords like `F8`, `Alt+F10`, `Ctrl+Shift+S` (case-insensitive, `+` separated).
+    pub fn parse(text: &str) -> Result<Self> {
+        let mut modifiers = Modifiers::default();
+        let mut key = None;
+        let parts: Vec<&str> = text.split('+').map(str::trim).collect();
+        if parts.iter().any(|p| p.is_empty()) {
+            return Err(Error::config(format!("invalid hotkey \"{text}\"")));
+        }
+        for part in parts {
+            let lower = part.to_ascii_lowercase();
+            match lower.as_str() {
+                "ctrl" | "control" => modifiers.ctrl = true,
+                "alt" => modifiers.alt = true,
+                "shift" => modifiers.shift = true,
+                "win" | "super" | "meta" | "cmd" => modifiers.meta = true,
+                _ => {
+                    if key.is_some() {
+                        return Err(Error::config(format!(
+                            "hotkey \"{text}\" has more than one key"
+                        )));
+                    }
+                    key = Some(parse_key(&lower).ok_or_else(|| {
+                        Error::config(format!("unknown key \"{part}\" in hotkey \"{text}\""))
+                    })?);
+                }
+            }
+        }
+        let key = key.ok_or_else(|| Error::config(format!("hotkey \"{text}\" has no key")))?;
+        let plain = modifiers == Modifiers::default();
+        if plain && matches!(key, Key::Letter(_) | Key::Digit(_) | Key::Space) {
+            return Err(Error::config(format!(
+                "hotkey \"{text}\" would block normal typing; add a modifier"
+            )));
+        }
+        Ok(Self { modifiers, key })
+    }
+}
+
+fn parse_key(lower: &str) -> Option<Key> {
+    if let Some(n) = lower.strip_prefix('f').and_then(|n| n.parse::<u8>().ok()) {
+        return (1..=24).contains(&n).then_some(Key::F(n));
+    }
+    let mut chars = lower.chars();
+    if let (Some(c), None) = (chars.next(), chars.next()) {
+        if c.is_ascii_alphabetic() {
+            return Some(Key::Letter(c.to_ascii_uppercase()));
+        }
+        if c.is_ascii_digit() {
+            return Some(Key::Digit(c));
+        }
+    }
+    Some(match lower {
+        "printscreen" | "prtsc" | "print" => Key::PrintScreen,
+        "insert" | "ins" => Key::Insert,
+        "delete" | "del" => Key::Delete,
+        "home" => Key::Home,
+        "end" => Key::End,
+        "pageup" | "pgup" => Key::PageUp,
+        "pagedown" | "pgdn" => Key::PageDown,
+        "pause" => Key::Pause,
+        "scrolllock" => Key::ScrollLock,
+        "space" => Key::Space,
+        _ => return None,
+    })
+}
+
+impl fmt::Display for Hotkey {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let m = self.modifiers;
+        for (on, name) in [
+            (m.ctrl, "Ctrl"),
+            (m.alt, "Alt"),
+            (m.shift, "Shift"),
+            (m.meta, "Win"),
+        ] {
+            if on {
+                write!(f, "{name}+")?;
+            }
+        }
+        match self.key {
+            Key::F(n) => write!(f, "F{n}"),
+            Key::Letter(c) | Key::Digit(c) => write!(f, "{c}"),
+            other => write!(f, "{other:?}"),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HotkeyAction {
+    SaveClip,
+}
+
+/// Registers global hotkeys and forwards presses. Implementations own their OS thread.
+pub trait HotkeyService: Send {
+    fn start(
+        &mut self,
+        bindings: Vec<(Hotkey, HotkeyAction)>,
+        events: mpsc::Sender<HotkeyAction>,
+    ) -> Result<()>;
+    fn stop(&mut self);
+}
+
+/// Used where global hotkeys are unavailable (e.g. Wayland without portal support).
+#[derive(Default)]
+pub struct NoHotkeys;
+
+impl HotkeyService for NoHotkeys {
+    fn start(
+        &mut self,
+        _: Vec<(Hotkey, HotkeyAction)>,
+        _: mpsc::Sender<HotkeyAction>,
+    ) -> Result<()> {
+        Err(Error::unsupported("global hotkeys on this platform"))
+    }
+    fn stop(&mut self) {}
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_common_chords() {
+        assert_eq!(
+            Hotkey::parse("F8").unwrap(),
+            Hotkey {
+                modifiers: Modifiers::default(),
+                key: Key::F(8)
+            }
+        );
+        let h = Hotkey::parse("ctrl + Shift+s").unwrap();
+        assert!(h.modifiers.ctrl && h.modifiers.shift && !h.modifiers.alt);
+        assert_eq!(h.key, Key::Letter('S'));
+        assert_eq!(h.to_string(), "Ctrl+Shift+S");
+        assert_eq!(Hotkey::parse("Alt+F10").unwrap().to_string(), "Alt+F10");
+    }
+
+    #[test]
+    fn rejects_bad_chords() {
+        for bad in ["", "Ctrl+", "F25", "Ctrl+A+B", "Shift", "A", "Ctrl+Nope"] {
+            assert!(Hotkey::parse(bad).is_err(), "{bad} should fail");
+        }
+    }
+}

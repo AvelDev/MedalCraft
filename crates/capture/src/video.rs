@@ -1,34 +1,883 @@
-use crate::{encoder::StubHardwareEncoder, replay::StubReplayBuffer};
+//! Video capture through an FFmpeg child process.
+//!
+//! FFmpeg owns the native source (Desktop Duplication / Windows Graphics Capture /
+//! X11) and the encoder, so GPU surfaces go straight from capture to NVENC/AMF without
+//! a CPU copy. The child writes MPEG-TS to a pipe; a dedicated reader thread demuxes it,
+//! maps timestamps onto the session clock and forwards packets on a bounded channel.
+use crate::{
+    encoder::{FfmpegEncoderProbe, VAAPI_DEVICE, encoder_name},
+    ffmpeg::{Ffmpeg, StderrTail, escape_filter_value, exact_regex},
+    host::HostOs,
+    replay::GopReplayBuffer,
+    ts::{self, TimestampUnwrapper, demux::TsDemuxer},
+};
 use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
-    media::EncodedPacket,
-    video::{HardwareEncoder, ReplayBuffer, VideoCapturer, VideoConfig},
+    clock::{OffsetEstimator, SessionClock},
+    media::{Codec, EncodedPacket, TrackId},
+    video::{
+        CaptureHealth, CaptureTarget, EncoderBackend, HardwareEncoder, ReplayBuffer, VideoCapturer,
+        VideoConfig,
+    },
 };
-use tokio::sync::mpsc;
+use std::{
+    io::{Read, Write},
+    process::{Child, ChildStdin, Stdio},
+    sync::{Arc, Mutex},
+    thread::JoinHandle,
+    time::{Duration, Instant},
+};
+use tokio::sync::{mpsc, oneshot};
 use tokio_util::sync::CancellationToken;
-#[derive(Default)]
-pub struct StubVideoCapturer {
-    replay: StubReplayBuffer,
-    encoder: StubHardwareEncoder,
+
+/// Resolves a display index to its native pixel size (for aspect-correct scaling).
+pub type DisplaySizeResolver = Arc<dyn Fn(&str) -> Option<(u32, u32)> + Send + Sync>;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Frames {
+    /// D3D11 textures (ddagrab / gfxcapture).
+    D3d11,
+    Cpu,
 }
+
+/// Fit `source` inside the `bound` box keeping aspect ratio; never upscale; even sizes.
+pub fn fit_within(source: (u32, u32), bound: (u32, u32)) -> (u32, u32) {
+    let (sw, sh) = (f64::from(source.0.max(2)), f64::from(source.1.max(2)));
+    if bound.0 == 0 || bound.1 == 0 {
+        return (source.0 & !1, source.1 & !1);
+    }
+    let scale = (f64::from(bound.0) / sw)
+        .min(f64::from(bound.1) / sh)
+        .min(1.0);
+    let even = |v: f64| ((v / 2.0).floor() as u32 * 2).max(2);
+    (even(sw * scale), even(sh * scale))
+}
+
+fn graph_input(graph: String) -> Vec<String> {
+    vec!["-f".into(), "lavfi".into(), "-i".into(), graph]
+}
+
+struct Source {
+    args: Vec<String>,
+    frames: Frames,
+    label: String,
+    /// CPU-side scaling filter, if the source cannot scale itself.
+    scale_filter: Option<String>,
+}
+
+fn build_source(
+    config: &VideoConfig,
+    os: HostOs,
+    display_size: Option<(u32, u32)>,
+) -> Result<Source> {
+    let fps = config.fps;
+    let bound = (config.width, config.height);
+    let cursor = u8::from(config.draw_cursor);
+    match (&config.target, os) {
+        (CaptureTarget::TestPattern, _) => {
+            let (w, h) = if bound.0 == 0 { (1280, 720) } else { bound };
+            // `-re` paces the synthetic source like a live capture device.
+            let mut args = vec!["-re".to_string()];
+            args.extend(graph_input(format!("testsrc2=size={w}x{h}:rate={fps}")));
+            Ok(Source {
+                args,
+                frames: Frames::Cpu,
+                label: "testsrc2".into(),
+                scale_filter: None,
+            })
+        }
+        (CaptureTarget::Display(index), HostOs::Windows) => {
+            let index: u32 = index
+                .parse()
+                .map_err(|_| Error::config(format!("display index \"{index}\"")))?;
+            let scaled = match display_size {
+                Some(size) if bound.0 != 0 => {
+                    let fitted = fit_within(size, bound);
+                    (fitted != (size.0 & !1, size.1 & !1)).then_some(fitted)
+                }
+                None if bound.0 != 0 => Some(bound),
+                _ => None,
+            };
+            Ok(match scaled {
+                None => Source {
+                    args: graph_input(format!(
+                        "ddagrab=output_idx={index}:framerate={fps}:draw_mouse={cursor}"
+                    )),
+                    frames: Frames::D3d11,
+                    label: "ddagrab".into(),
+                    scale_filter: None,
+                },
+                Some((w, h)) => Source {
+                    args: graph_input(format!(
+                        "gfxcapture=monitor_idx={index}:max_framerate={fps}:capture_cursor={cursor}\
+                         :width={w}:height={h}:resize_mode=scale_aspect"
+                    )),
+                    frames: Frames::D3d11,
+                    label: "gfxcapture(monitor)".into(),
+                    scale_filter: None,
+                },
+            })
+        }
+        (CaptureTarget::Window(selector), HostOs::Windows) => {
+            let matcher = if let Some(hwnd) = selector.strip_prefix("hwnd:") {
+                let hwnd = parse_handle(hwnd)?;
+                format!("hwnd={hwnd}")
+            } else {
+                format!("window_exe={}", escape_filter_value(&exact_regex(selector)))
+            };
+            let mut graph =
+                format!("gfxcapture={matcher}:max_framerate={fps}:capture_cursor={cursor}");
+            if bound.0 != 0 {
+                graph.push_str(&format!(
+                    ":width={}:height={}:resize_mode=scale_aspect",
+                    bound.0, bound.1
+                ));
+            }
+            Ok(Source {
+                args: graph_input(graph),
+                frames: Frames::D3d11,
+                label: "gfxcapture(window)".into(),
+                scale_filter: None,
+            })
+        }
+        (CaptureTarget::Display(_) | CaptureTarget::Window(_), HostOs::Linux) => {
+            let display = std::env::var("DISPLAY").unwrap_or_default();
+            if display.is_empty() {
+                return Err(Error::unsupported(
+                    "Wayland session without X11: ScreenCast portal capture is not implemented yet",
+                ));
+            }
+            let mut args: Vec<String> = vec![
+                "-f".into(),
+                "x11grab".into(),
+                "-framerate".into(),
+                fps.to_string(),
+                "-draw_mouse".into(),
+                cursor.to_string(),
+            ];
+            if let CaptureTarget::Window(id) = &config.target {
+                args.extend(["-window_id".into(), parse_handle(id)?.to_string()]);
+            }
+            args.extend(["-i".into(), display]);
+            let scale_filter = (bound.0 != 0).then(|| {
+                format!(
+                    "scale=w={}:h={}:force_original_aspect_ratio=decrease:force_divisible_by=2",
+                    bound.0, bound.1
+                )
+            });
+            Ok(Source {
+                args,
+                frames: Frames::Cpu,
+                label: "x11grab".into(),
+                scale_filter,
+            })
+        }
+        (CaptureTarget::Process(_), _) => Err(Error::unsupported(
+            "resolve the process to a window selector before starting capture",
+        )),
+        (CaptureTarget::PortalSelection, _) => Err(Error::unsupported(
+            "ScreenCast portal capture is not implemented yet",
+        )),
+        (_, HostOs::Other) => Err(Error::unsupported("screen capture on this OS")),
+    }
+}
+
+fn parse_handle(text: &str) -> Result<u64> {
+    let t = text.trim();
+    let parsed = match t.strip_prefix("0x").or_else(|| t.strip_prefix("0X")) {
+        Some(hex) => u64::from_str_radix(hex, 16),
+        None => t.parse(),
+    };
+    parsed.map_err(|_| Error::config(format!("invalid window handle \"{text}\"")))
+}
+
+fn encoder_args(
+    config: &VideoConfig,
+    frames: Frames,
+    scale: Option<String>,
+) -> Result<Vec<String>> {
+    let enc = &config.encoder;
+    let name = encoder_name(enc.backend, enc.codec).ok_or_else(|| {
+        Error::unsupported(format!("{:?} cannot encode {:?}", enc.backend, enc.codec))
+    })?;
+    let bitrate = enc.bitrate;
+    let keyint_s = enc.keyframe_interval.as_secs().max(1);
+    let gop = (u64::from(config.fps) * keyint_s).to_string();
+    let mut filters: Vec<String> = Vec::new();
+    match (enc.backend, frames) {
+        (EncoderBackend::Nvenc | EncoderBackend::Amf, Frames::D3d11) => {}
+        (EncoderBackend::QuickSync, Frames::D3d11) => {
+            filters.push("hwmap=derive_device=qsv".into());
+            filters.push("format=qsv".into());
+        }
+        (_, Frames::D3d11) => {
+            filters.push("hwdownload".into());
+            filters.push("format=bgra".into());
+        }
+        (_, Frames::Cpu) => {}
+    }
+    if let Some(scale) = scale {
+        filters.push(scale);
+    }
+    match (enc.backend, frames) {
+        (EncoderBackend::Vaapi, _) => {
+            filters.push("format=nv12".into());
+            filters.push("hwupload".into());
+        }
+        (EncoderBackend::Software | EncoderBackend::MediaFoundation, _)
+        | (EncoderBackend::Nvenc | EncoderBackend::Amf | EncoderBackend::QuickSync, Frames::Cpu) => {
+            filters.push(if enc.backend == EncoderBackend::Software {
+                "format=yuv420p".into()
+            } else {
+                "format=nv12".into()
+            });
+        }
+        _ => {}
+    }
+    let mut args: Vec<String> = Vec::new();
+    if !filters.is_empty() {
+        args.extend(["-vf".into(), filters.join(",")]);
+    }
+    args.extend(["-c:v".into(), name.into()]);
+    let s = |v: &str| v.to_string();
+    let rate = [
+        s("-b:v"),
+        bitrate.to_string(),
+        s("-maxrate"),
+        (u64::from(bitrate) * 3 / 2).to_string(),
+        s("-bufsize"),
+        (u64::from(bitrate) * 2).to_string(),
+    ];
+    match enc.backend {
+        EncoderBackend::Nvenc => {
+            args.extend([
+                s("-preset"),
+                s("p4"),
+                s("-tune"),
+                s("hq"),
+                s("-rc"),
+                s("vbr"),
+            ]);
+            args.extend(rate);
+            args.extend([s("-forced-idr"), s("1")]);
+        }
+        EncoderBackend::Amf => {
+            args.extend([
+                s("-usage"),
+                s("transcoding"),
+                s("-quality"),
+                s("balanced"),
+                s("-rc"),
+                s("vbr_peak"),
+            ]);
+            args.extend(rate);
+            if enc.codec == Codec::H264 {
+                args.extend([s("-forced_idr"), s("1")]);
+            }
+        }
+        EncoderBackend::QuickSync => {
+            args.extend([s("-preset"), s("medium"), s("-look_ahead"), s("0")]);
+            args.extend(rate);
+            args.extend([s("-forced_idr"), s("1")]);
+        }
+        EncoderBackend::Vaapi => {
+            args.extend(rate);
+        }
+        EncoderBackend::MediaFoundation => {
+            args.extend([s("-hw_encoding"), s("1")]);
+            args.extend(rate);
+        }
+        EncoderBackend::Software => {
+            args.extend([s("-preset"), s("veryfast")]);
+            args.extend(rate);
+            args.extend([s("-forced-idr"), s("1")]);
+            if enc.codec == Codec::H264 {
+                args.extend([s("-x264-params"), s("scenecut=0")]);
+            } else {
+                args.extend([s("-x265-params"), s("scenecut=0:log-level=error")]);
+            }
+        }
+    }
+    args.extend([
+        s("-g"),
+        gop,
+        s("-bf"),
+        s("0"),
+        s("-force_key_frames"),
+        format!("expr:gte(t,n_forced*{keyint_s})"),
+    ]);
+    Ok(args)
+}
+
+/// Full FFmpeg argument list for a capture session.
+pub fn build_args(
+    config: &VideoConfig,
+    os: HostOs,
+    display_size: Option<(u32, u32)>,
+) -> Result<(Vec<String>, String)> {
+    let source = build_source(config, os, display_size)?;
+    let mut args: Vec<String> = ["-loglevel", "warning", "-nostats"]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+    if config.encoder.backend == EncoderBackend::Vaapi {
+        args.extend(["-vaapi_device".into(), VAAPI_DEVICE.into()]);
+    }
+    args.extend(source.args);
+    let encoder = encoder_args(config, source.frames, source.scale_filter)?;
+    let name = encoder_name(config.encoder.backend, config.encoder.codec).unwrap_or("?");
+    args.extend(encoder);
+    args.extend(
+        [
+            "-an",
+            "-sn",
+            "-dn",
+            "-fps_mode",
+            "passthrough",
+            "-f",
+            "mpegts",
+            "-muxdelay",
+            "0",
+            "-muxpreload",
+            "0",
+            "-flush_packets",
+            "1",
+            "pipe:1",
+        ]
+        .iter()
+        .map(|s| s.to_string()),
+    );
+    Ok((args, format!("{} → {name}", source.label)))
+}
+
+/// Converts demuxed PES packets into session-clock `EncodedPacket`s.
+struct PacketMapper {
+    pts: TimestampUnwrapper,
+    dts: TimestampUnwrapper,
+    estimator: OffsetEstimator,
+    pending: Vec<(Duration, Duration, bool, Vec<u8>, Codec)>,
+    frame: Duration,
+}
+
+impl PacketMapper {
+    fn new(fps: u32) -> Self {
+        Self {
+            pts: TimestampUnwrapper::default(),
+            dts: TimestampUnwrapper::default(),
+            estimator: OffsetEstimator::new(30),
+            pending: Vec::new(),
+            frame: Duration::from_secs_f64(1.0 / f64::from(fps.max(1))),
+        }
+    }
+
+    fn map(&mut self, pes: ts::demux::PesPacket, arrival: Duration) -> Vec<EncodedPacket> {
+        let Some(codec) = ts::codec_for_stream_type(pes.stream_type).filter(|c| c.is_video())
+        else {
+            return Vec::new();
+        };
+        let (Some(raw_pts), Some(raw_dts)) = (pes.pts, pes.dts) else {
+            return Vec::new();
+        };
+        let pts = ts::ticks_to_duration(self.pts.unwrap(raw_pts));
+        let dts = ts::ticks_to_duration(self.dts.unwrap(raw_dts));
+        let keyframe = pes.random_access || crate::bitstream::is_keyframe(codec, &pes.data);
+        self.estimator.observe(dts, arrival);
+        self.pending.push((pts, dts, keyframe, pes.data, codec));
+        if !self.estimator.is_frozen() {
+            return Vec::new();
+        }
+        let frame = self.frame;
+        let estimator = &self.estimator;
+        self.pending
+            .drain(..)
+            .map(|(pts, dts, keyframe, data, codec)| EncodedPacket {
+                track: TrackId::VIDEO,
+                codec,
+                pts: estimator.map(pts).unwrap_or_default(),
+                dts: estimator.map(dts).unwrap_or_default(),
+                duration: frame,
+                keyframe,
+                data: data.into(),
+            })
+            .collect()
+    }
+}
+
+/// Drop policy for a full channel: never drop single references; skip to next keyframe.
+struct Forwarder {
+    tx: mpsc::Sender<EncodedPacket>,
+    waiting_for_keyframe: bool,
+    dropped: u64,
+}
+
+impl Forwarder {
+    /// Returns false when the receiver is gone.
+    fn send(&mut self, packet: EncodedPacket) -> bool {
+        if self.waiting_for_keyframe && !packet.keyframe {
+            self.dropped += 1;
+            return true;
+        }
+        match self.tx.try_send(packet) {
+            Ok(()) => {
+                self.waiting_for_keyframe = false;
+                true
+            }
+            Err(mpsc::error::TrySendError::Full(_)) => {
+                self.dropped += 1;
+                self.waiting_for_keyframe = true;
+                true
+            }
+            Err(mpsc::error::TrySendError::Closed(_)) => false,
+        }
+    }
+}
+
+struct Running {
+    stop: CancellationToken,
+    reader: Option<JoinHandle<()>>,
+    child: Arc<Mutex<Option<Child>>>,
+}
+
+pub struct FfmpegVideoCapturer {
+    ffmpeg: Ffmpeg,
+    os: HostOs,
+    encoder: FfmpegEncoderProbe,
+    replay: GopReplayBuffer,
+    display_size: Option<DisplaySizeResolver>,
+    health: Arc<Mutex<CaptureHealth>>,
+    running: Option<Running>,
+}
+
+impl FfmpegVideoCapturer {
+    pub fn new(ffmpeg: Ffmpeg) -> Self {
+        Self {
+            encoder: FfmpegEncoderProbe::new(ffmpeg.clone()),
+            ffmpeg,
+            os: HostOs::current(),
+            replay: GopReplayBuffer::default(),
+            display_size: None,
+            health: Arc::new(Mutex::new(CaptureHealth::default())),
+            running: None,
+        }
+    }
+
+    pub fn with_display_resolver(mut self, resolver: DisplaySizeResolver) -> Self {
+        self.display_size = Some(resolver);
+        self
+    }
+
+    fn set_health(&self, f: impl FnOnce(&mut CaptureHealth)) {
+        if let Ok(mut h) = self.health.lock() {
+            f(&mut h);
+        }
+    }
+}
+
+fn terminate(child: &Arc<Mutex<Option<Child>>>, stdin: Option<ChildStdin>, grace: Duration) {
+    if let Some(mut stdin) = stdin {
+        // FFmpeg finishes the current packet and exits cleanly on 'q'.
+        let _ = stdin.write_all(b"q\n");
+        let _ = stdin.flush();
+    }
+    let deadline = Instant::now() + grace;
+    loop {
+        let done = match child.lock() {
+            Ok(mut guard) => match guard.as_mut() {
+                Some(c) => !matches!(c.try_wait(), Ok(None)),
+                None => true,
+            },
+            Err(_) => true,
+        };
+        if done {
+            return;
+        }
+        if Instant::now() >= deadline {
+            if let Ok(mut guard) = child.lock()
+                && let Some(c) = guard.as_mut()
+            {
+                let _ = c.kill();
+            }
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn reader_loop(
+    mut stdout: impl Read,
+    fps: u32,
+    tx: mpsc::Sender<EncodedPacket>,
+    started: oneshot::Sender<()>,
+    health: Arc<Mutex<CaptureHealth>>,
+    stop: CancellationToken,
+    child: Arc<Mutex<Option<Child>>>,
+    tail: StderrTail,
+) {
+    let mut demux = TsDemuxer::new();
+    let mut mapper = PacketMapper::new(fps);
+    let mut forwarder = Forwarder {
+        tx,
+        waiting_for_keyframe: false,
+        dropped: 0,
+    };
+    let mut started = Some(started);
+    let mut buf = vec![0u8; 256 * 1024];
+    let mut receiver_gone = false;
+    'read: loop {
+        let n = match stdout.read(&mut buf) {
+            Ok(0) | Err(_) => break,
+            Ok(n) => n,
+        };
+        let arrival = SessionClock::now();
+        for pes in demux.push(&buf[..n]) {
+            if let Some(s) = started.take() {
+                let _ = s.send(());
+            }
+            for packet in mapper.map(pes, arrival) {
+                if !forwarder.send(packet) {
+                    receiver_gone = true;
+                    break 'read;
+                }
+                if let Ok(mut h) = health.lock() {
+                    h.frames += 1;
+                }
+            }
+        }
+    }
+    if receiver_gone {
+        stop.cancel();
+    }
+    // Wait for the exit status (the stopper may already have killed the child).
+    let status = loop {
+        let polled = match child.lock() {
+            Ok(mut g) => g.as_mut().map(|c| c.try_wait()),
+            Err(_) => None,
+        };
+        match polled {
+            Some(Ok(Some(status))) => break Some(status),
+            Some(Ok(None)) => std::thread::sleep(Duration::from_millis(20)),
+            _ => break None,
+        }
+    };
+    if let Ok(mut h) = health.lock() {
+        h.running = false;
+        let failed = status.is_some_and(|s| !s.success());
+        if failed && !stop.is_cancelled() {
+            h.last_error = Some(
+                tail.summary()
+                    .unwrap_or_else(|| "ffmpeg exited unexpectedly".into()),
+            );
+        } else if !stop.is_cancelled() && h.last_error.is_none() {
+            h.last_error = Some("capture source ended".into());
+        }
+    }
+    if forwarder.dropped > 0 {
+        tracing::warn!(
+            dropped = forwarder.dropped,
+            "video packets dropped on a full channel"
+        );
+    }
+    // Dropping `forwarder` closes the channel and tells the engine capture ended.
+}
+
 #[async_trait]
-impl VideoCapturer for StubVideoCapturer {
+impl VideoCapturer for FfmpegVideoCapturer {
     async fn start(
         &mut self,
-        _: VideoConfig,
-        _: mpsc::Sender<EncodedPacket>,
-        _: CancellationToken,
+        config: VideoConfig,
+        packets: mpsc::Sender<EncodedPacket>,
+        cancel: CancellationToken,
     ) -> Result<()> {
-        Err(Error::NotImplemented("video capture"))
+        if self.running.is_some() {
+            return Err(Error::InvalidState("video capture already running"));
+        }
+        let display_size = match (&config.target, &self.display_size) {
+            (CaptureTarget::Display(index), Some(resolve)) => resolve(index),
+            _ => None,
+        };
+        let (args, pipeline) = build_args(&config, self.os, display_size)?;
+        tracing::info!(%pipeline, "starting video capture");
+        tracing::debug!(?args, "ffmpeg video arguments");
+        let mut child = self
+            .ffmpeg
+            .command()
+            .args(&args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|e| Error::backend(format!("cannot start ffmpeg: {e}")))?;
+        let stdout = child.stdout.take().expect("stdout piped");
+        let stderr = child.stderr.take().expect("stderr piped");
+        let stdin = child.stdin.take();
+        let tail = StderrTail::default();
+        tail.spawn_reader(stderr);
+        let child = Arc::new(Mutex::new(Some(child)));
+        let stop = cancel.child_token();
+        self.set_health(|h| {
+            *h = CaptureHealth {
+                running: true,
+                frames: 0,
+                last_error: None,
+                pipeline: pipeline.clone(),
+            };
+        });
+
+        let (started_tx, started_rx) = oneshot::channel();
+        let reader = {
+            let (health, stop, child, tail) = (
+                Arc::clone(&self.health),
+                stop.clone(),
+                Arc::clone(&child),
+                tail.clone(),
+            );
+            let fps = config.fps;
+            std::thread::Builder::new()
+                .name("video-reader".into())
+                .spawn(move || {
+                    reader_loop(stdout, fps, packets, started_tx, health, stop, child, tail)
+                })
+                .map_err(|e| Error::backend(format!("spawn reader: {e}")))?
+        };
+        {
+            let (stop, child) = (stop.clone(), Arc::clone(&child));
+            tokio::spawn(async move {
+                stop.cancelled().await;
+                let _ = tokio::task::spawn_blocking(move || {
+                    terminate(&child, stdin, Duration::from_secs(3))
+                })
+                .await;
+            });
+        }
+        self.running = Some(Running {
+            stop: stop.clone(),
+            reader: Some(reader),
+            child,
+        });
+
+        match tokio::time::timeout(Duration::from_secs(10), started_rx).await {
+            Ok(Ok(())) => Ok(()),
+            Ok(Err(_)) => {
+                // Reader ended before producing a packet: report FFmpeg's reason.
+                let _ = self.stop().await;
+                let reason = tail
+                    .summary()
+                    .unwrap_or_else(|| "ffmpeg exited before producing video".into());
+                self.set_health(|h| h.last_error = Some(reason.clone()));
+                Err(Error::backend(reason))
+            }
+            Err(_) => {
+                let _ = self.stop().await;
+                Err(Error::backend(
+                    "no video frames within 10 s (is the window minimized or closed?)",
+                ))
+            }
+        }
     }
+
     async fn stop(&mut self) -> Result<()> {
+        let Some(mut running) = self.running.take() else {
+            return Ok(());
+        };
+        running.stop.cancel();
+        if let Some(reader) = running.reader.take() {
+            tokio::task::spawn_blocking(move || {
+                let _ = reader.join();
+            })
+            .await
+            .map_err(|e| Error::backend(format!("join reader: {e}")))?;
+        }
+        if let Ok(mut guard) = running.child.lock() {
+            guard.take();
+        }
+        self.set_health(|h| h.running = false);
         Ok(())
     }
+
     fn replay_buffer(&mut self) -> &mut dyn ReplayBuffer {
         &mut self.replay
     }
+
     fn hardware_encoder(&self) -> &dyn HardwareEncoder {
         &self.encoder
+    }
+
+    fn health(&self) -> CaptureHealth {
+        self.health.lock().map(|h| h.clone()).unwrap_or_default()
+    }
+}
+
+impl Drop for FfmpegVideoCapturer {
+    fn drop(&mut self) {
+        if let Some(running) = self.running.take() {
+            running.stop.cancel();
+            if let Ok(mut guard) = running.child.lock()
+                && let Some(c) = guard.as_mut()
+            {
+                let _ = c.kill();
+                let _ = c.wait();
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use medalcraft_core::video::EncoderConfig;
+
+    fn config(target: CaptureTarget, backend: EncoderBackend, w: u32, h: u32) -> VideoConfig {
+        VideoConfig {
+            target,
+            width: w,
+            height: h,
+            fps: 60,
+            encoder: EncoderConfig {
+                backend,
+                codec: Codec::H264,
+                bitrate: 10_000_000,
+                keyframe_interval: Duration::from_secs(2),
+            },
+            draw_cursor: true,
+        }
+    }
+
+    fn joined(c: &VideoConfig, os: HostOs, size: Option<(u32, u32)>) -> String {
+        build_args(c, os, size).unwrap().0.join(" ")
+    }
+
+    #[test]
+    fn fits_aspect_ratio_without_upscaling() {
+        assert_eq!(fit_within((3440, 1440), (1920, 1080)), (1920, 802));
+        assert_eq!(fit_within((1920, 1080), (1920, 1080)), (1920, 1080));
+        assert_eq!(fit_within((1280, 720), (1920, 1080)), (1280, 720));
+        assert_eq!(fit_within((2560, 1440), (0, 0)), (2560, 1440));
+    }
+
+    #[test]
+    fn native_display_uses_desktop_duplication_with_zero_copy_nvenc() {
+        let c = config(
+            CaptureTarget::Display("0".into()),
+            EncoderBackend::Nvenc,
+            0,
+            0,
+        );
+        let a = joined(&c, HostOs::Windows, Some((2560, 1440)));
+        assert!(a.contains("-f lavfi -i ddagrab=output_idx=0:framerate=60:draw_mouse=1"));
+        assert!(!a.contains("hwdownload"));
+        assert!(a.contains("-c:v h264_nvenc"));
+        assert!(a.contains("-forced-idr 1"));
+        assert!(a.contains("-force_key_frames expr:gte(t,n_forced*2)"));
+        assert!(a.ends_with("-f mpegts -muxdelay 0 -muxpreload 0 -flush_packets 1 pipe:1"));
+    }
+
+    #[test]
+    fn scaled_display_uses_graphics_capture_with_exact_size() {
+        let c = config(
+            CaptureTarget::Display("1".into()),
+            EncoderBackend::Nvenc,
+            1920,
+            1080,
+        );
+        let a = joined(&c, HostOs::Windows, Some((3440, 1440)));
+        assert!(a.contains(
+            "gfxcapture=monitor_idx=1:max_framerate=60:capture_cursor=1:width=1920:height=802"
+        ));
+        // Display already within the box -> native Desktop Duplication.
+        let a = joined(&c, HostOs::Windows, Some((1920, 1080)));
+        assert!(a.contains("ddagrab=output_idx=1"));
+    }
+
+    #[test]
+    fn window_capture_escapes_executable_regex() {
+        let c = config(
+            CaptureTarget::Window("My Game.exe".into()),
+            EncoderBackend::Software,
+            0,
+            0,
+        );
+        let a = joined(&c, HostOs::Windows, None);
+        assert!(a.contains("gfxcapture=window_exe=^My Game\\\\\\\\.exe$:max_framerate=60"));
+        assert!(a.contains("-vf hwdownload,format=bgra,format=yuv420p -c:v libx264"));
+        let c = config(
+            CaptureTarget::Window("hwnd:0x1A".into()),
+            EncoderBackend::Amf,
+            0,
+            0,
+        );
+        assert!(joined(&c, HostOs::Windows, None).contains("gfxcapture=hwnd=26:"));
+    }
+
+    #[test]
+    fn qsv_maps_d3d11_frames() {
+        let c = config(
+            CaptureTarget::Display("0".into()),
+            EncoderBackend::QuickSync,
+            0,
+            0,
+        );
+        let a = joined(&c, HostOs::Windows, None);
+        assert!(a.contains("-vf hwmap=derive_device=qsv,format=qsv -c:v h264_qsv"));
+    }
+
+    #[test]
+    fn test_pattern_with_software_encoder() {
+        let c = config(
+            CaptureTarget::TestPattern,
+            EncoderBackend::Software,
+            640,
+            360,
+        );
+        let a = joined(&c, HostOs::Linux, None);
+        assert!(a.contains("testsrc2=size=640x360:rate=60"));
+        assert!(a.contains("-vf format=yuv420p -c:v libx264"));
+    }
+
+    #[test]
+    fn process_target_must_be_resolved() {
+        let c = config(
+            CaptureTarget::Process(medalcraft_core::media::ProcessIdentity {
+                pid: 1,
+                started_at_unix_ms: 0,
+            }),
+            EncoderBackend::Nvenc,
+            0,
+            0,
+        );
+        assert!(matches!(
+            build_args(&c, HostOs::Windows, None),
+            Err(Error::Unsupported(_))
+        ));
+    }
+
+    #[test]
+    fn mapper_buffers_until_offset_is_frozen() {
+        let mut m = PacketMapper::new(60);
+        let mut out = Vec::new();
+        for i in 0..40u64 {
+            let ticks = 126_000 + i * 1500; // 1.4 s start, 60 fps
+            let pes = ts::demux::PesPacket {
+                pid: 256,
+                stream_type: ts::STREAM_TYPE_H264,
+                pts: Some(ticks),
+                dts: Some(ticks),
+                random_access: i == 0,
+                data: vec![0, 0, 1, 0x41, 0],
+            };
+            let arrival = Duration::from_secs(100) + Duration::from_micros(i * 16_667 + 5_000);
+            let mapped = m.map(pes, arrival);
+            if i < 29 {
+                assert!(mapped.is_empty());
+            }
+            out.extend(mapped);
+        }
+        assert_eq!(out.len(), 40);
+        assert!(out[0].keyframe);
+        assert!(out.windows(2).all(|w| w[1].pts > w[0].pts));
+        // First frame maps close to its arrival minus the minimal latency.
+        let first = out[0].pts.as_secs_f64();
+        assert!((first - 100.0).abs() < 0.01, "{first}");
     }
 }

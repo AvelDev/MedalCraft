@@ -2839,10 +2839,15 @@ name = "medalcraft-capture"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "chrono",
  "ffmpeg-next",
  "medalcraft-core",
+ "serde",
+ "serde_json",
+ "tempfile",
  "tokio",
  "tokio-util",
+ "tracing",
 ]
 
 [[package]]

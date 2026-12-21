@@ -1,5 +1,11 @@
+//! Capture, encode, replay and export pipeline built on an out-of-process FFmpeg.
 pub mod audio;
+pub mod bitstream;
 pub mod encoder;
+pub mod ffmpeg;
+pub mod host;
+pub mod library;
 pub mod mux;
 pub mod replay;
+pub mod ts;
 pub mod video;

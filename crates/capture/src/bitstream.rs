@@ -1,0 +1,231 @@
+//! Minimal elementary-stream inspection: Annex B NAL units and ADTS frames.
+use medalcraft_core::media::Codec;
+
+/// Iterate NAL unit payloads (without start codes) of an Annex B byte stream.
+pub fn nal_units(data: &[u8]) -> impl Iterator<Item = &[u8]> {
+    let mut starts = Vec::new();
+    let mut i = 0;
+    while i + 3 <= data.len() {
+        if data[i] == 0 && data[i + 1] == 0 && data[i + 2] == 1 {
+            starts.push(i + 3);
+            i += 3;
+        } else {
+            i += 1;
+        }
+    }
+    let mut units = Vec::with_capacity(starts.len());
+    for (n, &start) in starts.iter().enumerate() {
+        let mut end = starts.get(n + 1).map_or(data.len(), |&next| next - 3);
+        // Trailing zero belongs to a 4-byte start code of the next unit.
+        while end > start && data[end - 1] == 0 && n + 1 < starts.len() {
+            end -= 1;
+        }
+        if end > start {
+            units.push(&data[start..end]);
+        }
+    }
+    units.into_iter()
+}
+
+fn nal_type(codec: Codec, nal: &[u8]) -> Option<u8> {
+    let first = *nal.first()?;
+    match codec {
+        Codec::H264 => Some(first & 0x1F),
+        Codec::Hevc => Some((first >> 1) & 0x3F),
+        _ => None,
+    }
+}
+
+/// True when the access unit starts a decodable sequence (H.264 IDR, HEVC IRAP).
+pub fn is_keyframe(codec: Codec, access_unit: &[u8]) -> bool {
+    match codec {
+        Codec::H264 => nal_units(access_unit).any(|n| nal_type(codec, n) == Some(5)),
+        Codec::Hevc => nal_units(access_unit).any(|n| matches!(nal_type(codec, n), Some(16..=23))),
+        Codec::Aac | Codec::Opus => true,
+        Codec::Av1 => false,
+    }
+}
+
+fn is_parameter_set(codec: Codec, nal: &[u8]) -> bool {
+    match (codec, nal_type(codec, nal)) {
+        (Codec::H264, Some(t)) => t == 7 || t == 8,
+        (Codec::Hevc, Some(t)) => (32..=34).contains(&t),
+        _ => false,
+    }
+}
+
+/// Parameter sets (SPS/PPS, plus VPS for HEVC) re-encoded with 4-byte start codes.
+pub fn parameter_sets(codec: Codec, access_unit: &[u8]) -> Vec<u8> {
+    let mut out = Vec::new();
+    for nal in nal_units(access_unit).filter(|n| is_parameter_set(codec, n)) {
+        out.extend_from_slice(&[0, 0, 0, 1]);
+        out.extend_from_slice(nal);
+    }
+    out
+}
+
+pub fn has_parameter_sets(codec: Codec, access_unit: &[u8]) -> bool {
+    nal_units(access_unit).any(|n| is_parameter_set(codec, n))
+}
+
+const ADTS_RATES: [u32; 13] = [
+    96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350,
+];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AdtsHeader {
+    pub sample_rate: u32,
+    pub channels: u8,
+    /// Whole frame including header.
+    pub frame_length: usize,
+    /// AAC frames (1024 samples each) in this ADTS frame.
+    pub raw_blocks: u8,
+}
+
+impl AdtsHeader {
+    pub fn parse(data: &[u8]) -> Option<Self> {
+        if data.len() < 7 || data[0] != 0xFF || data[1] & 0xF6 != 0xF0 {
+            return None;
+        }
+        let rate_index = usize::from((data[2] >> 2) & 0x0F);
+        let sample_rate = *ADTS_RATES.get(rate_index)?;
+        let channels = ((data[2] & 0x01) << 2) | (data[3] >> 6);
+        let frame_length = (usize::from(data[3] & 0x03) << 11)
+            | (usize::from(data[4]) << 3)
+            | (usize::from(data[5]) >> 5);
+        let header_len = if data[1] & 0x01 == 1 { 7 } else { 9 };
+        if frame_length < header_len {
+            return None;
+        }
+        Some(Self {
+            sample_rate,
+            channels,
+            frame_length,
+            raw_blocks: (data[6] & 0x03) + 1,
+        })
+    }
+    pub fn samples(&self) -> u32 {
+        u32::from(self.raw_blocks) * 1024
+    }
+}
+
+/// Total samples and format of a buffer made of whole ADTS frames.
+pub fn adts_summary(data: &[u8]) -> Option<(AdtsHeader, u32)> {
+    let mut offset = 0;
+    let mut first = None;
+    let mut samples = 0;
+    while offset < data.len() {
+        let header = AdtsHeader::parse(&data[offset..])?;
+        if offset + header.frame_length > data.len() {
+            return None;
+        }
+        first.get_or_insert(header);
+        samples += header.samples();
+        offset += header.frame_length;
+    }
+    first.map(|h| (h, samples))
+}
+
+/// Incremental splitter for an ADTS byte stream read from a pipe.
+#[derive(Default)]
+pub struct AdtsSplitter {
+    buffer: Vec<u8>,
+}
+
+impl AdtsSplitter {
+    pub fn push(&mut self, bytes: &[u8]) {
+        self.buffer.extend_from_slice(bytes);
+    }
+    /// Next complete frame. Skips garbage until a plausible sync word.
+    pub fn next_frame(&mut self) -> Option<(AdtsHeader, Vec<u8>)> {
+        loop {
+            let sync = self
+                .buffer
+                .windows(2)
+                .position(|w| w[0] == 0xFF && w[1] & 0xF6 == 0xF0)?;
+            if sync > 0 {
+                self.buffer.drain(..sync);
+            }
+            if self.buffer.len() < 7 {
+                return None;
+            }
+            match AdtsHeader::parse(&self.buffer) {
+                Some(h) if self.buffer.len() >= h.frame_length => {
+                    let frame: Vec<u8> = self.buffer.drain(..h.frame_length).collect();
+                    return Some((h, frame));
+                }
+                Some(_) => return None,
+                None => {
+                    self.buffer.drain(..1);
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use super::*;
+
+    pub fn adts_frame(payload_len: usize, rate_index: u8, channels: u8) -> Vec<u8> {
+        let len = payload_len + 7;
+        let mut f = vec![
+            0xFF,
+            0xF1,
+            (1 << 6) | (rate_index << 2) | (channels >> 2),
+            ((channels & 3) << 6) | ((len >> 11) as u8 & 0x03),
+            ((len >> 3) & 0xFF) as u8,
+            (((len & 7) as u8) << 5) | 0x1F,
+            0xFC,
+        ];
+        f.extend(std::iter::repeat_n(0xAB, payload_len));
+        f
+    }
+
+    #[test]
+    fn splits_nal_units_with_mixed_start_codes() {
+        let data = [
+            0, 0, 0, 1, 0x67, 1, 2, 0, 0, 1, 0x68, 3, 0, 0, 0, 1, 0x65, 9,
+        ];
+        let units: Vec<_> = nal_units(&data).collect();
+        assert_eq!(
+            units,
+            vec![&[0x67, 1, 2][..], &[0x68, 3][..], &[0x65, 9][..]]
+        );
+        assert!(is_keyframe(Codec::H264, &data));
+        assert!(has_parameter_sets(Codec::H264, &data));
+        assert_eq!(
+            parameter_sets(Codec::H264, &data),
+            vec![0, 0, 0, 1, 0x67, 1, 2, 0, 0, 0, 1, 0x68, 3]
+        );
+        assert!(!is_keyframe(Codec::H264, &[0, 0, 1, 0x41, 7]));
+    }
+
+    #[test]
+    fn detects_hevc_irap() {
+        // NAL type 19 (IDR_W_RADL) => first byte 19 << 1 = 0x26.
+        assert!(is_keyframe(Codec::Hevc, &[0, 0, 1, 0x26, 0x01, 0xAA]));
+        // NAL type 1 (TRAIL_R) => 0x02.
+        assert!(!is_keyframe(Codec::Hevc, &[0, 0, 1, 0x02, 0x01, 0xAA]));
+        assert!(has_parameter_sets(Codec::Hevc, &[0, 0, 1, 0x40, 0x01]));
+    }
+
+    #[test]
+    fn parses_adts_headers_and_stream() {
+        let f = adts_frame(100, 3, 2);
+        let h = AdtsHeader::parse(&f).unwrap();
+        assert_eq!((h.sample_rate, h.channels, h.frame_length), (48000, 2, 107));
+        let mut two = f.clone();
+        two.extend(adts_frame(50, 3, 2));
+        assert_eq!(adts_summary(&two).unwrap().1, 2048);
+
+        let mut s = AdtsSplitter::default();
+        s.push(&[0x00, 0x13]);
+        s.push(&two[..60]);
+        assert!(s.next_frame().is_none());
+        s.push(&two[60..]);
+        assert_eq!(s.next_frame().unwrap().1.len(), 107);
+        assert_eq!(s.next_frame().unwrap().1.len(), 57);
+        assert!(s.next_frame().is_none());
+    }
+}

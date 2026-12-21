@@ -1,0 +1,355 @@
+//! User settings DTO and validation. Loading from disk/environment lives in the engine.
+use crate::{Error, Result, hotkey::Hotkey, media::Codec};
+use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Settings {
+    pub capture: CaptureSettings,
+    pub replay: ReplaySettings,
+    pub clips: ClipSettings,
+    pub audio: AudioSettings,
+    pub detection: DetectionSettings,
+    pub cloud: CloudSettings,
+    pub ffmpeg: FfmpegSettings,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum TargetMode {
+    /// Whole monitor selected by `display`.
+    Display,
+    /// Window of the detected game; falls back to the display when none is running.
+    GameWindow,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum EncoderChoice {
+    /// First hardware encoder that passes a real runtime probe.
+    AutoHardware,
+    Nvenc,
+    Amf,
+    Qsv,
+    Vaapi,
+    MediaFoundation,
+    /// CPU encoder; only honoured with `allow_software_fallback` or chosen explicitly.
+    Software,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum CodecChoice {
+    H264,
+    Hevc,
+}
+
+impl CodecChoice {
+    pub fn codec(self) -> Codec {
+        match self {
+            Self::H264 => Codec::H264,
+            Self::Hevc => Codec::Hevc,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct CaptureSettings {
+    pub target: TargetMode,
+    /// Monitor index for display capture.
+    pub display: u32,
+    pub fps: u32,
+    /// Bounding box of the encoded picture; aspect ratio is preserved. 0 = native.
+    pub width: u32,
+    pub height: u32,
+    pub codec: CodecChoice,
+    pub encoder: EncoderChoice,
+    pub allow_software_fallback: bool,
+    pub bitrate: u32,
+    pub keyframe_interval_seconds: u32,
+    pub draw_cursor: bool,
+}
+
+impl Default for CaptureSettings {
+    fn default() -> Self {
+        Self {
+            target: TargetMode::Display,
+            display: 0,
+            fps: 60,
+            width: 1920,
+            height: 1080,
+            codec: CodecChoice::H264,
+            encoder: EncoderChoice::AutoHardware,
+            allow_software_fallback: false,
+            bitrate: 16_000_000,
+            keyframe_interval_seconds: 2,
+            draw_cursor: true,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct ReplaySettings {
+    pub duration_seconds: u32,
+    pub max_bytes: u64,
+}
+
+impl Default for ReplaySettings {
+    fn default() -> Self {
+        Self {
+            duration_seconds: 120,
+            max_bytes: 256 * 1024 * 1024,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct ClipSettings {
+    /// Empty = platform video directory + "MedalCraft".
+    pub directory: PathBuf,
+    /// Seconds saved by the hotkey; must fit in the replay buffer.
+    pub clip_seconds: u32,
+    pub hotkey: String,
+    /// Mix all audio tracks into one when exporting (tracks stay separate in the buffer).
+    pub mix_audio_on_export: bool,
+}
+
+impl Default for ClipSettings {
+    fn default() -> Self {
+        Self {
+            directory: PathBuf::new(),
+            clip_seconds: 30,
+            hotkey: "F8".into(),
+            mix_audio_on_export: false,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum GameAudio {
+    /// Per-process loopback of the detected game (Windows build >= 20348).
+    Application,
+    /// Loopback of the default output device.
+    System,
+    Off,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct AudioSettings {
+    pub separate_tracks: bool,
+    pub include_process_children: bool,
+    pub game_audio: GameAudio,
+    /// "off", "default" or a device identifier reported by the backend.
+    pub microphone: String,
+    pub bitrate: u32,
+}
+
+impl Default for AudioSettings {
+    fn default() -> Self {
+        Self {
+            separate_tracks: true,
+            include_process_children: true,
+            game_audio: GameAudio::System,
+            microphone: "off".into(),
+            bitrate: 160_000,
+        }
+    }
+}
+
+impl AudioSettings {
+    pub fn microphone_enabled(&self) -> bool {
+        !self.microphone.trim().is_empty() && !self.microphone.eq_ignore_ascii_case("off")
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Trigger {
+    /// Buffer only while a detected game runs.
+    Games,
+    /// Buffer from startup until stopped.
+    Always,
+    /// Only explicit start/stop commands.
+    Manual,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct DetectionSettings {
+    pub trigger: Trigger,
+    pub poll_interval_ms: u64,
+    /// Executable names treated as games (case-insensitive, e.g. "mygame.exe").
+    pub extra_games: Vec<String>,
+    /// Executable names never treated as games.
+    pub ignored: Vec<String>,
+}
+
+impl Default for DetectionSettings {
+    fn default() -> Self {
+        Self {
+            trigger: Trigger::Games,
+            poll_interval_ms: 2000,
+            extra_games: Vec::new(),
+            ignored: Vec::new(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct CloudSettings {
+    pub enabled: bool,
+    pub provider: String,
+    pub chunk_bytes: u64,
+    pub max_parallel_uploads: u32,
+    /// Public desktop OAuth client id; usually supplied via MEDALCRAFT_GOOGLE_CLIENT_ID.
+    pub client_id: String,
+    /// Drive folder name created on first upload.
+    pub folder_name: String,
+}
+
+impl Default for CloudSettings {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            provider: "google-drive".into(),
+            chunk_bytes: 8 * 1024 * 1024,
+            max_parallel_uploads: 1,
+            client_id: String::new(),
+            folder_name: "MedalCraft".into(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct FfmpegSettings {
+    /// Explicit ffmpeg binary; empty = MEDALCRAFT_FFMPEG or PATH lookup.
+    pub path: PathBuf,
+}
+
+const CHUNK_ALIGNMENT: u64 = 256 * 1024;
+
+impl Settings {
+    /// Reject values that would make the pipeline misbehave instead of clamping silently.
+    pub fn validate(&self) -> Result<()> {
+        let c = &self.capture;
+        if !(1..=240).contains(&c.fps) {
+            return Err(Error::config("capture.fps must be in 1..=240"));
+        }
+        for (name, v) in [("width", c.width), ("height", c.height)] {
+            if v != 0 && (!(64..=8192).contains(&v) || !v.is_multiple_of(2)) {
+                return Err(Error::config(format!(
+                    "capture.{name} must be 0 (native) or an even value in 64..=8192"
+                )));
+            }
+        }
+        if (c.width == 0) != (c.height == 0) {
+            return Err(Error::config(
+                "capture.width and capture.height must both be 0 or both be set",
+            ));
+        }
+        if !(500_000..=200_000_000).contains(&c.bitrate) {
+            return Err(Error::config("capture.bitrate must be in 0.5..=200 Mbit/s"));
+        }
+        if !(1..=10).contains(&c.keyframe_interval_seconds) {
+            return Err(Error::config(
+                "capture.keyframe_interval_seconds must be in 1..=10",
+            ));
+        }
+        // An explicit `encoder = "software"` is allowed; the flag only governs automatic fallback.
+        let r = &self.replay;
+        if !(5..=3600).contains(&r.duration_seconds) {
+            return Err(Error::config("replay.duration_seconds must be in 5..=3600"));
+        }
+        if r.max_bytes < 16 * 1024 * 1024 {
+            return Err(Error::config("replay.max_bytes must be at least 16 MiB"));
+        }
+        let k = &self.clips;
+        if k.clip_seconds == 0 || k.clip_seconds > r.duration_seconds {
+            return Err(Error::config(
+                "clips.clip_seconds must be in 1..=replay.duration_seconds",
+            ));
+        }
+        Hotkey::parse(&k.hotkey)?;
+        let a = &self.audio;
+        if !(32_000..=512_000).contains(&a.bitrate) {
+            return Err(Error::config("audio.bitrate must be in 32..=512 kbit/s"));
+        }
+        if !a.separate_tracks {
+            return Err(Error::config(
+                "audio.separate_tracks=false is not supported; use clips.mix_audio_on_export",
+            ));
+        }
+        let d = &self.detection;
+        if !(250..=60_000).contains(&d.poll_interval_ms) {
+            return Err(Error::config(
+                "detection.poll_interval_ms must be in 250..=60000",
+            ));
+        }
+        let cl = &self.cloud;
+        if cl.chunk_bytes == 0 || !cl.chunk_bytes.is_multiple_of(CHUNK_ALIGNMENT) {
+            return Err(Error::config(
+                "cloud.chunk_bytes must be a positive multiple of 256 KiB",
+            ));
+        }
+        if cl.max_parallel_uploads == 0 || cl.max_parallel_uploads > 4 {
+            return Err(Error::config("cloud.max_parallel_uploads must be in 1..=4"));
+        }
+        if cl.provider != "google-drive" {
+            return Err(Error::config(
+                "cloud.provider supports only \"google-drive\"",
+            ));
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn defaults_are_valid() {
+        Settings::default().validate().unwrap();
+    }
+
+    #[test]
+    fn rejects_odd_resolution_and_oversized_clip() {
+        let mut s = Settings::default();
+        s.capture.width = 1921;
+        assert!(matches!(s.validate(), Err(Error::InvalidConfig(_))));
+        let mut s = Settings::default();
+        s.clips.clip_seconds = 500;
+        assert!(s.validate().is_err());
+        let mut s = Settings::default();
+        s.cloud.chunk_bytes = 1000;
+        assert!(s.validate().is_err());
+        let mut s = Settings::default();
+        s.clips.hotkey = "Ctrl+Nope".into();
+        assert!(s.validate().is_err());
+    }
+
+    #[test]
+    fn native_resolution_requires_both_zero() {
+        let mut s = Settings::default();
+        s.capture.width = 0;
+        assert!(s.validate().is_err());
+        s.capture.height = 0;
+        s.validate().unwrap();
+    }
+
+    #[test]
+    fn microphone_flag() {
+        let mut a = AudioSettings::default();
+        assert!(!a.microphone_enabled());
+        a.microphone = "default".into();
+        assert!(a.microphone_enabled());
+    }
+}

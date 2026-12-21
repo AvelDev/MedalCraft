@@ -1,11 +1,204 @@
+//! Runtime encoder probe. An encoder counts only after a real test encode succeeds:
+//! the name being compiled into FFmpeg does not prove a driver or device exists.
+use crate::{ffmpeg::Ffmpeg, host::HostOs};
 use medalcraft_core::{
     Error, Result,
-    video::{EncoderCapability, HardwareEncoder},
+    media::Codec,
+    video::{EncoderBackend, EncoderCapability, HardwareEncoder},
 };
-#[derive(Default)]
-pub struct StubHardwareEncoder;
-impl HardwareEncoder for StubHardwareEncoder {
+use std::{
+    collections::HashSet,
+    process::Stdio,
+    sync::Mutex,
+    time::{Duration, Instant},
+};
+
+pub fn encoder_name(backend: EncoderBackend, codec: Codec) -> Option<&'static str> {
+    use Codec::*;
+    use EncoderBackend::*;
+    Some(match (backend, codec) {
+        (Nvenc, H264) => "h264_nvenc",
+        (Nvenc, Hevc) => "hevc_nvenc",
+        (Amf, H264) => "h264_amf",
+        (Amf, Hevc) => "hevc_amf",
+        (QuickSync, H264) => "h264_qsv",
+        (QuickSync, Hevc) => "hevc_qsv",
+        (Vaapi, H264) => "h264_vaapi",
+        (Vaapi, Hevc) => "hevc_vaapi",
+        (MediaFoundation, H264) => "h264_mf",
+        (MediaFoundation, Hevc) => "hevc_mf",
+        (Software, H264) => "libx264",
+        (Software, Hevc) => "libx265",
+        _ => return None,
+    })
+}
+
+pub fn candidate_backends(os: HostOs) -> &'static [EncoderBackend] {
+    use EncoderBackend::*;
+    match os {
+        HostOs::Windows => &[Nvenc, Amf, QuickSync, MediaFoundation, Software],
+        HostOs::Linux => &[Nvenc, Vaapi, QuickSync, Software],
+        HostOs::Other => &[Software],
+    }
+}
+
+/// Whether the capture graph hands GPU surfaces to this encoder without a CPU copy.
+pub fn gpu_import(os: HostOs, backend: EncoderBackend) -> bool {
+    os == HostOs::Windows && matches!(backend, EncoderBackend::Nvenc | EncoderBackend::Amf)
+}
+
+pub const VAAPI_DEVICE: &str = "/dev/dri/renderD128";
+
+/// Parse `ffmpeg -encoders` output into encoder names.
+pub fn parse_encoder_list(text: &str) -> HashSet<String> {
+    text.lines()
+        .filter_map(|line| {
+            let mut parts = line.split_whitespace();
+            let flags = parts.next()?;
+            let name = parts.next()?;
+            (flags.len() == 6 && flags.starts_with(['V', 'A', 'S']) && name != "=")
+                .then(|| name.to_owned())
+        })
+        .collect()
+}
+
+pub struct FfmpegEncoderProbe {
+    ffmpeg: Ffmpeg,
+    os: HostOs,
+    cache: Mutex<Option<Vec<EncoderCapability>>>,
+}
+
+impl FfmpegEncoderProbe {
+    pub fn new(ffmpeg: Ffmpeg) -> Self {
+        Self {
+            ffmpeg,
+            os: HostOs::current(),
+            cache: Mutex::new(None),
+        }
+    }
+
+    fn test_encode(ffmpeg: &Ffmpeg, backend: EncoderBackend, name: &str) -> bool {
+        let mut cmd = ffmpeg.command();
+        cmd.args(["-loglevel", "error", "-nostdin"]);
+        if backend == EncoderBackend::Vaapi {
+            cmd.args(["-vaapi_device", VAAPI_DEVICE]);
+        }
+        cmd.args([
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=black:s=1280x720:r=30",
+            "-frames:v",
+            "3",
+        ]);
+        if backend == EncoderBackend::Vaapi {
+            cmd.args(["-vf", "format=nv12,hwupload"]);
+        } else {
+            cmd.args(["-pix_fmt", "yuv420p"]);
+        }
+        cmd.args(["-c:v", name, "-f", "null", "-"]);
+        let Ok(mut child) = cmd
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+        else {
+            return false;
+        };
+        let deadline = Instant::now() + Duration::from_secs(15);
+        loop {
+            match child.try_wait() {
+                Ok(Some(status)) => return status.success(),
+                Ok(None) if Instant::now() < deadline => {
+                    std::thread::sleep(Duration::from_millis(25));
+                }
+                _ => {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return false;
+                }
+            }
+        }
+    }
+
+    fn probe(&self) -> Result<Vec<EncoderCapability>> {
+        let listing = self.ffmpeg.run(["-encoders"])?;
+        let available = parse_encoder_list(&String::from_utf8_lossy(&listing));
+        let mut jobs = Vec::new();
+        for &backend in candidate_backends(self.os) {
+            for codec in [Codec::H264, Codec::Hevc] {
+                let Some(name) = encoder_name(backend, codec) else {
+                    continue;
+                };
+                if !available.contains(name) {
+                    continue;
+                }
+                let ffmpeg = self.ffmpeg.clone();
+                jobs.push((
+                    backend,
+                    codec,
+                    std::thread::spawn(move || Self::test_encode(&ffmpeg, backend, name)),
+                ));
+            }
+        }
+        let mut caps: Vec<EncoderCapability> = Vec::new();
+        for (backend, codec, job) in jobs {
+            if !job.join().unwrap_or(false) {
+                tracing::info!(?backend, ?codec, "encoder failed runtime probe");
+                continue;
+            }
+            match caps.iter_mut().find(|c| c.backend == backend) {
+                Some(c) => c.codecs.push(codec),
+                None => caps.push(EncoderCapability {
+                    backend,
+                    codecs: vec![codec],
+                    gpu_import: gpu_import(self.os, backend),
+                }),
+            }
+        }
+        Ok(caps)
+    }
+}
+
+impl HardwareEncoder for FfmpegEncoderProbe {
     fn capabilities(&self) -> Result<Vec<EncoderCapability>> {
-        Err(Error::NotImplemented("hardware encoder probe"))
+        let mut cache = self
+            .cache
+            .lock()
+            .map_err(|_| Error::InvalidState("encoder probe cache poisoned"))?;
+        if let Some(caps) = cache.as_ref() {
+            return Ok(caps.clone());
+        }
+        let caps = self.probe()?;
+        *cache = Some(caps.clone());
+        Ok(caps)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_encoder_listing() {
+        let text = "Encoders:\n V..... = Video\n ------\n V....D h264_nvenc           NVIDIA NVENC\n A....D aac                  AAC\n V..... h264_qsv             QSV\n";
+        let set = parse_encoder_list(text);
+        assert!(set.contains("h264_nvenc"));
+        assert!(set.contains("aac"));
+        assert!(set.contains("h264_qsv"));
+        assert!(!set.contains("="));
+        assert!(!set.contains("------"));
+    }
+
+    #[test]
+    fn names_and_candidates() {
+        assert_eq!(
+            encoder_name(EncoderBackend::Amf, Codec::Hevc),
+            Some("hevc_amf")
+        );
+        assert_eq!(encoder_name(EncoderBackend::Nvenc, Codec::Aac), None);
+        assert!(!candidate_backends(HostOs::Linux).contains(&EncoderBackend::Amf));
+        assert!(gpu_import(HostOs::Windows, EncoderBackend::Nvenc));
+        assert!(!gpu_import(HostOs::Linux, EncoderBackend::Nvenc));
     }
 }

@@ -1,6 +1,6 @@
 use crate::{
     Result,
-    media::{Clip, Codec, EncodedPacket, ProcessIdentity},
+    media::{Clip, Codec, EncodedPacket, MuxOptions, ProcessIdentity},
 };
 use async_trait::async_trait;
 use std::{path::PathBuf, time::Duration};
@@ -13,14 +13,76 @@ pub enum EncoderBackend {
     Vaapi,
     Amf,
     QuickSync,
+    MediaFoundation,
     Software,
 }
+
+impl EncoderBackend {
+    pub fn is_hardware(self) -> bool {
+        !matches!(self, Self::Software)
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct EncoderCapability {
     pub backend: EncoderBackend,
     pub codecs: Vec<Codec>,
     pub gpu_import: bool,
 }
+
+/// Resolve the configured encoder against probed capabilities. Hardware first; the
+/// software encoder is used only when chosen explicitly or allowed as a fallback.
+pub fn select_encoder(
+    choice: crate::config::EncoderChoice,
+    codec: Codec,
+    allow_software_fallback: bool,
+    capabilities: &[EncoderCapability],
+) -> Result<EncoderBackend> {
+    use crate::config::EncoderChoice as C;
+    let supports = |backend: EncoderBackend| {
+        capabilities
+            .iter()
+            .any(|c| c.backend == backend && c.codecs.contains(&codec))
+    };
+    let wanted = match choice {
+        C::AutoHardware => None,
+        C::Nvenc => Some(EncoderBackend::Nvenc),
+        C::Amf => Some(EncoderBackend::Amf),
+        C::Qsv => Some(EncoderBackend::QuickSync),
+        C::Vaapi => Some(EncoderBackend::Vaapi),
+        C::MediaFoundation => Some(EncoderBackend::MediaFoundation),
+        C::Software => Some(EncoderBackend::Software),
+    };
+    if let Some(backend) = wanted {
+        if supports(backend) {
+            return Ok(backend);
+        }
+        if !(allow_software_fallback && supports(EncoderBackend::Software)) {
+            return Err(crate::Error::unsupported(format!(
+                "{backend:?} encoder for {codec:?} did not pass the runtime probe"
+            )));
+        }
+        return Ok(EncoderBackend::Software);
+    }
+    const ORDER: [EncoderBackend; 5] = [
+        EncoderBackend::Nvenc,
+        EncoderBackend::Amf,
+        EncoderBackend::QuickSync,
+        EncoderBackend::Vaapi,
+        EncoderBackend::MediaFoundation,
+    ];
+    if let Some(backend) = ORDER.into_iter().find(|b| supports(*b)) {
+        return Ok(backend);
+    }
+    if allow_software_fallback && supports(EncoderBackend::Software) {
+        return Ok(EncoderBackend::Software);
+    }
+    Err(crate::Error::unsupported(format!(
+        "no hardware {codec:?} encoder passed the runtime probe; \
+         set capture.allow_software_fallback = true to use the CPU"
+    )))
+}
+
 #[derive(Clone, Debug)]
 pub struct EncoderConfig {
     pub backend: EncoderBackend,
@@ -28,31 +90,63 @@ pub struct EncoderConfig {
     pub bitrate: u32,
     pub keyframe_interval: Duration,
 }
-#[derive(Clone, Debug)]
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum CaptureTarget {
     /// Backend must resolve it to a permitted native source; not a universal window handle.
     Process(ProcessIdentity),
     PortalSelection,
+    /// Monitor index as understood by the backend ("0", "1", ...).
     Display(String),
+    /// Backend-specific window selector (Windows: executable name, X11: window id).
     Window(String),
+    /// Synthetic moving pattern; for diagnostics and headless tests, no capture permission.
+    TestPattern,
 }
+
 #[derive(Clone, Debug)]
 pub struct VideoConfig {
     pub target: CaptureTarget,
+    /// Bounding box; 0 keeps the native size. Aspect ratio is preserved.
     pub width: u32,
     pub height: u32,
     pub fps: u32,
     pub encoder: EncoderConfig,
+    pub draw_cursor: bool,
 }
+
 #[derive(Clone, Debug)]
 pub struct ReplayConfig {
     pub duration: Duration,
     pub max_bytes: usize,
 }
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ReplayStats {
+    /// Span between the oldest retained keyframe and the newest packet.
+    pub buffered: Duration,
+    pub bytes: usize,
+    pub packets: usize,
+    pub gops: usize,
+    /// Packets rejected because they could not start or extend a decodable GOP.
+    pub dropped_packets: u64,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct CaptureHealth {
+    pub running: bool,
+    pub frames: u64,
+    pub last_error: Option<String>,
+    /// Concrete encoder/source description for UI (e.g. "ddagrab → h264_nvenc").
+    pub pipeline: String,
+}
+
 /// Native frame lifetime, device, fences and thread affinity stay inside the adapter.
 /// This contract emits encoded packets, never copies raw GPU frames through Tokio.
 #[async_trait]
 pub trait VideoCapturer: Send {
+    /// Start capture and return once the pipeline is running. Packets flow on
+    /// `packets` until `cancel`, `stop` or a backend failure closes the channel.
     async fn start(
         &mut self,
         config: VideoConfig,
@@ -62,17 +156,28 @@ pub trait VideoCapturer: Send {
     async fn stop(&mut self) -> Result<()>;
     fn replay_buffer(&mut self) -> &mut dyn ReplayBuffer;
     fn hardware_encoder(&self) -> &dyn HardwareEncoder;
+    fn health(&self) -> CaptureHealth {
+        CaptureHealth::default()
+    }
 }
+
 pub trait HardwareEncoder: Send + Sync {
     /// Probe runtime drivers, device and codec support. No silent software fallback.
     fn capabilities(&self) -> Result<Vec<EncoderCapability>>;
 }
+
 #[async_trait]
 pub trait ReplayBuffer: Send {
     fn configure(&mut self, config: ReplayConfig) -> Result<()>;
     /// Evict whole GOPs within both limits. Audio/video share the same clock.
     fn push(&mut self, packet: EncodedPacket) -> Result<()>;
+    /// Copy (cheap `Arc` clones) of a decodable GOP-aligned range ending at the newest
+    /// packet. Callers mux the result off the capture path.
+    fn snapshot(&self, duration: Duration) -> Result<Vec<EncodedPacket>>;
     /// Snapshot a decodable GOP-aligned range; mux off the capture thread.
     async fn save_last(&mut self, duration: Duration, destination: PathBuf) -> Result<Clip>;
     fn clear(&mut self);
+    fn stats(&self) -> ReplayStats;
+    /// Options applied by `save_last`.
+    fn set_mux_options(&mut self, _options: MuxOptions) {}
 }

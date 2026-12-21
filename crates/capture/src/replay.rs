@@ -1,22 +1,329 @@
+//! In-memory ring of encoded GOPs plus the audio packets that overlap them.
 use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
-    media::{Clip, EncodedPacket},
-    video::{ReplayBuffer, ReplayConfig},
+    media::{Clip, ClipMuxer, EncodedPacket, MuxOptions},
+    video::{ReplayBuffer, ReplayConfig, ReplayStats},
 };
-use std::{path::PathBuf, time::Duration};
-#[derive(Default)]
-pub struct StubReplayBuffer;
+use std::{collections::VecDeque, path::PathBuf, sync::Arc, time::Duration};
+
+struct Gop {
+    start: Duration,
+    end: Duration,
+    bytes: usize,
+    packets: Vec<EncodedPacket>,
+}
+
+/// Keeps whole GOPs so every snapshot starts on a keyframe. Eviction keeps at least
+/// `duration` of video when the byte budget allows it; the byte limit always wins.
+pub struct GopReplayBuffer {
+    config: ReplayConfig,
+    gops: VecDeque<Gop>,
+    audio: VecDeque<EncodedPacket>,
+    audio_bytes: usize,
+    video_bytes: usize,
+    dropped: u64,
+    muxer: Option<Arc<dyn ClipMuxer>>,
+    mux_options: MuxOptions,
+}
+
+impl Default for GopReplayBuffer {
+    fn default() -> Self {
+        Self::new(ReplayConfig {
+            duration: Duration::from_secs(120),
+            max_bytes: 256 * 1024 * 1024,
+        })
+    }
+}
+
+impl GopReplayBuffer {
+    pub fn new(config: ReplayConfig) -> Self {
+        Self {
+            config,
+            gops: VecDeque::new(),
+            audio: VecDeque::new(),
+            audio_bytes: 0,
+            video_bytes: 0,
+            dropped: 0,
+            muxer: None,
+            mux_options: MuxOptions::default(),
+        }
+    }
+
+    /// Muxer used by `save_last`. The engine normally snapshots and muxes itself.
+    pub fn with_muxer(mut self, muxer: Arc<dyn ClipMuxer>) -> Self {
+        self.muxer = Some(muxer);
+        self
+    }
+
+    fn total_bytes(&self) -> usize {
+        self.audio_bytes + self.video_bytes
+    }
+
+    fn newest_end(&self) -> Option<Duration> {
+        self.gops.back().map(|g| g.end)
+    }
+
+    fn evict(&mut self) {
+        if let Some(newest) = self.newest_end() {
+            while self.gops.len() > 1
+                && newest.saturating_sub(self.gops[1].start) >= self.config.duration
+            {
+                self.pop_gop();
+            }
+            while self.gops.len() > 1 && self.total_bytes() > self.config.max_bytes {
+                self.pop_gop();
+            }
+            let floor = self.gops.front().map_or(Duration::ZERO, |g| g.start);
+            while self.audio.front().is_some_and(|a| a.end() <= floor) {
+                self.pop_audio();
+            }
+        } else {
+            // Audio without video: keep only the configured window.
+            let newest = self.audio.iter().map(EncodedPacket::end).max();
+            if let Some(newest) = newest {
+                let floor = newest.saturating_sub(self.config.duration);
+                while self.audio.front().is_some_and(|a| a.end() <= floor) {
+                    self.pop_audio();
+                }
+            }
+        }
+        while self.total_bytes() > self.config.max_bytes && !self.audio.is_empty() {
+            self.pop_audio();
+        }
+    }
+
+    fn pop_gop(&mut self) {
+        if let Some(g) = self.gops.pop_front() {
+            self.video_bytes -= g.bytes;
+        }
+    }
+
+    fn pop_audio(&mut self) {
+        if let Some(a) = self.audio.pop_front() {
+            self.audio_bytes -= a.data.len();
+        }
+    }
+}
+
 #[async_trait]
-impl ReplayBuffer for StubReplayBuffer {
-    fn configure(&mut self, _: ReplayConfig) -> Result<()> {
-        Err(Error::NotImplemented("replay configuration"))
+impl ReplayBuffer for GopReplayBuffer {
+    fn configure(&mut self, config: ReplayConfig) -> Result<()> {
+        if config.duration.is_zero() || config.max_bytes == 0 {
+            return Err(Error::config("replay duration and byte budget must be > 0"));
+        }
+        self.config = config;
+        self.evict();
+        Ok(())
     }
-    fn push(&mut self, _: EncodedPacket) -> Result<()> {
-        Err(Error::NotImplemented("GOP ring"))
+
+    fn push(&mut self, packet: EncodedPacket) -> Result<()> {
+        let size = packet.data.len();
+        if packet.codec.is_video() {
+            if packet.keyframe {
+                self.gops.push_back(Gop {
+                    start: packet.pts.min(packet.dts),
+                    end: packet.end(),
+                    bytes: size,
+                    packets: vec![packet],
+                });
+            } else if let Some(gop) = self.gops.back_mut() {
+                gop.end = gop.end.max(packet.end());
+                gop.bytes += size;
+                gop.packets.push(packet);
+            } else {
+                // Not decodable without its keyframe.
+                self.dropped += 1;
+                return Ok(());
+            }
+            self.video_bytes += size;
+        } else {
+            self.audio_bytes += size;
+            self.audio.push_back(packet);
+        }
+        self.evict();
+        Ok(())
     }
-    async fn save_last(&mut self, _: Duration, _: PathBuf) -> Result<Clip> {
-        Err(Error::NotImplemented("clip snapshot"))
+
+    fn snapshot(&self, duration: Duration) -> Result<Vec<EncodedPacket>> {
+        let end = self
+            .newest_end()
+            .ok_or(Error::InvalidState("replay buffer has no video yet"))?;
+        let target = end.saturating_sub(duration);
+        let first = self
+            .gops
+            .iter()
+            .rposition(|g| g.start <= target)
+            .unwrap_or(0);
+        let start = self.gops[first].start;
+        let mut packets: Vec<EncodedPacket> = self
+            .gops
+            .iter()
+            .skip(first)
+            .flat_map(|g| g.packets.iter().cloned())
+            .collect();
+        packets.extend(
+            self.audio
+                .iter()
+                .filter(|a| a.pts >= start && a.pts < end)
+                .cloned(),
+        );
+        packets.sort_by_key(|p| p.dts);
+        Ok(packets)
     }
-    fn clear(&mut self) {}
+
+    async fn save_last(&mut self, duration: Duration, destination: PathBuf) -> Result<Clip> {
+        let muxer = self
+            .muxer
+            .clone()
+            .ok_or(Error::NotImplemented("replay buffer has no muxer attached"))?;
+        let packets = self.snapshot(duration)?;
+        muxer
+            .write(packets, destination, self.mux_options.clone())
+            .await
+    }
+
+    fn clear(&mut self) {
+        self.gops.clear();
+        self.audio.clear();
+        self.audio_bytes = 0;
+        self.video_bytes = 0;
+    }
+
+    fn stats(&self) -> ReplayStats {
+        let buffered = match (self.gops.front(), self.newest_end()) {
+            (Some(first), Some(end)) => end.saturating_sub(first.start),
+            _ => Duration::ZERO,
+        };
+        ReplayStats {
+            buffered,
+            bytes: self.total_bytes(),
+            packets: self.gops.iter().map(|g| g.packets.len()).sum::<usize>() + self.audio.len(),
+            gops: self.gops.len(),
+            dropped_packets: self.dropped,
+        }
+    }
+
+    fn set_mux_options(&mut self, options: MuxOptions) {
+        self.mux_options = options;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use medalcraft_core::media::{Codec, TrackId};
+
+    const FRAME: Duration = Duration::from_millis(100);
+
+    fn video(i: u64, key: bool, size: usize) -> EncodedPacket {
+        EncodedPacket {
+            track: TrackId::VIDEO,
+            codec: Codec::H264,
+            pts: FRAME * i as u32,
+            dts: FRAME * i as u32,
+            duration: FRAME,
+            keyframe: key,
+            data: vec![0u8; size].into(),
+        }
+    }
+
+    fn audio(ms: u64) -> EncodedPacket {
+        EncodedPacket {
+            track: TrackId::GAME_AUDIO,
+            codec: Codec::Aac,
+            pts: Duration::from_millis(ms),
+            dts: Duration::from_millis(ms),
+            duration: Duration::from_millis(21),
+            keyframe: true,
+            data: vec![1u8; 10].into(),
+        }
+    }
+
+    fn buffer(seconds: u64, max_bytes: usize) -> GopReplayBuffer {
+        GopReplayBuffer::new(ReplayConfig {
+            duration: Duration::from_secs(seconds),
+            max_bytes,
+        })
+    }
+
+    /// GOP of 10 frames (1 s) starting with a keyframe.
+    fn feed(buf: &mut GopReplayBuffer, frames: u64) {
+        for i in 0..frames {
+            buf.push(video(i, i % 10 == 0, 100)).unwrap();
+        }
+    }
+
+    #[test]
+    fn drops_leading_non_keyframes() {
+        let mut b = buffer(5, 1 << 20);
+        b.push(video(0, false, 10)).unwrap();
+        b.push(video(1, false, 10)).unwrap();
+        assert_eq!(b.stats().dropped_packets, 2);
+        assert!(b.snapshot(Duration::from_secs(1)).is_err());
+        b.push(video(2, true, 10)).unwrap();
+        assert_eq!(b.snapshot(Duration::from_secs(1)).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn evicts_whole_gops_by_duration() {
+        let mut b = buffer(3, 1 << 20);
+        feed(&mut b, 100); // 10 s
+        let s = b.stats();
+        // Keeps >= 3 s but less than 3 s + one GOP.
+        assert!(s.buffered >= Duration::from_secs(3), "{s:?}");
+        assert!(s.buffered < Duration::from_secs(4), "{s:?}");
+        let snap = b.snapshot(Duration::from_secs(60)).unwrap();
+        assert!(snap[0].keyframe);
+    }
+
+    #[test]
+    fn byte_limit_wins_over_duration() {
+        let mut b = buffer(60, 2500); // each GOP = 1000 bytes
+        feed(&mut b, 100);
+        let s = b.stats();
+        assert!(s.bytes <= 2500, "{s:?}");
+        assert_eq!(s.gops, 2);
+    }
+
+    #[test]
+    fn snapshot_is_gop_aligned_and_includes_overlapping_audio() {
+        let mut b = buffer(10, 1 << 20);
+        feed(&mut b, 50); // 0..5 s, keyframes every 1 s
+        for ms in (0..5000).step_by(500) {
+            b.push(audio(ms)).unwrap();
+        }
+        // Request 2.5 s from end (5.0 s): target 2.5 s -> GOP starting at 2.0 s.
+        let snap = b.snapshot(Duration::from_millis(2500)).unwrap();
+        let first_video = snap.iter().find(|p| p.codec.is_video()).unwrap();
+        assert!(first_video.keyframe);
+        assert_eq!(first_video.pts, Duration::from_secs(2));
+        assert!(snap.iter().all(|p| p.pts >= Duration::from_secs(2)));
+        let audio_count = snap.iter().filter(|p| !p.codec.is_video()).count();
+        assert_eq!(audio_count, 6); // 2000..=4500 ms
+        assert!(snap.windows(2).all(|w| w[0].dts <= w[1].dts));
+    }
+
+    #[test]
+    fn old_audio_is_evicted_with_its_gop() {
+        let mut b = buffer(2, 1 << 20);
+        b.push(audio(0)).unwrap();
+        feed(&mut b, 60);
+        assert!(
+            b.snapshot(Duration::from_secs(100))
+                .unwrap()
+                .iter()
+                .all(|p| p.codec.is_video())
+        );
+    }
+
+    #[test]
+    fn clear_resets_counters() {
+        let mut b = buffer(5, 1 << 20);
+        feed(&mut b, 20);
+        b.push(audio(100)).unwrap();
+        b.clear();
+        assert_eq!(b.stats().bytes, 0);
+        assert_eq!(b.stats().gops, 0);
+    }
 }

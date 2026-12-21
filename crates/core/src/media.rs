@@ -1,15 +1,25 @@
+use crate::Result;
+use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use std::{path::PathBuf, time::Duration};
 
 /// PID plus birth time prevents PID reuse from selecting another process.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct ProcessIdentity {
     pub pid: u32,
     pub started_at_unix_ms: u64,
 }
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct TrackId(pub u32);
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+
+impl TrackId {
+    pub const VIDEO: TrackId = TrackId(0);
+    pub const GAME_AUDIO: TrackId = TrackId(1);
+    pub const MICROPHONE: TrackId = TrackId(2);
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Codec {
     H264,
     Hevc,
@@ -17,6 +27,13 @@ pub enum Codec {
     Aac,
     Opus,
 }
+
+impl Codec {
+    pub fn is_video(self) -> bool {
+        matches!(self, Self::H264 | Self::Hevc | Self::Av1)
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct EncodedPacket {
     pub track: TrackId,
@@ -28,9 +45,36 @@ pub struct EncodedPacket {
     pub keyframe: bool,
     pub data: std::sync::Arc<[u8]>,
 }
+
+impl EncodedPacket {
+    pub fn end(&self) -> Duration {
+        self.pts + self.duration
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Clip {
     pub path: PathBuf,
     pub duration: Duration,
     pub tracks: Vec<TrackId>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct MuxOptions {
+    /// Downmix every audio track into one when writing the clip.
+    pub mix_audio: bool,
+    /// Human-readable stream titles stored in the container.
+    pub track_titles: Vec<(TrackId, String)>,
+}
+
+/// Initialize codec extradata, rebase timestamps, write a temporary file, then atomic rename.
+/// Runs on a worker task, never on a capture thread.
+#[async_trait]
+pub trait ClipMuxer: Send + Sync {
+    async fn write(
+        &self,
+        packets: Vec<EncodedPacket>,
+        destination: PathBuf,
+        options: MuxOptions,
+    ) -> Result<Clip>;
 }

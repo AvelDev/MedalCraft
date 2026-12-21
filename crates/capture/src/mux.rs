@@ -1,11 +1,388 @@
-use async_trait::async_trait;
-use medalcraft_core::{
-    Result,
-    media::{Clip, EncodedPacket},
+//! Clip export: rebase timestamps, write MPEG-TS into FFmpeg's stdin, remux to MP4 in a
+//! temporary file next to the destination and atomically rename it on success.
+use crate::{
+    bitstream,
+    ffmpeg::{Ffmpeg, StderrTail},
+    ts::{
+        self,
+        mux::{EsConfig, MuxPacket, TsMuxer},
+    },
 };
-use std::path::PathBuf;
-/// Initialize codec extradata, rebase timestamps, write a temporary file, then atomic rename.
+use async_trait::async_trait;
+pub use medalcraft_core::media::ClipMuxer;
+use medalcraft_core::{
+    Error, Result,
+    media::{Clip, Codec, EncodedPacket, MuxOptions, TrackId},
+};
+use std::{
+    collections::BTreeMap,
+    io::Write,
+    path::{Path, PathBuf},
+    process::Stdio,
+    time::Duration,
+};
+
+/// Offset added after rebasing so PCR (which runs ahead of DTS) stays non-negative.
+const START_OFFSET_TICKS: u64 = ts::CLOCK_HZ;
+const WRITE_BATCH: usize = 1 << 20;
+
+#[derive(Clone)]
+pub struct FfmpegClipMuxer {
+    ffmpeg: Ffmpeg,
+}
+
+impl FfmpegClipMuxer {
+    pub fn new(ffmpeg: Ffmpeg) -> Self {
+        Self { ffmpeg }
+    }
+}
+
+/// Layout of a clip: one video track first, then audio tracks in TrackId order.
+struct Plan {
+    tracks: Vec<(TrackId, Codec)>,
+    start: Duration,
+    end: Duration,
+}
+
+fn plan(packets: &[EncodedPacket]) -> Result<Plan> {
+    let first_key = packets
+        .iter()
+        .find(|p| p.codec.is_video() && p.keyframe)
+        .ok_or_else(|| Error::format("clip has no video keyframe"))?;
+    let mut tracks: BTreeMap<TrackId, Codec> = BTreeMap::new();
+    for p in packets {
+        if ts::stream_type_for_codec(p.codec).is_none() {
+            return Err(Error::unsupported(format!(
+                "{:?} cannot be exported yet",
+                p.codec
+            )));
+        }
+        tracks.entry(p.track).or_insert(p.codec);
+    }
+    let video_count = tracks.values().filter(|c| c.is_video()).count();
+    if video_count != 1 {
+        return Err(Error::format(format!(
+            "clip must have exactly one video track, found {video_count}"
+        )));
+    }
+    let mut ordered: Vec<(TrackId, Codec)> = tracks.into_iter().collect();
+    ordered.sort_by_key(|(id, codec)| (!codec.is_video(), *id));
+    let start = packets
+        .iter()
+        .map(|p| p.dts.min(p.pts))
+        .min()
+        .unwrap_or(first_key.dts);
+    let end = packets
+        .iter()
+        .filter(|p| p.codec.is_video())
+        .map(EncodedPacket::end)
+        .max()
+        .unwrap_or(start);
+    Ok(Plan {
+        tracks: ordered,
+        start,
+        end,
+    })
+}
+
+/// Serialize packets into a transport stream. Packets before the first video keyframe
+/// are skipped and parameter sets are re-inserted into keyframes that lack them.
+pub fn write_transport_stream(
+    packets: &[EncodedPacket],
+    mut sink: impl FnMut(&[u8]) -> Result<()>,
+) -> Result<(Vec<(TrackId, Codec)>, Duration)> {
+    let plan = plan(packets)?;
+    let configs = plan
+        .tracks
+        .iter()
+        .map(|(_, codec)| EsConfig {
+            stream_type: ts::stream_type_for_codec(*codec).expect("checked in plan"),
+            is_video: codec.is_video(),
+        })
+        .collect();
+    let mut muxer = TsMuxer::new(configs);
+    let mut sorted: Vec<&EncodedPacket> = packets.iter().collect();
+    sorted.sort_by_key(|p| p.dts);
+    let first_key_dts = sorted
+        .iter()
+        .find(|p| p.codec.is_video() && p.keyframe)
+        .map(|p| p.dts)
+        .unwrap_or(plan.start);
+    let to_ticks =
+        |d: Duration| ts::duration_to_ticks(d.saturating_sub(plan.start)) + START_OFFSET_TICKS;
+    let mut parameter_sets: Option<Vec<u8>> = None;
+    let mut buffer = Vec::with_capacity(WRITE_BATCH + 64 * 1024);
+    for p in sorted {
+        if p.dts < first_key_dts && p.codec.is_video() {
+            continue;
+        }
+        let stream = plan
+            .tracks
+            .iter()
+            .position(|(id, _)| *id == p.track)
+            .expect("track in plan");
+        let mut data: std::borrow::Cow<'_, [u8]> = std::borrow::Cow::Borrowed(&p.data);
+        if p.codec.is_video() && p.keyframe {
+            if bitstream::has_parameter_sets(p.codec, &p.data) {
+                parameter_sets = Some(bitstream::parameter_sets(p.codec, &p.data));
+            } else if let Some(ps) = &parameter_sets {
+                let mut owned = ps.clone();
+                owned.extend_from_slice(&p.data);
+                data = std::borrow::Cow::Owned(owned);
+            }
+        }
+        muxer.write(
+            MuxPacket {
+                stream,
+                pts: to_ticks(p.pts),
+                dts: to_ticks(p.dts),
+                keyframe: p.keyframe,
+                data: &data,
+            },
+            &mut buffer,
+        );
+        if buffer.len() >= WRITE_BATCH {
+            sink(&buffer)?;
+            buffer.clear();
+        }
+    }
+    if !buffer.is_empty() {
+        sink(&buffer)?;
+    }
+    Ok((plan.tracks, plan.end.saturating_sub(plan.start)))
+}
+
+fn temp_path(destination: &Path) -> PathBuf {
+    let name = destination
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "clip.mp4".into());
+    destination.with_file_name(format!(".{name}.partial"))
+}
+
+fn ffmpeg_args(tracks: &[(TrackId, Codec)], options: &MuxOptions, output: &Path) -> Vec<String> {
+    let audio_count = tracks.iter().filter(|(_, c)| !c.is_video()).count();
+    let mut args: Vec<String> = [
+        "-loglevel",
+        "error",
+        "-nostdin",
+        "-f",
+        "mpegts",
+        "-i",
+        "pipe:0",
+        "-map",
+        "0:v:0",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .collect();
+    if options.mix_audio && audio_count > 1 {
+        let inputs: String = (0..audio_count).map(|i| format!("[0:a:{i}]")).collect();
+        args.extend([
+            "-filter_complex".into(),
+            format!("{inputs}amix=inputs={audio_count}:duration=longest:normalize=0[mix]"),
+            "-map".into(),
+            "[mix]".into(),
+            "-c:v".into(),
+            "copy".into(),
+            "-c:a".into(),
+            "aac".into(),
+            "-b:a".into(),
+            "192k".into(),
+        ]);
+    } else {
+        if audio_count > 0 {
+            args.extend(["-map".into(), "0:a".into()]);
+        }
+        args.extend(["-c".into(), "copy".into()]);
+        let mut audio_index = 0;
+        for (id, codec) in tracks {
+            if codec.is_video() {
+                continue;
+            }
+            if let Some((_, title)) = options.track_titles.iter().find(|(t, _)| t == id) {
+                // MP4 keeps `title` as a `name` atom; players show the handler name.
+                for key in ["title", "handler_name"] {
+                    args.push(format!("-metadata:s:a:{audio_index}"));
+                    args.push(format!("{key}={title}"));
+                }
+            }
+            audio_index += 1;
+        }
+    }
+    args.extend([
+        "-movflags".into(),
+        "+faststart".into(),
+        "-f".into(),
+        "mp4".into(),
+        "-y".into(),
+        output.to_string_lossy().into_owned(),
+    ]);
+    args
+}
+
 #[async_trait]
-pub trait ClipMuxer: Send {
-    async fn write(&mut self, packets: Vec<EncodedPacket>, destination: PathBuf) -> Result<Clip>;
+impl ClipMuxer for FfmpegClipMuxer {
+    async fn write(
+        &self,
+        packets: Vec<EncodedPacket>,
+        destination: PathBuf,
+        options: MuxOptions,
+    ) -> Result<Clip> {
+        let ffmpeg = self.ffmpeg.clone();
+        tokio::task::spawn_blocking(move || mux_blocking(&ffmpeg, &packets, &destination, &options))
+            .await
+            .map_err(|e| Error::backend(format!("mux task panicked: {e}")))?
+    }
+}
+
+fn mux_blocking(
+    ffmpeg: &Ffmpeg,
+    packets: &[EncodedPacket],
+    destination: &Path,
+    options: &MuxOptions,
+) -> Result<Clip> {
+    let tracks = plan(packets)?.tracks;
+    if let Some(parent) = destination.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let temp = temp_path(destination);
+    let mut child = ffmpeg
+        .command()
+        .args(ffmpeg_args(&tracks, options, &temp))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    let tail = StderrTail::default();
+    let stderr_thread = child.stderr.take().map(|s| tail.spawn_reader(s));
+    let mut stdin = child.stdin.take().expect("stdin piped");
+    let written = write_transport_stream(packets, |bytes| {
+        stdin
+            .write_all(bytes)
+            .map_err(|e| Error::backend(format!("ffmpeg stdin: {e}")))
+    });
+    drop(stdin);
+    let status = child.wait()?;
+    if let Some(t) = stderr_thread {
+        let _ = t.join();
+    }
+    let result = match (written, status.success()) {
+        (Ok((tracks, duration)), true) => {
+            std::fs::rename(&temp, destination)?;
+            Ok(Clip {
+                path: destination.to_path_buf(),
+                duration,
+                tracks: tracks.into_iter().map(|(id, _)| id).collect(),
+            })
+        }
+        (Err(e), _) => Err(match tail.summary() {
+            Some(s) => Error::backend(format!("{e}; ffmpeg: {s}")),
+            None => e,
+        }),
+        (Ok(_), false) => {
+            Err(Error::backend(tail.summary().unwrap_or_else(|| {
+                format!("ffmpeg remux failed ({status})")
+            })))
+        }
+    };
+    if result.is_err() {
+        let _ = std::fs::remove_file(&temp);
+    }
+    result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ts::demux::TsDemuxer;
+
+    fn pkt(track: u32, codec: Codec, ms: u64, key: bool, data: &[u8]) -> EncodedPacket {
+        EncodedPacket {
+            track: TrackId(track),
+            codec,
+            pts: Duration::from_millis(ms),
+            dts: Duration::from_millis(ms),
+            duration: Duration::from_millis(20),
+            keyframe: key,
+            data: data.to_vec().into(),
+        }
+    }
+
+    const SPS_PPS_IDR: &[u8] = &[
+        0, 0, 0, 1, 0x67, 1, 0, 0, 0, 1, 0x68, 2, 0, 0, 0, 1, 0x65, 3,
+    ];
+    const IDR_ONLY: &[u8] = &[0, 0, 0, 1, 0x65, 4];
+    const P_FRAME: &[u8] = &[0, 0, 0, 1, 0x41, 5];
+
+    #[test]
+    fn rebases_and_reinserts_parameter_sets() {
+        let packets = vec![
+            pkt(0, Codec::H264, 10_000, true, SPS_PPS_IDR),
+            pkt(1, Codec::Aac, 10_005, true, &[0xFF]),
+            pkt(0, Codec::H264, 10_020, false, P_FRAME),
+            pkt(0, Codec::H264, 10_040, true, IDR_ONLY),
+        ];
+        let mut out = Vec::new();
+        let (tracks, duration) = write_transport_stream(&packets, |b| {
+            out.extend_from_slice(b);
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(
+            tracks,
+            vec![(TrackId(0), Codec::H264), (TrackId(1), Codec::Aac)]
+        );
+        assert_eq!(duration, Duration::from_millis(60));
+        let mut demux = TsDemuxer::new();
+        let mut got = demux.push(&out);
+        got.extend(demux.flush());
+        got.sort_by_key(|p| p.dts);
+        assert_eq!(got[0].pts, Some(START_OFFSET_TICKS));
+        let last_video = got
+            .iter()
+            .rev()
+            .find(|p| p.stream_type == ts::STREAM_TYPE_H264)
+            .unwrap();
+        assert!(last_video.random_access);
+        assert!(bitstream::has_parameter_sets(Codec::H264, &last_video.data));
+        assert!(last_video.data.ends_with(IDR_ONLY));
+    }
+
+    #[test]
+    fn rejects_clip_without_keyframe() {
+        let packets = vec![pkt(0, Codec::H264, 0, false, P_FRAME)];
+        assert!(write_transport_stream(&packets, |_| Ok(())).is_err());
+    }
+
+    #[test]
+    fn builds_mix_and_title_arguments() {
+        let tracks = [
+            (TrackId(0), Codec::H264),
+            (TrackId(1), Codec::Aac),
+            (TrackId(2), Codec::Aac),
+        ];
+        let titled = MuxOptions {
+            mix_audio: false,
+            track_titles: vec![(TrackId(2), "Mikrofon".into())],
+        };
+        let args = ffmpeg_args(&tracks, &titled, Path::new("out.mp4"));
+        let joined = args.join(" ");
+        assert!(joined.contains(
+            "-map 0:a -c copy -metadata:s:a:1 title=Mikrofon -metadata:s:a:1 handler_name=Mikrofon"
+        ));
+        let mixed = MuxOptions {
+            mix_audio: true,
+            track_titles: vec![],
+        };
+        let joined = ffmpeg_args(&tracks, &mixed, Path::new("out.mp4")).join(" ");
+        assert!(joined.contains("[0:a:0][0:a:1]amix=inputs=2"));
+        assert!(joined.ends_with("-y out.mp4"));
+    }
+
+    #[test]
+    fn temp_file_is_hidden_sibling() {
+        let t = temp_path(Path::new("/clips/Game/a.mp4"));
+        assert_eq!(t, Path::new("/clips/Game/.a.mp4.partial"));
+    }
 }

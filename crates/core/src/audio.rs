@@ -1,6 +1,6 @@
 use crate::{
     Result,
-    media::{ProcessIdentity, TrackId},
+    media::{EncodedPacket, ProcessIdentity, TrackId},
 };
 use async_trait::async_trait;
 use std::{sync::Arc, time::Duration};
@@ -13,19 +13,27 @@ pub struct AudioStream {
     pub process: Option<ProcessIdentity>,
     pub name: String,
 }
-#[derive(Clone, Debug)]
+
+#[derive(Clone, Debug, PartialEq)]
 pub enum AudioSource {
     Application {
         process: ProcessIdentity,
         include_children: bool,
     },
+    /// Loopback of the default output device (everything the user hears).
+    SystemOutput,
+    /// "default" or a backend device identifier.
     Microphone(String),
+    /// Synthetic sine; diagnostics and headless tests.
+    TestTone { frequency_hz: u32 },
 }
-#[derive(Clone, Debug)]
+
+#[derive(Clone, Debug, PartialEq)]
 pub struct TrackRoute {
     pub source: AudioSource,
     pub track: TrackId,
 }
+
 #[derive(Clone, Debug)]
 pub struct AudioPacket {
     pub track: TrackId,
@@ -35,21 +43,46 @@ pub struct AudioPacket {
     /// Interleaved f32 PCM. A worker owns resampling/encoding, not the RT callback.
     pub samples: Arc<[f32]>,
 }
+
+impl AudioPacket {
+    pub fn frames(&self) -> usize {
+        self.samples.len() / usize::from(self.channels.max(1))
+    }
+    pub fn duration(&self) -> Duration {
+        Duration::from_secs_f64(self.frames() as f64 / f64::from(self.sample_rate.max(1)))
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct AudioCapabilities {
     pub per_application: bool,
     pub process_tree: bool,
     pub separate_tracks: bool,
 }
+
 #[async_trait]
 pub trait AudioCapturer: Send {
     fn capabilities(&self) -> Result<AudioCapabilities>;
     async fn list_streams(&self) -> Result<Vec<AudioStream>>;
     /// Configure before start; reject routes that would mix or duplicate track IDs.
     fn separate_tracks(&mut self, routes: Vec<TrackRoute>) -> Result<()>;
+    /// Start every configured route and return; PCM flows until cancel/stop.
     async fn capture_app_audio(
         &mut self,
         packets: mpsc::Sender<AudioPacket>,
+        cancel: CancellationToken,
+    ) -> Result<()>;
+    async fn stop(&mut self) -> Result<()>;
+}
+
+/// Worker turning PCM into encoded packets on the session clock. Fills gaps with
+/// silence so every track stays continuous even when a loopback source is idle.
+#[async_trait]
+pub trait AudioEncoder: Send {
+    async fn start(
+        &mut self,
+        input: mpsc::Receiver<AudioPacket>,
+        output: mpsc::Sender<EncodedPacket>,
         cancel: CancellationToken,
     ) -> Result<()>;
     async fn stop(&mut self) -> Result<()>;
