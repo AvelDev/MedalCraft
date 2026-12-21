@@ -22,6 +22,8 @@ pub enum TargetMode {
     Display,
     /// Window of the detected game; falls back to the display when none is running.
     GameWindow,
+    /// Synthetic picture and tones: diagnostics without capture permissions or devices.
+    TestPattern,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

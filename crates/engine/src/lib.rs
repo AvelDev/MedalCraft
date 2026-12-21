@@ -1,39 +1,842 @@
 //! Composition ports. Engine owns workers; UI never owns native capture handles.
+//!
+//! One task owns every adapter and reacts to commands, game events, hotkeys, finished
+//! saves and a health tick. State is published through a `watch` channel and discrete
+//! notifications through a `broadcast` channel, so any number of front-ends can attach.
+pub mod config;
+pub mod policy;
+pub mod uploads;
+
 use medalcraft_core::{
-    audio::AudioCapturer,
-    cloud::{CloudUploader, UploadQueue},
-    detection::GameDetector,
-    video::VideoCapturer,
+    Error, Result,
+    audio::{AudioCapabilities, AudioCapturer, AudioEncoder, TrackRoute},
+    clock::SessionClock,
+    config::Settings,
+    detection::{GameDetector, GameEvent, ProcessInfo},
+    hotkey::{Hotkey, HotkeyAction, HotkeyService},
+    library::{ClipLibrary, ClipMetadata, ClipRecord},
+    media::{ClipMuxer, EncodedPacket},
+    video::{
+        CaptureTarget, EncoderBackend, EncoderCapability, EncoderConfig, ReplayConfig,
+        VideoCapturer, VideoConfig, select_encoder,
+    },
 };
-use std::sync::Arc;
+use std::{
+    sync::Arc,
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+};
+use tokio::sync::{broadcast, mpsc, watch};
 use tokio_util::sync::CancellationToken;
+pub use uploads::{CloudState, UploadSink, UploadStatus};
+
+pub type DetectorFactory = Box<dyn Fn(&Settings) -> Result<Box<dyn GameDetector>> + Send + Sync>;
+pub type AudioEncoderFactory = Box<dyn Fn(&Settings) -> Box<dyn AudioEncoder> + Send + Sync>;
+
 pub struct EngineServices {
     pub video: Box<dyn VideoCapturer>,
     pub audio: Box<dyn AudioCapturer>,
-    pub detector: Box<dyn GameDetector>,
-    pub uploader: Arc<dyn CloudUploader>,
-    pub queue: Arc<dyn UploadQueue>,
+    pub audio_encoder: AudioEncoderFactory,
+    pub detector: DetectorFactory,
+    pub muxer: Arc<dyn ClipMuxer>,
+    pub library: Arc<dyn ClipLibrary>,
+    pub hotkeys: Box<dyn HotkeyService>,
+    pub uploads: Option<Arc<dyn UploadSink>>,
 }
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum EngineState {
     Idle,
+    /// Starting a session (portal dialogs, device activation).
     AwaitingPermission,
     Capturing,
+    /// A snapshot is being written in the background; capture continues.
     Saving,
     Stopping,
     Faulted(String),
 }
-pub struct Engine {
-    pub services: EngineServices,
-    pub state: EngineState,
-    pub cancellation: CancellationToken,
+
+#[derive(Clone, Debug)]
+pub enum Command {
+    StartCapture,
+    StopCapture,
+    SaveClip { seconds: Option<u32> },
+    ReloadSettings(Box<Settings>),
+    DeleteClip(String),
+    RenameClip { id: String, title: String },
+    RefreshLibrary,
+    UploadClip(String),
+    CloudSignIn,
+    CloudSignOut,
+    Shutdown,
 }
-impl Engine {
-    pub fn new(services: EngineServices) -> Self {
-        Self {
-            services,
-            state: EngineState::Idle,
-            cancellation: CancellationToken::new(),
-        }
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum EngineEvent {
+    CaptureStarted { pipeline: String },
+    CaptureStopped,
+    CaptureFailed(String),
+    GameDetected(String),
+    GameExited(String),
+    ClipSaved(ClipRecord),
+    SaveFailed(String),
+    Warning(String),
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct EngineStatus {
+    pub state: Option<EngineState>,
+    pub game: Option<String>,
+    pub pipeline: String,
+    pub encoder: Option<EncoderBackend>,
+    pub audio_tracks: usize,
+    pub buffered: Duration,
+    pub buffer_bytes: usize,
+    pub dropped_packets: u64,
+    pub saving: usize,
+    pub last_clip: Option<ClipRecord>,
+    pub last_error: Option<String>,
+    pub warning: Option<String>,
+    pub hotkey: Option<String>,
+    pub hotkey_error: Option<String>,
+    pub clips: Vec<ClipRecord>,
+    pub settings: Settings,
+    pub cloud: CloudState,
+}
+
+impl EngineStatus {
+    pub fn state(&self) -> EngineState {
+        self.state.clone().unwrap_or(EngineState::Idle)
+    }
+    pub fn is_capturing(&self) -> bool {
+        matches!(self.state(), EngineState::Capturing | EngineState::Saving)
     }
 }
+
+/// Cloneable front-end handle.
+#[derive(Clone)]
+pub struct EngineHandle {
+    commands: mpsc::Sender<Command>,
+    status: watch::Receiver<EngineStatus>,
+    events: broadcast::Sender<EngineEvent>,
+}
+
+impl EngineHandle {
+    pub async fn send(&self, command: Command) -> Result<()> {
+        self.commands
+            .send(command)
+            .await
+            .map_err(|_| Error::InvalidState("engine stopped"))
+    }
+    /// Non-async variant for UI callbacks; fails when the queue is full.
+    pub fn try_send(&self, command: Command) -> Result<()> {
+        self.commands
+            .try_send(command)
+            .map_err(|_| Error::InvalidState("engine busy or stopped"))
+    }
+    pub fn status(&self) -> EngineStatus {
+        self.status.borrow().clone()
+    }
+    pub fn watch(&self) -> watch::Receiver<EngineStatus> {
+        self.status.clone()
+    }
+    pub fn events(&self) -> broadcast::Receiver<EngineEvent> {
+        self.events.subscribe()
+    }
+}
+
+struct Session {
+    cancel: CancellationToken,
+    packets: mpsc::Receiver<EncodedPacket>,
+    started: Instant,
+}
+
+enum Wake {
+    Command(Option<Command>),
+    Packet(Option<EncodedPacket>),
+    Game(Option<GameEvent>),
+    Hotkey,
+    Saved(Result<ClipRecord>),
+    Tick,
+}
+
+const PACKET_QUEUE: usize = 4096;
+const PCM_QUEUE: usize = 1024;
+const MAX_BACKOFF: Duration = Duration::from_secs(60);
+const STABLE_SESSION: Duration = Duration::from_secs(30);
+
+pub struct Engine {
+    video: Box<dyn VideoCapturer>,
+    audio: Box<dyn AudioCapturer>,
+    audio_encoder_factory: AudioEncoderFactory,
+    audio_encoder: Option<Box<dyn AudioEncoder>>,
+    detector_factory: DetectorFactory,
+    detector_cancel: Option<CancellationToken>,
+    muxer: Arc<dyn ClipMuxer>,
+    library: Arc<dyn ClipLibrary>,
+    hotkeys: Box<dyn HotkeyService>,
+    uploads: Option<Arc<dyn UploadSink>>,
+    settings: Settings,
+    status: EngineStatus,
+    status_tx: watch::Sender<EngineStatus>,
+    events_tx: broadcast::Sender<EngineEvent>,
+    session: Option<Session>,
+    games: Vec<ProcessInfo>,
+    /// Game of the latest session; kept after exit so post-game clips are labelled.
+    last_game: Option<ProcessInfo>,
+    manual: Option<bool>,
+    restart_at: Option<Instant>,
+    backoff: Duration,
+    encoder_caps: Option<Vec<EncoderCapability>>,
+    audio_caps: Option<AudioCapabilities>,
+    save_tx: mpsc::Sender<Result<ClipRecord>>,
+    save_rx: mpsc::Receiver<Result<ClipRecord>>,
+    hotkey_tx: mpsc::Sender<HotkeyAction>,
+    hotkey_rx: mpsc::Receiver<HotkeyAction>,
+    game_tx: mpsc::Sender<GameEvent>,
+    game_rx: mpsc::Receiver<GameEvent>,
+    shutdown: CancellationToken,
+}
+
+fn now_unix_ms() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as u64)
+}
+
+/// Spawn the engine on the current Tokio runtime (multi-threaded recommended).
+pub fn spawn(
+    services: EngineServices,
+    settings: Settings,
+) -> (EngineHandle, tokio::task::JoinHandle<()>) {
+    let (commands_tx, commands_rx) = mpsc::channel(64);
+    let (engine, status_rx, events_tx) = Engine::new(services, settings);
+    let task = tokio::spawn(engine.run(commands_rx));
+    (
+        EngineHandle {
+            commands: commands_tx,
+            status: status_rx,
+            events: events_tx,
+        },
+        task,
+    )
+}
+
+impl Engine {
+    pub fn new(
+        services: EngineServices,
+        settings: Settings,
+    ) -> (
+        Self,
+        watch::Receiver<EngineStatus>,
+        broadcast::Sender<EngineEvent>,
+    ) {
+        SessionClock::epoch();
+        let status = EngineStatus {
+            state: Some(EngineState::Idle),
+            settings: settings.clone(),
+            ..EngineStatus::default()
+        };
+        let (status_tx, status_rx) = watch::channel(status.clone());
+        let (events_tx, _) = broadcast::channel(64);
+        let (save_tx, save_rx) = mpsc::channel(16);
+        let (hotkey_tx, hotkey_rx) = mpsc::channel(8);
+        let (game_tx, game_rx) = mpsc::channel(64);
+        let engine = Self {
+            video: services.video,
+            audio: services.audio,
+            audio_encoder_factory: services.audio_encoder,
+            audio_encoder: None,
+            detector_factory: services.detector,
+            detector_cancel: None,
+            muxer: services.muxer,
+            library: services.library,
+            hotkeys: services.hotkeys,
+            uploads: services.uploads,
+            settings,
+            status,
+            status_tx,
+            events_tx: events_tx.clone(),
+            session: None,
+            games: Vec::new(),
+            last_game: None,
+            manual: None,
+            restart_at: None,
+            backoff: Duration::from_secs(2),
+            encoder_caps: None,
+            audio_caps: None,
+            save_tx,
+            save_rx,
+            hotkey_tx,
+            hotkey_rx,
+            game_tx,
+            game_rx,
+            shutdown: CancellationToken::new(),
+        };
+        (engine, status_rx, events_tx)
+    }
+
+    fn publish(&mut self) {
+        self.status.settings = self.settings.clone();
+        if let Some(u) = &self.uploads {
+            self.status.cloud = u.state();
+        }
+        self.status_tx.send_replace(self.status.clone());
+    }
+
+    fn emit(&self, event: EngineEvent) {
+        let _ = self.events_tx.send(event);
+    }
+
+    fn set_state(&mut self, state: EngineState) {
+        self.status.state = Some(state);
+        self.publish();
+    }
+
+    fn refresh_state(&mut self) {
+        let state = match (&self.session, self.status.saving) {
+            (Some(_), 0) => EngineState::Capturing,
+            (Some(_), _) => EngineState::Saving,
+            (None, _) => match self.status.state() {
+                EngineState::Faulted(m) if self.restart_at.is_some() => EngineState::Faulted(m),
+                _ => EngineState::Idle,
+            },
+        };
+        self.status.state = Some(state);
+    }
+
+    pub async fn run(mut self, mut commands: mpsc::Receiver<Command>) {
+        self.register_hotkeys();
+        self.start_detector();
+        self.refresh_library().await;
+        self.reconcile().await;
+        self.publish();
+        let mut tick = tokio::time::interval(Duration::from_millis(500));
+        tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        loop {
+            let wake = {
+                let session = &mut self.session;
+                tokio::select! {
+                    c = commands.recv() => Wake::Command(c),
+                    p = async {
+                        match session {
+                            Some(s) => s.packets.recv().await,
+                            None => std::future::pending().await,
+                        }
+                    } => Wake::Packet(p),
+                    g = self.game_rx.recv() => Wake::Game(g),
+                    Some(_) = self.hotkey_rx.recv() => Wake::Hotkey,
+                    Some(r) = self.save_rx.recv() => Wake::Saved(r),
+                    _ = tick.tick() => Wake::Tick,
+                }
+            };
+            match wake {
+                Wake::Command(None) | Wake::Command(Some(Command::Shutdown)) => break,
+                Wake::Command(Some(c)) => self.handle(c).await,
+                Wake::Packet(Some(p)) => {
+                    if let Err(e) = self.video.replay_buffer().push(p) {
+                        tracing::warn!(error = %e, "replay push failed");
+                    }
+                }
+                // Every sender is gone (video and audio ended); the tick reports the fault.
+                Wake::Packet(None) => {}
+                Wake::Game(Some(event)) => self.on_game_event(event).await,
+                Wake::Game(None) => {}
+                Wake::Hotkey => self.save_clip(None),
+                Wake::Saved(result) => self.on_saved(result).await,
+                Wake::Tick => self.on_tick().await,
+            }
+        }
+        self.set_state(EngineState::Stopping);
+        self.stop_capture().await;
+        self.hotkeys.stop();
+        if let Some(c) = self.detector_cancel.take() {
+            c.cancel();
+        }
+        self.shutdown.cancel();
+        self.set_state(EngineState::Idle);
+    }
+
+    async fn handle(&mut self, command: Command) {
+        match command {
+            Command::StartCapture => {
+                self.manual = Some(true);
+                self.restart_at = None;
+                self.reconcile().await;
+            }
+            Command::StopCapture => {
+                self.manual = Some(false);
+                self.restart_at = None;
+                self.reconcile().await;
+            }
+            Command::SaveClip { seconds } => self.save_clip(seconds),
+            Command::ReloadSettings(settings) => self.reload(*settings).await,
+            Command::DeleteClip(id) => {
+                if let Err(e) = self.library.delete(&id).await {
+                    self.warn(format!("cannot delete clip: {e}"));
+                }
+                self.refresh_library().await;
+            }
+            Command::RenameClip { id, title } => {
+                if let Err(e) = self.library.rename(&id, &title).await {
+                    self.warn(format!("cannot rename clip: {e}"));
+                }
+                self.refresh_library().await;
+            }
+            Command::RefreshLibrary => self.refresh_library().await,
+            Command::UploadClip(id) => self.upload(&id).await,
+            Command::CloudSignIn => {
+                if let Some(u) = self.uploads.clone() {
+                    let tx = self.events_tx.clone();
+                    tokio::spawn(async move {
+                        if let Err(e) = u.sign_in().await {
+                            let _ = tx.send(EngineEvent::Warning(format!("sign-in failed: {e}")));
+                        }
+                    });
+                } else {
+                    self.warn("cloud uploads are disabled in settings".into());
+                }
+            }
+            Command::CloudSignOut => {
+                if let Some(u) = &self.uploads
+                    && let Err(e) = u.sign_out().await
+                {
+                    self.warn(format!("sign-out failed: {e}"));
+                }
+            }
+            Command::Shutdown => {}
+        }
+        self.refresh_state();
+        self.publish();
+    }
+
+    fn warn(&mut self, message: String) {
+        tracing::warn!("{message}");
+        self.status.warning = Some(message.clone());
+        self.emit(EngineEvent::Warning(message));
+    }
+
+    async fn upload(&mut self, id: &str) {
+        let Some(uploads) = self.uploads.clone() else {
+            self.warn("cloud uploads are disabled in settings".into());
+            return;
+        };
+        let record = self.status.clips.iter().find(|c| c.id == id).cloned();
+        match record {
+            Some(record) => {
+                if let Err(e) = uploads.upload(record).await {
+                    self.warn(format!("cannot queue upload: {e}"));
+                }
+            }
+            None => self.warn(format!("clip {id} not found")),
+        }
+    }
+
+    fn register_hotkeys(&mut self) {
+        self.hotkeys.stop();
+        let hotkey = match Hotkey::parse(&self.settings.clips.hotkey) {
+            Ok(h) => h,
+            Err(e) => {
+                self.status.hotkey = None;
+                self.status.hotkey_error = Some(e.to_string());
+                return;
+            }
+        };
+        match self.hotkeys.start(
+            vec![(hotkey, HotkeyAction::SaveClip)],
+            self.hotkey_tx.clone(),
+        ) {
+            Ok(()) => {
+                self.status.hotkey = Some(hotkey.to_string());
+                self.status.hotkey_error = None;
+            }
+            Err(e) => {
+                tracing::warn!(error = %e, "global hotkey unavailable");
+                self.status.hotkey = None;
+                self.status.hotkey_error = Some(e.to_string());
+            }
+        }
+    }
+
+    fn start_detector(&mut self) {
+        if let Some(c) = self.detector_cancel.take() {
+            c.cancel();
+        }
+        let mut detector = match (self.detector_factory)(&self.settings) {
+            Ok(d) => d,
+            Err(e) => {
+                self.warn(format!("game detection unavailable: {e}"));
+                return;
+            }
+        };
+        let cancel = self.shutdown.child_token();
+        let tx = self.game_tx.clone();
+        let token = cancel.clone();
+        tokio::spawn(async move {
+            if let Err(e) = detector.watch(tx, token).await {
+                tracing::warn!(error = %e, "game detector stopped");
+            }
+        });
+        self.detector_cancel = Some(cancel);
+    }
+
+    async fn refresh_library(&mut self) {
+        match self.library.list().await {
+            Ok(clips) => self.status.clips = clips,
+            Err(e) => self.warn(format!("cannot read clip library: {e}")),
+        }
+    }
+
+    fn current_game(&self) -> Option<&ProcessInfo> {
+        self.games.last()
+    }
+
+    fn wants_capture(&self) -> bool {
+        policy::should_capture(
+            self.settings.detection.trigger,
+            !self.games.is_empty(),
+            self.manual,
+        )
+    }
+
+    async fn reconcile(&mut self) {
+        let want = self.wants_capture();
+        match (want, self.session.is_some()) {
+            (true, false) => {
+                if self.restart_at.is_some_and(|t| Instant::now() < t) {
+                    return;
+                }
+                if let Err(e) = self.start_capture().await {
+                    self.fault(e.to_string()).await;
+                }
+            }
+            (false, true) => {
+                self.stop_capture().await;
+                self.emit(EngineEvent::CaptureStopped);
+            }
+            (false, false) => {
+                self.restart_at = None;
+                if matches!(self.status.state(), EngineState::Faulted(_)) {
+                    self.status.state = Some(EngineState::Idle);
+                }
+            }
+            (true, true) => {}
+        }
+        self.refresh_state();
+        self.publish();
+    }
+
+    fn encoder_capabilities(&mut self) -> Result<Vec<EncoderCapability>> {
+        if let Some(c) = &self.encoder_caps {
+            return Ok(c.clone());
+        }
+        let encoder = self.video.hardware_encoder();
+        let caps = match tokio::runtime::Handle::try_current().map(|h| h.runtime_flavor()) {
+            Ok(tokio::runtime::RuntimeFlavor::MultiThread) => {
+                tokio::task::block_in_place(|| encoder.capabilities())
+            }
+            _ => encoder.capabilities(),
+        }?;
+        tracing::debug!(?caps, "encoder probe finished");
+        self.encoder_caps = Some(caps.clone());
+        Ok(caps)
+    }
+
+    async fn start_capture(&mut self) -> Result<()> {
+        self.set_state(EngineState::AwaitingPermission);
+        let caps = self.encoder_capabilities()?;
+        let codec = self.settings.capture.codec.codec();
+        let backend = select_encoder(
+            self.settings.capture.encoder,
+            codec,
+            self.settings.capture.allow_software_fallback,
+            &caps,
+        )?;
+        let game = self.current_game().cloned();
+        let s = &self.settings;
+        let mut config = VideoConfig {
+            target: policy::video_target(s, game.as_ref()),
+            width: s.capture.width,
+            height: s.capture.height,
+            fps: s.capture.fps,
+            encoder: EncoderConfig {
+                backend,
+                codec,
+                bitrate: s.capture.bitrate,
+                keyframe_interval: Duration::from_secs(u64::from(
+                    s.capture.keyframe_interval_seconds,
+                )),
+            },
+            draw_cursor: s.capture.draw_cursor,
+        };
+        let replay = ReplayConfig {
+            duration: Duration::from_secs(u64::from(s.replay.duration_seconds)),
+            max_bytes: usize::try_from(s.replay.max_bytes).unwrap_or(usize::MAX),
+        };
+        let options = policy::mux_options(s);
+        {
+            let buffer = self.video.replay_buffer();
+            buffer.configure(replay)?;
+            buffer.clear();
+            buffer.set_mux_options(options);
+        }
+        let (tx, rx) = mpsc::channel(PACKET_QUEUE);
+        let cancel = self.shutdown.child_token();
+        let mut started = self
+            .video
+            .start(config.clone(), tx.clone(), cancel.clone())
+            .await;
+        if let (Err(e), CaptureTarget::Window(_)) = (&started, &config.target) {
+            self.warn(format!(
+                "game window capture failed ({e}); recording the display instead"
+            ));
+            config.target = policy::display_target(&self.settings);
+            started = self
+                .video
+                .start(config.clone(), tx.clone(), cancel.clone())
+                .await;
+        }
+        if let Err(e) = started {
+            cancel.cancel();
+            return Err(e);
+        }
+        let audio_caps = self.audio_caps().cloned();
+        let routes = policy::audio_routes(&self.settings, game.as_ref(), audio_caps.as_ref());
+        self.status.audio_tracks = 0;
+        if !routes.is_empty() {
+            let count = routes.len();
+            match self.start_audio(routes, tx, cancel.clone()).await {
+                Ok(()) => self.status.audio_tracks = count,
+                Err(e) => self.warn(format!("audio unavailable, recording video only: {e}")),
+            }
+        }
+        self.session = Some(Session {
+            cancel,
+            packets: rx,
+            started: Instant::now(),
+        });
+        let pipeline = self.video.health().pipeline;
+        self.status.pipeline = pipeline.clone();
+        self.status.encoder = Some(backend);
+        self.status.game = game.map(|g| g.name);
+        self.status.last_error = None;
+        self.refresh_state();
+        self.emit(EngineEvent::CaptureStarted { pipeline });
+        Ok(())
+    }
+
+    fn audio_caps(&mut self) -> Option<&AudioCapabilities> {
+        if self.audio_caps.is_none() {
+            self.audio_caps = self.audio.capabilities().ok();
+        }
+        self.audio_caps.as_ref()
+    }
+
+    async fn start_audio(
+        &mut self,
+        routes: Vec<TrackRoute>,
+        packets: mpsc::Sender<EncodedPacket>,
+        cancel: CancellationToken,
+    ) -> Result<()> {
+        self.audio.separate_tracks(routes)?;
+        let (pcm_tx, pcm_rx) = mpsc::channel(PCM_QUEUE);
+        let mut encoder = (self.audio_encoder_factory)(&self.settings);
+        encoder.start(pcm_rx, packets, cancel.clone()).await?;
+        if let Err(e) = self.audio.capture_app_audio(pcm_tx, cancel).await {
+            let _ = encoder.stop().await;
+            return Err(e);
+        }
+        self.audio_encoder = Some(encoder);
+        Ok(())
+    }
+
+    async fn stop_capture(&mut self) {
+        let Some(session) = self.session.take() else {
+            return;
+        };
+        session.cancel.cancel();
+        if let Err(e) = self.audio.stop().await {
+            tracing::warn!(error = %e, "audio stop");
+        }
+        if let Some(mut encoder) = self.audio_encoder.take()
+            && let Err(e) = encoder.stop().await
+        {
+            tracing::warn!(error = %e, "audio encoder stop");
+        }
+        if let Err(e) = self.video.stop().await {
+            tracing::warn!(error = %e, "video stop");
+        }
+        self.status.pipeline.clear();
+        self.refresh_state();
+    }
+
+    async fn fault(&mut self, message: String) {
+        tracing::error!(%message, "capture fault");
+        self.stop_capture().await;
+        self.restart_at = Some(Instant::now() + self.backoff);
+        self.backoff = (self.backoff * 2).min(MAX_BACKOFF);
+        self.status.last_error = Some(message.clone());
+        self.status.state = Some(EngineState::Faulted(message.clone()));
+        self.emit(EngineEvent::CaptureFailed(message));
+        self.publish();
+    }
+
+    async fn on_tick(&mut self) {
+        if let Some(session) = &self.session {
+            let health = self.video.health();
+            if !health.running {
+                let message = health
+                    .last_error
+                    .unwrap_or_else(|| "video capture stopped".into());
+                self.fault(message).await;
+                return;
+            }
+            if session.started.elapsed() > STABLE_SESSION {
+                self.backoff = Duration::from_secs(2);
+            }
+        } else if self.restart_at.is_some_and(|t| Instant::now() >= t) {
+            self.restart_at = None;
+            self.reconcile().await;
+        }
+        let stats = self.video.replay_buffer().stats();
+        self.status.buffered = stats.buffered;
+        self.status.buffer_bytes = stats.bytes;
+        self.status.dropped_packets = stats.dropped_packets;
+        self.publish();
+    }
+
+    async fn on_game_event(&mut self, event: GameEvent) {
+        match event {
+            GameEvent::GameStarted(game) => {
+                tracing::info!(game = %game.name, pid = game.identity.pid, "game detected");
+                self.emit(EngineEvent::GameDetected(game.name.clone()));
+                self.games.retain(|g| g.identity != game.identity);
+                self.games.push(game.clone());
+                self.last_game = Some(game.clone());
+                self.manual = None;
+                self.status.game = Some(game.name);
+                let retarget = self.settings.capture.target
+                    == medalcraft_core::config::TargetMode::GameWindow
+                    || self.settings.audio.game_audio
+                        == medalcraft_core::config::GameAudio::Application;
+                if self.session.is_some() && retarget {
+                    self.stop_capture().await;
+                }
+                self.restart_at = None;
+                self.reconcile().await;
+            }
+            GameEvent::GameExited(identity) => {
+                if let Some(game) = self.games.iter().find(|g| g.identity == identity) {
+                    tracing::info!(game = %game.name, "game exited");
+                    self.emit(EngineEvent::GameExited(game.name.clone()));
+                }
+                self.games.retain(|g| g.identity != identity);
+                self.status.game = self.current_game().map(|g| g.name.clone());
+                self.reconcile().await;
+            }
+            GameEvent::ForegroundChanged(_) | GameEvent::RescanRequired => {}
+        }
+    }
+
+    fn save_clip(&mut self, seconds: Option<u32>) {
+        let seconds = seconds.unwrap_or(self.settings.clips.clip_seconds).max(1);
+        let packets = match self
+            .video
+            .replay_buffer()
+            .snapshot(Duration::from_secs(u64::from(seconds)))
+        {
+            Ok(p) => p,
+            Err(e) => {
+                let message = format!("nothing to save yet: {e}");
+                self.status.last_error = Some(message.clone());
+                self.emit(EngineEvent::SaveFailed(message));
+                self.publish();
+                return;
+            }
+        };
+        let metadata = ClipMetadata {
+            game: self
+                .current_game()
+                .or(self.last_game.as_ref())
+                .map(|g| g.name.clone()),
+            created_unix_ms: now_unix_ms(),
+        };
+        let destination = match self.library.allocate(&metadata) {
+            Ok(d) => d,
+            Err(e) => {
+                let message = format!("cannot create clip file: {e}");
+                self.status.last_error = Some(message.clone());
+                self.emit(EngineEvent::SaveFailed(message));
+                self.publish();
+                return;
+            }
+        };
+        let (muxer, library, tx) = (
+            Arc::clone(&self.muxer),
+            Arc::clone(&self.library),
+            self.save_tx.clone(),
+        );
+        let options = policy::mux_options(&self.settings);
+        tracing::info!(path = %destination.display(), seconds, "saving clip");
+        tokio::spawn(async move {
+            let result = async {
+                let clip = muxer.write(packets, destination, options).await?;
+                library.add(&clip, metadata).await
+            }
+            .await;
+            let _ = tx.send(result).await;
+        });
+        self.status.saving += 1;
+        self.refresh_state();
+        self.publish();
+    }
+
+    async fn on_saved(&mut self, result: Result<ClipRecord>) {
+        self.status.saving = self.status.saving.saturating_sub(1);
+        match result {
+            Ok(record) => {
+                tracing::info!(path = %record.path.display(), "clip saved");
+                self.status.last_clip = Some(record.clone());
+                self.emit(EngineEvent::ClipSaved(record));
+                self.refresh_library().await;
+            }
+            Err(e) => {
+                let message = format!("clip export failed: {e}");
+                tracing::error!(%message);
+                self.status.last_error = Some(message.clone());
+                self.emit(EngineEvent::SaveFailed(message));
+            }
+        }
+        self.refresh_state();
+        self.publish();
+    }
+
+    async fn reload(&mut self, settings: Settings) {
+        if let Err(e) = settings.validate() {
+            self.warn(format!("settings rejected: {e}"));
+            return;
+        }
+        let old = std::mem::replace(&mut self.settings, settings);
+        if old.clips.hotkey != self.settings.clips.hotkey {
+            self.register_hotkeys();
+        }
+        if old.detection != self.settings.detection {
+            self.start_detector();
+        }
+        if old.clips.directory != self.settings.clips.directory {
+            self.warn("the clip folder change applies after restarting MedalCraft".into());
+        }
+        if old.ffmpeg != self.settings.ffmpeg
+            || old.capture.encoder != self.settings.capture.encoder
+        {
+            self.encoder_caps = None;
+        }
+        if self.session.is_some() && policy::capture_changed(&old, &self.settings) {
+            self.stop_capture().await;
+        }
+        self.restart_at = None;
+        self.reconcile().await;
+    }
+}
+
+#[cfg(test)]
+mod tests;

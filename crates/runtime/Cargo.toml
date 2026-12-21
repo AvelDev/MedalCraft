@@ -1,0 +1,25 @@
+[package]
+name = "medalcraft-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+medalcraft-core.workspace = true
+medalcraft-platform.workspace = true
+medalcraft-capture.workspace = true
+medalcraft-cloud.workspace = true
+medalcraft-engine.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[features]
+default = []
+windows-native = ["medalcraft-platform/windows-native"]

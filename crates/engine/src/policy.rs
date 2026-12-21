@@ -1,0 +1,192 @@
+//! Pure decisions of the engine: when to capture, what to capture, which audio routes.
+use medalcraft_core::{
+    audio::{AudioCapabilities, AudioSource, TrackRoute},
+    config::{GameAudio, Settings, TargetMode, Trigger},
+    detection::ProcessInfo,
+    media::{MuxOptions, TrackId},
+    video::CaptureTarget,
+};
+
+/// Explicit user intent overrides the trigger until the next game session starts.
+pub fn should_capture(trigger: Trigger, games_running: bool, manual: Option<bool>) -> bool {
+    manual.unwrap_or(match trigger {
+        Trigger::Always => true,
+        Trigger::Games => games_running,
+        Trigger::Manual => false,
+    })
+}
+
+/// Video target for the current situation. The window target needs a game executable.
+pub fn video_target(settings: &Settings, game: Option<&ProcessInfo>) -> CaptureTarget {
+    let display = CaptureTarget::Display(settings.capture.display.to_string());
+    match (settings.capture.target, game) {
+        (TargetMode::TestPattern, _) => CaptureTarget::TestPattern,
+        (TargetMode::GameWindow, Some(game)) if cfg!(windows) => game
+            .executable
+            .file_name()
+            .map(|f| CaptureTarget::Window(f.to_string_lossy().into_owned()))
+            .unwrap_or(display),
+        _ => display,
+    }
+}
+
+pub fn display_target(settings: &Settings) -> CaptureTarget {
+    if settings.capture.target == TargetMode::TestPattern {
+        return CaptureTarget::TestPattern;
+    }
+    CaptureTarget::Display(settings.capture.display.to_string())
+}
+
+/// Audio routes: game audio on track 1, microphone on track 2. Per-application capture
+/// falls back to the output loopback when no game is known or the OS lacks support.
+pub fn audio_routes(
+    settings: &Settings,
+    game: Option<&ProcessInfo>,
+    caps: Option<&AudioCapabilities>,
+) -> Vec<TrackRoute> {
+    let mut routes = Vec::new();
+    if settings.capture.target == TargetMode::TestPattern {
+        if settings.audio.game_audio != GameAudio::Off {
+            routes.push(TrackRoute {
+                source: AudioSource::TestTone { frequency_hz: 440 },
+                track: TrackId::GAME_AUDIO,
+            });
+        }
+        if settings.audio.microphone_enabled() {
+            routes.push(TrackRoute {
+                source: AudioSource::TestTone { frequency_hz: 880 },
+                track: TrackId::MICROPHONE,
+            });
+        }
+        return routes;
+    }
+    let per_app = caps.is_some_and(|c| c.per_application);
+    let game_source = match (settings.audio.game_audio, game) {
+        (GameAudio::Off, _) => None,
+        (GameAudio::Application, Some(g)) if per_app => Some(AudioSource::Application {
+            process: g.identity.clone(),
+            include_children: settings.audio.include_process_children,
+        }),
+        (GameAudio::Application | GameAudio::System, _) => Some(AudioSource::SystemOutput),
+    };
+    if let Some(source) = game_source {
+        routes.push(TrackRoute {
+            source,
+            track: TrackId::GAME_AUDIO,
+        });
+    }
+    if settings.audio.microphone_enabled() {
+        routes.push(TrackRoute {
+            source: AudioSource::Microphone(settings.audio.microphone.trim().to_owned()),
+            track: TrackId::MICROPHONE,
+        });
+    }
+    routes
+}
+
+pub fn mux_options(settings: &Settings) -> MuxOptions {
+    MuxOptions {
+        mix_audio: settings.clips.mix_audio_on_export,
+        track_titles: vec![
+            (TrackId::GAME_AUDIO, "Game".into()),
+            (TrackId::MICROPHONE, "Microphone".into()),
+        ],
+    }
+}
+
+/// Settings whose change requires restarting an active capture session.
+pub fn capture_changed(old: &Settings, new: &Settings) -> bool {
+    old.capture != new.capture
+        || old.audio != new.audio
+        || old.replay != new.replay
+        || old.ffmpeg != new.ffmpeg
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use medalcraft_core::{
+        detection::{GraphicsApi, Runtime},
+        media::ProcessIdentity,
+    };
+    use std::path::PathBuf;
+
+    fn game() -> ProcessInfo {
+        ProcessInfo {
+            identity: ProcessIdentity {
+                pid: 42,
+                started_at_unix_ms: 1,
+            },
+            name: "Game".into(),
+            executable: PathBuf::from(r"C:\Games\Game\game.exe"),
+            parent: None,
+            runtime: Runtime::Native,
+            graphics: GraphicsApi::Unknown,
+            steam_app_id: None,
+        }
+    }
+
+    #[test]
+    fn trigger_policy_with_manual_override() {
+        assert!(should_capture(Trigger::Always, false, None));
+        assert!(!should_capture(Trigger::Games, false, None));
+        assert!(should_capture(Trigger::Games, true, None));
+        assert!(!should_capture(Trigger::Games, true, Some(false)));
+        assert!(should_capture(Trigger::Manual, false, Some(true)));
+        assert!(!should_capture(Trigger::Manual, true, None));
+    }
+
+    #[test]
+    fn window_target_only_with_a_game() {
+        let mut s = Settings::default();
+        s.capture.display = 1;
+        assert_eq!(
+            video_target(&s, Some(&game())),
+            CaptureTarget::Display("1".into())
+        );
+        s.capture.target = TargetMode::GameWindow;
+        assert_eq!(video_target(&s, None), CaptureTarget::Display("1".into()));
+        if cfg!(windows) {
+            assert_eq!(
+                video_target(&s, Some(&game())),
+                CaptureTarget::Window("game.exe".into())
+            );
+        }
+    }
+
+    #[test]
+    fn audio_routes_follow_settings_and_capabilities() {
+        let mut s = Settings::default();
+        let caps = AudioCapabilities {
+            per_application: true,
+            process_tree: true,
+            separate_tracks: true,
+        };
+        let r = audio_routes(&s, Some(&game()), Some(&caps));
+        assert_eq!(r.len(), 1);
+        assert_eq!(r[0].source, AudioSource::SystemOutput);
+
+        s.audio.game_audio = GameAudio::Application;
+        s.audio.microphone = "default".into();
+        let r = audio_routes(&s, Some(&game()), Some(&caps));
+        assert!(matches!(r[0].source, AudioSource::Application { .. }));
+        assert_eq!(r[1].track, TrackId::MICROPHONE);
+        // No per-app support -> system loopback rather than silence.
+        let r = audio_routes(&s, Some(&game()), None);
+        assert_eq!(r[0].source, AudioSource::SystemOutput);
+
+        s.audio.game_audio = GameAudio::Off;
+        s.audio.microphone = "off".into();
+        assert!(audio_routes(&s, None, Some(&caps)).is_empty());
+    }
+
+    #[test]
+    fn detects_capture_relevant_changes() {
+        let a = Settings::default();
+        let mut b = a.clone();
+        b.clips.hotkey = "F9".into();
+        assert!(!capture_changed(&a, &b));
+        b.capture.fps = 30;
+        assert!(capture_changed(&a, &b));
+    }
+}

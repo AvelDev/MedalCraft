@@ -144,7 +144,7 @@ impl FfmpegEncoderProbe {
         let mut caps: Vec<EncoderCapability> = Vec::new();
         for (backend, codec, job) in jobs {
             if !job.join().unwrap_or(false) {
-                tracing::info!(?backend, ?codec, "encoder failed runtime probe");
+                tracing::debug!(?backend, ?codec, "encoder failed runtime probe");
                 continue;
             }
             match caps.iter_mut().find(|c| c.backend == backend) {

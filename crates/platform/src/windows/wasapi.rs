@@ -1,2 +1,337 @@
-//! windows/wasapi: reserved native adapter boundary. No system calls implemented.
-//! Report Unsupported or PermissionDenied when runtime capabilities are absent.
+//! WASAPI capture: default-output loopback, per-process loopback (build >= 20348) and
+//! microphones. One thread per route owns its COM objects; packets carry QPC-derived
+//! session timestamps and are handed over with `try_send` (never blocking the device).
+use super::{PROCESS_LOOPBACK_MIN_BUILD, QpcMapper, build_number};
+use ::wasapi::{AudioClient, DeviceEnumerator, Direction, SampleType, StreamMode, WaveFormat};
+use async_trait::async_trait;
+use medalcraft_core::{
+    Error, Result,
+    audio::{AudioCapabilities, AudioCapturer, AudioPacket, AudioSource, AudioStream, TrackRoute},
+    clock::SessionClock,
+    media::TrackId,
+};
+use std::{
+    sync::{
+        Arc,
+        atomic::{AtomicU64, Ordering},
+        mpsc as std_mpsc,
+    },
+    thread::JoinHandle,
+    time::Duration,
+};
+use tokio::sync::mpsc;
+use tokio_util::sync::CancellationToken;
+
+const RATE: usize = 48_000;
+const CHANNELS: usize = 2;
+
+fn open_client(source: &AudioSource) -> std::result::Result<AudioClient, String> {
+    let e = |err: ::wasapi::WasapiError| err.to_string();
+    match source {
+        AudioSource::SystemOutput => {
+            let device = DeviceEnumerator::new()
+                .map_err(e)?
+                .get_default_device(Direction::Render)
+                .map_err(e)?;
+            device.get_iaudioclient().map_err(e)
+        }
+        AudioSource::Microphone(id) => {
+            let enumerator = DeviceEnumerator::new().map_err(e)?;
+            let device = if id == "default" {
+                enumerator.get_default_device(Direction::Capture)
+            } else {
+                enumerator.get_device(id).or_else(|_| {
+                    enumerator
+                        .get_device_collection(Direction::Capture)
+                        .and_then(|c| c.get_device_with_name(id))
+                })
+            }
+            .map_err(e)?;
+            device.get_iaudioclient().map_err(e)
+        }
+        AudioSource::Application {
+            process,
+            include_children,
+        } => {
+            AudioClient::new_application_loopback_client(process.pid, *include_children).map_err(e)
+        }
+        AudioSource::TestTone { .. } => Err("test tones are not a WASAPI source".into()),
+    }
+}
+
+/// Runs on the route thread until `stop`. Reports init success/failure once.
+fn capture_thread(
+    source: AudioSource,
+    track: TrackId,
+    tx: mpsc::Sender<AudioPacket>,
+    stop: CancellationToken,
+    ready: std_mpsc::Sender<std::result::Result<(), String>>,
+    dropped: Arc<AtomicU64>,
+) {
+    let _ = ::wasapi::initialize_mta();
+    let init = || -> std::result::Result<_, String> {
+        let mut client = open_client(&source)?;
+        let format = WaveFormat::new(32, 32, SampleType::Float, RATE, CHANNELS, None);
+        let mode = StreamMode::EventsShared {
+            autoconvert: true,
+            buffer_duration_hns: 1_000_000, // 100 ms of headroom against scheduling jitter
+        };
+        client
+            .initialize_client(&format, Direction::Capture, mode, None)
+            .map_err(|e| e.to_string())?;
+        let event = client.set_get_eventhandle().map_err(|e| e.to_string())?;
+        let capture = client.get_audiocaptureclient().map_err(|e| e.to_string())?;
+        client.start_stream().map_err(|e| e.to_string())?;
+        Ok((client, event, capture))
+    };
+    let (client, event, capture) = match init() {
+        Ok(parts) => {
+            let _ = ready.send(Ok(()));
+            parts
+        }
+        Err(message) => {
+            let _ = ready.send(Err(message));
+            return;
+        }
+    };
+    let mapper = QpcMapper::new();
+    let frame_bytes = 4 * CHANNELS;
+    let mut buffer = vec![0u8; RATE * frame_bytes]; // 1 s, far above one device packet
+    let mut next_pts = None::<Duration>;
+    while !stop.is_cancelled() {
+        // Timeouts are normal: loopback delivers nothing while the output is silent.
+        let _ = event.wait_for_event(50);
+        loop {
+            match capture.get_next_packet_size() {
+                Ok(Some(0)) | Ok(None) => break,
+                Ok(Some(_)) => {}
+                Err(_) => return,
+            }
+            let (frames, info) = match capture.read_from_device(&mut buffer) {
+                Ok(v) => v,
+                Err(err) => {
+                    tracing::warn!(error = %err, "WASAPI read failed; stopping route");
+                    return;
+                }
+            };
+            if frames == 0 {
+                break;
+            }
+            let pts = match (mapper, info.timestamp, info.flags.timestamp_error) {
+                (Some(m), ts, false) if ts > 0 => SessionClock::at(m.to_instant(ts)),
+                _ => next_pts.unwrap_or_else(SessionClock::now),
+            };
+            let frames = frames as usize;
+            next_pts = Some(pts + Duration::from_nanos((frames * 1_000_000_000 / RATE) as u64));
+            let samples: Vec<f32> = buffer[..frames * frame_bytes]
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|b| f32::from_le_bytes(*b))
+                .collect();
+            let packet = AudioPacket {
+                track,
+                pts,
+                sample_rate: RATE as u32,
+                channels: CHANNELS as u16,
+                samples: Arc::from(samples),
+            };
+            match tx.try_send(packet) {
+                Ok(()) => {}
+                Err(mpsc::error::TrySendError::Full(_)) => {
+                    dropped.fetch_add(1, Ordering::Relaxed);
+                }
+                Err(mpsc::error::TrySendError::Closed(_)) => {
+                    let _ = client.stop_stream();
+                    return;
+                }
+            }
+        }
+    }
+    let _ = client.stop_stream();
+}
+
+#[derive(Default)]
+pub struct WasapiAudioCapturer {
+    routes: Vec<TrackRoute>,
+    threads: Vec<JoinHandle<()>>,
+    stop: Option<CancellationToken>,
+    dropped: Arc<AtomicU64>,
+}
+
+impl WasapiAudioCapturer {
+    pub fn dropped_packets(&self) -> u64 {
+        self.dropped.load(Ordering::Relaxed)
+    }
+
+    /// Capture endpoints (microphones) as `(id, friendly name)`.
+    pub fn microphones() -> Vec<(String, String)> {
+        let list = || -> std::result::Result<Vec<(String, String)>, ::wasapi::WasapiError> {
+            let _ = ::wasapi::initialize_mta();
+            let collection = DeviceEnumerator::new()?.get_device_collection(Direction::Capture)?;
+            let mut out = Vec::new();
+            for device in &collection {
+                let device = device?;
+                out.push((device.get_id()?, device.get_friendlyname()?));
+            }
+            Ok(out)
+        };
+        // COM is initialised per thread; keep the caller's apartment untouched.
+        std::thread::spawn(move || list().unwrap_or_default())
+            .join()
+            .unwrap_or_default()
+    }
+}
+
+fn per_application_supported() -> bool {
+    build_number().is_some_and(|b| b >= PROCESS_LOOPBACK_MIN_BUILD)
+}
+
+#[async_trait]
+impl AudioCapturer for WasapiAudioCapturer {
+    fn capabilities(&self) -> Result<AudioCapabilities> {
+        let per_app = per_application_supported();
+        Ok(AudioCapabilities {
+            per_application: per_app,
+            process_tree: per_app,
+            separate_tracks: true,
+        })
+    }
+
+    async fn list_streams(&self) -> Result<Vec<AudioStream>> {
+        let mics = tokio::task::spawn_blocking(Self::microphones)
+            .await
+            .map_err(|e| Error::backend(e.to_string()))?;
+        Ok(mics
+            .into_iter()
+            .map(|(id, name)| AudioStream {
+                id,
+                process: None,
+                name,
+            })
+            .collect())
+    }
+
+    fn separate_tracks(&mut self, routes: Vec<TrackRoute>) -> Result<()> {
+        for (i, r) in routes.iter().enumerate() {
+            if r.track == TrackId::VIDEO || routes[..i].iter().any(|o| o.track == r.track) {
+                return Err(Error::config(format!("invalid audio track {:?}", r.track)));
+            }
+            match r.source {
+                AudioSource::TestTone { .. } => {
+                    return Err(Error::unsupported("WASAPI cannot generate test tones"));
+                }
+                AudioSource::Application { .. } if !per_application_supported() => {
+                    return Err(Error::unsupported(format!(
+                        "per-application audio needs Windows build {PROCESS_LOOPBACK_MIN_BUILD} or newer"
+                    )));
+                }
+                _ => {}
+            }
+        }
+        self.routes = routes;
+        Ok(())
+    }
+
+    async fn capture_app_audio(
+        &mut self,
+        packets: mpsc::Sender<AudioPacket>,
+        cancel: CancellationToken,
+    ) -> Result<()> {
+        if self.stop.is_some() {
+            return Err(Error::InvalidState("audio capture already running"));
+        }
+        let stop = cancel.child_token();
+        let mut pending = Vec::new();
+        for route in self.routes.clone() {
+            let (ready_tx, ready_rx) = std_mpsc::channel();
+            let (tx, stop, dropped) = (packets.clone(), stop.clone(), Arc::clone(&self.dropped));
+            let source = route.source.clone();
+            let handle = std::thread::Builder::new()
+                .name("wasapi-capture".into())
+                .spawn(move || capture_thread(source, route.track, tx, stop, ready_tx, dropped))
+                .map_err(|e| Error::backend(e.to_string()))?;
+            self.threads.push(handle);
+            pending.push((route, ready_rx));
+        }
+        self.stop = Some(stop);
+        let results = tokio::task::spawn_blocking(move || {
+            pending
+                .into_iter()
+                .map(|(route, rx)| {
+                    let r = rx
+                        .recv_timeout(Duration::from_secs(5))
+                        .unwrap_or_else(|_| Err("audio device did not respond".into()));
+                    (route, r)
+                })
+                .collect::<Vec<_>>()
+        })
+        .await
+        .map_err(|e| Error::backend(e.to_string()))?;
+        if let Some((route, Err(message))) = results.into_iter().find(|(_, r)| r.is_err()) {
+            self.stop().await?;
+            return Err(Error::backend(format!(
+                "audio source {:?} failed: {message}",
+                route.source
+            )));
+        }
+        Ok(())
+    }
+
+    async fn stop(&mut self) -> Result<()> {
+        if let Some(stop) = self.stop.take() {
+            stop.cancel();
+        }
+        let threads = std::mem::take(&mut self.threads);
+        tokio::task::spawn_blocking(move || {
+            for t in threads {
+                let _ = t.join();
+            }
+        })
+        .await
+        .map_err(|e| Error::backend(e.to_string()))?;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Needs an audio output device; loopback works even when nothing is playing.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn system_loopback_starts_and_stops() {
+        let mut cap = WasapiAudioCapturer::default();
+        cap.separate_tracks(vec![TrackRoute {
+            source: AudioSource::SystemOutput,
+            track: TrackId::GAME_AUDIO,
+        }])
+        .unwrap();
+        let (tx, mut rx) = mpsc::channel(512);
+        match cap.capture_app_audio(tx, CancellationToken::new()).await {
+            Ok(()) => {}
+            Err(e) => {
+                eprintln!("skipping: no usable output device ({e})");
+                return;
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        cap.stop().await.unwrap();
+        // Silence yields no packets; anything received must be well-formed.
+        while let Ok(p) = rx.try_recv() {
+            assert_eq!(p.channels, 2);
+            assert_eq!(p.sample_rate, 48_000);
+            assert_eq!(p.samples.len() % 2, 0);
+        }
+    }
+
+    #[test]
+    fn rejects_duplicate_tracks() {
+        let mut cap = WasapiAudioCapturer::default();
+        let r = TrackRoute {
+            source: AudioSource::SystemOutput,
+            track: TrackId::GAME_AUDIO,
+        };
+        assert!(cap.separate_tracks(vec![r.clone(), r]).is_err());
+    }
+}

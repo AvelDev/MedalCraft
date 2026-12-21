@@ -1,21 +1,49 @@
-# Design example; parsing/config loading is intentionally not implemented yet.
+# MedalCraft configuration. Copy to the path printed by `medalcraft-cli config path`
+# (or set MEDALCRAFT_CONFIG). Every key is optional; omitted keys use these defaults.
+
 [capture]
+target = "display"           # "display" | "game-window" (Windows Graphics Capture)
+display = 0                  # monitor index (see `medalcraft-cli displays`)
 fps = 60
-width = 1920
+width = 1920                 # bounding box, aspect ratio preserved; 0 x 0 = native
 height = 1080
-codec = "h264"
-encoder = "auto-hardware"
+codec = "h264"               # "h264" | "hevc"
+encoder = "auto-hardware"    # auto-hardware | nvenc | amf | qsv | vaapi | media-foundation | software
 allow_software_fallback = false
 bitrate = 16000000
 keyframe_interval_seconds = 2
+draw_cursor = true
+
 [replay]
-duration_seconds = 120
-max_bytes = 268435456
+duration_seconds = 120       # how far back a clip can reach
+max_bytes = 268435456        # hard memory cap for the in-memory buffer
+
+[clips]
+directory = ""               # empty = <Videos>/MedalCraft
+clip_seconds = 30            # length saved by the hotkey
+hotkey = "F8"
+mix_audio_on_export = false  # true = one mixed audio track instead of game + mic
+
 [audio]
 separate_tracks = true
 include_process_children = true
+game_audio = "system"        # "application" (Windows build >= 20348) | "system" | "off"
+microphone = "off"           # "off" | "default" | device id/name
+bitrate = 160000
+
+[detection]
+trigger = "games"            # "games" | "always" | "manual"
+poll_interval_ms = 2000
+extra_games = []             # executable names to treat as games, e.g. ["mygame.exe"]
+ignored = []                 # executable names never treated as games
+
 [cloud]
 enabled = false
 provider = "google-drive"
 chunk_bytes = 8388608
 max_parallel_uploads = 1
+client_id = ""               # or MEDALCRAFT_GOOGLE_CLIENT_ID
+folder_name = "MedalCraft"
+
+[ffmpeg]
+path = ""                    # empty = MEDALCRAFT_FFMPEG or PATH

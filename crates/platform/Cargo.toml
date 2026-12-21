@@ -11,13 +11,19 @@ workspace = true
 [dependencies]
 medalcraft-core.workspace = true
 async-trait.workspace = true
+sysinfo.workspace = true
 tokio.workspace = true
 tokio-util.workspace = true
+tracing.workspace = true
 
 [features]
 default = []
+# Reserved native Linux adapters (PipeWire/portal/X11/Pulse); the shipped Linux path
+# uses FFmpeg devices and /proc and needs no system development packages.
 linux-native = ["dep:pipewire", "dep:ashpd", "dep:x11rb", "dep:libpulse-binding"]
-windows-native = ["dep:windows"]
+# WASAPI audio, RegisterHotKey hotkeys, monitor enumeration and foreground tracking.
+windows-native = ["dep:windows", "dep:wasapi"]
+
 [target.'cfg(target_os = "linux")'.dependencies]
 pipewire = { workspace = true, optional = true }
 ashpd = { workspace = true, optional = true }
@@ -25,3 +31,4 @@ x11rb = { workspace = true, optional = true }
 libpulse-binding = { workspace = true, optional = true }
 [target.'cfg(target_os = "windows")'.dependencies]
 windows = { workspace = true, optional = true }
+wasapi = { workspace = true, optional = true }

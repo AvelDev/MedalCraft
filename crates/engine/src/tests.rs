@@ -1,0 +1,509 @@
+//! Engine behaviour against in-memory fakes: no FFmpeg, devices or GPU needed.
+use super::*;
+use async_trait::async_trait;
+use medalcraft_capture::{library::FsClipLibrary, replay::GopReplayBuffer};
+use medalcraft_core::{
+    audio::{AudioPacket, AudioSource, AudioStream},
+    config::Trigger,
+    detection::{GraphicsApi, Runtime},
+    media::{Clip, Codec, MuxOptions, ProcessIdentity, TrackId},
+    video::{CaptureHealth, HardwareEncoder, ReplayBuffer},
+};
+use std::{
+    path::PathBuf,
+    sync::{
+        Mutex,
+        atomic::{AtomicBool, AtomicUsize, Ordering},
+    },
+};
+
+struct Probe;
+impl HardwareEncoder for Probe {
+    fn capabilities(&self) -> Result<Vec<EncoderCapability>> {
+        Ok(vec![EncoderCapability {
+            backend: EncoderBackend::Nvenc,
+            codecs: vec![Codec::H264, Codec::Hevc],
+            gpu_import: true,
+        }])
+    }
+}
+
+#[derive(Clone, Default)]
+struct VideoControl {
+    running: Arc<AtomicBool>,
+    starts: Arc<AtomicUsize>,
+    targets: Arc<Mutex<Vec<CaptureTarget>>>,
+    fail_windows: Arc<AtomicBool>,
+}
+
+struct FakeVideo {
+    control: VideoControl,
+    replay: GopReplayBuffer,
+    probe: Probe,
+    task: Option<tokio::task::JoinHandle<()>>,
+}
+
+#[async_trait]
+impl VideoCapturer for FakeVideo {
+    async fn start(
+        &mut self,
+        config: VideoConfig,
+        packets: mpsc::Sender<EncodedPacket>,
+        cancel: CancellationToken,
+    ) -> Result<()> {
+        self.control
+            .targets
+            .lock()
+            .unwrap()
+            .push(config.target.clone());
+        if matches!(config.target, CaptureTarget::Window(_))
+            && self.control.fail_windows.load(Ordering::SeqCst)
+        {
+            return Err(Error::backend("window not found"));
+        }
+        self.control.starts.fetch_add(1, Ordering::SeqCst);
+        self.control.running.store(true, Ordering::SeqCst);
+        let running = Arc::clone(&self.control.running);
+        self.task = Some(tokio::spawn(async move {
+            let mut i = 0u64;
+            let mut tick = tokio::time::interval(Duration::from_millis(5));
+            loop {
+                tokio::select! {
+                    _ = cancel.cancelled() => break,
+                    _ = tick.tick() => {}
+                }
+                if !running.load(Ordering::SeqCst) {
+                    break;
+                }
+                let now = SessionClock::now();
+                let packet = EncodedPacket {
+                    track: TrackId::VIDEO,
+                    codec: Codec::H264,
+                    pts: now,
+                    dts: now,
+                    duration: Duration::from_millis(5),
+                    keyframe: i.is_multiple_of(20),
+                    data: vec![0u8; 100].into(),
+                };
+                i += 1;
+                if packets.send(packet).await.is_err() {
+                    break;
+                }
+            }
+        }));
+        Ok(())
+    }
+    async fn stop(&mut self) -> Result<()> {
+        self.control.running.store(false, Ordering::SeqCst);
+        if let Some(t) = self.task.take() {
+            let _ = t.await;
+        }
+        Ok(())
+    }
+    fn replay_buffer(&mut self) -> &mut dyn ReplayBuffer {
+        &mut self.replay
+    }
+    fn hardware_encoder(&self) -> &dyn HardwareEncoder {
+        &self.probe
+    }
+    fn health(&self) -> CaptureHealth {
+        CaptureHealth {
+            running: self.control.running.load(Ordering::SeqCst),
+            frames: 0,
+            last_error: Some("fake device lost".into()),
+            pipeline: "fake → nvenc".into(),
+        }
+    }
+}
+
+#[derive(Default, Clone)]
+struct AudioControl {
+    routes: Arc<Mutex<Vec<TrackRoute>>>,
+}
+
+struct FakeAudio(AudioControl);
+
+#[async_trait]
+impl AudioCapturer for FakeAudio {
+    fn capabilities(&self) -> Result<AudioCapabilities> {
+        Ok(AudioCapabilities {
+            per_application: true,
+            process_tree: true,
+            separate_tracks: true,
+        })
+    }
+    async fn list_streams(&self) -> Result<Vec<AudioStream>> {
+        Ok(Vec::new())
+    }
+    fn separate_tracks(&mut self, routes: Vec<TrackRoute>) -> Result<()> {
+        *self.0.routes.lock().unwrap() = routes;
+        Ok(())
+    }
+    async fn capture_app_audio(
+        &mut self,
+        _: mpsc::Sender<AudioPacket>,
+        _: CancellationToken,
+    ) -> Result<()> {
+        Ok(())
+    }
+    async fn stop(&mut self) -> Result<()> {
+        Ok(())
+    }
+}
+
+struct NullEncoder;
+#[async_trait]
+impl AudioEncoder for NullEncoder {
+    async fn start(
+        &mut self,
+        _: mpsc::Receiver<AudioPacket>,
+        _: mpsc::Sender<EncodedPacket>,
+        _: CancellationToken,
+    ) -> Result<()> {
+        Ok(())
+    }
+    async fn stop(&mut self) -> Result<()> {
+        Ok(())
+    }
+}
+
+struct ScriptedDetector(Arc<Mutex<Option<mpsc::Receiver<GameEvent>>>>);
+#[async_trait]
+impl GameDetector for ScriptedDetector {
+    async fn get_process_info(&self, _: &ProcessIdentity) -> Result<Option<ProcessInfo>> {
+        Ok(None)
+    }
+    async fn snapshot(&self) -> Result<Vec<ProcessInfo>> {
+        Ok(Vec::new())
+    }
+    async fn watch(
+        &mut self,
+        events: mpsc::Sender<GameEvent>,
+        cancel: CancellationToken,
+    ) -> Result<()> {
+        let rx = self.0.lock().unwrap().take();
+        let Some(mut rx) = rx else { return Ok(()) };
+        loop {
+            tokio::select! {
+                _ = cancel.cancelled() => return Ok(()),
+                e = rx.recv() => match e {
+                    Some(e) => { let _ = events.send(e).await; }
+                    None => return Ok(()),
+                }
+            }
+        }
+    }
+}
+
+struct FileMuxer;
+#[async_trait]
+impl ClipMuxer for FileMuxer {
+    async fn write(
+        &self,
+        packets: Vec<EncodedPacket>,
+        destination: PathBuf,
+        _: MuxOptions,
+    ) -> Result<Clip> {
+        assert!(packets.first().is_some_and(|p| p.keyframe));
+        std::fs::write(&destination, b"clip")?;
+        let start = packets.first().unwrap().pts;
+        let end = packets.last().unwrap().end();
+        Ok(Clip {
+            path: destination,
+            duration: end - start,
+            tracks: vec![TrackId::VIDEO],
+        })
+    }
+}
+
+#[derive(Clone, Default)]
+struct HotkeyControl {
+    sender: Arc<Mutex<Option<mpsc::Sender<HotkeyAction>>>>,
+    registered: Arc<Mutex<Vec<String>>>,
+}
+struct FakeHotkeys(HotkeyControl);
+impl HotkeyService for FakeHotkeys {
+    fn start(
+        &mut self,
+        bindings: Vec<(Hotkey, HotkeyAction)>,
+        events: mpsc::Sender<HotkeyAction>,
+    ) -> Result<()> {
+        self.0
+            .registered
+            .lock()
+            .unwrap()
+            .extend(bindings.iter().map(|(h, _)| h.to_string()));
+        *self.0.sender.lock().unwrap() = Some(events);
+        Ok(())
+    }
+    fn stop(&mut self) {}
+}
+
+struct Harness {
+    handle: EngineHandle,
+    task: tokio::task::JoinHandle<()>,
+    games: mpsc::Sender<GameEvent>,
+    video: VideoControl,
+    audio: AudioControl,
+    hotkeys: HotkeyControl,
+    _dir: tempfile::TempDir,
+}
+
+fn harness(settings: Settings) -> Harness {
+    let dir = tempfile::tempdir().unwrap();
+    let video = VideoControl::default();
+    let audio = AudioControl::default();
+    let hotkeys = HotkeyControl::default();
+    let (games_tx, games_rx) = mpsc::channel(8);
+    let slot = Arc::new(Mutex::new(Some(games_rx)));
+    let services = EngineServices {
+        video: Box::new(FakeVideo {
+            control: video.clone(),
+            replay: GopReplayBuffer::default(),
+            probe: Probe,
+            task: None,
+        }),
+        audio: Box::new(FakeAudio(audio.clone())),
+        audio_encoder: Box::new(|_| Box::new(NullEncoder)),
+        detector: Box::new(move |_| Ok(Box::new(ScriptedDetector(Arc::clone(&slot))))),
+        muxer: Arc::new(FileMuxer),
+        library: Arc::new(FsClipLibrary::new(dir.path(), None).unwrap()),
+        hotkeys: Box::new(FakeHotkeys(hotkeys.clone())),
+        uploads: None,
+    };
+    let (handle, task) = spawn(services, settings);
+    Harness {
+        handle,
+        task,
+        games: games_tx,
+        video,
+        audio,
+        hotkeys,
+        _dir: dir,
+    }
+}
+
+fn game(pid: u32, name: &str) -> ProcessInfo {
+    ProcessInfo {
+        identity: ProcessIdentity {
+            pid,
+            started_at_unix_ms: 99,
+        },
+        name: name.into(),
+        executable: PathBuf::from(format!("C:/Games/{name}/{name}.exe")),
+        parent: None,
+        runtime: Runtime::Native,
+        graphics: GraphicsApi::Unknown,
+        steam_app_id: None,
+    }
+}
+
+async fn wait_for(
+    handle: &EngineHandle,
+    what: &str,
+    f: impl Fn(&EngineStatus) -> bool,
+) -> EngineStatus {
+    let mut rx = handle.watch();
+    let result = tokio::time::timeout(Duration::from_secs(10), async {
+        loop {
+            {
+                let s = rx.borrow_and_update().clone();
+                if f(&s) {
+                    return s;
+                }
+            }
+            if rx.changed().await.is_err() {
+                panic!("engine stopped while waiting for {what}");
+            }
+        }
+    })
+    .await;
+    result.unwrap_or_else(|_| panic!("timed out waiting for {what}: {:?}", handle.status().state))
+}
+
+async fn next_event(
+    events: &mut broadcast::Receiver<EngineEvent>,
+    f: impl Fn(&EngineEvent) -> bool,
+) -> EngineEvent {
+    tokio::time::timeout(Duration::from_secs(10), async {
+        loop {
+            let e = events.recv().await.expect("event stream");
+            if f(&e) {
+                return e;
+            }
+        }
+    })
+    .await
+    .expect("event in time")
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn games_trigger_records_saves_and_stops() {
+    let mut settings = Settings::default();
+    settings.detection.trigger = Trigger::Games;
+    settings.clips.clip_seconds = 1;
+    let h = harness(settings);
+    let mut events = h.handle.events();
+    let s = wait_for(&h.handle, "hotkey registered", |s| s.hotkey.is_some()).await;
+    assert_eq!(s.state(), EngineState::Idle);
+    assert_eq!(h.video.starts.load(Ordering::SeqCst), 0);
+    assert_eq!(h.hotkeys.registered.lock().unwrap().as_slice(), ["F8"]);
+
+    h.games
+        .send(GameEvent::GameStarted(game(7, "Hades II")))
+        .await
+        .unwrap();
+    let s = wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    assert_eq!(s.game.as_deref(), Some("Hades II"));
+    assert_eq!(s.encoder, Some(EncoderBackend::Nvenc));
+    assert_eq!(s.audio_tracks, 1);
+    wait_for(&h.handle, "buffer", |s| {
+        s.buffered > Duration::from_millis(300)
+    })
+    .await;
+
+    // Global hotkey saves a clip labelled with the running game.
+    let hotkey = h.hotkeys.sender.lock().unwrap().clone().unwrap();
+    hotkey.send(HotkeyAction::SaveClip).await.unwrap();
+    let saved = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved(_))).await;
+    let EngineEvent::ClipSaved(record) = saved else {
+        unreachable!()
+    };
+    assert_eq!(record.game.as_deref(), Some("Hades II"));
+    assert!(record.path.is_file());
+    let s = wait_for(&h.handle, "library refresh", |s| s.clips.len() == 1).await;
+    assert_eq!(s.saving, 0);
+
+    h.games
+        .send(GameEvent::GameExited(game(7, "Hades II").identity))
+        .await
+        .unwrap();
+    wait_for(&h.handle, "stopped", |s| s.state() == EngineState::Idle).await;
+    // Buffer survives the session: a post-game clip still works and keeps the label.
+    h.handle
+        .send(Command::SaveClip { seconds: Some(1) })
+        .await
+        .unwrap();
+    let saved = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved(_))).await;
+    let EngineEvent::ClipSaved(record) = saved else {
+        unreachable!()
+    };
+    assert_eq!(record.game.as_deref(), Some("Hades II"));
+
+    h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn manual_commands_override_always_trigger() {
+    let mut settings = Settings::default();
+    settings.detection.trigger = Trigger::Always;
+    let h = harness(settings);
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    h.handle.send(Command::StopCapture).await.unwrap();
+    wait_for(&h.handle, "idle", |s| s.state() == EngineState::Idle).await;
+    h.handle.send(Command::StartCapture).await.unwrap();
+    wait_for(&h.handle, "capturing again", |s| s.is_capturing()).await;
+    assert_eq!(h.video.starts.load(Ordering::SeqCst), 2);
+    h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn save_without_buffer_reports_failure() {
+    let h = harness(Settings::default());
+    let mut events = h.handle.events();
+    h.handle
+        .send(Command::SaveClip { seconds: None })
+        .await
+        .unwrap();
+    let e = next_event(&mut events, |e| matches!(e, EngineEvent::SaveFailed(_))).await;
+    assert!(matches!(e, EngineEvent::SaveFailed(m) if m.contains("nothing to save")));
+    h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn capture_fault_restarts_with_backoff() {
+    let mut settings = Settings::default();
+    settings.detection.trigger = Trigger::Always;
+    let h = harness(settings);
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    h.video.running.store(false, Ordering::SeqCst); // device lost
+    let e = next_event(&mut events, |e| matches!(e, EngineEvent::CaptureFailed(_))).await;
+    assert_eq!(e, EngineEvent::CaptureFailed("fake device lost".into()));
+    wait_for(&h.handle, "faulted", |s| {
+        matches!(s.state(), EngineState::Faulted(_))
+    })
+    .await;
+    wait_for(&h.handle, "restarted", |s| s.is_capturing()).await;
+    assert_eq!(h.video.starts.load(Ordering::SeqCst), 2);
+    h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn game_window_falls_back_to_display_and_app_audio_targets_game() {
+    let mut settings = Settings::default();
+    settings.detection.trigger = Trigger::Games;
+    settings.capture.target = medalcraft_core::config::TargetMode::GameWindow;
+    settings.audio.game_audio = medalcraft_core::config::GameAudio::Application;
+    settings.audio.microphone = "default".into();
+    let h = harness(settings);
+    h.video.fail_windows.store(true, Ordering::SeqCst);
+    h.games
+        .send(GameEvent::GameStarted(game(9, "Deadlock")))
+        .await
+        .unwrap();
+    let s = wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    assert_eq!(s.audio_tracks, 2);
+    let targets = h.video.targets.lock().unwrap().clone();
+    if cfg!(windows) {
+        assert_eq!(
+            targets,
+            vec![
+                CaptureTarget::Window("Deadlock.exe".into()),
+                CaptureTarget::Display("0".into())
+            ]
+        );
+    }
+    let routes = h.audio.routes.lock().unwrap().clone();
+    assert!(
+        matches!(&routes[0].source, AudioSource::Application { process, .. } if process.pid == 9)
+    );
+    assert_eq!(routes[1].source, AudioSource::Microphone("default".into()));
+    h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn reload_validates_and_reregisters_hotkey() {
+    let h = harness(Settings::default());
+    wait_for(&h.handle, "idle", |s| s.state() == EngineState::Idle).await;
+    let mut bad = Settings::default();
+    bad.capture.fps = 0;
+    let mut events = h.handle.events();
+    h.handle
+        .send(Command::ReloadSettings(Box::new(bad)))
+        .await
+        .unwrap();
+    next_event(
+        &mut events,
+        |e| matches!(e, EngineEvent::Warning(m) if m.contains("rejected")),
+    )
+    .await;
+    let mut good = Settings::default();
+    good.clips.hotkey = "Alt+F10".into();
+    h.handle
+        .send(Command::ReloadSettings(Box::new(good)))
+        .await
+        .unwrap();
+    let s = wait_for(&h.handle, "new hotkey", |s| {
+        s.hotkey.as_deref() == Some("Alt+F10")
+    })
+    .await;
+    assert_eq!(s.settings.clips.hotkey, "Alt+F10");
+    h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+}
