@@ -1,0 +1,27 @@
+[package]
+name = "medalcraft-platform"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+medalcraft-core.workspace = true
+async-trait.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+
+[features]
+default = []
+linux-native = ["dep:pipewire", "dep:ashpd", "dep:x11rb", "dep:libpulse-binding"]
+windows-native = ["dep:windows"]
+[target.'cfg(target_os = "linux")'.dependencies]
+pipewire = { workspace = true, optional = true }
+ashpd = { workspace = true, optional = true }
+x11rb = { workspace = true, optional = true }
+libpulse-binding = { workspace = true, optional = true }
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { workspace = true, optional = true }

@@ -1,0 +1,17 @@
+[package]
+name = "medalcraft-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+medalcraft-engine.workspace = true
+slint = { workspace = true, optional = true }
+
+[features]
+default = []
+gui = ["dep:slint"]

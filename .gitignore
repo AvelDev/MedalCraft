@@ -1,0 +1,8 @@
+/target/
+/.local/
+.env
+*.mp4
+*.mkv
+*.sqlite*
+*.token
+*.pem

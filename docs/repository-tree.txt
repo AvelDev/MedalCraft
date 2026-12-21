@@ -1,0 +1,88 @@
+MedalCraft/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── apps/
+│   ├── cli/
+│   │   ├── src/
+│   │   │   └── main.rs
+│   │   ├── tests/
+│   │   │   └── skeleton.rs
+│   │   └── Cargo.toml
+│   └── desktop/
+│       ├── src/
+│       │   └── main.rs
+│       └── Cargo.toml
+├── config/
+│   └── default.toml
+├── crates/
+│   ├── capture/
+│   │   ├── src/
+│   │   │   ├── audio.rs
+│   │   │   ├── encoder.rs
+│   │   │   ├── lib.rs
+│   │   │   ├── mux.rs
+│   │   │   ├── replay.rs
+│   │   │   └── video.rs
+│   │   └── Cargo.toml
+│   ├── cloud/
+│   │   ├── migrations/
+│   │   │   └── 0001_queue.sql
+│   │   ├── src/
+│   │   │   ├── credentials.rs
+│   │   │   ├── google_drive.rs
+│   │   │   ├── lib.rs
+│   │   │   └── queue.rs
+│   │   └── Cargo.toml
+│   ├── core/
+│   │   ├── src/
+│   │   │   ├── audio.rs
+│   │   │   ├── cloud.rs
+│   │   │   ├── detection.rs
+│   │   │   ├── error.rs
+│   │   │   ├── lib.rs
+│   │   │   ├── media.rs
+│   │   │   └── video.rs
+│   │   ├── tests/
+│   │   │   └── contracts.rs
+│   │   └── Cargo.toml
+│   ├── engine/
+│   │   ├── src/
+│   │   │   └── lib.rs
+│   │   └── Cargo.toml
+│   └── platform/
+│       ├── src/
+│       │   ├── linux/
+│       │   │   ├── mod.rs
+│       │   │   ├── pipewire.rs
+│       │   │   ├── portal.rs
+│       │   │   ├── processes.rs
+│       │   │   ├── pulse.rs
+│       │   │   └── x11.rs
+│       │   ├── windows/
+│       │   │   ├── graphics_capture.rs
+│       │   │   ├── mod.rs
+│       │   │   ├── processes.rs
+│       │   │   └── wasapi.rs
+│       │   ├── lib.rs
+│       │   └── stub.rs
+│       └── Cargo.toml
+├── docs/
+│   ├── architecture.md
+│   ├── development.md
+│   ├── references.md
+│   └── repository-tree.txt
+├── scripts/
+│   ├── check.ps1
+│   └── check.sh
+├── .editorconfig
+├── .env.example
+├── .gitignore
+├── CONTRIBUTING.md
+├── Cargo.lock
+├── Cargo.toml
+├── LICENSE
+├── README.md
+├── SECURITY.md
+├── rust-toolchain.toml
+└── rustfmt.toml

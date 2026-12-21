@@ -1,0 +1,21 @@
+# Design example; parsing/config loading is intentionally not implemented yet.
+[capture]
+fps = 60
+width = 1920
+height = 1080
+codec = "h264"
+encoder = "auto-hardware"
+allow_software_fallback = false
+bitrate = 16000000
+keyframe_interval_seconds = 2
+[replay]
+duration_seconds = 120
+max_bytes = 268435456
+[audio]
+separate_tracks = true
+include_process_children = true
+[cloud]
+enabled = false
+provider = "google-drive"
+chunk_bytes = 8388608
+max_parallel_uploads = 1

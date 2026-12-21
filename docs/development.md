@@ -1,0 +1,74 @@
+# Środowisko deweloperskie
+
+## Wspólne
+
+Rust przez rustup; wersja w rust-toolchain.toml. Cargo.lock jest wersjonowany.
+Toolchain 1.99.1 jest punktem reprodukowalności szkieletu, nie deklaracją MSRV.
+Po aktualizacji zależności uruchom cały CI. GitHub URL w workspace.package to
+placeholder do zastąpienia przed publikacją. Repo nie zawiera sekretów ani SDK GPU.
+
+## Linux (Ubuntu 24.04 / Debian — nazwy pakietów mogą się różnić)
+
+Podstawowy build bez feature flags potrzebuje Rust i linkera C:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y build-essential pkg-config
+cargo build --workspace --locked
+```
+
+Zależności integracyjne oraz opcjonalne GUI:
+
+```sh
+sudo apt-get install -y clang libclang-dev   libpipewire-0.3-dev libpulse-dev libdbus-1-dev libudev-dev   libavcodec-dev libavformat-dev libavutil-dev libswresample-dev   libwayland-dev libxkbcommon-dev libx11-dev libxcb1-dev libx11-xcb-dev   libxcb-shape0-dev libxcb-xfixes0-dev libegl1-mesa-dev
+cargo check -p medalcraft-cli --features linux-native,ffmpeg,cloud --locked
+cargo run -p medalcraft-desktop --features gui --locked
+```
+
+Do działania przyszłych backendów potrzebne będą PipeWire/WirePlumber,
+xdg-desktop-portal i backend zgodny z compositorem (GNOME, KDE lub wlroots).
+Dla keyring potrzebny działający Secret Service i odblokowana kolekcja.
+Driver GPU musi udostępniać wybrany encoder. VAAPI wymaga m.in. libva i właściwego
+drivera; NVENC sterownika NVIDIA; QSV właściwego runtime Intel. FFmpeg z dystrybucji
+może mieć inny zestaw encoderów niż oczekiwany. Pliki dev FFmpeg i bibliotek runtime
+muszą pochodzić z kompatybilnego zestawu. PipeWire i FFmpeg bindings używają clang.
+Nie uruchamiaj aplikacji jako root, aby obchodzić portal lub dostęp do urządzeń.
+
+## Windows
+
+- Visual Studio 2022 Build Tools: Desktop development with C++, MSVC x64/x86.
+- Windows 10/11 SDK (np. 10.0.22621 lub nowszy), target x86_64-pc-windows-msvc.
+- Rustup, Git; uruchamiaj kompilację w Developer PowerShell for VS.
+- Runtime do process-specific loopback: Windows build >=20348; sprawdź rzeczywisty
+  numer builda, nie samą etykietę Windows 10/11.
+
+```powershell
+rustup target add x86_64-pc-windows-msvc
+cargo build --workspace --locked
+cargo check -p medalcraft-cli --features windows-native,cloud --locked
+cargo run -p medalcraft-desktop --features gui --locked
+pwsh scripts/check.ps1
+```
+
+FFmpeg jest oddzielnym krokiem: dostarcz zgodny shared SDK z nagłówkami, bibliotekami
+importowymi MSVC i DLL oraz libclang dla bindgen. Ustaw FFMPEG_DIR na katalog SDK
+z include i lib, a PATH rozszerz o jego bin i lokalizację libclang (lub LIBCLANG_PATH).
+Następnie uruchom `cargo check -p medalcraft-cli --features windows-native,cloud,ffmpeg`.
+CI Windows celowo nie pobiera nieprzypiętych binariów FFmpeg; feature ffmpeg jest
+kompilowany na Linux. Przed wydaniem Windows dodaj zweryfikowane źródło SDK,
+wersję, checksumy, licencje i packaging DLL do osobnego zadania CI.
+
+## Google Drive (dopiero przy implementacji adaptera)
+
+Utwórz własny projekt Google Cloud, włącz Drive API i skonfiguruj consent screen
+oraz klienta OAuth typu Desktop. Użyj drive.file i PKCE, dodaj konta testowe zgodnie
+z trybem projektu. .env.example dokumentuje publiczny client ID, ale szkielet
+jeszcze go nie odczytuje. Nie commituj refresh/access tokenów. Korzystanie z chmury
+podlega limitom i warunkom dostawcy; projekt nie oferuje własnego hostingu.
+
+## Pierwszy moduł
+
+Zaimplementuj port za fasadą Send, zachowując natywne zasoby na ich wątku.
+Podmień Stub* w apps/cli/src/main.rs. W feature flags nie dodawaj fikcyjnych
+capabilities; zwracaj Unsupported dla niedostępnych opcji. GUI ma otrzymać
+model statusu i komendy poprzez kanały, bez bezpośredniego dostępu do COM/PipeWire.

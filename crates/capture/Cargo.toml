@@ -1,0 +1,22 @@
+[package]
+name = "medalcraft-capture"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+medalcraft-core.workspace = true
+async-trait.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+
+[features]
+default = []
+ffmpeg = ["dep:ffmpeg-next"]
+[dependencies.ffmpeg-next]
+workspace = true
+optional = true

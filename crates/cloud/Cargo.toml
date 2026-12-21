@@ -1,0 +1,31 @@
+[package]
+name = "medalcraft-cloud"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+medalcraft-core.workspace = true
+async-trait.workspace = true
+tokio-util.workspace = true
+
+[features]
+default = []
+google-drive = ["dep:reqwest", "dep:oauth2", "dep:keyring"]
+sqlite-queue = ["dep:rusqlite"]
+[dependencies.reqwest]
+workspace = true
+optional = true
+[dependencies.oauth2]
+workspace = true
+optional = true
+[dependencies.keyring]
+workspace = true
+optional = true
+[dependencies.rusqlite]
+workspace = true
+optional = true
