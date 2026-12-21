@@ -4,14 +4,26 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
+build = "build.rs"
 
 [lints]
 workspace = true
 
 [dependencies]
+medalcraft-core.workspace = true
 medalcraft-engine.workspace = true
+medalcraft-runtime.workspace = true
+medalcraft-platform.workspace = true
+chrono.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
 slint = { workspace = true, optional = true }
 
+[build-dependencies]
+slint-build = { workspace = true, optional = true }
+
 [features]
-default = []
-gui = ["dep:slint"]
+default = ["windows-native"]
+gui = ["dep:slint", "dep:slint-build"]
+windows-native = ["medalcraft-runtime/windows-native"]

@@ -1,0 +1,252 @@
+//! Mapping between `Settings` and the settings form (indices of combo boxes etc.).
+//! Pure code so it is unit-tested without building the GUI.
+use medalcraft_core::config::{
+    CodecChoice, EncoderChoice, GameAudio, Settings, TargetMode, Trigger,
+};
+use std::path::PathBuf;
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct FormValues {
+    pub trigger: i32,
+    pub target: i32,
+    pub display: i32,
+    pub fps: i32,
+    pub resolution: i32,
+    pub bitrate_mbps: i32,
+    pub encoder: i32,
+    pub codec: i32,
+    pub allow_software: bool,
+    pub draw_cursor: bool,
+    pub replay_seconds: i32,
+    pub clip_seconds: i32,
+    pub hotkey: String,
+    pub game_audio: i32,
+    pub microphone: i32,
+    pub mix_audio: bool,
+    pub directory: String,
+    pub cloud_enabled: bool,
+    pub client_id: String,
+}
+
+/// Bounding boxes offered in the UI; index 5 = custom values from the file.
+pub const RESOLUTIONS: [(u32, u32); 5] = [
+    (0, 0),
+    (1280, 720),
+    (1920, 1080),
+    (2560, 1440),
+    (3840, 2160),
+];
+const CUSTOM_RESOLUTION: i32 = 5;
+
+const ENCODERS: [EncoderChoice; 7] = [
+    EncoderChoice::AutoHardware,
+    EncoderChoice::Nvenc,
+    EncoderChoice::Amf,
+    EncoderChoice::Qsv,
+    EncoderChoice::Vaapi,
+    EncoderChoice::MediaFoundation,
+    EncoderChoice::Software,
+];
+
+fn index_of<T: PartialEq>(items: &[T], value: &T) -> i32 {
+    items.iter().position(|v| v == value).unwrap_or(0) as i32
+}
+
+fn clamp_i32(v: u32) -> i32 {
+    i32::try_from(v).unwrap_or(i32::MAX)
+}
+
+pub fn from_settings(
+    s: &Settings,
+    microphones: &[(String, String)],
+    displays: usize,
+) -> FormValues {
+    let c = &s.capture;
+    let resolution = RESOLUTIONS
+        .iter()
+        .position(|r| *r == (c.width, c.height))
+        .map_or(CUSTOM_RESOLUTION, |i| i as i32);
+    let mic = s.audio.microphone.trim();
+    let microphone = if !s.audio.microphone_enabled() {
+        0
+    } else if mic == "default" {
+        1
+    } else {
+        microphones
+            .iter()
+            .position(|(id, name)| id == mic || name == mic)
+            .map_or(1, |i| i as i32 + 2)
+    };
+    FormValues {
+        trigger: index_of(
+            &[Trigger::Games, Trigger::Always, Trigger::Manual],
+            &s.detection.trigger,
+        ),
+        target: index_of(
+            &[
+                TargetMode::Display,
+                TargetMode::GameWindow,
+                TargetMode::TestPattern,
+            ],
+            &c.target,
+        ),
+        display: clamp_i32(c.display).min(displays.saturating_sub(1) as i32),
+        fps: clamp_i32(c.fps),
+        resolution,
+        bitrate_mbps: clamp_i32(c.bitrate.div_ceil(1_000_000)),
+        encoder: index_of(&ENCODERS, &c.encoder),
+        codec: index_of(&[CodecChoice::H264, CodecChoice::Hevc], &c.codec),
+        allow_software: c.allow_software_fallback,
+        draw_cursor: c.draw_cursor,
+        replay_seconds: clamp_i32(s.replay.duration_seconds),
+        clip_seconds: clamp_i32(s.clips.clip_seconds),
+        hotkey: s.clips.hotkey.clone(),
+        game_audio: index_of(
+            &[GameAudio::System, GameAudio::Application, GameAudio::Off],
+            &s.audio.game_audio,
+        ),
+        microphone,
+        mix_audio: s.clips.mix_audio_on_export,
+        directory: s.clips.directory.display().to_string(),
+        cloud_enabled: s.cloud.enabled,
+        client_id: s.cloud.client_id.clone(),
+    }
+}
+
+fn pick<T: Copy>(items: &[T], index: i32, fallback: T) -> T {
+    usize::try_from(index)
+        .ok()
+        .and_then(|i| items.get(i).copied())
+        .unwrap_or(fallback)
+}
+
+fn to_u32(v: i32) -> u32 {
+    u32::try_from(v).unwrap_or(0)
+}
+
+/// Apply form values on top of `base` (keeps settings the form does not show).
+pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, String)]) -> Settings {
+    let mut s = base.clone();
+    s.detection.trigger = pick(
+        &[Trigger::Games, Trigger::Always, Trigger::Manual],
+        f.trigger,
+        Trigger::Games,
+    );
+    s.capture.target = pick(
+        &[
+            TargetMode::Display,
+            TargetMode::GameWindow,
+            TargetMode::TestPattern,
+        ],
+        f.target,
+        TargetMode::Display,
+    );
+    s.capture.display = to_u32(f.display);
+    s.capture.fps = to_u32(f.fps);
+    if let Some((w, h)) = usize::try_from(f.resolution)
+        .ok()
+        .and_then(|i| RESOLUTIONS.get(i))
+    {
+        s.capture.width = *w;
+        s.capture.height = *h;
+    }
+    s.capture.bitrate = to_u32(f.bitrate_mbps).saturating_mul(1_000_000);
+    s.capture.encoder = pick(&ENCODERS, f.encoder, EncoderChoice::AutoHardware);
+    s.capture.codec = pick(
+        &[CodecChoice::H264, CodecChoice::Hevc],
+        f.codec,
+        CodecChoice::H264,
+    );
+    s.capture.allow_software_fallback = f.allow_software;
+    s.capture.draw_cursor = f.draw_cursor;
+    s.replay.duration_seconds = to_u32(f.replay_seconds);
+    s.clips.clip_seconds = to_u32(f.clip_seconds);
+    s.clips.hotkey = f.hotkey.trim().to_owned();
+    s.audio.game_audio = pick(
+        &[GameAudio::System, GameAudio::Application, GameAudio::Off],
+        f.game_audio,
+        GameAudio::System,
+    );
+    s.audio.microphone = match f.microphone {
+        0 => "off".into(),
+        1 => "default".into(),
+        n => usize::try_from(n - 2)
+            .ok()
+            .and_then(|i| microphones.get(i))
+            .map_or_else(|| "default".into(), |(id, _)| id.clone()),
+    };
+    s.clips.mix_audio_on_export = f.mix_audio;
+    s.clips.directory = PathBuf::from(f.directory.trim());
+    s.cloud.enabled = f.cloud_enabled;
+    s.cloud.client_id = f.client_id.trim().to_owned();
+    s
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn mics() -> Vec<(String, String)> {
+        vec![
+            ("{id-1}".into(), "USB Mic".into()),
+            ("{id-2}".into(), "Headset".into()),
+        ]
+    }
+
+    #[test]
+    fn round_trips_defaults() {
+        let s = Settings::default();
+        let f = from_settings(&s, &mics(), 2);
+        assert_eq!(f.resolution, 2);
+        assert_eq!(f.bitrate_mbps, 16);
+        assert_eq!(f.microphone, 0);
+        assert_eq!(to_settings(&s, &f, &mics()), s);
+    }
+
+    #[test]
+    fn maps_choices_both_ways() {
+        let mut s = Settings::default();
+        s.detection.trigger = Trigger::Manual;
+        s.capture.target = TargetMode::GameWindow;
+        s.capture.encoder = EncoderChoice::Software;
+        s.capture.codec = CodecChoice::Hevc;
+        s.capture.width = 0;
+        s.capture.height = 0;
+        s.audio.game_audio = GameAudio::Off;
+        s.audio.microphone = "{id-2}".into();
+        let f = from_settings(&s, &mics(), 1);
+        assert_eq!((f.trigger, f.target, f.encoder, f.codec), (2, 1, 6, 1));
+        assert_eq!((f.resolution, f.game_audio, f.microphone), (0, 2, 3));
+        let back = to_settings(&Settings::default(), &f, &mics());
+        assert_eq!(back, s);
+    }
+
+    #[test]
+    fn custom_resolution_is_preserved() {
+        let mut s = Settings::default();
+        s.capture.width = 1600;
+        s.capture.height = 900;
+        let f = from_settings(&s, &[], 1);
+        assert_eq!(f.resolution, 5);
+        let back = to_settings(&s, &f, &[]);
+        assert_eq!((back.capture.width, back.capture.height), (1600, 900));
+    }
+
+    #[cfg(feature = "gui")]
+    #[test]
+    fn polish_plurals() {
+        use crate::gui::clips_label;
+        assert_eq!(clips_label(1), "1 klip");
+        assert_eq!(clips_label(3), "3 klipy");
+        assert_eq!(clips_label(5), "5 klipów");
+        assert_eq!(clips_label(12), "12 klipów");
+        assert_eq!(clips_label(22), "22 klipy");
+    }
+
+    #[test]
+    fn unknown_microphone_falls_back_to_default() {
+        let mut s = Settings::default();
+        s.audio.microphone = "{gone}".into();
+        assert_eq!(from_settings(&s, &mics(), 1).microphone, 1);
+    }
+}
