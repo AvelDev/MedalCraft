@@ -505,7 +505,13 @@ export component MainWindow inherits Window {
     callback key(string, bool, bool) -> bool;
     property <bool> paneled: App.view == "library" || App.view == "settings" || (App.view == "home" && App.community);
     property <length> panel-w: paneled ? (root.width < 1160px ? 224px : 272px) : 0px;
-    full-screen: App.fullscreen;
+    // Rust applies App.fullscreen. A binding of `full-screen` would not last: Slint
+    // overwrites the property when the window reports a new size.
+    callback window-changed();
+    property <bool> full: App.fullscreen;
+    changed full => { root.window-changed(); }
+    changed width => { root.window-changed(); }
+    changed height => { root.window-changed(); }
 
     public function take-focus() {
         keys.focus();

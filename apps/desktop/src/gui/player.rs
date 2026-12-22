@@ -100,6 +100,7 @@ struct Still {
     at_ms: u64,
     size: (u32, u32),
     epoch: u64,
+    _worker: Arc<()>,
 }
 
 struct Source {
@@ -124,6 +125,20 @@ pub struct Viewer {
     stills: Arc<(Mutex<Option<Still>>, Condvar)>,
     /// Set while a picture waits for the UI thread; later ones are skipped.
     busy: Arc<AtomicBool>,
+    /// Everything that may start a decoder holds a copy.
+    workers: Arc<()>,
+}
+
+/// A process that ends while it starts a decoder leaves that decoder behind for good.
+/// Starting one can take seconds on a busy machine; the window is already gone by then.
+impl Drop for Viewer {
+    fn drop(&mut self) {
+        self.close();
+        let end = Instant::now() + Duration::from_secs(10);
+        while Arc::strong_count(&self.workers) > 1 && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
 }
 
 impl Viewer {
@@ -146,6 +161,7 @@ impl Viewer {
             output: Arc::new(DefaultOutput),
             stills,
             busy: Arc::default(),
+            workers: Arc::default(),
         }
     }
 
@@ -170,8 +186,9 @@ impl Viewer {
             info: None,
         });
         let (epoch, sink, path) = (self.epoch, Arc::clone(&self.sink), path.to_path_buf());
-        let ffmpeg = self.ffmpeg.clone();
+        let (ffmpeg, worker) = (self.ffmpeg.clone(), Arc::clone(&self.workers));
         std::thread::spawn(move || {
+            let _worker = worker;
             let info = match ffmpeg {
                 None => Err("Brakuje programu FFmpeg. Szczegóły są w ustawieniach.".into()),
                 Some(_) if !path.is_file() => Err("Pliku nie ma już na dysku.".into()),
@@ -301,6 +318,7 @@ impl Viewer {
             at_ms: (self.position * 1000.0) as u64,
             size,
             epoch: self.epoch,
+            _worker: Arc::clone(&self.workers),
         });
         self.stills.1.notify_one();
     }
@@ -372,6 +390,7 @@ impl Viewer {
             from: self.position,
             to: end,
             shared: Arc::clone(&shared),
+            _worker: Arc::clone(&self.workers),
         };
         if info.audio_tracks > 0 {
             let (task, tracks) = (task.clone(), info.audio_tracks.min(2));
@@ -440,6 +459,7 @@ struct Task {
     from: f64,
     to: f64,
     shared: Arc<Shared>,
+    _worker: Arc<()>,
 }
 
 impl Task {

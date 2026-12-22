@@ -1158,6 +1158,35 @@ impl Gui {
         }
     }
 
+    // ---- window -----------------------------------------------------------------------
+
+    /// Keeps the window as the application wants it. A size event that arrives before a
+    /// change is applied brings the old state back, so this also runs from the ticker.
+    fn keep_full_screen(&mut self) {
+        let wanted = self.ui.global::<App>().get_fullscreen();
+        if self.ui.window().is_fullscreen() != wanted {
+            tracing::debug!(wanted, "full screen");
+            self.ui.window().set_fullscreen(wanted);
+        }
+    }
+
+    fn watch_window(&mut self) {
+        self.keep_full_screen();
+        let window = self.ui.window();
+        let (size, at) = (window.size(), window.position());
+        tracing::debug!(
+            width = size.width,
+            height = size.height,
+            x = at.x,
+            y = at.y,
+            scale = window.scale_factor(),
+            full_screen = window.is_fullscreen(),
+            wanted = self.ui.global::<App>().get_fullscreen(),
+            maximized = window.is_maximized(),
+            "window changed"
+        );
+    }
+
     // ---- keyboard ---------------------------------------------------------------------
 
     fn key(&mut self, text: &str, ctrl: bool, shift: bool) -> bool {
@@ -1286,6 +1315,7 @@ fn import_dialog() {
 }
 
 fn connect(ui: &MainWindow) {
+    ui.on_window_changed(|| with(Gui::watch_window));
     let app = ui.global::<App>();
     app.on_go(|v| with(|g| g.go(Place::new(&v, ""))));
     app.on_back(|| with(|g| g.travel(-1)));
@@ -1510,11 +1540,17 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         });
     }
     // Slider and text changes in the editor reach the preview at this pace.
+    // The full screen state is checked too.
     let ticker = slint::Timer::default();
     ticker.start(
         slint::TimerMode::Repeated,
         Duration::from_millis(60),
-        || with(Gui::follow_edit),
+        || {
+            with(|g| {
+                g.follow_edit();
+                g.keep_full_screen();
+            });
+        },
     );
 
     ui.run()?;

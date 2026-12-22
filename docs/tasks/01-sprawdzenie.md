@@ -139,7 +139,19 @@ skalowanie 125% i drugi monitor.
 **Pliki:** `apps/desktop/ui/{app,player}.slint`, `apps/desktop/src/gui/mod.rs`
 
 **Gotowe, gdy**
-- [ ] Znana jest przyczyna i jest poprawka albo 50 automatycznych przejść nie daje błędu.
+- [x] Znana jest przyczyna i jest poprawka albo 50 automatycznych przejść nie daje błędu.
+
+**Wyniki (22.12.2026).**
+
+- Przyczyna: Slint po każdym zdarzeniu rozmiaru wpisuje do okna jego dotychczasowy stan. Zdarzenie, które trafiło między `F`
+  lub Esc a zastosowanie zmiany, na stałe zrywało wiązanie `full-screen`: okno zostawało w złym rozmiarze, a `F` przestawało działać.
+  Wywołane celowo zmianą rozmiaru tuż po `F`: błąd w pierwszej próbie.
+- Poprawka: stanem steruje Rust (`keep_full_screen`) i wyrównuje go po każdej zmianie. Po niej 0 błędów w 25 takich próbach.
+- 120 przejść na ekranie 3440×1440 i 100 na drugim, 1920×1080, oba przy 125%: `F`, Esc, dwuklik i przycisk, co drugie
+  w odstępie 0–300 ms. Bez błędu, okno wraca na swoje miejsce.
+- Przy mocno zajętym procesorze przejście trwa do 2 s, ale kończy się dobrze.
+- Log: `RUST_LOG=medalcraft_desktop=debug`, wpisy „window changed”.
+- Przy okazji: zamknięcie aplikacji podczas startu odtwarzania zostawiało zawieszony proces FFmpeg. Aplikacja na niego teraz czeka.
 
 ## 1.6 Klawiatura i czytnik ekranu
 
