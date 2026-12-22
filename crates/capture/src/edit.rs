@@ -584,6 +584,48 @@ mod tests {
         assert_eq!((made.width, made.height, made.audio_tracks), (360, 360, 1));
         assert!(made.duration_ms.abs_diff(2_000) < 120, "{made:?}");
 
+        // The finished sound follows the sliders: half of the game, no microphone.
+        let quiet = ClipEdit {
+            game_volume: 50,
+            mic_muted: true,
+            ..edit.clone()
+        };
+        let mixed = dir.path().join("mixed.mp4");
+        editor
+            .render(
+                source.clone(),
+                quiet,
+                mixed.clone(),
+                Arc::new(|_| {}),
+                CancellationToken::new(),
+            )
+            .await
+            .unwrap();
+        let mut args = os(["-loglevel", "error", "-nostdin", "-i"]);
+        args.push(mixed.into());
+        args.extend(os(["-ac", "1", "-ar", "48000", "-f", "f32le", "-"]));
+        let pcm = ffmpeg.run(args).unwrap();
+        let samples: Vec<f32> = pcm
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .skip(12_000)
+            .take(48_000)
+            .map(|b| f32::from_le_bytes(*b))
+            .collect();
+        let tone = |hz: f32| {
+            let (mut re, mut im) = (0.0, 0.0);
+            for (i, s) in samples.iter().enumerate() {
+                let a = std::f32::consts::TAU * hz * i as f32 / 48_000.0;
+                re += s * a.cos();
+                im += s * a.sin();
+            }
+            2.0 * re.hypot(im) / samples.len() as f32
+        };
+        // lavfi's sine has an amplitude of 1/8.
+        assert!((tone(440.0) - 0.0625).abs() < 0.01, "{}", tone(440.0));
+        assert!(tone(880.0) < 0.002, "{}", tone(880.0));
+
         let cancelled = CancellationToken::new();
         cancelled.cancel();
         let other = dir.path().join("never.mp4");

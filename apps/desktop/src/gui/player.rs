@@ -10,6 +10,7 @@ use medalcraft_capture::{
 use medalcraft_core::edit::{ClipEdit, Ratio};
 use slint::{Rgb8Pixel, SharedPixelBuffer};
 use std::{
+    any::Any,
     collections::VecDeque,
     io::Read,
     path::{Path, PathBuf},
@@ -45,6 +46,9 @@ pub type Sink = Arc<dyn Fn(Signal) + Send + Sync>;
 const MAX_FPS: f32 = 60.0;
 /// Longest wait for sound before the picture starts without it.
 const AUDIO_WAIT: Duration = Duration::from_millis(1500);
+/// Sound later than 1/25 s skips ahead to the picture.
+const MAX_LAG: u32 = 25;
+const DEVICE_RETRY: Duration = Duration::from_secs(1);
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
@@ -116,6 +120,7 @@ pub struct Viewer {
     playback: Option<Playback>,
     epoch: u64,
     levels: Arc<Levels>,
+    output: Arc<dyn Output>,
     stills: Arc<(Mutex<Option<Still>>, Condvar)>,
     /// Set while a picture waits for the UI thread; later ones are skipped.
     busy: Arc<AtomicBool>,
@@ -138,6 +143,7 @@ impl Viewer {
             playback: None,
             epoch: 0,
             levels: Arc::default(),
+            output: Arc::new(DefaultOutput),
             stills,
             busy: Arc::default(),
         }
@@ -367,12 +373,8 @@ impl Viewer {
         };
         if info.audio_tracks > 0 {
             let (task, tracks) = (task.clone(), info.audio_tracks.min(2));
-            std::thread::spawn(move || {
-                if let Err(e) = task.play_audio(tracks) {
-                    tracing::warn!(error = %e, "no sound");
-                }
-                task.shared.audio_ready.store(true, Ordering::Release);
-            });
+            let output = Arc::clone(&self.output);
+            std::thread::spawn(move || task.keep_audio(output.as_ref(), tracks));
         }
         let filters = edit::video_filters(&self.edit, &info, size, (self.position * 1000.0) as u64);
         let (epoch, sink, busy) = (self.epoch, Arc::clone(&self.sink), Arc::clone(&self.busy));
@@ -439,15 +441,15 @@ struct Task {
 }
 
 impl Task {
-    fn decode(&self, args: &[&str]) -> std::io::Result<Decoder> {
+    fn decode(&self, skipped: f64, args: &[&str]) -> std::io::Result<Decoder> {
         self.ffmpeg
             .command()
             .args(["-loglevel", "error", "-nostdin", "-ss"])
-            .arg(format!("{:.3}", self.from))
+            .arg(format!("{:.3}", self.from + skipped))
             .arg("-i")
             .arg(&self.path)
             .arg("-t")
-            .arg(format!("{:.3}", (self.to - self.from).max(0.05)))
+            .arg(format!("{:.3}", (self.to - self.from - skipped).max(0.05)))
             .args(args)
             .arg("-")
             .stdin(Stdio::null())
@@ -467,9 +469,12 @@ impl Task {
         busy: &AtomicBool,
     ) -> Result<(), BoxError> {
         let filters = format!("fps={fps:.3},{filters}");
-        let mut decoder = self.decode(&[
-            "-map", "0:v:0", "-vf", &filters, "-f", "rawvideo", "-pix_fmt", "rgb24",
-        ])?;
+        let mut decoder = self.decode(
+            0.0,
+            &[
+                "-map", "0:v:0", "-vf", &filters, "-f", "rawvideo", "-pix_fmt", "rgb24",
+            ],
+        )?;
         let mut out = decoder.0.stdout.take().ok_or("no pipe")?;
         for n in 0u32.. {
             let mut picture = Picture::new(size.0, size.1);
@@ -508,58 +513,81 @@ impl Task {
         Ok(())
     }
 
-    fn play_audio(&self, tracks: u32) -> Result<(), BoxError> {
-        use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-        let device = cpal::default_host()
-            .default_output_device()
-            .ok_or("no audio output")?;
-        let config = device.default_output_config()?.config();
-        let (rate, channels) = (config.sample_rate, usize::from(config.channels).max(1));
+    /// Sound for the whole playback. A lost or changed output device only interrupts it:
+    /// the picture goes on and sound returns at the current place on the next device.
+    fn keep_audio(&self, output: &dyn Output, tracks: u32) {
+        let mut reported = false;
+        while !self.shared.stopped() {
+            let skipped = self.shared.elapsed().unwrap_or(0.0);
+            if skipped >= self.to - self.from {
+                break;
+            }
+            match self.play_audio(output, tracks, skipped) {
+                Ok(true) => break,
+                Ok(false) => tracing::info!("audio output changed"),
+                Err(e) => {
+                    if !std::mem::replace(&mut reported, true) {
+                        tracing::warn!(error = %e, "no sound");
+                    }
+                    self.shared.audio_ready.store(true, Ordering::Release);
+                    let failed = Instant::now();
+                    while !self.shared.stopped() && failed.elapsed() < DEVICE_RETRY {
+                        std::thread::sleep(Duration::from_millis(20));
+                    }
+                }
+            }
+        }
+        self.shared.audio_ready.store(true, Ordering::Release);
+    }
+
+    /// Returns false when the device went away before the end.
+    fn play_audio(&self, output: &dyn Output, tracks: u32, skipped: f64) -> Result<bool, BoxError> {
+        let (rate, channels) = output.format()?;
+        let channels = channels.max(1);
         let per_frame = tracks as usize * 2;
         let shared = Arc::clone(&self.shared);
-        let mut consumed = 0u64;
-        let stream = device.build_output_stream(
-            config,
-            move |data: &mut [f32], _: &cpal::OutputCallbackInfo| {
-                data.fill(0.0);
-                let Some(elapsed) = shared.elapsed() else {
-                    return;
-                };
-                if shared.stopped() {
-                    return;
+        lock(&shared.queue).clear();
+        let mut consumed = (skipped * f64::from(rate)) as u64;
+        let fill = move |data: &mut [f32]| {
+            data.fill(0.0);
+            let Some(elapsed) = shared.elapsed() else {
+                return;
+            };
+            if shared.stopped() {
+                return;
+            }
+            let mut queue = lock(&shared.queue);
+            let behind = ((elapsed * f64::from(rate)) as u64).saturating_sub(consumed);
+            if behind > u64::from(rate / MAX_LAG) {
+                let drop = (behind as usize).min(queue.len() / per_frame);
+                queue.drain(..drop * per_frame);
+                consumed += drop as u64;
+            }
+            let gain: [f32; 2] = std::array::from_fn(|i| shared.levels.get(i));
+            let volume = shared.levels.get(2);
+            for frame in data.chunks_mut(channels) {
+                if queue.len() < per_frame {
+                    break;
                 }
-                let mut queue = lock(&shared.queue);
-                let behind = ((elapsed * f64::from(rate)) as u64).saturating_sub(consumed);
-                if behind > u64::from(rate / 10) {
-                    let drop = (behind as usize).min(queue.len() / per_frame);
-                    queue.drain(..drop * per_frame);
-                    consumed += drop as u64;
-                }
-                let gain: [f32; 2] = std::array::from_fn(|i| shared.levels.get(i));
-                let volume = shared.levels.get(2);
-                for frame in data.chunks_mut(channels) {
-                    if queue.len() < per_frame {
-                        break;
-                    }
-                    let mut mix = [0.0f32; 2];
-                    for g in gain.iter().take(tracks as usize) {
-                        for side in &mut mix {
-                            *side += queue.pop_front().unwrap_or(0.0) * g;
-                        }
-                    }
-                    consumed += 1;
-                    let mix = mix.map(|v| (v * volume).clamp(-1.0, 1.0));
-                    if channels == 1 {
-                        frame[0] = (mix[0] + mix[1]) / 2.0;
-                    } else {
-                        frame[..2].copy_from_slice(&mix);
+                let mut mix = [0.0f32; 2];
+                for g in gain.iter().take(tracks as usize) {
+                    for side in &mut mix {
+                        *side += queue.pop_front().unwrap_or(0.0) * g;
                     }
                 }
-            },
-            |e| tracing::warn!(error = %e, "audio output"),
-            None,
-        )?;
-        stream.play()?;
+                consumed += 1;
+                let mix = mix.map(|v| (v * volume).clamp(-1.0, 1.0));
+                if channels == 1 {
+                    frame[0] = (mix[0] + mix[1]) / 2.0;
+                } else {
+                    frame[..2].copy_from_slice(&mix);
+                }
+            }
+        };
+        let lost = Arc::new(AtomicBool::new(false));
+        // The stream plays only while it exists.
+        let _stream = output.start(Box::new(fill), Arc::clone(&lost))?;
+        let finished = || self.shared.stopped() || lost.load(Ordering::Acquire);
 
         let rate_text = rate.to_string();
         let one = "[0:a:0]aresample=async=1:first_pts=0,aformat=channel_layouts=stereo[m]";
@@ -567,21 +595,24 @@ impl Task {
                    [0:a:1]aresample=async=1:first_pts=0,aformat=channel_layouts=stereo,apad[b];\
                    [a][b]amerge=inputs=2[m]";
         let graph = if tracks == 1 { one } else { two };
-        let mut decoder = self.decode(&[
-            "-filter_complex",
-            graph,
-            "-map",
-            "[m]",
-            "-ar",
-            &rate_text,
-            "-f",
-            "f32le",
-        ])?;
+        let mut decoder = self.decode(
+            skipped,
+            &[
+                "-filter_complex",
+                graph,
+                "-map",
+                "[m]",
+                "-ar",
+                &rate_text,
+                "-f",
+                "f32le",
+            ],
+        )?;
         let mut out = decoder.0.stdout.take().ok_or("no pipe")?;
         let limit = rate as usize * per_frame;
         let mut buffer = vec![0u8; 4 * per_frame * 1024];
         let mut kept = 0;
-        while !self.shared.stopped() {
+        while !finished() {
             let n = out.read(&mut buffer[kept..])?;
             if n == 0 {
                 break;
@@ -604,16 +635,66 @@ impl Task {
             if queued > limit / 10 {
                 self.shared.audio_ready.store(true, Ordering::Release);
             }
-            while lock(&self.shared.queue).len() > limit && !self.shared.stopped() {
+            while lock(&self.shared.queue).len() > limit && !finished() {
                 std::thread::sleep(Duration::from_millis(10));
             }
         }
         self.shared.audio_ready.store(true, Ordering::Release);
-        // The stream plays only while it exists.
-        while !self.shared.stopped() && !lock(&self.shared.queue).is_empty() {
+        while !finished() && !lock(&self.shared.queue).is_empty() {
             std::thread::sleep(Duration::from_millis(20));
         }
-        Ok(())
+        Ok(!lost.load(Ordering::Acquire))
+    }
+}
+
+type Fill = Box<dyn FnMut(&mut [f32]) + Send>;
+
+/// Where the sound goes; tests replace the real device.
+trait Output: Send + Sync {
+    /// Sample rate and number of channels.
+    fn format(&self) -> Result<(u32, usize), BoxError>;
+    /// Plays until the returned value is dropped; sets `lost` when a new start is needed.
+    fn start(&self, fill: Fill, lost: Arc<AtomicBool>) -> Result<Box<dyn Any>, BoxError>;
+}
+
+/// The default output device at the moment of each start.
+struct DefaultOutput;
+
+impl DefaultOutput {
+    fn device() -> Result<cpal::Device, BoxError> {
+        use cpal::traits::HostTrait;
+        Ok(cpal::default_host()
+            .default_output_device()
+            .ok_or("no audio output")?)
+    }
+}
+
+impl Output for DefaultOutput {
+    fn format(&self) -> Result<(u32, usize), BoxError> {
+        use cpal::traits::DeviceTrait;
+        let config = Self::device()?.default_output_config()?.config();
+        Ok((config.sample_rate, usize::from(config.channels)))
+    }
+
+    fn start(&self, mut fill: Fill, lost: Arc<AtomicBool>) -> Result<Box<dyn Any>, BoxError> {
+        use cpal::traits::{DeviceTrait, StreamTrait};
+        let device = Self::device()?;
+        let config = device.default_output_config()?.config();
+        let stream = device.build_output_stream(
+            config,
+            move |data: &mut [f32], _: &cpal::OutputCallbackInfo| fill(data),
+            move |e| {
+                use cpal::ErrorKind::{DeviceChanged, RealtimeDenied, Xrun};
+                tracing::debug!(error = %e, "audio output");
+                // After any other error, also a new default device, the stream is of no use.
+                if !matches!(e.kind(), DeviceChanged | RealtimeDenied | Xrun) {
+                    lost.store(true, Ordering::Release);
+                }
+            },
+            None,
+        )?;
+        stream.play()?;
+        Ok(Box::new(stream))
     }
 }
 
@@ -649,6 +730,188 @@ mod tests {
         assert!(v.accept(&s));
         assert!(matches!(s, Signal::Loaded { info: Err(_), .. }));
         assert!(!v.is_playing());
+    }
+
+    /// Pulls sound in real time like a device and keeps it with the time of each block.
+    #[derive(Default)]
+    struct FakeOutput {
+        missing: AtomicBool,
+        unplug: AtomicBool,
+        starts: AtomicU32,
+        heard: Arc<Mutex<Vec<(Instant, Vec<f32>)>>>,
+    }
+
+    impl FakeOutput {
+        /// Loudness of a tone in the blocks played between two moments.
+        fn tone(&self, from: Instant, to: Instant, hz: f32) -> f32 {
+            let samples: Vec<f32> = lock(&self.heard)
+                .iter()
+                .filter(|(t, _)| (from..to).contains(t))
+                .flat_map(|(_, s)| s.iter().step_by(2).copied())
+                .collect();
+            let (mut re, mut im) = (0.0, 0.0);
+            for (i, s) in samples.iter().enumerate() {
+                let a = std::f32::consts::TAU * hz * (i % 48_000) as f32 / 48_000.0;
+                re += s * a.cos();
+                im += s * a.sin();
+            }
+            2.0 * re.hypot(im) / samples.len().max(1) as f32
+        }
+    }
+
+    struct Running(Arc<AtomicBool>);
+    impl Drop for Running {
+        fn drop(&mut self) {
+            self.0.store(true, Ordering::Release);
+        }
+    }
+
+    impl Output for FakeOutput {
+        fn format(&self) -> Result<(u32, usize), BoxError> {
+            if self.missing.load(Ordering::Acquire) {
+                return Err("no audio output".into());
+            }
+            Ok((48_000, 2))
+        }
+        fn start(&self, mut fill: Fill, lost: Arc<AtomicBool>) -> Result<Box<dyn Any>, BoxError> {
+            self.starts.fetch_add(1, Ordering::AcqRel);
+            if self.unplug.swap(false, Ordering::AcqRel) {
+                let lost = Arc::clone(&lost);
+                std::thread::spawn(move || {
+                    std::thread::sleep(Duration::from_millis(900));
+                    lost.store(true, Ordering::Release);
+                });
+            }
+            let done = Arc::new(AtomicBool::new(false));
+            let (stop, heard) = (Arc::clone(&done), Arc::clone(&self.heard));
+            std::thread::spawn(move || {
+                let begin = Instant::now();
+                for n in 1u32.. {
+                    if stop.load(Ordering::Acquire) {
+                        break;
+                    }
+                    let mut block = vec![0.0; 960];
+                    fill(&mut block);
+                    lock(&heard).push((Instant::now(), block));
+                    let due = begin + Duration::from_millis(10) * n;
+                    std::thread::sleep(due.saturating_duration_since(Instant::now()));
+                }
+            });
+            Ok(Box::new(Running(done)))
+        }
+    }
+
+    /// Plays silence on the real device, where there is one.
+    #[test]
+    fn default_output_asks_for_samples() {
+        let Ok((rate, channels)) = DefaultOutput.format() else {
+            eprintln!("skipped: no audio output");
+            return;
+        };
+        assert!(rate > 0 && channels > 0);
+        let asked = Arc::new(AtomicU32::new(0));
+        let (count, lost) = (Arc::clone(&asked), Arc::new(AtomicBool::new(false)));
+        let fill = move |data: &mut [f32]| {
+            data.fill(0.0);
+            count.fetch_add(1, Ordering::AcqRel);
+        };
+        let Ok(_stream) = DefaultOutput.start(Box::new(fill), Arc::clone(&lost)) else {
+            eprintln!("skipped: the audio output is busy");
+            return;
+        };
+        std::thread::sleep(Duration::from_millis(400));
+        assert!(asked.load(Ordering::Acquire) > 5);
+        assert!(!lost.load(Ordering::Acquire));
+    }
+
+    /// A 3 s clip with 440 Hz on the game track and 880 Hz on the microphone track.
+    fn tones(ffmpeg: &Ffmpeg, dir: &Path) -> PathBuf {
+        let path = dir.join("tones.mp4");
+        let made = ffmpeg
+            .command()
+            .args(["-loglevel", "error", "-y", "-f", "lavfi", "-i"])
+            .arg("testsrc2=size=320x180:rate=30:duration=3")
+            .args(["-f", "lavfi", "-i", "sine=440:duration=3:sample_rate=48000"])
+            .args(["-f", "lavfi", "-i", "sine=880:duration=3:sample_rate=48000"])
+            .args(["-map", "0", "-map", "1", "-map", "2"])
+            .args(["-c:v", "mpeg4", "-pix_fmt", "yuv420p"])
+            .arg(&path)
+            .status()
+            .unwrap();
+        assert!(made.success());
+        path
+    }
+
+    /// Plays to the end; returns the time of the first picture and the number of pictures.
+    fn watch(v: &mut Viewer, rx: &mpsc::Receiver<Signal>) -> (Instant, u32) {
+        let (mut first, mut frames) = (None, 0);
+        loop {
+            let s = rx.recv_timeout(Duration::from_secs(20)).unwrap();
+            if !v.accept(&s) {
+                continue;
+            }
+            match s {
+                Signal::Frame { at: Some(at), .. } => {
+                    let now = Instant::now();
+                    let first = *first.get_or_insert(now);
+                    let late = (now - first).as_secs_f64() - at;
+                    assert!(late.abs() < 0.25, "picture {at} is {late} s off");
+                    frames += 1;
+                }
+                Signal::Ended { .. } => return (first.unwrap(), frames),
+                _ => {}
+            }
+        }
+    }
+
+    #[test]
+    fn missing_audio_device_does_not_stop_the_picture() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            eprintln!("skipped: no ffmpeg");
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let path = tones(&ffmpeg, dir.path());
+        let (mut v, rx) = viewer(Some(ffmpeg));
+        let output = Arc::new(FakeOutput::default());
+        output.missing.store(true, Ordering::Release);
+        v.output = Arc::clone(&output) as Arc<dyn Output>;
+        v.set_viewport((160, 160));
+        v.load(&path, ClipEdit::whole(3000), true, true);
+        let (_, frames) = watch(&mut v, &rx);
+        assert!(frames >= 60, "{frames} pictures");
+        assert_eq!(output.starts.load(Ordering::Acquire), 0);
+    }
+
+    #[test]
+    fn sound_follows_a_new_device_and_the_track_gains() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            eprintln!("skipped: no ffmpeg");
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let path = tones(&ffmpeg, dir.path());
+        let (mut v, rx) = viewer(Some(ffmpeg));
+        let output = Arc::new(FakeOutput::default());
+        output.unplug.store(true, Ordering::Release);
+        v.output = Arc::clone(&output) as Arc<dyn Output>;
+        v.set_viewport((160, 160));
+        v.set_volume(100.0);
+        let edit = ClipEdit {
+            mic_muted: true,
+            game_volume: 50,
+            ..ClipEdit::whole(3000)
+        };
+        v.load(&path, edit, true, true);
+        let (start, _) = watch(&mut v, &rx);
+        assert_eq!(output.starts.load(Ordering::Acquire), 2, "opened again");
+        let at = |s: f32| start + Duration::from_secs_f32(s);
+        let before = output.tone(at(0.1), at(0.5), 440.0);
+        let after = output.tone(at(2.0), at(2.8), 440.0);
+        // lavfi's mono sine has an amplitude of 1/8, 3 dB less on each side in stereo.
+        assert!((before - 0.0442).abs() < 0.01, "{before}");
+        assert!((after - 0.0442).abs() < 0.01, "{after}");
+        assert!(output.tone(at(2.0), at(2.8), 880.0) < 0.002, "muted track");
     }
 
     #[test]

@@ -24,6 +24,9 @@ arboard = { workspace = true, optional = true }
 cpal = { workspace = true, optional = true }
 rfd = { workspace = true, optional = true }
 
+[dev-dependencies]
+tempfile.workspace = true
+
 [build-dependencies]
 slint-build = { workspace = true, optional = true }
 

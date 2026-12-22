@@ -17,7 +17,7 @@ use std::{
         mpsc as std_mpsc,
     },
     thread::JoinHandle,
-    time::Duration,
+    time::{Duration, Instant},
 };
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
@@ -59,7 +59,24 @@ fn open_client(source: &AudioSource) -> std::result::Result<AudioClient, String>
     }
 }
 
-/// Runs on the route thread until `stop`. Reports init success/failure once.
+/// How often a route looks for a new default device, and the pause between attempts to
+/// open a device that went away.
+const DEVICE_CHECK: Duration = Duration::from_secs(1);
+
+/// Id of the default device that a route follows; `None` for a chosen device or process.
+fn followed_device(source: &AudioSource) -> Option<String> {
+    let direction = match source {
+        AudioSource::SystemOutput => Direction::Render,
+        AudioSource::Microphone(id) if id == "default" => Direction::Capture,
+        _ => return None,
+    };
+    DeviceEnumerator::new()
+        .and_then(|e| e.get_default_device(direction)?.get_id())
+        .ok()
+}
+
+/// Runs on the route thread until `stop`. Reports the first init success/failure once.
+/// A device that goes away later is opened again; the encoder fills the gap with silence.
 fn capture_thread(
     source: AudioSource,
     track: TrackId,
@@ -69,51 +86,82 @@ fn capture_thread(
     dropped: Arc<AtomicU64>,
 ) {
     let _ = ::wasapi::initialize_mta();
-    let init = || -> std::result::Result<_, String> {
-        let mut client = open_client(&source)?;
-        let format = WaveFormat::new(32, 32, SampleType::Float, RATE, CHANNELS, None);
-        let mode = StreamMode::EventsShared {
-            autoconvert: true,
-            buffer_duration_hns: 1_000_000, // 100 ms of headroom against scheduling jitter
-        };
-        client
-            .initialize_client(&format, Direction::Capture, mode, None)
-            .map_err(|e| e.to_string())?;
-        let event = client.set_get_eventhandle().map_err(|e| e.to_string())?;
-        let capture = client.get_audiocaptureclient().map_err(|e| e.to_string())?;
-        client.start_stream().map_err(|e| e.to_string())?;
-        Ok((client, event, capture))
-    };
-    let (client, event, capture) = match init() {
-        Ok(parts) => {
-            let _ = ready.send(Ok(()));
-            parts
+    let mut opened = false;
+    keep_open(&stop, DEVICE_CHECK, || {
+        let result = capture_device(&source, track, &tx, &stop, &dropped, || {
+            if !std::mem::replace(&mut opened, true) {
+                let _ = ready.send(Ok(()));
+            }
+        });
+        match result {
+            Err(message) if !opened => {
+                let _ = ready.send(Err(message));
+                false
+            }
+            Err(message) => {
+                tracing::debug!(error = %message, "audio device is not available");
+                !tx.is_closed()
+            }
+            Ok(()) => !tx.is_closed(),
         }
-        Err(message) => {
-            let _ = ready.send(Err(message));
-            return;
+    });
+}
+
+/// Repeat `run` with pauses until it returns false or the route is stopped.
+fn keep_open(stop: &CancellationToken, pause: Duration, mut run: impl FnMut() -> bool) {
+    while !stop.is_cancelled() && run() {
+        let since = Instant::now();
+        while !stop.is_cancelled() && since.elapsed() < pause {
+            std::thread::sleep(Duration::from_millis(20).min(pause));
         }
+    }
+}
+
+/// Capture from one device until it fails, stops being the default or the route ends.
+fn capture_device(
+    source: &AudioSource,
+    track: TrackId,
+    tx: &mpsc::Sender<AudioPacket>,
+    stop: &CancellationToken,
+    dropped: &AtomicU64,
+    opened: impl FnOnce(),
+) -> std::result::Result<(), String> {
+    let e = |err: ::wasapi::WasapiError| err.to_string();
+    let followed = followed_device(source);
+    let mut client = open_client(source)?;
+    let format = WaveFormat::new(32, 32, SampleType::Float, RATE, CHANNELS, None);
+    let mode = StreamMode::EventsShared {
+        autoconvert: true,
+        buffer_duration_hns: 1_000_000, // 100 ms of headroom against scheduling jitter
     };
+    client
+        .initialize_client(&format, Direction::Capture, mode, None)
+        .map_err(e)?;
+    let event = client.set_get_eventhandle().map_err(e)?;
+    let capture = client.get_audiocaptureclient().map_err(e)?;
+    client.start_stream().map_err(e)?;
+    opened();
     let mapper = QpcMapper::new();
     let frame_bytes = 4 * CHANNELS;
     let mut buffer = vec![0u8; RATE * frame_bytes]; // 1 s, far above one device packet
     let mut next_pts = None::<Duration>;
+    let mut checked = Instant::now();
     while !stop.is_cancelled() {
         // Timeouts are normal: loopback delivers nothing while the output is silent.
         let _ = event.wait_for_event(50);
-        loop {
-            match capture.get_next_packet_size() {
-                Ok(Some(0)) | Ok(None) => break,
-                Ok(Some(_)) => {}
-                Err(_) => return,
+        if followed.is_some() && checked.elapsed() > DEVICE_CHECK {
+            checked = Instant::now();
+            let current = followed_device(source);
+            if current.is_some() && current != followed {
+                tracing::info!("default audio device changed");
+                break;
             }
-            let (frames, info) = match capture.read_from_device(&mut buffer) {
-                Ok(v) => v,
-                Err(err) => {
-                    tracing::warn!(error = %err, "WASAPI read failed; stopping route");
-                    return;
-                }
-            };
+        }
+        loop {
+            if capture.get_next_packet_size().map_err(e)?.unwrap_or(0) == 0 {
+                break;
+            }
+            let (frames, info) = capture.read_from_device(&mut buffer).map_err(e)?;
             if frames == 0 {
                 break;
             }
@@ -143,12 +191,13 @@ fn capture_thread(
                 }
                 Err(mpsc::error::TrySendError::Closed(_)) => {
                     let _ = client.stop_stream();
-                    return;
+                    return Ok(());
                 }
             }
         }
     }
     let _ = client.stop_stream();
+    Ok(())
 }
 
 #[derive(Default)]
@@ -323,6 +372,26 @@ mod tests {
             assert_eq!(p.sample_rate, 48_000);
             assert_eq!(p.samples.len() % 2, 0);
         }
+    }
+
+    #[test]
+    fn a_lost_device_is_opened_again_until_the_route_stops() {
+        let stop = CancellationToken::new();
+        let mut runs = 0;
+        keep_open(&stop, Duration::from_millis(1), || {
+            runs += 1;
+            if runs == 3 {
+                stop.cancel();
+            }
+            true
+        });
+        assert_eq!(runs, 3);
+        // The first failure is final: the engine reports it to the user.
+        keep_open(&CancellationToken::new(), Duration::ZERO, || {
+            runs += 1;
+            false
+        });
+        assert_eq!(runs, 4);
     }
 
     #[test]

@@ -26,7 +26,7 @@ Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
 | Task | Rozmiar | Zależy od | Stan |
 | --- | --- | --- | --- |
 | 1.1 Nagranie prawdziwej gry | S | – | [ ] |
-| 1.2 Dźwięk w klipie, odtwarzaczu i edytorze | S | 1.1 | [ ] |
+| 1.2 Dźwięk w klipie, odtwarzaczu i edytorze | S | 1.1 | [x] |
 | 1.3 Import wideo przez okno systemowe | S | – | [ ] |
 | 1.4 Google Drive na prawdziwym koncie | S | konto testowe | [ ] |
 | 1.5 Samoistna zmiana rozmiaru okna | S | – | [ ] |

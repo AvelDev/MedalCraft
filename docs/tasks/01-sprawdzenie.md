@@ -55,8 +55,23 @@ podczas nagrywania (test wymagałby zmiany ustawień ekranu), oraz FPS w grze be
 **Pliki:** `apps/desktop/src/gui/player.rs`, `crates/capture/src/{audio,edit}.rs`
 
 **Gotowe, gdy**
-- [ ] Nie słychać trzasków, a przesunięcie dźwięku nie jest zauważalne.
-- [ ] Brak urządzenia audio nie blokuje odtwarzania obrazu.
+- [x] Nie słychać trzasków, a przesunięcie dźwięku nie jest zauważalne.
+- [x] Brak urządzenia audio nie blokuje odtwarzania obrazu.
+
+**Wyniki (22.12.2026).** Dźwięk oceniony pomiarami, nie ze słuchu; mikrofon zastąpiony tonem syntetycznym.
+
+- Klip 2 min z programu testowego (dźwięk z procesu, 7223 klatki): dźwięk względem obrazu +1 ms na początku
+  i −4 ms na końcu, skrajnie −38…+12 ms; bez przerw i skoków fazy.
+- Dwa tory (440 Hz i 880 Hz): bez przerw, skoków i przesłuchów między torami.
+- Odtwarzacz na tym samym klipie: przesunięcie ±10 ms na początku i końcu, najdłuższa przerwa między obrazami 23 ms.
+- Suwaki i wyciszenie zmierzone w podglądzie i w gotowym pliku (testy `sound_follows_a_new_device_and_the_track_gains`,
+  `renders_an_edited_clip`). Brak urządzenia: `missing_audio_device_does_not_stop_the_picture`.
+- Poprawione: po zmianie urządzenia w trakcie odtwarzania dźwięk nie wracał; nagrywanie po odłączeniu albo zmianie
+  urządzenia domyślnego miało ciszę do końca sesji; dźwięk mógł stale spóźniać się o 100 ms (teraz najwyżej 40 ms).
+- Dźwięk mono (np. z importu) jest w podglądzie o 3 dB cichszy niż w gotowym pliku.
+
+**Do sprawdzenia przez człowieka:** własny mikrofon razem z grą oraz przełączenie słuchawek i głośników podczas
+nagrywania i odtwarzania (w testach urządzenie jest zastępcze).
 
 ## 1.3 Import wideo przez okno systemowe
 
