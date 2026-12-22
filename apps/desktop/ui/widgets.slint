@@ -496,6 +496,43 @@ export component Seg inherits Rectangle {
     }
 }
 
+// A small screen with a place in each corner and in the middle of two edges.
+export component PlacePicker inherits Rectangle {
+    in property <string> title;
+    accessible-role: groupbox;
+    accessible-label: title;
+    in-out property <int> index;
+    callback picked(int);
+    width: 224px;
+    height: 126px;
+    border-radius: T.r;
+    border-width: 1px;
+    border-color: T.line;
+    background: T.shell;
+    for name[i] in ["Lewy górny róg", "Góra", "Prawy górny róg", "Lewy dolny róg", "Dół", "Prawy dolny róg"]: Press {
+        property <int> column: mod(i, 3);
+        x: 8px + self.column * 71px;
+        y: i < 3 ? 8px : parent.height - self.height - 8px;
+        width: 66px;
+        height: 32px;
+        radius: 6px;
+        label: name;
+        checkable: true;
+        checked: i == root.index;
+        accessible-role: checkbox;
+        clicked => {
+            root.index = i;
+            root.picked(i);
+        }
+        Rectangle {
+            border-radius: 6px;
+            border-width: 1px;
+            border-color: parent.checked ? T.pri-h : T.line;
+            background: parent.checked ? T.pri-h : parent.hover ? T.up2 : T.up;
+        }
+    }
+}
+
 export component Switch inherits Press {
     in-out property <bool> on;
     callback toggled();

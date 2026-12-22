@@ -300,6 +300,18 @@ pub enum CloseAction {
     Quit,
 }
 
+/// Where on the screen of the game its messages appear.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum OverlayPlace {
+    TopLeft,
+    Top,
+    TopRight,
+    BottomLeft,
+    Bottom,
+    BottomRight,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct UiSettings {
@@ -312,6 +324,9 @@ pub struct UiSettings {
     pub save_sound: bool,
     /// 0..=100
     pub save_sound_volume: u8,
+    /// Short messages above the game. Recordings leave them out.
+    pub overlay: bool,
+    pub overlay_place: OverlayPlace,
 }
 
 impl Default for UiSettings {
@@ -322,6 +337,8 @@ impl Default for UiSettings {
             tray_explained: false,
             save_sound: true,
             save_sound_volume: 60,
+            overlay: true,
+            overlay_place: OverlayPlace::TopRight,
         }
     }
 }

@@ -15,7 +15,7 @@ use medalcraft_engine::{
     Command, config as settings_io,
     storage::{self, Cleanup},
 };
-use medalcraft_platform::autostart::Autostart;
+use medalcraft_platform::{autostart::Autostart, overlay};
 use slint::{ComponentHandle, SharedString, platform::Key};
 use std::{
     sync::{
@@ -113,6 +113,9 @@ impl Gui {
         f.set_on_close(v.on_close);
         f.set_save_sound(v.save_sound);
         f.set_save_sound_volume(v.save_sound_volume);
+        f.set_overlay_ready(overlay::SUPPORTED);
+        f.set_overlay(v.overlay);
+        f.set_overlay_place(v.overlay_place);
         f.set_autostart_ready(self.autostart.is_some());
         f.set_autostart(self.autostart_on);
         f.set_clip_dir(
@@ -159,6 +162,8 @@ impl Gui {
             on_close: f.get_on_close(),
             save_sound: f.get_save_sound(),
             save_sound_volume: f.get_save_sound_volume(),
+            overlay: f.get_overlay(),
+            overlay_place: f.get_overlay_place(),
         };
         form::to_settings(&self.settings, &values, &self.microphones)
     }
@@ -283,6 +288,7 @@ impl Gui {
         }
         self.settings = updated.clone();
         self.config_broken = false;
+        self.follow_overlay();
         self.send(Command::ReloadSettings(Box::new(updated)));
         self.load_form();
         let community = self.settings.ui.community_preview;

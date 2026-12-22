@@ -1,7 +1,7 @@
 //! Mapping between `Settings` and the settings form (indices of combo boxes etc.).
 //! Pure code so it is unit-tested without building the GUI.
 use medalcraft_core::config::{
-    CloseAction, CodecChoice, EncoderChoice, GameAudio, Settings, TargetMode, Trigger,
+    CloseAction, CodecChoice, EncoderChoice, GameAudio, OverlayPlace, Settings, TargetMode, Trigger,
 };
 use std::path::PathBuf;
 
@@ -36,6 +36,8 @@ pub struct FormValues {
     pub on_close: i32,
     pub save_sound: bool,
     pub save_sound_volume: i32,
+    pub overlay: bool,
+    pub overlay_place: i32,
 }
 
 /// Bounding boxes offered in the UI; index 5 = custom values from the file.
@@ -51,6 +53,15 @@ pub const RESOLUTIONS: [(u32, u32); 5] = [
 pub const LIMITS: [u32; 8] = [0, 10, 20, 50, 100, 200, 500, 1000];
 pub const TRASH_DAYS: [u32; 5] = [1, 7, 14, 30, 90];
 const CUSTOM_RESOLUTION: i32 = 5;
+/// In the order of the picker, row by row.
+const OVERLAY_PLACES: [OverlayPlace; 6] = [
+    OverlayPlace::TopLeft,
+    OverlayPlace::Top,
+    OverlayPlace::TopRight,
+    OverlayPlace::BottomLeft,
+    OverlayPlace::Bottom,
+    OverlayPlace::BottomRight,
+];
 const CLOSE_ACTIONS: [CloseAction; 2] = [CloseAction::Tray, CloseAction::Quit];
 
 const ENCODERS: [EncoderChoice; 7] = [
@@ -143,6 +154,8 @@ pub fn from_settings(
         on_close: index_of(&CLOSE_ACTIONS, &s.ui.on_close),
         save_sound: s.ui.save_sound,
         save_sound_volume: s.ui.save_sound_volume.into(),
+        overlay: s.ui.overlay,
+        overlay_place: index_of(&OVERLAY_PLACES, &s.ui.overlay_place),
     }
 }
 
@@ -222,6 +235,8 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.ui.on_close = pick(&CLOSE_ACTIONS, f.on_close, CloseAction::Tray);
     s.ui.save_sound = f.save_sound;
     s.ui.save_sound_volume = f.save_sound_volume.clamp(0, 100) as u8;
+    s.ui.overlay = f.overlay;
+    s.ui.overlay_place = pick(&OVERLAY_PLACES, f.overlay_place, OverlayPlace::TopRight);
     s
 }
 
@@ -262,6 +277,8 @@ mod tests {
         s.ui.on_close = CloseAction::Quit;
         s.ui.save_sound = false;
         s.ui.save_sound_volume = 35;
+        s.ui.overlay = false;
+        s.ui.overlay_place = OverlayPlace::Bottom;
         s.hotkeys.recording = String::new();
         s.hotkeys.screenshot = "Alt+F2".into();
         s.storage.limit_gb = 50;

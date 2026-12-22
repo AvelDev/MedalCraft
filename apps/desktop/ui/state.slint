@@ -307,6 +307,11 @@ export global Form {
     in-out property <bool> save-sound;
     in-out property <int> save-sound-volume;
     callback try-sound();
+    // Only where recordings can leave it out.
+    in property <bool> overlay-ready;
+    in-out property <bool> overlay;
+    // Two rows of three, from the top left corner.
+    in-out property <int> overlay-place;
 
     in property <[string]> displays: ["0"];
     in property <[string]> microphones: ["Wyłączony", "Domyślny"];

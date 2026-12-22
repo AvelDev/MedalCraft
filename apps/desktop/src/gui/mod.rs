@@ -5,6 +5,7 @@
 //! `with`, always on the UI thread.
 mod demo;
 mod editor;
+mod overlay;
 mod player;
 mod settings;
 mod shelf;
@@ -29,6 +30,7 @@ use medalcraft_engine::{
 use medalcraft_platform::{
     autostart::Autostart,
     instance::{self, Start},
+    overlay::Overlay,
 };
 use player::{Signal, Viewer};
 use shelf::{Query, Sort};
@@ -277,6 +279,10 @@ struct Gui {
     status: EngineStatus,
     /// Only the tray icon is left; the views are not refreshed.
     hidden: bool,
+    /// Messages above the game, unless switched off.
+    overlay: Option<Overlay>,
+    /// The overlay tells about the event that is being handled.
+    told: bool,
     /// Latest status that the hidden window has not shown yet.
     unseen: Option<EngineStatus>,
     tray: Option<Tray>,
@@ -1053,7 +1059,10 @@ impl Gui {
 
     fn toast(&mut self, kind: &str, text: &str, clip: Option<&ClipRecord>) {
         if self.hidden {
-            self.notify(kind, text, clip);
+            // An error also stays in the notification centre.
+            if !self.told || kind != "ok" {
+                self.notify(kind, text, clip);
+            }
             return;
         }
         // The same message again replaces the old one.
@@ -1100,6 +1109,12 @@ impl Gui {
     }
 
     fn event(&mut self, event: EngineEvent) {
+        self.told = self.show_overlay(&event);
+        self.handle(event);
+        self.told = false;
+    }
+
+    fn handle(&mut self, event: EngineEvent) {
         match event {
             EngineEvent::ClipSaved(c) => {
                 self.signal_sound(Sound::Saved);
@@ -1984,6 +1999,8 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
             ..EngineStatus::default()
         },
         hidden: false,
+        overlay: None,
+        told: false,
         unseen: None,
         tray: tray::create(),
         notified: None,
@@ -2015,6 +2032,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     };
     let background = options.background && gui.starts_hidden();
     gui.set_volume();
+    gui.follow_overlay();
     gui.load_form();
     gui.forget_microphone();
     gui.refresh_library();

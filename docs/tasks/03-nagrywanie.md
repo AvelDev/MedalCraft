@@ -138,7 +138,19 @@ przezroczyste dla kliknięć. W wyłącznym pełnym ekranie może być niewidocz
 
 **Gotowe, gdy**
 - [ ] Nakładki nie ma na klipie i nie zmienia ona FPS w mierzalny sposób.
-- [ ] Ustawienia mówią, kiedy nie będzie widoczna.
+- [x] Ustawienia mówią, kiedy nie będzie widoczna.
+
+**Wyniki (22.12.2026).** Osobne okno Win32 (`crates/platform/src/windows/overlay.rs`), widoczne tylko przez 3 s po zdarzeniu: start nagrywania,
+zapis klipu lub zrzutu, początek i koniec długiego nagrania, błąd. Ustawienia → Aplikacja: wyłącznik i sześć miejsc na ekranie z grą.
+
+- Sprawdzone w aplikacji na niewidocznym pulpicie: okno ma `WDA_EXCLUDEFROMCAPTURE` (0x11), style „zawsze na wierzchu”,
+  „bez aktywacji” i „przezroczyste dla kliknięć”. Fokus po komunikacie był ten sam, a okno znikło po 2,97 i 2,99 s.
+- Zmiana miejsca i wyłączenie działają po zapisie ustawień, bez restartu. Wyłączenie usuwa okno.
+- Windows przed 10 2004 (kompilacja 19041) nagrałby w miejscu nakładki czarny prostokąt, więc tam się nie włącza. Nie ma jej też na Linuksie.
+- Gdy okno MedalCraft jest schowane, nakładka zastępuje powiadomienie systemowe o udanym zapisie. Błąd pokazują oba.
+
+**Zostało dla człowieka:** nagraj grę w oknie bez ramek z przechwytywaniem ekranu i okna gry i sprawdź, że komunikatu nie ma na klipie.
+Porównaj FPS gry z nakładką i bez niej w chwili komunikatu.
 
 ## 3.6 Lista gier w ustawieniach
 

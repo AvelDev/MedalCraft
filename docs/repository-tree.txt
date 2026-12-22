@@ -16,6 +16,7 @@ MedalCraft/
 │       │   │   ├── demo.rs
 │       │   │   ├── editor.rs
 │       │   │   ├── mod.rs
+│       │   │   ├── overlay.rs
 │       │   │   ├── player.rs
 │       │   │   ├── settings.rs
 │       │   │   ├── shelf.rs
@@ -136,6 +137,7 @@ MedalCraft/
 │   │   │   │   ├── hotkeys.rs
 │   │   │   │   ├── instance.rs
 │   │   │   │   ├── mod.rs
+│   │   │   │   ├── overlay.rs
 │   │   │   │   ├── tray.rs
 │   │   │   │   └── wasapi.rs
 │   │   │   ├── autostart.rs
@@ -145,6 +147,7 @@ MedalCraft/
 │   │   │   ├── hotkeys.rs
 │   │   │   ├── instance.rs
 │   │   │   ├── lib.rs
+│   │   │   ├── overlay.rs
 │   │   │   └── tray.rs
 │   │   └── Cargo.toml
 │   └── runtime/

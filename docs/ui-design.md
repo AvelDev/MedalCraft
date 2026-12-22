@@ -200,4 +200,4 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Główna, znajomi, profil | Podgląd z przykładowymi danymi; potrzebny osobny serwer |
 | Limit dysku i sprzątanie | Działa: Ustawienia → Magazyn, domyślnie bez limitu i bez usuwania |
 | Redukcja szumów | Działa: Ustawienia → Dźwięk, z testem mikrofonu; domyślnie wyłączona |
-| Nakładka | Brak w engine, więc nie ma ich w interfejsie |
+| Nakładka | Działa w Windows: Ustawienia → Aplikacja; komunikat na 3 s, poza nagraniem |

@@ -5,6 +5,7 @@ pub mod displays;
 pub mod game_windows;
 pub mod hotkeys;
 pub mod instance;
+pub mod overlay;
 pub mod tray;
 pub mod wasapi;
 

@@ -39,11 +39,12 @@ Działa dziś:
 - osobne ścieżki dźwięku gry i mikrofonu, dźwięk per aplikacja na Windows;
 - biblioteka: filtry, wyszukiwarka, albumy, ulubione, szkice, kosz, import wideo;
 - odtwarzacz i edytor w aplikacji (przycinanie, kadr, teksty, filtry, głośność);
+- długie nagranie obok klipów, zrzuty ekranu, limit miejsca ze sprzątaniem na życzenie;
+- redukcja szumów mikrofonu i nakładka w grze (Windows);
 - kopiowanie gotowego pliku do schowka;
 - wysyłanie do Google Drive i link do pliku w opcjonalnym buildzie.
 
 Zaprojektowane, bez implementacji:
-- nakładka w grze;
 - cała część społecznościowa: konta, feed, profile, znajomi, komentarze, publikowanie, linki publiczne. Potwierdzona jako projekt na przyszłość. Serwer to osobny, późniejszy etap.
 
 Nierozstrzygnięte: hosting i moderacja serwera społeczności.

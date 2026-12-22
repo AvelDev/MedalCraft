@@ -7,6 +7,7 @@ pub mod hotkeys;
 pub mod instance;
 #[cfg(target_os = "linux")]
 pub mod linux;
+pub mod overlay;
 pub mod tray;
 #[cfg(all(target_os = "windows", feature = "windows-native"))]
 pub mod windows;
