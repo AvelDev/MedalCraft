@@ -24,7 +24,10 @@ use medalcraft_core::{
 use medalcraft_engine::{
     Command, EngineEvent, EngineHandle, EngineStatus, config as settings_io, uploads::UploadPhase,
 };
-use medalcraft_platform::instance::{self, Start};
+use medalcraft_platform::{
+    autostart::Autostart,
+    instance::{self, Start},
+};
 use player::{Signal, Viewer};
 use shelf::{Query, Sort};
 use slint::{
@@ -37,7 +40,7 @@ use std::{
     path::{Path, PathBuf},
     rc::{Rc, Weak},
     sync::{Arc, Condvar, Mutex, PoisonError},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 slint::include_modules!();
@@ -277,6 +280,10 @@ struct Gui {
     ticker: slint::Timer,
     /// The settings file could not be read, so defaults are in use.
     config_broken: bool,
+    autostart: Option<Autostart>,
+    /// State of the entry when it was last read.
+    autostart_on: bool,
+    autostart_read: Instant,
     query: Query,
     columns: usize,
     selected: HashSet<String>,
@@ -1679,12 +1686,25 @@ fn connect(ui: &MainWindow) {
     tray::connect(ui);
 }
 
-pub fn run() -> Result<(), Box<dyn std::error::Error>> {
-    let config_path = settings_io::default_config_path();
-    let key = settings_io::profile(&config_path).unwrap_or_else(|| "main".into());
-    let mut instance = match instance::start(&key) {
+pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
+    let config_path = options
+        .config
+        .unwrap_or_else(settings_io::default_config_path);
+    let profile = settings_io::profile(&config_path);
+    let autostart = Autostart::new(profile.as_deref().map(|p| (p, config_path.as_path())));
+    if options.remove_autostart {
+        return Ok(autostart.map_or(Ok(()), |a| a.set(false))?);
+    }
+    let key = profile.unwrap_or_else(|| "main".into());
+    let start = if options.background {
+        instance::start_quietly(&key)
+    } else {
+        instance::start(&key)
+    };
+    let mut instance = match start {
         Start::First(i) => i,
         Start::Shown => return Ok(()),
+        Start::NoAnswer if options.background => return Ok(()),
         Start::NoAnswer => return Err("MedalCraft już działa, ale nie odpowiada".into()),
     };
     let (settings, load_error) = match settings_io::load(&config_path) {
@@ -1734,6 +1754,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             with(|g| {
                 g.follow_edit();
                 g.keep_full_screen();
+                g.follow_autostart();
             });
         },
     );
@@ -1755,6 +1776,9 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         tray: tray::create(),
         ticker,
         config_broken: load_error.is_some(),
+        autostart_on: autostart.as_ref().is_some_and(Autostart::enabled),
+        autostart_read: Instant::now(),
+        autostart,
         query: Query::default(),
         columns: 1,
         selected: HashSet::new(),
@@ -1774,6 +1798,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         subject: Vec::new(),
         clipboard: None,
     };
+    let background = options.background && gui.starts_hidden();
     gui.set_volume();
     gui.load_form();
     gui.refresh_library();
@@ -1822,7 +1847,11 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         });
         shown.recv_timeout(Duration::from_secs(10)).is_ok()
     });
-    ui.show()?;
+    if background {
+        tray::expect_icon(30);
+    } else {
+        ui.show()?;
+    }
     // Goes on while the window or the tray icon exists.
     slint::run_event_loop()?;
     ui.hide()?;

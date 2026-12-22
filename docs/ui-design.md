@@ -193,6 +193,6 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Odtwarzacz | Działa: klatki z FFmpeg w `slint::Image`, dźwięk przez cpal |
 | Edytor | Działa: przycinanie, kadr, teksty, filtry, głośność, zapis nowego klipu |
 | Link do klipu | Przez Google Drive, na polecenie użytkownika |
-| Zasobnik | Działa: ikona ze stanem (nagrywa, czeka, błąd) i menu. Zamknięcie okna chowa je tam albo kończy program |
+| Zasobnik | Działa: ikona ze stanem (nagrywa, czeka, błąd) i menu. Zamknięcie okna chowa je tam albo kończy program. Start z systemem od razu do zasobnika |
 | Główna, znajomi, profil | Podgląd z przykładowymi danymi; potrzebny osobny serwer |
 | Długie nagrania, zrzuty ekranu, limit dysku, redukcja szumów, nakładka | Brak w engine, więc nie ma ich w interfejsie |

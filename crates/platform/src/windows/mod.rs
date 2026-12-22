@@ -1,5 +1,6 @@
 //! Windows adapters. Native objects live on the threads that created them; the rest of
 //! the program only sees channels and plain data.
+pub mod autostart;
 pub mod displays;
 pub mod game_windows;
 pub mod hotkeys;

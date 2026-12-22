@@ -71,6 +71,21 @@ bez uprawnień administratora. Start od razu do zasobnika.
 - [ ] Wyłączenie i odinstalowanie usuwają wpis.
 - [ ] Przełącznik pokazuje stan z systemu, także po zmianie w Menedżerze zadań.
 
+**Wyniki (22.12.2026).** Kod jest gotowy (`crates/platform/src/windows/autostart.rs`), a kryteria czekają na próby, których agent nie robił:
+wylogowania, Menedżera zadań i instalatora. Sprawdzono osobny wpis testowy w prawdziwym kluczu `Run`; po próbie rejestr był taki jak przed nią.
+
+- Aplikacja uruchomiona dokładnie poleceniem z wpisu nie pokazała okna, wykryła program udający grę, nagrywała go i zapisała klip ze skrótu.
+- Przełącznik dodaje i usuwa wpis. Usuwa go też `medalcraft-desktop --remove-autostart`; ma to wywołać deinstalator z 4.3.
+- Wartość blokady w `StartupApproved` w takim formacie, jaki zapisuje Windows (pierwszy bajt `03`), wyłącza przełącznik w otwartych
+  ustawieniach w ciągu 1,6 s, a `02` włącza go z powrotem.
+- Stan zna tylko system, więc nie ma go w pliku ustawień. Wpis wskazujący na inną kopię programu liczy się jako wyłączony.
+- Gdy pasek zadań nie pojawi się przez minutę od startu, aplikacja pokazuje okno. Na Linuksie przełącznika nie ma.
+
+**Zostało dla człowieka:**
+1. Włącz „Start z systemem”, wyloguj się i zaloguj: ma być ikona bez okna, a po starcie gry nagrywanie.
+2. Przy otwartych ustawieniach wyłącz i włącz MedalCraft w Menedżerze zadań → Aplikacje autostartu: przełącznik ma się zmienić.
+3. W tasku 4.3: po odinstalowaniu w kluczu `Run` nie ma wpisu `MedalCraft`.
+
 ## 2.4 Sygnał zapisu klipu w grze
 
 **Stan:** potwierdzenie widać tylko w oknie aplikacji, więc podczas gry nie wiadomo, czy skrót zadziałał.

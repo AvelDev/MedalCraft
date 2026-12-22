@@ -81,6 +81,9 @@ Do prób bez ruszania własnych ustawień wskaż osobny plik w `MEDALCRAFT_CONFI
 i ustaw w nim `clips.directory` oraz `capture.target = "test-pattern"`.
 Taka aplikacja działa obok normalnej: ma własną blokadę instancji, bazę wysyłek i konto. Skrót ustaw inny.
 
+Argumenty aplikacji okienkowej: `--config <plik>`, `--background` (start w zasobniku, bez okna)
+i `--remove-autostart` (usuwa wpis startu z systemem i kończy).
+
 ## Nowy adapter
 
 Zaimplementuj port za fasadą Send, zachowując natywne zasoby na ich wątku, i podłącz go

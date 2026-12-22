@@ -268,6 +268,9 @@ export global Form {
     in-out property <bool> community: true;
     // 0 tray, 1 quit
     in-out property <int> on-close;
+    // Kept by the system, not in the settings file.
+    in-out property <bool> autostart;
+    in property <bool> autostart-ready;
 
     in property <[string]> displays: ["0"];
     in property <[string]> microphones: ["Wyłączony", "Domyślny"];

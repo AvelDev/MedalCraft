@@ -119,12 +119,14 @@ MedalCraft/
 │   │   │   │   ├── pulse.rs
 │   │   │   │   └── x11.rs
 │   │   │   ├── windows/
+│   │   │   │   ├── autostart.rs
 │   │   │   │   ├── displays.rs
 │   │   │   │   ├── hotkeys.rs
 │   │   │   │   ├── instance.rs
 │   │   │   │   ├── mod.rs
 │   │   │   │   ├── tray.rs
 │   │   │   │   └── wasapi.rs
+│   │   │   ├── autostart.rs
 │   │   │   ├── catalog.rs
 │   │   │   ├── detection.rs
 │   │   │   ├── displays.rs

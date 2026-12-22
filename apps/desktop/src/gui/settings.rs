@@ -3,7 +3,9 @@ use super::{App, Form, Gui, MainWindow, Place, model, post, text, with};
 use crate::form::{self, FormValues};
 use medalcraft_core::{config::Settings, hotkey::Hotkey};
 use medalcraft_engine::{Command, config as settings_io};
+use medalcraft_platform::autostart::Autostart;
 use slint::{ComponentHandle, SharedString, platform::Key};
+use std::time::{Duration, Instant};
 
 /// Chord text such as `Ctrl+Shift+F8`; empty for keys that cannot be a global hotkey.
 fn chord(key: &str, ctrl: bool, alt: bool, shift: bool, meta: bool) -> String {
@@ -73,6 +75,8 @@ impl Gui {
         f.set_client_id(v.client_id.into());
         f.set_community(v.community_preview);
         f.set_on_close(v.on_close);
+        f.set_autostart_ready(self.autostart.is_some());
+        f.set_autostart(self.autostart_on);
         f.set_clip_dir(
             settings_io::clip_directory(&self.settings)
                 .display()
@@ -124,12 +128,41 @@ impl Gui {
             &form::from_settings(&self.settings, &self.microphones, self.displays),
             &self.microphones,
         );
-        f.set_dirty(self.read_form() != untouched);
+        f.set_dirty(self.read_form() != untouched || f.get_autostart() != self.autostart_on);
         f.set_error(SharedString::default());
+    }
+
+    /// The entry can be changed in the Task Manager while the switch is on the screen.
+    pub(super) fn follow_autostart(&mut self) {
+        if self.place().view != "settings" || self.autostart_read.elapsed() < Duration::from_secs(1)
+        {
+            return;
+        }
+        self.autostart_read = Instant::now();
+        let now = self.autostart.as_ref().is_some_and(Autostart::enabled);
+        if now != self.autostart_on {
+            let f = self.ui.global::<Form>();
+            if f.get_autostart() == self.autostart_on {
+                f.set_autostart(now);
+            }
+            self.autostart_on = now;
+            self.form_changed();
+        }
     }
 
     fn save_form(&mut self) {
         let updated = self.read_form();
+        let autostart = self.ui.global::<Form>().get_autostart();
+        if autostart != self.autostart_on
+            && let Some(entry) = &self.autostart
+        {
+            if let Err(e) = entry.set(autostart) {
+                let text = format!("Nie zmieniono startu z systemem: {e}");
+                self.ui.global::<Form>().set_error(text.into());
+                return;
+            }
+            self.autostart_on = entry.enabled();
+        }
         if let Err(e) = settings_io::save(&self.config_path, &updated) {
             let text = format!("Nie zapisano: {e}");
             self.ui.global::<Form>().set_error(text.into());

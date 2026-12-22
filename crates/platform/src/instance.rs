@@ -30,10 +30,15 @@ impl Instance {
 }
 
 pub fn start(key: &str) -> Start {
-    start_within(key, PATIENCE)
+    start_within(key, Some(PATIENCE))
 }
 
-fn start_within(key: &str, patience: Duration) -> Start {
+/// Leaves a running application alone; `NoAnswer` when there is one.
+pub fn start_quietly(key: &str) -> Start {
+    start_within(key, None)
+}
+
+fn start_within(key: &str, patience: Option<Duration>) -> Start {
     imp::start(key, patience).unwrap_or_else(|e| {
         // Running twice is better than not at all.
         tracing::warn!(error = %e, "no single instance lock");
@@ -92,10 +97,10 @@ mod imp {
         }
     }
 
-    pub fn start(key: &str, patience: Duration) -> Result<Start> {
+    pub fn start(key: &str, patience: Option<Duration>) -> Result<Start> {
         let user = std::fs::metadata("/proc/self")?.uid();
         let name = SocketAddr::from_abstract_name(format!("medalcraft-{user}-{key}"))?;
-        let end = Instant::now() + patience;
+        let end = Instant::now() + patience.unwrap_or_default();
         loop {
             match UnixListener::bind_addr(&name) {
                 Ok(l) => return Ok(Start::First(Instance(Some(Lock(l))))),
@@ -133,7 +138,7 @@ mod imp {
         }
     }
 
-    pub fn start(_key: &str, _patience: Duration) -> Result<Start> {
+    pub fn start(_key: &str, _patience: Option<Duration>) -> Result<Start> {
         Ok(Start::First(Instance(None)))
     }
 }
@@ -205,12 +210,30 @@ mod tests {
     }
 
     #[test]
+    fn a_quiet_start_does_not_bother_the_first_one() {
+        let key = key("quiet");
+        let Start::First(mut first) = start(&key) else {
+            panic!("the lock is taken")
+        };
+        let shown = Arc::new(AtomicUsize::new(0));
+        let count = Arc::clone(&shown);
+        first.listen(move || {
+            count.fetch_add(1, Ordering::SeqCst);
+            true
+        });
+        let next = std::thread::spawn(move || matches!(start_quietly(&key), Start::NoAnswer));
+        assert!(next.join().unwrap());
+        drop(first);
+        assert_eq!(shown.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
     fn silence_is_reported() {
         let key = key("silent");
         let _first = start(&key);
         let next = std::thread::spawn(move || {
             matches!(
-                start_within(&key, Duration::from_millis(200)),
+                start_within(&key, Some(Duration::from_millis(200))),
                 Start::NoAnswer
             )
         });

@@ -99,7 +99,7 @@ impl Drop for Lock {
     }
 }
 
-pub fn start(key: &str, patience: Duration) -> io::Result<Start> {
+pub fn start(key: &str, patience: Option<Duration>) -> io::Result<Start> {
     let mutex = Handle::mutex(&format!("Local\\MedalCraft-{key}"))?;
     let signals = Signals {
         show: Handle::semaphore(&format!("Local\\MedalCraft-{key}-show"))?,
@@ -109,6 +109,9 @@ pub fn start(key: &str, patience: Duration) -> io::Result<Start> {
     // SAFETY: the mutex handle is open.
     let mut got = unsafe { WaitForSingleObject(mutex.0, 0) };
     if got != WAIT_OBJECT_0 && got != WAIT_ABANDONED {
+        let Some(patience) = patience else {
+            return Ok(Start::NoAnswer);
+        };
         // SAFETY: plain call; without the right to give the focus away it only fails.
         let _ = unsafe { AllowSetForegroundWindow(ASFW_ANY) };
         signals.show.add_one();

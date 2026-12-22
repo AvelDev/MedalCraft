@@ -458,6 +458,15 @@ export component SettingsView inherits Rectangle {
                         picked => { Form.changed(); }
                     }
                 }
+                if Form.autostart-ready: Row {
+                    title: "Start z systemem";
+                    text: "Po zalogowaniu MedalCraft czeka na grę w zasobniku, bez okna.";
+                    Switch {
+                        label: "Start z systemem";
+                        on <=> Form.autostart;
+                        toggled => { Form.changed(); }
+                    }
+                }
                 Row {
                     title: "Podgląd części społecznościowej";
                     text: "Główna, znajomi i profil z przykładowymi danymi. Serwer jeszcze nie istnieje. Po wyłączeniu główna pokazuje tylko Twoje klipy.";

@@ -4,6 +4,7 @@ use medalcraft_core::config::CloseAction;
 use medalcraft_engine::{Command, EngineStatus};
 use medalcraft_platform::tray;
 use slint::{CloseRequestResponse, ComponentHandle, Image, SharedString};
+use std::time::Duration;
 
 /// Longer texts would be cut by Windows without a sign of it.
 const MAX_TIP: usize = 120;
@@ -45,6 +46,20 @@ pub fn create() -> Option<Tray> {
     Some(tray)
 }
 
+/// The taskbar may start later than the application. Without it the window must show up.
+pub fn expect_icon(tries: u32) {
+    slint::Timer::single_shot(Duration::from_secs(2), move || {
+        with(|g| match tries {
+            _ if !g.hidden || tray::icon_present() => {}
+            0 => {
+                tracing::warn!("no notification area; showing the window");
+                g.show_window();
+            }
+            _ => expect_icon(tries - 1),
+        });
+    });
+}
+
 pub fn connect(ui: &MainWindow) {
     ui.window().on_close_requested(|| {
         with(Gui::close_requested);
@@ -69,6 +84,15 @@ impl Gui {
             tray.set_text(text.into());
             tray.set_engine_ready(false);
         }
+    }
+
+    /// Without a window only where an icon is sure to come.
+    pub(super) fn starts_hidden(&mut self) -> bool {
+        self.hidden = cfg!(windows) && self.tray.is_some();
+        if self.hidden {
+            self.ticker.stop();
+        }
+        self.hidden
     }
 
     fn close_requested(&mut self) {
