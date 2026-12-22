@@ -180,3 +180,30 @@ Ta strona zapisuje się od razu, bez „Zapisz zmiany”. „To nie jest gra” 
   także po ręcznym wyłączeniu i włączeniu nagrywania w trakcie gry.
 - Prawdziwy wykrywacz sprawdza test `an_ignored_game_exits_and_an_added_one_starts`.
 - Program jest najwyżej na jednej liście, a wielkość liter nie ma znaczenia. W Wine liczy się nazwa programu Windows.
+
+## 3.7 Odrzucony plik ustawień
+
+**Stan:** gdy plik ustawień ma nieznany klucz, złą wartość albo nie da się go odczytać, aplikacja rusza z domyślnymi
+i może nagrywać do domyślnej biblioteki. Zdarza się to po literówce i po powrocie do starszej wersji.
+
+**Zakres:** wstrzymanie startu, okno z przyczyną i wyborem, błąd w CLI.
+
+**Pliki:** `crates/engine/src/config.rs`, `crates/runtime/src/broken.rs`, `apps/desktop/ui/broken.slint`,
+`apps/desktop/src/gui/broken.rs`, `apps/cli/src/main.rs`
+
+**Gotowe, gdy**
+- [x] Przy odrzuconym pliku nie rusza nagrywanie, wykrywanie gier, skróty ani sprzątanie, a w folderze klipów nic nie powstaje.
+- [x] Okno podaje plik, wiersz i klucz. Można otworzyć folder, spróbować ponownie albo zacząć z domyślnymi.
+- [x] Start z domyślnymi najpierw zapisuje obok kopię starego pliku. Bez kopii nic się nie zmienia.
+- [x] Okno pojawia się także przy `--background`.
+- [x] CLI kończy się błędem i podaje to samo miejsce.
+- [x] Brak pliku nadal oznacza ustawienia domyślne.
+
+**Wyniki (23.12.2026).** Engine powstaje dopiero po wczytaniu pliku albo po decyzji użytkownika. Kopia ma nazwę `config.toml.old1`, potem `.old2` itd.
+
+- W aplikacji (niewidoczny pulpit, osobny plik i folder klipów) sprawdzone: nieznany klucz, zła wartość, błąd składni, ponowienie po naprawie,
+  start z domyślnymi, brak możliwości zapisania kopii, zamknięcie okna i drugie uruchomienie, które pokazuje to samo okno.
+- „Zacznij z domyślnymi” szło w próbnej kompilacji, w której domyślne ustawienia wskazywały folder testowy.
+  Prawdziwe domyślne sprawdza test `starting_over_keeps_every_old_file`.
+- „Otwórz folder z plikiem” nie było klikane, bo Eksplorator otworzyłby się na pulpicie użytkownika. Używa tej samej funkcji co „Pokaż w folderze” przy klipie.
+- `medalcraft-cli config path` działa także przy odrzuconym pliku.

@@ -66,6 +66,21 @@ pub fn expect_icon(tries: u32) {
     });
 }
 
+pub fn to_front(window: &slint::Window) {
+    #[cfg(windows)]
+    {
+        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+        let handle = window.window_handle();
+        if let Ok(h) = handle.window_handle()
+            && let RawWindowHandle::Win32(h) = h.as_raw()
+        {
+            tray::bring_to_front(h.hwnd.get());
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = window;
+}
+
 pub fn connect(ui: &MainWindow) {
     ui.window().on_close_requested(|| {
         with(Gui::close_requested);
@@ -123,10 +138,7 @@ impl Gui {
     pub(super) fn close_to_tray(&mut self) {
         if !self.settings.ui.tray_explained {
             self.settings.ui.tray_explained = true;
-            // A file that could not be read is left for the user to repair.
-            if !self.config_broken
-                && let Err(e) = settings_io::save(&self.config_path, &self.settings)
-            {
+            if let Err(e) = settings_io::save(&self.config_path, &self.settings) {
                 tracing::warn!(error = %e, "settings not saved");
             }
         }
@@ -191,16 +203,7 @@ impl Gui {
             tracing::debug!("window shown");
         }
         self.ui.window().set_minimized(false);
-        #[cfg(windows)]
-        {
-            use raw_window_handle::{HasWindowHandle, RawWindowHandle};
-            let handle = self.ui.window().window_handle();
-            if let Ok(h) = handle.window_handle()
-                && let RawWindowHandle::Win32(h) = h.as_raw()
-            {
-                tray::bring_to_front(h.hwnd.get());
-            }
-        }
+        to_front(self.ui.window());
     }
 
     pub(super) fn quit(&mut self) {

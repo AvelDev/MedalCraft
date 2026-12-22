@@ -75,11 +75,114 @@ pub fn clip_directory(settings: &Settings) -> PathBuf {
         .join("MedalCraft")
 }
 
-pub fn parse(text: &str) -> Result<Settings> {
-    let settings: Settings =
-        toml::from_str(text).map_err(|e| Error::config(format!("config.toml: {e}")))?;
-    settings.validate()?;
+/// Why a settings file was refused.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Problem {
+    Unreadable(String),
+    Syntax(String),
+    /// A typing error, or a file of a newer version.
+    UnknownKey,
+    Value(String),
+}
+
+/// A file that exists but cannot be used. Falling back to the defaults would record with
+/// settings nobody chose, so the front ends stop here and ask.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Rejected {
+    pub path: PathBuf,
+    /// Counted from 1.
+    pub line: Option<usize>,
+    /// With its section, as in `capture.fps`.
+    pub key: Option<String>,
+    pub problem: Problem,
+}
+
+impl std::fmt::Display for Rejected {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.path.display())?;
+        if let Some(line) = self.line {
+            write!(f, ", line {line}")?;
+        }
+        if let Some(key) = &self.key {
+            write!(f, ", {key}")?;
+        }
+        match &self.problem {
+            Problem::UnknownKey => write!(f, ": unknown key"),
+            Problem::Unreadable(e) | Problem::Syntax(e) | Problem::Value(e) => write!(f, ": {e}"),
+        }
+    }
+}
+
+impl From<Rejected> for Error {
+    fn from(r: Rejected) -> Self {
+        Self::config(r.to_string())
+    }
+}
+
+/// (number, key with its section) of every line that names one.
+fn keys(text: &str) -> impl Iterator<Item = (usize, String)> + '_ {
+    let mut section = String::new();
+    text.lines().enumerate().filter_map(move |(i, line)| {
+        let line = line.trim();
+        let key = if let Some(header) = line.strip_prefix('[') {
+            section = header.split(']').next()?.trim().to_owned();
+            section.clone()
+        } else {
+            let (key, _) = line.split_once('=').filter(|_| !line.starts_with('#'))?;
+            let key = key.trim().trim_matches('"');
+            match section.as_str() {
+                "" => key.to_owned(),
+                section => format!("{section}.{key}"),
+            }
+        };
+        Some((i + 1, key))
+    })
+}
+
+fn check(text: &str, path: &Path) -> std::result::Result<Settings, Rejected> {
+    let rejected = |line, key, problem| Rejected {
+        path: path.to_owned(),
+        line,
+        key,
+        problem,
+    };
+    let settings: Settings = toml::from_str(text).map_err(|e| {
+        let line = e.span().map(|s| {
+            text.as_bytes()[..s.start.min(text.len())]
+                .split(|b| *b == b'\n')
+                .count()
+        });
+        let message = e.message().trim().to_owned();
+        let key = line.and_then(|n| keys(text).find(|(at, _)| *at == n));
+        let problem = if message.starts_with("unknown field") {
+            Problem::UnknownKey
+        } else if ["unknown variant", "invalid "]
+            .iter()
+            .any(|p| message.starts_with(p))
+            && toml::from_str::<toml::Table>(text).is_ok()
+        {
+            Problem::Value(message)
+        } else {
+            return rejected(line, None, Problem::Syntax(message));
+        };
+        rejected(line, key.map(|(_, k)| k), problem)
+    })?;
+    settings.validate().map_err(|e| {
+        let message = match e {
+            Error::InvalidConfig(m) => m,
+            e => e.to_string(),
+        };
+        // These messages begin with the name of the key.
+        let end = message.find([' ', '=', ':']).unwrap_or(message.len());
+        let key = Some(message[..end].to_owned()).filter(|k| k.contains('.'));
+        let line = keys(text).find(|(_, k)| Some(k) == key.as_ref());
+        rejected(line.map(|(n, _)| n), key, Problem::Value(message))
+    })?;
     Ok(settings)
+}
+
+pub fn parse(text: &str) -> Result<Settings> {
+    Ok(check(text, Path::new("config.toml"))?)
 }
 
 pub fn apply_env(settings: &mut Settings) {
@@ -91,14 +194,39 @@ pub fn apply_env(settings: &mut Settings) {
 }
 
 /// Load settings; a missing file yields defaults (nothing is written implicitly).
-pub fn load(path: &Path) -> Result<Settings> {
+pub fn load(path: &Path) -> std::result::Result<Settings, Rejected> {
     let mut settings = match std::fs::read_to_string(path) {
-        Ok(text) => parse(&text)?,
+        Ok(text) => check(&text, path)?,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Settings::default(),
-        Err(e) => return Err(e.into()),
+        Err(e) => {
+            return Err(Rejected {
+                path: path.to_owned(),
+                line: None,
+                key: None,
+                problem: Problem::Unreadable(e.to_string()),
+            });
+        }
     };
     apply_env(&mut settings);
     Ok(settings)
+}
+
+/// Replace a refused file with the defaults. Its copy, whose path is returned, comes first;
+/// without the copy nothing changes.
+pub fn start_over(path: &Path) -> Result<PathBuf> {
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    let old = std::fs::read(path)?;
+    let (copy, mut file) = (1..1000)
+        .map(|n| path.with_file_name(format!("{name}.old{n}")))
+        .find_map(|copy| match std::fs::File::create_new(&copy) {
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => None,
+            result => Some(result.map(|file| (copy, file))),
+        })
+        .ok_or_else(|| Error::config("too many copies of old settings"))??;
+    std::io::Write::write_all(&mut file, &old)?;
+    file.sync_all()?;
+    save(path, &Settings::default())?;
+    Ok(copy)
 }
 
 /// Validate and atomically write settings (temporary file + rename).
@@ -149,6 +277,66 @@ mod tests {
         assert!(parse("[capture]\nfsp = 30\n").is_err());
         assert!(parse("[capture]\nfps = 0\n").is_err());
         assert!(parse("[capture]\nencoder = \"magic\"\n").is_err());
+    }
+
+    fn refused(text: &str) -> (Option<usize>, Option<String>, Problem) {
+        let r = check(text, Path::new("x.toml")).unwrap_err();
+        (r.line, r.key, r.problem)
+    }
+
+    #[test]
+    fn a_refused_file_tells_the_place() {
+        let key = |k: &str| Some(k.to_owned());
+        let unknown = refused("[capture]\nfps = 30\n\n[ui]\n# x = 1\nnowy = true\n");
+        assert_eq!(unknown, (Some(6), key("ui.nowy"), Problem::UnknownKey));
+        let section = refused("[capture]\nfps = 30\n[nowe]\na = 1\n");
+        assert_eq!(section, (Some(3), key("nowe"), Problem::UnknownKey));
+        for (text, line, name) in [
+            ("[capture]\nfps = 0\n", 2, "capture.fps"),
+            ("[capture]\nfps = \"x\"\n", 2, "capture.fps"),
+            ("[capture]\n\nencoder = \"magic\"\n", 3, "capture.encoder"),
+            ("[hotkeys]\nrecording = \"Foo+1\"\n", 2, "hotkeys.recording"),
+        ] {
+            let (at, k, problem) = refused(text);
+            assert_eq!((at, k), (Some(line), key(name)), "{text}");
+            assert!(matches!(problem, Problem::Value(_)), "{problem:?}");
+        }
+        let (line, k, problem) = refused("[capture]\nfps = 30\nźle\n");
+        assert_eq!((line, k), (Some(3), None));
+        assert!(matches!(problem, Problem::Syntax(_)), "{problem:?}");
+    }
+
+    #[test]
+    fn only_a_missing_file_means_defaults() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("config.toml");
+        assert_eq!(load(&path).unwrap().capture, Settings::default().capture);
+        assert!(!path.exists());
+        std::fs::write(&path, [0xff, 0xfe, 0x00]).unwrap();
+        for bad in [path.as_path(), dir.path()] {
+            let r = load(bad).unwrap_err();
+            assert!(matches!(r.problem, Problem::Unreadable(_)), "{r}");
+        }
+    }
+
+    #[test]
+    fn starting_over_keeps_every_old_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("config.toml");
+        for (n, old) in ["a = 1", "b = 2"].iter().enumerate() {
+            std::fs::write(&path, old).unwrap();
+            assert!(load(&path).is_err());
+            let copy = start_over(&path).unwrap();
+            assert_eq!(
+                copy,
+                path.with_file_name(format!("config.toml.old{}", n + 1))
+            );
+            assert_eq!(std::fs::read_to_string(copy).unwrap(), *old);
+            load(&path).unwrap();
+        }
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 3);
+        // Without a copy there is no new file either.
+        assert!(start_over(dir.path()).is_err());
     }
 
     #[test]

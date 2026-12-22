@@ -1,0 +1,113 @@
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Txt, Btn } from "widgets.slint";
+
+component Fact inherits VerticalLayout {
+    in property <string> name;
+    in property <string> text;
+    in property <TextWrap> wrap: word-wrap;
+    spacing: 2px;
+    Txt {
+        text: root.name;
+        font-size: 12.5px;
+        color: T.tx3;
+    }
+    Txt {
+        text: root.text;
+        wrap: root.wrap;
+    }
+}
+
+// Shown instead of the application, which has not started yet.
+export component BrokenSettings inherits Window {
+    title: "MedalCraft: ustawienia";
+    icon: @image-url("logo.svg");
+    width: 620px;
+    height: page.preferred-height;
+    background: T.shell;
+    default-font-family: "Inter";
+    default-font-size: 14px;
+    in property <string> file;
+    in property <string> place;
+    in property <string> reason;
+    // Result of the last button.
+    in property <string> answer;
+    callback open-folder();
+    callback retry();
+    callback start-over();
+    page := VerticalLayout {
+        padding: 28px;
+        spacing: 16px;
+        Txt {
+            text: "Nie wczytano ustawień";
+            font-size: 22px;
+            font-weight: 600;
+        }
+        Txt {
+            text: "MedalCraft czeka: nie nagrywa, nie wykrywa gier i nie reaguje na skróty. Popraw plik i spróbuj ponownie.";
+            color: T.tx2;
+            wrap: word-wrap;
+        }
+        Rectangle {
+            background: T.card;
+            border-radius: T.r2;
+            border-width: 1px;
+            border-color: T.line;
+            VerticalLayout {
+                padding: 16px;
+                spacing: 12px;
+                Fact {
+                    name: "Plik";
+                    text: root.file;
+                    // A path has no spaces to break at.
+                    wrap: char-wrap;
+                }
+                if root.place != "": Fact {
+                    name: "Miejsce";
+                    text: root.place;
+                }
+                Fact {
+                    name: "Problem";
+                    text: root.reason;
+                }
+            }
+        }
+        if root.answer != "": Txt {
+            text: root.answer;
+            color: T.bad;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            Btn {
+                init => { self.focus(); }
+                text: "Spróbuj ponownie";
+                kind: "pri";
+                clicked => { root.retry(); }
+            }
+            Btn {
+                text: "Otwórz folder z plikiem";
+                icon: Icons.folder-open;
+                clicked => { root.open-folder(); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+        }
+        Rectangle {
+            height: 1px;
+            background: T.line;
+        }
+        Txt {
+            text: "Możesz też zacząć od nowa. Obok pliku powstanie najpierw jego kopia. Domyślnie nagrywanie startuje z grą, a klipy trafiają do folderu Wideo/MedalCraft.";
+            font-size: 13px;
+            color: T.tx2;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            alignment: start;
+            Btn {
+                text: "Zacznij z domyślnymi";
+                clicked => { root.start-over(); }
+            }
+        }
+    }
+}

@@ -1,5 +1,7 @@
 //! Composition root shared by the CLI and the desktop app: picks the adapters available
 //! on this OS/build and wires them into `EngineServices`.
+pub mod broken;
+
 use medalcraft_capture::{
     audio::{FfmpegAudioEncoder, TestToneAudioCapturer},
     denoise,

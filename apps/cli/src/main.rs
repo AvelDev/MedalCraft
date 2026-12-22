@@ -397,11 +397,10 @@ async fn list_clips(settings: &Settings) -> Result<()> {
     Ok(())
 }
 
-fn config_command(path: &Path, settings: &Settings, sub: Option<&str>) -> Result<()> {
+fn config_command(path: &Path, settings: &Settings, sub: &str) -> Result<()> {
     match sub {
-        Some("path") | None => println!("{}", path.display()),
-        Some("show") => print!("{}", toml_string(settings)?),
-        Some("init") => {
+        "show" => print!("{}", toml_string(settings)?),
+        "init" => {
             if path.exists() {
                 println!("Plik już istnieje: {}", path.display());
             } else {
@@ -409,7 +408,7 @@ fn config_command(path: &Path, settings: &Settings, sub: Option<&str>) -> Result
                 println!("Zapisano domyślną konfigurację: {}", path.display());
             }
         }
-        Some(other) => return Err(Error::config(format!("unknown config command {other}"))),
+        other => return Err(Error::config(format!("unknown config command {other}"))),
     }
     Ok(())
 }
@@ -435,13 +434,21 @@ fn main() {
     }
 }
 
-fn real_main() -> Result<()> {
+fn real_main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let options = parse_args(std::env::args().skip(1))?;
     let path = options
         .config
         .clone()
         .unwrap_or_else(settings_io::default_config_path);
-    let mut settings = settings_io::load(&path)?;
+    // The way to find a file that has to be repaired works without reading it.
+    if matches!(&options.command[..], [c] if c == "config")
+        || matches!(&options.command[..], [c, p] if c == "config" && p == "path")
+    {
+        println!("{}", path.display());
+        return Ok(());
+    }
+    let mut settings =
+        settings_io::load(&path).map_err(|r| medalcraft_runtime::broken::describe(&r))?;
     apply_overrides(&mut settings, &options);
     settings.validate()?;
     let command: Vec<&str> = options.command.iter().map(String::as_str).collect();
@@ -449,19 +456,19 @@ fn real_main() -> Result<()> {
         .enable_all()
         .build()?;
     match command.as_slice() {
-        [] | ["run"] => runtime.block_on(run(settings, &path)),
+        [] | ["run"] => Ok(runtime.block_on(run(settings, &path))?),
         ["probe"] => {
             probe(&settings);
             Ok(())
         }
-        ["clips"] | ["clips", "list"] => runtime.block_on(list_clips(&settings)),
+        ["clips"] | ["clips", "list"] => Ok(runtime.block_on(list_clips(&settings))?),
         ["displays"] => {
             for d in medalcraft_platform::displays::list_displays() {
                 println!("{}: {} {}x{}", d.index, d.name, d.width, d.height);
             }
             Ok(())
         }
-        ["config", rest @ ..] => config_command(&path, &settings, rest.first().copied()),
+        ["config", sub, ..] => Ok(config_command(&path, &settings, sub)?),
         ["help"] => {
             print!("{HELP}");
             Ok(())
@@ -473,7 +480,8 @@ fn real_main() -> Result<()> {
         other => Err(Error::config(format!(
             "unknown command '{}'; see `medalcraft-cli help`",
             other.join(" ")
-        ))),
+        ))
+        .into()),
     }
 }
 

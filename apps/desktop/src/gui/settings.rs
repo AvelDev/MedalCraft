@@ -288,7 +288,6 @@ impl Gui {
             return;
         }
         self.settings = updated.clone();
-        self.config_broken = false;
         self.follow_overlay();
         self.send(Command::ReloadSettings(Box::new(updated)));
         self.load_form();
@@ -318,11 +317,6 @@ impl Gui {
 
     /// Saved and applied at once; other changes in the form keep waiting.
     pub(super) fn change_game(&mut self, action: &str, file: &str) {
-        if self.config_broken {
-            // Saving would replace a file that the user may still repair.
-            self.toast("error", "Najpierw napraw plik konfiguracji.", None);
-            return;
-        }
         let mut updated = self.settings.clone();
         match action {
             "add" => updated.detection.add_game(file),

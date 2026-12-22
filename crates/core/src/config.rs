@@ -430,9 +430,18 @@ impl Settings {
                 "clips.clip_seconds must be in 1..=replay.duration_seconds",
             ));
         }
-        Hotkey::parse(&k.hotkey)?;
-        for text in self.hotkeys.all() {
-            Hotkey::parse(text)?;
+        let h = &self.hotkeys;
+        for (key, text, optional) in [
+            ("clips.hotkey", &k.hotkey, false),
+            ("hotkeys.recording", &h.recording, true),
+            ("hotkeys.screenshot", &h.screenshot, true),
+        ] {
+            if !(optional && text.trim().is_empty()) {
+                Hotkey::parse(text).map_err(|e| match e {
+                    Error::InvalidConfig(m) => Error::config(format!("{key}: {m}")),
+                    e => e,
+                })?;
+            }
         }
         if self.storage.limit_gb > 100_000 {
             return Err(Error::config("storage.limit_gb must be in 0..=100000"));

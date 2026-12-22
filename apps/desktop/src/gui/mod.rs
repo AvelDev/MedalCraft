@@ -3,6 +3,7 @@
 //!
 //! `Gui` owns everything the UI needs. Slint callbacks and worker threads reach it through
 //! `with`, always on the UI thread.
+mod broken;
 mod demo;
 mod editor;
 mod overlay;
@@ -289,8 +290,6 @@ struct Gui {
     /// Last message of the system: its text, time and clip.
     notified: Option<(String, Instant, String)>,
     ticker: slint::Timer,
-    /// The settings file could not be read, so defaults are in use.
-    config_broken: bool,
     autostart: Option<Autostart>,
     /// State of the entry when it was last read.
     autostart_on: bool,
@@ -1915,6 +1914,24 @@ fn connect(ui: &MainWindow) {
     tray::connect(ui);
 }
 
+/// A later start shows the window of this one.
+fn listen(instance: &mut instance::Instance) {
+    instance.listen(|| {
+        let (done, shown) = std::sync::mpsc::channel();
+        let _ = slint::invoke_from_event_loop(move || {
+            if broken::show_again() {
+                let _ = done.send(());
+                return;
+            }
+            with(|g| {
+                g.show_window();
+                let _ = done.send(());
+            });
+        });
+        shown.recv_timeout(Duration::from_secs(10)).is_ok()
+    });
+}
+
 pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     let config_path = options
         .config
@@ -1936,12 +1953,23 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         Start::NoAnswer if options.background => return Ok(()),
         Start::NoAnswer => return Err("MedalCraft już działa, ale nie odpowiada".into()),
     };
-    let (settings, load_error) = match settings_io::load(&config_path) {
+    // Also in the background: otherwise nobody would know that nothing is recorded.
+    let mut listening = false;
+    let mut background = options.background;
+    let (settings, old_file) = match settings_io::load(&config_path) {
         Ok(s) => (s, None),
-        Err(e) => (
-            Settings::default(),
-            Some(format!("Pominięto plik ustawień: {e}")),
-        ),
+        Err(rejected) => {
+            let opened = || {
+                listen(&mut instance);
+                listening = true;
+            };
+            // Whoever answers wants to see the application.
+            background = false;
+            match broken::ask(&rejected, opened)? {
+                Some(chosen) => chosen,
+                None => return Ok(()),
+            }
+        }
     };
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
@@ -2007,7 +2035,6 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         tray: tray::create(),
         notified: None,
         ticker,
-        config_broken: load_error.is_some(),
         autostart_on: autostart.as_ref().is_some_and(Autostart::enabled),
         autostart_read: Instant::now(),
         mic_test: None,
@@ -2032,7 +2059,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         subject: Vec::new(),
         clipboard: None,
     };
-    let background = options.background && gui.starts_hidden();
+    let background = background && gui.starts_hidden();
     gui.set_volume();
     gui.follow_overlay();
     gui.load_form();
@@ -2046,8 +2073,16 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         app.set_message(e.into());
         gui.tray_problem("Nagrywanie niedostępne");
     }
-    if let Some(e) = build_error.or(load_error) {
+    if let Some(e) = build_error {
         gui.problem(&e);
+    }
+    if let Some(copy) = old_file {
+        let text = format!(
+            "Działam z domyślnymi ustawieniami. Stary plik: {}",
+            copy.display()
+        );
+        gui.toast("info", &text, None);
+        gui.notice("info", &text, "");
     }
     GUI.with(|g| *g.borrow_mut() = Some(gui));
 
@@ -2075,14 +2110,9 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         });
     }
 
-    instance.listen(|| {
-        let (done, shown) = std::sync::mpsc::channel();
-        post(move |g| {
-            g.show_window();
-            let _ = done.send(());
-        });
-        shown.recv_timeout(Duration::from_secs(10)).is_ok()
-    });
+    if !listening {
+        listen(&mut instance);
+    }
     medalcraft_platform::tray::on_notice(|| {
         // Not from inside the window procedure of the icon.
         post(Gui::open_notified);

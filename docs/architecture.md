@@ -147,6 +147,9 @@ i miniatury dekoduje proces FFmpeg: klatki trafiają potokiem do `slint::Image`,
 Edycja jest zapisem parametrów obok klipu i nie zmienia oryginału. Gotowy plik powstaje
 w kolejce zadań engine przy kopiowaniu, wysyłaniu albo zapisie nowego klipu; wynik leży
 w `.medalcraft/renders` w folderze klipów. Kosz to przeniesienie w obrębie tego folderu.
+Odrzucony plik ustawień (nieznany klucz, zła wartość, błąd odczytu) wstrzymuje start: engine nie powstaje,
+więc nic się nie nagrywa i nie tworzy w folderze klipów. GUI pyta, co dalej, a CLI kończy się błędem.
+Tylko brak pliku oznacza ustawienia domyślne.
 Na jeden plik ustawień działa jedna aplikacja okienkowa; kolejne uruchomienie pokazuje okno pierwszej i się kończy.
 Zamknięte okno znika, a w zasobniku zostaje ikona. Schowane okno nie ma odtwarzacza ani tickera
 i nie odświeża widoków; ostatni status engine czeka na jego powrót. Bez zasobnika zamknięcie okna kończy program.

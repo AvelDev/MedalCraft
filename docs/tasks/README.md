@@ -42,6 +42,7 @@ Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
 | 3.4 Redukcja szumów mikrofonu | M | 1.2 | [ ] |
 | 3.5 Nakładka w grze | L | 2.4 | [ ] |
 | 3.6 Lista gier w ustawieniach | S | – | [x] |
+| 3.7 Odrzucony plik ustawień | S | – | [x] |
 | 4.1 FFmpeg razem z aplikacją | M | – | [ ] |
 | 4.2 Ikona, wersja i adres repozytorium | S | – | [ ] |
 | 4.3 Instalator Windows | M | 4.1, 4.2 | [ ] |
