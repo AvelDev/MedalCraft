@@ -57,7 +57,7 @@ client_id = ""               # or MEDALCRAFT_GOOGLE_CLIENT_ID
 folder_name = "MedalCraft"
 
 [ffmpeg]
-path = ""                    # empty = MEDALCRAFT_FFMPEG or PATH
+path = ""                    # empty = MEDALCRAFT_FFMPEG, the program folder or PATH
 
 [ui]
 community_preview = true     # planned community screens with sample data; false hides them

@@ -13,6 +13,7 @@ mod shelf;
 mod sound;
 mod text;
 mod tray;
+mod welcome;
 
 #[cfg(test)]
 pub(crate) use text::clips_label;
@@ -269,7 +270,10 @@ impl Place {
 
 struct Gui {
     ui: MainWindow,
+    runtime: tokio::runtime::Handle,
+    /// Missing until FFmpeg is found.
     engine: Option<EngineHandle>,
+    engine_task: Option<tokio::task::JoinHandle<()>>,
     settings: Settings,
     config_path: PathBuf,
     microphones: Vec<(String, String)>,
@@ -324,6 +328,63 @@ struct Gui {
 }
 
 impl Gui {
+    /// Recording, hotkeys and the library, with the current settings.
+    fn start_engine(&mut self) -> bool {
+        let guard = self.runtime.enter();
+        let built = crate::compose(&self.settings, &self.config_path);
+        let app = self.ui.global::<App>();
+        app.set_engine_ready(built.is_ok());
+        let services = match built {
+            Ok(services) => services,
+            Err(e) => {
+                drop(guard);
+                let e = text::translate(&e.to_string());
+                app.set_state_kind("error".into());
+                app.set_state_text("Nagrywanie niedostępne".into());
+                app.set_message(e.as_str().into());
+                self.tray_problem("Nagrywanie niedostępne");
+                if self.hidden {
+                    // Windows takes messages only once the icon is there.
+                    slint::Timer::single_shot(Duration::from_secs(3), move || {
+                        with(|g| g.problem(&e));
+                    });
+                } else if self.place().view != "welcome" {
+                    self.problem(&e);
+                }
+                return false;
+            }
+        };
+        let (engine, task) = medalcraft_engine::spawn(services, self.settings.clone());
+        let mut status = engine.watch();
+        tokio::spawn(async move {
+            loop {
+                let s = status.borrow_and_update().clone();
+                post(move |g| g.apply_status(s));
+                if status.changed().await.is_err() {
+                    break;
+                }
+            }
+        });
+        let mut events = engine.events();
+        tokio::spawn(async move {
+            use tokio::sync::broadcast::error::RecvError;
+            loop {
+                match events.recv().await {
+                    Ok(e) => post(move |g| g.event(e)),
+                    Err(RecvError::Lagged(_)) => {}
+                    Err(RecvError::Closed) => break,
+                }
+            }
+        });
+        drop(guard);
+        self.engine = Some(engine);
+        self.engine_task = Some(task);
+        self.tray_ready();
+        self.viewer
+            .set_ffmpeg(medalcraft_runtime::locate_ffmpeg(&self.settings).ok());
+        true
+    }
+
     fn send(&self, command: Command) {
         if let Some(h) = &self.engine
             && let Err(e) = h.try_send(command)
@@ -1642,6 +1703,9 @@ impl Gui {
         let picture = opened && self.is_picture(&place.clip);
         let watching = editing || opened;
         let app = self.ui.global::<App>();
+        if place.view == "welcome" {
+            return false;
+        }
         if ctrl {
             match text.to_lowercase().as_str() {
                 "f" => self.ui.invoke_focus_search(),
@@ -1911,6 +1975,7 @@ fn connect(ui: &MainWindow) {
 
     editor::connect(ui);
     settings::connect(ui);
+    welcome::connect(ui);
     tray::connect(ui);
 }
 
@@ -1975,21 +2040,11 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         .enable_all()
         .thread_name("medalcraft-rt")
         .build()?;
-    let (engine, engine_task, build_error) = {
-        let _guard = runtime.enter();
-        match crate::compose(&settings, &config_path) {
-            Ok(services) => {
-                let (h, t) = medalcraft_engine::spawn(services, settings.clone());
-                (Some(h), Some(t), None)
-            }
-            Err(e) => (None, None, Some(e.to_string())),
-        }
-    };
 
     let ui = MainWindow::new()?;
     let app = ui.global::<App>();
     app.set_version(env!("CARGO_PKG_VERSION").into());
-    app.set_engine_ready(engine.is_some());
+    app.set_engine_ready(false);
     app.set_community(settings.ui.community_preview);
     let toasts = Rc::new(VecModel::default());
     let notices = Rc::new(VecModel::default());
@@ -1997,10 +2052,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     app.set_notices(ModelRc::from(Rc::clone(&notices)));
     connect(&ui);
 
-    let viewer = Viewer::new(
-        medalcraft_runtime::locate_ffmpeg(&settings).ok(),
-        Arc::new(|s| post(move |g| g.signal(s))),
-    );
+    let viewer = Viewer::new(None, Arc::new(|s| post(move |g| g.signal(s))));
     // Slider and text changes in the editor reach the preview at this pace.
     // The full screen state is checked too.
     let ticker = slint::Timer::default();
@@ -2018,7 +2070,9 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     let mut gui = Gui {
         community: demo::Community::new(&ui),
         ui: ui.clone_strong(),
-        engine: engine.clone(),
+        runtime: runtime.handle().clone(),
+        engine: None,
+        engine_task: None,
         settings: settings.clone(),
         config_path,
         microphones: Vec::new(),
@@ -2064,18 +2118,9 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     gui.follow_overlay();
     gui.load_form();
     gui.forget_microphone();
+    gui.start();
     gui.refresh_library();
     gui.refresh_cloud();
-    if let Some(e) = &build_error {
-        let app = gui.ui.global::<App>();
-        app.set_state_kind("error".into());
-        app.set_state_text("Nagrywanie niedostępne".into());
-        app.set_message(e.into());
-        gui.tray_problem("Nagrywanie niedostępne");
-    }
-    if let Some(e) = build_error {
-        gui.problem(&e);
-    }
     if let Some(copy) = old_file {
         let text = format!(
             "Działam z domyślnymi ustawieniami. Stary plik: {}",
@@ -2085,30 +2130,6 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         gui.notice("info", &text, "");
     }
     GUI.with(|g| *g.borrow_mut() = Some(gui));
-
-    if let Some(h) = &engine {
-        let mut rx = h.watch();
-        runtime.spawn(async move {
-            loop {
-                let status = rx.borrow_and_update().clone();
-                post(move |g| g.apply_status(status));
-                if rx.changed().await.is_err() {
-                    break;
-                }
-            }
-        });
-        let mut events = h.events();
-        runtime.spawn(async move {
-            use tokio::sync::broadcast::error::RecvError;
-            loop {
-                match events.recv().await {
-                    Ok(e) => post(move |g| g.event(e)),
-                    Err(RecvError::Lagged(_)) => {}
-                    Err(RecvError::Closed) => break,
-                }
-            }
-        });
-    }
 
     if !listening {
         listen(&mut instance);
@@ -2127,12 +2148,13 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     ui.hide()?;
 
     with(Gui::leave);
-    GUI.with(|g| g.borrow_mut().take());
-    if let Some(h) = &engine {
-        let _ = runtime.block_on(h.send(Command::Shutdown));
-    }
-    if let (Some(mut task), Some(h)) = (engine_task, engine) {
+    let engine = GUI.with(|g| {
+        let gui = g.borrow_mut().take()?;
+        gui.engine.zip(gui.engine_task)
+    });
+    if let Some((h, mut task)) = engine {
         runtime.block_on(async {
+            let _ = h.send(Command::Shutdown).await;
             // The engine itself limits how long it waits for the clips being saved.
             while tokio::time::timeout(Duration::from_secs(10), &mut task)
                 .await

@@ -1,0 +1,83 @@
+import { ScrollView } from "std-widgets.slint";
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Welcome } from "state.slint";
+import { Txt, Btn } from "widgets.slint";
+
+component Head inherits Txt {
+    font-size: 26px;
+    font-weight: 600;
+    wrap: word-wrap;
+}
+
+component Note inherits Txt {
+    color: T.tx2;
+    wrap: word-wrap;
+}
+
+component Card inherits Rectangle {
+    background: T.card;
+    border-radius: T.r2;
+    border-width: 1px;
+    border-color: T.line;
+}
+
+component NoFfmpeg inherits VerticalLayout {
+    spacing: 16px;
+    Head { text: "Brakuje FFmpeg"; }
+    Note { text: "Bez tego programu MedalCraft nie nagrywa i nie odtwarza klipów. Twoje pliki są na dysku bez zmian."; }
+    Card {
+        VerticalLayout {
+            padding: 16px;
+            Txt {
+                text: Welcome.reason;
+                // A path has no spaces to break at.
+                wrap: char-wrap;
+            }
+        }
+    }
+    Note { text: "Paczka MedalCraft zawiera FFmpeg, więc najprościej zainstalować program jeszcze raz. Możesz też wskazać własny plik ffmpeg.exe w wersji 8.1 lub nowszej."; }
+    if Welcome.answer != "": Txt {
+        text: Welcome.answer;
+        color: T.bad;
+        wrap: word-wrap;
+    }
+    HorizontalLayout {
+        spacing: 10px;
+        Btn {
+            text: "Wskaż plik";
+            icon: Icons.folder-open;
+            kind: "pri";
+            clicked => { Welcome.pick-ffmpeg(); }
+        }
+        Btn {
+            text: "Sprawdź ponownie";
+            clicked => { Welcome.retry-ffmpeg(); }
+        }
+        Rectangle { horizontal-stretch: 1; }
+        Btn {
+            kind: "ghost";
+            text: "Na razie bez nagrywania";
+            clicked => { Welcome.finish(); }
+        }
+    }
+}
+
+export component WelcomeView inherits Rectangle {
+    background: T.shell;
+    ScrollView {
+        width: 100%;
+        height: 100%;
+        content-width: self.visible-width;
+        content-height: max(self.visible-height, page.preferred-height);
+        page := HorizontalLayout {
+            alignment: center;
+            VerticalLayout {
+                alignment: center;
+                width: min(root.width, 640px);
+                padding: 32px;
+                if Welcome.step == "ffmpeg": NoFfmpeg { }
+            }
+        }
+    }
+}

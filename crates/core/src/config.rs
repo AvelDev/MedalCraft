@@ -316,7 +316,7 @@ impl Default for CloudSettings {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct FfmpegSettings {
-    /// Explicit ffmpeg binary; empty = MEDALCRAFT_FFMPEG or PATH lookup.
+    /// Explicit ffmpeg binary; empty = MEDALCRAFT_FFMPEG, the program folder or PATH.
     pub path: PathBuf,
 }
 

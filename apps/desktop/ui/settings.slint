@@ -804,6 +804,26 @@ export component SettingsView inherits Rectangle {
                         }
                     }
                 }
+                Row {
+                    title: "FFmpeg";
+                    text: (Form.ffmpeg == "" ? "Nagrywa i odtwarza wideo. MedalCraft wybiera go sam." : Form.ffmpeg) + (App.engine-ready ? " Zmiana zacznie działać po ponownym uruchomieniu aplikacji." : "");
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Btn {
+                            text: "Wskaż plik";
+                            label: "Wskaż plik FFmpeg";
+                            clicked => { Form.pick-ffmpeg(); }
+                        }
+                        if Form.ffmpeg != "": Btn {
+                            kind: "ghost";
+                            text: "Automatycznie";
+                            clicked => {
+                                Form.ffmpeg = "";
+                                Form.changed();
+                            }
+                        }
+                    }
+                }
             }
         }
     }

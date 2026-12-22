@@ -1,7 +1,7 @@
 //! Polish texts built from engine data. Pure code.
 use chrono::{DateTime, Datelike, Local, NaiveDate, TimeZone};
 use medalcraft_core::{
-    config::StorageSettings,
+    config::{Settings, StorageSettings},
     hotkey::HotkeyAction,
     library::{ClipKind, ClipRecord},
 };
@@ -156,6 +156,21 @@ pub fn minutes(s: u64) -> String {
 pub fn clock(seconds: f32) -> String {
     let tenths = (f64::from(seconds.max(0.0)) * 10.0 + 0.001) as u64;
     format!("{},{}", minutes(tenths / 10), tenths % 10)
+}
+
+/// Where FFmpeg was expected.
+pub fn no_ffmpeg(s: &Settings) -> String {
+    let variable = std::env::var(medalcraft_runtime::ENV_FFMPEG).unwrap_or_default();
+    if !s.ffmpeg.path.as_os_str().is_empty() {
+        format!(
+            "Nie ma pliku wybranego w ustawieniach: {}",
+            s.ffmpeg.path.display()
+        )
+    } else if !variable.is_empty() {
+        format!("Nie ma pliku ze zmiennej MEDALCRAFT_FFMPEG: {variable}")
+    } else {
+        "Nie ma go w folderze programu ani w PATH.".into()
+    }
 }
 
 /// What keeps a global hotkey from working.
@@ -321,13 +336,21 @@ pub fn translate(message: &str) -> String {
 /// Replace the end of a message from a known cause on; what precedes it, such as a file
 /// name, stays.
 fn translate_cause(message: &str) -> String {
-    const CAUSES: [(&str, &str); 10] = [
+    const CAUSES: [(&str, &str); 12] = [
         (
-            "backend error: the microphone gave no sound",
+            "unsupported capability: this program is not FFmpeg",
+            "To nie jest FFmpeg. Wskaż plik ffmpeg.exe.",
+        ),
+        (
+            "unsupported capability: this FFmpeg cannot capture the screen",
+            "Ta wersja FFmpeg nie umie nagrywać ekranu. Potrzebna jest 8.1 lub nowsza.",
+        ),
+        (
+            "backend failure: the microphone gave no sound",
             "Mikrofon nie wysłał dźwięku.",
         ),
         (
-            "backend error: no picture to take",
+            "backend failure: no picture to take",
             "Nie ma obrazu do zapisania. Okno gry może być zminimalizowane.",
         ),
         ("nothing to save yet: ", "Nic nie jest teraz nagrywane."),
@@ -345,7 +368,7 @@ fn translate_cause(message: &str) -> String {
         ),
         (
             "not found: ffmpeg",
-            "Brakuje programu FFmpeg. Szczegóły są w ustawieniach.",
+            "Brakuje programu FFmpeg. Wskażesz go w Ustawienia → Diagnostyka.",
         ),
         ("capture source ended", "Obraz do nagrania zniknął."),
         ("gfxcapture", "Windows nie udostępnił obrazu okna."),
@@ -353,7 +376,7 @@ fn translate_cause(message: &str) -> String {
     ];
     // FFmpeg's text, which may follow its other complaints.
     if message.contains("No space left on device") {
-        let at = message.find("backend error: ").unwrap_or(0);
+        let at = message.find("backend failure: ").unwrap_or(0);
         return format!("{}Na dysku brakuje miejsca.", &message[..at]);
     }
     // Windows error codes; the text next to them is in the language of the system.
@@ -437,7 +460,7 @@ mod tests {
              Na zawsze zniknie z kosza: 1 klip, 1,0 MB (K1)."
         );
         assert!(cleanup(&[], &[]).contains("nic"));
-        let full = "clip export failed: backend error: ffmpeg stdin: pipe; ffmpeg: x: No space left on device";
+        let full = "clip export failed: backend failure: ffmpeg stdin: pipe; ffmpeg: x: No space left on device";
         assert_eq!(
             translate(full),
             "Nie zapisano pliku: Na dysku brakuje miejsca."
@@ -468,5 +491,11 @@ mod tests {
             "Nic nie jest teraz nagrywane."
         );
         assert_eq!(translate("something new"), "something new");
+        // The texts of the errors themselves, not copies of them.
+        let silent = medalcraft_core::Error::backend("the microphone gave no sound");
+        assert_eq!(
+            translate(&silent.to_string()),
+            "Mikrofon nie wysłał dźwięku."
+        );
     }
 }

@@ -165,6 +165,10 @@ impl Viewer {
         }
     }
 
+    pub fn set_ffmpeg(&mut self, ffmpeg: Option<Ffmpeg>) {
+        self.ffmpeg = ffmpeg;
+    }
+
     pub fn ffmpeg(&self) -> Option<&Ffmpeg> {
         self.ffmpeg.as_ref()
     }

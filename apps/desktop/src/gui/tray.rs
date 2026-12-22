@@ -99,6 +99,12 @@ impl Gui {
         }
     }
 
+    pub(super) fn tray_ready(&self) {
+        if let Some(tray) = &self.tray {
+            tray.set_engine_ready(true);
+        }
+    }
+
     pub(super) fn tray_problem(&self, text: &str) {
         if let Some(tray) = &self.tray {
             let (kind, text) = tip("error", text);
@@ -118,7 +124,8 @@ impl Gui {
     }
 
     fn close_requested(&mut self) {
-        if self.settings.ui.on_close == CloseAction::Quit {
+        // Without the engine there is nothing to go on with.
+        if self.settings.ui.on_close == CloseAction::Quit || self.engine.is_none() {
             self.quit();
         } else if !tray::icon_present() {
             tracing::warn!("no notification area; closing the window ends the application");
@@ -235,7 +242,7 @@ mod tests {
         assert_eq!((kind, text.chars().count()), ("error", MAX_TIP));
         assert!(text.ends_with('…'));
         s.state = None;
-        let e = "backend error: hotkey Shift+F8 is unavailable (used by another app?): x";
+        let e = "backend failure: hotkey Shift+F8 is unavailable (used by another app?): x";
         s.hotkey_problems = vec![(HotkeyAction::ToggleRecording, e.into())];
         let text = "MedalCraft: Skrót Shift+F8 jest zajęty przez inny program.";
         assert_eq!(describe(&s), ("error", text.into()));

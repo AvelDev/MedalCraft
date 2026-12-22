@@ -77,7 +77,7 @@ export struct CheckItem {
 }
 
 export global App {
-    // home | library | editor | clip | friends | profile | post | settings
+    // home | library | editor | clip | friends | profile | post | settings | welcome
     in property <string> view: "home";
     in property <bool> can-back;
     in property <bool> can-forward;
@@ -133,6 +133,20 @@ export global App {
     callback open-folder();
     // Move the focus from a control back to the current view.
     callback release-focus();
+}
+
+// Screens before the application is ready for work.
+export global Welcome {
+    // ffmpeg
+    in property <string> step;
+    // Why FFmpeg was not found
+    in property <string> reason;
+    // Result of the last button
+    in property <string> answer;
+    in property <bool> busy;
+    callback pick-ffmpeg();
+    callback retry-ffmpeg();
+    callback finish();
 }
 
 export global Lib {
@@ -297,6 +311,9 @@ export global Form {
     callback play-microphone(string);
     in-out property <bool> mix;
     in-out property <string> directory;
+    // Chosen by the user; empty = found by the application
+    in-out property <string> ffmpeg;
+    callback pick-ffmpeg();
     in-out property <bool> cloud;
     in-out property <string> client-id;
     in-out property <bool> community: true;

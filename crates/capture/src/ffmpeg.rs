@@ -18,21 +18,65 @@ pub struct Ffmpeg {
 }
 
 impl Ffmpeg {
-    /// Explicit path, then `MEDALCRAFT_FFMPEG`, then `PATH`.
+    /// Explicit path, then `MEDALCRAFT_FFMPEG`, then the folder of this program, then `PATH`.
     pub fn locate(explicit: Option<&Path>) -> Result<Self> {
-        if let Some(p) = explicit.filter(|p| !p.as_os_str().is_empty()) {
+        let program = std::env::current_exe().ok();
+        Self::search(
+            explicit,
+            std::env::var_os(ENV_FFMPEG).as_deref(),
+            program.as_deref().and_then(Path::parent),
+            std::env::var_os("PATH").as_deref(),
+        )
+    }
+
+    /// A file named by the user must exist; another one would not be what they asked for.
+    fn search(
+        explicit: Option<&Path>,
+        variable: Option<&OsStr>,
+        program_folder: Option<&Path>,
+        path: Option<&OsStr>,
+    ) -> Result<Self> {
+        let named = [explicit, variable.map(Path::new)];
+        if let Some(p) = named
+            .into_iter()
+            .flatten()
+            .find(|p| !p.as_os_str().is_empty())
+        {
             return Self::at(p.to_path_buf());
         }
-        if let Some(p) = std::env::var_os(ENV_FFMPEG).filter(|p| !p.is_empty()) {
-            return Self::at(PathBuf::from(p));
-        }
-        find_in_path("ffmpeg")
+        program_folder
+            .map(|dir| dir.join(executable("ffmpeg")))
+            .filter(|p| p.is_file())
+            .or_else(|| find_in("ffmpeg", path?))
             .map(|path| Self { path })
             .ok_or_else(|| {
                 Error::NotFound(format!(
-                    "ffmpeg not found in PATH; install FFmpeg or set {ENV_FFMPEG}"
+                    "ffmpeg is neither next to the program nor in PATH; install FFmpeg or set {ENV_FFMPEG}"
                 ))
             })
+    }
+
+    /// For a file picked by the user: it is FFmpeg and it can record on this system.
+    pub fn check(&self) -> Result<()> {
+        // Other programs are not even started.
+        let named = self.path.file_stem().is_some_and(|n| {
+            let n = n.to_string_lossy().to_lowercase();
+            n.contains("ffmpeg")
+        });
+        if !named || !self.version()?.starts_with("ffmpeg version") {
+            return Err(Error::unsupported("this program is not FFmpeg"));
+        }
+        if cfg!(windows) {
+            let filters = self.run(["-filters"])?;
+            let filters = String::from_utf8_lossy(&filters);
+            if !["ddagrab", "gfxcapture"]
+                .iter()
+                .all(|f| filters.contains(f))
+            {
+                return Err(Error::unsupported("this FFmpeg cannot capture the screen"));
+            }
+        }
+        Ok(())
     }
 
     fn at(path: PathBuf) -> Result<Self> {
@@ -49,12 +93,7 @@ impl Ffmpeg {
 
     /// `ffprobe` next to the ffmpeg binary, or from PATH.
     pub fn ffprobe(&self) -> Option<PathBuf> {
-        let name = if cfg!(windows) {
-            "ffprobe.exe"
-        } else {
-            "ffprobe"
-        };
-        let sibling = self.path.with_file_name(name);
+        let sibling = self.path.with_file_name(executable("ffprobe"));
         if sibling.is_file() {
             Some(sibling)
         } else {
@@ -112,17 +151,19 @@ pub fn hide_window(cmd: &mut Command) {
 #[cfg(not(windows))]
 pub fn hide_window(_: &mut Command) {}
 
+fn executable(name: &str) -> String {
+    format!("{name}{}", std::env::consts::EXE_SUFFIX)
+}
+
+fn find_in(name: &str, path: &OsStr) -> Option<PathBuf> {
+    let exe = executable(name);
+    std::env::split_paths(path)
+        .map(|dir| dir.join(&exe))
+        .find(|candidate| candidate.is_file())
+}
+
 pub fn find_in_path(name: &str) -> Option<PathBuf> {
-    let exe = if cfg!(windows) {
-        format!("{name}.exe")
-    } else {
-        name.to_owned()
-    };
-    std::env::var_os("PATH").and_then(|paths| {
-        std::env::split_paths(&paths)
-            .map(|dir| dir.join(&exe))
-            .find(|candidate| candidate.is_file())
-    })
+    find_in(name, &std::env::var_os("PATH")?)
 }
 
 pub fn stderr_excerpt(stderr: &[u8]) -> String {
@@ -224,6 +265,55 @@ pub fn exact_regex(literal: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn searches_from_the_most_to_the_least_explicit_place() {
+        let dir = tempfile::tempdir().unwrap();
+        let make = |folder: &str| {
+            let folder = dir.path().join(folder);
+            std::fs::create_dir(&folder).unwrap();
+            let file = folder.join(executable("ffmpeg"));
+            std::fs::write(&file, "").unwrap();
+            (folder, file)
+        };
+        let (_, chosen) = make("chosen");
+        let (_, variable) = make("variable");
+        let (program, bundled) = make("program");
+        let (path, system) = make("path");
+        let empty = dir.path().join("empty");
+        std::fs::create_dir(&empty).unwrap();
+        let found = |explicit: Option<&Path>, variable: Option<&Path>, program: &Path| {
+            let path = Some(path.as_os_str());
+            Ffmpeg::search(explicit, variable.map(Path::as_os_str), Some(program), path)
+                .map(|f| f.path)
+        };
+        let nothing = Some(Path::new(""));
+        assert_eq!(
+            found(Some(&chosen), Some(&variable), &program).unwrap(),
+            chosen
+        );
+        assert_eq!(found(nothing, Some(&variable), &program).unwrap(), variable);
+        assert_eq!(found(nothing, nothing, &program).unwrap(), bundled);
+        assert_eq!(found(None, None, &empty).unwrap(), system);
+        // A named file that is gone is an error, not a reason to take another one.
+        let gone = empty.join("ffmpeg.exe");
+        assert!(found(Some(&gone), None, &program).is_err());
+        assert!(found(None, Some(&gone), &program).is_err());
+        assert!(matches!(
+            Ffmpeg::search(None, None, Some(&empty), Some(empty.as_os_str())),
+            Err(Error::NotFound(_))
+        ));
+    }
+
+    #[test]
+    fn only_ffmpeg_can_be_picked() {
+        let program = std::env::current_exe().unwrap();
+        let other = Ffmpeg::locate(Some(&program)).unwrap();
+        assert!(matches!(other.check(), Err(Error::Unsupported(_))));
+        if let Ok(ffmpeg) = Ffmpeg::locate(None) {
+            ffmpeg.check().unwrap();
+        }
+    }
 
     #[test]
     fn escapes_filter_values() {

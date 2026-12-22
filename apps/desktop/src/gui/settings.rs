@@ -2,7 +2,7 @@
 use super::{
     App, Form, Gui, MainWindow, Place, Share, model, post,
     sound::{self, Sound},
-    text, with,
+    text, welcome, with,
 };
 use crate::form::{self, FormValues};
 use chrono::Local;
@@ -107,6 +107,7 @@ impl Gui {
         f.set_noise_reduction(v.noise_reduction);
         f.set_mix(v.mix_audio);
         f.set_directory(v.directory.into());
+        f.set_ffmpeg(v.ffmpeg.into());
         f.set_cloud(v.cloud_enabled);
         f.set_client_id(v.client_id.into());
         f.set_community(v.community_preview);
@@ -157,6 +158,7 @@ impl Gui {
             noise_reduction: f.get_noise_reduction(),
             mix_audio: f.get_mix(),
             directory: f.get_directory().to_string(),
+            ffmpeg: f.get_ffmpeg().to_string(),
             cloud_enabled: f.get_cloud(),
             client_id: f.get_client_id().to_string(),
             community_preview: f.get_community(),
@@ -290,6 +292,9 @@ impl Gui {
         self.settings = updated.clone();
         self.follow_overlay();
         self.send(Command::ReloadSettings(Box::new(updated)));
+        if self.engine.is_none() {
+            self.start_engine();
+        }
         self.load_form();
         let community = self.settings.ui.community_preview;
         self.ui.global::<App>().set_community(community);
@@ -464,6 +469,19 @@ impl Gui {
     }
 }
 
+fn pick_ffmpeg() {
+    welcome::choose_ffmpeg(|g, chosen| {
+        let f = g.ui.global::<Form>();
+        match chosen {
+            Ok(path) => {
+                f.set_ffmpeg(path.display().to_string().into());
+                g.form_changed();
+            }
+            Err(e) => f.set_error(e.into()),
+        }
+    });
+}
+
 fn pick_folder() {
     let task = async {
         let folder = rfd::AsyncFileDialog::new()
@@ -489,6 +507,7 @@ pub fn connect(ui: &MainWindow) {
     f.on_save(|| with(|g| g.save_form(false)));
     f.on_reset(|| with(|g| g.load_form()));
     f.on_pick_folder(pick_folder);
+    f.on_pick_ffmpeg(pick_ffmpeg);
     f.on_clear_renders(|| with(|g| g.send(Command::ClearRenders)));
     f.on_test_microphone(|| with(Gui::test_microphone));
     f.on_play_microphone(|which| with(|g| g.play_microphone(&which)));

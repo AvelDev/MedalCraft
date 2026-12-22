@@ -27,6 +27,7 @@ use medalcraft_platform::{
 use std::{path::Path, sync::Arc, time::Duration};
 
 pub use medalcraft_capture::denoise::RATE as MICROPHONE_RATE;
+pub use medalcraft_capture::ffmpeg::ENV_FFMPEG;
 pub use medalcraft_engine as engine;
 
 fn audio_capturer(settings: &Settings, ffmpeg: &Ffmpeg) -> Box<dyn AudioCapturer> {
@@ -59,6 +60,11 @@ fn audio_capturer(settings: &Settings, ffmpeg: &Ffmpeg) -> Box<dyn AudioCapturer
 
 pub fn locate_ffmpeg(settings: &Settings) -> Result<Ffmpeg> {
     Ffmpeg::locate(Some(&settings.ffmpeg.path))
+}
+
+/// For a file picked by the user; starts it, so not on the UI thread.
+pub fn check_ffmpeg(path: &Path) -> Result<()> {
+    Ffmpeg::locate(Some(path))?.check()
 }
 
 /// Build every adapter, including cloud uploads when compiled with the `cloud` feature.
