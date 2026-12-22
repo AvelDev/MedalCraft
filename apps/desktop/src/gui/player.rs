@@ -732,13 +732,15 @@ mod tests {
         assert!(!v.is_playing());
     }
 
+    type Block = (Instant, Vec<f32>);
+
     /// Pulls sound in real time like a device and keeps it with the time of each block.
     #[derive(Default)]
     struct FakeOutput {
         missing: AtomicBool,
         unplug: AtomicBool,
         starts: AtomicU32,
-        heard: Arc<Mutex<Vec<(Instant, Vec<f32>)>>>,
+        heard: Arc<Mutex<Vec<Block>>>,
     }
 
     impl FakeOutput {
