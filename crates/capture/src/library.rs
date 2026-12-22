@@ -8,7 +8,7 @@ use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
     edit::ClipEdit,
-    library::{ClipLibrary, ClipMetadata, ClipPatch, ClipRecord},
+    library::{ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord, DiskSpace},
     media::Clip,
 };
 use serde::{Deserialize, Serialize};
@@ -22,6 +22,7 @@ use std::{
 
 const META_DIR: &str = ".medalcraft";
 const CLIP_EXTENSIONS: [&str; 5] = ["mp4", "mkv", "ts", "webm", "mov"];
+const RECORDINGS: &str = "recordings";
 const IMPORT_FOLDER: &str = "Zaimportowane";
 /// An unfinished import older than this was left by a closed application.
 const STALE_IMPORT: Duration = Duration::from_secs(24 * 3600);
@@ -30,6 +31,7 @@ const STALE_IMPORT: Duration = Duration::from_secs(24 * 3600);
 #[serde(default)]
 struct Sidecar {
     title: String,
+    kind: ClipKind,
     game: Option<String>,
     created_unix_ms: u64,
     duration_ms: u64,
@@ -52,6 +54,16 @@ pub struct FsClipLibrary {
     sidecars: Mutex<()>,
     /// Sidecars from the last listing by file name; a listing reads only changed files.
     known: Mutex<HashMap<String, (Stamp, Sidecar)>>,
+    space: SpaceProbe,
+}
+
+pub type SpaceProbe = Box<dyn Fn(&Path) -> Result<DiskSpace> + Send + Sync>;
+
+fn disk_space(path: &Path) -> Result<DiskSpace> {
+    Ok(DiskSpace {
+        free: fs4::available_space(path)?,
+        total: fs4::total_space(path)?,
+    })
 }
 
 /// Modification time and size of a file.
@@ -129,6 +141,19 @@ fn local_stamp(unix_ms: u64) -> String {
         .unwrap_or_else(|| unix_ms.to_string())
 }
 
+/// Unused `<prefix> <date>.mp4` in a folder, which exists afterwards.
+fn free_name(dir: &Path, prefix: &str, metadata: &ClipMetadata) -> Result<PathBuf> {
+    std::fs::create_dir_all(dir)?;
+    let stamp = local_stamp(metadata.created_unix_ms);
+    (1..1000)
+        .map(|n| match n {
+            1 => dir.join(format!("{prefix} {stamp}.mp4")),
+            n => dir.join(format!("{prefix} {stamp} ({n}).mp4")),
+        })
+        .find(|p| !p.exists())
+        .ok_or_else(|| Error::Storage("could not allocate a unique clip name".into()))
+}
+
 fn remove_stale_imports(folder: &Path) {
     let Ok(entries) = std::fs::read_dir(folder) else {
         return;
@@ -187,7 +212,7 @@ fn copy_import(source: &Path, part: &Path, destination: &Path) -> std::io::Resul
 impl FsClipLibrary {
     pub fn new(root: impl Into<PathBuf>, ffmpeg: Option<Ffmpeg>) -> Result<Self> {
         let root = root.into();
-        for dir in ["meta", "thumbs", "trash", "renders"] {
+        for dir in ["meta", "thumbs", "trash", "renders", RECORDINGS] {
             std::fs::create_dir_all(root.join(META_DIR).join(dir))?;
         }
         remove_stale_imports(&root.join(IMPORT_FOLDER));
@@ -196,7 +221,18 @@ impl FsClipLibrary {
             ffmpeg,
             sidecars: Mutex::new(()),
             known: Mutex::default(),
+            space: Box::new(disk_space),
         })
+    }
+
+    /// Another source of the free space: a full disk is hard to arrange in a test.
+    pub fn with_space(mut self, space: SpaceProbe) -> Self {
+        self.space = space;
+        self
+    }
+
+    fn recordings(&self) -> PathBuf {
+        self.root.join(META_DIR).join(RECORDINGS)
     }
 
     pub fn root(&self) -> &Path {
@@ -351,6 +387,7 @@ impl FsClipLibrary {
             path,
             thumbnail,
             title: sidecar.title,
+            kind: sidecar.kind,
             game: sidecar.game,
             created_unix_ms: sidecar.created_unix_ms,
             duration_ms: sidecar.duration_ms,
@@ -470,23 +507,64 @@ impl FsClipLibrary {
 impl ClipLibrary for FsClipLibrary {
     fn allocate(&self, metadata: &ClipMetadata) -> Result<PathBuf> {
         let game = sanitize_name(metadata.game.as_deref().unwrap_or("Desktop"));
-        let dir = self.root.join(&game);
-        std::fs::create_dir_all(&dir)?;
-        let stamp = local_stamp(metadata.created_unix_ms);
-        for n in 1..1000 {
-            let name = if n == 1 {
-                format!("{game} {stamp}.mp4")
-            } else {
-                format!("{game} {stamp} ({n}).mp4")
-            };
-            let candidate = dir.join(name);
-            if !candidate.exists() {
-                return Ok(candidate);
+        free_name(&self.root.join(&game), &game, metadata)
+    }
+
+    fn recording_path(&self, metadata: &ClipMetadata) -> Result<PathBuf> {
+        let path = free_name(&self.recordings(), "recording", metadata)?;
+        let json = serde_json::to_vec(metadata)
+            .map_err(|e| Error::Storage(format!("serialize metadata: {e}")))?;
+        std::fs::write(path.with_extension("json"), json)?;
+        Ok(path)
+    }
+
+    async fn adopt(&self, recording: Clip, metadata: ClipMetadata) -> Result<ClipRecord> {
+        let path = self.allocate(&metadata)?;
+        // A virus scanner may hold a file that has just been closed.
+        let mut tries = 0;
+        while let Err(e) = std::fs::rename(&recording.path, &path) {
+            tries += 1;
+            if tries == 20 {
+                return Err(e.into());
             }
+            tokio::time::sleep(Duration::from_millis(100)).await;
         }
-        Err(Error::Storage(
-            "could not allocate a unique clip name".into(),
-        ))
+        let _ = std::fs::remove_file(recording.path.with_extension("json"));
+        self.add(&Clip { path, ..recording }, metadata).await
+    }
+
+    fn unfinished(&self) -> Vec<(PathBuf, ClipMetadata)> {
+        let Ok(entries) = std::fs::read_dir(self.recordings()) else {
+            return Vec::new();
+        };
+        entries
+            .flatten()
+            .filter_map(|e| {
+                let note = e.path();
+                let path = note.with_extension("mp4");
+                if note.extension()? != "json" {
+                    return None;
+                }
+                if !path.is_file() {
+                    let _ = std::fs::remove_file(&note);
+                    return None;
+                }
+                let text = std::fs::read_to_string(&note).ok()?;
+                Some((path, serde_json::from_str(&text).unwrap_or_default()))
+            })
+            .collect()
+    }
+
+    fn give_up(&self, recording: &Path) {
+        let _ = std::fs::remove_file(recording.with_extension("json"));
+        // Without a single picture there is nothing to keep.
+        if std::fs::metadata(recording).is_ok_and(|m| m.len() < 64 * 1024) {
+            let _ = std::fs::remove_file(recording);
+        }
+    }
+
+    fn space(&self) -> Result<DiskSpace> {
+        (self.space)(&self.root)
     }
 
     async fn add(&self, clip: &Clip, metadata: ClipMetadata) -> Result<ClipRecord> {
@@ -500,6 +578,7 @@ impl ClipLibrary for FsClipLibrary {
             .unwrap_or_default();
         let sidecar = Sidecar {
             title,
+            kind: metadata.kind,
             game: metadata.game,
             created_unix_ms: if metadata.created_unix_ms == 0 {
                 now_ms()
@@ -922,6 +1001,7 @@ mod tests {
         let meta = ClipMetadata {
             game: Some("Half: Life".into()),
             created_unix_ms: 1_700_000_000_000,
+            ..ClipMetadata::default()
         };
         let path = lib.allocate(&meta).unwrap();
         assert!(path.starts_with(dir.path().join("Half Life")));
@@ -970,6 +1050,7 @@ mod tests {
         let meta = ClipMetadata {
             game: Some("Gra".into()),
             created_unix_ms: 1_700_000_000_000,
+            ..ClipMetadata::default()
         };
         let path = lib.allocate(&meta).unwrap();
         std::fs::write(&path, b"fake mp4").unwrap();

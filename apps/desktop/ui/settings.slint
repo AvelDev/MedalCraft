@@ -2,7 +2,7 @@ import { ScrollView } from "std-widgets.slint";
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Form } from "state.slint";
-import { Txt, Icon, Press, Btn, Slide, Seg, Select, Switch, Field } from "widgets.slint";
+import { Txt, Icon, Press, Btn, Slide, Seg, Select, IconBtn, Switch, Field } from "widgets.slint";
 import { SideItem } from "library.slint";
 
 component Row inherits Rectangle {
@@ -82,6 +82,9 @@ component Amount inherits Rectangle {
 }
 
 component HotkeyBox inherits Rectangle {
+    in property <string> label;
+    in-out property <string> value;
+    in property <bool> optional;
     property <bool> listening;
     width: 260px;
     height: 40px;
@@ -93,13 +96,13 @@ component HotkeyBox inherits Rectangle {
         width: 100%;
         height: 100%;
         horizontal-alignment: center;
-        text: root.listening ? "Naciśnij skrót, Esc anuluje" : Form.hotkey;
-        color: root.listening ? T.pri-tx : T.tx;
+        text: root.listening ? "Naciśnij skrót, Esc anuluje" : root.value == "" ? "Brak skrótu" : root.value;
+        color: root.listening ? T.pri-tx : root.value == "" ? T.tx3 : T.tx;
         font-weight: 600;
     }
     keys := FocusScope {
         accessible-role: button;
-        accessible-label: root.listening ? "Naciśnij skrót, Esc anuluje" : "Skrót zapisu klipu: " + Form.hotkey;
+        accessible-label: root.listening ? "Naciśnij skrót, Esc anuluje" : root.label + ": " + (root.value == "" ? "brak skrótu" : root.value);
         accessible-action-default => {
             self.focus();
             root.listening = true;
@@ -130,7 +133,7 @@ component HotkeyBox inherits Rectangle {
     }
     function take(chord: string) {
         if (chord != "") {
-            Form.hotkey = chord;
+            root.value = chord;
             Form.changed();
             root.listening = false;
         }
@@ -140,6 +143,19 @@ component HotkeyBox inherits Rectangle {
         clicked => {
             keys.focus();
             root.listening = true;
+        }
+    }
+    if root.optional && root.value != "" && !root.listening: IconBtn {
+        x: parent.width - 36px;
+        y: 4px;
+        size: 32px;
+        icon-size: 15px;
+        icon: Icons.x;
+        tip: "Usuń skrót";
+        clicked => {
+            keys.focus();
+            root.value = "";
+            Form.changed();
         }
     }
 }
@@ -158,7 +174,7 @@ export component SettingsPanel inherits Rectangle {
         for s in [
             { id: "record", text: "Nagrywanie", icon: Icons.video },
             { id: "audio", text: "Dźwięk", icon: Icons.mic },
-            { id: "keys", text: "Skrót i długość", icon: Icons.keyboard },
+            { id: "keys", text: "Skróty i długość", icon: Icons.keyboard },
             { id: "storage", text: "Magazyn", icon: Icons.hard-drive },
             { id: "drive", text: "Google Drive", icon: Icons.cloud },
             { id: "look", text: "Aplikacja", icon: Icons.palette },
@@ -197,7 +213,7 @@ export component SettingsView inherits Rectangle {
             padding-bottom: 36px;
             alignment: start;
             Txt {
-                text: Form.section == "record" ? "Nagrywanie" : Form.section == "audio" ? "Dźwięk" : Form.section == "keys" ? "Skrót i długość" : Form.section == "storage" ? "Magazyn" : Form.section == "drive" ? "Google Drive" : Form.section == "look" ? "Aplikacja" : "Diagnostyka";
+                text: Form.section == "record" ? "Nagrywanie" : Form.section == "audio" ? "Dźwięk" : Form.section == "keys" ? "Skróty i długość" : Form.section == "storage" ? "Magazyn" : Form.section == "drive" ? "Google Drive" : Form.section == "look" ? "Aplikacja" : "Diagnostyka";
                 font-size: 22px;
                 font-weight: 600;
                 height: 36px;
@@ -372,7 +388,19 @@ export component SettingsView inherits Rectangle {
                 Row {
                     title: "Zapisz klip";
                     text: "Działa także wtedy, gdy gra jest na pierwszym planie. Kliknij pole i naciśnij nowy skrót.";
-                    HotkeyBox { }
+                    HotkeyBox {
+                        label: "Skrót zapisu klipu";
+                        value <=> Form.hotkey;
+                    }
+                }
+                Row {
+                    title: "Długie nagranie";
+                    text: "Zaczyna i kończy nagranie bez limitu długości.";
+                    HotkeyBox {
+                        label: "Skrót długiego nagrania";
+                        optional: true;
+                        value <=> Form.recording-hotkey;
+                    }
                 }
                 Row {
                     title: "Bufor powtórek";

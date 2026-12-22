@@ -48,9 +48,9 @@ impl HotkeyService for WindowsHotkeys {
         &mut self,
         bindings: Vec<(Hotkey, HotkeyAction)>,
         events: mpsc::Sender<HotkeyAction>,
-    ) -> Result<()> {
+    ) -> Result<Vec<(HotkeyAction, String)>> {
         self.stop();
-        let (ready_tx, ready_rx) = std_mpsc::channel::<std::result::Result<u32, String>>();
+        let (ready_tx, ready_rx) = std_mpsc::channel();
         let handle = std::thread::Builder::new()
             .name("hotkeys".into())
             .spawn(move || {
@@ -59,28 +59,24 @@ impl HotkeyService for WindowsHotkeys {
                 unsafe {
                     let _ = PeekMessageW(&mut msg, None, 0, 0, PM_NOREMOVE);
                 }
-                let mut registered = Vec::new();
-                for (id, (hotkey, _)) in bindings.iter().enumerate() {
+                let (mut registered, mut failed) = (Vec::new(), Vec::new());
+                for (id, (hotkey, action)) in bindings.iter().enumerate() {
                     let id = id as i32 + 1;
                     // SAFETY: thread-level hotkey (no HWND); unregistered below on this thread.
                     let result = unsafe {
                         RegisterHotKey(None, id, modifiers(hotkey), virtual_key(hotkey.key))
                     };
-                    if let Err(e) = result {
-                        for id in registered {
-                            // SAFETY: `id` was registered by this thread.
-                            let _ = unsafe { UnregisterHotKey(None, id) };
-                        }
-                        let _ = ready_tx.send(Err(format!(
-                            "hotkey {hotkey} is unavailable (used by another app?): {e}"
-                        )));
-                        return;
+                    match result {
+                        Ok(()) => registered.push(id),
+                        Err(e) => failed.push((
+                            *action,
+                            format!("hotkey {hotkey} is unavailable (used by another app?): {e}"),
+                        )),
                     }
-                    registered.push(id);
                 }
                 // SAFETY: no preconditions.
                 let thread_id = unsafe { GetCurrentThreadId() };
-                let _ = ready_tx.send(Ok(thread_id));
+                let _ = ready_tx.send((thread_id, failed));
                 loop {
                     // SAFETY: `msg` is valid; returns 0 on WM_QUIT and -1 on error.
                     let r = unsafe { GetMessageW(&mut msg, None, 0, 0) };
@@ -101,13 +97,9 @@ impl HotkeyService for WindowsHotkeys {
             })
             .map_err(|e| Error::backend(format!("spawn hotkey thread: {e}")))?;
         match ready_rx.recv() {
-            Ok(Ok(thread_id)) => {
+            Ok((thread_id, failed)) => {
                 self.thread = Some((thread_id, handle));
-                Ok(())
-            }
-            Ok(Err(message)) => {
-                let _ = handle.join();
-                Err(Error::backend(message))
+                Ok(failed)
             }
             Err(_) => Err(Error::backend("hotkey thread exited")),
         }
@@ -137,18 +129,19 @@ mod tests {
         let mut hk = WindowsHotkeys::default();
         let (tx, _rx) = mpsc::channel(4);
         let chord = Hotkey::parse("Ctrl+Alt+Shift+F23").unwrap();
-        hk.start(vec![(chord, HotkeyAction::SaveClip)], tx.clone())
-            .unwrap();
-        // The same chord cannot be registered twice while held.
+        let bindings = vec![(chord, HotkeyAction::SaveClip)];
+        assert!(hk.start(bindings.clone(), tx.clone()).unwrap().is_empty());
+        // The same chord cannot be registered twice while held; another one still works.
         let mut other = WindowsHotkeys::default();
-        assert!(
-            other
-                .start(vec![(chord, HotkeyAction::SaveClip)], tx.clone())
-                .is_err()
-        );
+        let free = Hotkey::parse("Ctrl+Alt+Shift+F24").unwrap();
+        let both = vec![
+            (chord, HotkeyAction::SaveClip),
+            (free, HotkeyAction::ToggleRecording),
+        ];
+        let failed = other.start(both, tx.clone()).unwrap();
+        assert_eq!(failed.len(), 1);
+        assert_eq!(failed[0].0, HotkeyAction::SaveClip);
         hk.stop();
-        other
-            .start(vec![(chord, HotkeyAction::SaveClip)], tx)
-            .unwrap();
+        assert!(other.start(bindings, tx).unwrap().is_empty());
     }
 }

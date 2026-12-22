@@ -6,7 +6,8 @@ use medalcraft_core::{
     library::ClipLibrary,
 };
 use medalcraft_runtime::engine::{
-    Command, EngineEvent, EngineHandle, EngineState, config as settings_io, uploads::UploadPhase,
+    Command, EngineEvent, EngineHandle, EngineState, StopReason, config as settings_io,
+    uploads::UploadPhase,
 };
 use std::{
     io::BufRead,
@@ -22,7 +23,8 @@ UŻYCIE:
 
 POLECENIA:
     run                 Nagrywaj w tle (domyślne). Skrót zapisuje klip; w konsoli:
-                        s = zapisz klip, start/stop, status, q = wyjście;
+                        s = zapisz klip, rec = zacznij lub zakończ długie
+                        nagranie, start/stop, status, q = wyjście;
                         chmura: login, logout, upload (wysyła najnowszy klip)
     probe               Sprawdź FFmpeg, enkodery sprzętowe, monitory i audio
     clips               Lista zapisanych klipów
@@ -133,6 +135,15 @@ fn describe_state(state: &EngineState) -> String {
     }
 }
 
+fn describe_stop(reason: StopReason) -> &'static str {
+    match reason {
+        StopReason::User => "na żądanie",
+        StopReason::GameEnded => "gra się skończyła",
+        StopReason::LowSpace => "kończy się miejsce na dysku",
+        StopReason::CaptureLost => "obraz nie wrócił",
+    }
+}
+
 fn describe_upload(phase: &UploadPhase) -> String {
     match phase {
         UploadPhase::Queued => "w kolejce".into(),
@@ -208,6 +219,17 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                     r.path.display()
                 ),
                 EngineEvent::SaveFailed(m) => eprintln!("✖ nie zapisano klipu: {m}"),
+                EngineEvent::RecordingStarted => println!("● długie nagranie: start"),
+                EngineEvent::RecordingStopped(reason) => {
+                    println!("● długie nagranie: koniec ({})", describe_stop(reason));
+                }
+                EngineEvent::RecordingSaved(r) | EngineEvent::RecordingRecovered(r) => println!(
+                    "✔ zapisano nagranie ({:.1} s, {}): {}",
+                    r.duration_ms as f64 / 1000.0,
+                    human_size(r.size_bytes),
+                    r.path.display()
+                ),
+                EngineEvent::RecordingFailed(m) => eprintln!("✖ długie nagranie: {m}"),
                 EngineEvent::Warning(m) => eprintln!("⚠ {m}"),
                 // Answers to library commands that the CLI does not send.
                 EngineEvent::ClipImported(_)
@@ -257,6 +279,16 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                     "s" | "save" => handle.send(Command::SaveClip { seconds: None }).await?,
                     "start" => handle.send(Command::StartCapture).await?,
                     "stop" => handle.send(Command::StopCapture).await?,
+                    "rec" => {
+                        let running = handle.status().recording.is_some();
+                        handle
+                            .send(if running {
+                                Command::StopRecording
+                            } else {
+                                Command::StartRecording
+                            })
+                            .await?;
+                    }
                     "status" => print_status(&handle),
                     "login" => handle.send(Command::CloudSignIn).await?,
                     "logout" => handle.send(Command::CloudSignOut).await?,
@@ -269,7 +301,7 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                     }
                     "q" | "quit" | "exit" => break,
                     "" => {}
-                    other => println!("nieznane polecenie '{other}' (s, start, stop, status, login, logout, upload, q)"),
+                    other => println!("nieznane polecenie '{other}' (s, rec, start, stop, status, login, logout, upload, q)"),
                 }
             }
         }

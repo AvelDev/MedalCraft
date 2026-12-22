@@ -297,8 +297,62 @@ pub fn frame(
     raw_picture(ffmpeg, args, size, 3)
 }
 
-/// `count` thumbnails side by side as RGB24; returns the picture and its size.
+/// From this length on, reading the whole file for a few pictures takes too long.
+const SEEK_FROM_MS: u64 = 120_000;
+
+/// `count` thumbnails side by side as RGB24, handed to `show` with their size. A long file
+/// comes in parts: the same picture with more and more thumbnails, until `show` returns false.
 pub fn filmstrip(
+    ffmpeg: &Ffmpeg,
+    path: &Path,
+    info: &MediaInfo,
+    count: u32,
+    height: u32,
+    mut show: impl FnMut(&[u8], (u32, u32)) -> bool,
+) -> Result<()> {
+    if info.duration_ms < SEEK_FROM_MS {
+        let (data, size) = whole_strip(ffmpeg, path, info, count, height)?;
+        show(&data, size);
+        return Ok(());
+    }
+    let width = even(height * info.width / info.height.max(1));
+    let cell = (width, even(height));
+    let size = (width * count, cell.1);
+    let (row, line) = (cell.0 as usize * 3, size.0 as usize * 3);
+    let mut strip = vec![0; line * size.1 as usize];
+    let mut found = Err(Error::format("no picture"));
+    for i in 0..count {
+        let at = info.duration_ms * u64::from(2 * i + 1) / u64::from(2 * count);
+        let mut args = os(["-loglevel", "error", "-nostdin", "-noaccurate_seek", "-ss"]);
+        args.push(seconds(at).into());
+        args.push("-i".into());
+        args.push(path.into());
+        args.extend(os(["-an", "-frames:v", "1", "-vf"]));
+        args.push(format!("scale={}:{}", cell.0, cell.1).into());
+        args.extend(os(["-f", "rawvideo", "-pix_fmt", "rgb24", "-"]));
+        // A damaged place leaves a gap, not an empty timeline.
+        let picture = match raw_picture(ffmpeg, args, cell, 3) {
+            Ok(p) => p,
+            Err(e) => {
+                if found.is_err() {
+                    found = Err(e);
+                }
+                continue;
+            }
+        };
+        for (y, pixels) in picture.chunks_exact(row).enumerate() {
+            let start = y * line + i as usize * row;
+            strip[start..start + row].copy_from_slice(pixels);
+        }
+        found = Ok(());
+        if !show(&strip, size) {
+            break;
+        }
+    }
+    found
+}
+
+fn whole_strip(
     ffmpeg: &Ffmpeg,
     path: &Path,
     info: &MediaInfo,
@@ -602,7 +656,13 @@ mod tests {
         // Past the end: the last frame. Saturation 0: every pixel is grey.
         let still = frame(&ffmpeg, &source, &edit, &info, 9_000, (180, 180)).unwrap();
         assert!(still.chunks(3).all(|p| p[0].abs_diff(p[2]) <= 4));
-        let (strip, size) = filmstrip(&ffmpeg, &source, &info, 5, 40).unwrap();
+        let mut shown = Vec::new();
+        filmstrip(&ffmpeg, &source, &info, 5, 40, |data, size| {
+            shown.push((data.to_vec(), size));
+            true
+        })
+        .unwrap();
+        let (strip, size) = shown.pop().unwrap();
         assert_eq!(strip.len(), (size.0 * size.1 * 3) as usize);
         let wave = waveform(&ffmpeg, &source, 1, 0x8b_6c_f0, (200, 40)).unwrap();
         assert!(wave.chunks(4).any(|p| p[3] > 0) && wave.chunks(4).any(|p| p[3] == 0));

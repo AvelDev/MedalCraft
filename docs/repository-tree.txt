@@ -71,6 +71,7 @@ MedalCraft/
 │   │   │   ├── lib.rs
 │   │   │   ├── library.rs
 │   │   │   ├── mux.rs
+│   │   │   ├── record.rs
 │   │   │   ├── replay.rs
 │   │   │   └── video.rs
 │   │   ├── tests/
@@ -109,6 +110,7 @@ MedalCraft/
 │   │   │   ├── jobs.rs
 │   │   │   ├── lib.rs
 │   │   │   ├── policy.rs
+│   │   │   ├── recording.rs
 │   │   │   ├── tests.rs
 │   │   │   └── uploads.rs
 │   │   ├── tests/

@@ -47,6 +47,15 @@ Snapshot przypina segmenty; limit obejmuje też przypięte dane. Gdy nie ma bud�
 zapis należy odrzucić lub ograniczyć liczbę równoległych snapshotów. Muxer pisze
 plik tymczasowy obok docelowego i wykonuje atomic rename po poprawnym zamknięciu.
 
+Długie nagranie bierze te same zakodowane pakiety co bufor, więc drugi enkoder nie jest potrzebny. Wątek
+zapisu składa z nich MPEG-TS i podaje procesowi FFmpeg, który pisze pofragmentowany MP4 w
+`.medalcraft/recordings`. Przerwany plik da się odtworzyć, a na końcu FFmpeg zamienia go w miejscu na zwykły
+MP4 (`hybrid_fragmented`, FFmpeg ≥ 7.1; starszy zostawia fragmenty). Engine nigdy nie czeka na dysk: gdy
+kolejka pakietów się zapełni, nagranie omija obraz do następnej klatki kluczowej. Nagranie żyje dłużej niż
+sesja przechwytywania. Przerwę widać jako stojący obraz i ciszę, a inny format obrazu zaczyna następny plik.
+Kończy je użytkownik, koniec gry, mniej niż 1 GB wolnego miejsca albo minuta bez obrazu. Pliki po zabitym
+programie naprawia i dodaje do biblioteki następny start.
+
 Wszystkie ścieżki używają jednej monotonicznej osi czasu sesji. Kalibracja zegarów
 urządzeń, drift correction i resampling są obowiązkiem workerów, nie GUI.
 

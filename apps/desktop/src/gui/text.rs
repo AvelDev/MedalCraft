@@ -1,5 +1,6 @@
 //! Polish texts built from engine data. Pure code.
 use chrono::{DateTime, Datelike, Local, NaiveDate, TimeZone};
+use medalcraft_core::hotkey::HotkeyAction;
 use medalcraft_engine::{EngineState, EngineStatus};
 
 pub fn human_size(bytes: u64) -> String {
@@ -30,14 +31,39 @@ pub fn clips_label(n: usize) -> String {
 }
 
 pub fn duration(ms: u64) -> String {
-    let s = (ms + 500) / 1000;
-    format!("{}:{:02}", s / 60, s % 60)
+    minutes((ms + 500) / 1000)
+}
+
+/// `7:05`, from an hour on `1:07:05`.
+pub fn minutes(s: u64) -> String {
+    if s >= 3600 {
+        format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60)
+    } else {
+        format!("{}:{:02}", s / 60, s % 60)
+    }
 }
 
 /// Player clock with tenths of a second.
 pub fn clock(seconds: f32) -> String {
     let tenths = (f64::from(seconds.max(0.0)) * 10.0 + 0.001) as u64;
-    format!("{}:{:02},{}", tenths / 600, tenths / 10 % 60, tenths % 10)
+    format!("{},{}", minutes(tenths / 10), tenths % 10)
+}
+
+/// What keeps a global hotkey from working.
+pub fn hotkey_problem(s: &EngineStatus) -> Option<String> {
+    let taken = |e: &str| {
+        let (hotkey, _) = e.split_once("hotkey ")?.1.split_once(" is unavailable")?;
+        Some(format!("Skrót {hotkey} jest zajęty przez inny program."))
+    };
+    if let Some(e) = &s.hotkey_error {
+        return Some(taken(e).unwrap_or_else(|| format!("Skrót nie działa: {e}")));
+    }
+    let (action, e) = s.hotkey_problems.first()?;
+    let name = match action {
+        HotkeyAction::ToggleRecording => "długiego nagrania",
+        _ => "zapisu klipu",
+    };
+    Some(taken(e).unwrap_or_else(|| format!("Skrót {name} nie działa: {e}")))
 }
 
 pub fn local(unix_ms: u64) -> Option<DateTime<Local>> {
@@ -87,7 +113,16 @@ pub fn when(unix_ms: u64, now: DateTime<Local>) -> String {
 
 /// Warnings of the engine are English log texts with stable beginnings.
 pub fn translate(message: &str) -> String {
-    const PREFIXES: [(&str, &str); 31] = [
+    const PREFIXES: [(&str, &str); 34] = [
+        (
+            "not enough free disk space to record",
+            "Na dysku brakuje miejsca.",
+        ),
+        ("capture did not start: ", "Nagrywanie nie ruszyło: "),
+        (
+            "format error: the recording is empty",
+            "Nie nagrało się nic.",
+        ),
         (
             "game window capture failed, recording the display instead: ",
             "Nie udało się nagrać okna gry, więc nagrywam cały ekran: ",
@@ -238,6 +273,8 @@ mod tests {
         assert_eq!(clock(7.4), "0:07,4");
         assert_eq!(clock(83.04), "1:23,0");
         assert_eq!(duration(59_700), "1:00");
+        assert_eq!(duration(3_725_000), "1:02:05");
+        assert_eq!(clock(3_725.5), "1:02:05,5");
         assert_eq!(human_size(1_572_864), "1,5 MB");
         assert_eq!(human_size(12), "12 B");
     }

@@ -6,14 +6,15 @@ use medalcraft_core::{
     audio::{AudioPacket, AudioSource, AudioStream},
     config::Trigger,
     detection::{GameWindow, GraphicsApi, Runtime},
-    media::{Clip, Codec, MuxOptions, ProcessIdentity, TrackId},
+    library::{ClipKind, DiskSpace},
+    media::{Clip, Codec, MuxOptions, ProcessIdentity, RecordingRequest, TrackId},
     video::{CaptureHealth, HardwareEncoder, ReplayBuffer},
 };
 use std::{
     path::PathBuf,
     sync::{
         Mutex,
-        atomic::{AtomicBool, AtomicUsize, Ordering},
+        atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
     },
 };
 
@@ -225,6 +226,49 @@ impl ClipMuxer for FileMuxer {
     }
 }
 
+/// Writes one line per packet into a single file.
+struct LineRecorder;
+impl StreamRecorder for LineRecorder {
+    fn record(
+        &self,
+        mut request: RecordingRequest,
+        mut packets: mpsc::Receiver<EncodedPacket>,
+    ) -> Result<()> {
+        let (mut path, mut text) = (None, String::new());
+        let (mut start, mut end) = (Duration::ZERO, Duration::ZERO);
+        while let Some(p) = packets.blocking_recv() {
+            if path.is_none() {
+                assert!(p.keyframe);
+                start = p.pts;
+                path = Some((request.next_file)(p.pts)?);
+            }
+            request
+                .bytes
+                .fetch_add(p.data.len() as u64, Ordering::Relaxed);
+            end = p.end();
+            text.push_str(&format!("{}\n", p.pts.as_micros()));
+        }
+        let Some(path) = path else { return Ok(()) };
+        std::fs::write(&path, text)?;
+        (request.finished)(Clip {
+            path,
+            duration: end - start,
+            tracks: vec![TrackId::VIDEO],
+        });
+        Ok(())
+    }
+    fn repair(&self, path: &std::path::Path) -> Result<Clip> {
+        if std::fs::read(path)?.starts_with(b"broken") {
+            return Err(Error::format("no video"));
+        }
+        Ok(Clip {
+            path: path.to_path_buf(),
+            duration: Duration::from_secs(9),
+            tracks: vec![TrackId::VIDEO],
+        })
+    }
+}
+
 #[derive(Clone, Default)]
 struct HotkeyControl {
     sender: Arc<Mutex<Option<mpsc::Sender<HotkeyAction>>>>,
@@ -236,14 +280,18 @@ impl HotkeyService for FakeHotkeys {
         &mut self,
         bindings: Vec<(Hotkey, HotkeyAction)>,
         events: mpsc::Sender<HotkeyAction>,
-    ) -> Result<()> {
+    ) -> Result<Vec<(HotkeyAction, String)>> {
         self.0
             .registered
             .lock()
             .unwrap()
             .extend(bindings.iter().map(|(h, _)| h.to_string()));
         *self.0.sender.lock().unwrap() = Some(events);
-        Ok(())
+        Ok(bindings
+            .iter()
+            .filter(|(h, _)| h.to_string() == "Ctrl+F1")
+            .map(|(_, a)| (*a, "taken".into()))
+            .collect())
     }
     fn stop(&mut self) {}
 }
@@ -278,7 +326,9 @@ struct Harness {
     video: VideoControl,
     audio: AudioControl,
     hotkeys: HotkeyControl,
-    _dir: tempfile::TempDir,
+    /// Free space the library reports.
+    free: Arc<AtomicU64>,
+    dir: tempfile::TempDir,
 }
 
 fn harness(settings: Settings) -> Harness {
@@ -286,12 +336,25 @@ fn harness(settings: Settings) -> Harness {
 }
 
 fn harness_with(settings: Settings, muxer: FileMuxer) -> Harness {
-    let dir = tempfile::tempdir().unwrap();
+    harness_in(tempfile::tempdir().unwrap(), settings, muxer)
+}
+
+fn harness_in(dir: tempfile::TempDir, settings: Settings, muxer: FileMuxer) -> Harness {
     let video = VideoControl::default();
     let audio = AudioControl::default();
     let hotkeys = HotkeyControl::default();
     let (games_tx, games_rx) = mpsc::channel(8);
     let slot = Arc::new(Mutex::new(Some(games_rx)));
+    let free = Arc::new(AtomicU64::new(100 << 30));
+    let left = Arc::clone(&free);
+    let library = FsClipLibrary::new(dir.path(), None)
+        .unwrap()
+        .with_space(Box::new(move |_| {
+            Ok(DiskSpace {
+                free: left.load(Ordering::SeqCst),
+                total: 500 << 30,
+            })
+        }));
     let services = EngineServices {
         video: Box::new(FakeVideo {
             control: video.clone(),
@@ -303,7 +366,8 @@ fn harness_with(settings: Settings, muxer: FileMuxer) -> Harness {
         audio_encoder: Box::new(|_| Box::new(NullEncoder)),
         detector: Box::new(move |_| Ok(Box::new(ScriptedDetector(Arc::clone(&slot))))),
         muxer: Arc::new(muxer),
-        library: Arc::new(FsClipLibrary::new(dir.path(), None).unwrap()),
+        recorder: Arc::new(LineRecorder),
+        library: Arc::new(library),
         editor: Arc::new(CopyEditor),
         hotkeys: Box::new(FakeHotkeys(hotkeys.clone())),
         uploads: Some(Arc::new(FakeUploads)),
@@ -316,7 +380,8 @@ fn harness_with(settings: Settings, muxer: FileMuxer) -> Harness {
         video,
         audio,
         hotkeys,
-        _dir: dir,
+        free,
+        dir,
     }
 }
 
@@ -388,7 +453,10 @@ async fn games_trigger_records_saves_and_stops() {
     let s = wait_for(&h.handle, "hotkey registered", |s| s.hotkey.is_some()).await;
     assert_eq!(s.state(), EngineState::Idle);
     assert_eq!(h.video.starts.load(Ordering::SeqCst), 0);
-    assert_eq!(h.hotkeys.registered.lock().unwrap().as_slice(), ["F8"]);
+    assert_eq!(
+        h.hotkeys.registered.lock().unwrap().as_slice(),
+        ["F8", "Shift+F8"]
+    );
 
     h.games
         .send(GameEvent::GameStarted(game(7, "Hades II")))
@@ -829,4 +897,272 @@ async fn edits_are_rendered_for_files_copies_and_links() {
     .await;
     send(Command::Shutdown).await;
     h.task.await.unwrap();
+}
+
+fn always() -> Settings {
+    let mut settings = Settings::default();
+    settings.detection.trigger = Trigger::Always;
+    settings.clips.clip_seconds = 1;
+    settings
+}
+
+async fn finish(h: Harness) {
+    h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+}
+
+async fn recorded(events: &mut broadcast::Receiver<EngineEvent>) -> ClipRecord {
+    let e = next_event(events, |e| {
+        matches!(
+            e,
+            EngineEvent::RecordingSaved(_) | EngineEvent::RecordingFailed(_)
+        )
+    })
+    .await;
+    match e {
+        EngineEvent::RecordingSaved(record) => record,
+        e => panic!("{e:?}"),
+    }
+}
+
+async fn press(h: &Harness, action: HotkeyAction) {
+    let sender = h.hotkeys.sender.lock().unwrap().clone().unwrap();
+    sender.send(action).await.unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_hotkey_records_while_clips_are_saved() {
+    let h = harness(always());
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "buffer", |s| {
+        s.buffered > Duration::from_millis(300)
+    })
+    .await;
+    press(&h, HotkeyAction::ToggleRecording).await;
+    wait_for(&h.handle, "recording", |s| {
+        s.recording.as_ref().is_some_and(|r| r.bytes > 10_000)
+    })
+    .await;
+    press(&h, HotkeyAction::SaveClip).await;
+    let e = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved(_))).await;
+    assert!(matches!(e, EngineEvent::ClipSaved(c) if c.kind == ClipKind::Clip));
+    assert!(h.handle.status().recording.is_some());
+
+    press(&h, HotkeyAction::ToggleRecording).await;
+    let record = recorded(&mut events).await;
+    assert_eq!(record.kind, ClipKind::Recording);
+    let s = wait_for(&h.handle, "library", |s| {
+        s.clips.len() == 2 && s.saving == 0
+    })
+    .await;
+    assert!(s.recording.is_none() && s.is_capturing());
+    // Every picture exactly once, from the last keyframe before the start.
+    let text = std::fs::read_to_string(&record.path).unwrap();
+    let times: Vec<u64> = text.lines().map(|l| l.parse().unwrap()).collect();
+    assert!(times.windows(2).all(|w| w[0] < w[1]), "{times:?}");
+    assert!(times.windows(2).all(|w| w[1] - w[0] < 100_000), "{times:?}");
+    let work = h.dir.path().join(".medalcraft/recordings");
+    assert_eq!(std::fs::read_dir(work).unwrap().count(), 0);
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_recording_ends_with_its_game() {
+    let h = harness(Settings::default());
+    let mut events = h.handle.events();
+    let send = |e: GameEvent| async { h.games.send(e).await.unwrap() };
+    send(GameEvent::GameStarted(game(5, "Hades II"))).await;
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    h.handle.send(Command::StartRecording).await.unwrap();
+    wait_for(&h.handle, "recording", |s| {
+        s.recording.as_ref().is_some_and(|r| r.bytes > 5000)
+    })
+    .await;
+    send(GameEvent::GameExited(game(5, "Hades II").identity)).await;
+    let e = next_event(&mut events, |e| {
+        matches!(e, EngineEvent::RecordingStopped(_))
+    })
+    .await;
+    assert_eq!(e, EngineEvent::RecordingStopped(StopReason::GameEnded));
+    let record = recorded(&mut events).await;
+    assert_eq!(record.game.as_deref(), Some("Hades II"));
+    finish(h).await;
+}
+
+/// Broken sources, changed settings and restarted sessions do not split a recording.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_recording_survives_restarts_of_the_capture() {
+    let mut settings = always();
+    let h = harness(settings.clone());
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    h.handle.send(Command::StartRecording).await.unwrap();
+    let grown =
+        |by: u64| move |s: &EngineStatus| s.recording.as_ref().is_some_and(|r| r.bytes > by);
+    wait_for(&h.handle, "recording", grown(5000)).await;
+
+    settings.capture.fps = 30; // a new session
+    let reload = Command::ReloadSettings(Box::new(settings));
+    h.handle.send(reload).await.unwrap();
+    let starts = Arc::clone(&h.video.starts);
+    wait_for(&h.handle, "second session", |_| {
+        starts.load(Ordering::SeqCst) == 2
+    })
+    .await;
+    h.video.running.store(false, Ordering::SeqCst); // the source goes away for a moment
+    wait_for(&h.handle, "third source", |_| {
+        starts.load(Ordering::SeqCst) == 3
+    })
+    .await;
+    let bytes = h.handle.status().recording.unwrap().bytes;
+    wait_for(&h.handle, "new pictures", grown(bytes + 5000)).await;
+    h.handle.send(Command::StopRecording).await.unwrap();
+    let record = recorded(&mut events).await;
+    wait_for(&h.handle, "one file", |s| {
+        s.clips.len() == 1 && s.saving == 0
+    })
+    .await;
+    let text = std::fs::read_to_string(&record.path).unwrap();
+    let times: Vec<u64> = text.lines().map(|l| l.parse().unwrap()).collect();
+    let pauses = times.windows(2).filter(|w| w[1] - w[0] > 100_000).count();
+    assert!(pauses >= 1 && times.is_sorted(), "{pauses}");
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_recording_ends_when_the_picture_does_not_come_back() {
+    let h = harness(always());
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    h.handle.send(Command::StartRecording).await.unwrap();
+    wait_for(&h.handle, "recording", |s| {
+        s.recording.as_ref().is_some_and(|r| r.bytes > 2000)
+    })
+    .await;
+    h.video.fail_displays.store(true, Ordering::SeqCst);
+    h.video.running.store(false, Ordering::SeqCst);
+    let mut late = h.handle.events();
+    let e = tokio::time::timeout(Duration::from_secs(30), async {
+        loop {
+            if let EngineEvent::RecordingStopped(r) = late.recv().await.unwrap() {
+                return r;
+            }
+        }
+    })
+    .await
+    .unwrap();
+    assert_eq!(e, StopReason::CaptureLost);
+    recorded(&mut events).await;
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_recording_needs_free_space() {
+    let h = harness(always());
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    h.free.store(RESERVE - 1, Ordering::SeqCst);
+    h.handle.send(Command::StartRecording).await.unwrap();
+    let failed = |e: &EngineEvent| matches!(e, EngineEvent::RecordingFailed(m) if m.contains("free disk space"));
+    next_event(&mut events, failed).await;
+    assert!(h.handle.status().recording.is_none());
+
+    h.free.store(RESERVE * 2, Ordering::SeqCst);
+    h.handle.send(Command::StartRecording).await.unwrap();
+    wait_for(&h.handle, "recording", |s| s.recording.is_some()).await;
+    h.free.store(RESERVE - 1, Ordering::SeqCst);
+    let e = next_event(&mut events, |e| {
+        matches!(e, EngineEvent::RecordingStopped(_))
+    })
+    .await;
+    assert_eq!(e, EngineEvent::RecordingStopped(StopReason::LowSpace));
+    recorded(&mut events).await;
+    assert!(h.handle.status().is_capturing());
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_recording_starts_the_capture_and_shutdown_finishes_it() {
+    let h = harness(Settings::default());
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "idle", |s| s.state() == EngineState::Idle).await;
+    h.handle.send(Command::StartRecording).await.unwrap();
+    wait_for(&h.handle, "capturing", |s| {
+        s.is_capturing() && s.recording.is_some()
+    })
+    .await;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    h.handle.send(Command::StopRecording).await.unwrap();
+    recorded(&mut events).await;
+    wait_for(&h.handle, "idle again", |s| s.state() == EngineState::Idle).await;
+
+    h.handle.send(Command::StartRecording).await.unwrap();
+    wait_for(&h.handle, "recording again", |s| {
+        s.recording.as_ref().is_some_and(|r| r.bytes > 2000)
+    })
+    .await;
+    let handle = h.handle.clone();
+    finish(h).await;
+    recorded(&mut events).await;
+    let s = handle.status();
+    assert_eq!((s.clips.len(), s.saving), (2, 0));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn recordings_of_a_killed_application_are_recovered() {
+    let dir = tempfile::tempdir().unwrap();
+    let library = FsClipLibrary::new(dir.path(), None).unwrap();
+    let left = |name: &str, data: &str| {
+        let metadata = ClipMetadata {
+            game: Some(name.into()),
+            created_unix_ms: 1_700_000_000_000,
+            kind: ClipKind::Recording,
+        };
+        let path = library.recording_path(&metadata).unwrap();
+        std::fs::write(&path, data).unwrap();
+        path
+    };
+    let good = left("Hades II", "pictures");
+    let bad = left("Nic", "broken");
+    let h = harness_in(dir, Settings::default(), FileMuxer::default());
+    let mut events = h.handle.events();
+    let e = next_event(&mut events, |e| {
+        matches!(e, EngineEvent::RecordingRecovered(_))
+    })
+    .await;
+    let EngineEvent::RecordingRecovered(record) = e else {
+        unreachable!()
+    };
+    assert_eq!(record.game.as_deref(), Some("Hades II"));
+    assert_eq!(record.created_unix_ms, 1_700_000_000_000);
+    assert_eq!(
+        (record.kind, record.duration_ms),
+        (ClipKind::Recording, 9000)
+    );
+    tokio::time::timeout(Duration::from_secs(5), async {
+        while good.exists() || bad.exists() {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .unwrap();
+    assert!(library.unfinished().is_empty());
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_taken_hotkey_does_not_disable_the_others() {
+    let mut settings = Settings::default();
+    settings.hotkeys.recording = "Ctrl+F1".into();
+    let h = harness(settings.clone());
+    let s = wait_for(&h.handle, "hotkeys", |s| s.hotkey.is_some()).await;
+    assert_eq!(
+        s.hotkey_problems,
+        [(HotkeyAction::ToggleRecording, "taken".into())]
+    );
+    settings.hotkeys.recording = String::new();
+    let reload = Command::ReloadSettings(Box::new(settings));
+    h.handle.send(reload).await.unwrap();
+    wait_for(&h.handle, "no problems", |s| s.hotkey_problems.is_empty()).await;
+    finish(h).await;
 }

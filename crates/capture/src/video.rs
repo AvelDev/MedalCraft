@@ -290,6 +290,8 @@ fn encoder_args(
         }
         EncoderBackend::Software => {
             args.extend([s("-preset"), s("veryfast")]);
+            // Pictures held back by the encoder would be placed that much later than the sound.
+            args.extend([s("-tune"), s("zerolatency")]);
             args.extend(rate);
             args.extend([s("-forced-idr"), s("1")]);
             if enc.codec == Codec::H264 {

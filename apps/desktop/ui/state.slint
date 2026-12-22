@@ -7,6 +7,8 @@ export struct ClipItem {
     game: string,
     when: string,
     duration: string,
+    // clip | recording
+    kind: string,
     size: string,
     thumbnail: image,
     has-thumbnail: bool,
@@ -89,6 +91,11 @@ export global App {
     in property <string> game;
     in property <string> pipeline;
     in property <string> hotkey;
+    // Long recording: its time and size
+    in property <bool> recording;
+    in property <string> recording-time;
+    in property <string> recording-size;
+    in property <string> recording-hotkey;
     in property <string> message;
     in property <string> save-text: "Zapisz klip";
     in property <float> buffer-fraction;
@@ -112,6 +119,7 @@ export global App {
     callback act(string, string);
     callback save-clip();
     callback toggle-capture();
+    callback toggle-recording();
     callback dismiss(int);
     callback notices-seen();
     callback dialog-accept();
@@ -130,10 +138,11 @@ export global Lib {
     in property <string> found-text;
     in property <[ClipItem]> recent;
 
-    // all | drafts | trash | favorites | uploaded | album:<name>
+    // all | recordings | drafts | trash | favorites | uploaded | album:<name>
     in property <string> section: "all";
     in property <string> section-title: "Wszystkie";
     in property <int> count-all;
+    in property <int> count-recordings;
     in property <int> count-drafts;
     in property <int> count-trash;
     in property <int> count-favorites;
@@ -259,6 +268,7 @@ export global Form {
     in-out property <int> replay: 120;
     in-out property <int> clip: 30;
     in-out property <string> hotkey: "F8";
+    in-out property <string> recording-hotkey;
     in-out property <int> game-audio;
     in-out property <int> microphone;
     in-out property <bool> mix;

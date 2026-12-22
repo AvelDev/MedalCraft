@@ -4,10 +4,12 @@ export component Tray inherits SystemTrayIcon {
     in property <string> state: "idle";
     in property <string> text: "MedalCraft";
     in property <bool> capturing;
+    in property <bool> recording;
     in property <bool> engine-ready: true;
     callback open();
     callback save-clip();
     callback toggle-capture();
+    callback toggle-recording();
     callback finish();
 
     title: "MedalCraft";
@@ -29,6 +31,11 @@ export component Tray inherits SystemTrayIcon {
             title: root.capturing ? "Zatrzymaj nagrywanie" : "Zacznij nagrywanie";
             enabled: root.engine-ready;
             activated => { root.toggle-capture(); }
+        }
+        MenuItem {
+            title: root.recording ? "Zakończ długie nagranie" : "Zacznij długie nagranie";
+            enabled: root.engine-ready;
+            activated => { root.toggle-recording(); }
         }
         MenuSeparator { }
         MenuItem {

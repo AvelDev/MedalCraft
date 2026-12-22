@@ -9,6 +9,7 @@ pub struct Settings {
     pub capture: CaptureSettings,
     pub replay: ReplaySettings,
     pub clips: ClipSettings,
+    pub hotkeys: HotkeySettings,
     pub audio: AudioSettings,
     pub detection: DetectionSettings,
     pub cloud: CloudSettings,
@@ -128,6 +129,30 @@ impl Default for ClipSettings {
             clip_seconds: 30,
             hotkey: "F8".into(),
             mix_audio_on_export: false,
+        }
+    }
+}
+
+/// Further global hotkeys next to `clips.hotkey`; empty = none.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct HotkeySettings {
+    /// Starts and finishes a long recording.
+    pub recording: String,
+}
+
+impl HotkeySettings {
+    fn all(&self) -> impl Iterator<Item = &str> {
+        [self.recording.trim()]
+            .into_iter()
+            .filter(|h| !h.is_empty())
+    }
+}
+
+impl Default for HotkeySettings {
+    fn default() -> Self {
+        Self {
+            recording: "Shift+F8".into(),
         }
     }
 }
@@ -275,6 +300,19 @@ const CHUNK_ALIGNMENT: u64 = 256 * 1024;
 
 impl Settings {
     /// Reject values that would make the pipeline misbehave instead of clamping silently.
+    /// A hotkey set for two actions. Not an error in the file: a new default may meet a
+    /// hotkey that the user chose long ago, and then only the later action goes without.
+    pub fn repeated_hotkey(&self) -> Option<Hotkey> {
+        let mut taken = vec![Hotkey::parse(&self.clips.hotkey).ok()?];
+        for hotkey in self.hotkeys.all().filter_map(|h| Hotkey::parse(h).ok()) {
+            if taken.contains(&hotkey) {
+                return Some(hotkey);
+            }
+            taken.push(hotkey);
+        }
+        None
+    }
+
     pub fn validate(&self) -> Result<()> {
         if self.ui.save_sound_volume > 100 {
             return Err(Error::config("ui.save_sound_volume must be in 0..=100"));
@@ -318,6 +356,9 @@ impl Settings {
             ));
         }
         Hotkey::parse(&k.hotkey)?;
+        for text in self.hotkeys.all() {
+            Hotkey::parse(text)?;
+        }
         let a = &self.audio;
         if !(32_000..=512_000).contains(&a.bitrate) {
             return Err(Error::config("audio.bitrate must be in 32..=512 kbit/s"));
@@ -373,6 +414,19 @@ mod tests {
         assert!(s.validate().is_err());
         let mut s = Settings::default();
         s.clips.hotkey = "Ctrl+Nope".into();
+        assert!(s.validate().is_err());
+    }
+
+    #[test]
+    fn hotkeys_may_be_empty_and_repeated_ones_are_found() {
+        let mut s = Settings::default();
+        s.hotkeys.recording = " ".into();
+        s.validate().unwrap();
+        assert_eq!(s.repeated_hotkey(), None);
+        s.hotkeys.recording = "f8".into();
+        s.validate().unwrap();
+        assert_eq!(s.repeated_hotkey(), Some(Hotkey::parse("F8").unwrap()));
+        s.hotkeys.recording = "F".into();
         assert!(s.validate().is_err());
     }
 

@@ -7,6 +7,7 @@ pub mod ffmpeg;
 pub mod host;
 pub mod library;
 pub mod mux;
+pub mod record;
 pub mod replay;
 pub mod ts;
 pub mod video;

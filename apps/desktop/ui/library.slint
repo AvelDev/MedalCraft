@@ -196,6 +196,12 @@ export component ClipCard inherits Rectangle {
                 color: white;
             }
         }
+        if root.item.kind == "recording": Badge {
+            x: 8px;
+            y: parent.height - self.height - 8px;
+            width: self.preferred-width;
+            text: "Nagranie";
+        }
         if root.item.duration != "": Badge {
             x: parent.width - self.width - 8px;
             y: parent.height - self.height - 8px;
@@ -399,6 +405,16 @@ component ClipLine inherits Rectangle {
                 with-game: true;
             }
         }
+        if root.item.kind == "recording": VerticalLayout {
+            alignment: center;
+            Icon {
+                size: 16px;
+                source: Icons.video;
+                color: T.pri-tx;
+                accessible-role: image;
+                accessible-label: "Nagranie";
+            }
+        }
         Txt {
             text: root.item.duration;
             color: T.tx2;
@@ -490,6 +506,13 @@ export component LibraryPanel inherits Rectangle {
                     count: Lib.count-all;
                     active: Lib.section == "all";
                     clicked => { Lib.open-section("all"); }
+                }
+                SideItem {
+                    text: "Długie nagrania";
+                    icon: Icons.video;
+                    count: Lib.count-recordings;
+                    active: Lib.section == "recordings";
+                    clicked => { Lib.open-section("recordings"); }
                 }
                 SideItem {
                     text: "Szkice";
@@ -709,6 +732,7 @@ export component LibraryView inherits Rectangle {
                 text: Lib.filtered || Lib.query != "" ? "Zmień filtry albo wyszukiwane słowo."
                     : Lib.section == "trash" ? "Usunięte klipy trafią tutaj."
                     : Lib.section == "all" ? "W trakcie gry naciśnij " + App.hotkey + ", a ostatnie chwile zapiszą się jako klip."
+                    : Lib.section == "recordings" ? "Zacznij długie nagranie przyciskiem na górnym pasku" + (App.recording-hotkey == "" ? "." : " albo skrótem " + App.recording-hotkey + ".")
                     : Lib.section == "drafts" ? "Niezapisane zmiany z edytora pojawią się tutaj."
                     : Lib.section == "favorites" ? "Oznacz klip gwiazdką w menu z trzema kropkami."
                     : Lib.section == "uploaded" ? "Tu będą klipy wysłane do Google Drive." : "Dodaj klipy z menu z trzema kropkami.";
@@ -769,7 +793,7 @@ export component LibraryView inherits Rectangle {
             }
         }
     }
-    property <bool> in-album: Lib.section != "all" && Lib.section != "drafts" && Lib.section != "trash" && Lib.section != "favorites" && Lib.section != "uploaded";
+    property <bool> in-album: Lib.section != "all" && Lib.section != "recordings" && Lib.section != "drafts" && Lib.section != "trash" && Lib.section != "favorites" && Lib.section != "uploaded";
 
     if Lib.selected > 0: Rectangle {
         y: parent.height - 72px;

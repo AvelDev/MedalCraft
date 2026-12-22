@@ -111,6 +111,7 @@ async fn clip(lib: &FsClipLibrary, size: usize) -> medalcraft_core::library::Cli
     let meta = ClipMetadata {
         game: Some("Game".into()),
         created_unix_ms: 1,
+        ..ClipMetadata::default()
     };
     let path = lib.allocate(&meta).unwrap();
     std::fs::write(&path, vec![5u8; size]).unwrap();

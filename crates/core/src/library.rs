@@ -4,10 +4,28 @@ use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ClipKind {
+    /// Saved from the replay buffer, imported or rendered.
+    #[default]
+    Clip,
+    /// Recorded from start to stop.
+    Recording,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct ClipMetadata {
     pub game: Option<String>,
     pub created_unix_ms: u64,
+    pub kind: ClipKind,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct DiskSpace {
+    pub free: u64,
+    pub total: u64,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -17,6 +35,7 @@ pub struct ClipRecord {
     pub path: PathBuf,
     pub thumbnail: Option<PathBuf>,
     pub title: String,
+    pub kind: ClipKind,
     pub game: Option<String>,
     pub created_unix_ms: u64,
     pub duration_ms: u64,
@@ -54,6 +73,16 @@ pub trait ClipLibrary: Send + Sync {
     fn allocate(&self, metadata: &ClipMetadata) -> Result<PathBuf>;
     /// Register a finished clip: write sidecar metadata and (best effort) a thumbnail.
     async fn add(&self, clip: &Clip, metadata: ClipMetadata) -> Result<ClipRecord>;
+    /// File for a recording in progress, hidden from the listing until `adopt`.
+    fn recording_path(&self, metadata: &ClipMetadata) -> Result<PathBuf>;
+    /// Move a finished recording among the clips.
+    async fn adopt(&self, recording: Clip, metadata: ClipMetadata) -> Result<ClipRecord>;
+    /// Recordings that no one finished, for example after a crash.
+    fn unfinished(&self) -> Vec<(PathBuf, ClipMetadata)>;
+    /// Stop offering a recording that cannot be repaired. Its file stays.
+    fn give_up(&self, recording: &Path);
+    /// Space on the disk of the library.
+    fn space(&self) -> Result<DiskSpace>;
     /// Newest first.
     async fn list(&self) -> Result<Vec<ClipRecord>>;
     /// Delete permanently, without the trash.

@@ -638,11 +638,13 @@ component TextBlock inherits TouchArea {
 component Timeline inherits Rectangle {
     property <float> zoom: 1;
     property <length> lane: (view.width - 32px) * zoom;
-    property <float> tick: Edit.duration / zoom <= 12 ? 1 : Edit.duration / zoom <= 30 ? 2 : Edit.duration / zoom <= 70 ? 5 : Edit.duration / zoom <= 180 ? 15 : 60;
+    property <float> tick: Edit.duration / zoom <= 12 ? 1 : Edit.duration / zoom <= 30 ? 2 : Edit.duration / zoom <= 70 ? 5 : Edit.duration / zoom <= 180 ? 15 : Edit.duration / zoom <= 700 ? 60 : Edit.duration / zoom <= 3000 ? 300 : 900;
+    // A long file needs more, up to the width that the renderer can still draw.
+    property <float> max-zoom: clamp(Edit.duration / 15, 8, max(8, 16000px / max(1px, view.width - 32px)));
     property <length> texts-h: Edit.texts.length > 0 ? 30px : 0px;
     property <length> audio-y: 82px + texts-h;
     function set-zoom(z: float) {
-        root.zoom = clamp(z, 1, 8);
+        root.zoom = clamp(z, 1, self.max-zoom);
         view.content-x = clamp(-(Player.position / Edit.duration * root.lane) + view.width / 2, min(view.width - root.lane - 32px, 0px), 0px);
     }
     preferred-height: 40px + audio-y + Edit.audio-tracks * 46px + 10px;
@@ -695,7 +697,7 @@ component Timeline inherits Rectangle {
             size: 30px;
             icon: Icons.zoom-in;
             tip: "Przybliż";
-            enabled: root.zoom < 8;
+            enabled: root.zoom < root.max-zoom;
             clicked => { root.set-zoom(root.zoom * 1.5); }
         }
     }
@@ -803,7 +805,7 @@ component Timeline inherits Rectangle {
                 font-size: 11px;
                 color: T.tx3;
                 visible: self.x < root.lane - 26px;
-                text: floor(i * root.tick / 60) + ":" + (mod(i * root.tick, 60) < 10 ? "0" : "") + mod(i * root.tick, 60);
+                text: (i * root.tick >= 3600 ? floor(i * root.tick / 3600) + ":" + (mod(i * root.tick, 3600) < 600 ? "0" : "") : "") + floor(mod(i * root.tick, 3600) / 60) + ":" + (mod(i * root.tick, 60) < 10 ? "0" : "") + mod(i * root.tick, 60);
             }
             Image {
                 y: 22px;
@@ -949,6 +951,11 @@ export component EditorView inherits Rectangle {
                 clicked => { Edit.redo(); }
             }
             Rectangle { width: 4px; }
+            if root.width <= 1000px: IconBtn {
+                icon: Icons.plus;
+                tip: "Zapisz jako nowy klip";
+                clicked => { Edit.finish("copy"); }
+            }
             if root.width > 1000px: Btn {
                 kind: "ghost";
                 text: "Zapisz jako nowy klip";

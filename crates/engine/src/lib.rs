@@ -6,6 +6,7 @@
 pub mod config;
 mod jobs;
 pub mod policy;
+mod recording;
 pub mod uploads;
 
 pub use jobs::RenderStatus;
@@ -19,12 +20,14 @@ use medalcraft_core::{
     edit::{ClipEdit, ClipEditor},
     hotkey::{Hotkey, HotkeyAction, HotkeyService},
     library::{ClipLibrary, ClipMetadata, ClipPatch, ClipRecord},
-    media::{ClipMuxer, EncodedPacket},
+    media::{ClipMuxer, EncodedPacket, StreamRecorder, TrackId},
     video::{
         CaptureTarget, EncoderBackend, EncoderCapability, EncoderConfig, ReplayConfig,
         VideoCapturer, VideoConfig, select_encoder,
     },
 };
+use recording::Recording;
+pub use recording::{RESERVE, RecordingStatus, StopReason};
 use std::{
     collections::HashSet,
     path::PathBuf,
@@ -44,6 +47,7 @@ pub struct EngineServices {
     pub audio_encoder: AudioEncoderFactory,
     pub detector: DetectorFactory,
     pub muxer: Arc<dyn ClipMuxer>,
+    pub recorder: Arc<dyn StreamRecorder>,
     pub library: Arc<dyn ClipLibrary>,
     pub editor: Arc<dyn ClipEditor>,
     pub hotkeys: Box<dyn HotkeyService>,
@@ -69,6 +73,9 @@ pub enum Command {
     SaveClip {
         seconds: Option<u32>,
     },
+    /// Long recording; starts the capture when nothing is being captured.
+    StartRecording,
+    StopRecording,
     ReloadSettings(Box<Settings>),
     /// Move to the trash.
     TrashClip(String),
@@ -107,16 +114,32 @@ pub enum Command {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum EngineEvent {
-    CaptureStarted { pipeline: String },
+    CaptureStarted {
+        pipeline: String,
+    },
     CaptureStopped,
     CaptureFailed(String),
     GameDetected(String),
     GameExited(String),
     ClipSaved(ClipRecord),
+    RecordingStarted,
+    /// The file is being finished.
+    RecordingStopped(StopReason),
+    /// A change of the picture format on the way makes more than one file.
+    RecordingSaved(ClipRecord),
+    /// Recorded before the application was killed.
+    RecordingRecovered(ClipRecord),
+    RecordingFailed(String),
     ClipImported(ClipRecord),
     CopySaved(ClipRecord),
-    FileReady { clip_id: String, path: PathBuf },
-    LinkReady { clip_id: String, url: String },
+    FileReady {
+        clip_id: String,
+        path: PathBuf,
+    },
+    LinkReady {
+        clip_id: String,
+        url: String,
+    },
     SaveFailed(String),
     Warning(String),
 }
@@ -131,12 +154,16 @@ pub struct EngineStatus {
     pub buffered: Duration,
     pub buffer_bytes: usize,
     pub dropped_packets: u64,
+    /// Clips and recordings being finished.
     pub saving: usize,
+    pub recording: Option<RecordingStatus>,
     pub last_clip: Option<ClipRecord>,
     pub last_error: Option<String>,
     pub warning: Option<String>,
     pub hotkey: Option<String>,
     pub hotkey_error: Option<String>,
+    /// Other hotkeys that do not work.
+    pub hotkey_problems: Vec<(HotkeyAction, String)>,
     pub clips: Vec<ClipRecord>,
     /// False until the first scan of the clip folder ends.
     pub library_ready: bool,
@@ -194,6 +221,8 @@ struct Session {
     /// Handed to a restarted video source; also keeps the channel open.
     sender: mpsc::Sender<EncodedPacket>,
     video: VideoConfig,
+    /// Tracks of sound in this session.
+    audio: Vec<TrackId>,
     started: Instant,
     /// When the picture was lost; cleared once a new source has been stable.
     lost: Option<Instant>,
@@ -204,11 +233,19 @@ enum Wake {
     Command(Option<Command>),
     Packet(Option<EncodedPacket>),
     Game(Option<GameEvent>),
-    Hotkey,
-    Saved(Result<ClipRecord>),
+    Hotkey(HotkeyAction),
+    Saved(Saved),
     Uploads(u64, OpenedUploads),
     Job(Job),
     Tick,
+}
+
+pub(crate) enum Saved {
+    Clip(Result<ClipRecord>),
+    /// One file of a recording.
+    Recording(Result<ClipRecord>),
+    RecordingEnded(u64, Result<()>),
+    Recovered(ClipRecord),
 }
 
 const PACKET_QUEUE: usize = 4096;
@@ -233,6 +270,12 @@ pub struct Engine {
     detector_factory: DetectorFactory,
     detector_cancel: Option<CancellationToken>,
     muxer: Arc<dyn ClipMuxer>,
+    recorder: Arc<dyn StreamRecorder>,
+    recording: Option<Recording>,
+    /// Recordings started so far; the number is their id.
+    recordings: u64,
+    /// Stopped recordings whose files are not finished yet.
+    finishing: HashSet<u64>,
     library: Arc<dyn ClipLibrary>,
     editor: Arc<dyn ClipEditor>,
     renders: Vec<Render>,
@@ -263,8 +306,8 @@ pub struct Engine {
     backoff: Duration,
     encoder_caps: Option<Vec<EncoderCapability>>,
     audio_caps: Option<AudioCapabilities>,
-    save_tx: mpsc::Sender<Result<ClipRecord>>,
-    save_rx: mpsc::Receiver<Result<ClipRecord>>,
+    save_tx: mpsc::Sender<Saved>,
+    save_rx: mpsc::Receiver<Saved>,
     hotkey_tx: mpsc::Sender<HotkeyAction>,
     hotkey_rx: mpsc::Receiver<HotkeyAction>,
     game_tx: mpsc::Sender<GameEvent>,
@@ -334,6 +377,10 @@ impl Engine {
             detector_factory: services.detector,
             detector_cancel: None,
             muxer: services.muxer,
+            recorder: services.recorder,
+            recording: None,
+            recordings: 0,
+            finishing: HashSet::new(),
             library: services.library,
             editor: services.editor,
             renders: Vec::new(),
@@ -403,6 +450,7 @@ impl Engine {
         self.register_hotkeys();
         self.start_detector();
         self.open_uploads();
+        self.recover_recordings();
         self.refresh_library().await;
         self.reconcile().await;
         self.publish();
@@ -420,7 +468,7 @@ impl Engine {
                         }
                     } => Wake::Packet(p),
                     g = self.game_rx.recv() => Wake::Game(g),
-                    Some(_) = self.hotkey_rx.recv() => Wake::Hotkey,
+                    Some(a) = self.hotkey_rx.recv() => Wake::Hotkey(a),
                     Some(r) = self.save_rx.recv() => Wake::Saved(r),
                     Some((g, r)) = self.uploads_rx.recv() => Wake::Uploads(g, r),
                     Some(j) = self.jobs_rx.recv() => Wake::Job(j),
@@ -430,16 +478,16 @@ impl Engine {
             match wake {
                 Wake::Command(None) | Wake::Command(Some(Command::Shutdown)) => break,
                 Wake::Command(Some(c)) => self.handle(c).await,
-                Wake::Packet(Some(p)) => {
-                    if let Err(e) = self.video.replay_buffer().push(p) {
-                        tracing::warn!(error = %e, "replay push failed");
-                    }
-                }
+                Wake::Packet(Some(p)) => self.on_packet(p),
                 // The session itself holds a sender, so this does not happen while it lives.
                 Wake::Packet(None) => {}
                 Wake::Game(Some(event)) => self.on_game_event(event).await,
                 Wake::Game(None) => {}
-                Wake::Hotkey => self.save_clip(None),
+                Wake::Hotkey(HotkeyAction::SaveClip) => self.save_clip(None),
+                Wake::Hotkey(HotkeyAction::ToggleRecording) => {
+                    self.toggle_recording().await;
+                    self.publish();
+                }
                 Wake::Saved(result) => self.on_saved(result).await,
                 Wake::Uploads(g, r) => self.on_uploads_opened(g, r),
                 Wake::Job(j) => self.on_job(j).await,
@@ -449,6 +497,7 @@ impl Engine {
         self.set_state(EngineState::Stopping);
         self.hotkeys.stop();
         self.stop_capture().await;
+        self.end_recording_for_good().await;
         self.finish_saves().await;
         if let Some(c) = self.detector_cancel.take() {
             c.cancel();
@@ -471,8 +520,11 @@ impl Engine {
                 self.manual = Some(false);
                 self.restart_at = None;
                 self.reconcile().await;
+                self.end_recording(StopReason::User).await;
             }
             Command::SaveClip { seconds } => self.save_clip(seconds),
+            Command::StartRecording => self.start_recording().await,
+            Command::StopRecording => self.end_recording(StopReason::User).await,
             Command::ReloadSettings(settings) => self.reload(*settings).await,
             Command::TrashClip(id) => {
                 if self.is_busy(&id) {
@@ -629,13 +681,30 @@ impl Engine {
                 return;
             }
         };
-        match self.hotkeys.start(
-            vec![(hotkey, HotkeyAction::SaveClip)],
-            self.hotkey_tx.clone(),
-        ) {
-            Ok(()) => {
+        let mut bindings = vec![(hotkey, HotkeyAction::SaveClip)];
+        let more = [(
+            &self.settings.hotkeys.recording,
+            HotkeyAction::ToggleRecording,
+        )];
+        // An unreadable one was already rejected by the validation.
+        bindings.extend(
+            more.into_iter()
+                .filter_map(|(text, action)| Some((Hotkey::parse(text).ok()?, action))),
+        );
+        self.status.hotkey_problems.clear();
+        match self.hotkeys.start(bindings, self.hotkey_tx.clone()) {
+            Ok(failed) => {
                 self.status.hotkey = Some(hotkey.to_string());
                 self.status.hotkey_error = None;
+                for (action, message) in failed {
+                    tracing::warn!(?action, %message, "hotkey unavailable");
+                    if action == HotkeyAction::SaveClip {
+                        self.status.hotkey = None;
+                        self.status.hotkey_error = Some(message);
+                    } else {
+                        self.status.hotkey_problems.push((action, message));
+                    }
+                }
             }
             Err(e) => {
                 tracing::warn!(error = %e, "global hotkey unavailable");
@@ -798,11 +867,15 @@ impl Engine {
         let audio_caps = self.audio_caps().cloned();
         let routes = policy::audio_routes(&self.settings, game.as_ref(), audio_caps.as_ref());
         self.status.audio_tracks = 0;
+        let mut tracks: Vec<TrackId> = routes.iter().map(|r| r.track).collect();
         if !routes.is_empty() {
             let count = routes.len();
             match self.start_audio(routes, tx, cancel.clone()).await {
                 Ok(()) => self.status.audio_tracks = count,
-                Err(e) => self.warn(format!("audio unavailable, recording video only: {e}")),
+                Err(e) => {
+                    tracks.clear();
+                    self.warn(format!("audio unavailable, recording video only: {e}"));
+                }
             }
         }
         self.session = Some(Session {
@@ -810,6 +883,7 @@ impl Engine {
             packets: rx,
             sender,
             video: config,
+            audio: tracks,
             started: Instant::now(),
             lost: None,
             resumed: Instant::now(),
@@ -850,7 +924,7 @@ impl Engine {
     }
 
     async fn stop_capture(&mut self) {
-        let Some(session) = self.session.take() else {
+        let Some(mut session) = self.session.take() else {
             return;
         };
         session.cancel.cancel();
@@ -864,6 +938,10 @@ impl Engine {
         }
         if let Err(e) = self.video.stop().await {
             tracing::warn!(error = %e, "video stop");
+        }
+        // The last moments are still on their way.
+        while let Ok(p) = session.packets.try_recv() {
+            self.on_packet(p);
         }
         self.status.pipeline.clear();
         self.stale_at = Some(Instant::now() + AFTERGLOW);
@@ -954,6 +1032,7 @@ impl Engine {
     }
 
     async fn on_tick(&mut self) {
+        self.watch_recording().await;
         if let Some(session) = &mut self.session {
             let health = self.video.health();
             if !health.running {
@@ -1002,6 +1081,7 @@ impl Engine {
                 self.games.retain(|g| g.identity != game.identity);
                 self.games.push(game.clone());
                 self.last_game = Some(game.clone());
+                self.recording_follows(&game);
                 self.manual = None;
                 self.status.game = Some(game.name);
                 let retarget = self.settings.capture.target
@@ -1022,6 +1102,11 @@ impl Engine {
                 self.games.retain(|g| g.identity != identity);
                 self.status.game = self.current_game().map(|g| g.name.clone());
                 self.reconcile().await;
+                if self.recording_ends_with(&identity) {
+                    self.end_recording(StopReason::GameEnded).await;
+                }
+                self.end_recording_without_capture(StopReason::GameEnded)
+                    .await;
             }
             GameEvent::WindowChanged(game) => {
                 if let Some(g) = self.games.iter_mut().find(|g| g.identity == game.identity) {
@@ -1056,6 +1141,7 @@ impl Engine {
                 .or(self.last_game.as_ref())
                 .map(|g| g.name.clone()),
             created_unix_ms: now_unix_ms(),
+            ..ClipMetadata::default()
         };
         let destination = match self.library.allocate(&metadata) {
             Ok(d) => d,
@@ -1080,14 +1166,33 @@ impl Engine {
                 library.add(&clip, metadata).await
             }
             .await;
-            let _ = tx.send(result).await;
+            let _ = tx.send(Saved::Clip(result)).await;
         });
         self.status.saving += 1;
         self.refresh_state();
         self.publish();
     }
 
-    async fn on_saved(&mut self, result: Result<ClipRecord>) {
+    async fn on_saved(&mut self, saved: Saved) {
+        let result = match saved {
+            Saved::Clip(result) => result,
+            Saved::Recording(Ok(record)) => {
+                tracing::info!(path = %record.path.display(), "recording saved");
+                self.status.last_clip = Some(record.clone());
+                self.emit(EngineEvent::RecordingSaved(record));
+                self.refresh_library().await;
+                self.publish();
+                return;
+            }
+            Saved::Recording(Err(e)) => return self.recording_failed(e.to_string()),
+            Saved::RecordingEnded(id, result) => return self.on_recording_ended(id, result).await,
+            Saved::Recovered(record) => {
+                self.emit(EngineEvent::RecordingRecovered(record));
+                self.refresh_library().await;
+                self.publish();
+                return;
+            }
+        };
         self.status.saving = self.status.saving.saturating_sub(1);
         match result {
             Ok(record) => {
@@ -1127,7 +1232,7 @@ impl Engine {
             return;
         }
         let old = std::mem::replace(&mut self.settings, settings);
-        if old.clips.hotkey != self.settings.clips.hotkey {
+        if old.clips.hotkey != self.settings.clips.hotkey || old.hotkeys != self.settings.hotkeys {
             self.register_hotkeys();
         }
         if old.detection != self.settings.detection {
@@ -1149,6 +1254,7 @@ impl Engine {
         }
         self.restart_at = None;
         self.reconcile().await;
+        self.end_recording_without_capture(StopReason::User).await;
     }
 }
 

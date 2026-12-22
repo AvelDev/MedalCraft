@@ -141,6 +141,7 @@ impl Engine {
         let metadata = ClipMetadata {
             game: clip.game.clone(),
             created_unix_ms: crate::now_unix_ms(),
+            ..ClipMetadata::default()
         };
         let destination = match self.library.allocate(&metadata) {
             Ok(d) => d,

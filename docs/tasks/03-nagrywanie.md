@@ -18,9 +18,23 @@ Najpierw engine z testami, potem interfejs.
 
 **Gotowe, gdy**
 - [ ] Godzinne nagranie ma zgodny dźwięk, a pamięć nie rośnie.
-- [ ] Zabicie procesu zostawia plik, który da się odtworzyć.
-- [ ] Skrót klipu działa w trakcie nagrania.
-- [ ] Zerwanie i wznowienie przechwytywania nie psuje pliku.
+- [x] Zabicie procesu zostawia plik, który da się odtworzyć.
+- [x] Skrót klipu działa w trakcie nagrania.
+- [x] Zerwanie i wznowienie przechwytywania nie psuje pliku.
+
+**Wyniki (22.12.2026).** Skrót domyślny to Shift+F8 (w prototypie Alt+F9, które zajmuje nakładka NVIDII).
+Jak to działa, opisuje `docs/architecture.md`. Próby w aplikacji: obraz testowy 640×360, 15 kl./s, dwa tony jako
+gra i mikrofon, kodowanie na procesorze, okno na niewidocznym pulpicie.
+
+- Zabity proces aplikacji zostawił plik 10,93 s, który dekoduje się bez błędów. Następny start dodał go do biblioteki.
+- Zabity w trakcie enkoder wznowił się sam. Powstał jeden plik 17,40 s; obraz i dźwięk skończyły się w odstępie 0,12 s.
+- Klip zapisany skrótem w trakcie nagrania i nagranie zakończone po nim są w bibliotece jako dwa osobne pliki.
+- „Zakończ” z menu ikony domknęło trwające nagranie przy schowanym oknie.
+- Edytor: z godzinnego pliku 30-sekundowy klip z końca powstał w 5 s. Miniatury osi pojawiają się po kolei.
+- Koder programowy opóźniał obraz względem dźwięku o ok. 1,5 s przy 15 kl./s, także w zwykłych klipach. Dostał `-tune zerolatency`.
+- Testy: `crates/capture/src/record.rs`, `crates/engine/src/tests.rs` (`a_recording_*`, `recordings_of_a_killed_application_are_recovered`).
+
+**Zostało dla człowieka:** nagraj prawdziwą grę koderem sprzętowym i sprawdź, czy dźwięk pasuje do obrazu na początku i na końcu.
 
 ## 3.2 Zrzuty ekranu
 

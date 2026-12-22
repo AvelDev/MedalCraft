@@ -20,10 +20,11 @@ use editor::Editing;
 use medalcraft_core::{
     config::Settings,
     edit::ClipEdit,
-    library::{ClipPatch, ClipRecord},
+    library::{ClipKind, ClipPatch, ClipRecord},
 };
 use medalcraft_engine::{
-    Command, EngineEvent, EngineHandle, EngineStatus, config as settings_io, uploads::UploadPhase,
+    Command, EngineEvent, EngineHandle, EngineStatus, StopReason, config as settings_io,
+    uploads::UploadPhase,
 };
 use medalcraft_platform::{
     autostart::Autostart,
@@ -334,6 +335,14 @@ impl Gui {
         });
     }
 
+    fn toggle_recording(&mut self) {
+        self.send(if self.latest().recording.is_some() {
+            Command::StopRecording
+        } else {
+            Command::StartRecording
+        });
+    }
+
     fn clip(&self, id: &str) -> Option<ClipRecord> {
         let status = self.latest();
         status
@@ -405,6 +414,11 @@ impl Gui {
             } else {
                 text::duration(length).into()
             },
+            kind: match c.kind {
+                ClipKind::Clip => "clip",
+                ClipKind::Recording => "recording",
+            }
+            .into(),
             size: text::human_size(c.size_bytes).into(),
             favorite: c.favorite,
             edited: c.edit.is_some(),
@@ -459,6 +473,12 @@ impl Gui {
         );
         app.set_buffer_fraction((buffered / replay) as f32);
         app.set_hotkey(s.hotkey.clone().unwrap_or_default().into());
+        app.set_recording(s.recording.is_some());
+        if let Some(r) = &s.recording {
+            app.set_recording_time(text::minutes(r.seconds).into());
+            app.set_recording_size(text::human_size(r.bytes).into());
+        }
+        app.set_recording_hotkey(s.settings.hotkeys.recording.as_str().into());
         app.set_save_text(
             if s.saving > 0 {
                 "Zapisuję klip"
@@ -471,11 +491,7 @@ impl Gui {
             .last_error
             .as_deref()
             .map(text::translate)
-            .or_else(|| {
-                s.hotkey_error
-                    .as_deref()
-                    .map(|e| format!("Skrót nie działa: {e}"))
-            })
+            .or_else(|| text::hotkey_problem(&s))
             .unwrap_or_default();
         app.set_message(problem.into());
 
@@ -530,6 +546,7 @@ impl Gui {
         let count = |f: &dyn Fn(&ClipRecord) -> bool| s.clips.iter().filter(|c| f(c)).count();
         lib.set_loading(!s.library_ready && self.engine.is_some());
         lib.set_count_all(s.clips.len() as i32);
+        lib.set_count_recordings(count(&|c| c.kind == ClipKind::Recording) as i32);
         lib.set_count_drafts(count(&|c| c.draft.is_some()) as i32);
         lib.set_count_favorites(count(&|c| c.favorite) as i32);
         lib.set_count_uploaded(count(&|c| c.remote_id.is_some()) as i32);
@@ -553,6 +570,7 @@ impl Gui {
         lib.set_section_title(
             match q.section.as_str() {
                 "all" => "Wszystkie",
+                "recordings" => "Długie nagrania",
                 "drafts" => "Szkice",
                 "trash" => "Kosz",
                 "favorites" => "Ulubione",
@@ -1014,6 +1032,30 @@ impl Gui {
                 "Nagrywanie zatrzymało się: {}",
                 text::translate(&m)
             )),
+            EngineEvent::RecordingStarted => {
+                self.toast("info", "Zaczęto długie nagranie.", None);
+            }
+            EngineEvent::RecordingStopped(StopReason::LowSpace) => {
+                self.problem("Nagranie zakończone, bo na dysku kończy się miejsce.");
+            }
+            EngineEvent::RecordingStopped(StopReason::CaptureLost) => {
+                self.problem("Nagranie zakończone, bo obraz nie wrócił przez minutę.");
+            }
+            EngineEvent::RecordingSaved(c) => {
+                self.signal_sound(Sound::Saved);
+                let text = format!("Zapisano nagranie: {}", c.title);
+                self.toast("ok", &text, Some(&c));
+                self.notice("ok", &text, &c.id);
+            }
+            EngineEvent::RecordingRecovered(c) => {
+                let text = format!("Odzyskano przerwane nagranie: {}", c.title);
+                self.toast("ok", &text, Some(&c));
+                self.notice("ok", &text, &c.id);
+            }
+            EngineEvent::RecordingFailed(m) => {
+                self.signal_sound(Sound::Failed);
+                self.problem(&format!("Długie nagranie: {}", text::translate(&m)));
+            }
             EngineEvent::Warning(m) => self.problem(&text::translate(&m)),
             _ => {}
         }
@@ -1592,6 +1634,7 @@ fn connect(ui: &MainWindow) {
     app.on_act(|action, id| with(|g| g.act(&action, &id)));
     app.on_save_clip(|| with(|g| g.send(Command::SaveClip { seconds: None })));
     app.on_toggle_capture(|| with(Gui::toggle_capture));
+    app.on_toggle_recording(|| with(Gui::toggle_recording));
     app.on_dismiss(|id| with(|g| g.dismiss(id)));
     app.on_notices_seen(|| {
         with(|g| {

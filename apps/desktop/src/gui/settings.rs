@@ -71,6 +71,7 @@ impl Gui {
         f.set_replay(v.replay_seconds);
         f.set_clip(v.clip_seconds);
         f.set_hotkey(v.hotkey.into());
+        f.set_recording_hotkey(v.recording_hotkey.into());
         f.set_game_audio(v.game_audio);
         f.set_microphone(v.microphone);
         f.set_mix(v.mix_audio);
@@ -110,6 +111,7 @@ impl Gui {
             replay_seconds: f.get_replay(),
             clip_seconds: f.get_clip().min(f.get_replay()),
             hotkey: f.get_hotkey().to_string(),
+            recording_hotkey: f.get_recording_hotkey().to_string(),
             game_audio: f.get_game_audio(),
             microphone: f.get_microphone(),
             mix_audio: f.get_mix(),
@@ -160,6 +162,11 @@ impl Gui {
 
     fn save_form(&mut self) {
         let updated = self.read_form();
+        if let Some(hotkey) = updated.repeated_hotkey() {
+            let text = format!("Skrót {hotkey} jest ustawiony dla dwóch czynności.");
+            self.ui.global::<Form>().set_error(text.into());
+            return;
+        }
         let autostart = self.ui.global::<Form>().get_autostart();
         if autostart != self.autostart_on
             && let Some(entry) = &self.autostart
@@ -172,7 +179,7 @@ impl Gui {
             self.autostart_on = entry.enabled();
         }
         if let Err(e) = settings_io::save(&self.config_path, &updated) {
-            let text = format!("Nie zapisano: {e}");
+            let text = format!("Nie zapisano: {}", text::translate(&e.to_string()));
             self.ui.global::<Form>().set_error(text.into());
             return;
         }

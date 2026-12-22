@@ -1,0 +1,686 @@
+//! Long recordings: packets go through FFmpeg straight into an MP4 file on disk.
+//!
+//! The file is written in fragments, so it can be played even when its writer is killed.
+//! At the end FFmpeg turns it into a regular MP4 in place, without a second copy.
+use crate::{
+    bitstream,
+    edit::inspect,
+    ffmpeg::{Ffmpeg, StderrTail},
+    mux::stream_args,
+    ts::{
+        self,
+        mux::{EsConfig, MuxPacket, TsMuxer},
+    },
+};
+use medalcraft_core::{
+    Error, Result,
+    media::{Clip, Codec, EncodedPacket, MuxOptions, RecordingRequest, StreamRecorder, TrackId},
+};
+use std::{
+    collections::BTreeMap,
+    io::Write,
+    path::{Path, PathBuf},
+    process::{Child, ChildStdin, Stdio},
+    sync::{Arc, OnceLock, atomic::Ordering},
+    thread::JoinHandle,
+    time::Duration,
+};
+use tokio::sync::mpsc;
+
+/// How long to wait for a track that has not delivered anything yet.
+const TRACK_PATIENCE: Duration = Duration::from_secs(3);
+/// Shorter pieces between two format changes are dropped.
+const SHORTEST: Duration = Duration::from_secs(1);
+/// Far below the 26.5 hours after which transport stream timestamps start again.
+const LONGEST: Duration = Duration::from_secs(20 * 3600);
+/// A longer hole in the sound is filled, because players ignore holes and lose the sync.
+const AUDIO_HOLE: Duration = Duration::from_millis(60);
+/// Packets kept while there is no keyframe to start with.
+const WAITING: usize = 4096;
+const START_OFFSET_TICKS: u64 = ts::CLOCK_HZ;
+const AAC_FRAME: Duration = Duration::from_nanos(1024 * 1_000_000_000 / 48_000);
+/// One silent AAC-LC frame, 48 kHz, for one and for two channels.
+const SILENT_MONO: [u8; 11] = [
+    0xff, 0xf1, 0x4c, 0x40, 0x01, 0x7f, 0xfc, 0x01, 0x18, 0x20, 0x07,
+];
+const SILENT_STEREO: [u8; 13] = [
+    0xff, 0xf1, 0x4c, 0x80, 0x01, 0xbf, 0xfc, 0x21, 0x10, 0x04, 0x60, 0x8c, 0x1c,
+];
+
+pub struct FfmpegRecorder {
+    ffmpeg: Ffmpeg,
+    /// Whether this FFmpeg (7.1 or newer) can turn a fragmented file into a regular one.
+    hybrid: OnceLock<bool>,
+}
+
+impl FfmpegRecorder {
+    pub fn new(ffmpeg: Ffmpeg) -> Self {
+        Self {
+            ffmpeg,
+            hybrid: OnceLock::new(),
+        }
+    }
+
+    fn movflags(&self) -> &'static str {
+        let hybrid = self.hybrid.get_or_init(|| {
+            self.ffmpeg
+                .run(["-h", "muxer=mp4"])
+                .is_ok_and(|text| String::from_utf8_lossy(&text).contains("hybrid_fragmented"))
+        });
+        if *hybrid {
+            "+hybrid_fragmented"
+        } else {
+            "+frag_keyframe+empty_moov+default_base_moof"
+        }
+    }
+}
+
+struct Part {
+    child: Child,
+    stdin: ChildStdin,
+    tail: StderrTail,
+    stderr: Option<JoinHandle<()>>,
+    path: PathBuf,
+    tracks: Vec<(TrackId, Codec)>,
+    muxer: TsMuxer,
+    parameter_sets: Vec<u8>,
+    start: Duration,
+    end: Duration,
+    /// End of the sound written so far, per track.
+    sound: BTreeMap<TrackId, Duration>,
+    /// A track without a place in this file has appeared.
+    unknown_track: bool,
+    buffer: Vec<u8>,
+}
+
+fn sets_of(p: &EncodedPacket) -> Vec<u8> {
+    bitstream::parameter_sets(p.codec, &p.data)
+}
+
+fn silence(like: &[u8]) -> Option<&'static [u8]> {
+    let (header, _) = bitstream::adts_summary(like)?;
+    match (header.sample_rate, header.channels) {
+        (48_000, 1) => Some(&SILENT_MONO),
+        (48_000, 2) => Some(&SILENT_STEREO),
+        _ => None,
+    }
+}
+
+impl Part {
+    fn open(
+        ffmpeg: &Ffmpeg,
+        movflags: &str,
+        tracks: Vec<(TrackId, Codec)>,
+        first: &EncodedPacket,
+        path: PathBuf,
+        options: &MuxOptions,
+    ) -> Result<Self> {
+        let configs = tracks
+            .iter()
+            .map(|(_, codec)| {
+                Ok(EsConfig {
+                    stream_type: ts::stream_type_for_codec(*codec).ok_or_else(|| {
+                        Error::unsupported(format!("{codec:?} cannot be recorded yet"))
+                    })?,
+                    is_video: codec.is_video(),
+                })
+            })
+            .collect::<Result<_>>()?;
+        // Gaps in the timestamps are real: FFmpeg must not close them.
+        let input = ["-copyts", "-start_at_zero"];
+        let mut child = ffmpeg
+            .command()
+            .args(stream_args(&tracks, options, &path, &input, movflags))
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped())
+            .spawn()?;
+        let tail = StderrTail::default();
+        Ok(Self {
+            stdin: child.stdin.take().expect("stdin piped"),
+            stderr: child.stderr.take().map(|s| tail.spawn_reader(s)),
+            child,
+            tail,
+            path,
+            muxer: TsMuxer::new(configs),
+            parameter_sets: sets_of(first),
+            start: first.dts.min(first.pts),
+            end: first.end(),
+            sound: BTreeMap::new(),
+            unknown_track: false,
+            buffer: Vec::new(),
+            tracks,
+        })
+    }
+
+    /// This keyframe cannot go into the same file.
+    fn ends_before(&self, p: &EncodedPacket) -> bool {
+        if !p.codec.is_video() || !p.keyframe {
+            return false;
+        }
+        let sets = sets_of(p);
+        self.unknown_track
+            || self.tracks.iter().all(|t| *t != (p.track, p.codec))
+            || (!sets.is_empty() && sets != self.parameter_sets)
+            || p.dts.saturating_sub(self.start) > LONGEST
+    }
+
+    fn put(&mut self, p: &EncodedPacket, at: Duration, data: &[u8]) {
+        let Some(stream) = self.tracks.iter().position(|t| *t == (p.track, p.codec)) else {
+            self.unknown_track = true;
+            return;
+        };
+        let ticks =
+            |d: Duration| ts::duration_to_ticks(d.saturating_sub(self.start)) + START_OFFSET_TICKS;
+        let (pts, dts) = if at == p.pts {
+            (ticks(p.pts), ticks(p.dts))
+        } else {
+            (ticks(at), ticks(at))
+        };
+        self.muxer.write(
+            MuxPacket {
+                stream,
+                pts,
+                dts,
+                keyframe: p.keyframe,
+                data,
+            },
+            &mut self.buffer,
+        );
+    }
+
+    fn write(&mut self, p: &EncodedPacket) -> Result<()> {
+        if p.pts.max(p.dts) < self.start {
+            return Ok(());
+        }
+        if p.codec.is_video() {
+            self.end = self.end.max(p.end());
+            if p.keyframe
+                && !self.parameter_sets.is_empty()
+                && !bitstream::has_parameter_sets(p.codec, &p.data)
+            {
+                let data = [&self.parameter_sets[..], &p.data].concat();
+                self.put(p, p.pts, &data);
+            } else {
+                self.put(p, p.pts, &p.data);
+            }
+        } else {
+            let mut end = self.sound.get(&p.track).copied().unwrap_or(self.start);
+            if p.end() <= end {
+                return Ok(()); // already written
+            }
+            if p.pts > end + AUDIO_HOLE
+                && let Some(frame) = silence(&p.data)
+            {
+                while end + AAC_FRAME <= p.pts {
+                    self.put(p, end, frame);
+                    end += AAC_FRAME;
+                    if self.buffer.len() > 1 << 20 {
+                        self.flush()?;
+                    }
+                }
+            }
+            self.put(p, p.pts, &p.data);
+            self.sound.insert(p.track, p.end());
+        }
+        self.flush()
+    }
+
+    fn flush(&mut self) -> Result<()> {
+        let result = self.stdin.write_all(&self.buffer);
+        self.buffer.clear();
+        result.map_err(|e| Error::backend(format!("ffmpeg stdin: {e}")))
+    }
+
+    /// Close the file. One that FFmpeg gave up on is kept when it can be played.
+    fn finish(self, ffmpeg: &Ffmpeg) -> (Option<Clip>, Result<()>) {
+        let Self {
+            mut child, stdin, ..
+        } = self;
+        drop(stdin);
+        let status = child.wait();
+        if let Some(t) = self.stderr {
+            let _ = t.join();
+        }
+        let mut clip = Clip {
+            path: self.path,
+            duration: self.end.saturating_sub(self.start),
+            tracks: self.tracks.iter().map(|(id, _)| *id).collect(),
+        };
+        if status.is_ok_and(|s| s.success()) {
+            return (Some(clip), Ok(()));
+        }
+        let reason = self
+            .tail
+            .summary()
+            .unwrap_or_else(|| "ffmpeg stopped writing the recording".into());
+        let kept = match inspect(ffmpeg, &clip.path) {
+            Ok(info) => {
+                clip.duration = Duration::from_millis(info.duration_ms);
+                Some(clip)
+            }
+            Err(_) => {
+                let _ = std::fs::remove_file(&clip.path);
+                None
+            }
+        };
+        (kept, Err(Error::backend(reason)))
+    }
+}
+
+/// Packets before the first file and the tracks it waits for.
+struct Waiting {
+    packets: Vec<EncodedPacket>,
+    tracks: Vec<TrackId>,
+}
+
+impl Waiting {
+    fn new(tracks: Vec<TrackId>) -> Self {
+        Self {
+            packets: Vec::new(),
+            tracks,
+        }
+    }
+
+    fn key(&self) -> Option<&EncodedPacket> {
+        self.packets
+            .iter()
+            .find(|p| p.codec.is_video() && p.keyframe)
+    }
+
+    fn push(&mut self, p: EncodedPacket) {
+        self.packets.push(p);
+        if self.packets.len() > WAITING && self.key().is_none() {
+            self.packets.drain(..WAITING / 2);
+        }
+    }
+
+    fn ready(&self) -> bool {
+        let Some(key) = self.key() else { return false };
+        let last = self.packets.last().map_or(key.pts, |p| p.pts);
+        last.saturating_sub(key.pts) > TRACK_PATIENCE
+            || self
+                .tracks
+                .iter()
+                .all(|t| self.packets.iter().any(|p| p.track == *t))
+    }
+
+    fn layout(&self) -> Vec<(TrackId, Codec)> {
+        let Some(key) = self.key() else {
+            return Vec::new();
+        };
+        let sound: BTreeMap<TrackId, Codec> = self
+            .packets
+            .iter()
+            .filter(|p| !p.codec.is_video())
+            .map(|p| (p.track, p.codec))
+            .collect();
+        let mut tracks = vec![(key.track, key.codec)];
+        tracks.extend(sound);
+        tracks
+    }
+}
+
+impl StreamRecorder for FfmpegRecorder {
+    fn record(
+        &self,
+        mut request: RecordingRequest,
+        mut packets: mpsc::Receiver<EncodedPacket>,
+    ) -> Result<()> {
+        let mut waiting = Waiting::new(request.tracks.clone());
+        let mut part: Option<Part> = None;
+        let mut closing: Vec<JoinHandle<Result<()>>> = Vec::new();
+        let mut result = Ok(());
+        loop {
+            let packet = packets.blocking_recv();
+            let ended = packet.is_none();
+            if let Some(p) = packet {
+                request
+                    .bytes
+                    .fetch_add(p.data.len() as u64, Ordering::Relaxed);
+                if let Some(old) = part.take_if(|part| part.ends_before(&p)) {
+                    tracing::info!(path = %old.path.display(), "the recording goes on in a new file");
+                    waiting.tracks = old.tracks.iter().skip(1).map(|t| t.0).collect();
+                    // FFmpeg finishes the old file while the new one is written.
+                    let (ffmpeg, finished) = (self.ffmpeg.clone(), Arc::clone(&request.finished));
+                    closing.push(std::thread::spawn(move || {
+                        let short = old.end.saturating_sub(old.start) < SHORTEST;
+                        let (clip, result) = old.finish(&ffmpeg);
+                        match clip {
+                            Some(clip) if short => {
+                                let _ = std::fs::remove_file(&clip.path);
+                            }
+                            Some(clip) => finished(clip),
+                            None => {}
+                        }
+                        result
+                    }));
+                }
+                match &mut part {
+                    Some(part) => result = part.write(&p),
+                    None => waiting.push(p),
+                }
+            }
+            if part.is_none() && (waiting.ready() || ended) && waiting.key().is_some() {
+                let first = waiting.key().expect("just checked").clone();
+                let opened = (request.next_file)(first.dts.min(first.pts)).and_then(|path| {
+                    Part::open(
+                        &self.ffmpeg,
+                        self.movflags(),
+                        waiting.layout(),
+                        &first,
+                        path,
+                        &request.options,
+                    )
+                });
+                match opened {
+                    Ok(mut new) => {
+                        let mut packets = std::mem::take(&mut waiting.packets);
+                        packets.sort_by_key(|p| p.dts);
+                        result = packets.iter().try_for_each(|p| new.write(p));
+                        part = Some(new);
+                    }
+                    Err(e) => result = Err(e),
+                }
+            }
+            if ended || result.is_err() {
+                break;
+            }
+        }
+        if let Some(part) = part {
+            let (clip, finished) = part.finish(&self.ffmpeg);
+            if let Some(clip) = clip {
+                (request.finished)(clip);
+            }
+            // The exit of FFmpeg explains a broken pipe.
+            result = finished.and(result);
+        }
+        for thread in closing {
+            let finished = thread
+                .join()
+                .unwrap_or_else(|_| Err(Error::backend("recorder thread panicked")));
+            result = result.and(finished);
+        }
+        result
+    }
+
+    fn repair(&self, path: &Path) -> Result<Clip> {
+        let whole = path.with_extension("repaired");
+        let mut args: Vec<std::ffi::OsString> =
+            ["-loglevel", "error", "-nostdin"].map(Into::into).into();
+        // The last picture may be cut in half.
+        args.extend(["-fflags", "+discardcorrupt", "-i"].map(Into::into));
+        args.push(path.into());
+        args.extend(["-map", "0", "-c", "copy", "-f", "mp4", "-y"].map(Into::into));
+        args.push((&whole).into());
+        let rewritten = self
+            .ffmpeg
+            .run(args)
+            .and_then(|_| inspect(&self.ffmpeg, &whole))
+            .and_then(|_| Ok(std::fs::rename(&whole, path)?));
+        if let Err(e) = rewritten {
+            // Not enough space for a copy, for example. The fragments can be played too.
+            tracing::debug!(error = %e, "the recording stays in fragments");
+            let _ = std::fs::remove_file(&whole);
+        }
+        let info = inspect(&self.ffmpeg, path)?;
+        Ok(Clip {
+            path: path.to_path_buf(),
+            duration: Duration::from_millis(info.duration_ms),
+            tracks: (0..=info.audio_tracks).map(TrackId).collect(),
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::{Mutex, atomic::AtomicU64};
+
+    /// Video and one track of sound made by FFmpeg, as packets on the session clock.
+    fn packets(ffmpeg: &Ffmpeg, size: &str, seconds: u32, at: Duration) -> Vec<EncodedPacket> {
+        let args = format!(
+            "-loglevel error -f lavfi -i testsrc2=s={size}:r=30:d={seconds} \
+             -f lavfi -i sine=440:r=48000:d={seconds} -c:v libx264 -preset ultrafast \
+             -bf 0 -g 30 -c:a aac -ac 2 -f mpegts pipe:1"
+        );
+        let stream = ffmpeg.run(args.split_whitespace()).unwrap();
+        let mut demux = ts::demux::TsDemuxer::new();
+        let mut units = demux.push(&stream);
+        units.extend(demux.flush());
+        let ticks = |t: u64| ts::ticks_to_duration(t);
+        let first = units.iter().filter_map(|u| u.pts).min().unwrap();
+        let mut out = Vec::new();
+        for u in units {
+            let codec = ts::codec_for_stream_type(u.stream_type).unwrap();
+            let pts = u.pts.unwrap();
+            let time = at + ticks(pts - first);
+            if codec.is_video() {
+                out.push(EncodedPacket {
+                    track: TrackId::VIDEO,
+                    codec,
+                    pts: time,
+                    dts: time,
+                    duration: Duration::from_millis(33),
+                    keyframe: bitstream::is_keyframe(codec, &u.data),
+                    data: u.data.into(),
+                });
+                continue;
+            }
+            let mut split = bitstream::AdtsSplitter::default();
+            split.push(&u.data);
+            let mut n = 0;
+            while let Some((_, frame)) = split.next_frame() {
+                let pts = time + AAC_FRAME * n;
+                n += 1;
+                out.push(EncodedPacket {
+                    track: TrackId::GAME_AUDIO,
+                    codec,
+                    pts,
+                    dts: pts,
+                    duration: AAC_FRAME,
+                    keyframe: true,
+                    data: frame.into(),
+                });
+            }
+        }
+        out.sort_by_key(|p| p.dts);
+        out
+    }
+
+    struct Made {
+        clips: Vec<Clip>,
+        result: Result<()>,
+        dir: tempfile::TempDir,
+    }
+
+    fn record(ffmpeg: &Ffmpeg, tracks: Vec<TrackId>, packets: Vec<EncodedPacket>) -> Made {
+        let dir = tempfile::tempdir().unwrap();
+        let clips = Arc::new(Mutex::new(Vec::new()));
+        let (tx, rx) = mpsc::channel(packets.len().max(1));
+        for p in packets {
+            tx.try_send(p).unwrap();
+        }
+        drop(tx);
+        let (list, folder) = (Arc::clone(&clips), dir.path().to_path_buf());
+        let mut n = 0;
+        let result = FfmpegRecorder::new(ffmpeg.clone()).record(
+            RecordingRequest {
+                tracks,
+                options: MuxOptions::default(),
+                next_file: Box::new(move |_| {
+                    n += 1;
+                    Ok(folder.join(format!("{n}.mp4")))
+                }),
+                finished: Arc::new(move |c| list.lock().unwrap().push(c)),
+                bytes: Arc::new(AtomicU64::new(0)),
+            },
+            rx,
+        );
+        let mut clips = std::mem::take(&mut *clips.lock().unwrap());
+        clips.sort_by(|a, b| a.path.cmp(&b.path));
+        Made { clips, result, dir }
+    }
+
+    fn ffmpeg() -> Option<Ffmpeg> {
+        Ffmpeg::locate(None)
+            .inspect_err(|e| eprintln!("skipping: {e}"))
+            .ok()
+    }
+
+    /// (track length, number of samples) for picture and sound.
+    fn streams(ffmpeg: &Ffmpeg, path: &Path) -> Vec<(f64, u32)> {
+        let out = crate::ffmpeg::command_for(&ffmpeg.ffprobe().unwrap())
+            .args(["-v", "error", "-show_entries", "stream=duration,nb_frames"])
+            .args(["-of", "csv=p=0"])
+            .arg(path)
+            .output()
+            .unwrap();
+        String::from_utf8_lossy(&out.stdout)
+            .lines()
+            .filter_map(|l| {
+                let (a, b) = l.trim().split_once(',')?;
+                Some((a.parse().ok()?, b.parse().ok()?))
+            })
+            .collect()
+    }
+
+    fn decodes(ffmpeg: &Ffmpeg, path: &Path) {
+        let args = ["-v", "error", "-xerror", "-i", path.to_str().unwrap()];
+        let out = ffmpeg
+            .command()
+            .args(args)
+            .args(["-f", "null", "-"])
+            .output()
+            .unwrap();
+        let text = String::from_utf8_lossy(&out.stderr);
+        assert!(out.status.success() && text.trim().is_empty(), "{text}");
+    }
+
+    #[test]
+    fn a_pause_keeps_one_file_and_the_sync() {
+        let Some(ffmpeg) = ffmpeg() else { return };
+        // The source comes back after seven seconds.
+        let mut all = packets(&ffmpeg, "320x180", 3, Duration::from_secs(100));
+        all.extend(packets(&ffmpeg, "320x180", 3, Duration::from_secs(110)));
+        let made = record(&ffmpeg, vec![TrackId::GAME_AUDIO], all);
+        made.result.unwrap();
+        let [clip] = made.clips.as_slice() else {
+            panic!("{:?}", made.clips)
+        };
+        assert!((clip.duration.as_secs_f64() - 13.0).abs() < 0.1);
+        decodes(&ffmpeg, &clip.path);
+        let s = streams(&ffmpeg, &clip.path);
+        assert!(
+            (s[0].0 - 13.0).abs() < 0.1 && (s[1].0 - 13.0).abs() < 0.1,
+            "{s:?}"
+        );
+        // The hole in the sound is filled with frames, not with a longer one.
+        assert!(
+            (f64::from(s[1].1) * 1024.0 / 48_000.0 - 13.0).abs() < 0.1,
+            "{s:?}"
+        );
+        assert_eq!(s[0].1, 180);
+    }
+
+    #[test]
+    fn another_picture_format_starts_a_new_file() {
+        let Some(ffmpeg) = ffmpeg() else { return };
+        let at = Duration::from_secs;
+        let mut all = packets(&ffmpeg, "320x180", 3, at(5));
+        // A splash screen for a moment, then the game.
+        all.extend(
+            packets(&ffmpeg, "160x120", 1, at(8))
+                .into_iter()
+                .filter(|p| p.pts < Duration::from_millis(8500)),
+        );
+        all.extend(packets(&ffmpeg, "640x360", 2, at(9)));
+        let made = record(&ffmpeg, vec![TrackId::GAME_AUDIO], all);
+        made.result.unwrap();
+        let sizes: Vec<_> = made
+            .clips
+            .iter()
+            .map(|c| {
+                decodes(&ffmpeg, &c.path);
+                let info = inspect(&ffmpeg, &c.path).unwrap();
+                (info.width, info.duration_ms / 500, info.audio_tracks)
+            })
+            .collect();
+        assert_eq!(sizes, [(320, 6, 1), (640, 4, 1)]);
+        assert_eq!(std::fs::read_dir(made.dir.path()).unwrap().count(), 2);
+    }
+
+    #[test]
+    fn a_silent_track_does_not_hold_up_the_file() {
+        let Some(ffmpeg) = ffmpeg() else { return };
+        let all = packets(&ffmpeg, "320x180", 5, Duration::ZERO);
+        let tracks = vec![TrackId::GAME_AUDIO, TrackId::MICROPHONE];
+        let made = record(&ffmpeg, tracks, all);
+        made.result.unwrap();
+        assert_eq!(made.clips[0].tracks, [TrackId::VIDEO, TrackId::GAME_AUDIO]);
+        assert_eq!(streams(&ffmpeg, &made.clips[0].path).len(), 2);
+    }
+
+    #[test]
+    fn a_killed_writer_leaves_a_file_that_can_be_repaired() {
+        let Some(ffmpeg) = ffmpeg() else { return };
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.mp4");
+        let recorder = FfmpegRecorder::new(ffmpeg.clone());
+        let all = packets(&ffmpeg, "320x180", 8, Duration::from_secs(3));
+        let tracks = vec![
+            (TrackId::VIDEO, Codec::H264),
+            (TrackId::GAME_AUDIO, Codec::Aac),
+        ];
+        let first = all.iter().find(|p| p.codec.is_video()).unwrap();
+        let options = MuxOptions::default();
+        let mut part = Part::open(
+            &ffmpeg,
+            recorder.movflags(),
+            tracks,
+            first,
+            path.clone(),
+            &options,
+        )
+        .unwrap();
+        all.iter().for_each(|p| part.write(p).unwrap());
+        // Wait until most of it is on the disk, then pull the plug.
+        for _ in 0..100 {
+            if std::fs::metadata(&path).is_ok_and(|m| m.len() > 200_000) {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        std::thread::sleep(Duration::from_millis(300));
+        part.child.kill().unwrap();
+        part.child.wait().unwrap();
+        let before = inspect(&ffmpeg, &path).unwrap().duration_ms;
+        assert!(before > 2000, "{before} ms");
+        let clip = recorder.repair(&path).unwrap();
+        assert_eq!(clip.tracks.len(), 2);
+        assert!(clip.duration.as_millis() as u64 + 200 > before);
+        decodes(&ffmpeg, &path);
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn a_failed_write_is_reported() {
+        let Some(ffmpeg) = ffmpeg() else { return };
+        let all = packets(&ffmpeg, "320x180", 2, Duration::ZERO);
+        let (tx, rx) = mpsc::channel(all.len());
+        all.into_iter().for_each(|p| tx.try_send(p).unwrap());
+        drop(tx);
+        let request = RecordingRequest {
+            tracks: vec![TrackId::GAME_AUDIO],
+            options: MuxOptions::default(),
+            next_file: Box::new(|_| Ok("/no such folder/x/a.mp4".into())),
+            finished: Arc::new(|c| panic!("{c:?}")),
+            bytes: Arc::default(),
+        };
+        let e = FfmpegRecorder::new(ffmpeg)
+            .record(request, rx)
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains("No such file"), "{e}");
+    }
+}

@@ -158,6 +158,28 @@ component RecorderMenu inherits PopupWindow {
                     root.close();
                 }
             }
+            Rectangle {
+                height: 17px;
+                Rectangle {
+                    height: 1px;
+                    background: T.line;
+                }
+            }
+            Txt {
+                text: App.recording ? "Długie nagranie: " + App.recording-time + ", " + App.recording-size : "Długie nagranie zapisuje wszystko od startu do zatrzymania. Klipy działają obok niego.";
+                font-size: 13px;
+                color: T.tx2;
+                wrap: word-wrap;
+            }
+            Btn {
+                text: App.recording ? "Zakończ długie nagranie" : "Zacznij długie nagranie";
+                icon: App.recording ? Icons.square-fill : Icons.video;
+                enabled: App.engine-ready;
+                clicked => {
+                    App.toggle-recording();
+                    root.close();
+                }
+            }
         }
     }
 }
@@ -346,6 +368,35 @@ component TopBar inherits Rectangle {
                 }
                 Txt {
                     text: App.save-text;
+                    font-weight: 600;
+                }
+            }
+        }
+        record := Press {
+            label: App.recording ? "Zakończ długie nagranie, trwa " + App.recording-time : "Zacznij długie nagranie";
+            tip: (App.recording ? "Zakończ długie nagranie" : "Długie nagranie") + (App.recording-hotkey == "" ? "" : " (" + App.recording-hotkey + ")");
+            enabled: App.engine-ready;
+            opacity: self.enabled ? 1 : 0.5;
+            clicked => { App.toggle-recording(); }
+            Rectangle {
+                border-radius: T.r;
+                background: record.hover ? T.up2 : App.recording ? T.up : transparent;
+                border-width: App.recording ? 1px : 0px;
+                border-color: T.rec;
+            }
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                spacing: 8px;
+                VerticalLayout {
+                    alignment: center;
+                    Icon {
+                        source: App.recording ? Icons.square-fill : Icons.video;
+                        color: App.recording ? T.rec : T.tx2;
+                    }
+                }
+                if App.recording: Txt {
+                    text: App.recording-time;
                     font-weight: 600;
                 }
             }

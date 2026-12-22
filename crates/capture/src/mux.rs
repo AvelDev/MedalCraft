@@ -161,21 +161,26 @@ fn temp_path(destination: &Path) -> PathBuf {
 }
 
 fn ffmpeg_args(tracks: &[(TrackId, Codec)], options: &MuxOptions, output: &Path) -> Vec<String> {
+    stream_args(tracks, options, output, &[], "+faststart")
+}
+
+/// Transport stream on stdin to MP4; `input` holds more options for the input.
+pub(crate) fn stream_args(
+    tracks: &[(TrackId, Codec)],
+    options: &MuxOptions,
+    output: &Path,
+    input: &[&str],
+    movflags: &str,
+) -> Vec<String> {
     let audio_count = tracks.iter().filter(|(_, c)| !c.is_video()).count();
-    let mut args: Vec<String> = [
-        "-loglevel",
-        "error",
-        "-nostdin",
-        "-f",
-        "mpegts",
-        "-i",
-        "pipe:0",
-        "-map",
-        "0:v:0",
-    ]
-    .iter()
-    .map(|s| s.to_string())
-    .collect();
+    let before = ["-loglevel", "error", "-nostdin"];
+    let after = ["-f", "mpegts", "-i", "pipe:0", "-map", "0:v:0"];
+    let mut args: Vec<String> = before
+        .iter()
+        .chain(input)
+        .chain(&after)
+        .map(|s| s.to_string())
+        .collect();
     if options.mix_audio && audio_count > 1 {
         let inputs: String = (0..audio_count).map(|i| format!("[0:a:{i}]")).collect();
         args.extend([
@@ -212,7 +217,7 @@ fn ffmpeg_args(tracks: &[(TrackId, Codec)], options: &MuxOptions, output: &Path)
     }
     args.extend([
         "-movflags".into(),
-        "+faststart".into(),
+        movflags.into(),
         "-f".into(),
         "mp4".into(),
         "-y".into(),

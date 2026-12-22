@@ -129,15 +129,18 @@ impl fmt::Display for Hotkey {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HotkeyAction {
     SaveClip,
+    /// Start or finish a long recording.
+    ToggleRecording,
 }
 
 /// Registers global hotkeys and forwards presses. Implementations own their OS thread.
 pub trait HotkeyService: Send {
+    /// Returns the hotkeys that could not be registered; the others work.
     fn start(
         &mut self,
         bindings: Vec<(Hotkey, HotkeyAction)>,
         events: mpsc::Sender<HotkeyAction>,
-    ) -> Result<()>;
+    ) -> Result<Vec<(HotkeyAction, String)>>;
     fn stop(&mut self);
 }
 
@@ -150,7 +153,7 @@ impl HotkeyService for NoHotkeys {
         &mut self,
         _: Vec<(Hotkey, HotkeyAction)>,
         _: mpsc::Sender<HotkeyAction>,
-    ) -> Result<()> {
+    ) -> Result<Vec<(HotkeyAction, String)>> {
         Err(Error::unsupported("global hotkeys on this platform"))
     }
     fn stop(&mut self) {}

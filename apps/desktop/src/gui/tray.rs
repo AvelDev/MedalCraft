@@ -21,8 +21,11 @@ fn describe(s: &EngineStatus) -> (&'static str, String) {
     if let (true, Some(game)) = (s.is_capturing(), &s.game) {
         text = format!("{text}, {game}");
     }
-    if let (Some(e), "idle") = (&s.hotkey_error, kind) {
-        return tip("error", &format!("Skrót nie działa: {e}"));
+    if s.recording.is_some() {
+        text = format!("{text}, trwa długie nagranie");
+    }
+    if let (Some(problem), "idle") = (text::hotkey_problem(s), kind) {
+        return tip("error", &problem);
     }
     tip(kind, &text)
 }
@@ -43,6 +46,7 @@ pub fn create() -> Option<Tray> {
     tray.on_open(|| with(Gui::show_window));
     tray.on_save_clip(|| with(|g| g.send(Command::SaveClip { seconds: None })));
     tray.on_toggle_capture(|| with(Gui::toggle_capture));
+    tray.on_toggle_recording(|| with(Gui::toggle_recording));
     tray.on_finish(|| with(Gui::quit));
     Some(tray)
 }
@@ -75,6 +79,7 @@ impl Gui {
             tray.set_state(kind.into());
             tray.set_text(text.into());
             tray.set_capturing(s.is_capturing());
+            tray.set_recording(s.recording.is_some());
         }
     }
 
@@ -206,6 +211,7 @@ impl Gui {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use medalcraft_core::hotkey::HotkeyAction;
     use medalcraft_engine::EngineState;
 
     #[test]
@@ -225,6 +231,10 @@ mod tests {
         assert_eq!((kind, text.chars().count()), ("error", MAX_TIP));
         assert!(text.ends_with('…'));
         s.state = None;
+        let e = "backend error: hotkey Shift+F8 is unavailable (used by another app?): x";
+        s.hotkey_problems = vec![(HotkeyAction::ToggleRecording, e.into())];
+        let text = "MedalCraft: Skrót Shift+F8 jest zajęty przez inny program.";
+        assert_eq!(describe(&s), ("error", text.into()));
         s.hotkey_error = Some("zajęty".into());
         assert_eq!(
             describe(&s),

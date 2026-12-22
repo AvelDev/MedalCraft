@@ -1,7 +1,7 @@
 //! Library view model: filtering, sorting and packing day groups into rows. Pure code.
 use super::text;
 use chrono::{DateTime, Local, NaiveDate};
-use medalcraft_core::library::ClipRecord;
+use medalcraft_core::library::{ClipKind, ClipRecord};
 
 /// Label of clips recorded without a detected game.
 pub const NO_GAME: &str = "Pulpit";
@@ -22,7 +22,7 @@ pub enum Sort {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Query {
-    /// all | drafts | trash | favorites | uploaded | album:<name>
+    /// all | recordings | drafts | trash | favorites | uploaded | album:<name>
     pub section: String,
     pub text: String,
     pub game: Option<String>,
@@ -88,6 +88,7 @@ pub fn select(
     let mut found: Vec<ClipRecord> = if in_trash { trash } else { clips }
         .iter()
         .filter(|c| match q.section.as_str() {
+            "recordings" => c.kind == ClipKind::Recording,
             "drafts" => c.draft.is_some(),
             "favorites" => c.favorite,
             "uploaded" => c.remote_id.is_some(),
@@ -294,6 +295,7 @@ mod tests {
             clip("Inny", None, t),
         ];
         clips[2].favorite = true;
+        clips[2].kind = ClipKind::Recording;
         clips[1].albums = vec!["Lato".into()];
         let ids = |q: &Query| -> Vec<String> {
             select(&clips, &[], q, now().date_naive())
@@ -315,6 +317,7 @@ mod tests {
             ..Query::default()
         };
         assert_eq!(ids(&section("favorites")), ["Inny"]);
+        assert_eq!(ids(&section("recordings")), ["Inny"]);
         assert_eq!(ids(&section("album:Lato")), ["Stary"]);
         assert!(ids(&section("trash")).is_empty());
     }

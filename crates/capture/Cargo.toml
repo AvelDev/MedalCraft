@@ -12,6 +12,7 @@ workspace = true
 medalcraft-core.workspace = true
 async-trait.workspace = true
 chrono.workspace = true
+fs4.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true

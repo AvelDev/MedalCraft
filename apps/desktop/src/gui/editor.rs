@@ -8,6 +8,7 @@ use medalcraft_core::{
 };
 use medalcraft_engine::Command;
 use slint::{Color, ComponentHandle, Image, Model, Rgba8Pixel, SharedPixelBuffer};
+use std::sync::Arc;
 
 const MAX_HISTORY: usize = 100;
 /// Pictures on the timeline and their height in pixels.
@@ -24,6 +25,8 @@ pub struct Editing {
     history: Vec<ClipEdit>,
     at: usize,
     tool: String,
+    /// Work for the timeline stops when the editor closes.
+    open: Arc<()>,
 }
 
 impl Editing {
@@ -42,6 +45,7 @@ impl Editing {
             history: vec![current],
             at: 0,
             tool: "trim".into(),
+            open: Arc::default(),
         }
     }
 
@@ -216,6 +220,7 @@ impl Gui {
         e.set_source_aspect(info.width as f32 / info.height.max(1) as f32);
         e.set_audio_tracks(info.audio_tracks as i32);
         let (id, info, ffmpeg) = (editing.id.clone(), info.clone(), ffmpeg.clone());
+        let open = Arc::downgrade(&editing.open);
         let Some(path) = self.clip(&id).map(|c| c.path) else {
             return;
         };
@@ -228,17 +233,22 @@ impl Gui {
                     }
                 });
             };
-            match media::filmstrip(&ffmpeg, &path, &info, STRIP.0, STRIP.1) {
-                Ok((data, (w, h))) => {
-                    let picture = player::Picture::clone_from_slice(&data, w, h);
+            let strip =
+                media::filmstrip(&ffmpeg, &path, &info, STRIP.0, STRIP.1, |data, (w, h)| {
+                    let picture = player::Picture::clone_from_slice(data, w, h);
                     show(
                         &id,
                         Box::new(move |e| e.set_strip(Image::from_rgb8(picture))),
                     );
-                }
-                Err(e) => tracing::warn!(error = %e, "no timeline pictures"),
+                    open.strong_count() > 0
+                });
+            if let Err(e) = strip {
+                tracing::warn!(error = %e, "no timeline pictures");
             }
             for track in 0..info.audio_tracks.min(2) {
+                if open.strong_count() == 0 {
+                    return;
+                }
                 let color = WAVE_COLORS[track as usize];
                 match media::waveform(&ffmpeg, &path, track, color, WAVE) {
                     Ok(data) => {

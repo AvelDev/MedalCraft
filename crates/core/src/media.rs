@@ -1,7 +1,12 @@
 use crate::Result;
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
-use std::{path::PathBuf, time::Duration};
+use std::{
+    path::{Path, PathBuf},
+    sync::{Arc, atomic::AtomicU64},
+    time::Duration,
+};
+use tokio::sync::mpsc;
 
 /// PID plus birth time prevents PID reuse from selecting another process.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -77,4 +82,32 @@ pub trait ClipMuxer: Send + Sync {
         destination: PathBuf,
         options: MuxOptions,
     ) -> Result<Clip>;
+}
+
+/// One long recording. It becomes several files only when the picture format changes on
+/// the way, because one MP4 track cannot hold two formats.
+pub struct RecordingRequest {
+    /// Tracks to wait for before the first file starts.
+    pub tracks: Vec<TrackId>,
+    pub options: MuxOptions,
+    /// Path for a file whose first picture has this time on the session clock.
+    pub next_file: Box<dyn FnMut(Duration) -> Result<PathBuf> + Send>,
+    /// Receives every finished file; may be called from another thread.
+    pub finished: Arc<dyn Fn(Clip) + Send + Sync>,
+    /// Bytes received so far.
+    pub bytes: Arc<AtomicU64>,
+}
+
+/// Writes encoded packets to disk while they arrive. A file cut off by a crash or a power
+/// loss stays playable.
+pub trait StreamRecorder: Send + Sync {
+    /// Blocks until the channel closes and every file is finished. After an error the
+    /// files written so far have still been reported.
+    fn record(
+        &self,
+        request: RecordingRequest,
+        packets: mpsc::Receiver<EncodedPacket>,
+    ) -> Result<()>;
+    /// Finish a file whose writer was killed.
+    fn repair(&self, path: &Path) -> Result<Clip>;
 }

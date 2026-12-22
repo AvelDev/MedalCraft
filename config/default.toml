@@ -24,6 +24,9 @@ clip_seconds = 30            # length saved by the hotkey
 hotkey = "F8"
 mix_audio_on_export = false  # true = one mixed audio track instead of game + mic
 
+[hotkeys]                    # next to clips.hotkey; empty = no hotkey
+recording = "Shift+F8"       # starts and finishes a long recording
+
 [audio]
 separate_tracks = true
 include_process_children = true
