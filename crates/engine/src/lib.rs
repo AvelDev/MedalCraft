@@ -1123,7 +1123,10 @@ impl Engine {
                 self.games.push(game.clone());
                 self.last_game = Some(game.clone());
                 self.recording_follows(&game);
-                self.manual = None;
+                // In the manual mode a game changes nothing about what the user started.
+                if self.settings.detection.trigger != medalcraft_core::config::Trigger::Manual {
+                    self.manual = None;
+                }
                 self.status.game = Some(game.name);
                 let retarget = self.settings.capture.target
                     == medalcraft_core::config::TargetMode::GameWindow

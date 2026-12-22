@@ -1016,6 +1016,27 @@ async fn a_recording_ends_with_its_game() {
     finish(h).await;
 }
 
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_game_does_not_stop_what_was_started_by_hand() {
+    let mut settings = Settings::default();
+    settings.detection.trigger = Trigger::Manual;
+    let h = harness(settings);
+    let bytes = |s: &EngineStatus| s.recording.as_ref().map_or(0, |r| r.bytes);
+    h.handle.send(Command::StartRecording).await.unwrap();
+    let before = bytes(&wait_for(&h.handle, "recording", |s| bytes(s) > 5000).await);
+    let started = GameEvent::GameStarted(game(5, "Hades II"));
+    h.games.send(started).await.unwrap();
+    wait_for(&h.handle, "the game", |s| s.game.is_some()).await;
+    let s = wait_for(&h.handle, "more", |s| bytes(s) > before + 20_000).await;
+    assert!(s.is_capturing());
+    // The capture was started for the recording and ends with it.
+    let exited = GameEvent::GameExited(game(5, "Hades II").identity);
+    h.games.send(exited).await.unwrap();
+    let s = wait_for(&h.handle, "idle", |s| s.state() == EngineState::Idle).await;
+    assert!(s.recording.is_none());
+    finish(h).await;
+}
+
 /// Also when the recording was switched off and on by hand during the game.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn ignoring_the_game_stops_everything_at_once() {

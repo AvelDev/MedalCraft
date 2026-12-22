@@ -258,8 +258,11 @@ impl Engine {
     }
 
     pub(crate) fn recording_follows(&mut self, game: &medalcraft_core::detection::ProcessInfo) {
+        let by_hand = self.settings.detection.trigger == medalcraft_core::config::Trigger::Manual;
         if let Some(r) = &mut self.recording {
-            r.borrowed = None; // the capture belongs to the game now
+            if !by_hand {
+                r.borrowed = None; // the capture belongs to the game now
+            }
             if r.game.is_none() {
                 r.game = Some(game.identity.clone());
                 *r.label.lock().unwrap_or_else(PoisonError::into_inner) = Some(game.name.clone());
