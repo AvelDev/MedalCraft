@@ -56,6 +56,10 @@ sesja przechwytywania. Przerwę widać jako stojący obraz i ciszę, a inny form
 Kończy je użytkownik, koniec gry, mniej niż 1 GB wolnego miejsca albo minuta bez obrazu. Pliki po zabitym
 programie naprawia i dodaje do biblioteki następny start.
 
+Zrzut ekranu robi osobny, krótki proces FFmpeg z tym samym źródłem co nagranie, ale w pełnej rozdzielczości.
+Działa więc bez sesji i jej nie przerywa. PNG pojawia się w folderze gry dopiero jako cały plik. W bibliotece
+rekord ma typ (klip, nagranie, zrzut); brak typu w starych metadanych oznacza klip. Obcych plików PNG biblioteka nie pokazuje.
+
 Wszystkie ścieżki używają jednej monotonicznej osi czasu sesji. Kalibracja zegarów
 urządzeń, drift correction i resampling są obowiązkiem workerów, nie GUI.
 

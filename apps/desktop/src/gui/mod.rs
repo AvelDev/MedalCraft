@@ -353,6 +353,21 @@ impl Gui {
             .cloned()
     }
 
+    fn is_picture(&self, id: &str) -> bool {
+        self.clip(id)
+            .is_some_and(|c| c.kind == ClipKind::Screenshot)
+    }
+
+    /// The clips behind these ids.
+    fn picked<'a>(
+        &'a self,
+        ids: impl IntoIterator<Item = &'a String>,
+    ) -> impl Iterator<Item = &'a ClipRecord> {
+        let ids: HashSet<&String> = ids.into_iter().collect();
+        let clips = self.status.clips.iter();
+        clips.filter(move |c| ids.contains(&c.id))
+    }
+
     fn place(&self) -> Place {
         self.history[self.at].clone()
     }
@@ -362,7 +377,9 @@ impl Gui {
     }
 
     fn primary_text(&self, c: &ClipRecord) -> &'static str {
-        if c.link.is_some() || (self.cloud_ready() && c.remote_id.is_some()) {
+        if c.kind == ClipKind::Screenshot {
+            "Kopiuj obraz"
+        } else if c.link.is_some() || (self.cloud_ready() && c.remote_id.is_some()) {
             "Kopiuj link"
         } else if self.cloud_ready() {
             "Prześlij i kopiuj link"
@@ -417,6 +434,7 @@ impl Gui {
             kind: match c.kind {
                 ClipKind::Clip => "clip",
                 ClipKind::Recording => "recording",
+                ClipKind::Screenshot => "screenshot",
             }
             .into(),
             size: text::human_size(c.size_bytes).into(),
@@ -479,6 +497,7 @@ impl Gui {
             app.set_recording_size(text::human_size(r.bytes).into());
         }
         app.set_recording_hotkey(s.settings.hotkeys.recording.as_str().into());
+        app.set_screenshot_hotkey(s.settings.hotkeys.screenshot.as_str().into());
         app.set_save_text(
             if s.saving > 0 {
                 "Zapisuję klip"
@@ -547,6 +566,7 @@ impl Gui {
         lib.set_loading(!s.library_ready && self.engine.is_some());
         lib.set_count_all(s.clips.len() as i32);
         lib.set_count_recordings(count(&|c| c.kind == ClipKind::Recording) as i32);
+        lib.set_count_screenshots(count(&|c| c.kind == ClipKind::Screenshot) as i32);
         lib.set_count_drafts(count(&|c| c.draft.is_some()) as i32);
         lib.set_count_favorites(count(&|c| c.favorite) as i32);
         lib.set_count_uploaded(count(&|c| c.remote_id.is_some()) as i32);
@@ -571,6 +591,7 @@ impl Gui {
             match q.section.as_str() {
                 "all" => "Wszystkie",
                 "recordings" => "Długie nagrania",
+                "screenshots" => "Zrzuty ekranu",
                 "drafts" => "Szkice",
                 "trash" => "Kosz",
                 "favorites" => "Ulubione",
@@ -586,7 +607,7 @@ impl Gui {
             } else {
                 format!(
                     "{}, {}",
-                    text::clips_label(self.shown.len()),
+                    text::items_label(&self.shown),
                     text::human_size(size)
                 )
             }
@@ -595,7 +616,11 @@ impl Gui {
         lib.set_filtered(q.filtered());
         lib.set_selected(self.selected.len() as i32);
         lib.set_selected_text(
-            format!("Zaznaczono {}", text::clips_label(self.selected.len())).into(),
+            format!(
+                "Zaznaczono {}",
+                text::items_label(self.picked(&self.selected))
+            )
+            .into(),
         );
         self.show_filters(&lib);
 
@@ -651,7 +676,8 @@ impl Gui {
             self.headed = headed;
         }
 
-        let mut newest: Vec<&ClipRecord> = self.status.clips.iter().collect();
+        let videos = |c: &&ClipRecord| c.kind != ClipKind::Screenshot;
+        let mut newest: Vec<&ClipRecord> = self.status.clips.iter().filter(videos).collect();
         newest.sort_by_key(|c| std::cmp::Reverse(c.created_unix_ms));
         let recent: Vec<_> = newest
             .iter()
@@ -770,7 +796,16 @@ impl Gui {
         let edit = self.ui.global::<Edit>();
         edit.set_title(item.title.clone());
         edit.set_share_text(item.primary.clone());
-        let mut details = vec![("Długość", item.duration.to_string())];
+        let picture = c.kind == ClipKind::Screenshot;
+        let mut details = Vec::new();
+        if picture {
+            let size = self.ui.global::<crate::gui::Player>().get_frame().size();
+            if size.width > 0 {
+                details.push(("Obraz", format!("{}×{}", size.width, size.height)));
+            }
+        } else {
+            details.push(("Długość", item.duration.to_string()));
+        }
         if let Some(i) = self.viewer.info() {
             details.push((
                 "Obraz",
@@ -779,15 +814,17 @@ impl Gui {
             details.push(("Kodek", i.codec.to_uppercase()));
         }
         details.push(("Rozmiar", item.size.to_string()));
-        details.push((
-            "Dźwięk",
-            match c.audio_tracks {
-                0 => "brak".into(),
-                1 => "1 ścieżka".into(),
-                2 => "gra i mikrofon".into(),
-                n => format!("{n} ścieżki"),
-            },
-        ));
+        if !picture {
+            details.push((
+                "Dźwięk",
+                match c.audio_tracks {
+                    0 => "brak".into(),
+                    1 => "1 ścieżka".into(),
+                    2 => "gra i mikrofon".into(),
+                    n => format!("{n} ścieżki"),
+                },
+            ));
+        }
         details.push(("Status", item.status_text.to_string()));
         if !c.albums.is_empty() {
             details.push(("Albumy", c.albums.join(", ")));
@@ -894,6 +931,10 @@ impl Gui {
     fn open_player(&mut self, id: &str) {
         let Some(c) = self.clip(id) else { return };
         self.reset_stage();
+        if c.kind == ClipKind::Screenshot {
+            self.open_picture(c);
+            return;
+        }
         let edit = c
             .edit
             .unwrap_or_else(|| ClipEdit::whole(c.duration_ms))
@@ -902,6 +943,49 @@ impl Gui {
             .global::<crate::gui::Player>()
             .set_duration(edit.length_ms() as f32 / 1000.0);
         self.viewer.load(&c.path, edit, true, true);
+    }
+
+    fn open_picture(&mut self, c: ClipRecord) {
+        self.ui
+            .global::<crate::gui::Player>()
+            .set_frame(Image::default());
+        std::thread::spawn(move || {
+            let picture = decode(&c.path);
+            post(move |g| {
+                if g.place() != Place::new("clip", &c.id) {
+                    return;
+                }
+                let player = g.ui.global::<crate::gui::Player>();
+                match picture {
+                    Some(p) => {
+                        player.set_frame(Image::from_rgba8(p));
+                        player.set_has_frame(true);
+                        g.refresh_open_clip();
+                    }
+                    None => player.set_error("Plik jest uszkodzony albo go nie ma.".into()),
+                }
+            });
+        });
+    }
+
+    fn copy_picture(path: PathBuf) {
+        std::thread::spawn(move || {
+            let picture = decode(&path);
+            post(move |g| {
+                let Some(p) = picture else {
+                    g.toast("error", "Nie skopiowano: plik jest uszkodzony.", None);
+                    return;
+                };
+                let data = arboard::ImageData {
+                    width: p.width() as usize,
+                    height: p.height() as usize,
+                    bytes: p.as_bytes().into(),
+                };
+                if g.clipboard(|c| c.set_image(data)) {
+                    g.toast("ok", "Obraz skopiowany. Wklej go przez Ctrl+V.", None);
+                }
+            });
+        });
     }
 
     fn signal(&mut self, signal: Signal) {
@@ -965,6 +1049,7 @@ impl Gui {
             text: text.into(),
             kind: kind.into(),
             clip: clip.map(|c| c.id.clone()).unwrap_or_default().into(),
+            picture: clip.is_some_and(|c| c.kind == ClipKind::Screenshot),
             primary: clip.map_or("", |c| self.primary_text(c)).into(),
         });
         slint::Timer::single_shot(TOAST_TIME, move || with(|g| g.dismiss(id)));
@@ -1032,6 +1117,19 @@ impl Gui {
                 "Nagrywanie zatrzymało się: {}",
                 text::translate(&m)
             )),
+            EngineEvent::ScreenshotSaved(c) => {
+                self.signal_sound(Sound::Saved);
+                let text = format!("Zapisano zrzut ekranu: {}", c.title);
+                self.toast("ok", &text, Some(&c));
+                self.notice("ok", &text, &c.id);
+            }
+            EngineEvent::ScreenshotFailed(m) => {
+                self.signal_sound(Sound::Failed);
+                self.problem(&format!(
+                    "Nie zapisano zrzutu ekranu: {}",
+                    text::translate(&m)
+                ));
+            }
             EngineEvent::RecordingStarted => {
                 self.toast("info", "Zaczęto długie nagranie.", None);
             }
@@ -1114,7 +1212,13 @@ impl Gui {
         let clip = self.clip(id);
         match action {
             "open" if clip.is_some() => self.go(Place::new("clip", id)),
-            "edit" if clip.is_some() => self.go(Place::new("editor", id)),
+            "edit"
+                if clip
+                    .as_ref()
+                    .is_some_and(|c| c.kind != ClipKind::Screenshot) =>
+            {
+                self.go(Place::new("editor", id))
+            }
             "primary" => self.share(id),
             "cancel" => self.send(Command::CancelTransfer(id.into())),
             "select" => {
@@ -1190,7 +1294,7 @@ impl Gui {
             "empty-trash" => {
                 let text = format!(
                     "Z dysku zniknie {}. Tego nie da się cofnąć.",
-                    text::clips_label(self.status.trash.len())
+                    text::items_label(&self.status.trash)
                 );
                 self.dialog("empty-trash", Vec::new(), "", &text);
             }
@@ -1200,6 +1304,10 @@ impl Gui {
 
     fn share(&mut self, id: &str) {
         let Some(c) = self.clip(id) else { return };
+        if c.kind == ClipKind::Screenshot {
+            Self::copy_picture(c.path);
+            return;
+        }
         if c.link.is_some() || self.cloud_ready() {
             if c.link.is_none() {
                 self.toast("info", "Przygotowuję link. Skopiuje się sam.", None);
@@ -1220,7 +1328,7 @@ impl Gui {
         let text = if ids.len() == 1 {
             "Klip przeniesiony do kosza.".to_owned()
         } else {
-            format!("W koszu: {}.", text::clips_label(ids.len()))
+            format!("W koszu: {}.", text::items_label(self.picked(&ids)))
         };
         if self.place().view == "clip" && self.place().clip == ids[0] {
             // Windows does not move a file that a decoder still reads.
@@ -1275,7 +1383,7 @@ impl Gui {
         let text = match ids.as_slice() {
             [] => return,
             [id] => self.clip(id).map(|c| c.title).unwrap_or_default(),
-            _ => text::clips_label(ids.len()),
+            _ => text::items_label(self.picked(&ids)),
         };
         self.dialog("albums", ids, "", &text);
         self.show_album_choices();
@@ -1479,7 +1587,9 @@ impl Gui {
         let is = |k: Key| SharedString::from(k) == text;
         let place = self.place();
         let editing = self.editing.is_some();
-        let watching = editing || place.view == "clip";
+        let opened = place.view == "clip";
+        let picture = opened && self.is_picture(&place.clip);
+        let watching = editing || opened;
         let app = self.ui.global::<App>();
         if ctrl {
             match text.to_lowercase().as_str() {
@@ -1546,6 +1656,9 @@ impl Gui {
             return false;
         }
         let lower = text.to_lowercase();
+        if picture && lower != "f" {
+            return false;
+        }
         if is(Key::Space) || lower == "k" {
             self.viewer.toggle();
         } else if is(Key::LeftArrow) || is(Key::RightArrow) {
@@ -1573,6 +1686,11 @@ impl Gui {
         self.show_position();
         true
     }
+}
+
+/// Pixels can go to another thread, an image cannot.
+fn decode(path: &Path) -> Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>> {
+    Image::load_from_path(path).ok()?.to_rgba8()
 }
 
 fn open_path(path: &Path) {
@@ -1635,6 +1753,7 @@ fn connect(ui: &MainWindow) {
     app.on_save_clip(|| with(|g| g.send(Command::SaveClip { seconds: None })));
     app.on_toggle_capture(|| with(Gui::toggle_capture));
     app.on_toggle_recording(|| with(Gui::toggle_recording));
+    app.on_take_screenshot(|| with(|g| g.send(Command::TakeScreenshot)));
     app.on_dismiss(|id| with(|g| g.dismiss(id)));
     app.on_notices_seen(|| {
         with(|g| {

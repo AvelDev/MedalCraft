@@ -67,14 +67,15 @@ struct Source {
 }
 
 fn build_source(
-    config: &VideoConfig,
+    target: &CaptureTarget,
+    bound: (u32, u32),
+    fps: u32,
+    draw_cursor: bool,
     os: HostOs,
     display_size: Option<(u32, u32)>,
 ) -> Result<Source> {
-    let fps = config.fps;
-    let bound = (config.width, config.height);
-    let cursor = u8::from(config.draw_cursor);
-    match (&config.target, os) {
+    let cursor = u8::from(draw_cursor);
+    match (target, os) {
         (CaptureTarget::TestPattern, _) => {
             let (w, h) = if bound.0 == 0 { (1280, 720) } else { bound };
             // `-re` paces the synthetic source like a live capture device.
@@ -156,7 +157,7 @@ fn build_source(
                 "-draw_mouse".into(),
                 cursor.to_string(),
             ];
-            if let CaptureTarget::Window(id) = &config.target {
+            if let CaptureTarget::Window(id) = target {
                 args.extend(["-window_id".into(), parse_handle(id)?.to_string()]);
             }
             args.extend(["-i".into(), display]);
@@ -320,7 +321,14 @@ pub fn build_args(
     os: HostOs,
     display_size: Option<(u32, u32)>,
 ) -> Result<(Vec<String>, String)> {
-    let source = build_source(config, os, display_size)?;
+    let source = build_source(
+        &config.target,
+        (config.width, config.height),
+        config.fps,
+        config.draw_cursor,
+        os,
+        display_size,
+    )?;
     let mut args: Vec<String> = ["-loglevel", "warning", "-nostats"]
         .iter()
         .map(|s| s.to_string())
@@ -353,6 +361,24 @@ pub fn build_args(
         .map(|s| s.to_string()),
     );
     Ok((args, format!("{} → {name}", source.label)))
+}
+
+/// Arguments for a single picture in full size, as PNG on the standard output.
+pub(crate) fn picture_args(
+    target: &CaptureTarget,
+    draw_cursor: bool,
+    os: HostOs,
+) -> Result<Vec<String>> {
+    let source = build_source(target, (0, 0), 60, draw_cursor, os, None)?;
+    let filter = match source.frames {
+        Frames::D3d11 => "hwdownload,format=bgra,format=rgb24",
+        Frames::Cpu => "format=rgb24",
+    };
+    let mut args: Vec<String> = vec!["-loglevel".into(), "error".into()];
+    args.extend(source.args);
+    args.extend(["-an", "-frames:v", "1", "-vf", filter, "-c:v", "png"].map(String::from));
+    args.extend(["-f", "image2pipe", "pipe:1"].map(String::from));
+    Ok(args)
 }
 
 /// Converts demuxed PES packets into session-clock `EncodedPacket`s.
@@ -824,6 +850,16 @@ mod tests {
         );
         let a = joined(&c, HostOs::Windows, None);
         assert!(a.contains("-vf hwmap=derive_device=qsv,format=qsv -c:v h264_qsv"));
+    }
+
+    #[test]
+    fn a_picture_has_the_full_size_of_its_source() {
+        let args = |t| picture_args(&t, true, HostOs::Windows).unwrap().join(" ");
+        let display = args(CaptureTarget::Display("1".into()));
+        assert!(display.contains("ddagrab=output_idx=1:framerate=60:draw_mouse=1 "));
+        assert!(display.contains("-frames:v 1 -vf hwdownload,format=bgra,format=rgb24"));
+        let window = args(CaptureTarget::Window("hwnd:16".into()));
+        assert!(window.contains("gfxcapture=hwnd=16:") && !window.contains("resize_mode"));
     }
 
     #[test]

@@ -3,7 +3,10 @@ use crate::{
     media::{Clip, Codec, EncodedPacket, MuxOptions, ProcessIdentity},
 };
 use async_trait::async_trait;
-use std::{path::PathBuf, time::Duration};
+use std::{
+    path::{Path, PathBuf},
+    time::Duration,
+};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
@@ -164,6 +167,13 @@ pub trait VideoCapturer: Send {
 pub trait HardwareEncoder: Send + Sync {
     /// Probe runtime drivers, device and codec support. No silent software fallback.
     fn capabilities(&self) -> Result<Vec<EncoderCapability>>;
+}
+
+#[async_trait]
+pub trait FrameGrabber: Send + Sync {
+    /// Save one picture of the target in its full size as PNG. Works next to a running
+    /// capture and without one. After an error there is no file.
+    async fn grab(&self, target: CaptureTarget, cursor: bool, to: &Path) -> Result<()>;
 }
 
 #[async_trait]

@@ -12,6 +12,8 @@ pub enum ClipKind {
     Clip,
     /// Recorded from start to stop.
     Recording,
+    /// A picture, not a video.
+    Screenshot,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

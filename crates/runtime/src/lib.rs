@@ -8,6 +8,7 @@ use medalcraft_capture::{
     library::FsClipLibrary,
     mux::FfmpegClipMuxer,
     record::FfmpegRecorder,
+    screenshot::FfmpegFrameGrabber,
     video::FfmpegVideoCapturer,
 };
 use medalcraft_core::{
@@ -81,6 +82,7 @@ pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
             Ok(Box::new(ProcessGameDetector::new(catalog, poll)?))
         }),
         muxer: Arc::new(FfmpegClipMuxer::new(ffmpeg.clone())),
+        grabber: Arc::new(FfmpegFrameGrabber::new(ffmpeg.clone())),
         recorder: Arc::new(FfmpegRecorder::new(ffmpeg.clone())),
         editor: Arc::new(FfmpegClipEditor::new(ffmpeg)),
         library: Arc::new(library),

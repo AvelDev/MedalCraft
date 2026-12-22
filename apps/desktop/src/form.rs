@@ -21,6 +21,7 @@ pub struct FormValues {
     pub clip_seconds: i32,
     pub hotkey: String,
     pub recording_hotkey: String,
+    pub screenshot_hotkey: String,
     pub game_audio: i32,
     pub microphone: i32,
     pub mix_audio: bool,
@@ -108,6 +109,7 @@ pub fn from_settings(
         clip_seconds: clamp_i32(s.clips.clip_seconds),
         hotkey: s.clips.hotkey.clone(),
         recording_hotkey: s.hotkeys.recording.clone(),
+        screenshot_hotkey: s.hotkeys.screenshot.clone(),
         game_audio: index_of(
             &[GameAudio::System, GameAudio::Application, GameAudio::Off],
             &s.audio.game_audio,
@@ -174,6 +176,7 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.clips.clip_seconds = to_u32(f.clip_seconds);
     s.clips.hotkey = f.hotkey.trim().to_owned();
     s.hotkeys.recording = f.recording_hotkey.trim().to_owned();
+    s.hotkeys.screenshot = f.screenshot_hotkey.trim().to_owned();
     s.audio.game_audio = pick(
         &[GameAudio::System, GameAudio::Application, GameAudio::Off],
         f.game_audio,
@@ -235,6 +238,7 @@ mod tests {
         s.ui.save_sound = false;
         s.ui.save_sound_volume = 35;
         s.hotkeys.recording = String::new();
+        s.hotkeys.screenshot = "Alt+F2".into();
         let f = from_settings(&s, &mics(), 1);
         assert_eq!((f.trigger, f.target, f.encoder, f.codec), (2, 1, 6, 1));
         assert_eq!((f.resolution, f.game_audio, f.microphone), (0, 2, 3));

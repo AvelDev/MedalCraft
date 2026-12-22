@@ -196,5 +196,6 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Zasobnik | Działa: ikona ze stanem (nagrywa, czeka, błąd) i menu. Zamknięcie okna chowa je tam albo kończy program. Start z systemem od razu do zasobnika |
 | Sygnał zapisu | Działa: dźwięk po zapisie i inny po błędzie, z głośnością; powiadomienie przy schowanym oknie |
 | Długie nagranie | Działa: przycisk z licznikiem na górnym pasku, osobny skrót, filtr „Długie nagrania” |
+| Zrzuty ekranu | Działa: skrót, menu nagrywania i zasobnika, widok „Zrzuty ekranu”, podgląd, „Kopiuj obraz” |
 | Główna, znajomi, profil | Podgląd z przykładowymi danymi; potrzebny osobny serwer |
-| Zrzuty ekranu, limit dysku, redukcja szumów, nakładka | Brak w engine, więc nie ma ich w interfejsie |
+| Limit dysku, redukcja szumów, nakładka | Brak w engine, więc nie ma ich w interfejsie |

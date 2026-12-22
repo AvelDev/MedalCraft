@@ -180,6 +180,15 @@ component RecorderMenu inherits PopupWindow {
                     root.close();
                 }
             }
+            Btn {
+                text: "Zrób zrzut ekranu";
+                icon: Icons.camera;
+                enabled: App.engine-ready;
+                clicked => {
+                    App.take-screenshot();
+                    root.close();
+                }
+            }
         }
     }
 }
@@ -698,9 +707,9 @@ export component MainWindow inherits Window {
                             Btn {
                                 small: true;
                                 kind: "pri";
-                                text: "Przytnij";
+                                text: t.picture ? "Pokaż" : "Przytnij";
                                 clicked => {
-                                    App.act("edit", t.clip);
+                                    App.act(t.picture ? "open" : "edit", t.clip);
                                     App.dismiss(t.id);
                                 }
                             }

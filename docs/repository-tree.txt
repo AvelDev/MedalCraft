@@ -73,6 +73,7 @@ MedalCraft/
 │   │   │   ├── mux.rs
 │   │   │   ├── record.rs
 │   │   │   ├── replay.rs
+│   │   │   ├── screenshot.rs
 │   │   │   └── video.rs
 │   │   ├── tests/
 │   │   │   └── pipeline.rs

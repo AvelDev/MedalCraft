@@ -403,6 +403,15 @@ export component SettingsView inherits Rectangle {
                     }
                 }
                 Row {
+                    title: "Zrzut ekranu";
+                    text: "Zapisuje obraz PNG w pełnej rozdzielczości, także gdy nic się nie nagrywa.";
+                    HotkeyBox {
+                        label: "Skrót zrzutu ekranu";
+                        optional: true;
+                        value <=> Form.screenshot-hotkey;
+                    }
+                }
+                Row {
                     title: "Bufor powtórek";
                     text: "Jak daleko wstecz może sięgać klip. Dłuższy zajmuje więcej pamięci.";
                     Amount {

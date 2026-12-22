@@ -3,7 +3,7 @@
 use medalcraft_core::{
     Error, Result,
     config::{EncoderChoice, Settings, TargetMode, Trigger},
-    library::ClipLibrary,
+    library::{ClipKind, ClipLibrary},
 };
 use medalcraft_runtime::engine::{
     Command, EngineEvent, EngineHandle, EngineState, StopReason, config as settings_io,
@@ -23,7 +23,7 @@ UŻYCIE:
 
 POLECENIA:
     run                 Nagrywaj w tle (domyślne). Skrót zapisuje klip; w konsoli:
-                        s = zapisz klip, rec = zacznij lub zakończ długie
+                        s = zapisz klip, shot = zrzut ekranu, rec = zacznij lub zakończ długie
                         nagranie, start/stop, status, q = wyjście;
                         chmura: login, logout, upload (wysyła najnowszy klip)
     probe               Sprawdź FFmpeg, enkodery sprzętowe, monitory i audio
@@ -219,6 +219,10 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                     r.path.display()
                 ),
                 EngineEvent::SaveFailed(m) => eprintln!("✖ nie zapisano klipu: {m}"),
+                EngineEvent::ScreenshotSaved(r) => {
+                    println!("✔ zapisano zrzut ekranu: {}", r.path.display());
+                }
+                EngineEvent::ScreenshotFailed(m) => eprintln!("✖ nie zapisano zrzutu ekranu: {m}"),
                 EngineEvent::RecordingStarted => println!("● długie nagranie: start"),
                 EngineEvent::RecordingStopped(reason) => {
                     println!("● długie nagranie: koniec ({})", describe_stop(reason));
@@ -279,6 +283,7 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                     "s" | "save" => handle.send(Command::SaveClip { seconds: None }).await?,
                     "start" => handle.send(Command::StartCapture).await?,
                     "stop" => handle.send(Command::StopCapture).await?,
+                    "shot" => handle.send(Command::TakeScreenshot).await?,
                     "rec" => {
                         let running = handle.status().recording.is_some();
                         handle
@@ -294,14 +299,15 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                     "logout" => handle.send(Command::CloudSignOut).await?,
                     "upload" => {
                         let s = handle.status();
-                        match s.clips.iter().max_by_key(|c| c.created_unix_ms) {
+                        let videos = s.clips.iter().filter(|c| c.kind != ClipKind::Screenshot);
+                        match videos.max_by_key(|c| c.created_unix_ms) {
                             Some(c) => handle.send(Command::UploadClip(c.id.clone())).await?,
                             None => println!("brak klipów do wysłania"),
                         }
                     }
                     "q" | "quit" | "exit" => break,
                     "" => {}
-                    other => println!("nieznane polecenie '{other}' (s, rec, start, stop, status, login, logout, upload, q)"),
+                    other => println!("nieznane polecenie '{other}' (s, shot, rec, start, stop, status, login, logout, upload, q)"),
                 }
             }
         }

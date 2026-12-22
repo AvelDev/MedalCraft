@@ -1,6 +1,9 @@
 //! Polish texts built from engine data. Pure code.
 use chrono::{DateTime, Datelike, Local, NaiveDate, TimeZone};
-use medalcraft_core::hotkey::HotkeyAction;
+use medalcraft_core::{
+    hotkey::HotkeyAction,
+    library::{ClipKind, ClipRecord},
+};
 use medalcraft_engine::{EngineState, EngineStatus};
 
 pub fn human_size(bytes: u64) -> String {
@@ -20,12 +23,30 @@ pub fn human_size(bytes: u64) -> String {
     }
 }
 
-/// Polish plural: 1 klip, 2–4 klipy, 5+ klipów (12–14 use the genitive form).
 pub fn clips_label(n: usize) -> String {
+    plural(n, ["klip", "klipy", "klipów"])
+}
+
+/// Name for a group in which there may be screenshots.
+pub fn items_label<'a>(items: impl IntoIterator<Item = &'a ClipRecord>) -> String {
+    let (mut all, mut pictures) = (0, 0);
+    for c in items {
+        all += 1;
+        pictures += usize::from(c.kind == ClipKind::Screenshot);
+    }
+    match pictures {
+        0 => clips_label(all),
+        n if n == all => plural(n, ["zrzut", "zrzuty", "zrzutów"]),
+        _ => plural(all, ["element", "elementy", "elementów"]),
+    }
+}
+
+/// Polish plural: 1 klip, 2–4 klipy, 5+ klipów (12–14 use the genitive form).
+fn plural(n: usize, [one, few, many]: [&str; 3]) -> String {
     let word = match (n % 10, n % 100) {
-        _ if n == 1 => "klip",
-        (2..=4, r) if !(12..=14).contains(&r) => "klipy",
-        _ => "klipów",
+        _ if n == 1 => one,
+        (2..=4, r) if !(12..=14).contains(&r) => few,
+        _ => many,
     };
     format!("{n} {word}")
 }
@@ -61,7 +82,8 @@ pub fn hotkey_problem(s: &EngineStatus) -> Option<String> {
     let (action, e) = s.hotkey_problems.first()?;
     let name = match action {
         HotkeyAction::ToggleRecording => "długiego nagrania",
-        _ => "zapisu klipu",
+        HotkeyAction::TakeScreenshot => "zrzutu ekranu",
+        HotkeyAction::SaveClip => "zapisu klipu",
     };
     Some(taken(e).unwrap_or_else(|| format!("Skrót {name} nie działa: {e}")))
 }
@@ -203,7 +225,11 @@ pub fn translate(message: &str) -> String {
 /// Replace the end of a message from a known cause on; what precedes it, such as a file
 /// name, stays.
 fn translate_cause(message: &str) -> String {
-    const CAUSES: [(&str, &str); 8] = [
+    const CAUSES: [(&str, &str); 9] = [
+        (
+            "backend error: no picture to take",
+            "Nie ma obrazu do zapisania. Okno gry może być zminimalizowane.",
+        ),
         ("nothing to save yet: ", "Nic nie jest teraz nagrywane."),
         (
             "format error: no video",
@@ -277,6 +303,18 @@ mod tests {
         assert_eq!(clock(3_725.5), "1:02:05,5");
         assert_eq!(human_size(1_572_864), "1,5 MB");
         assert_eq!(human_size(12), "12 B");
+    }
+
+    #[test]
+    fn counts_clips_and_screenshots() {
+        let of = |kind| ClipRecord {
+            kind,
+            ..ClipRecord::default()
+        };
+        let (clip, shot) = (of(ClipKind::Recording), of(ClipKind::Screenshot));
+        assert_eq!(items_label([&clip, &clip]), "2 klipy");
+        assert_eq!(items_label(vec![&shot; 5]), "5 zrzutów");
+        assert_eq!(items_label([&clip, &shot]), "2 elementy");
     }
 
     #[test]

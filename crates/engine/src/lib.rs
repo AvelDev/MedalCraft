@@ -19,11 +19,11 @@ use medalcraft_core::{
     detection::{GameDetector, GameEvent, ProcessInfo},
     edit::{ClipEdit, ClipEditor},
     hotkey::{Hotkey, HotkeyAction, HotkeyService},
-    library::{ClipLibrary, ClipMetadata, ClipPatch, ClipRecord},
-    media::{ClipMuxer, EncodedPacket, StreamRecorder, TrackId},
+    library::{ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord},
+    media::{Clip, ClipMuxer, EncodedPacket, StreamRecorder, TrackId},
     video::{
-        CaptureTarget, EncoderBackend, EncoderCapability, EncoderConfig, ReplayConfig,
-        VideoCapturer, VideoConfig, select_encoder,
+        CaptureTarget, EncoderBackend, EncoderCapability, EncoderConfig, FrameGrabber,
+        ReplayConfig, VideoCapturer, VideoConfig, select_encoder,
     },
 };
 use recording::Recording;
@@ -48,6 +48,7 @@ pub struct EngineServices {
     pub detector: DetectorFactory,
     pub muxer: Arc<dyn ClipMuxer>,
     pub recorder: Arc<dyn StreamRecorder>,
+    pub grabber: Arc<dyn FrameGrabber>,
     pub library: Arc<dyn ClipLibrary>,
     pub editor: Arc<dyn ClipEditor>,
     pub hotkeys: Box<dyn HotkeyService>,
@@ -76,6 +77,8 @@ pub enum Command {
     /// Long recording; starts the capture when nothing is being captured.
     StartRecording,
     StopRecording,
+    /// A picture of what is or would be recorded.
+    TakeScreenshot,
     ReloadSettings(Box<Settings>),
     /// Move to the trash.
     TrashClip(String),
@@ -122,6 +125,8 @@ pub enum EngineEvent {
     GameDetected(String),
     GameExited(String),
     ClipSaved(ClipRecord),
+    ScreenshotSaved(ClipRecord),
+    ScreenshotFailed(String),
     RecordingStarted,
     /// The file is being finished.
     RecordingStopped(StopReason),
@@ -246,6 +251,7 @@ pub(crate) enum Saved {
     Recording(Result<ClipRecord>),
     RecordingEnded(u64, Result<()>),
     Recovered(ClipRecord),
+    Screenshot(Result<ClipRecord>),
 }
 
 const PACKET_QUEUE: usize = 4096;
@@ -271,6 +277,9 @@ pub struct Engine {
     detector_cancel: Option<CancellationToken>,
     muxer: Arc<dyn ClipMuxer>,
     recorder: Arc<dyn StreamRecorder>,
+    grabber: Arc<dyn FrameGrabber>,
+    /// Screenshots being taken.
+    grabbing: usize,
     recording: Option<Recording>,
     /// Recordings started so far; the number is their id.
     recordings: u64,
@@ -378,6 +387,8 @@ impl Engine {
             detector_cancel: None,
             muxer: services.muxer,
             recorder: services.recorder,
+            grabber: services.grabber,
+            grabbing: 0,
             recording: None,
             recordings: 0,
             finishing: HashSet::new(),
@@ -484,6 +495,7 @@ impl Engine {
                 Wake::Game(Some(event)) => self.on_game_event(event).await,
                 Wake::Game(None) => {}
                 Wake::Hotkey(HotkeyAction::SaveClip) => self.save_clip(None),
+                Wake::Hotkey(HotkeyAction::TakeScreenshot) => self.take_screenshot(),
                 Wake::Hotkey(HotkeyAction::ToggleRecording) => {
                     self.toggle_recording().await;
                     self.publish();
@@ -524,6 +536,7 @@ impl Engine {
             }
             Command::SaveClip { seconds } => self.save_clip(seconds),
             Command::StartRecording => self.start_recording().await,
+            Command::TakeScreenshot => self.take_screenshot(),
             Command::StopRecording => self.end_recording(StopReason::User).await,
             Command::ReloadSettings(settings) => self.reload(*settings).await,
             Command::TrashClip(id) => {
@@ -682,10 +695,11 @@ impl Engine {
             }
         };
         let mut bindings = vec![(hotkey, HotkeyAction::SaveClip)];
-        let more = [(
-            &self.settings.hotkeys.recording,
-            HotkeyAction::ToggleRecording,
-        )];
+        let keys = &self.settings.hotkeys;
+        let more = [
+            (&keys.recording, HotkeyAction::ToggleRecording),
+            (&keys.screenshot, HotkeyAction::TakeScreenshot),
+        ];
         // An unreadable one was already rejected by the validation.
         bindings.extend(
             more.into_iter()
@@ -1186,6 +1200,22 @@ impl Engine {
             }
             Saved::Recording(Err(e)) => return self.recording_failed(e.to_string()),
             Saved::RecordingEnded(id, result) => return self.on_recording_ended(id, result).await,
+            Saved::Screenshot(result) => {
+                self.grabbing = self.grabbing.saturating_sub(1);
+                match result {
+                    Ok(record) => {
+                        tracing::info!(path = %record.path.display(), "screenshot saved");
+                        self.emit(EngineEvent::ScreenshotSaved(record));
+                        self.refresh_library().await;
+                        self.publish();
+                    }
+                    Err(e) => {
+                        tracing::error!(error = %e, "screenshot failed");
+                        self.emit(EngineEvent::ScreenshotFailed(e.to_string()));
+                    }
+                }
+                return;
+            }
             Saved::Recovered(record) => {
                 self.emit(EngineEvent::RecordingRecovered(record));
                 self.refresh_library().await;
@@ -1212,10 +1242,41 @@ impl Engine {
         self.publish();
     }
 
+    fn take_screenshot(&mut self) {
+        let game = self.current_game();
+        let target = policy::video_target(&self.settings, game);
+        let metadata = ClipMetadata {
+            game: game.map(|g| g.name.clone()),
+            created_unix_ms: now_unix_ms(),
+            kind: ClipKind::Screenshot,
+        };
+        let cursor = self.settings.capture.draw_cursor;
+        let (library, grabber, tx) = (
+            Arc::clone(&self.library),
+            Arc::clone(&self.grabber),
+            self.save_tx.clone(),
+        );
+        self.grabbing += 1;
+        tokio::spawn(async move {
+            let result = async {
+                let path = library.allocate(&metadata)?;
+                grabber.grab(target, cursor, &path).await?;
+                let picture = Clip {
+                    path,
+                    duration: Duration::ZERO,
+                    tracks: vec![TrackId::VIDEO],
+                };
+                library.add(&picture, metadata).await
+            }
+            .await;
+            let _ = tx.send(Saved::Screenshot(result)).await;
+        });
+    }
+
     /// A clip asked for just before the end must not be lost.
     async fn finish_saves(&mut self) {
         let end = tokio::time::Instant::now() + SAVE_PATIENCE;
-        while self.status.saving > 0 {
+        while self.status.saving > 0 || self.grabbing > 0 {
             match tokio::time::timeout_at(end, self.save_rx.recv()).await {
                 Ok(Some(result)) => self.on_saved(result).await,
                 _ => {

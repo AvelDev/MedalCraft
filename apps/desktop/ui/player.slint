@@ -118,14 +118,20 @@ component Controls inherits Rectangle {
 }
 
 export component ClipView inherits Rectangle {
+    property <bool> picture: Player.clip.kind == "screenshot";
+    function toggle() {
+        if (!self.picture) {
+            Player.toggle();
+        }
+    }
     if App.fullscreen: VerticalLayout {
         Stage {
             rounded: false;
             vertical-stretch: 1;
-            clicked => { Player.toggle(); }
+            clicked => { root.toggle(); }
             double-clicked => { App.fullscreen = false; }
         }
-        VerticalLayout {
+        if !root.picture: VerticalLayout {
             padding-left: 24px;
             padding-right: 24px;
             Controls { }
@@ -143,10 +149,10 @@ export component ClipView inherits Rectangle {
             horizontal-stretch: 1;
             Stage {
                 vertical-stretch: 1;
-                clicked => { Player.toggle(); }
+                clicked => { root.toggle(); }
                 double-clicked => { App.fullscreen = true; }
             }
-            Controls { }
+            if !root.picture: Controls { }
         }
         Rectangle {
             width: root.width > 1040px ? 312px : 248px;
@@ -192,10 +198,15 @@ export component ClipView inherits Rectangle {
                         icon: Icons.x;
                         clicked => { App.act("cancel", Player.clip.id); }
                     }
-                    Btn {
+                    if !root.picture: Btn {
                         text: "Edytuj";
                         icon: Icons.scissors;
                         clicked => { App.act("edit", Player.clip.id); }
+                    }
+                    if root.picture: Btn {
+                        text: "Pełny ekran";
+                        icon: Icons.maximize;
+                        clicked => { App.fullscreen = true; }
                     }
                     Rectangle { height: 10px; }
                     HorizontalLayout {

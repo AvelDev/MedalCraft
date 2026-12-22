@@ -98,7 +98,7 @@ component Opener inherits Press {
     in property <ClipItem> item;
     in property <bool> grid: true;
     property <bool> wanted: grid && Lib.wanted == item.id;
-    label: (item.trashed ? "Przywróć: " : "Odtwórz: ") + item.title;
+    label: (item.trashed ? "Przywróć: " : item.kind == "screenshot" ? "Pokaż: " : "Odtwórz: ") + item.title;
     space-clicks: !grid;
     function take() {
         if (self.wanted) {
@@ -129,6 +129,14 @@ component ClipMenu inherits Menu {
     items: item.trashed ? [
         { id: "restore", text: "Przywróć" },
         { id: "purge", text: "Usuń na zawsze", danger: true },
+    ] : item.kind == "screenshot" ? [
+        { id: "open", text: "Pokaż" },
+        { id: "rename", text: "Zmień nazwę" },
+        { id: "favorite", text: item.favorite ? "Usuń z ulubionych" : "Dodaj do ulubionych" },
+        { id: "albums", text: "Dodaj do albumu" },
+        { id: "reveal", text: "Pokaż w folderze" },
+        { id: "external", text: "Otwórz w innym programie" },
+        { id: "trash", text: "Przenieś do kosza", danger: true },
     ] : [
         { id: "open", text: "Odtwórz" },
         { id: "edit", text: "Edytuj" },
@@ -190,17 +198,17 @@ export component ClipCard inherits Rectangle {
             border-radius: 24px;
             background: #0b0b0ec0;
             Icon {
-                x: 16px;
+                x: root.item.kind == "screenshot" ? 15px : 16px;
                 y: 15px;
-                source: Icons.play-fill;
+                source: root.item.kind == "screenshot" ? Icons.maximize : Icons.play-fill;
                 color: white;
             }
         }
-        if root.item.kind == "recording": Badge {
+        if root.item.kind != "clip": Badge {
             x: 8px;
             y: parent.height - self.height - 8px;
             width: self.preferred-width;
-            text: "Nagranie";
+            text: root.item.kind == "recording" ? "Nagranie" : "Zrzut";
         }
         if root.item.duration != "": Badge {
             x: parent.width - self.width - 8px;
@@ -329,7 +337,7 @@ export component ClipCard inherits Rectangle {
             }
         }
         Rectangle { }
-        if !root.item.trashed: IconBtn {
+        if !root.item.trashed && root.item.kind != "screenshot": IconBtn {
             icon: Icons.scissors;
             tip: "Edytuj";
             clicked => {
@@ -405,14 +413,14 @@ component ClipLine inherits Rectangle {
                 with-game: true;
             }
         }
-        if root.item.kind == "recording": VerticalLayout {
+        if root.item.kind != "clip": VerticalLayout {
             alignment: center;
             Icon {
                 size: 16px;
-                source: Icons.video;
+                source: root.item.kind == "recording" ? Icons.video : Icons.camera;
                 color: T.pri-tx;
                 accessible-role: image;
-                accessible-label: "Nagranie";
+                accessible-label: root.item.kind == "recording" ? "Nagranie" : "Zrzut ekranu";
             }
         }
         Txt {
@@ -513,6 +521,13 @@ export component LibraryPanel inherits Rectangle {
                     count: Lib.count-recordings;
                     active: Lib.section == "recordings";
                     clicked => { Lib.open-section("recordings"); }
+                }
+                SideItem {
+                    text: "Zrzuty ekranu";
+                    icon: Icons.camera;
+                    count: Lib.count-screenshots;
+                    active: Lib.section == "screenshots";
+                    clicked => { Lib.open-section("screenshots"); }
                 }
                 SideItem {
                     text: "Szkice";
@@ -733,6 +748,7 @@ export component LibraryView inherits Rectangle {
                     : Lib.section == "trash" ? "Usunięte klipy trafią tutaj."
                     : Lib.section == "all" ? "W trakcie gry naciśnij " + App.hotkey + ", a ostatnie chwile zapiszą się jako klip."
                     : Lib.section == "recordings" ? "Zacznij długie nagranie przyciskiem na górnym pasku" + (App.recording-hotkey == "" ? "." : " albo skrótem " + App.recording-hotkey + ".")
+                    : Lib.section == "screenshots" ? (App.screenshot-hotkey == "" ? "Zrób zrzut z menu nagrywania na górnym pasku." : "W trakcie gry naciśnij " + App.screenshot-hotkey + ".")
                     : Lib.section == "drafts" ? "Niezapisane zmiany z edytora pojawią się tutaj."
                     : Lib.section == "favorites" ? "Oznacz klip gwiazdką w menu z trzema kropkami."
                     : Lib.section == "uploaded" ? "Tu będą klipy wysłane do Google Drive." : "Dodaj klipy z menu z trzema kropkami.";
@@ -793,7 +809,7 @@ export component LibraryView inherits Rectangle {
             }
         }
     }
-    property <bool> in-album: Lib.section != "all" && Lib.section != "recordings" && Lib.section != "drafts" && Lib.section != "trash" && Lib.section != "favorites" && Lib.section != "uploaded";
+    property <bool> in-album: Lib.section != "all" && Lib.section != "recordings" && Lib.section != "screenshots" && Lib.section != "drafts" && Lib.section != "trash" && Lib.section != "favorites" && Lib.section != "uploaded";
 
     if Lib.selected > 0: Rectangle {
         y: parent.height - 72px;

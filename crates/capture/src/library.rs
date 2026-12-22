@@ -22,6 +22,8 @@ use std::{
 
 const META_DIR: &str = ".medalcraft";
 const CLIP_EXTENSIONS: [&str; 5] = ["mp4", "mkv", "ts", "webm", "mov"];
+/// Only screenshots of this program: other pictures in the folder are not clips.
+const PICTURE_EXTENSION: &str = "png";
 const RECORDINGS: &str = "recordings";
 const IMPORT_FOLDER: &str = "Zaimportowane";
 /// An unfinished import older than this was left by a closed application.
@@ -126,6 +128,11 @@ pub fn sanitize_name(name: &str) -> String {
     out
 }
 
+fn is_picture(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case(PICTURE_EXTENSION))
+}
+
 fn now_ms() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -141,14 +148,18 @@ fn local_stamp(unix_ms: u64) -> String {
         .unwrap_or_else(|| unix_ms.to_string())
 }
 
-/// Unused `<prefix> <date>.mp4` in a folder, which exists afterwards.
+/// Unused `<prefix> <date>` with the extension of the kind in a folder, which exists afterwards.
 fn free_name(dir: &Path, prefix: &str, metadata: &ClipMetadata) -> Result<PathBuf> {
     std::fs::create_dir_all(dir)?;
     let stamp = local_stamp(metadata.created_unix_ms);
+    let extension = match metadata.kind {
+        ClipKind::Screenshot => PICTURE_EXTENSION,
+        ClipKind::Clip | ClipKind::Recording => "mp4",
+    };
     (1..1000)
         .map(|n| match n {
-            1 => dir.join(format!("{prefix} {stamp}.mp4")),
-            n => dir.join(format!("{prefix} {stamp} ({n}).mp4")),
+            1 => dir.join(format!("{prefix} {stamp}.{extension}")),
+            n => dir.join(format!("{prefix} {stamp} ({n}).{extension}")),
         })
         .find(|p| !p.exists())
         .ok_or_else(|| Error::Storage("could not allocate a unique clip name".into()))
@@ -415,7 +426,14 @@ impl FsClipLibrary {
         };
         let status = ffmpeg
             .command()
-            .args(["-loglevel", "error", "-nostdin", "-ss", seek, "-i"])
+            .args(["-loglevel", "error", "-nostdin"])
+            // Read by its content; a "%" in the name would be taken for a pattern.
+            .args(if is_picture(clip) {
+                ["-f", "png_pipe"]
+            } else {
+                ["-ss", seek]
+            })
+            .arg("-i")
             .arg(clip)
             .args(["-frames:v", "1", "-vf", "scale=640:-2", "-q:v", "5", "-y"])
             .arg(thumb)
@@ -436,6 +454,7 @@ impl FsClipLibrary {
             p.extension()
                 .and_then(|e| e.to_str())
                 .is_some_and(|e| CLIP_EXTENSIONS.contains(&e.to_ascii_lowercase().as_str()))
+                || is_picture(p)
         };
         let hidden = |p: &Path| {
             p.file_name()
@@ -482,7 +501,7 @@ impl FsClipLibrary {
         let mut before = std::mem::take(&mut *known);
         self.scan()
             .into_iter()
-            .map(|(id, path, meta)| {
+            .filter_map(|(id, path, meta)| {
                 let key = Self::key(&id);
                 let name = format!("{key}.json");
                 let sidecar = sidecars.get(&name).and_then(|stamp| {
@@ -493,11 +512,14 @@ impl FsClipLibrary {
                     known.insert(name, (*stamp, sidecar.clone()));
                     Some(sidecar)
                 });
+                if sidecar.is_none() && is_picture(&path) {
+                    return None;
+                }
                 let sidecar = sidecar.unwrap_or_else(|| Self::foreign_sidecar(&path, &meta));
                 let thumb = thumbs
                     .contains_key(&format!("{key}.jpg"))
                     .then(|| self.thumb_path(&id));
-                Self::describe(id, path, meta.len(), sidecar, thumb)
+                Some(Self::describe(id, path, meta.len(), sidecar, thumb))
             })
             .collect()
     }
@@ -1109,5 +1131,43 @@ mod tests {
         lib.purge(None).await.unwrap();
         assert!(lib.trashed().await.unwrap().is_empty());
         assert!(lib.restore(&id).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn only_own_screenshots_are_listed_and_old_libraries_open() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = FsClipLibrary::new(dir.path(), None).unwrap();
+        let metadata = ClipMetadata {
+            game: Some("Gra".into()),
+            created_unix_ms: 1_700_000_000_000,
+            kind: ClipKind::Screenshot,
+        };
+        let path = lib.allocate(&metadata).unwrap();
+        assert_eq!(path.extension().unwrap(), "png");
+        std::fs::write(&path, b"x").unwrap();
+        let picture = Clip {
+            path: path.clone(),
+            duration: Duration::ZERO,
+            tracks: vec![medalcraft_core::media::TrackId::VIDEO],
+        };
+        lib.add(&picture, metadata).await.unwrap();
+        std::fs::write(path.with_file_name("okładka.png"), b"x").unwrap();
+        // Written by a version that knew only clips.
+        std::fs::write(path.with_file_name("Stary.mp4"), b"x").unwrap();
+        let old = r#"{"title":"Stary","game":"Gra","created_unix_ms":5,"duration_ms":7,
+            "audio_tracks":1,"favorite":true,"albums":["A"]}"#;
+        std::fs::write(lib.meta_path("Gra/Stary.mp4"), old).unwrap();
+
+        let clips = lib.list().await.unwrap();
+        let kinds: Vec<_> = clips.iter().map(|c| c.kind).collect();
+        assert_eq!(kinds, [ClipKind::Screenshot, ClipKind::Clip]);
+        assert_eq!((clips[1].duration_ms, clips[1].favorite), (7, true));
+
+        let renamed = lib.rename(&clips[0].id, "Zachód").await.unwrap();
+        assert_eq!(renamed.id, "Gra/Zachód.png");
+        lib.trash(&renamed.id).await.unwrap();
+        assert_eq!(lib.trashed().await.unwrap()[0].kind, ClipKind::Screenshot);
+        lib.restore(&renamed.id).await.unwrap();
+        assert_eq!(lib.list().await.unwrap().len(), 2);
     }
 }

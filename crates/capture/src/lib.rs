@@ -9,5 +9,6 @@ pub mod library;
 pub mod mux;
 pub mod record;
 pub mod replay;
+pub mod screenshot;
 pub mod ts;
 pub mod video;

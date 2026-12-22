@@ -24,6 +24,7 @@ prawdziwego konta.
 - „Kopiuj plik” wkłada gotowy klip do schowka, więc na czacie wystarczy Ctrl+V.
 - Zamknięte okno chowa się do zasobnika, a nagrywanie i skrót działają dalej. Program może też startować z systemem (Ustawienia → Aplikacja).
 - Długie nagranie (Shift+F8) zapisuje cały mecz obok klipów. Potem można z niego wyciąć klipy w edytorze.
+- Zrzut ekranu (Ctrl+F8) zapisuje PNG w pełnej rozdzielczości, także bez włączonego nagrywania.
 - Dźwięk potwierdza zapis klipu w grze, a inny oznacza błąd. Przy schowanym oknie przychodzi też powiadomienie.
 - Strona główna, znajomi i profil to podgląd z przykładowymi danymi; serwera społeczności
   jeszcze nie ma. Wyłącza go Ustawienia → Aplikacja.

@@ -269,6 +269,18 @@ impl StreamRecorder for LineRecorder {
     }
 }
 
+/// Writes the name of the target instead of a picture.
+struct NoteGrabber;
+#[async_trait]
+impl FrameGrabber for NoteGrabber {
+    async fn grab(&self, target: CaptureTarget, _cursor: bool, to: &std::path::Path) -> Result<()> {
+        if target == CaptureTarget::Display("7".into()) {
+            return Err(Error::backend("no picture to take"));
+        }
+        Ok(std::fs::write(to, format!("{target:?}"))?)
+    }
+}
+
 #[derive(Clone, Default)]
 struct HotkeyControl {
     sender: Arc<Mutex<Option<mpsc::Sender<HotkeyAction>>>>,
@@ -367,6 +379,7 @@ fn harness_in(dir: tempfile::TempDir, settings: Settings, muxer: FileMuxer) -> H
         detector: Box::new(move |_| Ok(Box::new(ScriptedDetector(Arc::clone(&slot))))),
         muxer: Arc::new(muxer),
         recorder: Arc::new(LineRecorder),
+        grabber: Arc::new(NoteGrabber),
         library: Arc::new(library),
         editor: Arc::new(CopyEditor),
         hotkeys: Box::new(FakeHotkeys(hotkeys.clone())),
@@ -455,7 +468,7 @@ async fn games_trigger_records_saves_and_stops() {
     assert_eq!(h.video.starts.load(Ordering::SeqCst), 0);
     assert_eq!(
         h.hotkeys.registered.lock().unwrap().as_slice(),
-        ["F8", "Shift+F8"]
+        ["F8", "Shift+F8", "Ctrl+F8"]
     );
 
     h.games
@@ -1147,6 +1160,60 @@ async fn recordings_of_a_killed_application_are_recovered() {
     .await
     .unwrap();
     assert!(library.unfinished().is_empty());
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn screenshots_need_no_capture_and_leave_a_running_one_alone() {
+    let mut settings = Settings::default();
+    settings.detection.trigger = Trigger::Manual;
+    let h = harness(settings.clone());
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "hotkeys", |s| s.hotkey.is_some()).await;
+    let shot = async |events: &mut broadcast::Receiver<EngineEvent>| {
+        press(&h, HotkeyAction::TakeScreenshot).await;
+        next_event(events, |e| {
+            matches!(
+                e,
+                EngineEvent::ScreenshotSaved(_) | EngineEvent::ScreenshotFailed(_)
+            )
+        })
+        .await
+    };
+    let EngineEvent::ScreenshotSaved(first) = shot(&mut events).await else {
+        panic!("no screenshot")
+    };
+    assert_eq!((first.kind, first.game), (ClipKind::Screenshot, None));
+    assert_eq!(h.video.starts.load(Ordering::SeqCst), 0);
+    assert!(!h.handle.status().is_capturing());
+
+    h.games
+        .send(GameEvent::GameStarted(game(5, "Hades II")))
+        .await
+        .unwrap();
+    h.handle.send(Command::StartCapture).await.unwrap();
+    h.handle.send(Command::StartRecording).await.unwrap();
+    wait_for(&h.handle, "recording", |s| s.recording.is_some()).await;
+    let EngineEvent::ScreenshotSaved(second) = shot(&mut events).await else {
+        panic!("no screenshot")
+    };
+    assert_eq!(second.game.as_deref(), Some("Hades II"));
+    let folder = second.path.parent().unwrap();
+    assert_eq!(folder.file_name().unwrap(), "Hades II");
+    let s = h.handle.status();
+    assert!(s.recording.is_some() && s.saving == 0);
+    assert_eq!(h.video.starts.load(Ordering::SeqCst), 1);
+
+    settings.capture.display = 7;
+    let reload = Command::ReloadSettings(Box::new(settings));
+    h.handle.send(reload).await.unwrap();
+    wait_for(&h.handle, "display", |s| s.settings.capture.display == 7).await;
+    assert!(matches!(
+        shot(&mut events).await,
+        EngineEvent::ScreenshotFailed(_)
+    ));
+    let s = wait_for(&h.handle, "library", |s| s.clips.len() == 2).await;
+    assert!(s.clips.iter().all(|c| c.kind == ClipKind::Screenshot));
     finish(h).await;
 }
 

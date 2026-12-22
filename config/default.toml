@@ -26,6 +26,7 @@ mix_audio_on_export = false  # true = one mixed audio track instead of game + mi
 
 [hotkeys]                    # next to clips.hotkey; empty = no hotkey
 recording = "Shift+F8"       # starts and finishes a long recording
+screenshot = "Ctrl+F8"       # full-size PNG in the folder of the game
 
 [audio]
 separate_tracks = true

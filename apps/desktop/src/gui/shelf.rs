@@ -22,7 +22,7 @@ pub enum Sort {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Query {
-    /// all | recordings | drafts | trash | favorites | uploaded | album:<name>
+    /// all | recordings | screenshots | drafts | trash | favorites | uploaded | album:<name>
     pub section: String,
     pub text: String,
     pub game: Option<String>,
@@ -89,6 +89,7 @@ pub fn select(
         .iter()
         .filter(|c| match q.section.as_str() {
             "recordings" => c.kind == ClipKind::Recording,
+            "screenshots" => c.kind == ClipKind::Screenshot,
             "drafts" => c.draft.is_some(),
             "favorites" => c.favorite,
             "uploaded" => c.remote_id.is_some(),

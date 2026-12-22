@@ -72,6 +72,7 @@ impl Gui {
         f.set_clip(v.clip_seconds);
         f.set_hotkey(v.hotkey.into());
         f.set_recording_hotkey(v.recording_hotkey.into());
+        f.set_screenshot_hotkey(v.screenshot_hotkey.into());
         f.set_game_audio(v.game_audio);
         f.set_microphone(v.microphone);
         f.set_mix(v.mix_audio);
@@ -112,6 +113,7 @@ impl Gui {
             clip_seconds: f.get_clip().min(f.get_replay()),
             hotkey: f.get_hotkey().to_string(),
             recording_hotkey: f.get_recording_hotkey().to_string(),
+            screenshot_hotkey: f.get_screenshot_hotkey().to_string(),
             game_audio: f.get_game_audio(),
             microphone: f.get_microphone(),
             mix_audio: f.get_mix(),

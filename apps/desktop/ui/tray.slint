@@ -10,6 +10,7 @@ export component Tray inherits SystemTrayIcon {
     callback save-clip();
     callback toggle-capture();
     callback toggle-recording();
+    callback take-screenshot();
     callback finish();
 
     title: "MedalCraft";
@@ -36,6 +37,11 @@ export component Tray inherits SystemTrayIcon {
             title: root.recording ? "Zakończ długie nagranie" : "Zacznij długie nagranie";
             enabled: root.engine-ready;
             activated => { root.toggle-recording(); }
+        }
+        MenuItem {
+            title: "Zrób zrzut ekranu";
+            enabled: root.engine-ready;
+            activated => { root.take-screenshot(); }
         }
         MenuSeparator { }
         MenuItem {

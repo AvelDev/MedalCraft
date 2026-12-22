@@ -1,0 +1,130 @@
+//! One picture of the screen as PNG. It has its own short FFmpeg process, so it needs no
+//! running capture and does not touch one.
+use crate::{
+    ffmpeg::{Ffmpeg, StderrTail},
+    host::HostOs,
+    video::picture_args,
+};
+use async_trait::async_trait;
+use medalcraft_core::{
+    Error, Result,
+    video::{CaptureTarget, FrameGrabber},
+};
+use std::{
+    io::Read,
+    path::Path,
+    process::Stdio,
+    time::{Duration, Instant},
+};
+
+/// A minimized window gives no pictures at all.
+const PATIENCE: Duration = Duration::from_secs(8);
+const PNG_END: &[u8] = b"IEND\xae\x42\x60\x82";
+
+pub struct FfmpegFrameGrabber {
+    ffmpeg: Ffmpeg,
+}
+
+impl FfmpegFrameGrabber {
+    pub fn new(ffmpeg: Ffmpeg) -> Self {
+        Self { ffmpeg }
+    }
+}
+
+fn grab(ffmpeg: &Ffmpeg, args: Vec<String>, patience: Duration) -> Result<Vec<u8>> {
+    let mut child = ffmpeg
+        .command()
+        .args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    let tail = StderrTail::default();
+    let errors = child.stderr.take().map(|s| tail.spawn_reader(s));
+    let mut stdout = child.stdout.take().expect("stdout piped");
+    let reader = std::thread::spawn(move || {
+        let mut data = Vec::new();
+        stdout.read_to_end(&mut data).map(|_| data)
+    });
+    let end = Instant::now() + patience;
+    let status = loop {
+        match child.try_wait()? {
+            Some(status) => break Some(status),
+            None if Instant::now() > end => {
+                let _ = child.kill();
+                let _ = child.wait();
+                break None;
+            }
+            None => std::thread::sleep(Duration::from_millis(10)),
+        }
+    };
+    let data = reader
+        .join()
+        .map_err(|_| Error::backend("screenshot reader panicked"))??;
+    if let Some(e) = errors {
+        let _ = e.join();
+    }
+    match status {
+        // A half of a picture must not be saved.
+        Some(s) if s.success() && data.ends_with(PNG_END) => Ok(data),
+        None => Err(Error::backend("no picture to take")),
+        _ => Err(Error::backend(
+            tail.summary().unwrap_or_else(|| "no picture".into()),
+        )),
+    }
+}
+
+/// The file appears complete or not at all.
+fn write(data: &[u8], to: &Path) -> Result<()> {
+    let part = to.with_added_extension("part");
+    let result = std::fs::write(&part, data).and_then(|()| std::fs::rename(&part, to));
+    if result.is_err() {
+        let _ = std::fs::remove_file(&part);
+    }
+    Ok(result?)
+}
+
+#[async_trait]
+impl FrameGrabber for FfmpegFrameGrabber {
+    async fn grab(&self, target: CaptureTarget, cursor: bool, to: &Path) -> Result<()> {
+        let args = picture_args(&target, cursor, HostOs::current())?;
+        let (ffmpeg, to) = (self.ffmpeg.clone(), to.to_path_buf());
+        tokio::task::spawn_blocking(move || write(&grab(&ffmpeg, args, PATIENCE)?, &to))
+            .await
+            .map_err(|e| Error::backend(format!("screenshot task: {e}")))?
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn takes_one_complete_picture() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            eprintln!("ffmpeg not available, skipped");
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        // A pattern of the image writer must not be made of the name.
+        let to = dir.path().join("100% %d.png");
+        FfmpegFrameGrabber::new(ffmpeg.clone())
+            .grab(CaptureTarget::TestPattern, false, &to)
+            .await
+            .unwrap();
+        let data = std::fs::read(&to).unwrap();
+        assert!(data.starts_with(b"\x89PNG") && data.ends_with(PNG_END));
+        let size = |at: usize| u32::from_be_bytes(data[at..at + 4].try_into().unwrap());
+        assert_eq!((size(16), size(20)), (1280, 720));
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
+
+        let slow: Vec<String> = "-re -f lavfi -i testsrc2=d=60 -f null -"
+            .split(' ')
+            .map(Into::into)
+            .collect();
+        let e = grab(&ffmpeg, slow, Duration::from_millis(300)).unwrap_err();
+        assert!(e.to_string().contains("no picture to take"), "{e}");
+        let missing = dir.path().join("brak/x.png");
+        assert!(write(b"x", &missing).is_err());
+    }
+}

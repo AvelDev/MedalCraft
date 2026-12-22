@@ -47,6 +47,7 @@ pub fn create() -> Option<Tray> {
     tray.on_save_clip(|| with(|g| g.send(Command::SaveClip { seconds: None })));
     tray.on_toggle_capture(|| with(Gui::toggle_capture));
     tray.on_toggle_recording(|| with(Gui::toggle_recording));
+    tray.on_take_screenshot(|| with(|g| g.send(Command::TakeScreenshot)));
     tray.on_finish(|| with(Gui::quit));
     Some(tray)
 }

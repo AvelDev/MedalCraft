@@ -47,7 +47,7 @@ keyring = { version = "3", features = ["windows-native", "linux-native-sync-pers
 rusqlite = { version = "0.37", features = ["bundled"] }
 slint = { version = "1.19", default-features = false, features = ["std", "backend-winit", "renderer-software", "accessibility", "compat-1-2", "system-tray"] }
 slint-build = "1.19"
-arboard = { version = "3.7", default-features = false }
+arboard = { version = "3.7", default-features = false, features = ["image-data"] }
 cpal = "0.18"
 rfd = "0.17"
 raw-window-handle = "0.6"

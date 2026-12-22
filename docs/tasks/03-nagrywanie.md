@@ -48,7 +48,19 @@ gra i mikrofon, kodowanie na procesorze, okno na niewidocznym pulpicie.
 
 **Gotowe, gdy**
 - [ ] Zrzut z gry na pełnym ekranie nie jest czarny.
-- [ ] Stare biblioteki otwierają się bez migracji ręcznej.
+- [x] Stare biblioteki otwierają się bez migracji ręcznej.
+
+**Wyniki (22.12.2026).** Skrót domyślny to Ctrl+F8 (w prototypie Alt+F1, które zajmuje nakładka NVIDII). Zrzut robi osobny proces FFmpeg
+(`crates/capture/src/screenshot.rs`), ale prawdziwego ekranu jeszcze nie sprawdzono: wszystkie próby używały obrazu testowego.
+
+- Od skrótu do pliku PNG minęło 0,35 s bez nagrywania i 0,33 s w trakcie długiego nagrania. Nagranie zostało jednym plikiem.
+- Metadane bez pola `kind` czytają się jako klip, z ulubionymi i albumami. Obcy PNG w folderze gry nie trafia do biblioteki
+  (`only_own_screenshots_are_listed_and_old_libraries_open`).
+- Bez sesji i w trakcie nagrania: `screenshots_need_no_capture_and_leave_a_running_one_alone`.
+- Zrzut nie ma edycji, odtwarzania ani wysyłki. Na liście, w podglądzie i w powiadomieniu jest „Kopiuj obraz”.
+
+**Zostało dla człowieka:** w grze na pełnym ekranie (także w trybie wyłącznym) naciśnij Ctrl+F8. Zrzut ma pokazać grę i mieć
+rozdzielczość monitora. Sprawdź to samo przy włączonym nagrywaniu monitora i okna gry oraz przy HDR.
 
 ## 3.3 Limit dysku i sprzątanie
 

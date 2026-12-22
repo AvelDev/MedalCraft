@@ -131,6 +131,7 @@ pub enum HotkeyAction {
     SaveClip,
     /// Start or finish a long recording.
     ToggleRecording,
+    TakeScreenshot,
 }
 
 /// Registers global hotkeys and forwards presses. Implementations own their OS thread.

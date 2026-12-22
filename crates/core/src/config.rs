@@ -139,12 +139,15 @@ impl Default for ClipSettings {
 pub struct HotkeySettings {
     /// Starts and finishes a long recording.
     pub recording: String,
+    /// Saves a picture of the game.
+    pub screenshot: String,
 }
 
 impl HotkeySettings {
     fn all(&self) -> impl Iterator<Item = &str> {
-        [self.recording.trim()]
+        [&self.recording, &self.screenshot]
             .into_iter()
+            .map(|h| h.trim())
             .filter(|h| !h.is_empty())
     }
 }
@@ -153,6 +156,7 @@ impl Default for HotkeySettings {
     fn default() -> Self {
         Self {
             recording: "Shift+F8".into(),
+            screenshot: "Ctrl+F8".into(),
         }
     }
 }
