@@ -20,6 +20,29 @@ Znalezione błędy naprawiaj w ramach taska.
 - [ ] Nagrywanie samo startuje z grą i kończy się po jej zamknięciu.
 - [ ] Zapisany jest spadek FPS w grze i zużycie CPU/GPU z nagrywaniem i bez.
 
+**Wyniki (22.12.2026).** Zamiast gry użyty był program testowy D3D11 (animacja z zakodowanym czasem
+i dźwiękiem), więc kryteria zostają otwarte. Na nim wszystkie trzy są spełnione. Sprzęt: RTX 4070, Ryzen 5 7600,
+1920×1080 przy 119 Hz, H.264 NVENC, 60 kl./s.
+
+| Przypadek | Źródło | Kl./s w klipie | Najdłuższa przerwa | Klip zaczyna się przed skrótem |
+| --- | --- | --- | --- | --- |
+| Pełny ekran | ekran / okno gry | 59,4 / 60,1 | 33 / 17 ms | 15,3 s |
+| Bez ramki | ekran / okno gry | 59,5 / 60,1 | 33 / 17 ms | 15,3 s |
+| Zwykłe okno | ekran / okno gry | 59,9 / 58,9 | 50 / 33 ms | 15,3 s |
+
+- Start 1,8 s po uruchomieniu programu, koniec do 1 s po zamknięciu.
+- FPS programu przy GPU zajętym w 90%: 72,5 bez nagrywania i 72,4 z nagrywaniem. Rejestrator: 0,2–1,1% CPU,
+  170–190 MB RAM, 0–3 p.p. GPU, 9–16 p.p. układu NVENC. W tle przez cały czas nagrywała druga kopia MedalCraft
+  użytkownika, więc punkt odniesienia nie jest czysty.
+- Poprawione: zamknięcie okna gry zgłaszało błąd nagrywania; wyjście z pełnego ekranu (Alt+Tab) kasowało bufor;
+  okno gry otwarte później niż proces powodowało nagrywanie całego ekranu do końca sesji.
+- BongoCat nie jest grą: programy ze sklepów, które nie są grami, są na liście `STORE_TOOLS` w `catalog.rs`.
+  Kto chce je nagrywać, dopisuje je do `extra_games`.
+- Po zmianie rozmiaru okna w trakcie obraz jest przy lewej krawędzi, a reszta kadru jest czarna (tak działa `gfxcapture`).
+
+**Do sprawdzenia przez człowieka:** prawdziwa gra w trzech trybach, w tym zmiana rozdzielczości w jej ustawieniach
+podczas nagrywania (test wymagałby zmiany ustawień ekranu), oraz FPS w grze bez innych programów w tle.
+
 ## 1.2 Dźwięk w klipie, odtwarzaczu i edytorze
 
 **Stan:** ścieżki trafiają do pliku, ale nikt nie ocenił dźwięku ze słuchu.

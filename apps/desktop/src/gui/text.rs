@@ -87,7 +87,11 @@ pub fn when(unix_ms: u64, now: DateTime<Local>) -> String {
 
 /// Warnings of the engine are English log texts with stable beginnings.
 pub fn translate(message: &str) -> String {
-    const PREFIXES: [(&str, &str); 30] = [
+    const PREFIXES: [(&str, &str); 31] = [
+        (
+            "game window capture failed, recording the display instead: ",
+            "Nie udało się nagrać okna gry, więc nagrywam cały ekran: ",
+        ),
         ("cannot import the file: ", "Nie zaimportowano pliku: "),
         ("cannot delete clip: ", "Nie usunięto klipu: "),
         ("cannot create clip file: ", "Nie utworzono pliku klipu: "),

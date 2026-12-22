@@ -130,6 +130,30 @@ const NON_GAME_FOLDERS: &[&str] = &[
     "epic online services",
 ];
 
+/// Programs sold in game stores that are not games. They often run all day, so taking
+/// them for a game would mean recording without a break. `extra_games` overrides this.
+const STORE_TOOLS: &[&str] = &[
+    "3dmark",
+    "aseprite",
+    "blender",
+    "bongocat",
+    "borderless gaming",
+    "crosshair x",
+    "desktop mate",
+    "displayfusion",
+    "fpsvr",
+    "godot engine",
+    "krita",
+    "lossless scaling",
+    "obs studio",
+    "ovr toolkit",
+    "rivatuner statistics server",
+    "soundpad",
+    "vtube studio",
+    "wallpaper_engine",
+    "xsoverlay",
+];
+
 #[derive(Clone, Debug, Default)]
 pub struct GameCatalog {
     known: HashMap<String, String>,
@@ -221,7 +245,10 @@ impl GameCatalog {
                     .next()
                     .unwrap_or("");
                 let lower = folder.to_lowercase();
-                if folder.is_empty() || NON_GAME_FOLDERS.iter().any(|n| lower.starts_with(n)) {
+                if folder.is_empty()
+                    || NON_GAME_FOLDERS.iter().any(|n| lower.starts_with(n))
+                    || STORE_TOOLS.contains(&lower.as_str())
+                {
                     return None;
                 }
                 return make(folder.to_owned());
@@ -361,6 +388,14 @@ mod tests {
                 "RiotClientServices.exe",
                 r"C:\Riot Games\Riot Client\RiotClientServices.exe",
             ),
+            (
+                "BongoCat.exe",
+                r"C:\Program Files (x86)\Steam\steamapps\common\BongoCat\BongoCat.exe",
+            ),
+            (
+                "wallpaper64.exe",
+                r"D:\steamapps\common\wallpaper_engine\wallpaper64.exe",
+            ),
             ("notepad.exe", r"C:\Windows\notepad.exe"),
             ("javaw.exe", r"C:\Program Files\Java\bin\javaw.exe"),
         ] {
@@ -378,6 +413,10 @@ mod tests {
             "myindie"
         );
         assert_eq!(c.classify(&facts("cs2.exe", r"C:\x\cs2.exe")), None);
+        // Someone who does want to record a desktop pet can still ask for it.
+        let c = GameCatalog::new(&["bongocat.exe".into()], &[]);
+        let cat = facts("BongoCat.exe", r"C:\steamapps\common\BongoCat\BongoCat.exe");
+        assert_eq!(c.classify(&cat).unwrap().name, "BongoCat");
     }
 
     #[test]

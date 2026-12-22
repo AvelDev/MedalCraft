@@ -5,7 +5,7 @@ use medalcraft_capture::{library::FsClipLibrary, replay::GopReplayBuffer};
 use medalcraft_core::{
     audio::{AudioPacket, AudioSource, AudioStream},
     config::Trigger,
-    detection::{GraphicsApi, Runtime},
+    detection::{GameWindow, GraphicsApi, Runtime},
     media::{Clip, Codec, MuxOptions, ProcessIdentity, TrackId},
     video::{CaptureHealth, HardwareEncoder, ReplayBuffer},
 };
@@ -34,6 +34,7 @@ struct VideoControl {
     starts: Arc<AtomicUsize>,
     targets: Arc<Mutex<Vec<CaptureTarget>>>,
     fail_windows: Arc<AtomicBool>,
+    fail_displays: Arc<AtomicBool>,
 }
 
 struct FakeVideo {
@@ -60,6 +61,11 @@ impl VideoCapturer for FakeVideo {
             && self.control.fail_windows.load(Ordering::SeqCst)
         {
             return Err(Error::backend("window not found"));
+        }
+        if matches!(config.target, CaptureTarget::Display(_))
+            && self.control.fail_displays.load(Ordering::SeqCst)
+        {
+            return Err(Error::backend("no display"));
         }
         self.control.starts.fetch_add(1, Ordering::SeqCst);
         self.control.running.store(true, Ordering::SeqCst);
@@ -319,6 +325,10 @@ fn game(pid: u32, name: &str) -> ProcessInfo {
         runtime: Runtime::Native,
         graphics: GraphicsApi::Unknown,
         steam_app_id: None,
+        window: Some(GameWindow {
+            handle: u64::from(pid),
+            minimized: false,
+        }),
     }
 }
 
@@ -454,6 +464,7 @@ async fn capture_fault_restarts_with_backoff() {
     let h = harness(settings);
     let mut events = h.handle.events();
     wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    h.video.fail_displays.store(true, Ordering::SeqCst);
     h.video.running.store(false, Ordering::SeqCst); // device lost
     let e = next_event(&mut events, |e| matches!(e, EngineEvent::CaptureFailed(_))).await;
     assert_eq!(e, EngineEvent::CaptureFailed("fake device lost".into()));
@@ -461,8 +472,76 @@ async fn capture_fault_restarts_with_backoff() {
         matches!(s.state(), EngineState::Faulted(_))
     })
     .await;
+    h.video.fail_displays.store(false, Ordering::SeqCst);
     wait_for(&h.handle, "restarted", |s| s.is_capturing()).await;
     assert_eq!(h.video.starts.load(Ordering::SeqCst), 2);
+    h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+}
+
+/// Entering or leaving full screen ends the display source for a moment.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_lost_picture_resumes_and_keeps_the_buffer() {
+    let mut settings = Settings::default();
+    settings.detection.trigger = Trigger::Always;
+    let h = harness(settings);
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "buffer", |s| {
+        s.buffered > Duration::from_millis(900)
+    })
+    .await;
+    h.video.running.store(false, Ordering::SeqCst);
+    let starts = Arc::clone(&h.video.starts);
+    let s = wait_for(&h.handle, "resumed", |_| starts.load(Ordering::SeqCst) == 2).await;
+    assert!(s.is_capturing());
+    let s = wait_for(&h.handle, "old and new pictures", |s| {
+        s.buffered > Duration::from_millis(1900)
+    })
+    .await;
+    assert!(s.is_capturing() && s.last_error.is_none());
+    while let Ok(e) = events.try_recv() {
+        assert!(!matches!(e, EngineEvent::CaptureFailed(_)), "{e:?}");
+    }
+    h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+}
+
+#[cfg(windows)]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn window_capture_waits_for_the_window_and_ends_with_the_game() {
+    let mut settings = Settings::default();
+    settings.capture.target = medalcraft_core::config::TargetMode::GameWindow;
+    let h = harness(settings);
+    let mut events = h.handle.events();
+    let mut starting = game(9, "Deadlock");
+    let window = starting.window.take();
+    let send = |e: GameEvent| async { h.games.send(e).await.unwrap() };
+    send(GameEvent::GameStarted(starting.clone())).await;
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    starting.window = window;
+    send(GameEvent::WindowChanged(starting.clone())).await;
+    let starts = Arc::clone(&h.video.starts);
+    wait_for(&h.handle, "window", |_| starts.load(Ordering::SeqCst) == 2).await;
+    assert_eq!(
+        *h.video.targets.lock().unwrap(),
+        [
+            CaptureTarget::Display("0".into()),
+            CaptureTarget::Window("hwnd:9".into())
+        ]
+    );
+    // The window closes a moment before the detector notices the exit.
+    h.video.running.store(false, Ordering::SeqCst);
+    tokio::time::sleep(Duration::from_millis(1200)).await;
+    assert!(h.handle.status().is_capturing());
+    send(GameEvent::GameExited(starting.identity)).await;
+    wait_for(&h.handle, "idle", |s| s.state() == EngineState::Idle).await;
+    assert_eq!(starts.load(Ordering::SeqCst), 2);
+    while let Ok(e) = events.try_recv() {
+        assert!(
+            !matches!(e, EngineEvent::CaptureFailed(_) | EngineEvent::Warning(_)),
+            "{e:?}"
+        );
+    }
     h.handle.send(Command::Shutdown).await.unwrap();
     h.task.await.unwrap();
 }
@@ -487,7 +566,7 @@ async fn game_window_falls_back_to_display_and_app_audio_targets_game() {
         assert_eq!(
             targets,
             vec![
-                CaptureTarget::Window("Deadlock.exe".into()),
+                CaptureTarget::Window("hwnd:9".into()),
                 CaptureTarget::Display("0".into())
             ]
         );

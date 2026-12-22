@@ -305,7 +305,9 @@ fn encoder_args(
         s("-bf"),
         s("0"),
         s("-force_key_frames"),
-        format!("expr:gte(t,n_forced*{keyint_s})"),
+        // Counted from the previous one: a pause in the picture (minimized game) must not be
+        // followed by a burst of keyframes that catches up.
+        format!("expr:isnan(prev_forced_t)+gte(t,prev_forced_t+{keyint_s})"),
     ]);
     Ok(args)
 }
@@ -769,7 +771,7 @@ mod tests {
         assert!(!a.contains("hwdownload"));
         assert!(a.contains("-c:v h264_nvenc"));
         assert!(a.contains("-forced-idr 1"));
-        assert!(a.contains("-force_key_frames expr:gte(t,n_forced*2)"));
+        assert!(a.contains("-force_key_frames expr:isnan(prev_forced_t)+gte(t,prev_forced_t+2)"));
         assert!(a.ends_with("-f mpegts -muxdelay 0 -muxpreload 0 -flush_packets 1 pipe:1"));
     }
 

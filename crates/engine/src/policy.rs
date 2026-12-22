@@ -16,15 +16,16 @@ pub fn should_capture(trigger: Trigger, games_running: bool, manual: Option<bool
     })
 }
 
-/// Video target for the current situation. The window target needs a game executable.
+/// Video target for the current situation. The window target needs a window that shows
+/// pictures; the detector reports it later when a game is still starting.
 pub fn video_target(settings: &Settings, game: Option<&ProcessInfo>) -> CaptureTarget {
     let display = CaptureTarget::Display(settings.capture.display.to_string());
     match (settings.capture.target, game) {
         (TargetMode::TestPattern, _) => CaptureTarget::TestPattern,
         (TargetMode::GameWindow, Some(game)) if cfg!(windows) => game
-            .executable
-            .file_name()
-            .map(|f| CaptureTarget::Window(f.to_string_lossy().into_owned()))
+            .window
+            .filter(|w| !w.minimized)
+            .map(|w| CaptureTarget::Window(format!("hwnd:{}", w.handle)))
             .unwrap_or(display),
         _ => display,
     }
@@ -106,7 +107,7 @@ pub fn capture_changed(old: &Settings, new: &Settings) -> bool {
 mod tests {
     use super::*;
     use medalcraft_core::{
-        detection::{GraphicsApi, Runtime},
+        detection::{GameWindow, GraphicsApi, Runtime},
         media::ProcessIdentity,
     };
     use std::path::PathBuf;
@@ -123,6 +124,10 @@ mod tests {
             runtime: Runtime::Native,
             graphics: GraphicsApi::Unknown,
             steam_app_id: None,
+            window: Some(GameWindow {
+                handle: 77,
+                minimized: false,
+            }),
         }
     }
 
@@ -149,7 +154,13 @@ mod tests {
         if cfg!(windows) {
             assert_eq!(
                 video_target(&s, Some(&game())),
-                CaptureTarget::Window("game.exe".into())
+                CaptureTarget::Window("hwnd:77".into())
+            );
+            let mut hidden = game();
+            hidden.window.as_mut().unwrap().minimized = true;
+            assert_eq!(
+                video_target(&s, Some(&hidden)),
+                CaptureTarget::Display("1".into())
             );
         }
     }

@@ -1,4 +1,5 @@
 //! In-memory ring of encoded GOPs plus the audio packets that overlap them.
+use crate::bitstream;
 use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
@@ -23,6 +24,8 @@ pub struct GopReplayBuffer {
     audio_bytes: usize,
     video_bytes: usize,
     dropped: u64,
+    /// SPS/PPS of the stored video. One MP4 track cannot hold two sets.
+    parameter_sets: Vec<u8>,
     muxer: Option<Arc<dyn ClipMuxer>>,
     mux_options: MuxOptions,
 }
@@ -45,6 +48,7 @@ impl GopReplayBuffer {
             audio_bytes: 0,
             video_bytes: 0,
             dropped: 0,
+            parameter_sets: Vec::new(),
             muxer: None,
             mux_options: MuxOptions::default(),
         }
@@ -93,6 +97,22 @@ impl GopReplayBuffer {
         }
     }
 
+    /// A restarted source may encode another picture size; older video is then useless.
+    fn follow_format(&mut self, keyframe: &EncodedPacket) {
+        if !bitstream::has_parameter_sets(keyframe.codec, &keyframe.data) {
+            return;
+        }
+        let sets = bitstream::parameter_sets(keyframe.codec, &keyframe.data);
+        if sets != self.parameter_sets {
+            if !self.gops.is_empty() {
+                tracing::info!("picture format changed; the replay buffer starts again");
+                self.gops.clear();
+                self.video_bytes = 0;
+            }
+            self.parameter_sets = sets;
+        }
+    }
+
     fn pop_gop(&mut self) {
         if let Some(g) = self.gops.pop_front() {
             self.video_bytes -= g.bytes;
@@ -121,6 +141,7 @@ impl ReplayBuffer for GopReplayBuffer {
         let size = packet.data.len();
         if packet.codec.is_video() {
             if packet.keyframe {
+                self.follow_format(&packet);
                 self.gops.push_back(Gop {
                     start: packet.pts.min(packet.dts),
                     end: packet.end(),
@@ -315,6 +336,25 @@ mod tests {
                 .iter()
                 .all(|p| p.codec.is_video())
         );
+    }
+
+    #[test]
+    fn a_new_picture_format_replaces_the_old_video() {
+        let mut b = buffer(10, 1 << 20);
+        let key = |i: u64, sps: u8| {
+            let mut p = video(i, true, 0);
+            let data = [
+                0, 0, 0, 1, 0x67, sps, 0, 0, 0, 1, 0x68, 2, 0, 0, 0, 1, 0x65, 3,
+            ];
+            p.data = data.to_vec().into();
+            p
+        };
+        for i in 0..3 {
+            b.push(key(i, 1)).unwrap();
+        }
+        assert_eq!(b.stats().gops, 3, "the same format continues");
+        b.push(key(3, 9)).unwrap();
+        assert_eq!((b.stats().gops, b.stats().bytes), (1, 18));
     }
 
     #[test]

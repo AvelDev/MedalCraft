@@ -21,6 +21,9 @@ Engine jest jedynym właścicielem lifecycle sesji. Maszyna stanów:
 Idle → AwaitingPermission → Capturing → Saving → Capturing → Stopping → Idle.
 Saving oznacza snapshot w tle; przechwytywanie trwa. Błędy przechodzą do Faulted,
 anulowanie kończy zadania i zwalnia zasoby w ich właściwych wątkach.
+Gdy samo źródło obrazu się skończy (gra zmienia tryb ekranu, okno znika), engine wznawia je
+bez utraty bufora i dźwięku; inny format obrazu zaczyna bufor od nowa. Okno gry wskazuje detektor,
+także gdy pojawi się później niż proces.
 
 ## Własność i wydajność
 

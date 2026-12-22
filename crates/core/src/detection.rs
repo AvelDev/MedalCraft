@@ -19,6 +19,14 @@ pub enum GraphicsApi {
     Unknown,
 }
 
+/// Main window of a game, where the OS lets us see it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct GameWindow {
+    pub handle: u64,
+    /// A minimized window delivers no pictures until it is restored.
+    pub minimized: bool,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct ProcessInfo {
     pub identity: ProcessIdentity,
@@ -30,12 +38,16 @@ pub struct ProcessInfo {
     /// A hint, never proof that the process renders with this API.
     pub graphics: GraphicsApi,
     pub steam_app_id: Option<String>,
+    /// Appears some time after the process and may be replaced while it runs.
+    pub window: Option<GameWindow>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum GameEvent {
     GameStarted(ProcessInfo),
     GameExited(ProcessIdentity),
+    /// The main window of a running game appeared, vanished or was replaced.
+    WindowChanged(ProcessInfo),
     ForegroundChanged(Option<ProcessIdentity>),
     /// Reconcile after a missed event, permission change or compositor restart.
     RescanRequired,

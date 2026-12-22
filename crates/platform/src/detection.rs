@@ -129,9 +129,39 @@ pub fn scan(system: &mut System, catalog: &GameCatalog) -> Vec<ProcessInfo> {
             runtime: class.runtime,
             graphics: graphics_hint(pid),
             steam_app_id: class.steam_app_id,
+            window: None,
         });
     }
+    find_windows(system, &mut games);
     games
+}
+
+/// Assign the largest visible window of each game; child processes count as the game,
+/// because some titles start a small process that launches the real one.
+fn find_windows(system: &System, games: &mut [ProcessInfo]) {
+    #[cfg(all(target_os = "windows", feature = "windows-native"))]
+    if !games.is_empty() {
+        let mut best = vec![0u64; games.len()];
+        for w in crate::windows::game_windows::list() {
+            let mut pid = Some(Pid::from_u32(w.pid));
+            let owner = (0..4).find_map(|_| {
+                let current = pid?;
+                let hit = games
+                    .iter()
+                    .position(|g| g.identity.pid == current.as_u32());
+                pid = system.process(current).and_then(|p| p.parent());
+                hit
+            });
+            if let Some(i) = owner
+                && w.area > best[i]
+            {
+                best[i] = w.area;
+                games[i].window = Some(w.window);
+            }
+        }
+    }
+    #[cfg(not(all(target_os = "windows", feature = "windows-native")))]
+    let _ = (system, games);
 }
 
 /// Diff two scans into ordered start/exit events.
@@ -148,6 +178,16 @@ pub fn diff(previous: &[ProcessInfo], current: &[ProcessInfo]) -> Vec<GameEvent>
             .iter()
             .filter(|g| !before.contains(&g.identity))
             .map(|g| GameEvent::GameStarted(g.clone())),
+    );
+    events.extend(
+        current
+            .iter()
+            .filter(|g| {
+                previous
+                    .iter()
+                    .any(|p| p.identity == g.identity && p.window != g.window)
+            })
+            .map(|g| GameEvent::WindowChanged(g.clone())),
     );
     events
 }
@@ -239,6 +279,7 @@ mod tests {
             runtime: Runtime::Native,
             graphics: GraphicsApi::Unknown,
             steam_app_id: None,
+            window: None,
         }
     }
 
@@ -253,6 +294,21 @@ mod tests {
             vec![GameEvent::GameExited(a.identity), GameEvent::GameStarted(c)]
         );
         assert!(diff(&[], &[]).is_empty());
+    }
+
+    #[test]
+    fn diff_reports_a_late_window_once() {
+        let before = game(1, "A");
+        let mut after = before.clone();
+        after.window = Some(medalcraft_core::detection::GameWindow {
+            handle: 5,
+            minimized: false,
+        });
+        assert_eq!(
+            diff(&[before], std::slice::from_ref(&after)),
+            vec![GameEvent::WindowChanged(after.clone())]
+        );
+        assert!(diff(&[after.clone()], &[after]).is_empty());
     }
 
     #[tokio::test]

@@ -191,7 +191,13 @@ impl EngineHandle {
 struct Session {
     cancel: CancellationToken,
     packets: mpsc::Receiver<EncodedPacket>,
+    /// Handed to a restarted video source; also keeps the channel open.
+    sender: mpsc::Sender<EncodedPacket>,
+    video: VideoConfig,
     started: Instant,
+    /// When the picture was lost; cleared once a new source has been stable.
+    lost: Option<Instant>,
+    resumed: Instant,
 }
 
 enum Wake {
@@ -209,6 +215,8 @@ const PACKET_QUEUE: usize = 4096;
 const PCM_QUEUE: usize = 1024;
 const MAX_BACKOFF: Duration = Duration::from_secs(60);
 const STABLE_SESSION: Duration = Duration::from_secs(30);
+/// How long a lost picture may be replaced without giving up the replay buffer.
+const RECOVERY: Duration = Duration::from_secs(5);
 
 type OpenedUploads = Result<Option<Arc<dyn UploadSink>>>;
 
@@ -419,7 +427,7 @@ impl Engine {
                         tracing::warn!(error = %e, "replay push failed");
                     }
                 }
-                // Every sender is gone (video and audio ended); the tick reports the fault.
+                // The session itself holds a sender, so this does not happen while it lives.
                 Wake::Packet(None) => {}
                 Wake::Game(Some(event)) => self.on_game_event(event).await,
                 Wake::Game(None) => {}
@@ -759,9 +767,7 @@ impl Engine {
             .start(config.clone(), tx.clone(), cancel.clone())
             .await;
         if let (Err(e), CaptureTarget::Window(_)) = (&started, &config.target) {
-            self.warn(format!(
-                "game window capture failed ({e}); recording the display instead"
-            ));
+            self.window_failed(e);
             config.target = policy::display_target(&self.settings);
             started = self
                 .video
@@ -772,6 +778,7 @@ impl Engine {
             cancel.cancel();
             return Err(e);
         }
+        let sender = tx.clone();
         let audio_caps = self.audio_caps().cloned();
         let routes = policy::audio_routes(&self.settings, game.as_ref(), audio_caps.as_ref());
         self.status.audio_tracks = 0;
@@ -785,7 +792,11 @@ impl Engine {
         self.session = Some(Session {
             cancel,
             packets: rx,
+            sender,
+            video: config,
             started: Instant::now(),
+            lost: None,
+            resumed: Instant::now(),
         });
         let pipeline = self.video.health().pipeline;
         self.status.pipeline = pipeline.clone();
@@ -842,6 +853,78 @@ impl Engine {
         self.refresh_state();
     }
 
+    /// Replace the video source of the running session. Sound and the replay buffer stay.
+    async fn switch_video(&mut self, target: CaptureTarget) -> Result<()> {
+        let Some(session) = &mut self.session else {
+            return Ok(());
+        };
+        session.video.target = target;
+        if let Err(e) = self.video.stop().await {
+            tracing::warn!(error = %e, "video stop");
+        }
+        self.video
+            .start(
+                session.video.clone(),
+                session.sender.clone(),
+                session.cancel.clone(),
+            )
+            .await?;
+        session.resumed = Instant::now();
+        self.status.pipeline = self.video.health().pipeline;
+        tracing::info!(pipeline = %self.status.pipeline, "video source switched");
+        Ok(())
+    }
+
+    /// The picture ended: a display source does so when a game enters or leaves full screen
+    /// or changes the resolution, a window source when its window closes.
+    async fn recover_video(&mut self, message: String) {
+        let Some(session) = &mut self.session else {
+            return;
+        };
+        let lost = *session.lost.get_or_insert_with(Instant::now);
+        let window = matches!(session.video.target, CaptureTarget::Window(_));
+        // A closed window usually means that the game is closing: let the detector tell.
+        let poll = Duration::from_millis(self.settings.detection.poll_interval_ms);
+        let patience = if window {
+            (poll * 2 + Duration::from_secs(1)).min(Duration::from_secs(10))
+        } else {
+            Duration::ZERO
+        };
+        if lost.elapsed() < patience {
+            return;
+        }
+        if lost.elapsed() > patience + RECOVERY {
+            self.fault(message).await;
+            return;
+        }
+        let target = policy::display_target(&self.settings);
+        if let Err(e) = self.switch_video(target).await {
+            tracing::debug!(error = %e, "video source is not back yet");
+        }
+    }
+
+    /// Follow the game window: it may appear late or be replaced (full screen, splash).
+    async fn follow_window(&mut self) {
+        let target = policy::video_target(&self.settings, self.current_game());
+        let Some(session) = &self.session else { return };
+        if !matches!(target, CaptureTarget::Window(_)) || target == session.video.target {
+            return;
+        }
+        if let Err(e) = self.switch_video(target).await {
+            self.window_failed(&e);
+            let display = policy::display_target(&self.settings);
+            if let Err(e) = self.switch_video(display).await {
+                tracing::warn!(error = %e, "display capture did not start");
+            }
+        }
+    }
+
+    fn window_failed(&mut self, error: &Error) {
+        self.warn(format!(
+            "game window capture failed, recording the display instead: {error}"
+        ));
+    }
+
     async fn fault(&mut self, message: String) {
         tracing::error!(%message, "capture fault");
         self.stop_capture().await;
@@ -854,14 +937,18 @@ impl Engine {
     }
 
     async fn on_tick(&mut self) {
-        if let Some(session) = &self.session {
+        if let Some(session) = &mut self.session {
             let health = self.video.health();
             if !health.running {
                 let message = health
                     .last_error
                     .unwrap_or_else(|| "video capture stopped".into());
-                self.fault(message).await;
+                self.recover_video(message).await;
+                self.publish();
                 return;
+            }
+            if session.resumed.elapsed() > RECOVERY {
+                session.lost = None;
             }
             if session.started.elapsed() > STABLE_SESSION {
                 self.backoff = Duration::from_secs(2);
@@ -914,6 +1001,13 @@ impl Engine {
                 self.games.retain(|g| g.identity != identity);
                 self.status.game = self.current_game().map(|g| g.name.clone());
                 self.reconcile().await;
+            }
+            GameEvent::WindowChanged(game) => {
+                if let Some(g) = self.games.iter_mut().find(|g| g.identity == game.identity) {
+                    *g = game;
+                }
+                self.follow_window().await;
+                self.publish();
             }
             GameEvent::ForegroundChanged(_) | GameEvent::RescanRequired => {}
         }
