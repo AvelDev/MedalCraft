@@ -1,0 +1,87 @@
+# Plan prac
+
+Stan wyjściowy: branch `feat/desktop-ui`. Interfejs, biblioteka, odtwarzacz i edytor działają na Windows.
+Tu jest to, co zostało. Szczegóły tasków są w plikach etapów.
+
+| Etap | Plik | Po co |
+| --- | --- | --- |
+| 1. Sprawdzenie na żywo | [01-sprawdzenie.md](01-sprawdzenie.md) | Upewnić się, że to, co już jest, działa w prawdziwej grze |
+| 2. Praca w tle | [02-praca-w-tle.md](02-praca-w-tle.md) | Dziś zamknięcie okna kończy nagrywanie |
+| 3. Nagrywanie | [03-nagrywanie.md](03-nagrywanie.md) | Długie nagrania, zrzuty ekranu, limit dysku, redukcja szumów, nakładka |
+| 4. Wydanie | [04-wydanie.md](04-wydanie.md) | Instalator, który działa u kogoś bez Rusta i FFmpeg |
+| 5. Linux | [05-linux.md](05-linux.md) | Wayland, skróty globalne, dźwięk gry |
+| 6. Społeczność | [06-spolecznosc.md](06-spolecznosc.md) | Serwer, konta, feed, znajomi |
+
+## Kolejność
+
+Numery w tabeli to zalecana kolejność. Etapy 5 i 6 nie zależą od siebie. Etap 6 czeka na decyzje
+z listy niżej.
+
+Najkrótsza droga do wersji, którą można dać znajomym: **1.1 → 1.2 → 2.1 → 2.2 → 4.1 → 4.2 → 4.3**.
+
+## Lista tasków
+
+Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
+
+| Task | Rozmiar | Zależy od | Stan |
+| --- | --- | --- | --- |
+| 1.1 Nagranie prawdziwej gry | S | – | [ ] |
+| 1.2 Dźwięk w klipie, odtwarzaczu i edytorze | S | 1.1 | [ ] |
+| 1.3 Import wideo przez okno systemowe | S | – | [ ] |
+| 1.4 Google Drive na prawdziwym koncie | S | konto testowe | [ ] |
+| 1.5 Samoistna zmiana rozmiaru okna | S | – | [ ] |
+| 1.6 Klawiatura i czytnik ekranu | M | – | [ ] |
+| 1.7 Duża biblioteka | M | – | [ ] |
+| 2.1 Ikona w zasobniku | M | – | [ ] |
+| 2.2 Jedna instancja aplikacji | S | 2.1 | [ ] |
+| 2.3 Start z systemem | S | 2.1, 2.2 | [ ] |
+| 2.4 Sygnał zapisu klipu w grze | M | 2.1 | [ ] |
+| 3.1 Długie nagranie | L | 1.1 | [ ] |
+| 3.2 Zrzuty ekranu | M | 1.1 | [ ] |
+| 3.3 Limit dysku i sprzątanie | M | – | [ ] |
+| 3.4 Redukcja szumów mikrofonu | M | 1.2 | [ ] |
+| 3.5 Nakładka w grze | L | 2.4 | [ ] |
+| 3.6 Lista gier w ustawieniach | S | – | [ ] |
+| 4.1 FFmpeg razem z aplikacją | M | – | [ ] |
+| 4.2 Ikona, wersja i adres repozytorium | S | – | [ ] |
+| 4.3 Instalator Windows | M | 4.1, 4.2 | [ ] |
+| 4.4 Wydanie z CI | M | 4.3 | [ ] |
+| 4.5 Pierwsze uruchomienie | M | 1.1 | [ ] |
+| 5.1 Uruchomienie GUI na Linuksie | M | – | [ ] |
+| 5.2 Wayland przez PipeWire | L | 5.1 | [ ] |
+| 5.3 Skróty globalne | M | 5.1 | [ ] |
+| 5.4 Dźwięk samej gry | M | 5.1 | [ ] |
+| 5.5 Paczka dla Linuksa | M | 5.1 | [ ] |
+| 6.1 Projekt serwera i zasady | M | decyzje | [ ] |
+| 6.2 Konta i logowanie | L | 6.1 | [ ] |
+| 6.3 Publikowanie i link do klipu | L | 6.2 | [ ] |
+| 6.4 Feed, polubienia, komentarze | L | 6.3 | [ ] |
+| 6.5 Znajomi i status „w grze” | L | 6.2 | [ ] |
+| 6.6 Moderacja i usuwanie danych | L | 6.3 | [ ] |
+
+## Decyzje do podjęcia
+
+1. **Adres repozytorium.** W `Cargo.toml` jest `REPLACE-ME`. Potrzebny przed 4.2.
+2. **Podpis instalatora.** Bez certyfikatu Windows pokaże ostrzeżenie SmartScreen. Potrzebne przed 4.3.
+3. **Serwer społeczności.** Kto go utrzymuje i płaci za transfer wideo, skoro aplikacja jest darmowa
+   i bez reklam? Alternatywa: bez własnego serwera, tylko linki z Google Drive. Potrzebne przed 6.1.
+
+## Zasady dla każdego taska
+
+- Przeczytaj [PRODUCT.md](../../PRODUCT.md), [ui-design.md](../ui-design.md) i [architecture.md](../architecture.md).
+- Bez elementów Premium, reklam, telemetrii i znaków wodnych. Interfejs po polsku.
+- Funkcja, której engine nie obsługuje, nie pojawia się w interfejsie.
+- API bibliotek sprawdzaj w aktualnej dokumentacji.
+- Zmianę w GUI obejrzyj w uruchomionej aplikacji, na osobnym `MEDALCRAFT_CONFIG`
+  ([jak](../development.md#interfejs)), także w oknie 960×620.
+- Jeden task to jeden branch. Po ukończeniu zaznacz `[x]` w tabeli.
+
+Komplet sprawdzeń:
+
+```sh
+F="--features medalcraft-desktop/gui,medalcraft-desktop/cloud,medalcraft-cli/cloud"
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo clippy --workspace --all-targets --locked $F -- -D warnings
+cargo test --workspace --locked $F
+```
