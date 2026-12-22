@@ -1,4 +1,4 @@
-use crate::Result;
+use crate::{Error, Result};
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use std::{path::PathBuf, sync::Arc};
@@ -75,6 +75,10 @@ pub trait CloudUploader: Send + Sync {
     /// Forget a session (delete its secret URL) after completion or expiry.
     async fn discard_session(&self, session: &UploadSession) -> Result<()>;
     async fn revoke(&self, credentials: &CredentialRef) -> Result<()>;
+    /// Let anyone with the link view the file; returns the link.
+    async fn share(&self, _credentials: &CredentialRef, _remote_id: &str) -> Result<String> {
+        Err(Error::unsupported("links from this provider"))
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

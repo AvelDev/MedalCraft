@@ -209,6 +209,11 @@ async fn run(settings: Settings) -> Result<()> {
                 ),
                 EngineEvent::SaveFailed(m) => eprintln!("✖ nie zapisano klipu: {m}"),
                 EngineEvent::Warning(m) => eprintln!("⚠ {m}"),
+                // Answers to library commands that the CLI does not send.
+                EngineEvent::ClipImported(_)
+                | EngineEvent::CopySaved(_)
+                | EngineEvent::FileReady { .. }
+                | EngineEvent::LinkReady { .. } => {}
             }
         }
     });

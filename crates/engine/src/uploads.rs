@@ -67,6 +67,14 @@ pub trait UploadSink: Send + Sync {
     /// Revoke tokens and delete them from secure storage.
     async fn sign_out(&self) -> Result<()>;
     fn state(&self) -> CloudState;
+    /// Drop every unfinished upload of a clip.
+    async fn cancel(&self, _clip_id: &str) -> Result<()> {
+        Err(Error::unsupported("cancelling uploads"))
+    }
+    /// Make an uploaded file viewable by anyone with the returned link.
+    async fn share(&self, _remote_id: &str) -> Result<String> {
+        Err(Error::unsupported("links from this provider"))
+    }
     /// Stop the worker; an interrupted upload stays queued and resumes later.
     async fn shutdown(&self);
 }
@@ -119,6 +127,8 @@ pub struct UploadManager {
     cancel: CancellationToken,
     /// Running sign-in; a new one replaces it.
     sign_in: Mutex<CancellationToken>,
+    /// Job in flight and the token that aborts it on the user's request.
+    active: Mutex<Option<(String, CancellationToken)>>,
     worker: Mutex<Option<tokio::task::JoinHandle<()>>>,
 }
 
@@ -152,6 +162,7 @@ impl UploadManager {
             wake: Notify::new(),
             cancel: CancellationToken::new(),
             sign_in: Mutex::new(CancellationToken::new()),
+            active: Mutex::new(None),
             worker: Mutex::new(None),
         });
         manager.refresh_list().await;
@@ -265,6 +276,27 @@ impl UploadManager {
     }
 
     async fn process(&self, job: UploadJob, worker: &str) {
+        let aborted = CancellationToken::new();
+        if let Ok(mut a) = self.active.lock() {
+            *a = Some((job.id.clone(), aborted.clone()));
+        }
+        tokio::select! {
+            () = self.transfer(&job, worker) => {}
+            () = aborted.cancelled() => {
+                if let Ok(Some(session)) = self.queue.session(&job.id).await
+                    && !session.id.is_empty()
+                {
+                    let _ = self.uploader.discard_session(&session).await;
+                }
+                tracing::info!(title = %job.title, "upload cancelled");
+            }
+        }
+        if let Ok(mut a) = self.active.lock() {
+            *a = None;
+        }
+    }
+
+    async fn transfer(&self, job: &UploadJob, worker: &str) {
         let attempts = self
             .queue
             .list()
@@ -278,7 +310,7 @@ impl UploadManager {
             .unwrap_or(1);
         let previous = self.queue.session(&job.id).await.ok().flatten();
         let result = tokio::select! {
-            r = self.upload(&job, previous.clone()) => r,
+            r = self.upload(job, previous.clone()) => r,
             () = self.hold_lease(&job.id, worker) => return,
         };
         match result {
@@ -291,7 +323,7 @@ impl UploadManager {
                 if let Err(e) = self.library.set_remote_id(&job.clip_id, &remote_id).await {
                     tracing::warn!(error = %e, "uploaded clip could not be marked");
                 }
-                self.set_job(&job, job.size, UploadPhase::Done { remote_id });
+                self.set_job(job, job.size, UploadPhase::Done { remote_id });
                 tracing::info!(title = %job.title, "upload completed");
             }
             Err((session, e)) => {
@@ -314,7 +346,7 @@ impl UploadManager {
                 } else if (expired || e.is_transient()) && attempts < MAX_ATTEMPTS {
                     let delay = retry_delay(attempts, now_ms());
                     self.set_job(
-                        &job,
+                        job,
                         session.confirmed_offset,
                         UploadPhase::Retrying {
                             in_seconds: delay.as_secs(),
@@ -330,7 +362,7 @@ impl UploadManager {
                     JobState::Pending
                 } else {
                     self.set_job(
-                        &job,
+                        job,
                         session.confirmed_offset,
                         UploadPhase::Failed(e.to_string()),
                     );
@@ -541,6 +573,35 @@ impl UploadSink for UploadManager {
             Some(c) => self.uploader.revoke(&c).await,
             None => Ok(()),
         }
+    }
+
+    async fn cancel(&self, clip_id: &str) -> Result<()> {
+        for record in self.queue.list().await? {
+            let finished = matches!(
+                record.state,
+                JobState::Completed(_) | JobState::Cancelled | JobState::Failed(_)
+            );
+            if record.job.clip_id != clip_id || finished {
+                continue;
+            }
+            // Persist first: a worker that finishes meanwhile cannot revive the job.
+            self.queue.cancel(&record.job.id).await?;
+            if let Ok(a) = self.active.lock()
+                && let Some((job, token)) = a.as_ref()
+                && *job == record.job.id
+            {
+                token.cancel();
+            }
+        }
+        self.refresh_list().await;
+        Ok(())
+    }
+
+    async fn share(&self, remote_id: &str) -> Result<String> {
+        let credentials = self
+            .credentials()
+            .ok_or_else(|| Error::PermissionDenied("not signed in".into()))?;
+        self.uploader.share(&credentials, remote_id).await
     }
 
     async fn shutdown(&self) {

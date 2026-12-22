@@ -1,0 +1,371 @@
+//! Library work that outlives one command: rendering edits, imports and share links.
+//! Everything slow runs in its own task and reports back through `Wake::Job`.
+use crate::{Engine, EngineEvent, uploads::UploadPhase};
+use medalcraft_core::{
+    Error, Result,
+    edit::{ClipEdit, RenderProgress},
+    library::{ClipMetadata, ClipPatch, ClipRecord},
+};
+use std::{
+    path::PathBuf,
+    sync::{
+        Arc,
+        atomic::{AtomicU32, Ordering},
+    },
+};
+use tokio_util::sync::CancellationToken;
+
+/// A clip being rendered.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RenderStatus {
+    pub clip_id: String,
+    pub title: String,
+    pub percent: u32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Purpose {
+    /// Hand the finished file to the front-end (`EngineEvent::FileReady`).
+    File,
+    Upload,
+}
+
+pub(crate) struct Render {
+    clip_id: String,
+    title: String,
+    percent: Arc<AtomicU32>,
+    cancel: CancellationToken,
+}
+
+#[derive(Debug)]
+pub(crate) enum Job {
+    Imported(Result<ClipRecord>),
+    /// A separate clip made from an edit.
+    Copied {
+        source: String,
+        result: Result<ClipRecord>,
+    },
+    Prepared {
+        clip_id: String,
+        purpose: Purpose,
+        result: Result<PathBuf>,
+    },
+    Linked {
+        clip_id: String,
+        result: Result<String>,
+    },
+}
+
+/// Edit applied to files that leave the library; `None` = the original is fine.
+fn pending_edit(clip: &ClipRecord) -> Option<ClipEdit> {
+    clip.edit
+        .clone()
+        .filter(|e| clip.duration_ms == 0 || !e.is_noop(clip.duration_ms))
+}
+
+impl Engine {
+    pub(crate) fn clip(&self, id: &str) -> Option<ClipRecord> {
+        self.status.clips.iter().find(|c| c.id == id).cloned()
+    }
+
+    /// Queued or running upload of this clip: its file must stay where it is.
+    pub(crate) fn is_uploading(&self, id: &str) -> bool {
+        self.uploads.as_ref().is_some_and(|u| {
+            u.state()
+                .uploads
+                .iter()
+                .any(|u| u.clip_id == id && u.is_active())
+        })
+    }
+
+    fn is_rendering(&self, id: &str) -> bool {
+        self.renders.iter().any(|r| r.clip_id == id)
+    }
+
+    pub(crate) fn is_busy(&self, id: &str) -> bool {
+        self.is_uploading(id) || self.is_rendering(id)
+    }
+
+    pub(crate) fn render_status(&self) -> Vec<RenderStatus> {
+        self.renders
+            .iter()
+            .map(|r| RenderStatus {
+                clip_id: r.clip_id.clone(),
+                title: r.title.clone(),
+                percent: r.percent.load(Ordering::Relaxed),
+            })
+            .collect()
+    }
+
+    fn track_render(&mut self, clip: &ClipRecord) -> (RenderProgress, CancellationToken) {
+        let percent = Arc::new(AtomicU32::new(0));
+        let cancel = self.shutdown.child_token();
+        self.renders.push(Render {
+            clip_id: clip.id.clone(),
+            title: clip.title.clone(),
+            percent: Arc::clone(&percent),
+            cancel: cancel.clone(),
+        });
+        let progress: RenderProgress =
+            Arc::new(move |f| percent.store((f * 100.0) as u32, Ordering::Relaxed));
+        (progress, cancel)
+    }
+
+    pub(crate) fn cancel_renders(&mut self, id: &str) {
+        for r in self.renders.iter().filter(|r| r.clip_id == id) {
+            r.cancel.cancel();
+        }
+    }
+
+    pub(crate) fn import(&self, path: PathBuf) {
+        let (library, tx) = (Arc::clone(&self.library), self.jobs_tx.clone());
+        tokio::spawn(async move {
+            let _ = tx.send(Job::Imported(library.import(&path).await)).await;
+        });
+    }
+
+    /// Render `edit` of a clip into a new clip of the library.
+    pub(crate) fn save_copy(&mut self, id: &str, edit: ClipEdit) {
+        let Some(clip) = self.clip(id) else {
+            self.warn(format!("clip {id} not found"));
+            return;
+        };
+        let metadata = ClipMetadata {
+            game: clip.game.clone(),
+            created_unix_ms: crate::now_unix_ms(),
+        };
+        let destination = match self.library.allocate(&metadata) {
+            Ok(d) => d,
+            Err(e) => {
+                self.warn(format!("cannot create clip file: {e}"));
+                return;
+            }
+        };
+        let (progress, cancel) = self.track_render(&clip);
+        let (editor, library, tx) = (
+            Arc::clone(&self.editor),
+            Arc::clone(&self.library),
+            self.jobs_tx.clone(),
+        );
+        tokio::spawn(async move {
+            let result = async {
+                let made = editor
+                    .render(clip.path, edit, destination, progress, cancel)
+                    .await?;
+                library.add(&made, metadata).await
+            }
+            .await;
+            let source = clip.id;
+            let _ = tx.send(Job::Copied { source, result }).await;
+        });
+    }
+
+    /// Produce the file that represents the clip outside the library.
+    pub(crate) fn prepare(&mut self, id: &str, purpose: Purpose) {
+        let Some(clip) = self.clip(id) else {
+            self.warn(format!("clip {id} not found"));
+            return;
+        };
+        if self.is_rendering(id) {
+            self.warn("the clip is already being prepared".into());
+            return;
+        }
+        let tx = self.jobs_tx.clone();
+        let ready = match pending_edit(&clip) {
+            None => Some(clip.path.clone()),
+            Some(_) => Some(self.library.render_path(id)).filter(|p| p.is_file()),
+        };
+        let clip_id = clip.id.clone();
+        if let Some(path) = ready {
+            tokio::spawn(async move {
+                let result = Ok(path);
+                let _ = tx
+                    .send(Job::Prepared {
+                        clip_id,
+                        purpose,
+                        result,
+                    })
+                    .await;
+            });
+            return;
+        }
+        let (progress, cancel) = self.track_render(&clip);
+        let editor = Arc::clone(&self.editor);
+        let destination = self.library.render_path(id);
+        if let Some(Err(e)) = destination.parent().map(std::fs::create_dir_all) {
+            self.renders.retain(|r| r.clip_id != id);
+            self.warn(format!("cannot prepare the clip: {e}"));
+            return;
+        }
+        tokio::spawn(async move {
+            let edit = clip.edit.unwrap_or_default();
+            let result = editor
+                .render(clip.path, edit, destination, progress, cancel)
+                .await
+                .map(|c| c.path);
+            let _ = tx
+                .send(Job::Prepared {
+                    clip_id,
+                    purpose,
+                    result,
+                })
+                .await;
+        });
+    }
+
+    /// Public link: reuse it, create it for an uploaded clip, or upload first.
+    pub(crate) fn share(&mut self, id: &str) {
+        let Some(clip) = self.clip(id) else {
+            self.warn(format!("clip {id} not found"));
+            return;
+        };
+        if let Some(url) = clip.link {
+            self.emit(EngineEvent::LinkReady {
+                clip_id: clip.id,
+                url,
+            });
+            return;
+        }
+        let Some(uploads) = self.uploads.clone() else {
+            self.warn("cloud uploads are disabled in settings".into());
+            return;
+        };
+        if let Some(remote) = clip.remote_id {
+            self.link(uploads, clip.id, remote);
+            return;
+        }
+        self.share_wanted.insert(clip.id.clone());
+        if !self.is_busy(id) {
+            self.prepare(id, Purpose::Upload);
+        }
+    }
+
+    fn link(&self, uploads: Arc<dyn crate::UploadSink>, clip_id: String, remote: String) {
+        let tx = self.jobs_tx.clone();
+        tokio::spawn(async move {
+            let result = uploads.share(&remote).await;
+            let _ = tx.send(Job::Linked { clip_id, result }).await;
+        });
+    }
+
+    /// Links promised while the upload was still running.
+    pub(crate) fn finish_shares(&mut self) {
+        let Some(uploads) = self.uploads.clone() else {
+            self.share_wanted.clear();
+            return;
+        };
+        let state = uploads.state();
+        for id in self.share_wanted.clone() {
+            if self.is_busy(&id) {
+                continue;
+            }
+            let Some(clip) = self.clip(&id) else {
+                self.share_wanted.remove(&id);
+                continue;
+            };
+            if let Some(remote) = clip.remote_id {
+                self.share_wanted.remove(&id);
+                self.link(Arc::clone(&uploads), id, remote);
+            } else if let Some(last) = state.uploads.iter().rev().find(|u| u.clip_id == id) {
+                match &last.phase {
+                    UploadPhase::Failed(e) => {
+                        self.share_wanted.remove(&id);
+                        self.warn(format!("cannot upload \"{}\": {e}", clip.title));
+                    }
+                    UploadPhase::Cancelled => {
+                        self.share_wanted.remove(&id);
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+
+    pub(crate) async fn on_job(&mut self, job: Job) {
+        match job {
+            Job::Imported(Ok(record)) => {
+                self.refresh_library().await;
+                self.emit(EngineEvent::ClipImported(record));
+            }
+            Job::Imported(Err(e)) => self.warn(format!("cannot import the file: {e}")),
+            Job::Copied { source, result } => {
+                self.renders.retain(|r| r.clip_id != source);
+                match result {
+                    Ok(record) => {
+                        self.refresh_library().await;
+                        self.emit(EngineEvent::CopySaved(record));
+                    }
+                    Err(Error::Cancelled) => {}
+                    Err(e) => self.warn(format!("cannot save the copy: {e}")),
+                }
+            }
+            Job::Prepared {
+                clip_id,
+                purpose,
+                result,
+            } => {
+                self.renders.retain(|r| r.clip_id != clip_id);
+                match (purpose, result) {
+                    (Purpose::File, Ok(path)) => {
+                        self.emit(EngineEvent::FileReady { clip_id, path });
+                    }
+                    (Purpose::Upload, Ok(path)) => self.enqueue(&clip_id, path).await,
+                    (_, Err(e)) => {
+                        self.share_wanted.remove(&clip_id);
+                        if !matches!(e, Error::Cancelled) {
+                            self.warn(format!("cannot prepare the clip: {e}"));
+                        }
+                    }
+                }
+            }
+            Job::Linked { clip_id, result } => match result {
+                Ok(url) => {
+                    let patch = ClipPatch::Link(Some(url.clone()));
+                    if let Err(e) = self.library.patch(&clip_id, patch).await {
+                        tracing::warn!(error = %e, "link not stored");
+                    }
+                    self.refresh_library().await;
+                    self.emit(EngineEvent::LinkReady { clip_id, url });
+                }
+                Err(e) => self.warn(format!("cannot create the link: {e}")),
+            },
+        }
+        self.publish();
+    }
+
+    async fn enqueue(&mut self, id: &str, path: PathBuf) {
+        let (Some(uploads), Some(mut clip)) = (self.uploads.clone(), self.clip(id)) else {
+            self.share_wanted.remove(id);
+            self.warn("the clip cannot be uploaded now".into());
+            return;
+        };
+        clip.path = path;
+        if let Err(e) = uploads.upload(clip).await {
+            self.share_wanted.remove(id);
+            self.warn(format!("cannot queue upload: {e}"));
+        } else if !uploads.state().signed_in {
+            self.warn("clip queued; sign in to start uploading".into());
+        }
+    }
+
+    pub(crate) async fn cancel_upload(&mut self, id: &str) {
+        self.share_wanted.remove(id);
+        self.cancel_renders(id);
+        if let Some(u) = self.uploads.clone()
+            && let Err(e) = u.cancel(id).await
+        {
+            self.warn(format!("cannot cancel the upload: {e}"));
+        }
+    }
+
+    pub(crate) async fn refresh_extras(&mut self) {
+        match self.library.trashed().await {
+            Ok(t) => self.status.trash = t,
+            Err(e) => tracing::warn!(error = %e, "trash unavailable"),
+        }
+        match self.library.albums().await {
+            Ok(a) => self.status.albums = a,
+            Err(e) => tracing::warn!(error = %e, "albums unavailable"),
+        }
+    }
+}

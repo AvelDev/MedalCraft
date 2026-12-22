@@ -239,6 +239,29 @@ impl HotkeyService for FakeHotkeys {
     fn stop(&mut self) {}
 }
 
+/// "Renders" by writing the edit range into the destination.
+struct CopyEditor;
+
+#[async_trait]
+impl ClipEditor for CopyEditor {
+    async fn render(
+        &self,
+        _: PathBuf,
+        edit: ClipEdit,
+        destination: PathBuf,
+        progress: medalcraft_core::edit::RenderProgress,
+        _: CancellationToken,
+    ) -> Result<Clip> {
+        progress(0.5);
+        std::fs::write(&destination, format!("{}-{}", edit.start_ms, edit.end_ms))?;
+        Ok(Clip {
+            path: destination,
+            duration: Duration::from_millis(edit.length_ms()),
+            tracks: vec![TrackId::VIDEO],
+        })
+    }
+}
+
 struct Harness {
     handle: EngineHandle,
     task: tokio::task::JoinHandle<()>,
@@ -268,6 +291,7 @@ fn harness(settings: Settings) -> Harness {
         detector: Box::new(move |_| Ok(Box::new(ScriptedDetector(Arc::clone(&slot))))),
         muxer: Arc::new(FileMuxer),
         library: Arc::new(FsClipLibrary::new(dir.path(), None).unwrap()),
+        editor: Arc::new(CopyEditor),
         hotkeys: Box::new(FakeHotkeys(hotkeys.clone())),
         uploads: Some(Arc::new(FakeUploads)),
     };
@@ -543,6 +567,9 @@ impl UploadSinkFactory for FakeUploads {
 
 #[async_trait]
 impl UploadSink for FakeSink {
+    async fn share(&self, remote_id: &str) -> Result<String> {
+        Ok(format!("https://link/{remote_id}"))
+    }
     async fn upload(&self, clip: ClipRecord) -> Result<()> {
         self.library.set_remote_id(&clip.id, "remote").await?;
         self.state.lock().unwrap().uploads.push(UploadStatus {
@@ -610,5 +637,81 @@ async fn cloud_settings_apply_without_restart_and_uploads_refresh_the_library() 
     h.handle.send(reload(&settings)).await.unwrap();
     wait_for(&h.handle, "cloud detached", |s| !s.cloud.available).await;
     h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn edits_are_rendered_for_files_copies_and_links() {
+    let mut settings = Settings::default();
+    settings.detection.trigger = Trigger::Always;
+    settings.clips.clip_seconds = 1;
+    settings.cloud.enabled = true;
+    settings.cloud.client_id = "abc".into();
+    let h = harness(settings);
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "buffer and cloud", |s| {
+        s.buffered > Duration::from_millis(300) && s.cloud.available
+    })
+    .await;
+    let send = |c: Command| {
+        let handle = h.handle.clone();
+        async move { handle.send(c).await.unwrap() }
+    };
+    send(Command::SaveClip { seconds: None }).await;
+    let s = wait_for(&h.handle, "clip saved", |s| s.clips.len() == 1).await;
+    let clip = s.clips[0].clone();
+
+    // Without an edit the original file is handed out.
+    send(Command::PrepareFile(clip.id.clone())).await;
+    let e = next_event(&mut events, |e| matches!(e, EngineEvent::FileReady { .. })).await;
+    let EngineEvent::FileReady { path, .. } = e else {
+        unreachable!()
+    };
+    assert_eq!(path, clip.path);
+
+    let edit = ClipEdit {
+        start_ms: 7,
+        end_ms: 9,
+        ..ClipEdit::default()
+    };
+    let patch = ClipPatch::Edit(Some(edit.clone()));
+    let id = clip.id.clone();
+    send(Command::PatchClip { id, patch }).await;
+    send(Command::PrepareFile(clip.id.clone())).await;
+    let e = next_event(&mut events, |e| matches!(e, EngineEvent::FileReady { .. })).await;
+    let EngineEvent::FileReady { path, .. } = e else {
+        unreachable!()
+    };
+    assert_ne!(path, clip.path);
+    assert_eq!(std::fs::read_to_string(path).unwrap(), "7-9");
+    assert!(clip.path.is_file(), "the original stays");
+
+    let (id, edit) = (clip.id.clone(), Box::new(edit));
+    send(Command::SaveCopy { id, edit }).await;
+    next_event(&mut events, |e| matches!(e, EngineEvent::CopySaved(_))).await;
+    let s = wait_for(&h.handle, "copy listed", |s| s.clips.len() == 2).await;
+    assert!(s.renders.is_empty());
+
+    send(Command::ShareClip(clip.id.clone())).await;
+    let e = next_event(&mut events, |e| matches!(e, EngineEvent::LinkReady { .. })).await;
+    let url = "https://link/remote".to_string();
+    let clip_id = clip.id.clone();
+    assert_eq!(e, EngineEvent::LinkReady { clip_id, url });
+    wait_for(&h.handle, "link stored", |s| {
+        s.clips.iter().any(|c| c.link.is_some())
+    })
+    .await;
+
+    send(Command::TrashClip(clip.id.clone())).await;
+    wait_for(&h.handle, "trashed", |s| {
+        s.clips.len() == 1 && s.trash.len() == 1
+    })
+    .await;
+    send(Command::RestoreClip(clip.id.clone())).await;
+    wait_for(&h.handle, "restored", |s| {
+        s.clips.len() == 2 && s.trash.is_empty()
+    })
+    .await;
+    send(Command::Shutdown).await;
     h.task.await.unwrap();
 }

@@ -57,6 +57,12 @@ impl GoogleDriveConfig {
     }
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct LinkResource {
+    web_view_link: String,
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 struct Tokens {
     access_token: String,
@@ -253,11 +259,11 @@ impl GoogleDriveUploader {
     async fn start_session(&self, job: &UploadJob) -> Result<String> {
         let token = self.access_token().await?;
         let folder = self.folder(&token).await?;
-        let name = job
+        let extension = job
             .path
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_else(|| format!("{}.mp4", job.title));
+            .extension()
+            .map_or_else(|| "mp4".into(), |e| e.to_string_lossy());
+        let name = format!("{}.{extension}", job.title);
         let resp = self
             .http
             .post(format!("{}/upload/drive/v3/files", self.config.upload_base))
@@ -353,6 +359,43 @@ impl GoogleDriveUploader {
             }
             _ => Err(http_error(resp).await),
         }
+    }
+}
+
+impl GoogleDriveUploader {
+    /// Grant "anyone with the link can view" and read the link back.
+    async fn publish(&self, remote_id: &str) -> Result<String> {
+        let token = self.access_token().await?;
+        let file = format!(
+            "{}/drive/v3/files/{}",
+            self.config.api_base,
+            encode(remote_id)
+        );
+        let resp = self
+            .http
+            .post(format!("{file}/permissions"))
+            .bearer_auth(&token)
+            .query(&[("fields", "id")])
+            .json(&serde_json::json!({ "role": "reader", "type": "anyone" }))
+            .send()
+            .await
+            .map_err(net)?;
+        if !resp.status().is_success() {
+            return Err(http_error(resp).await);
+        }
+        let resp = self
+            .http
+            .get(file)
+            .bearer_auth(&token)
+            .query(&[("fields", "webViewLink")])
+            .send()
+            .await
+            .map_err(net)?;
+        if !resp.status().is_success() {
+            return Err(http_error(resp).await);
+        }
+        let link: LinkResource = resp.json().await.map_err(net)?;
+        Ok(link.web_view_link)
     }
 }
 
@@ -476,6 +519,16 @@ impl CloudUploader for GoogleDriveUploader {
     async fn discard_session(&self, session: &UploadSession) -> Result<()> {
         self.store
             .remove(&format!("{SESSION_PREFIX}{}", session.id))
+    }
+
+    async fn share(&self, _: &CredentialRef, remote_id: &str) -> Result<String> {
+        match self.publish(remote_id).await {
+            Err(Error::Http(401, _)) => {
+                self.expire_access_token();
+                self.publish(remote_id).await
+            }
+            other => other,
+        }
     }
 
     async fn revoke(&self, credentials: &CredentialRef) -> Result<()> {
@@ -865,6 +918,37 @@ mod tests {
             .await
             .unwrap_err();
         assert!(e.is_transient(), "{e}");
+    }
+
+    #[tokio::test]
+    async fn share_makes_the_file_public_and_returns_its_link() {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(path("/drive/v3/files/file-1/permissions"))
+            .and(body_string_contains("\"anyone\""))
+            .and(body_string_contains("\"reader\""))
+            .and(header("authorization", "Bearer access-1"))
+            .respond_with(
+                ResponseTemplate::new(200).set_body_json(serde_json::json!({ "id": "p" })),
+            )
+            .expect(1)
+            .mount(&server)
+            .await;
+        Mock::given(method("GET"))
+            .and(path("/drive/v3/files/file-1"))
+            .and(query_param("fields", "webViewLink"))
+            .respond_with(
+                ResponseTemplate::new(200)
+                    .set_body_json(serde_json::json!({ "webViewLink": "https://drive/x" })),
+            )
+            .mount(&server)
+            .await;
+        let store = Arc::new(MemoryCredentialStore::default());
+        let uploader = GoogleDriveUploader::new(config(&server), store).unwrap();
+        signed_in(&uploader);
+        let credentials = CredentialRef(TOKEN_KEY.into());
+        let link = uploader.share(&credentials, "file-1").await.unwrap();
+        assert_eq!(link, "https://drive/x");
     }
 
     #[test]

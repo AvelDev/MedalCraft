@@ -5,6 +5,7 @@ pub mod clock;
 pub mod cloud;
 pub mod config;
 pub mod detection;
+pub mod edit;
 pub mod error;
 pub mod hotkey;
 pub mod library;

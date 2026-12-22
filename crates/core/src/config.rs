@@ -13,6 +13,7 @@ pub struct Settings {
     pub detection: DetectionSettings,
     pub cloud: CloudSettings,
     pub ffmpeg: FfmpegSettings,
+    pub ui: UiSettings,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -234,6 +235,21 @@ impl Default for CloudSettings {
 pub struct FfmpegSettings {
     /// Explicit ffmpeg binary; empty = MEDALCRAFT_FFMPEG or PATH lookup.
     pub path: PathBuf,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct UiSettings {
+    /// Show the planned community screens filled with sample data.
+    pub community_preview: bool,
+}
+
+impl Default for UiSettings {
+    fn default() -> Self {
+        Self {
+            community_preview: true,
+        }
+    }
 }
 
 const CHUNK_ALIGNMENT: u64 = 256 * 1024;

@@ -2,6 +2,7 @@
 //! on this OS/build and wires them into `EngineServices`.
 use medalcraft_capture::{
     audio::{FfmpegAudioEncoder, TestToneAudioCapturer},
+    edit::FfmpegClipEditor,
     encoder::encoder_name,
     ffmpeg::Ffmpeg,
     library::FsClipLibrary,
@@ -75,7 +76,8 @@ pub fn build(settings: &Settings) -> Result<EngineServices> {
             let poll = Duration::from_millis(s.detection.poll_interval_ms);
             Ok(Box::new(ProcessGameDetector::new(catalog, poll)?))
         }),
-        muxer: Arc::new(FfmpegClipMuxer::new(ffmpeg)),
+        muxer: Arc::new(FfmpegClipMuxer::new(ffmpeg.clone())),
+        editor: Arc::new(FfmpegClipEditor::new(ffmpeg)),
         library: Arc::new(library),
         hotkeys: default_hotkeys(),
         #[cfg(feature = "cloud")]

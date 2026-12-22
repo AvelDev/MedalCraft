@@ -4,17 +4,21 @@
 //! saves and a health tick. State is published through a `watch` channel and discrete
 //! notifications through a `broadcast` channel, so any number of front-ends can attach.
 pub mod config;
+mod jobs;
 pub mod policy;
 pub mod uploads;
 
+pub use jobs::RenderStatus;
+use jobs::{Job, Purpose, Render};
 use medalcraft_core::{
     Error, Result,
     audio::{AudioCapabilities, AudioCapturer, AudioEncoder, TrackRoute},
     clock::SessionClock,
     config::Settings,
     detection::{GameDetector, GameEvent, ProcessInfo},
+    edit::{ClipEdit, ClipEditor},
     hotkey::{Hotkey, HotkeyAction, HotkeyService},
-    library::{ClipLibrary, ClipMetadata, ClipRecord},
+    library::{ClipLibrary, ClipMetadata, ClipPatch, ClipRecord},
     media::{ClipMuxer, EncodedPacket},
     video::{
         CaptureTarget, EncoderBackend, EncoderCapability, EncoderConfig, ReplayConfig,
@@ -22,6 +26,8 @@ use medalcraft_core::{
     },
 };
 use std::{
+    collections::HashSet,
+    path::PathBuf,
     sync::Arc,
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
@@ -39,6 +45,7 @@ pub struct EngineServices {
     pub detector: DetectorFactory,
     pub muxer: Arc<dyn ClipMuxer>,
     pub library: Arc<dyn ClipLibrary>,
+    pub editor: Arc<dyn ClipEditor>,
     pub hotkeys: Box<dyn HotkeyService>,
     pub uploads: Option<Arc<dyn UploadSinkFactory>>,
 }
@@ -59,10 +66,38 @@ pub enum EngineState {
 pub enum Command {
     StartCapture,
     StopCapture,
-    SaveClip { seconds: Option<u32> },
+    SaveClip {
+        seconds: Option<u32>,
+    },
     ReloadSettings(Box<Settings>),
-    DeleteClip(String),
-    RenameClip { id: String, title: String },
+    /// Move to the trash.
+    TrashClip(String),
+    RestoreClip(String),
+    /// Delete one trashed clip permanently.
+    PurgeClip(String),
+    EmptyTrash,
+    PatchClip {
+        id: String,
+        patch: ClipPatch,
+    },
+    CreateAlbum(String),
+    DeleteAlbum(String),
+    ImportClip(PathBuf),
+    /// Render an edit into a separate clip.
+    SaveCopy {
+        id: String,
+        edit: Box<ClipEdit>,
+    },
+    /// Ask for the finished file of a clip; answered with `EngineEvent::FileReady`.
+    PrepareFile(String),
+    /// Ask for a public link, uploading first if needed (`EngineEvent::LinkReady`).
+    ShareClip(String),
+    /// Cancel rendering and uploading of a clip.
+    CancelTransfer(String),
+    RenameClip {
+        id: String,
+        title: String,
+    },
     RefreshLibrary,
     UploadClip(String),
     CloudSignIn,
@@ -78,6 +113,10 @@ pub enum EngineEvent {
     GameDetected(String),
     GameExited(String),
     ClipSaved(ClipRecord),
+    ClipImported(ClipRecord),
+    CopySaved(ClipRecord),
+    FileReady { clip_id: String, path: PathBuf },
+    LinkReady { clip_id: String, url: String },
     SaveFailed(String),
     Warning(String),
 }
@@ -99,6 +138,11 @@ pub struct EngineStatus {
     pub hotkey: Option<String>,
     pub hotkey_error: Option<String>,
     pub clips: Vec<ClipRecord>,
+    /// False until the first scan of the clip folder ends.
+    pub library_ready: bool,
+    pub trash: Vec<ClipRecord>,
+    pub albums: Vec<String>,
+    pub renders: Vec<RenderStatus>,
     pub settings: Settings,
     pub cloud: CloudState,
 }
@@ -157,6 +201,7 @@ enum Wake {
     Hotkey,
     Saved(Result<ClipRecord>),
     Uploads(u64, OpenedUploads),
+    Job(Job),
     Tick,
 }
 
@@ -176,6 +221,12 @@ pub struct Engine {
     detector_cancel: Option<CancellationToken>,
     muxer: Arc<dyn ClipMuxer>,
     library: Arc<dyn ClipLibrary>,
+    editor: Arc<dyn ClipEditor>,
+    renders: Vec<Render>,
+    /// Clips whose link is to be created once their upload ends.
+    share_wanted: HashSet<String>,
+    jobs_tx: mpsc::Sender<Job>,
+    jobs_rx: mpsc::Receiver<Job>,
     hotkeys: Box<dyn HotkeyService>,
     uploads_factory: Option<Arc<dyn UploadSinkFactory>>,
     uploads: Option<Arc<dyn UploadSink>>,
@@ -257,6 +308,7 @@ impl Engine {
         let (events_tx, _) = broadcast::channel(64);
         let (save_tx, save_rx) = mpsc::channel(16);
         let (hotkey_tx, hotkey_rx) = mpsc::channel(8);
+        let (jobs_tx, jobs_rx) = mpsc::channel(16);
         let (uploads_tx, uploads_rx) = mpsc::channel(4);
         let (game_tx, game_rx) = mpsc::channel(64);
         let engine = Self {
@@ -268,6 +320,11 @@ impl Engine {
             detector_cancel: None,
             muxer: services.muxer,
             library: services.library,
+            editor: services.editor,
+            renders: Vec::new(),
+            share_wanted: HashSet::new(),
+            jobs_tx,
+            jobs_rx,
             hotkeys: services.hotkeys,
             uploads_factory: services.uploads,
             uploads: None,
@@ -300,6 +357,7 @@ impl Engine {
 
     fn publish(&mut self) {
         self.status.settings = self.settings.clone();
+        self.status.renders = self.render_status();
         self.status.cloud = self.uploads.as_ref().map(|u| u.state()).unwrap_or_default();
         self.status_tx.send_replace(self.status.clone());
     }
@@ -349,6 +407,7 @@ impl Engine {
                     Some(_) = self.hotkey_rx.recv() => Wake::Hotkey,
                     Some(r) = self.save_rx.recv() => Wake::Saved(r),
                     Some((g, r)) = self.uploads_rx.recv() => Wake::Uploads(g, r),
+                    Some(j) = self.jobs_rx.recv() => Wake::Job(j),
                     _ = tick.tick() => Wake::Tick,
                 }
             };
@@ -367,6 +426,7 @@ impl Engine {
                 Wake::Hotkey => self.save_clip(None),
                 Wake::Saved(result) => self.on_saved(result).await,
                 Wake::Uploads(g, r) => self.on_uploads_opened(g, r),
+                Wake::Job(j) => self.on_job(j).await,
                 Wake::Tick => self.on_tick().await,
             }
         }
@@ -397,29 +457,66 @@ impl Engine {
             }
             Command::SaveClip { seconds } => self.save_clip(seconds),
             Command::ReloadSettings(settings) => self.reload(*settings).await,
-            Command::DeleteClip(id) => {
-                if let Err(e) = self.library.delete(&id).await {
-                    self.warn(format!("cannot delete clip: {e}"));
+            Command::TrashClip(id) => {
+                if self.is_busy(&id) {
+                    self.warn("the clip is being uploaded; cancel the upload first".into());
+                } else {
+                    let r = self.library.trash(&id).await;
+                    self.report(r, "cannot delete clip");
                 }
                 self.refresh_library().await;
             }
+            Command::RestoreClip(id) => {
+                let r = self.library.restore(&id).await;
+                self.report(r, "cannot restore clip");
+                self.refresh_library().await;
+            }
+            Command::PurgeClip(id) => {
+                let r = self.library.purge(Some(&id)).await;
+                self.report(r, "cannot delete clip");
+                self.refresh_library().await;
+            }
+            Command::EmptyTrash => {
+                let r = self.library.purge(None).await;
+                self.report(r, "cannot empty the trash");
+                self.refresh_library().await;
+            }
+            Command::PatchClip { id, patch } => {
+                if matches!(patch, ClipPatch::Edit(_)) && self.is_busy(&id) {
+                    self.warn("the clip is being uploaded; cancel the upload first".into());
+                } else {
+                    let r = self.library.patch(&id, patch).await;
+                    self.report(r, "cannot change clip");
+                }
+                self.refresh_library().await;
+            }
+            Command::CreateAlbum(name) => {
+                let r = self.library.create_album(&name).await;
+                self.report(r, "cannot create album");
+                self.refresh_library().await;
+            }
+            Command::DeleteAlbum(name) => {
+                let r = self.library.delete_album(&name).await;
+                self.report(r, "cannot delete album");
+                self.refresh_library().await;
+            }
+            Command::ImportClip(path) => self.import(path),
+            Command::SaveCopy { id, edit } => self.save_copy(&id, *edit),
+            Command::PrepareFile(id) => self.prepare(&id, Purpose::File),
+            Command::ShareClip(id) => self.share(&id),
+            Command::CancelTransfer(id) => self.cancel_upload(&id).await,
             Command::RenameClip { id, title } => {
                 // Renaming moves the file that the queued job points to.
-                let uploading = self.uploads.as_ref().is_some_and(|u| {
-                    u.state()
-                        .uploads
-                        .iter()
-                        .any(|u| u.clip_id == id && u.is_active())
-                });
-                if uploading {
+                if self.is_busy(&id) {
                     self.warn("the clip is being uploaded; rename it afterwards".into());
-                } else if let Err(e) = self.library.rename(&id, &title).await {
-                    self.warn(format!("cannot rename clip: {e}"));
+                } else {
+                    let r = self.library.rename(&id, &title).await.map(|_| ());
+                    self.report(r, "cannot rename clip");
                 }
                 self.refresh_library().await;
             }
             Command::RefreshLibrary => self.refresh_library().await,
-            Command::UploadClip(id) => self.upload(&id).await,
+            Command::UploadClip(id) => self.upload(&id),
             Command::CloudSignIn => {
                 if let Some(u) = self.uploads.clone() {
                     let tx = self.events_tx.clone();
@@ -453,21 +550,17 @@ impl Engine {
         self.emit(EngineEvent::Warning(message));
     }
 
-    async fn upload(&mut self, id: &str) {
-        let Some(uploads) = self.uploads.clone() else {
+    fn report(&mut self, result: Result<()>, context: &str) {
+        if let Err(e) = result {
+            self.warn(format!("{context}: {e}"));
+        }
+    }
+
+    fn upload(&mut self, id: &str) {
+        if self.uploads.is_none() {
             self.warn("cloud uploads are disabled in settings".into());
-            return;
-        };
-        let record = self.status.clips.iter().find(|c| c.id == id).cloned();
-        match record {
-            Some(record) => {
-                if let Err(e) = uploads.upload(record).await {
-                    self.warn(format!("cannot queue upload: {e}"));
-                } else if !uploads.state().signed_in {
-                    self.warn("clip queued; sign in to start uploading".into());
-                }
-            }
-            None => self.warn(format!("clip {id} not found")),
+        } else {
+            self.prepare(id, Purpose::Upload);
         }
     }
 
@@ -562,6 +655,8 @@ impl Engine {
             Ok(clips) => self.status.clips = clips,
             Err(e) => self.warn(format!("cannot read clip library: {e}")),
         }
+        self.status.library_ready = true;
+        self.refresh_extras().await;
     }
 
     fn current_game(&self) -> Option<&ProcessInfo> {
@@ -784,6 +879,9 @@ impl Engine {
         if done != self.finished_uploads {
             self.finished_uploads = done;
             self.refresh_library().await;
+        }
+        if !self.share_wanted.is_empty() {
+            self.finish_shares();
         }
         self.publish();
     }

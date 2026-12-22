@@ -47,3 +47,6 @@ folder_name = "MedalCraft"
 
 [ffmpeg]
 path = ""                    # empty = MEDALCRAFT_FFMPEG or PATH
+
+[ui]
+community_preview = true     # planned community screens with sample data; false hides them

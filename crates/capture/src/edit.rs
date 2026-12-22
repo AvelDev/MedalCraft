@@ -1,0 +1,596 @@
+//! Media inspection, previews for the editor and rendering of edited clips.
+//!
+//! Preview and export share `video_filters`, so the picture in the editor is the picture
+//! in the finished file.
+use crate::{
+    encoder::{FfmpegEncoderProbe, encoder_name},
+    ffmpeg::{Ffmpeg, StderrTail, escape_filter_value},
+};
+use async_trait::async_trait;
+use medalcraft_core::{
+    Error, Result,
+    config::EncoderChoice,
+    edit::{ClipEdit, ClipEditor, RenderProgress, TextStyle},
+    media::{Clip, Codec, TrackId},
+    video::{EncoderBackend, HardwareEncoder, select_encoder},
+};
+use std::{
+    ffi::OsString,
+    io::{BufRead, BufReader},
+    path::{Path, PathBuf},
+    process::Stdio,
+    sync::OnceLock,
+    time::Duration,
+};
+use tokio_util::sync::CancellationToken;
+
+const FONT: &[u8] = include_bytes!("../../../assets/fonts/Inter-Bold.ttf");
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct MediaInfo {
+    pub duration_ms: u64,
+    pub width: u32,
+    pub height: u32,
+    pub fps: f32,
+    pub audio_tracks: u32,
+    pub codec: String,
+}
+
+/// Read stream data from `ffmpeg -i` (needs no ffprobe).
+pub fn inspect(ffmpeg: &Ffmpeg, path: &Path) -> Result<MediaInfo> {
+    let out = ffmpeg
+        .command()
+        .args(["-nostdin", "-i"])
+        .arg(path)
+        .stdin(Stdio::null())
+        .output()?;
+    parse_info(&String::from_utf8_lossy(&out.stderr))
+        .ok_or_else(|| Error::format(format!("no video in {}", path.display())))
+}
+
+fn parse_info(text: &str) -> Option<MediaInfo> {
+    let mut info = MediaInfo::default();
+    for line in text.lines().map(str::trim) {
+        if let Some(rest) = line.strip_prefix("Duration: ") {
+            let mut parts = rest.split([',', ' ']).next()?.split(':');
+            let mut next = || parts.next()?.parse::<f64>().ok();
+            if let (Some(h), Some(m), Some(s)) = (next(), next(), next()) {
+                info.duration_ms = ((h * 3600.0 + m * 60.0 + s) * 1000.0).round() as u64;
+            }
+        } else if line.starts_with("Stream #") {
+            if line.contains(" Audio: ") {
+                info.audio_tracks += 1;
+            } else if let Some((_, video)) = line.split_once(" Video: ")
+                && info.width == 0
+                && !line.contains("(attached pic)")
+            {
+                info.codec = video.split([' ', ',']).next()?.to_owned();
+                for part in video.split(", ") {
+                    let size = part.split(' ').next().unwrap_or("");
+                    if let Some((w, h)) = size.split_once('x')
+                        && let (Ok(w), Ok(h)) = (w.parse(), h.parse())
+                        && info.width == 0
+                    {
+                        (info.width, info.height) = (w, h);
+                    } else if let Some(fps) = part.strip_suffix(" fps") {
+                        info.fps = fps.parse().unwrap_or(0.0);
+                    }
+                }
+            }
+        }
+    }
+    (info.width > 0 && info.height > 0).then_some(info)
+}
+
+fn even(v: u32) -> u32 {
+    (v & !1).max(2)
+}
+
+/// Crop rectangle (w, h, x, y) in source pixels.
+pub fn crop_rect(edit: &ClipEdit, info: &MediaInfo) -> (u32, u32, u32, u32) {
+    let (w, h) = (info.width, info.height);
+    let Some((rw, rh)) = edit.ratio.parts() else {
+        return (even(w), even(h), 0, 0);
+    };
+    let (cw, ch) = if w * rh > h * rw {
+        (even(h * rw / rh), even(h))
+    } else {
+        (even(w), even(w * rh / rw))
+    };
+    let x = (w - cw.min(w)) * u32::from(edit.pan) / 100;
+    (cw, ch, x, (h - ch.min(h)) / 2)
+}
+
+/// Largest even size with this aspect ratio inside the box; never larger than the source.
+pub fn fit((w, h): (u32, u32), (max_w, max_h): (u32, u32)) -> (u32, u32) {
+    let k = (f64::from(max_w) / f64::from(w))
+        .min(f64::from(max_h) / f64::from(h))
+        .min(1.0);
+    (
+        even((f64::from(w) * k).round() as u32),
+        even((f64::from(h) * k).round() as u32),
+    )
+}
+
+/// Font for `drawtext`, unpacked once per process.
+fn font_file() -> Option<&'static Path> {
+    static FILE: OnceLock<Option<PathBuf>> = OnceLock::new();
+    FILE.get_or_init(|| {
+        let dir = std::env::temp_dir().join("medalcraft");
+        let path = dir.join("Inter-Bold.ttf");
+        let current = std::fs::metadata(&path).is_ok_and(|m| m.len() == FONT.len() as u64);
+        if !current {
+            std::fs::create_dir_all(&dir).ok()?;
+            let tmp = dir.join(format!("font-{}.tmp", std::process::id()));
+            std::fs::write(&tmp, FONT).ok()?;
+            std::fs::rename(&tmp, &path).ok()?;
+        }
+        Some(path)
+    })
+    .as_deref()
+}
+
+/// Filter chain of the finished picture. `size` is the output size and `offset_ms` the
+/// source time of the first decoded frame.
+pub fn video_filters(
+    edit: &ClipEdit,
+    info: &MediaInfo,
+    size: (u32, u32),
+    offset_ms: u64,
+) -> String {
+    let (cw, ch, x, y) = crop_rect(edit, info);
+    let mut chain = vec![
+        format!("crop={cw}:{ch}:{x}:{y}"),
+        format!("scale={}:{}", size.0, size.1),
+        "setsar=1".into(),
+    ];
+    if (edit.brightness, edit.contrast, edit.saturation) != (100, 100, 100) {
+        chain.push(format!(
+            "eq=brightness={:.3}:contrast={:.2}:saturation={:.2}",
+            (f32::from(edit.brightness) - 100.0) / 200.0,
+            f32::from(edit.contrast) / 100.0,
+            f32::from(edit.saturation) / 100.0,
+        ));
+    }
+    for t in edit.texts.iter().filter(|t| !t.text.trim().is_empty()) {
+        let Some(font) = font_file() else { break };
+        let font = font.to_string_lossy().replace('\\', "/");
+        let px = (size.1 * u32::from(t.size) / 100).max(8);
+        let style = match t.style {
+            TextStyle::Shadow => {
+                let d = (px / 18).max(1);
+                format!("shadowcolor=black@0.75:shadowx={d}:shadowy={d}")
+            }
+            TextStyle::Box => format!("box=1:boxcolor=black@0.7:boxborderw={}", px / 4),
+            TextStyle::Outline => format!("borderw={}:bordercolor=black", (px / 12).max(1)),
+        };
+        let at = |ms: u64| (ms as f64 - offset_ms as f64) / 1000.0;
+        chain.push(format!(
+            "drawtext=fontfile={}:expansion=none:text={}:fontsize={px}:fontcolor=0x{:06x}:{style}:\
+             x={}-text_w/2:y={}-text_h/2:enable=between(t\\,{:.3}\\,{:.3})",
+            escape_filter_value(&font),
+            escape_filter_value(&t.text),
+            t.color,
+            size.0 * u32::from(t.x) / 100,
+            size.1 * u32::from(t.y) / 100,
+            at(t.start_ms),
+            at(t.end_ms),
+        ));
+    }
+    chain.join(",")
+}
+
+/// Gains of the game and microphone tracks. A clip with one track has only the first.
+pub fn gains(edit: &ClipEdit) -> [f32; 2] {
+    let gain = |muted: bool, volume: u16| {
+        if muted {
+            0.0
+        } else {
+            f32::from(volume) / 100.0
+        }
+    };
+    [
+        gain(edit.game_muted, edit.game_volume),
+        gain(edit.mic_muted, edit.mic_volume),
+    ]
+}
+
+/// Mix of all audible tracks labelled `[mix]`; `None` when the result is silent.
+fn audio_filters(edit: &ClipEdit, tracks: u32) -> Option<String> {
+    let gains = gains(edit);
+    let audible: Vec<(u32, f32)> = (0..tracks)
+        .map(|i| (i, gains[(i as usize).min(1)]))
+        .filter(|(_, g)| *g > 0.0)
+        .collect();
+    if audible.is_empty() {
+        return None;
+    }
+    let mut graph = String::new();
+    for (i, g) in &audible {
+        graph.push_str(&format!("[0:a:{i}]volume={g:.2}[a{i}];"));
+    }
+    for (i, _) in &audible {
+        graph.push_str(&format!("[a{i}]"));
+    }
+    graph.push_str(&format!(
+        "amix=inputs={}:normalize=0:duration=longest,alimiter=limit=0.97:level=0[mix]",
+        audible.len()
+    ));
+    Some(graph)
+}
+
+fn seconds(ms: u64) -> String {
+    format!("{:.3}", ms as f64 / 1000.0)
+}
+
+fn os<const N: usize>(args: [&str; N]) -> Vec<OsString> {
+    args.map(Into::into).into()
+}
+
+fn raw_picture(
+    ffmpeg: &Ffmpeg,
+    args: Vec<OsString>,
+    size: (u32, u32),
+    bytes_per_pixel: usize,
+) -> Result<Vec<u8>> {
+    let mut data = ffmpeg.run(args)?;
+    let expected = size.0 as usize * size.1 as usize * bytes_per_pixel;
+    if data.len() < expected {
+        return Err(Error::format("no picture at this position"));
+    }
+    data.truncate(expected);
+    Ok(data)
+}
+
+/// One finished frame as RGB24.
+pub fn frame(
+    ffmpeg: &Ffmpeg,
+    path: &Path,
+    edit: &ClipEdit,
+    info: &MediaInfo,
+    at_ms: u64,
+    size: (u32, u32),
+) -> Result<Vec<u8>> {
+    // The last frame starts one frame interval before the end.
+    let interval = (1000.0 / info.fps.max(1.0)).ceil() as u64;
+    let at = at_ms.min(info.duration_ms.saturating_sub(2 * interval));
+    let mut args = os(["-loglevel", "error", "-nostdin", "-ss"]);
+    args.push(seconds(at).into());
+    args.push("-i".into());
+    args.push(path.into());
+    args.extend(os(["-an", "-frames:v", "1", "-vf"]));
+    args.push(video_filters(edit, info, size, at).into());
+    args.extend(os(["-f", "rawvideo", "-pix_fmt", "rgb24", "-"]));
+    raw_picture(ffmpeg, args, size, 3)
+}
+
+/// `count` thumbnails side by side as RGB24; returns the picture and its size.
+pub fn filmstrip(
+    ffmpeg: &Ffmpeg,
+    path: &Path,
+    info: &MediaInfo,
+    count: u32,
+    height: u32,
+) -> Result<(Vec<u8>, (u32, u32))> {
+    let width = even(height * info.width / info.height.max(1));
+    let size = (width * count, even(height));
+    let rate = f64::from(count) / (info.duration_ms.max(1) as f64 / 1000.0);
+    let mut args = os(["-loglevel", "error", "-nostdin", "-i"]);
+    args.push(path.into());
+    args.extend(os(["-an", "-frames:v", "1", "-vf"]));
+    args.push(
+        format!(
+            "fps={rate:.6}:start_time=0,scale={width}:{},tile={count}x1",
+            size.1
+        )
+        .into(),
+    );
+    args.extend(os(["-f", "rawvideo", "-pix_fmt", "rgb24", "-"]));
+    raw_picture(ffmpeg, args, size, 3).map(|d| (d, size))
+}
+
+/// Waveform of one audio track as RGBA with a transparent background.
+pub fn waveform(
+    ffmpeg: &Ffmpeg,
+    path: &Path,
+    track: u32,
+    color: u32,
+    size: (u32, u32),
+) -> Result<Vec<u8>> {
+    let mut args = os(["-loglevel", "error", "-nostdin", "-i"]);
+    args.push(path.into());
+    args.push("-filter_complex".into());
+    args.push(
+        format!(
+            "[0:a:{track}]aformat=channel_layouts=mono,showwavespic=s={}x{}:colors=0x{color:06x}:\
+             scale=sqrt,format=rgba[w]",
+            size.0, size.1
+        )
+        .into(),
+    );
+    args.extend(os(["-map", "[w]", "-frames:v", "1"]));
+    args.extend(os(["-f", "rawvideo", "-pix_fmt", "rgba", "-"]));
+    raw_picture(ffmpeg, args, size, 4)
+}
+
+pub struct FfmpegClipEditor {
+    ffmpeg: Ffmpeg,
+    probe: FfmpegEncoderProbe,
+}
+
+impl FfmpegClipEditor {
+    pub fn new(ffmpeg: Ffmpeg) -> Self {
+        Self {
+            probe: FfmpegEncoderProbe::new(ffmpeg.clone()),
+            ffmpeg,
+        }
+    }
+
+    /// H.264 plays everywhere; rendering may use the CPU because nothing waits in real time.
+    fn encoder(probe: &FfmpegEncoderProbe) -> Result<&'static str> {
+        let mut caps = probe.capabilities()?;
+        caps.retain(|c| c.backend != EncoderBackend::Vaapi);
+        let backend = select_encoder(EncoderChoice::AutoHardware, Codec::H264, true, &caps)?;
+        encoder_name(backend, Codec::H264).ok_or_else(|| Error::unsupported("H.264 encoding"))
+    }
+
+    fn arguments(
+        source: &Path,
+        edit: &ClipEdit,
+        info: &MediaInfo,
+        encoder: &str,
+        destination: &Path,
+    ) -> Result<Vec<OsString>> {
+        let (cw, ch, _, _) = crop_rect(edit, info);
+        // Keep the source quality per pixel, with headroom for the second generation.
+        let source_rate = std::fs::metadata(source)?.len() * 8000 / info.duration_ms.max(1);
+        let area = u64::from(cw) * u64::from(ch) * 100
+            / (u64::from(info.width) * u64::from(info.height)).max(1);
+        let rate = (source_rate * area / 100 * 6 / 5).clamp(2_000_000, 100_000_000);
+        let mut graph = format!(
+            "[0:v:0]{}[v]",
+            video_filters(edit, info, (cw, ch), edit.start_ms)
+        );
+        let audio = audio_filters(edit, info.audio_tracks);
+        if let Some(a) = &audio {
+            graph.push(';');
+            graph.push_str(a);
+        }
+        let mut args = os(["-loglevel", "error", "-nostdin", "-y", "-ss"]);
+        args.push(seconds(edit.start_ms).into());
+        args.push("-t".into());
+        args.push(seconds(edit.length_ms()).into());
+        args.push("-i".into());
+        args.push(source.into());
+        args.push("-filter_complex".into());
+        args.push(graph.into());
+        args.extend(os(["-map", "[v]"]));
+        if audio.is_some() {
+            args.extend(os(["-map", "[mix]", "-c:a", "aac", "-b:a", "192k"]));
+        }
+        args.extend(os(["-c:v", encoder, "-pix_fmt", "yuv420p"]));
+        for (flag, value) in [
+            ("-b:v", rate),
+            ("-maxrate", rate * 3 / 2),
+            ("-bufsize", rate * 2),
+        ] {
+            args.push(flag.into());
+            args.push(value.to_string().into());
+        }
+        args.extend(os([
+            "-movflags",
+            "+faststart",
+            "-progress",
+            "pipe:1",
+            "-f",
+            "mp4",
+        ]));
+        args.push(destination.into());
+        Ok(args)
+    }
+
+    fn run(
+        ffmpeg: &Ffmpeg,
+        args: Vec<OsString>,
+        length_ms: u64,
+        progress: &RenderProgress,
+        cancel: &CancellationToken,
+    ) -> Result<()> {
+        let mut child = ffmpeg
+            .command()
+            .args(args)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()?;
+        let tail = StderrTail::default();
+        let reader = child.stderr.take().map(|e| tail.spawn_reader(e));
+        if let Some(out) = child.stdout.take() {
+            for line in BufReader::new(out)
+                .lines()
+                .map_while(std::result::Result::ok)
+            {
+                if cancel.is_cancelled() {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return Err(Error::Cancelled);
+                }
+                if let Some(us) = line
+                    .strip_prefix("out_time_us=")
+                    .and_then(|v| v.trim().parse::<f64>().ok())
+                {
+                    progress((us / 1000.0 / length_ms.max(1) as f64).clamp(0.0, 1.0) as f32);
+                }
+            }
+        }
+        let status = child.wait()?;
+        if let Some(r) = reader {
+            let _ = r.join();
+        }
+        if status.success() {
+            Ok(())
+        } else {
+            Err(Error::backend(
+                tail.summary().unwrap_or_else(|| "render failed".into()),
+            ))
+        }
+    }
+}
+
+#[async_trait]
+impl ClipEditor for FfmpegClipEditor {
+    async fn render(
+        &self,
+        source: PathBuf,
+        edit: ClipEdit,
+        destination: PathBuf,
+        progress: RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<Clip> {
+        let ffmpeg = self.ffmpeg.clone();
+        // The first call probes real encoders, which takes a moment.
+        let encoder = tokio::task::block_in_place(|| Self::encoder(&self.probe))?;
+        tokio::task::spawn_blocking(move || {
+            let info = inspect(&ffmpeg, &source)?;
+            let edit = edit.clamped(info.duration_ms);
+            let part = destination.with_extension("part");
+            let args = Self::arguments(&source, &edit, &info, encoder, &part)?;
+            let result = Self::run(&ffmpeg, args, edit.length_ms(), &progress, &cancel)
+                .and_then(|()| Ok(std::fs::rename(&part, &destination)?));
+            if let Err(e) = result {
+                let _ = std::fs::remove_file(&part);
+                return Err(e);
+            }
+            let mut tracks = vec![TrackId::VIDEO];
+            if audio_filters(&edit, info.audio_tracks).is_some() {
+                tracks.push(TrackId::GAME_AUDIO);
+            }
+            Ok(Clip {
+                path: destination,
+                duration: Duration::from_millis(edit.length_ms()),
+                tracks,
+            })
+        })
+        .await
+        .map_err(|e| Error::backend(e.to_string()))?
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use medalcraft_core::edit::{Ratio, TextOverlay};
+    use std::sync::Arc;
+
+    fn hd() -> MediaInfo {
+        MediaInfo {
+            duration_ms: 10_000,
+            width: 1920,
+            height: 1080,
+            fps: 60.0,
+            audio_tracks: 2,
+            codec: "h264".into(),
+        }
+    }
+
+    #[test]
+    fn parses_ffmpeg_banner() {
+        let text = "Input #0, mov,mp4, from 'x':
+  Duration: 00:01:18.05, start: 0.000000, bitrate: 16 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709), 1920x1080 [SAR 1:1 DAR 16:9], 15904 kb/s, 59.94 fps, 60 tbr (default)
+  Stream #0:1[0x2](und): Audio: aac (LC), 48000 Hz, stereo
+  Stream #0:2[0x3](und): Audio: aac (LC), 48000 Hz, stereo
+";
+        let i = parse_info(text).unwrap();
+        assert_eq!((i.duration_ms, i.width, i.height), (78_050, 1920, 1080));
+        assert_eq!((i.audio_tracks, i.codec.as_str()), (2, "h264"));
+        assert!((i.fps - 59.94).abs() < 0.01);
+        assert!(parse_info("Stream #0:0: Audio: mp3").is_none());
+    }
+
+    #[test]
+    fn crops_and_fits() {
+        let mut e = ClipEdit::whole(10_000);
+        assert_eq!(crop_rect(&e, &hd()), (1920, 1080, 0, 0));
+        e.ratio = Ratio::Vertical;
+        e.pan = 100;
+        assert_eq!(crop_rect(&e, &hd()), (606, 1080, 1314, 0));
+        assert_eq!(fit((1920, 1080), (1000, 1000)), (1000, 562));
+        assert_eq!(fit((640, 360), (4000, 4000)), (640, 360));
+    }
+
+    #[test]
+    fn silent_mix_has_no_audio() {
+        let mut e = ClipEdit::whole(1);
+        assert!(audio_filters(&e, 2).unwrap().contains("inputs=2"));
+        e.mic_muted = true;
+        assert!(audio_filters(&e, 2).unwrap().contains("inputs=1"));
+        e.game_volume = 0;
+        assert!(audio_filters(&e, 2).is_none());
+        assert!(audio_filters(&ClipEdit::whole(1), 0).is_none());
+    }
+
+    /// Runs only where FFmpeg is installed.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn renders_an_edited_clip() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("source.mp4");
+        let command = "-loglevel error -y -f lavfi -i testsrc2=s=640x360:r=30:d=4 \
+            -f lavfi -i sine=440:d=4 -f lavfi -i sine=880:d=4 \
+            -map 0 -map 1 -map 2 -pix_fmt yuv420p -c:v mpeg4";
+        let mut args: Vec<OsString> = command.split_whitespace().map(Into::into).collect();
+        args.push(source.clone().into());
+        ffmpeg.run(args).unwrap();
+        let info = inspect(&ffmpeg, &source).unwrap();
+        assert_eq!((info.width, info.audio_tracks), (640, 2));
+
+        let edit = ClipEdit {
+            start_ms: 1_000,
+            end_ms: 3_000,
+            ratio: Ratio::Square,
+            saturation: 0,
+            texts: vec![TextOverlay {
+                text: "50% ż: 'a', [b]; \\ x=1".into(),
+                end_ms: 4_000,
+                ..TextOverlay::default()
+            }],
+            ..ClipEdit::default()
+        };
+        // Past the end: the last frame. Saturation 0: every pixel is grey.
+        let still = frame(&ffmpeg, &source, &edit, &info, 9_000, (180, 180)).unwrap();
+        assert!(still.chunks(3).all(|p| p[0].abs_diff(p[2]) <= 4));
+        let (strip, size) = filmstrip(&ffmpeg, &source, &info, 5, 40).unwrap();
+        assert_eq!(strip.len(), (size.0 * size.1 * 3) as usize);
+        let wave = waveform(&ffmpeg, &source, 1, 0x8b_6c_f0, (200, 40)).unwrap();
+        assert!(wave.chunks(4).any(|p| p[3] > 0) && wave.chunks(4).any(|p| p[3] == 0));
+
+        let editor = FfmpegClipEditor::new(ffmpeg.clone());
+        let out = dir.path().join("out.mp4");
+        let clip = editor
+            .render(
+                source.clone(),
+                edit.clone(),
+                out.clone(),
+                Arc::new(|_| {}),
+                CancellationToken::new(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(clip.duration, Duration::from_secs(2));
+        let made = inspect(&ffmpeg, &out).unwrap();
+        assert_eq!((made.width, made.height, made.audio_tracks), (360, 360, 1));
+        assert!(made.duration_ms.abs_diff(2_000) < 120, "{made:?}");
+
+        let cancelled = CancellationToken::new();
+        cancelled.cancel();
+        let other = dir.path().join("never.mp4");
+        let result = editor
+            .render(source, edit, other.clone(), Arc::new(|_| {}), cancelled)
+            .await;
+        assert!(matches!(result, Err(Error::Cancelled)));
+        assert!(!other.exists() && !other.with_extension("part").exists());
+    }
+}

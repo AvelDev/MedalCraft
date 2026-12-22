@@ -385,3 +385,26 @@ async fn queued_clip_waits_for_sign_in() {
     assert_eq!(wait_done(&manager).await, "remote-s1");
     manager.shutdown().await;
 }
+
+#[tokio::test]
+async fn cancelled_upload_stops_and_stays_cancelled() {
+    let dir = tempfile::tempdir().unwrap();
+    let lib = Arc::new(FsClipLibrary::new(dir.path(), None).unwrap());
+    let record = clip(&lib, CHUNK as usize * 2).await;
+    let script = Arc::new(Mutex::new(Script {
+        always_busy: true,
+        ..Script::default()
+    }));
+    let queue = Arc::new(SqliteUploadQueue::open(&dir.path().join("q.sqlite")).unwrap());
+    let provider = Arc::new(FakeProvider(Arc::clone(&script)));
+    let manager = UploadManager::start(provider, queue, lib, CHUNK).await;
+    manager.upload(record.clone()).await.unwrap();
+    manager.cancel(&record.id).await.unwrap();
+    script.lock().unwrap().always_busy = false;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    let state = manager.state();
+    assert_eq!(state.uploads.len(), 1);
+    assert_eq!(state.uploads[0].phase, UploadPhase::Cancelled);
+    assert!(!state.uploads[0].is_active());
+    manager.shutdown().await;
+}
