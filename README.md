@@ -22,6 +22,7 @@ prawdziwego konta.
 - Odtwarzacz z dźwiękiem, pełnym ekranem i przewijaniem po klatce.
 - Edytor: przycinanie, kadr 9:16, 1:1 i 4:5, teksty, filtry i głośność. Oryginał zostaje bez zmian.
 - „Kopiuj plik” wkłada gotowy klip do schowka, więc na czacie wystarczy Ctrl+V.
+- Zamknięte okno chowa się do zasobnika, a nagrywanie i skrót działają dalej (Ustawienia → Aplikacja).
 - Strona główna, znajomi i profil to podgląd z przykładowymi danymi; serwera społeczności
   jeszcze nie ma. Wyłącza go Ustawienia → Aplikacja.
 

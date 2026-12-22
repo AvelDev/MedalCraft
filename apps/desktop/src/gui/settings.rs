@@ -72,6 +72,7 @@ impl Gui {
         f.set_cloud(v.cloud_enabled);
         f.set_client_id(v.client_id.into());
         f.set_community(v.community_preview);
+        f.set_on_close(v.on_close);
         f.set_clip_dir(
             settings_io::clip_directory(&self.settings)
                 .display()
@@ -106,6 +107,7 @@ impl Gui {
             cloud_enabled: f.get_cloud(),
             client_id: f.get_client_id().to_string(),
             community_preview: f.get_community(),
+            on_close: f.get_on_close(),
         };
         form::to_settings(&self.settings, &values, &self.microphones)
     }
@@ -134,6 +136,7 @@ impl Gui {
             return;
         }
         self.settings = updated.clone();
+        self.config_broken = false;
         self.send(Command::ReloadSettings(Box::new(updated)));
         self.load_form();
         let community = self.settings.ui.community_preview;

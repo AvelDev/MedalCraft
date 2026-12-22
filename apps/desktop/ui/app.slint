@@ -11,7 +11,8 @@ import { ClipView } from "player.slint";
 import { EditorView } from "editor.slint";
 import { SettingsPanel, SettingsView } from "settings.slint";
 import { HomePanel, HomeView, FriendsView, ProfileView, PostView } from "community.slint";
-export { App, Lib, Player, Edit, Form, Demo, Icons }
+import { Tray } from "tray.slint";
+export { App, Lib, Player, Edit, Form, Demo, Icons, Tray }
 
 component RailItem inherits Press {
     in property <image> icon;
@@ -402,6 +403,8 @@ component Dialog inherits PopupWindow {
     width: 420px;
     height: box.preferred-height;
     property <bool> asks: App.dialog == "purge" || App.dialog == "empty-trash" || App.dialog == "delete-album";
+    property <bool> explains: App.dialog == "tray";
+    property <bool> named: !root.asks && !root.explains && App.dialog != "albums";
     property <string> problem: (App.dialog == "rename" || App.dialog == "new-album") && App.dialog-text == "" ? "empty" : "";
     keys := FocusScope {
         accessible-role: groupbox;
@@ -409,7 +412,7 @@ component Dialog inherits PopupWindow {
         focus-on-click: false;
         focus-on-tab-navigation: false;
         init => {
-            if (!root.asks && App.dialog != "albums") {
+            if (root.named) {
                 name.focus();
                 name.select-all();
             } else {
@@ -433,7 +436,7 @@ component Dialog inherits PopupWindow {
             padding: 22px;
             spacing: 14px;
             heading := Txt {
-                text: App.dialog == "rename" ? "Zmień nazwę" : App.dialog == "albums" ? "Dodaj do albumu" : App.dialog == "new-album" ? "Nowy album" : App.dialog == "delete-album" ? "Usunąć album?" : App.dialog == "purge" ? "Usunąć na zawsze?" : "Opróżnić kosz?";
+                text: App.dialog == "rename" ? "Zmień nazwę" : App.dialog == "albums" ? "Dodaj do albumu" : App.dialog == "new-album" ? "Nowy album" : App.dialog == "delete-album" ? "Usunąć album?" : App.dialog == "purge" ? "Usunąć na zawsze?" : root.explains ? "MedalCraft działa dalej" : "Opróżnić kosz?";
                 font-size: 18px;
                 font-weight: 600;
             }
@@ -442,8 +445,13 @@ component Dialog inherits PopupWindow {
                 color: T.tx2;
                 wrap: word-wrap;
             }
+            if root.explains: Txt {
+                text: "Okno schowa się do zasobnika, obok zegara. Skrót nadal zapisuje klipy, a okno wróci po kliknięciu ikony. Zmienisz to w Ustawienia → Aplikacja.";
+                color: T.tx2;
+                wrap: word-wrap;
+            }
             name := Field {
-                visible: !root.asks && App.dialog != "albums";
+                visible: root.named;
                 height: self.visible ? 36px : 0px;
                 placeholder: "Nazwa";
                 text <=> App.dialog-text;
@@ -487,13 +495,19 @@ component Dialog inherits PopupWindow {
                 Rectangle { horizontal-stretch: 1; }
                 if App.dialog != "albums": Btn {
                     kind: "ghost";
-                    text: "Anuluj";
-                    clicked => { App.dialog = ""; }
+                    text: root.explains ? "Zakończ program" : "Anuluj";
+                    clicked => {
+                        if (root.explains) {
+                            App.act("quit", "");
+                        } else {
+                            App.dialog = "";
+                        }
+                    }
                 }
                 Btn {
                     kind: root.asks ? "danger" : "pri";
                     enabled: root.problem == "";
-                    text: App.dialog == "albums" ? "Gotowe" : App.dialog == "new-album" ? "Utwórz" : root.asks ? "Usuń" : "Zapisz";
+                    text: root.explains ? "Schowaj okno" : App.dialog == "albums" ? "Gotowe" : App.dialog == "new-album" ? "Utwórz" : root.asks ? "Usuń" : "Zapisz";
                     clicked => { App.dialog-accept(); }
                 }
             }

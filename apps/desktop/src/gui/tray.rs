@@ -1,0 +1,185 @@
+//! Life without a window: the icon in the notification area, hiding and coming back.
+use super::{App, Gui, MainWindow, Tray, settings_io, text, with};
+use medalcraft_core::config::CloseAction;
+use medalcraft_engine::{Command, EngineStatus};
+use medalcraft_platform::tray;
+use slint::{CloseRequestResponse, ComponentHandle, Image, SharedString};
+
+/// Longer texts would be cut by Windows without a sign of it.
+const MAX_TIP: usize = 120;
+
+/// (state, text) of the icon.
+fn describe(s: &EngineStatus) -> (&'static str, String) {
+    let (kind, mut text) = text::state(s);
+    let kind = match kind {
+        "rec" | "saving" => "rec",
+        "error" => "error",
+        _ => "idle",
+    };
+    if let (true, Some(game)) = (s.is_capturing(), &s.game) {
+        text = format!("{text}, {game}");
+    }
+    if let (Some(e), "idle") = (&s.hotkey_error, kind) {
+        return tip("error", &format!("Skrót nie działa: {e}"));
+    }
+    tip(kind, &text)
+}
+
+fn tip(kind: &'static str, text: &str) -> (&'static str, String) {
+    let mut tip = format!("MedalCraft: {text}");
+    if tip.chars().count() > MAX_TIP {
+        tip = tip.chars().take(MAX_TIP - 1).collect::<String>() + "…";
+    }
+    (kind, tip)
+}
+
+/// Missing support leaves the application without an icon, so closing its window ends it.
+pub fn create() -> Option<Tray> {
+    let tray = Tray::new()
+        .inspect_err(|e| tracing::warn!(error = %e, "no notification area icon"))
+        .ok()?;
+    tray.on_open(|| with(Gui::show_window));
+    tray.on_save_clip(|| with(|g| g.send(Command::SaveClip { seconds: None })));
+    tray.on_toggle_capture(|| with(Gui::toggle_capture));
+    tray.on_finish(|| with(Gui::quit));
+    Some(tray)
+}
+
+pub fn connect(ui: &MainWindow) {
+    ui.window().on_close_requested(|| {
+        with(Gui::close_requested);
+        CloseRequestResponse::KeepWindowShown // hidden by `Gui` when it should be
+    });
+}
+
+impl Gui {
+    pub(super) fn show_in_tray(&self, s: &EngineStatus) {
+        if let Some(tray) = &self.tray {
+            let (kind, text) = describe(s);
+            tray.set_state(kind.into());
+            tray.set_text(text.into());
+            tray.set_capturing(s.is_capturing());
+        }
+    }
+
+    pub(super) fn tray_problem(&self, text: &str) {
+        if let Some(tray) = &self.tray {
+            let (kind, text) = tip("error", text);
+            tray.set_state(kind.into());
+            tray.set_text(text.into());
+            tray.set_engine_ready(false);
+        }
+    }
+
+    fn close_requested(&mut self) {
+        if self.settings.ui.on_close == CloseAction::Quit {
+            self.quit();
+        } else if !tray::icon_present() {
+            tracing::warn!("no notification area; closing the window ends the application");
+            self.quit();
+        } else if self.settings.ui.tray_explained || self.asks_about_tray() {
+            self.close_to_tray();
+        } else {
+            self.ui.window().set_minimized(false);
+            self.dialog("tray", Vec::new(), "", "");
+        }
+    }
+
+    fn asks_about_tray(&self) -> bool {
+        self.ui.global::<App>().get_dialog() == "tray"
+    }
+
+    pub(super) fn close_to_tray(&mut self) {
+        if !self.settings.ui.tray_explained {
+            self.settings.ui.tray_explained = true;
+            // A file that could not be read is left for the user to repair.
+            if !self.config_broken
+                && let Err(e) = settings_io::save(&self.config_path, &self.settings)
+            {
+                tracing::warn!(error = %e, "settings not saved");
+            }
+        }
+        self.hide_window();
+    }
+
+    /// Releases the player and stops everything that only serves the view.
+    fn hide_window(&mut self) {
+        self.hidden = true;
+        self.leave();
+        self.keep_full_screen();
+        self.reset_stage();
+        self.ui
+            .global::<super::Player>()
+            .set_frame(Image::default());
+        self.ui.global::<App>().set_dialog(SharedString::default());
+        // A focused text field would keep its cursor blinking.
+        self.ui.invoke_take_focus();
+        self.ticker.stop();
+        if let Err(e) = self.ui.hide() {
+            tracing::warn!(error = %e, "window not hidden");
+        }
+        tracing::debug!("window hidden");
+    }
+
+    pub(super) fn show_window(&mut self) {
+        if std::mem::take(&mut self.hidden) {
+            if let Some(status) = self.unseen.take() {
+                self.apply_status(status);
+            }
+            self.refresh_library(); // the day may have changed
+            self.enter();
+            self.viewer.hold();
+            self.ticker.restart();
+            if let Err(e) = self.ui.show() {
+                tracing::warn!(error = %e, "window not shown");
+            }
+            tracing::debug!("window shown");
+        }
+        self.ui.window().set_minimized(false);
+        #[cfg(windows)]
+        {
+            use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+            let handle = self.ui.window().window_handle();
+            if let Ok(h) = handle.window_handle()
+                && let RawWindowHandle::Win32(h) = h.as_raw()
+            {
+                tray::bring_to_front(h.hwnd.get());
+            }
+        }
+    }
+
+    pub(super) fn quit(&mut self) {
+        let _ = self.ui.hide();
+        let _ = slint::quit_event_loop();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use medalcraft_engine::EngineState;
+
+    #[test]
+    fn icon_tells_what_the_recorder_does() {
+        let mut s = EngineStatus {
+            game: Some("Hades II".into()),
+            ..EngineStatus::default()
+        };
+        assert_eq!(describe(&s), ("idle", "MedalCraft: Czekam na grę".into()));
+        s.state = Some(EngineState::Saving);
+        assert_eq!(
+            describe(&s),
+            ("rec", "MedalCraft: Zapisuję klip, Hades II".into())
+        );
+        s.state = Some(EngineState::Faulted("x".repeat(300)));
+        let (kind, text) = describe(&s);
+        assert_eq!((kind, text.chars().count()), ("error", MAX_TIP));
+        assert!(text.ends_with('…'));
+        s.state = None;
+        s.hotkey_error = Some("zajęty".into());
+        assert_eq!(
+            describe(&s),
+            ("error", "MedalCraft: Skrót nie działa: zajęty".into())
+        );
+    }
+}

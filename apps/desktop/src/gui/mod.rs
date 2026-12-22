@@ -9,6 +9,7 @@ mod player;
 mod settings;
 mod shelf;
 mod text;
+mod tray;
 
 #[cfg(test)]
 pub(crate) use text::clips_label;
@@ -267,6 +268,14 @@ struct Gui {
     displays: usize,
 
     status: EngineStatus,
+    /// Only the tray icon is left; the views are not refreshed.
+    hidden: bool,
+    /// Latest status that the hidden window has not shown yet.
+    unseen: Option<EngineStatus>,
+    tray: Option<Tray>,
+    ticker: slint::Timer,
+    /// The settings file could not be read, so defaults are in use.
+    config_broken: bool,
     query: Query,
     columns: usize,
     selected: HashSet<String>,
@@ -301,11 +310,24 @@ impl Gui {
         }
     }
 
+    fn latest(&self) -> &EngineStatus {
+        self.unseen.as_ref().unwrap_or(&self.status)
+    }
+
+    fn toggle_capture(&mut self) {
+        self.send(if self.latest().is_capturing() {
+            Command::StopCapture
+        } else {
+            Command::StartCapture
+        });
+    }
+
     fn clip(&self, id: &str) -> Option<ClipRecord> {
-        self.status
+        let status = self.latest();
+        status
             .clips
             .iter()
-            .chain(&self.status.trash)
+            .chain(&status.trash)
             .find(|c| c.id == id)
             .cloned()
     }
@@ -389,6 +411,11 @@ impl Gui {
     // ---- status -----------------------------------------------------------------------
 
     fn apply_status(&mut self, s: EngineStatus) {
+        self.show_in_tray(&s);
+        if self.hidden {
+            self.unseen = Some(s);
+            return;
+        }
         let app = self.ui.global::<App>();
         let (kind, state) = text::state(&s);
         let replay = f64::from(s.settings.replay.duration_seconds.max(1));
@@ -890,6 +917,9 @@ impl Gui {
     // ---- messages ---------------------------------------------------------------------
 
     fn toast(&mut self, kind: &str, text: &str, clip: Option<&ClipRecord>) {
+        if self.hidden {
+            return;
+        }
         // The same message again replaces the old one.
         if let Some(i) = self.toasts.iter().position(|t| t.text == text) {
             self.toasts.remove(i);
@@ -942,7 +972,7 @@ impl Gui {
             EngineEvent::ClipImported(c) => {
                 let text = format!("Zaimportowano: {}", c.title);
                 self.toast("ok", &text, None);
-                if self.place() == Place::new("editor", "") {
+                if !self.hidden && self.place() == Place::new("editor", "") {
                     self.status.clips.insert(0, c.clone());
                     self.go(Place::new("editor", &c.id));
                 }
@@ -1092,6 +1122,7 @@ impl Gui {
                     self.dialog("purge", vec![id.into()], "", &text);
                 }
             }
+            "quit" => self.quit(),
             "empty-trash" => {
                 let text = format!(
                     "Z dysku zniknie {}. Tego nie da się cofnąć.",
@@ -1261,6 +1292,7 @@ impl Gui {
                 }
             }
             "empty-trash" => self.send(Command::EmptyTrash),
+            "tray" => self.close_to_tray(),
             _ => {}
         }
     }
@@ -1537,15 +1569,7 @@ fn connect(ui: &MainWindow) {
     app.on_forward(|| with(|g| g.travel(1)));
     app.on_act(|action, id| with(|g| g.act(&action, &id)));
     app.on_save_clip(|| with(|g| g.send(Command::SaveClip { seconds: None })));
-    app.on_toggle_capture(|| {
-        with(|g| {
-            g.send(if g.status.is_capturing() {
-                Command::StopCapture
-            } else {
-                Command::StartCapture
-            });
-        });
-    });
+    app.on_toggle_capture(|| with(Gui::toggle_capture));
     app.on_dismiss(|id| with(|g| g.dismiss(id)));
     app.on_notices_seen(|| {
         with(|g| {
@@ -1651,6 +1675,7 @@ fn connect(ui: &MainWindow) {
 
     editor::connect(ui);
     settings::connect(ui);
+    tray::connect(ui);
 }
 
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
@@ -1692,6 +1717,19 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         medalcraft_runtime::locate_ffmpeg(&settings).ok(),
         Arc::new(|s| post(move |g| g.signal(s))),
     );
+    // Slider and text changes in the editor reach the preview at this pace.
+    // The full screen state is checked too.
+    let ticker = slint::Timer::default();
+    ticker.start(
+        slint::TimerMode::Repeated,
+        Duration::from_millis(60),
+        || {
+            with(|g| {
+                g.follow_edit();
+                g.keep_full_screen();
+            });
+        },
+    );
     let mut gui = Gui {
         community: demo::Community::new(&ui),
         ui: ui.clone_strong(),
@@ -1705,6 +1743,11 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             settings: settings.clone(),
             ..EngineStatus::default()
         },
+        hidden: false,
+        unseen: None,
+        tray: tray::create(),
+        ticker,
+        config_broken: load_error.is_some(),
         query: Query::default(),
         columns: 1,
         selected: HashSet::new(),
@@ -1733,6 +1776,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         app.set_state_kind("error".into());
         app.set_state_text("Nagrywanie niedostępne".into());
         app.set_message(e.into());
+        gui.tray_problem("Nagrywanie niedostępne");
     }
     if let Some(e) = build_error.or(load_error) {
         gui.problem(&e);
@@ -1762,31 +1806,26 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             }
         });
     }
-    // Slider and text changes in the editor reach the preview at this pace.
-    // The full screen state is checked too.
-    let ticker = slint::Timer::default();
-    ticker.start(
-        slint::TimerMode::Repeated,
-        Duration::from_millis(60),
-        || {
-            with(|g| {
-                g.follow_edit();
-                g.keep_full_screen();
-            });
-        },
-    );
 
-    ui.run()?;
+    ui.show()?;
+    // Goes on while the window or the tray icon exists.
+    slint::run_event_loop()?;
+    ui.hide()?;
 
-    drop(ticker);
     with(Gui::leave);
     GUI.with(|g| g.borrow_mut().take());
-    if let Some(h) = engine {
+    if let Some(h) = &engine {
         let _ = runtime.block_on(h.send(Command::Shutdown));
     }
-    if let Some(task) = engine_task {
-        let _ =
-            runtime.block_on(async { tokio::time::timeout(Duration::from_secs(10), task).await });
+    if let (Some(mut task), Some(h)) = (engine_task, engine) {
+        runtime.block_on(async {
+            // The engine itself limits how long it waits for the clips being saved.
+            while tokio::time::timeout(Duration::from_secs(10), &mut task)
+                .await
+                .is_err()
+                && h.status().saving > 0
+            {}
+        });
     }
     runtime.shutdown_timeout(Duration::from_secs(2));
     Ok(())

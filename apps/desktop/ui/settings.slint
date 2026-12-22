@@ -449,6 +449,16 @@ export component SettingsView inherits Rectangle {
             }
             if Form.section == "look": VerticalLayout {
                 Row {
+                    title: "Zamknięcie okna";
+                    text: Form.on-close == 1 ? "Kończy program razem z nagrywaniem i skrótem." : "Nagrywanie i skrót działają dalej. Okno otworzysz z ikony obok zegara.";
+                    Seg {
+                        title: "Zamknięcie okna";
+                        model: ["Do zasobnika", "Zakończ"];
+                        index <=> Form.on-close;
+                        picked => { Form.changed(); }
+                    }
+                }
+                Row {
                     title: "Podgląd części społecznościowej";
                     text: "Główna, znajomi i profil z przykładowymi danymi. Serwer jeszcze nie istnieje. Po wyłączeniu główna pokazuje tylko Twoje klipy.";
                     Switch {

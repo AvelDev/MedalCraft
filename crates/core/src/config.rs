@@ -237,17 +237,30 @@ pub struct FfmpegSettings {
     pub path: PathBuf,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum CloseAction {
+    /// Keep recording with an icon in the notification area.
+    Tray,
+    Quit,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct UiSettings {
     /// Show the planned community screens filled with sample data.
     pub community_preview: bool,
+    pub on_close: CloseAction,
+    /// The user has been told that closing the window does not end the application.
+    pub tray_explained: bool,
 }
 
 impl Default for UiSettings {
     fn default() -> Self {
         Self {
             community_preview: true,
+            on_close: CloseAction::Tray,
+            tray_explained: false,
         }
     }
 }

@@ -1,7 +1,7 @@
 //! Mapping between `Settings` and the settings form (indices of combo boxes etc.).
 //! Pure code so it is unit-tested without building the GUI.
 use medalcraft_core::config::{
-    CodecChoice, EncoderChoice, GameAudio, Settings, TargetMode, Trigger,
+    CloseAction, CodecChoice, EncoderChoice, GameAudio, Settings, TargetMode, Trigger,
 };
 use std::path::PathBuf;
 
@@ -27,6 +27,7 @@ pub struct FormValues {
     pub cloud_enabled: bool,
     pub client_id: String,
     pub community_preview: bool,
+    pub on_close: i32,
 }
 
 /// Bounding boxes offered in the UI; index 5 = custom values from the file.
@@ -38,6 +39,7 @@ pub const RESOLUTIONS: [(u32, u32); 5] = [
     (3840, 2160),
 ];
 const CUSTOM_RESOLUTION: i32 = 5;
+const CLOSE_ACTIONS: [CloseAction; 2] = [CloseAction::Tray, CloseAction::Quit];
 
 const ENCODERS: [EncoderChoice; 7] = [
     EncoderChoice::AutoHardware,
@@ -112,6 +114,7 @@ pub fn from_settings(
         cloud_enabled: s.cloud.enabled,
         client_id: s.cloud.client_id.clone(),
         community_preview: s.ui.community_preview,
+        on_close: index_of(&CLOSE_ACTIONS, &s.ui.on_close),
     }
 }
 
@@ -182,6 +185,7 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.cloud.enabled = f.cloud_enabled;
     s.cloud.client_id = f.client_id.trim().to_owned();
     s.ui.community_preview = f.community_preview;
+    s.ui.on_close = pick(&CLOSE_ACTIONS, f.on_close, CloseAction::Tray);
     s
 }
 
@@ -218,6 +222,7 @@ mod tests {
         s.audio.game_audio = GameAudio::Off;
         s.audio.microphone = "{id-2}".into();
         s.ui.community_preview = false;
+        s.ui.on_close = CloseAction::Quit;
         let f = from_settings(&s, &mics(), 1);
         assert_eq!((f.trigger, f.target, f.encoder, f.codec), (2, 1, 6, 1));
         assert_eq!((f.resolution, f.game_audio, f.microphone), (0, 2, 3));

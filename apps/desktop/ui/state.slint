@@ -99,7 +99,7 @@ export global App {
     in property <int> unread;
     in-out property <bool> fullscreen;
 
-    // "" | rename | albums | new-album | purge | empty-trash | delete-album
+    // "" | rename | albums | new-album | purge | empty-trash | delete-album | tray
     in-out property <string> dialog;
     in-out property <string> dialog-text;
     in property <string> dialog-subject;
@@ -266,6 +266,8 @@ export global Form {
     in-out property <bool> cloud;
     in-out property <string> client-id;
     in-out property <bool> community: true;
+    // 0 tray, 1 quit
+    in-out property <int> on-close;
 
     in property <[string]> displays: ["0"];
     in property <[string]> microphones: ["Wyłączony", "Domyślny"];

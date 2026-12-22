@@ -1,0 +1,39 @@
+// Icon in the notification area. It does not share globals with the window.
+export component Tray inherits SystemTrayIcon {
+    // rec | idle | error
+    in property <string> state: "idle";
+    in property <string> text: "MedalCraft";
+    in property <bool> capturing;
+    in property <bool> engine-ready: true;
+    callback open();
+    callback save-clip();
+    callback toggle-capture();
+    callback finish();
+
+    title: "MedalCraft";
+    tooltip: root.text;
+    icon: root.state == "rec" ? @image-url("tray/rec.png") : root.state == "error" ? @image-url("tray/error.png") : @image-url("tray/idle.png");
+    clicked => { root.open(); }
+    Menu {
+        MenuItem {
+            title: "Otwórz";
+            activated => { root.open(); }
+        }
+        MenuSeparator { }
+        MenuItem {
+            title: "Zapisz klip";
+            enabled: root.capturing;
+            activated => { root.save-clip(); }
+        }
+        MenuItem {
+            title: root.capturing ? "Zatrzymaj nagrywanie" : "Zacznij nagrywanie";
+            enabled: root.engine-ready;
+            activated => { root.toggle-capture(); }
+        }
+        MenuSeparator { }
+        MenuItem {
+            title: "Zakończ";
+            activated => { root.finish(); }
+        }
+    }
+}

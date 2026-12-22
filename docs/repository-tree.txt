@@ -19,12 +19,14 @@ MedalCraft/
 │       │   │   ├── player.rs
 │       │   │   ├── settings.rs
 │       │   │   ├── shelf.rs
-│       │   │   └── text.rs
+│       │   │   ├── text.rs
+│       │   │   └── tray.rs
 │       │   ├── form.rs
 │       │   └── main.rs
 │       ├── ui/
 │       │   ├── demo/
 │       │   ├── icons/
+│       │   ├── tray/
 │       │   ├── app.slint
 │       │   ├── community.slint
 │       │   ├── editor.slint
@@ -35,6 +37,7 @@ MedalCraft/
 │       │   ├── settings.slint
 │       │   ├── state.slint
 │       │   ├── theme.slint
+│       │   ├── tray.slint
 │       │   └── widgets.slint
 │       ├── Cargo.toml
 │       └── build.rs
@@ -119,12 +122,14 @@ MedalCraft/
 │   │   │   │   ├── displays.rs
 │   │   │   │   ├── hotkeys.rs
 │   │   │   │   ├── mod.rs
+│   │   │   │   ├── tray.rs
 │   │   │   │   └── wasapi.rs
 │   │   │   ├── catalog.rs
 │   │   │   ├── detection.rs
 │   │   │   ├── displays.rs
 │   │   │   ├── hotkeys.rs
-│   │   │   └── lib.rs
+│   │   │   ├── lib.rs
+│   │   │   └── tray.rs
 │   │   └── Cargo.toml
 │   └── runtime/
 │       ├── src/

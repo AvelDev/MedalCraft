@@ -32,7 +32,7 @@ Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
 | 1.5 Samoistna zmiana rozmiaru okna | S | – | [x] |
 | 1.6 Klawiatura i czytnik ekranu | M | – | [x] |
 | 1.7 Duża biblioteka | M | – | [x] |
-| 2.1 Ikona w zasobniku | M | – | [ ] |
+| 2.1 Ikona w zasobniku | M | – | [x] |
 | 2.2 Jedna instancja aplikacji | S | 2.1 | [ ] |
 | 2.3 Start z systemem | S | 2.1, 2.2 | [ ] |
 | 2.4 Sygnał zapisu klipu w grze | M | 2.1 | [ ] |

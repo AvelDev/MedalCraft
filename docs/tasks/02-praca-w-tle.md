@@ -18,9 +18,21 @@ Rejestrator powinien działać podczas gry bez otwartego okna. Dziś zamknięcie
 `apps/desktop/ui/settings.slint`, `config/default.toml`
 
 **Gotowe, gdy**
-- [ ] Po zamknięciu okna skrót dalej zapisuje klip.
-- [ ] Schowana aplikacja bez nagrywania zużywa około 0% CPU.
-- [ ] Gdy zasobnik jest niedostępny, zamknięcie okna kończy program, a nie zostawia go bez interfejsu.
+- [x] Po zamknięciu okna skrót dalej zapisuje klip.
+- [x] Schowana aplikacja bez nagrywania zużywa około 0% CPU.
+- [x] Gdy zasobnik jest niedostępny, zamknięcie okna kończy program, a nie zostawia go bez interfejsu.
+
+**Wyniki (22.12.2026).** Aplikacja na niewidocznym pulpicie z zastępczym paskiem zadań, który odpowiada jak Eksplorator.
+
+- Zasobnik: `SystemTrayIcon` ze Slint 1.19 (`gui/tray.rs`, `ui/tray.slint`). Slint nie zgłasza, że ikony nie ma, więc aplikacja
+  pyta o nią Windows (`crates/platform/src/windows/tray.rs`). Na Linuksie bez zasobnika Slint sam kończy pętlę po schowaniu okna.
+- Skrót przy schowanym oknie: klip na dysku po 0,2 s. Naciśnięcie zastąpiono komunikatem `WM_HOTKEY`, żeby nie wysyłać klawiszy do systemu.
+- CPU schowanej aplikacji, w procentach jednego rdzenia: 0,7% bez nagrywania (60 s; niecałe 0,1% całego Ryzena 5 7600),
+  z tego 0,6 pkt. zużywa wątek engine, a wątek okna 0,05. Przy nagrywaniu 1,3% (10 s, bez procesów FFmpeg). Pamięć: 31 MB.
+- Bez paska zadań zamknięcie okna kończy proces z kodem 0.
+- Schowanie w trakcie odtwarzania na pełnym ekranie zamyka procesy odtwarzacza. Po powrocie okno ma poprzedni rozmiar, a klip czeka na pauzie.
+- Skrót i zaraz „Zakończ”: klip jest zapisany. Engine czeka na zapis najwyżej 5 minut (`shutdown_waits_for_a_clip_that_is_being_written`).
+- Pierwsze zamknięcie pyta: „Schowaj okno” albo „Zakończ program”. Okno zamiast powiadomienia, bo to Windows potrafi ukryć.
 
 ## 2.2 Jedna instancja aplikacji
 

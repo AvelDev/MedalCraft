@@ -200,6 +200,11 @@ impl Viewer {
         });
     }
 
+    /// Show the first picture of a clip that is still loading, without playing it.
+    pub fn hold(&mut self) {
+        self.autoplay = false;
+    }
+
     pub fn close(&mut self) {
         self.playback = None;
         self.source = None;

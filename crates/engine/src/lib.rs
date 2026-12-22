@@ -217,6 +217,8 @@ const MAX_BACKOFF: Duration = Duration::from_secs(60);
 const STABLE_SESSION: Duration = Duration::from_secs(30);
 /// How long a lost picture may be replaced without giving up the replay buffer.
 const RECOVERY: Duration = Duration::from_secs(5);
+/// Longest wait for clips that are still being written when the engine stops.
+pub const SAVE_PATIENCE: Duration = Duration::from_secs(300);
 
 type OpenedUploads = Result<Option<Arc<dyn UploadSink>>>;
 
@@ -439,8 +441,9 @@ impl Engine {
             }
         }
         self.set_state(EngineState::Stopping);
-        self.stop_capture().await;
         self.hotkeys.stop();
+        self.stop_capture().await;
+        self.finish_saves().await;
         if let Some(c) = self.detector_cancel.take() {
             c.cancel();
         }
@@ -1090,6 +1093,20 @@ impl Engine {
         }
         self.refresh_state();
         self.publish();
+    }
+
+    /// A clip asked for just before the end must not be lost.
+    async fn finish_saves(&mut self) {
+        let end = tokio::time::Instant::now() + SAVE_PATIENCE;
+        while self.status.saving > 0 {
+            match tokio::time::timeout_at(end, self.save_rx.recv()).await {
+                Ok(Some(result)) => self.on_saved(result).await,
+                _ => {
+                    tracing::error!(left = self.status.saving, "clips were not finished");
+                    break;
+                }
+            }
+        }
     }
 
     async fn reload(&mut self, settings: Settings) {

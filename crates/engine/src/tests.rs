@@ -201,7 +201,9 @@ impl GameDetector for ScriptedDetector {
     }
 }
 
-struct FileMuxer;
+/// Takes the given time to write a clip.
+#[derive(Default)]
+struct FileMuxer(Duration);
 #[async_trait]
 impl ClipMuxer for FileMuxer {
     async fn write(
@@ -211,6 +213,7 @@ impl ClipMuxer for FileMuxer {
         _: MuxOptions,
     ) -> Result<Clip> {
         assert!(packets.first().is_some_and(|p| p.keyframe));
+        tokio::time::sleep(self.0).await;
         std::fs::write(&destination, b"clip")?;
         let start = packets.first().unwrap().pts;
         let end = packets.last().unwrap().end();
@@ -279,6 +282,10 @@ struct Harness {
 }
 
 fn harness(settings: Settings) -> Harness {
+    harness_with(settings, FileMuxer::default())
+}
+
+fn harness_with(settings: Settings, muxer: FileMuxer) -> Harness {
     let dir = tempfile::tempdir().unwrap();
     let video = VideoControl::default();
     let audio = AudioControl::default();
@@ -295,7 +302,7 @@ fn harness(settings: Settings) -> Harness {
         audio: Box::new(FakeAudio(audio.clone())),
         audio_encoder: Box::new(|_| Box::new(NullEncoder)),
         detector: Box::new(move |_| Ok(Box::new(ScriptedDetector(Arc::clone(&slot))))),
-        muxer: Arc::new(FileMuxer),
+        muxer: Arc::new(muxer),
         library: Arc::new(FsClipLibrary::new(dir.path(), None).unwrap()),
         editor: Arc::new(CopyEditor),
         hotkeys: Box::new(FakeHotkeys(hotkeys.clone())),
@@ -441,6 +448,26 @@ async fn manual_commands_override_always_trigger() {
     assert_eq!(h.video.starts.load(Ordering::SeqCst), 2);
     h.handle.send(Command::Shutdown).await.unwrap();
     h.task.await.unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn shutdown_waits_for_a_clip_that_is_being_written() {
+    let mut settings = Settings::default();
+    settings.detection.trigger = Trigger::Always;
+    let h = harness_with(settings, FileMuxer(Duration::from_millis(1500)));
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "buffer", |s| {
+        s.buffered > Duration::from_millis(300)
+    })
+    .await;
+    h.handle
+        .send(Command::SaveClip { seconds: Some(1) })
+        .await
+        .unwrap();
+    h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+    let saved = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved(_))).await;
+    assert!(matches!(saved, EngineEvent::ClipSaved(c) if c.path.is_file()));
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

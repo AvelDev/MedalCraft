@@ -3,6 +3,7 @@
 pub mod displays;
 pub mod game_windows;
 pub mod hotkeys;
+pub mod tray;
 pub mod wasapi;
 
 use ::windows::Win32::{
