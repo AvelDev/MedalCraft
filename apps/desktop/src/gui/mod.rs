@@ -24,6 +24,7 @@ use medalcraft_core::{
 use medalcraft_engine::{
     Command, EngineEvent, EngineHandle, EngineStatus, config as settings_io, uploads::UploadPhase,
 };
+use medalcraft_platform::instance::{self, Start};
 use player::{Signal, Viewer};
 use shelf::{Query, Sort};
 use slint::{
@@ -1680,6 +1681,12 @@ fn connect(ui: &MainWindow) {
 
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     let config_path = settings_io::default_config_path();
+    let key = settings_io::profile(&config_path).unwrap_or_else(|| "main".into());
+    let mut instance = match instance::start(&key) {
+        Start::First(i) => i,
+        Start::Shown => return Ok(()),
+        Start::NoAnswer => return Err("MedalCraft już działa, ale nie odpowiada".into()),
+    };
     let (settings, load_error) = match settings_io::load(&config_path) {
         Ok(s) => (s, None),
         Err(e) => (
@@ -1693,7 +1700,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         .build()?;
     let (engine, engine_task, build_error) = {
         let _guard = runtime.enter();
-        match crate::compose(&settings) {
+        match crate::compose(&settings, &config_path) {
             Ok(services) => {
                 let (h, t) = medalcraft_engine::spawn(services, settings.clone());
                 (Some(h), Some(t), None)
@@ -1807,6 +1814,14 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         });
     }
 
+    instance.listen(|| {
+        let (done, shown) = std::sync::mpsc::channel();
+        post(move |g| {
+            g.show_window();
+            let _ = done.send(());
+        });
+        shown.recv_timeout(Duration::from_secs(10)).is_ok()
+    });
     ui.show()?;
     // Goes on while the window or the tray icon exists.
     slint::run_event_loop()?;

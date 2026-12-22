@@ -79,6 +79,7 @@ pochodzą z `theme.slint`, wspólne kontrolki z `widgets.slint`. Zasady i stany 
 Jego filmy nie są w repo; tworzy je `design/media-src/render.py`.
 Do prób bez ruszania własnych ustawień wskaż osobny plik w `MEDALCRAFT_CONFIG`
 i ustaw w nim `clips.directory` oraz `capture.target = "test-pattern"`.
+Taka aplikacja działa obok normalnej: ma własną blokadę instancji, bazę wysyłek i konto. Skrót ustaw inny.
 
 ## Nowy adapter
 

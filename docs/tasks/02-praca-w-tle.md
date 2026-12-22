@@ -43,9 +43,21 @@ Rejestrator powinien działać podczas gry bez otwartego okna. Dziś zamknięcie
 **Pliki:** `apps/desktop/src/main.rs`, `crates/platform/src/windows/`
 
 **Gotowe, gdy**
-- [ ] Dwa szybkie uruchomienia dają jeden proces i widoczne okno.
-- [ ] Po awarii procesu blokada nie zostaje.
-- [ ] Testy z osobnym `MEDALCRAFT_CONFIG` mogą działać obok normalnej aplikacji.
+- [x] Dwa szybkie uruchomienia dają jeden proces i widoczne okno.
+- [x] Po awarii procesu blokada nie zostaje.
+- [x] Testy z osobnym `MEDALCRAFT_CONFIG` mogą działać obok normalnej aplikacji.
+
+**Wyniki (22.12.2026).** Blokada to nazwany mutex sesji Windows (na Linuksie gniazdo abstrakcyjne), bez pliku na dysku.
+Kod: `crates/platform/src/instance.rs`, testy obok niego.
+
+- 5 par uruchomień jednocześnie: za każdym razem jeden proces z widocznym oknem. Między parami proces ubijano, a następny start działał.
+- Drugie uruchomienie przy schowanym oknie: kończy się po 0,02 s z kodem 0, a okno pierwszego wraca.
+- Start w chwili zamykania pierwszej aplikacji czeka do 30 s, po czym przejmuje blokadę.
+- Obok siebie sprawdzono dwie aplikacje z dwoma osobnymi plikami. Domyślnej konfiguracji nie uruchamiano, żeby nie ruszać
+  prawdziwych danych; jej osobny klucz i położenie bazy sprawdza test `only_another_settings_file_gets_its_own_state`.
+- `uploads.sqlite` domyślnej konfiguracji zostaje na miejscu. Inny plik ustawień ma bazę obok siebie (`test.toml` → `test.uploads.sqlite`)
+  i osobny wpis konta w magazynie haseł, więc wylogowanie w teście nie rusza prawdziwego konta.
+- Wersji dla Linuksa nie uruchamiano, tylko skompilowano. Jej testy wykona CI.
 
 ## 2.3 Start z systemem
 

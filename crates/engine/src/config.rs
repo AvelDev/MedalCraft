@@ -15,9 +15,44 @@ pub fn default_config_path() -> PathBuf {
     if let Some(p) = std::env::var_os(ENV_CONFIG).filter(|p| !p.is_empty()) {
         return PathBuf::from(p);
     }
+    standard_config_path()
+}
+
+fn standard_config_path() -> PathBuf {
     project_dirs()
         .map(|d| d.config_dir().join("config.toml"))
         .unwrap_or_else(|| PathBuf::from("medalcraft.toml"))
+}
+
+/// One spelling for every way to name the same file, also before it exists.
+fn normalized(path: &Path) -> String {
+    let path = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
+    let text = path.to_string_lossy().into_owned();
+    if cfg!(windows) {
+        text.to_lowercase()
+    } else {
+        text
+    }
+}
+
+/// `None` for the usual settings file, else a short name for things kept apart from it.
+pub fn profile(config: &Path) -> Option<String> {
+    let path = normalized(config);
+    (path != normalized(&standard_config_path())).then(|| {
+        // FNV-1a: the same in every version of the application.
+        let hash = path.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
+            (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+        });
+        format!("{hash:016x}")
+    })
+}
+
+/// Upload queue: in the data directory, or next to a settings file given by the user.
+pub fn uploads_path(config: &Path) -> PathBuf {
+    match profile(config) {
+        None => data_dir().join("uploads.sqlite"),
+        Some(_) => config.with_extension("uploads.sqlite"),
+    }
 }
 
 /// Local state (upload queue database, logs). Never synced anywhere.
@@ -120,6 +155,26 @@ mod tests {
     fn repository_default_config_is_valid() {
         let text = include_str!("../../../config/default.toml");
         parse(text).unwrap();
+    }
+
+    #[test]
+    fn only_another_settings_file_gets_its_own_state() {
+        let standard = standard_config_path();
+        assert_eq!(profile(&standard), None);
+        assert_eq!(uploads_path(&standard), data_dir().join("uploads.sqlite"));
+
+        let other = std::env::temp_dir().join("proba").join("config.toml");
+        let again = std::env::temp_dir()
+            .join("proba")
+            .join(".")
+            .join("config.toml");
+        let id = profile(&other).unwrap();
+        assert_eq!(profile(&again), Some(id.clone()));
+        assert_ne!(profile(&other.with_extension("b.toml")), Some(id));
+        assert_eq!(
+            uploads_path(&other),
+            other.with_file_name("config.uploads.sqlite")
+        );
     }
 
     #[test]

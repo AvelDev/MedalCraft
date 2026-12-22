@@ -19,7 +19,7 @@ use medalcraft_engine::{EngineServices, config::clip_directory};
 use medalcraft_platform::{
     catalog::GameCatalog, detection::ProcessGameDetector, displays, hotkeys::default_hotkeys,
 };
-use std::{sync::Arc, time::Duration};
+use std::{path::Path, sync::Arc, time::Duration};
 
 pub use medalcraft_engine as engine;
 
@@ -56,7 +56,10 @@ pub fn locate_ffmpeg(settings: &Settings) -> Result<Ffmpeg> {
 }
 
 /// Build every adapter, including cloud uploads when compiled with the `cloud` feature.
-pub fn build(settings: &Settings) -> Result<EngineServices> {
+/// `config` is the settings file in use: another file has another upload queue and account.
+pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
+    #[cfg(not(feature = "cloud"))]
+    let _ = config;
     let ffmpeg = locate_ffmpeg(settings)?;
     let video = FfmpegVideoCapturer::new(ffmpeg.clone())
         .with_display_resolver(Arc::new(displays::display_size));
@@ -81,7 +84,7 @@ pub fn build(settings: &Settings) -> Result<EngineServices> {
         library: Arc::new(library),
         hotkeys: default_hotkeys(),
         #[cfg(feature = "cloud")]
-        uploads: Some(Arc::new(cloud::GoogleDriveUploads)),
+        uploads: Some(Arc::new(cloud::GoogleDriveUploads(config.into()))),
         #[cfg(not(feature = "cloud"))]
         uploads: None,
     })
@@ -151,12 +154,12 @@ mod cloud {
     };
     use medalcraft_core::{Error, Result, config::Settings, library::ClipLibrary};
     use medalcraft_engine::{
-        config::{ENV_GOOGLE_CLIENT_SECRET, data_dir},
+        config::{ENV_GOOGLE_CLIENT_SECRET, profile, uploads_path},
         uploads::{UploadManager, UploadSink, UploadSinkFactory},
     };
-    use std::sync::Arc;
+    use std::{path::PathBuf, sync::Arc};
 
-    pub struct GoogleDriveUploads;
+    pub struct GoogleDriveUploads(pub PathBuf);
 
     #[async_trait]
     impl UploadSinkFactory for GoogleDriveUploads {
@@ -178,8 +181,9 @@ mod cloud {
             config.client_secret = std::env::var(ENV_GOOGLE_CLIENT_SECRET)
                 .ok()
                 .filter(|s| !s.trim().is_empty());
-            let uploader = GoogleDriveUploader::new(config, Arc::new(KeyringCredentialStore))?;
-            let queue = SqliteUploadQueue::open(&data_dir().join("uploads.sqlite"))?;
+            let store = KeyringCredentialStore::new(profile(&self.0).as_deref());
+            let uploader = GoogleDriveUploader::new(config, Arc::new(store))?;
+            let queue = SqliteUploadQueue::open(&uploads_path(&self.0))?;
             let manager = UploadManager::start(
                 Arc::new(uploader),
                 Arc::new(queue),

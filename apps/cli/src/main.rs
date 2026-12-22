@@ -180,8 +180,8 @@ fn print_status(handle: &EngineHandle) {
     }
 }
 
-async fn run(settings: Settings) -> Result<()> {
-    let services = medalcraft_runtime::build(&settings)?;
+async fn run(settings: Settings, config: &Path) -> Result<()> {
+    let services = medalcraft_runtime::build(&settings, config)?;
     let clip_dir = settings_io::clip_directory(&settings);
     let trigger = settings.detection.trigger;
     let (handle, task) = medalcraft_runtime::engine::spawn(services, settings);
@@ -398,7 +398,7 @@ fn real_main() -> Result<()> {
         .enable_all()
         .build()?;
     match command.as_slice() {
-        [] | ["run"] => runtime.block_on(run(settings)),
+        [] | ["run"] => runtime.block_on(run(settings, &path)),
         ["probe"] => {
             probe(&settings);
             Ok(())

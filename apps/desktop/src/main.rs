@@ -12,8 +12,9 @@ mod gui;
 #[cfg(feature = "gui")]
 fn compose(
     settings: &medalcraft_core::config::Settings,
+    config: &std::path::Path,
 ) -> medalcraft_core::Result<medalcraft_engine::EngineServices> {
-    medalcraft_runtime::build(settings)
+    medalcraft_runtime::build(settings, config)
 }
 
 #[cfg(feature = "gui")]

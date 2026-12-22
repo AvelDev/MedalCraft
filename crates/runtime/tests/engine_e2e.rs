@@ -20,7 +20,7 @@ async fn records_test_pattern_and_saves_a_playable_clip() {
     settings.clips.clip_seconds = 2;
     settings.clips.hotkey = "Ctrl+Alt+Shift+F22".into();
 
-    let services = match medalcraft_runtime::build(&settings) {
+    let services = match medalcraft_runtime::build(&settings, &dir.path().join("config.toml")) {
         Ok(s) => s,
         Err(e) => {
             eprintln!("skipping: {e}");

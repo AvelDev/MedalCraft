@@ -54,29 +54,39 @@ mod keyring_store {
     pub const SERVICE: &str = "MedalCraft";
 
     /// OS keyring. A locked or missing Secret Service is reported as an error.
-    #[derive(Default)]
-    pub struct KeyringCredentialStore;
+    pub struct KeyringCredentialStore {
+        service: String,
+    }
 
-    fn entry(key: &str) -> Result<keyring::Entry> {
-        keyring::Entry::new(SERVICE, key)
-            .map_err(|e| Error::Storage(format!("secure storage unavailable: {e}")))
+    impl KeyringCredentialStore {
+        /// A profile keeps its own secrets, so signing out there leaves the others alone.
+        pub fn new(profile: Option<&str>) -> Self {
+            Self {
+                service: profile.map_or(SERVICE.into(), |p| format!("{SERVICE} {p}")),
+            }
+        }
+
+        fn entry(&self, key: &str) -> Result<keyring::Entry> {
+            keyring::Entry::new(&self.service, key)
+                .map_err(|e| Error::Storage(format!("secure storage unavailable: {e}")))
+        }
     }
 
     impl CredentialStore for KeyringCredentialStore {
         fn get(&self, key: &str) -> Result<Option<String>> {
-            match entry(key)?.get_password() {
+            match self.entry(key)?.get_password() {
                 Ok(v) => Ok(Some(v)),
                 Err(keyring::Error::NoEntry) => Ok(None),
                 Err(e) => Err(Error::Storage(format!("secure storage read failed: {e}"))),
             }
         }
         fn set(&self, key: &str, secret: &str) -> Result<()> {
-            entry(key)?
+            self.entry(key)?
                 .set_password(secret)
                 .map_err(|e| Error::Storage(format!("secure storage write failed: {e}")))
         }
         fn remove(&self, key: &str) -> Result<()> {
-            match entry(key)?.delete_credential() {
+            match self.entry(key)?.delete_credential() {
                 Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
                 Err(e) => Err(Error::Storage(format!("secure storage delete failed: {e}"))),
             }

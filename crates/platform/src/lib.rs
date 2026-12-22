@@ -3,6 +3,7 @@ pub mod catalog;
 pub mod detection;
 pub mod displays;
 pub mod hotkeys;
+pub mod instance;
 #[cfg(target_os = "linux")]
 pub mod linux;
 pub mod tray;

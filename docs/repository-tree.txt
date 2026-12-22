@@ -121,6 +121,7 @@ MedalCraft/
 │   │   │   ├── windows/
 │   │   │   │   ├── displays.rs
 │   │   │   │   ├── hotkeys.rs
+│   │   │   │   ├── instance.rs
 │   │   │   │   ├── mod.rs
 │   │   │   │   ├── tray.rs
 │   │   │   │   └── wasapi.rs
@@ -128,6 +129,7 @@ MedalCraft/
 │   │   │   ├── detection.rs
 │   │   │   ├── displays.rs
 │   │   │   ├── hotkeys.rs
+│   │   │   ├── instance.rs
 │   │   │   ├── lib.rs
 │   │   │   └── tray.rs
 │   │   └── Cargo.toml
