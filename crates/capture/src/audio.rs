@@ -31,6 +31,9 @@ const DRIFT_TOLERANCE: Duration = Duration::from_millis(40);
 const RESTART_GAP: Duration = Duration::from_secs(5);
 /// Idle tracks are padded with silence up to `now - HEARTBEAT_LAG`.
 const HEARTBEAT_LAG: Duration = Duration::from_millis(100);
+/// Blocks of 10 ms waiting for the encoder process. A game that takes the whole CPU can
+/// hold it up for seconds; what does not fit becomes silence.
+const PCM_QUEUE: usize = 1000;
 const AAC_FRAME: u32 = 1024;
 
 pub fn reject_duplicate_tracks(routes: &[TrackRoute]) -> Result<()> {
@@ -94,7 +97,7 @@ impl TrackEncoder {
         let mut stdin = child.stdin.take().expect("stdin piped");
         let mut stdout = child.stdout.take().expect("stdout piped");
         StderrTail::default().spawn_reader(child.stderr.take().expect("stderr piped"));
-        let (pcm_tx, pcm_rx) = std_mpsc::sync_channel::<Vec<f32>>(64);
+        let (pcm_tx, pcm_rx) = std_mpsc::sync_channel::<Vec<f32>>(PCM_QUEUE);
         let writer = std::thread::Builder::new()
             .name("audio-enc-in".into())
             .spawn(move || {
@@ -799,7 +802,6 @@ mod tests {
                 };
                 tx.send(packet).await.unwrap();
             }
-            tokio::time::sleep(Duration::from_millis(3)).await;
         }
         drop(tx);
         let mut streams: HashMap<TrackId, Vec<u8>> = HashMap::new();
@@ -811,6 +813,10 @@ mod tests {
             }
             last.insert(p.track, p.pts);
             streams.entry(p.track).or_default().extend(&p.data[..]);
+        }
+        // All the sound came at once, as after a stall, and none of it may be lost.
+        for end in last.values() {
+            assert!(*end >= start + Duration::from_millis(2_950), "{end:?}");
         }
         encoder.stop().await.unwrap();
         let ends: Vec<i128> = last.values().map(|d| d.as_millis() as i128).collect();
