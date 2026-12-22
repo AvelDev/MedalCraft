@@ -208,6 +208,40 @@ component DiskUse inherits VerticalLayout {
     }
 }
 
+component GameRow inherits Rectangle {
+    in property <string> name;
+    in property <string> action;
+    callback clicked();
+    height: 48px;
+    HorizontalLayout {
+        spacing: 24px;
+        Txt {
+            text: root.name;
+            horizontal-stretch: 1;
+        }
+        VerticalLayout {
+            alignment: center;
+            Btn {
+                small: true;
+                text: root.action;
+                label: root.action + ": " + root.name;
+                clicked => { root.clicked(); }
+            }
+        }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: T.line;
+    }
+}
+
+component Note inherits Txt {
+    font-size: 13px;
+    color: T.tx2;
+    wrap: word-wrap;
+}
+
 export component SettingsPanel inherits Rectangle {
     VerticalLayout {
         padding: 8px;
@@ -221,6 +255,7 @@ export component SettingsPanel inherits Rectangle {
         }
         for s in [
             { id: "record", text: "Nagrywanie", icon: Icons.video },
+            { id: "games", text: "Gry", icon: Icons.gamepad-2 },
             { id: "audio", text: "Dźwięk", icon: Icons.mic },
             { id: "keys", text: "Skróty i długość", icon: Icons.keyboard },
             { id: "storage", text: "Magazyn", icon: Icons.hard-drive },
@@ -261,7 +296,7 @@ export component SettingsView inherits Rectangle {
             padding-bottom: 36px;
             alignment: start;
             Txt {
-                text: Form.section == "record" ? "Nagrywanie" : Form.section == "audio" ? "Dźwięk" : Form.section == "keys" ? "Skróty i długość" : Form.section == "storage" ? "Magazyn" : Form.section == "drive" ? "Google Drive" : Form.section == "look" ? "Aplikacja" : "Diagnostyka";
+                text: Form.section == "record" ? "Nagrywanie" : Form.section == "games" ? "Gry" : Form.section == "audio" ? "Dźwięk" : Form.section == "keys" ? "Skróty i długość" : Form.section == "storage" ? "Magazyn" : Form.section == "drive" ? "Google Drive" : Form.section == "look" ? "Aplikacja" : "Diagnostyka";
                 font-size: 22px;
                 font-weight: 600;
                 height: 36px;
@@ -366,6 +401,60 @@ export component SettingsView inherits Rectangle {
                         label: "Procesor jako zapas";
                         on <=> Form.software;
                         toggled => { Form.changed(); }
+                    }
+                }
+            }
+            if Form.section == "games": VerticalLayout {
+                spacing: 8px;
+                Note { text: "Większość gier MedalCraft rozpoznaje sam. Zmiany na tej stronie działają od razu."; }
+                Head { text: "Dodane gry"; }
+                if Form.added-games.length == 0: Note { text: "Brak. Dodaj grę, której MedalCraft nie rozpoznał."; }
+                VerticalLayout {
+                    for name in Form.added-games: GameRow {
+                        name: name;
+                        action: "Usuń";
+                        clicked => { Form.change-game("forget", name); }
+                    }
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    Btn {
+                        text: Form.programs-state == "idle" ? "Dodaj z uruchomionych" : Form.programs-state == "loading" ? "Szukam…" : "Ukryj listę";
+                        icon: Form.programs-state == "ready" ? Icons.x : Icons.plus;
+                        enabled: Form.programs-state != "loading";
+                        clicked => {
+                            if (Form.programs-state == "ready") {
+                                Form.close-programs();
+                            } else {
+                                Form.find-programs();
+                            }
+                        }
+                    }
+                }
+                if Form.programs-state == "ready": Rectangle {
+                    background: T.card;
+                    border-radius: T.r2;
+                    border-width: 1px;
+                    border-color: T.line;
+                    VerticalLayout {
+                        padding: 12px;
+                        padding-left: 16px;
+                        padding-right: 16px;
+                        if Form.programs.length == 0: Note { text: "Nie znaleziono nowych programów. Uruchom grę i spróbuj ponownie."; }
+                        for name in Form.programs: GameRow {
+                            name: name;
+                            action: "Dodaj";
+                            clicked => { Form.change-game("add", name); }
+                        }
+                    }
+                }
+                Head { text: "Pominięte programy"; }
+                if Form.ignored-games.length == 0: Note { text: "Brak. Gdy MedalCraft weźmie zwykły program za grę, wybierz „To nie jest gra” w menu nagrywania."; }
+                VerticalLayout {
+                    for name in Form.ignored-games: GameRow {
+                        name: name;
+                        action: "Przywróć";
+                        clicked => { Form.change-game("forget", name); }
                     }
                 }
             }

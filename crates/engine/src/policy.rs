@@ -119,6 +119,7 @@ mod tests {
                 started_at_unix_ms: 1,
             },
             name: "Game".into(),
+            file: "game.exe".into(),
             executable: PathBuf::from(r"C:\Games\Game\game.exe"),
             parent: None,
             runtime: Runtime::Native,

@@ -162,5 +162,15 @@ w menu nagrywania.
 **Pliki:** `apps/desktop/ui/{settings,app}.slint`, `apps/desktop/src/gui/settings.rs`, `apps/desktop/src/form.rs`
 
 **Gotowe, gdy**
-- [ ] Zmiana działa od razu, bez restartu.
-- [ ] Pominięcie gry w trakcie nagrywania zatrzymuje nagrywanie.
+- [x] Zmiana działa od razu, bez restartu.
+- [x] Pominięcie gry w trakcie nagrywania zatrzymuje nagrywanie.
+
+**Wyniki (22.12.2026).** Ustawienia → Gry: dodane gry, dodawanie z uruchomionych programów (w Windows tylko tych z oknem) i pominięte programy.
+Ta strona zapisuje się od razu, bez „Zapisz zmiany”. „To nie jest gra” jest przy nazwie gry w menu nagrywania.
+
+- W aplikacji (obraz testowy, okno `charmap.exe` w roli gry, niewidoczny pulpit): „Dodaj” dało wykrycie w ułamku sekundy.
+  „To nie jest gra” podczas długiego nagrania w ułamku sekundy zakończyło je i nagrywanie, a plik trafił do biblioteki. Program działał dalej.
+- Próba w aplikacji szła w trybie „Ręcznie”. Tryb „Gdy działa gra” sprawdza test `ignoring_the_game_stops_everything_at_once`,
+  także po ręcznym wyłączeniu i włączeniu nagrywania w trakcie gry.
+- Prawdziwy wykrywacz sprawdza test `an_ignored_game_exits_and_an_added_one_starts`.
+- Program jest najwyżej na jednej liście, a wielkość liter nie ma znaczenia. W Wine liczy się nazwa programu Windows.

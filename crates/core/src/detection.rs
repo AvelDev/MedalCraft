@@ -33,6 +33,8 @@ pub struct ProcessInfo {
     /// Display name (catalog title or executable stem).
     pub name: String,
     pub executable: PathBuf,
+    /// Name for the lists of added and ignored games: under Wine the Windows program.
+    pub file: String,
     pub parent: Option<ProcessIdentity>,
     pub runtime: Runtime,
     /// A hint, never proof that the process renders with this API.
@@ -64,9 +66,11 @@ pub trait GameDetector: Send {
     /// Currently running processes classified as games.
     async fn snapshot(&self) -> Result<Vec<ProcessInfo>>;
     /// Ordered, bounded event stream. Dispatcher invokes GameEventHandler outside OS hooks.
-    /// Runs until cancelled.
+    /// Runs until cancelled. `known` games were reported before; one that is gone or no
+    /// longer counts as a game is reported as exited.
     async fn watch(
         &mut self,
+        known: Vec<ProcessInfo>,
         events: mpsc::Sender<GameEvent>,
         cancel: CancellationToken,
     ) -> Result<()>;

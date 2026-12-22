@@ -79,6 +79,68 @@ fn graphics_hint(pid: u32) -> GraphicsApi {
     }
 }
 
+fn facts(p: &sysinfo::Process) -> ProcessFacts {
+    let texts = |items: &[std::ffi::OsString]| {
+        items
+            .iter()
+            .map(|a| a.to_string_lossy().into_owned())
+            .collect()
+    };
+    ProcessFacts {
+        file_name: p
+            .exe()
+            .and_then(|e| e.file_name())
+            .unwrap_or_else(|| p.name())
+            .to_string_lossy()
+            .into_owned(),
+        exe: p.exe().map(|e| e.to_string_lossy().into_owned()),
+        cmd: texts(p.cmd()),
+        environ: texts(p.environ()),
+    }
+}
+
+/// Programs the user may want to add as a game, sorted by name. On Windows only those with
+/// a window, elsewhere those of the same user.
+pub fn running_programs() -> Vec<String> {
+    let mut system = match System::new() {
+        Ok(system) => system,
+        Err(e) => {
+            tracing::warn!(error = %e, "process table unavailable");
+            return Vec::new();
+        }
+    };
+    let kind = refresh_kind().with_user(UpdateKind::OnlyIfNotSet);
+    system.refresh_processes_specifics(ProcessesToUpdate::All, true, kind);
+    let me = std::process::id();
+    #[cfg(all(target_os = "windows", feature = "windows-native"))]
+    let wanted = {
+        let windows: HashSet<u32> = crate::windows::game_windows::list()
+            .iter()
+            .map(|w| w.pid)
+            .collect();
+        move |p: &sysinfo::Process| windows.contains(&p.pid().as_u32())
+    };
+    #[cfg(not(all(target_os = "windows", feature = "windows-native")))]
+    let wanted = {
+        let user = system
+            .process(Pid::from_u32(me))
+            .and_then(|p| p.user_id().cloned());
+        move |p: &sysinfo::Process| p.exe().is_some() && p.user_id() == user.as_ref()
+    };
+    let found = system
+        .processes()
+        .values()
+        .filter(|p| p.thread_kind().is_none() && p.pid().as_u32() != me && wanted(p))
+        .filter_map(|p| crate::catalog::program(&facts(p)));
+    in_order(found.collect())
+}
+
+fn in_order(mut names: Vec<String>) -> Vec<String> {
+    names.sort_by_key(|n| n.to_lowercase());
+    names.dedup_by_key(|n| n.to_lowercase());
+    names
+}
+
 /// Classify every running process; one entry per game title (oldest process wins).
 pub fn scan(system: &mut System, catalog: &GameCatalog) -> Vec<ProcessInfo> {
     system.refresh_processes_specifics(ProcessesToUpdate::All, true, refresh_kind());
@@ -91,26 +153,7 @@ pub fn scan(system: &mut System, catalog: &GameCatalog) -> Vec<ProcessInfo> {
         .collect();
     procs.sort_by_key(|p| (p.start_time(), p.pid()));
     for p in procs {
-        let exe = p.exe().map(|e| e.to_string_lossy().into_owned());
-        let file_name = p
-            .exe()
-            .and_then(|e| e.file_name())
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_else(|| p.name().to_string_lossy().into_owned());
-        let facts = ProcessFacts {
-            file_name,
-            exe: exe.clone(),
-            cmd: p
-                .cmd()
-                .iter()
-                .map(|a| a.to_string_lossy().into_owned())
-                .collect(),
-            environ: p
-                .environ()
-                .iter()
-                .map(|a| a.to_string_lossy().into_owned())
-                .collect(),
-        };
+        let facts = facts(p);
         let Some(class) = catalog.classify(&facts) else {
             continue;
         };
@@ -124,7 +167,8 @@ pub fn scan(system: &mut System, catalog: &GameCatalog) -> Vec<ProcessInfo> {
                 started_at_unix_ms: p.start_time() * 1000,
             },
             name: class.name,
-            executable: exe.map(PathBuf::from).unwrap_or_default(),
+            file: class.file,
+            executable: facts.exe.map(PathBuf::from).unwrap_or_default(),
             parent: p.parent().and_then(|pp| identity(system, pp)),
             runtime: class.runtime,
             graphics: graphics_hint(pid),
@@ -222,10 +266,11 @@ impl GameDetector for ProcessGameDetector {
 
     async fn watch(
         &mut self,
+        known: Vec<ProcessInfo>,
         events: mpsc::Sender<GameEvent>,
         cancel: CancellationToken,
     ) -> Result<()> {
-        let mut previous: Vec<ProcessInfo> = Vec::new();
+        let mut previous = known;
         let mut foreground: Option<ProcessIdentity> = None;
         let mut failures: HashMap<&'static str, u32> = HashMap::new();
         loop {
@@ -274,6 +319,7 @@ mod tests {
                 started_at_unix_ms: 1000 + u64::from(pid),
             },
             name: name.into(),
+            file: format!("{name}.exe"),
             executable: PathBuf::new(),
             parent: None,
             runtime: Runtime::Native,
@@ -294,6 +340,53 @@ mod tests {
             vec![GameEvent::GameExited(a.identity), GameEvent::GameStarted(c)]
         );
         assert!(diff(&[], &[]).is_empty());
+    }
+
+    #[test]
+    fn programs_are_sorted_and_named_once() {
+        let names = ["b.exe", "A.exe", "B.EXE"].map(String::from).to_vec();
+        assert_eq!(in_order(names), ["A.exe", "b.exe"]);
+    }
+
+    /// The detector starts again when the user changes the lists.
+    #[tokio::test]
+    async fn an_ignored_game_exits_and_an_added_one_starts() {
+        let me = std::env::current_exe().unwrap();
+        let file = me.file_name().unwrap().to_string_lossy().into_owned();
+        let poll = Duration::from_millis(250);
+        let list = std::slice::from_ref(&file);
+        let own = |e: &GameEvent| match e {
+            GameEvent::GameStarted(g) => g.identity.pid == std::process::id(),
+            GameEvent::GameExited(i) => i.pid == std::process::id(),
+            _ => false,
+        };
+        let mut known = Vec::new();
+        for (extra, ignored) in [(list, &[][..]), (&[], list)] {
+            let catalog = GameCatalog::new(extra, ignored);
+            let mut detector = ProcessGameDetector::new(catalog, poll).unwrap();
+            let (tx, mut rx) = mpsc::channel(64);
+            let cancel = CancellationToken::new();
+            let token = cancel.clone();
+            let before = known.clone();
+            let task = tokio::spawn(async move { detector.watch(before, tx, token).await });
+            let event = loop {
+                let event = rx.recv().await.unwrap();
+                if own(&event) {
+                    break event;
+                }
+            };
+            cancel.cancel();
+            drop(rx);
+            task.await.unwrap().unwrap();
+            match event {
+                GameEvent::GameStarted(game) => {
+                    assert_eq!((game.file.as_str(), known.len()), (file.as_str(), 0));
+                    known.push(game);
+                }
+                GameEvent::GameExited(_) => assert_eq!(known.len(), 1),
+                _ => unreachable!(),
+            }
+        }
     }
 
     #[test]

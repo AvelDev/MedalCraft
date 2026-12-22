@@ -4,7 +4,7 @@ use async_trait::async_trait;
 use medalcraft_capture::{library::FsClipLibrary, replay::GopReplayBuffer};
 use medalcraft_core::{
     audio::{AudioPacket, AudioSource, AudioStream},
-    config::Trigger,
+    config::{DetectionSettings, Trigger},
     detection::{GameWindow, GraphicsApi, Runtime},
     library::{ClipKind, DiskSpace},
     media::{Clip, Codec, MuxOptions, ProcessIdentity, RecordingRequest, TrackId},
@@ -174,7 +174,11 @@ impl AudioEncoder for NullEncoder {
     }
 }
 
-struct ScriptedDetector(Arc<Mutex<Option<mpsc::Receiver<GameEvent>>>>);
+/// Reports what the test sends; the second one only applies the list of ignored games.
+struct ScriptedDetector(
+    Arc<Mutex<Option<mpsc::Receiver<GameEvent>>>>,
+    DetectionSettings,
+);
 #[async_trait]
 impl GameDetector for ScriptedDetector {
     async fn get_process_info(&self, _: &ProcessIdentity) -> Result<Option<ProcessInfo>> {
@@ -185,9 +189,13 @@ impl GameDetector for ScriptedDetector {
     }
     async fn watch(
         &mut self,
+        known: Vec<ProcessInfo>,
         events: mpsc::Sender<GameEvent>,
         cancel: CancellationToken,
     ) -> Result<()> {
+        for game in known.into_iter().filter(|g| self.1.ignores(&g.file)) {
+            let _ = events.send(GameEvent::GameExited(game.identity)).await;
+        }
         let rx = self.0.lock().unwrap().take();
         let Some(mut rx) = rx else { return Ok(()) };
         loop {
@@ -376,7 +384,12 @@ fn harness_in(dir: tempfile::TempDir, settings: Settings, muxer: FileMuxer) -> H
         }),
         audio: Box::new(FakeAudio(audio.clone())),
         audio_encoder: Box::new(|_| Box::new(NullEncoder)),
-        detector: Box::new(move |_| Ok(Box::new(ScriptedDetector(Arc::clone(&slot))))),
+        detector: Box::new(move |s| {
+            Ok(Box::new(ScriptedDetector(
+                Arc::clone(&slot),
+                s.detection.clone(),
+            )))
+        }),
         muxer: Arc::new(muxer),
         recorder: Arc::new(LineRecorder),
         grabber: Arc::new(NoteGrabber),
@@ -405,6 +418,7 @@ fn game(pid: u32, name: &str) -> ProcessInfo {
             started_at_unix_ms: 99,
         },
         name: name.into(),
+        file: format!("{name}.exe"),
         executable: PathBuf::from(format!("C:/Games/{name}/{name}.exe")),
         parent: None,
         runtime: Runtime::Native,
@@ -1000,6 +1014,38 @@ async fn a_recording_ends_with_its_game() {
     let record = recorded(&mut events).await;
     assert_eq!(record.game.as_deref(), Some("Hades II"));
     finish(h).await;
+}
+
+/// Also when the recording was switched off and on by hand during the game.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn ignoring_the_game_stops_everything_at_once() {
+    for by_hand in [false, true] {
+        let mut settings = Settings::default();
+        let h = harness(settings.clone());
+        let mut events = h.handle.events();
+        let started = GameEvent::GameStarted(game(5, "Kalkulator"));
+        h.games.send(started).await.unwrap();
+        let s = wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+        assert_eq!(s.game_file.as_deref(), Some("Kalkulator.exe"));
+        if by_hand {
+            h.handle.send(Command::StopCapture).await.unwrap();
+            wait_for(&h.handle, "stopped by hand", |s| !s.is_capturing()).await;
+            h.handle.send(Command::StartCapture).await.unwrap();
+            wait_for(&h.handle, "started by hand", |s| s.is_capturing()).await;
+        }
+        h.handle.send(Command::StartRecording).await.unwrap();
+        wait_for(&h.handle, "recording", |s| {
+            s.recording.as_ref().is_some_and(|r| r.bytes > 5000)
+        })
+        .await;
+        settings.detection.ignore("KALKULATOR.exe");
+        let reload = Command::ReloadSettings(Box::new(settings));
+        h.handle.send(reload).await.unwrap();
+        recorded(&mut events).await; // the file is finished
+        let s = wait_for(&h.handle, "idle", |s| s.state() == EngineState::Idle).await;
+        assert_eq!((s.game, s.game_file), (None, None));
+        finish(h).await;
+    }
 }
 
 /// Broken sources, changed settings and restarted sessions do not split a recording.

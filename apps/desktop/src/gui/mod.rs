@@ -903,6 +903,7 @@ impl Gui {
     fn leave(&mut self) {
         if self.place().view == "settings" {
             self.forget_microphone();
+            self.ui.global::<Form>().set_programs_state("idle".into());
         }
         self.keep_draft();
         self.editing = None;
@@ -1803,6 +1804,7 @@ fn connect(ui: &MainWindow) {
     app.on_act(|action, id| with(|g| g.act(&action, &id)));
     app.on_save_clip(|| with(|g| g.send(Command::SaveClip { seconds: None })));
     app.on_toggle_capture(|| with(Gui::toggle_capture));
+    app.on_not_a_game(|| with(Gui::not_a_game));
     app.on_toggle_recording(|| with(Gui::toggle_recording));
     app.on_take_screenshot(|| with(|g| g.send(Command::TakeScreenshot)));
     app.on_dismiss(|id| with(|g| g.dismiss(id)));

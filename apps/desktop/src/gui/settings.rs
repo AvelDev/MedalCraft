@@ -16,7 +16,7 @@ use medalcraft_engine::{
     storage::{self, Cleanup},
 };
 use medalcraft_platform::{autostart::Autostart, overlay};
-use slint::{ComponentHandle, SharedString, platform::Key};
+use slint::{ComponentHandle, Model, SharedString, platform::Key};
 use std::{
     sync::{
         Arc,
@@ -116,6 +116,7 @@ impl Gui {
         f.set_overlay_ready(overlay::SUPPORTED);
         f.set_overlay(v.overlay);
         f.set_overlay_place(v.overlay_place);
+        self.show_games();
         f.set_autostart_ready(self.autostart.is_some());
         f.set_autostart(self.autostart_on);
         f.set_clip_dir(
@@ -308,6 +309,73 @@ impl Gui {
         self.toast("ok", "Zapisano ustawienia.", None);
     }
 
+    pub(super) fn show_games(&self) {
+        let f = self.ui.global::<Form>();
+        let names = |list: &[String]| model(list.iter().map(SharedString::from).collect());
+        f.set_added_games(names(&self.settings.detection.extra_games));
+        f.set_ignored_games(names(&self.settings.detection.ignored));
+    }
+
+    /// Saved and applied at once; other changes in the form keep waiting.
+    pub(super) fn change_game(&mut self, action: &str, file: &str) {
+        if self.config_broken {
+            // Saving would replace a file that the user may still repair.
+            self.toast("error", "Najpierw napraw plik konfiguracji.", None);
+            return;
+        }
+        let mut updated = self.settings.clone();
+        match action {
+            "add" => updated.detection.add_game(file),
+            "ignore" => updated.detection.ignore(file),
+            _ => updated.detection.forget(file),
+        }
+        if let Err(e) = settings_io::save(&self.config_path, &updated) {
+            let text = format!("Nie zapisano: {}", text::translate(&e.to_string()));
+            self.problem(&text);
+            return;
+        }
+        self.settings = updated.clone();
+        self.send(Command::ReloadSettings(Box::new(updated)));
+        self.show_games();
+        let f = self.ui.global::<Form>();
+        let left = f.get_programs().iter().filter(|p| p != file).collect();
+        f.set_programs(model(left));
+        self.ui.invoke_take_focus();
+        let text = match action {
+            "add" => format!("{file} to teraz gra."),
+            "ignore" => format!("{file} nie uruchomi już nagrywania."),
+            _ => format!("{file}: decyduje MedalCraft."),
+        };
+        self.toast("ok", &text, None);
+    }
+
+    pub(super) fn not_a_game(&mut self) {
+        if let Some(file) = self.status.game_file.clone() {
+            self.change_game("ignore", &file);
+        }
+    }
+
+    fn find_programs(&self) {
+        self.ui
+            .global::<Form>()
+            .set_programs_state("loading".into());
+        std::thread::spawn(|| {
+            let found = medalcraft_platform::detection::running_programs();
+            post(move |g| {
+                let known = &g.settings.detection.extra_games;
+                let current = g.status.game_file.as_ref();
+                let new = found
+                    .iter()
+                    .filter(|f| Some(*f) != current)
+                    .filter(|f| !known.iter().any(|k| k.eq_ignore_ascii_case(f)))
+                    .map(SharedString::from);
+                let f = g.ui.global::<Form>();
+                f.set_programs(model(new.collect()));
+                f.set_programs_state("ready".into());
+            });
+        });
+    }
+
     /// Record a sample of the chosen microphone and prepare both versions.
     fn test_microphone(&mut self) {
         self.stop_microphone();
@@ -430,6 +498,13 @@ pub fn connect(ui: &MainWindow) {
     f.on_clear_renders(|| with(|g| g.send(Command::ClearRenders)));
     f.on_test_microphone(|| with(Gui::test_microphone));
     f.on_play_microphone(|which| with(|g| g.play_microphone(&which)));
+    f.on_find_programs(|| with(|g| g.find_programs()));
+    f.on_close_programs(|| {
+        with(|g| {
+            g.ui.global::<Form>().set_programs_state("idle".into());
+        });
+    });
+    f.on_change_game(|action, file| with(|g| g.change_game(&action, &file)));
     f.on_try_sound(|| {
         with(|g| {
             let volume = g.ui.global::<Form>().get_save_sound_volume();

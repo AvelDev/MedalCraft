@@ -18,6 +18,8 @@ pub struct ProcessFacts {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Classification {
     pub name: String,
+    /// The program itself; under Wine the Windows one.
+    pub file: String,
     pub runtime: Runtime,
     pub steam_app_id: Option<String>,
 }
@@ -213,6 +215,7 @@ impl GameCatalog {
         let make = |name: String| {
             Some(Classification {
                 name,
+                file: eff_file.clone(),
                 runtime,
                 steam_app_id: steam_app_id.clone(),
             })
@@ -260,6 +263,12 @@ impl GameCatalog {
         }
         None
     }
+}
+
+/// Name of the program for a list the user picks from; helpers of the system are left out.
+pub fn program(p: &ProcessFacts) -> Option<String> {
+    let file = wine_target(p).map_or_else(|| p.file_name.clone(), |(file, _)| file);
+    (!file.is_empty() && !is_runtime_helper(&file.to_lowercase())).then_some(file)
 }
 
 fn is_runtime_helper(file: &str) -> bool {

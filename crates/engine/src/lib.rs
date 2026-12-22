@@ -168,6 +168,8 @@ pub enum EngineEvent {
 pub struct EngineStatus {
     pub state: Option<EngineState>,
     pub game: Option<String>,
+    /// Program of the game, as the lists in the settings name it.
+    pub game_file: Option<String>,
     pub pipeline: String,
     pub encoder: Option<EncoderBackend>,
     pub audio_tracks: usize,
@@ -449,6 +451,7 @@ impl Engine {
 
     fn publish(&mut self) {
         self.status.settings = self.settings.clone();
+        self.status.game_file = self.current_game().map(|g| g.file.clone());
         self.status.renders = self.render_status();
         self.status.cloud = self.uploads.as_ref().map(|u| u.state()).unwrap_or_default();
         self.status_tx.send_replace(self.status.clone());
@@ -759,10 +762,13 @@ impl Engine {
             }
         };
         let cancel = self.shutdown.child_token();
+        // What the previous detector still had to say follows the old rules.
+        (self.game_tx, self.game_rx) = mpsc::channel(64);
         let tx = self.game_tx.clone();
+        let known = self.games.clone();
         let token = cancel.clone();
         tokio::spawn(async move {
-            if let Err(e) = detector.watch(tx, token).await {
+            if let Err(e) = detector.watch(known, tx, token).await {
                 tracing::warn!(error = %e, "game detector stopped");
             }
         });
@@ -1331,6 +1337,16 @@ impl Engine {
             self.register_hotkeys();
         }
         if old.detection != self.settings.detection {
+            let ignored = |g: &ProcessInfo| {
+                let file = &g.file;
+                self.settings.detection.ignores(file) && !old.detection.ignores(file)
+            };
+            // Recording started by hand during the game would go on without it.
+            if self.settings.detection.trigger == medalcraft_core::config::Trigger::Games
+                && self.games.iter().any(ignored)
+            {
+                self.manual = None;
+            }
             self.start_detector();
         }
         if old.storage != self.settings.storage {

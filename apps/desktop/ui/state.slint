@@ -122,6 +122,7 @@ export global App {
     callback act(string, string);
     callback save-clip();
     callback toggle-capture();
+    callback not-a-game();
     callback toggle-recording();
     callback take-screenshot();
     callback dismiss(int);
@@ -307,6 +308,16 @@ export global Form {
     in-out property <bool> save-sound;
     in-out property <int> save-sound-volume;
     callback try-sound();
+    // Programs by file name; changes to these lists apply at once.
+    in property <[string]> added-games;
+    in property <[string]> ignored-games;
+    in property <[string]> programs;
+    // idle | loading | ready
+    in property <string> programs-state: "idle";
+    callback find-programs();
+    callback close-programs();
+    // add | ignore | forget, program
+    callback change-game(string, string);
     // Only where recordings can leave it out.
     in property <bool> overlay-ready;
     in-out property <bool> overlay;

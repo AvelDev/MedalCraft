@@ -63,6 +63,9 @@ rekord ma typ (klip, nagranie, zrzut); brak typu w starych metadanych oznacza kl
 Nakładka (`crates/platform/src/windows/overlay.rs`) to osobne okno z własnym wątkiem. Nie wchodzi do procesu gry, nie bierze fokusu ani kliknięć,
 a `WDA_EXCLUDEFROMCAPTURE` wyłącza je z przechwytywania. O treści decyduje `gui/overlay.rs` na podstawie zdarzeń silnika, więc działa też bez okna programu.
 
+Po zmianie listy gier silnik uruchamia wykrywanie od nowa i przekazuje mu znane gry. Gra, która przestała się liczyć, daje zwykłe `GameExited`,
+więc nagrywanie i długie nagranie kończą się tak samo jak po wyjściu z gry.
+
 Redukcja szumów (`denoise.rs`, RNNoise) działa w wątku, który karmi koder AAC, i tylko na ścieżce mikrofonu.
 Opóźnienie sieci jest usuwane przed kodowaniem, więc znaczniki czasu się nie zmieniają. Kolejka przed koderem mieści 10 s dźwięku,
 żeby chwilowy brak procesora nie zostawiał ciszy.

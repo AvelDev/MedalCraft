@@ -248,6 +248,34 @@ pub struct DetectionSettings {
     pub ignored: Vec<String>,
 }
 
+impl DetectionSettings {
+    /// Case does not matter, and a program is on one list at most.
+    pub fn add_game(&mut self, file: &str) {
+        self.forget(file);
+        self.extra_games.push(file.trim().to_owned());
+    }
+
+    pub fn ignore(&mut self, file: &str) {
+        self.forget(file);
+        self.ignored.push(file.trim().to_owned());
+    }
+
+    /// Leaves the program to the automatic detection.
+    pub fn forget(&mut self, file: &str) {
+        for list in [&mut self.extra_games, &mut self.ignored] {
+            list.retain(|f| !same_program(f, file));
+        }
+    }
+
+    pub fn ignores(&self, file: &str) -> bool {
+        self.ignored.iter().any(|f| same_program(f, file))
+    }
+}
+
+fn same_program(a: &str, b: &str) -> bool {
+    a.trim().to_lowercase() == b.trim().to_lowercase()
+}
+
 impl Default for DetectionSettings {
     fn default() -> Self {
         Self {
@@ -448,6 +476,23 @@ impl Settings {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_program_is_on_one_list_at_most() {
+        let mut d = DetectionSettings {
+            ignored: vec!["Old.exe".into(), "Żuk.exe".into()],
+            ..DetectionSettings::default()
+        };
+        d.add_game("żuk.EXE");
+        assert_eq!((d.extra_games.len(), d.ignored.len()), (1, 1));
+        assert!(d.ignores(" old.exe "));
+        d.ignore("Żuk.exe");
+        d.ignore("Żuk.exe");
+        assert_eq!(d.ignored, ["Old.exe", "Żuk.exe"]);
+        assert!(d.extra_games.is_empty());
+        d.forget("OLD.EXE");
+        assert_eq!(d.ignored, ["Żuk.exe"]);
+    }
 
     #[test]
     fn defaults_are_valid() {

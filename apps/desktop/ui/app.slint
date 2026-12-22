@@ -121,10 +121,22 @@ component RecorderMenu inherits PopupWindow {
                 font-weight: 600;
                 wrap: word-wrap;
             }
-            if App.game != "": Txt {
-                text: "Gra: " + App.game;
-                font-size: 13px;
-                color: T.tx2;
+            if App.game != "": HorizontalLayout {
+                spacing: 8px;
+                Txt {
+                    text: "Gra: " + App.game;
+                    font-size: 13px;
+                    color: T.tx2;
+                    horizontal-stretch: 1;
+                }
+                Btn {
+                    small: true;
+                    text: "To nie jest gra";
+                    clicked => {
+                        App.not-a-game();
+                        root.close();
+                    }
+                }
             }
             Txt {
                 text: "Bufor: " + App.buffer-text;
@@ -316,6 +328,8 @@ component TopBar inherits Rectangle {
                 Txt {
                     text: App.state-kind == "error" ? "Problem z nagrywaniem" : App.capturing ? "Nagrywam" : App.state-text;
                     font-weight: 600;
+                    // In a narrow window the name of the game gives way.
+                    min-width: self.preferred-width;
                 }
                 if App.game != "" && App.capturing: Txt {
                     text: App.game;
@@ -378,6 +392,7 @@ component TopBar inherits Rectangle {
                 Txt {
                     text: App.save-text;
                     font-weight: 600;
+                    min-width: self.preferred-width;
                 }
             }
         }
@@ -407,6 +422,7 @@ component TopBar inherits Rectangle {
                 if App.recording: Txt {
                     text: App.recording-time;
                     font-weight: 600;
+                    min-width: self.preferred-width;
                 }
             }
         }

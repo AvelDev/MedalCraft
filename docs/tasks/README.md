@@ -38,10 +38,10 @@ Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
 | 2.4 Sygnał zapisu klipu w grze | M | 2.1 | [ ] |
 | 3.1 Długie nagranie | L | 1.1 | [ ] |
 | 3.2 Zrzuty ekranu | M | 1.1 | [ ] |
-| 3.3 Limit dysku i sprzątanie | M | – | [ ] |
+| 3.3 Limit dysku i sprzątanie | M | – | [x] |
 | 3.4 Redukcja szumów mikrofonu | M | 1.2 | [ ] |
 | 3.5 Nakładka w grze | L | 2.4 | [ ] |
-| 3.6 Lista gier w ustawieniach | S | – | [ ] |
+| 3.6 Lista gier w ustawieniach | S | – | [x] |
 | 4.1 FFmpeg razem z aplikacją | M | – | [ ] |
 | 4.2 Ikona, wersja i adres repozytorium | S | – | [ ] |
 | 4.3 Instalator Windows | M | 4.1, 4.2 | [ ] |
