@@ -118,6 +118,8 @@ export global App {
     callback toggle-album(string);
     callback import();
     callback open-folder();
+    // Move the focus from a control back to the current view.
+    callback release-focus();
 }
 
 export global Lib {
@@ -152,6 +154,16 @@ export global Lib {
     in-out property <bool> as-list;
     in property <int> selected;
     in property <string> selected-text;
+
+    // Card with the focus, "" when it is elsewhere.
+    in-out property <string> focused;
+    // Card where the arrow keys continue.
+    in-out property <string> cursor;
+    // Card that should take the focus, its row and the number of headed rows before it.
+    in-out property <string> wanted;
+    in property <int> wanted-row;
+    in property <int> wanted-heads;
+    callback enter-grid();
 
     callback search(string);
     callback open-section(string);

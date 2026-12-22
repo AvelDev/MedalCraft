@@ -184,6 +184,41 @@ pub fn rows(
     out
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Step {
+    Left,
+    Right,
+    Up,
+    Down,
+    PageUp,
+    PageDown,
+    First,
+    Last,
+}
+
+/// Next (row, column) for a key; `rows` holds the number of clips in each row.
+pub fn step(rows: &[usize], (row, column): (usize, usize), step: Step) -> Option<(usize, usize)> {
+    const PAGE: usize = 3;
+    let last = rows.len().checked_sub(1)?;
+    let end = |row: usize| rows[row].saturating_sub(1);
+    let row = row.min(last);
+    let column = column.min(end(row));
+    let below = |row: usize| (row, column.min(end(row)));
+    Some(match step {
+        Step::Left if column > 0 => (row, column - 1),
+        Step::Left if row > 0 => (row - 1, end(row - 1)),
+        Step::Right if column < end(row) => (row, column + 1),
+        Step::Right if row < last => (row + 1, 0),
+        Step::Left | Step::Right => (row, column),
+        Step::Up => below(row.saturating_sub(1)),
+        Step::Down => below((row + 1).min(last)),
+        Step::PageUp => below(row.saturating_sub(PAGE)),
+        Step::PageDown => below((row + PAGE).min(last)),
+        Step::First => (0, 0),
+        Step::Last => (last, end(last)),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -230,6 +265,24 @@ mod tests {
         assert_eq!(r[1][0].heading, Some(("Wczoraj".into(), NO_GAME.into())));
         assert_eq!(r[2][0].heading, None);
         assert_eq!(rows(&clips, 3, false, now()).len(), 3);
+    }
+
+    #[test]
+    fn arrows_walk_through_uneven_rows() {
+        let rows = [3, 1, 3, 2];
+        let go = |from, s| step(&rows, from, s).unwrap();
+        assert_eq!(go((0, 2), Step::Right), (1, 0));
+        assert_eq!(go((1, 0), Step::Left), (0, 2));
+        assert_eq!(go((0, 2), Step::Down), (1, 0));
+        assert_eq!(go((2, 2), Step::Down), (3, 1));
+        assert_eq!(go((3, 1), Step::Down), (3, 1));
+        assert_eq!(go((3, 1), Step::Right), (3, 1));
+        assert_eq!(go((0, 0), Step::Left), (0, 0));
+        assert_eq!(go((0, 1), Step::PageDown), (3, 1));
+        assert_eq!(go((3, 1), Step::First), (0, 0));
+        assert_eq!(go((0, 0), Step::Last), (3, 1));
+        assert_eq!(go((9, 9), Step::Up), (2, 1), "a place that is gone");
+        assert_eq!(step(&[], (0, 0), Step::Down), None);
     }
 
     #[test]

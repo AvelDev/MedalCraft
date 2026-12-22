@@ -82,12 +82,12 @@ component Amount inherits Rectangle {
 }
 
 component HotkeyBox inherits Rectangle {
-    property <bool> listening: keys.has-focus;
+    property <bool> listening;
     width: 260px;
     height: 40px;
     border-radius: T.r;
-    border-width: listening ? 2px : 1px;
-    border-color: listening ? T.focus : T.line2;
+    border-width: keys.has-focus ? 2px : 1px;
+    border-color: keys.has-focus ? T.focus : T.line2;
     background: T.up;
     Txt {
         width: 100%;
@@ -99,10 +99,26 @@ component HotkeyBox inherits Rectangle {
     }
     keys := FocusScope {
         accessible-role: button;
-        accessible-label: "Skrót zapisu klipu: " + Form.hotkey;
+        accessible-label: root.listening ? "Naciśnij skrót, Esc anuluje" : "Skrót zapisu klipu: " + Form.hotkey;
+        accessible-action-default => {
+            self.focus();
+            root.listening = true;
+        }
+        changed has-focus => {
+            if (!self.has-focus) {
+                root.listening = false;
+            }
+        }
         key-pressed(e) => {
+            if (!root.listening) {
+                if (e.text == " " || e.text == Key.Return) {
+                    root.listening = true;
+                    return accept;
+                }
+                return reject;
+            }
             if (e.text == Key.Escape) {
-                self.clear-focus();
+                root.listening = false;
                 return accept;
             }
             if (e.text == Key.Tab || e.text == Key.Backtab) {
@@ -116,7 +132,14 @@ component HotkeyBox inherits Rectangle {
         if (chord != "") {
             Form.hotkey = chord;
             Form.changed();
-            keys.clear-focus();
+            root.listening = false;
+        }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            keys.focus();
+            root.listening = true;
         }
     }
 }
@@ -185,6 +208,7 @@ export component SettingsView inherits Rectangle {
                     title: "Tryb";
                     text: "Bufor działa tylko wtedy, gdy trwa nagrywanie.";
                     Seg {
+                        title: "Tryb";
                         model: ["Gdy działa gra", "Zawsze", "Ręcznie"];
                         index <=> Form.trigger;
                         picked => { Form.changed(); }
@@ -194,6 +218,7 @@ export component SettingsView inherits Rectangle {
                     title: "Źródło obrazu";
                     text: "Okno gry pomija inne aplikacje i powiadomienia.";
                     Seg {
+                        title: "Źródło obrazu";
                         model: Form.target == 2 ? ["Pełny ekran", "Okno gry", "Obraz testowy"] : ["Pełny ekran", "Okno gry"];
                         index <=> Form.target;
                         picked => { Form.changed(); }
@@ -202,6 +227,7 @@ export component SettingsView inherits Rectangle {
                 Row {
                     title: "Monitor";
                     Select {
+                        title: "Monitor";
                         model: Form.displays;
                         index <=> Form.display;
                         picked => { Form.changed(); }
@@ -221,6 +247,7 @@ export component SettingsView inherits Rectangle {
                     title: "Rozdzielczość";
                     text: "Obraz nie jest powiększany ponad rozmiar ekranu.";
                     Seg {
+                        title: "Rozdzielczość";
                         model: Form.resolution == 5 ? ["Natywna", "720p", "1080p", "1440p", "4K", "Własna"] : ["Natywna", "720p", "1080p", "1440p", "4K"];
                         index <=> Form.resolution;
                         picked => { Form.changed(); }
@@ -241,6 +268,7 @@ export component SettingsView inherits Rectangle {
                     title: "Kodek";
                     text: "HEVC daje mniejsze pliki, ale nie każda przeglądarka go odtworzy.";
                     Seg {
+                        title: "Kodek";
                         model: ["H.264", "HEVC"];
                         index <=> Form.codec;
                         picked => { Form.changed(); }
@@ -261,6 +289,7 @@ export component SettingsView inherits Rectangle {
                     title: "Enkoder";
                     text: "Automatyczny wybiera pierwszy działający na karcie graficznej.";
                     Select {
+                        title: "Enkoder";
                         model: ["Automatyczny", "NVIDIA NVENC", "AMD AMF", "Intel Quick Sync", "VAAPI (Linux)", "Media Foundation", "Procesor (x264/x265)"];
                         index <=> Form.encoder;
                         picked => { Form.changed(); }
@@ -281,6 +310,7 @@ export component SettingsView inherits Rectangle {
                     title: "Dźwięk gry";
                     text: "„Tylko gra” pomija Discorda i muzykę. Wymaga Windows 11 lub Server 2022.";
                     Seg {
+                        title: "Dźwięk gry";
                         model: ["Cały system", "Tylko gra", "Wyłączony"];
                         index <=> Form.game-audio;
                         picked => { Form.changed(); }
@@ -290,6 +320,7 @@ export component SettingsView inherits Rectangle {
                     title: "Mikrofon";
                     text: "Nagrywany na osobnej ścieżce, więc w edytorze ustawisz jego głośność.";
                     Select {
+                        title: "Mikrofon";
                         model: Form.microphones;
                         index <=> Form.microphone;
                         picked => { Form.changed(); }
@@ -390,6 +421,7 @@ export component SettingsView inherits Rectangle {
                         placeholder: "….apps.googleusercontent.com";
                         text <=> Form.client-id;
                         edited => { Form.changed(); }
+                        escaped => { App.release-focus(); }
                     }
                 }
                 Row {

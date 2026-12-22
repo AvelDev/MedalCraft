@@ -162,8 +162,18 @@ skalowanie 125% i drugi monitor.
 **Pliki:** `apps/desktop/ui/widgets.slint` i widoki
 
 **Gotowe, gdy**
-- [ ] „Znajdź, przytnij, kopiuj” da się zrobić bez myszy.
-- [ ] Fokus nie ucieka pod otwarty dialog.
+- [x] „Znajdź, przytnij, kopiuj” da się zrobić bez myszy.
+- [x] Fokus nie ucieka pod otwarty dialog.
+
+**Wyniki (22.12.2026).**
+
+- Od startu aplikacji samymi klawiszami, w oknie 960×620: Biblioteka, wyszukanie, menu karty → Edytuj, przycięcie przez `I` i `O`,
+  „Kopiuj plik”. Gotowy plik ma ustawioną długość. Sam zapis do schowka zastąpiono wpisem w logu, żeby nie nadpisać schowka użytkownika.
+- Czytnik ekranu nie widział wcześniej niczego: Slint był zbudowany bez funkcji `accessibility`. Teraz drzewo UI Automation
+  zawiera nazwy, role, stany, wartości, fokus i otwarte menu w bibliotece i ustawieniach.
+- Naprawione: strzałki, Home, End, PageUp i PageDown w siatce i na liście; spacja zaznacza; menu na strzałki; uchwyty przycinania
+  na strzałki; okna dialogowe trzymają Tab i oddają fokus; powrót z klipu na jego kartę; po usunięciu klipu fokus dostaje sąsiad.
+- Do sprawdzenia przez człowieka: Narrator na słuch (kolejność i brzmienie) oraz Shift+Tab i skróty z Ctrl, bo test nie symuluje klawiszy modyfikujących.
 
 ## 1.7 Duża biblioteka
 

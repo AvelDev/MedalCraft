@@ -106,6 +106,7 @@ component RecorderMenu inherits PopupWindow {
     width: 300px;
     height: body.preferred-height;
     close-policy: close-on-click-outside;
+    in property <bool> by-key;
     Rectangle {
         background: T.card;
         border-radius: 10px;
@@ -142,7 +143,12 @@ component RecorderMenu inherits PopupWindow {
                 wrap: word-wrap;
             }
             Rectangle { height: 4px; }
-            Btn {
+            toggle := Btn {
+                init => {
+                    if (root.by-key) {
+                        self.focus();
+                    }
+                }
                 text: App.capturing ? "Zatrzymaj nagrywanie" : "Zacznij nagrywać";
                 kind: App.capturing ? "plain" : "pri";
                 enabled: App.engine-ready;
@@ -292,6 +298,7 @@ component TopBar inherits Rectangle {
                 }
             }
             recorder := RecorderMenu {
+                by-key: state.by-key;
                 y: state.height + 8px;
             }
         }
@@ -350,7 +357,12 @@ component TopBar inherits Rectangle {
             clearable: true;
             text <=> Lib.query;
             edited(t) => { Lib.search(t); }
-            accepted(t) => { Lib.search(t); }
+            accepted(t) => {
+                Lib.search(t);
+                Lib.enter-grid();
+            }
+            escaped => { App.release-focus(); }
+            down => { Lib.enter-grid(); }
         }
         bell := Rectangle {
             width: 36px;
@@ -384,25 +396,26 @@ component TopBar inherits Rectangle {
     }
 }
 
-component Dialog inherits Rectangle {
+// A popup keeps Tab inside, hides the shortcuts of the view and returns the focus on close.
+component Dialog inherits PopupWindow {
+    close-policy: no-auto-close;
+    width: 420px;
+    height: box.preferred-height;
     property <bool> asks: App.dialog == "purge" || App.dialog == "empty-trash" || App.dialog == "delete-album";
     property <string> problem: (App.dialog == "rename" || App.dialog == "new-album") && App.dialog-text == "" ? "empty" : "";
-    Rectangle {
-        background: #000000a0;
-    }
-    TouchArea {
-        clicked => { App.dialog = ""; }
-        scroll-event => { accept }
-    }
-    init => {
-        if (!self.asks && App.dialog != "albums") {
-            name.focus();
-            name.select-all();
-        } else {
-            keys.focus();
-        }
-    }
     keys := FocusScope {
+        accessible-role: groupbox;
+        accessible-label: heading.text;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        init => {
+            if (!root.asks && App.dialog != "albums") {
+                name.focus();
+                name.select-all();
+            } else {
+                self.focus();
+            }
+        }
         key-pressed(e) => {
             if (e.text == Key.Escape) {
                 App.dialog = "";
@@ -410,10 +423,7 @@ component Dialog inherits Rectangle {
             }
             return reject;
         }
-    }
     Rectangle {
-        width: 420px;
-        height: box.preferred-height;
         background: T.card;
         border-radius: T.r2;
         border-width: 1px;
@@ -422,7 +432,7 @@ component Dialog inherits Rectangle {
         box := VerticalLayout {
             padding: 22px;
             spacing: 14px;
-            Txt {
+            heading := Txt {
                 text: App.dialog == "rename" ? "Zmień nazwę" : App.dialog == "albums" ? "Dodaj do albumu" : App.dialog == "new-album" ? "Nowy album" : App.dialog == "delete-album" ? "Usunąć album?" : App.dialog == "purge" ? "Usunąć na zawsze?" : "Opróżnić kosz?";
                 font-size: 18px;
                 font-weight: 600;
@@ -489,6 +499,7 @@ component Dialog inherits Rectangle {
             }
         }
     }
+    }
 }
 
 export component MainWindow inherits Window {
@@ -509,12 +520,21 @@ export component MainWindow inherits Window {
     // overwrites the property when the window reports a new size.
     callback window-changed();
     property <bool> full: App.fullscreen;
+    property <bool> asking: App.dialog != "";
+    changed asking => {
+        if (self.asking) {
+            dialog.show();
+        } else {
+            dialog.close();
+        }
+    }
     changed full => { root.window-changed(); }
     changed width => { root.window-changed(); }
     changed height => { root.window-changed(); }
 
+    // The view, not the whole window, so that Tab starts with its content.
     public function take-focus() {
-        keys.focus();
+        content.focus();
     }
     public function focus-search() {
         bar.focus-search();
@@ -558,6 +578,8 @@ export component MainWindow inherits Window {
             height: root.height - self.y;
             background: App.fullscreen ? black : T.bg;
             clip: true;
+            content := FocusScope {
+                focus-on-tab-navigation: false;
             if App.view == "home": HomeView { width: 100%; height: 100%; }
             if App.view == "library": LibraryView { width: 100%; height: 100%; }
             if App.view == "clip": ClipView { width: 100%; height: 100%; }
@@ -566,6 +588,7 @@ export component MainWindow inherits Window {
             if App.view == "friends": FriendsView { width: 100%; height: 100%; }
             if App.view == "profile": ProfileView { width: 100%; height: 100%; }
             if App.view == "post": PostView { width: 100%; height: 100%; }
+            }
         }
 
         // Toasts
@@ -640,7 +663,17 @@ export component MainWindow inherits Window {
             }
         }
 
-        if App.dialog != "": Dialog { }
+        if App.dialog != "": Rectangle {
+            background: #000000a0;
+            TouchArea {
+                clicked => { App.dialog = ""; }
+                scroll-event => { accept }
+            }
+        }
+        dialog := Dialog {
+            x: (root.width - self.width) / 2;
+            y: (root.height - self.height) / 2;
+        }
 
         if Tip.text != "": Rectangle {
             x: clamp(tip-text.centered ? Tip.x - self.width / 2 : Tip.x, 4px, root.width - self.width - 4px);
@@ -659,5 +692,5 @@ export component MainWindow inherits Window {
             }
         }
     }
-    init => { keys.focus(); }
+    init => { content.focus(); }
 }

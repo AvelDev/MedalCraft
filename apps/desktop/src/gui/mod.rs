@@ -166,6 +166,8 @@ struct Gui {
     settings: Settings,
     config_path: PathBuf,
     microphones: Vec<(String, String)>,
+    /// The hardware check has started.
+    probed: bool,
     displays: usize,
 
     status: EngineStatus,
@@ -351,8 +353,29 @@ impl Gui {
             || old.renders != new.renders
             || old.cloud != new.cloud;
         if changed {
+            let ui = self.ui.clone_strong();
+            let lib = ui.global::<Lib>();
+            let (cursor, focused) = (lib.get_cursor(), lib.get_focused());
+            let (at, rows) = (self.find_card(&cursor), self.rows.first().map(Rc::as_ptr));
             self.refresh_library();
             self.refresh_cloud();
+            // New rows and a deleted card take the focus with them.
+            let rebuilt = rows != self.rows.first().map(Rc::as_ptr);
+            if let Some((row, column)) = at
+                && rebuilt
+                && self.place().view == "library"
+            {
+                let to = match self.find_card(&cursor) {
+                    None if !self.rows.is_empty() => {
+                        let row = row.min(self.rows.len() - 1);
+                        Some((row, column.min(self.rows[row].row_count() - 1)))
+                    }
+                    now => now.filter(|_| !focused.is_empty()),
+                };
+                if let Some(to) = to {
+                    Self::focus_card_soon(to);
+                }
+            }
         }
     }
 
@@ -453,6 +476,11 @@ impl Gui {
                 .zip(rows.clone())
                 .all(|(old, new)| old.update(new));
         if !same {
+            if !lib.get_focused().is_empty() {
+                // The focused card is about to disappear; without a focus no key would work.
+                lib.set_focused(SharedString::default());
+                self.ui.invoke_take_focus();
+            }
             self.rows = rows
                 .into_iter()
                 .map(|r| Cells::new(r, &self.thumbnails))
@@ -675,11 +703,31 @@ impl Gui {
         match place.view.as_str() {
             "clip" => self.open_player(&place.clip),
             "editor" if !place.clip.is_empty() => self.open_editor(&place.clip),
+            // Trial encodings wake the graphics card, so not at every start.
+            "settings" if !std::mem::replace(&mut self.probed, true) => {
+                settings::probe(self.settings.clone());
+            }
             _ => {}
         }
         self.ui.global::<App>().set_view(place.view.as_str().into());
         self.refresh_open_clip();
         self.ui.invoke_take_focus();
+        self.ui.global::<Lib>().set_focused(SharedString::default());
+        // A menu that opened this view closes only now and gives the focus back to a card
+        // that is gone. The new list also needs a height before it can scroll to a card.
+        slint::Timer::single_shot(Duration::from_millis(50), || {
+            with(|g| {
+                if g.ui.global::<App>().get_dialog().is_empty() {
+                    g.ui.invoke_take_focus();
+                }
+                let cursor = g.ui.global::<Lib>().get_cursor();
+                if g.place().view == "library"
+                    && let Some(at) = g.find_card(&cursor)
+                {
+                    g.focus_card(at);
+                }
+            });
+        });
     }
 
     fn reset_stage(&self) {
@@ -1119,7 +1167,6 @@ impl Gui {
             "empty-trash" => self.send(Command::EmptyTrash),
             _ => {}
         }
-        self.ui.invoke_take_focus();
     }
 
     fn pick(&mut self, filter: &str, value: &str) {
@@ -1187,6 +1234,53 @@ impl Gui {
         );
     }
 
+    // ---- clip grid --------------------------------------------------------------------
+
+    fn find_card(&self, id: &str) -> Option<(usize, usize)> {
+        self.rows.iter().enumerate().find_map(|(row, cells)| {
+            let items = cells.items.borrow();
+            Some((row, items.iter().position(|(c, _)| c.id == id)?))
+        })
+    }
+
+    /// Scroll to a card and give it the focus.
+    fn focus_card(&self, (row, column): (usize, usize)) {
+        let Some(id) = self
+            .rows
+            .get(row)
+            .and_then(|r| Some(r.items.borrow().get(column)?.0.id.clone()))
+        else {
+            return;
+        };
+        let lib = self.ui.global::<Lib>();
+        let heads = self.headed.iter().take(row).filter(|h| **h).count();
+        lib.set_wanted_row(row as i32);
+        lib.set_wanted_heads(heads as i32);
+        lib.set_wanted(id);
+    }
+
+    /// After a new list is laid out: the old cards would take the focus with them.
+    fn focus_card_soon(at: (usize, usize)) {
+        slint::Timer::single_shot(Duration::from_millis(50), move || {
+            with(|g| g.focus_card(at));
+        });
+    }
+
+    /// From another control the keys first return to the last card.
+    fn walk(&self, step: shelf::Step) {
+        let lib = self.ui.global::<Lib>();
+        let at = self.find_card(&lib.get_cursor());
+        let lengths: Vec<usize> = self.rows.iter().map(|r| r.row_count()).collect();
+        let to = match at {
+            Some(at) if !lib.get_focused().is_empty() => shelf::step(&lengths, at, step),
+            Some(at) => Some(at),
+            None => Some((0, 0)),
+        };
+        if let Some(to) = to {
+            self.focus_card(to);
+        }
+    }
+
     // ---- keyboard ---------------------------------------------------------------------
 
     fn key(&mut self, text: &str, ctrl: bool, shift: bool) -> bool {
@@ -1230,6 +1324,31 @@ impl Gui {
                 _ => return false,
             }
             return true;
+        }
+        if place.view == "library" {
+            use shelf::Step;
+            let steps = [
+                (Key::LeftArrow, Step::Left),
+                (Key::RightArrow, Step::Right),
+                (Key::UpArrow, Step::Up),
+                (Key::DownArrow, Step::Down),
+                (Key::PageUp, Step::PageUp),
+                (Key::PageDown, Step::PageDown),
+                (Key::Home, Step::First),
+                (Key::End, Step::Last),
+            ];
+            if let Some((_, step)) = steps.into_iter().find(|(k, _)| is(*k)) {
+                self.walk(step);
+                return true;
+            }
+            let focused = self.ui.global::<Lib>().get_focused();
+            if is(Key::Space) && !focused.is_empty() && self.query.section != "trash" {
+                self.act("select", &focused);
+                if let Some(at) = self.find_card(&focused) {
+                    self.focus_card(at); // not under the bar of the selection
+                }
+                return true;
+            }
         }
         if !watching {
             return false;
@@ -1341,6 +1460,7 @@ fn connect(ui: &MainWindow) {
     app.on_dialog_accept(|| with(Gui::accept_dialog));
     app.on_toggle_album(|name| with(|g| g.toggle_album(&name)));
     app.on_import(import_dialog);
+    app.on_release_focus(|| with(|g| g.ui.invoke_take_focus()));
     app.on_open_folder(|| {
         with(|g| {
             let dir = settings_io::clip_directory(&g.status.settings);
@@ -1383,6 +1503,14 @@ fn connect(ui: &MainWindow) {
             });
         });
     });
+    lib.on_enter_grid(|| {
+        with(|g| {
+            if g.place().view == "library" {
+                g.ui.global::<Lib>().set_cursor(SharedString::default());
+                g.walk(shelf::Step::First);
+            }
+        });
+    });
     lib.on_bulk(|a| with(|g| g.bulk(&a)));
 
     let player = ui.global::<crate::gui::Player>();
@@ -1391,7 +1519,6 @@ fn connect(ui: &MainWindow) {
         with(|g| {
             g.viewer.toggle();
             g.show_position();
-            g.ui.invoke_take_focus();
         });
     });
     player.on_seek(|t| with(|g| g.seek(f64::from(t))));
@@ -1476,6 +1603,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         settings: settings.clone(),
         config_path,
         microphones: Vec::new(),
+        probed: false,
         displays: 1,
         status: EngineStatus {
             settings: settings.clone(),
@@ -1514,7 +1642,6 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         gui.problem(&e);
     }
     GUI.with(|g| *g.borrow_mut() = Some(gui));
-    settings::probe(settings);
 
     if let Some(h) = &engine {
         let mut rx = h.watch();

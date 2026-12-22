@@ -35,7 +35,10 @@ export component Stage inherits Rectangle {
         text: Player.error;
     }
     TouchArea {
-        clicked => { root.clicked(); }
+        clicked => {
+            App.release-focus();
+            root.clicked();
+        }
         double-clicked => { root.double-clicked(); }
     }
     @children

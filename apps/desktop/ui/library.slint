@@ -76,6 +76,8 @@ component SelectDot inherits Press {
     accessible-role: checkbox;
     checked: on;
     label: "Zaznacz klip";
+    // The space bar on the card does the same, and the dot disappears with its focus.
+    tab-stop: false;
     Rectangle {
         width: 22px;
         height: 22px;
@@ -87,6 +89,37 @@ component SelectDot inherits Press {
             size: 14px;
             source: Icons.check;
             color: white;
+        }
+    }
+}
+
+// The picture of a card or a line of the list: opens the clip and carries the arrow keys.
+component Opener inherits Press {
+    in property <ClipItem> item;
+    in property <bool> grid: true;
+    property <bool> wanted: grid && Lib.wanted == item.id;
+    label: (item.trashed ? "Przywróć: " : "Odtwórz: ") + item.title;
+    space-clicks: !grid;
+    function take() {
+        if (self.wanted) {
+            Lib.wanted = "";
+            self.focus();
+            // A card that has just been created does not report this change.
+            Lib.focused = self.item.id;
+            Lib.cursor = self.item.id;
+        }
+    }
+    init => { self.take(); }
+    changed wanted => { self.take(); }
+    changed focused => {
+        if (!self.grid) {
+            return;
+        }
+        if (self.focused) {
+            Lib.focused = self.item.id;
+            Lib.cursor = self.item.id;
+        } else if (Lib.focused == self.item.id) {
+            Lib.focused = "";
         }
     }
 }
@@ -134,12 +167,18 @@ export component ClipCard inherits Rectangle {
         background: T.card;
         border-radius: T.r2;
     }
-    picture := Press {
+    property <bool> menu-by-key;
+    picture := Opener {
         y: 0;
         width: 100%;
         height: root.pic;
-        label: "Odtwórz: " + root.item.title;
+        item: root.item;
+        grid: !root.simple;
+        ring: false;
         clicked => {
+            if (!self.by-key) {
+                Lib.cursor = "";
+            }
             App.act(root.simple ? "edit" : root.item.trashed ? "restore" : Lib.selected > 0 ? "select" : "open", root.item.id);
         }
         Thumb {
@@ -167,7 +206,17 @@ export component ClipCard inherits Rectangle {
     Corners {
         line: root.item.selected ? T.focus : T.line;
     }
-    if !root.simple && !root.item.trashed && (root.item.selected || Lib.selected > 0 || picture.hover || dot-area.has-hover): SelectDot {
+    // Above the corners, which would cover it.
+    if picture.focused: Rectangle {
+        x: -3px;
+        y: -3px;
+        width: root.width + 6px;
+        height: root.height + 6px;
+        border-width: 2px;
+        border-color: T.focus;
+        border-radius: T.r2 + 3px;
+    }
+    if !root.simple && !root.item.trashed && (root.item.selected || Lib.selected > 0 || picture.hover || dot-area.has-hover || picture.focused): SelectDot {
         x: 8px;
         y: 8px;
         on: root.item.selected;
@@ -230,11 +279,13 @@ export component ClipCard inherits Rectangle {
         icon: Icons.ellipsis-vertical;
         tip: "Więcej";
         clicked => {
+            root.menu-by-key = self.by-key;
             menu.show();
         }
     }
     menu := ClipMenu {
         item: root.item;
+        by-key: root.menu-by-key;
         x: root.width - self.width - 8px;
         y: root.pic + 42px;
     }
@@ -301,20 +352,22 @@ component ClipLine inherits Rectangle {
     height: 64px;
     Rectangle {
         border-radius: T.r;
-        background: root.item.selected ? T.pri-bg : hit.has-hover ? T.card : transparent;
+        background: root.item.selected ? T.pri-bg : hit.hover ? T.card : transparent;
     }
-    hit := TouchArea {
-        mouse-cursor: pointer;
+    hit := Opener {
+        item: root.item;
         clicked => {
-            if (!root.item.trashed) {
-                App.act("open", root.item.id);
+            if (!self.by-key) {
+                Lib.cursor = "";
             }
+            App.act(root.item.trashed ? "restore" : "open", root.item.id);
         }
     }
     HorizontalLayout {
         padding: 8px;
         spacing: 12px;
         VerticalLayout {
+            width: root.item.trashed ? 0px : 24px;
             alignment: center;
             if !root.item.trashed: SelectDot {
                 on: root.item.selected;
@@ -330,7 +383,7 @@ component ClipLine inherits Rectangle {
             }
             Corners {
                 radius: 6px;
-                outside: root.item.selected ? T.pri-bg : hit.has-hover ? T.card : T.bg;
+                outside: root.item.selected ? T.pri-bg : hit.hover ? T.card : T.bg;
             }
         }
         VerticalLayout {
@@ -370,6 +423,7 @@ component ClipLine inherits Rectangle {
                 }
                 menu := ClipMenu {
                     item: root.item;
+                    by-key: more.by-key;
                     x: more.width - self.width;
                     y: more.height + 4px;
                 }
@@ -529,6 +583,22 @@ export component LibraryView inherits Rectangle {
     init => {
         Lib.set-columns(self.columns);
     }
+    property <length> row-h: Lib.as-list ? 66px : cell * 9 / 16 + 130px;
+    in-out property <length> scroll;
+    property <length> page;
+    property <string> wanted: Lib.wanted;
+    function reveal() {
+        if (self.wanted != "") {
+            // The list creates only visible cards, so scroll before the card can take the focus.
+            // The bar of a selection covers the bottom of the list.
+            self.scroll = clamp(self.scroll, self.page - (Lib.selected > 0 ? 84px : 0px) - (Lib.wanted-row + 1) * self.row-h - (Lib.wanted-heads + 1) * 34px,
+                -(Lib.wanted-row * self.row-h + Lib.wanted-heads * 34px));
+        }
+    }
+    changed wanted => { self.reveal(); }
+    // Other results start at the top.
+    property <string> shown: Lib.section + "/" + Lib.query;
+    changed shown => { self.scroll = 0px; }
 
     VerticalLayout {
         x: 0;
@@ -653,10 +723,16 @@ export component LibraryView inherits Rectangle {
                 }
             }
             if !Lib.loading && Lib.found > 0: ListView {
+                content-y <=> root.scroll;
+                init => {
+                    root.page = self.visible-height;
+                    root.reveal();
+                }
+                changed visible-height => { root.page = self.visible-height; }
                 x: -8px;
                 width: parent.width + 24px;
                 for row in Lib.rows: Rectangle {
-                    height: (row.headed ? 34px : 0px) + (Lib.as-list ? 66px : root.cell * 9 / 16 + 130px);
+                    height: (row.headed ? 34px : 0px) + root.row-h;
                     for clip[i] in row.cells: Rectangle {
                         x: 8px + i * (root.cell + 18px);
                         y: 0px;
