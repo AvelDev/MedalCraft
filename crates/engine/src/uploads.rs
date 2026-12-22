@@ -310,7 +310,7 @@ impl UploadManager {
             .unwrap_or(1);
         let previous = self.queue.session(&job.id).await.ok().flatten();
         let result = tokio::select! {
-            r = self.upload(job, previous.clone()) => r,
+            r = self.upload(job, previous.clone(), attempts > 1) => r,
             () = self.hold_lease(&job.id, worker) => return,
         };
         match result {
@@ -343,8 +343,15 @@ impl UploadManager {
                 });
                 let state = if matches!(e, Error::Cancelled) {
                     JobState::Pending
-                } else if (expired || e.is_transient()) && attempts < MAX_ATTEMPTS {
-                    let delay = retry_delay(attempts, now_ms());
+                } else if (expired || e.is_transient())
+                    && (attempts < MAX_ATTEMPTS
+                        || matches!(e, Error::Network(_) | Error::RetryAfter(..)))
+                {
+                    // A lost network or a busy server is no reason to give up.
+                    let mut delay = retry_delay(attempts, now_ms());
+                    if let Error::RetryAfter(seconds, _) = e {
+                        delay = delay.max(Duration::from_secs(seconds));
+                    }
                     self.set_job(
                         job,
                         session.confirmed_offset,
@@ -379,6 +386,7 @@ impl UploadManager {
         &self,
         job: &UploadJob,
         previous: Option<UploadSession>,
+        again: bool,
     ) -> std::result::Result<(UploadSession, String), (Option<UploadSession>, Error)> {
         let fail = |s: Option<&UploadSession>, e: Error| (s.cloned(), e);
         let metadata = std::fs::metadata(&job.path).map_err(|e| {
@@ -412,6 +420,19 @@ impl UploadManager {
                     let _ = self.uploader.discard_session(&prev).await;
                 }
                 Err(e) => return Err(fail(Some(&prev), e)),
+            }
+        }
+        if session.is_none() && again {
+            match self.uploader.find_uploaded(&credentials, job).await {
+                Ok(Some(remote_id)) => {
+                    let done = UploadSession {
+                        id: String::new(),
+                        confirmed_offset: job.size,
+                    };
+                    return Ok((done, remote_id));
+                }
+                Ok(None) => {}
+                Err(e) => return Err(fail(None, e)),
             }
         }
         let mut session = match session {
@@ -462,6 +483,7 @@ impl UploadManager {
                 .await
             {
                 Ok(o) => o,
+                Err(e @ Error::RetryAfter(..)) => return Err(fail(Some(&session), e)),
                 Err(e) if e.is_transient() => {
                     // Ambiguous failure: ask the provider what it actually stored.
                     match self.uploader.query_status(&session, job.size).await {

@@ -104,10 +104,11 @@ Postęp oznacza potwierdzone bajty, callback jest szybki i wywoływany poza capt
 SQLite WAL utrwala job i checkpoint; migracje wersjonuje user_version.
 Claim jest transakcją z lease, odnawianym w trakcie wysyłki; po awarii lease wygasa.
 Retry dla błędów sieci, 429/5xx i 403 z powodem *RateLimitExceeded z jitterem i limitem
-prób (Retry-After nie jest jeszcze odczytywany); dwa chunki bez postępu przerywają próbę.
+prób; brak sieci i `Retry-After` nie zużywają limitu, a przerwa trwa co najmniej tyle, ile każe serwer.
+Dwa chunki bez postępu przerywają próbę.
 401 odświeża token jednokrotnie, 404 wygasłej sesji rozpoczyna nową sesję.
-Zadania wysyła jeden worker; max_parallel_uploads jest zarezerwowane. Finalizacja z remote_id ogranicza duplikaty,
-ale brak transakcji obejmującej API i lokalną bazę wymaga reconciliacji po awarii.
+Zadania wysyła jeden worker; max_parallel_uploads jest zarezerwowane. Plik na Drive ma prywatną
+właściwość `medalcraftJob` z id zadania; zanim ponowna próba zacznie od nowa, szuka po niej gotowego pliku.
 Klip jest niezmienny od enqueue; worker sprawdza rozmiar pliku przed wysłaniem,
 a zmiana nazwy klipu z aktywnym uploadem jest odrzucana.
 Anulowanie i usuwanie lokalnych danych są osobnymi działaniami. Chmura domyślnie

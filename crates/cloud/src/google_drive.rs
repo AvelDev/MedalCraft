@@ -17,6 +17,10 @@ pub const DRIVE_SCOPE: &str = "https://www.googleapis.com/auth/drive.file";
 pub const CHUNK_ALIGNMENT: usize = 256 * 1024;
 pub const TOKEN_KEY: &str = "google-drive:token";
 const SESSION_PREFIX: &str = "google-drive:session:";
+/// Private file property with the id of the upload job.
+const JOB_PROPERTY: &str = "medalcraftJob";
+/// A longer wait than this is more likely a mistake than a request.
+const MAX_RETRY_AFTER: u64 = 24 * 3600;
 const FOLDER_MIME: &str = "application/vnd.google-apps.folder";
 
 pub type BrowserOpener = Arc<dyn Fn(&str) -> Result<()> + Send + Sync>;
@@ -86,6 +90,8 @@ struct TokenResponse {
 #[derive(Deserialize)]
 struct FileResource {
     id: String,
+    /// Drive sends 64-bit numbers as text.
+    size: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -105,8 +111,26 @@ fn net(e: reqwest::Error) -> Error {
     Error::Network(e.without_url().to_string())
 }
 
+/// `Retry-After` as seconds: a number or an HTTP date.
+fn retry_after(value: &str, now: u64) -> Option<u64> {
+    let value = value.trim();
+    let seconds = match value.parse::<u64>() {
+        Ok(s) => s,
+        Err(_) => {
+            let at = chrono::DateTime::parse_from_rfc2822(value).ok()?;
+            u64::try_from(at.timestamp()).ok()?.saturating_sub(now)
+        }
+    };
+    Some(seconds.min(MAX_RETRY_AFTER))
+}
+
 async fn http_error(resp: reqwest::Response) -> Error {
     let status = resp.status().as_u16();
+    let wait = resp
+        .headers()
+        .get(reqwest::header::RETRY_AFTER)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| retry_after(v, now_secs()));
     let body = resp.text().await.unwrap_or_default();
     // Drive reports throttling as 403 with a *RateLimitExceeded reason: retry it like 429.
     let status = if status == 403 && body.contains("ateLimitExceeded") {
@@ -115,7 +139,10 @@ async fn http_error(resp: reqwest::Response) -> Error {
         status
     };
     let message: String = body.chars().take(300).collect();
-    Error::Http(status, message)
+    match wait {
+        Some(seconds) if status == 429 || status == 503 => Error::RetryAfter(seconds, message),
+        _ => Error::Http(status, message),
+    }
 }
 
 pub struct GoogleDriveUploader {
@@ -271,7 +298,11 @@ impl GoogleDriveUploader {
             .query(&[("uploadType", "resumable"), ("fields", "id")])
             .header("X-Upload-Content-Type", &job.mime_type)
             .header("X-Upload-Content-Length", job.size.to_string())
-            .json(&serde_json::json!({ "name": name, "parents": [folder] }))
+            .json(&serde_json::json!({
+                "name": name,
+                "parents": [folder],
+                "appProperties": { JOB_PROPERTY: job.id },
+            }))
             .send()
             .await
             .map_err(net)?;
@@ -284,6 +315,36 @@ impl GoogleDriveUploader {
             .and_then(|v| v.to_str().ok())
             .ok_or_else(|| Error::Http(502, "resumable session without Location".into()))?
             .to_owned())
+    }
+
+    async fn find_job(&self, job: &UploadJob) -> Result<Option<String>> {
+        let token = self.access_token().await?;
+        let id = job.id.replace('\\', "\\\\").replace('\'', "\\'");
+        let query = format!(
+            "appProperties has {{ key='{JOB_PROPERTY}' and value='{id}' }} and trashed = false"
+        );
+        let resp = self
+            .http
+            .get(format!("{}/drive/v3/files", self.config.api_base))
+            .bearer_auth(&token)
+            .query(&[
+                ("q", query.as_str()),
+                ("fields", "files(id,size)"),
+                ("spaces", "drive"),
+            ])
+            .send()
+            .await
+            .map_err(net)?;
+        if !resp.status().is_success() {
+            return Err(http_error(resp).await);
+        }
+        let list: FileList = resp.json().await.map_err(net)?;
+        let size = job.size.to_string();
+        Ok(list
+            .files
+            .into_iter()
+            .find(|f| f.size.as_ref() == Some(&size))
+            .map(|f| f.id))
     }
 
     async fn folder(&self, token: &str) -> Result<String> {
@@ -459,6 +520,16 @@ impl CloudUploader for GoogleDriveUploader {
         })
     }
 
+    async fn find_uploaded(&self, _: &CredentialRef, job: &UploadJob) -> Result<Option<String>> {
+        match self.find_job(job).await {
+            Err(Error::Http(401, _)) => {
+                self.expire_access_token();
+                self.find_job(job).await
+            }
+            other => other,
+        }
+    }
+
     async fn upload_chunk(
         &self,
         session: &UploadSession,
@@ -620,6 +691,16 @@ mod tests {
             provider: "google-drive".into(),
             mime_type: "video/mp4".into(),
         }
+    }
+
+    #[test]
+    fn reads_retry_after() {
+        assert_eq!(retry_after("120", 0), Some(120));
+        assert_eq!(retry_after("999999999", 0), Some(MAX_RETRY_AFTER));
+        let date = "Wed, 21 Oct 2015 07:28:00 GMT";
+        assert_eq!(retry_after(date, 1_445_412_450), Some(30));
+        assert_eq!(retry_after(date, 1_500_000_000), Some(0), "in the past");
+        assert_eq!(retry_after("soon", 0), None);
     }
 
     #[tokio::test]

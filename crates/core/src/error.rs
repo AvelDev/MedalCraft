@@ -27,6 +27,9 @@ pub enum Error {
     /// Unexpected HTTP status from a provider (no URLs or tokens in the message).
     #[error("HTTP {0}: {1}")]
     Http(u16, String),
+    /// The provider asked to wait this many seconds before the next attempt.
+    #[error("the server asks to wait {0} s: {1}")]
+    RetryAfter(u64, String),
     #[error("storage: {0}")]
     Storage(String),
 }
@@ -47,7 +50,7 @@ impl Error {
     /// Worth retrying with backoff (network trouble, throttling, server errors).
     pub fn is_transient(&self) -> bool {
         match self {
-            Self::Network(_) | Self::Io(_) => true,
+            Self::Network(_) | Self::Io(_) | Self::RetryAfter(..) => true,
             Self::Http(status, _) => *status == 408 || *status == 429 || *status >= 500,
             _ => false,
         }

@@ -115,6 +115,20 @@ nagrywania i odtwarzania (w testach urządzenie jest zastępcze).
 - [ ] Wysyłanie wznawia się po restarcie bez duplikatu na Drive.
 - [ ] Plik staje się dostępny z linkiem tylko po wyraźnym poleceniu.
 
+**Wyniki (22.12.2026).** Bez konta Google, na atrapie serwera Drive z możliwością zerwania sieci (`crates/engine/tests/drive.rs`).
+Kryteria zostają otwarte do sprawdzenia na prawdziwym koncie; na atrapie oba są spełnione.
+
+- Restart w połowie: ta sama sesja, każdy fragment wysłany raz, jeden plik.
+- Zgubiona odpowiedź na ostatni fragment: aplikacja znajduje gotowy plik po prywatnej właściwości `medalcraftJob` i nie wysyła go drugi raz.
+- Zerwana sieć: ponowienie i dokończenie tej samej sesji. Brak sieci nie kończy już wysyłania błędem po 8 próbach.
+- `Retry-After` (sekundy i data) wydłuża przerwę; w tym czasie serwer nie dostaje kolejnych zapytań.
+- Anulowanie przeżywa restart i nie zostawia pliku.
+- Uprawnienie „każdy z linkiem” powstaje dopiero po poleceniu udostępnienia. Po restarcie wysyłanie się kończy,
+  ale link trzeba skopiować ponownie.
+
+**Do sprawdzenia przez człowieka:** client ID i konto testowe. Zalogować się, przesłać klip, wyłączyć sieć w połowie, zamknąć
+i uruchomić aplikację, policzyć pliki na Drive, otworzyć link w oknie prywatnym.
+
 ## 1.5 Samoistna zmiana rozmiaru okna
 
 **Stan:** w dwóch próbach okno urosło do rozmiaru ekranu. Osiem kolejnych przejść i cztery starty tego nie powtórzyły.

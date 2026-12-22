@@ -20,5 +20,7 @@ tracing.workspace = true
 
 [dev-dependencies]
 medalcraft-capture.workspace = true
-medalcraft-cloud = { workspace = true, features = ["sqlite-queue"] }
+medalcraft-cloud = { workspace = true, features = ["google-drive", "sqlite-queue"] }
+serde_json.workspace = true
 tempfile.workspace = true
+wiremock.workspace = true

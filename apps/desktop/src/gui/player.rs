@@ -746,20 +746,30 @@ mod tests {
     }
 
     impl FakeOutput {
-        /// Loudness of a tone in the blocks played between two moments.
+        /// Usual loudness of a tone between two moments, measured in 50 ms pieces: a small
+        /// jump that keeps sound with the picture must not cancel the tone out.
         fn tone(&self, from: Instant, to: Instant, hz: f32) -> f32 {
             let samples: Vec<f32> = lock(&self.heard)
                 .iter()
                 .filter(|(t, _)| (from..to).contains(t))
                 .flat_map(|(_, s)| s.iter().step_by(2).copied())
                 .collect();
-            let (mut re, mut im) = (0.0, 0.0);
-            for (i, s) in samples.iter().enumerate() {
-                let a = std::f32::consts::TAU * hz * (i % 48_000) as f32 / 48_000.0;
-                re += s * a.cos();
-                im += s * a.sin();
-            }
-            2.0 * re.hypot(im) / samples.len().max(1) as f32
+            let mut pieces: Vec<f32> = samples
+                .as_chunks::<2400>()
+                .0
+                .iter()
+                .map(|piece| {
+                    let (mut re, mut im) = (0.0, 0.0);
+                    for (i, s) in piece.iter().enumerate() {
+                        let a = std::f32::consts::TAU * hz * i as f32 / 48_000.0;
+                        re += s * a.cos();
+                        im += s * a.sin();
+                    }
+                    2.0 * re.hypot(im) / piece.len() as f32
+                })
+                .collect();
+            pieces.sort_by(f32::total_cmp);
+            pieces.get(pieces.len() / 2).copied().unwrap_or(0.0)
         }
     }
 
@@ -779,23 +789,23 @@ mod tests {
         }
         fn start(&self, mut fill: Fill, lost: Arc<AtomicBool>) -> Result<Box<dyn Any>, BoxError> {
             self.starts.fetch_add(1, Ordering::AcqRel);
-            if self.unplug.swap(false, Ordering::AcqRel) {
-                let lost = Arc::clone(&lost);
-                std::thread::spawn(move || {
-                    std::thread::sleep(Duration::from_millis(900));
-                    lost.store(true, Ordering::Release);
-                });
-            }
+            // Unplugged after 0.6 s of sound, however long the decoder takes to start.
+            let unplug = self.unplug.swap(false, Ordering::AcqRel);
             let done = Arc::new(AtomicBool::new(false));
             let (stop, heard) = (Arc::clone(&done), Arc::clone(&self.heard));
             std::thread::spawn(move || {
                 let begin = Instant::now();
+                let mut audible = 0;
                 for n in 1u32.. {
                     if stop.load(Ordering::Acquire) {
                         break;
                     }
                     let mut block = vec![0.0; 960];
                     fill(&mut block);
+                    audible += u32::from(block.iter().any(|s| *s != 0.0));
+                    if unplug && audible == 60 {
+                        lost.store(true, Ordering::Release);
+                    }
                     lock(&heard).push((Instant::now(), block));
                     let due = begin + Duration::from_millis(10) * n;
                     std::thread::sleep(due.saturating_duration_since(Instant::now()));

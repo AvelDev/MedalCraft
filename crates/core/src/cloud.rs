@@ -72,6 +72,15 @@ pub trait CloudUploader: Send + Sync {
     /// Ask the provider which bytes it has; the confirmed offset never comes from
     /// the number of bytes sent.
     async fn query_status(&self, session: &UploadSession, total_size: u64) -> Result<ChunkOutcome>;
+    /// File that an earlier attempt of this job finished although its answer never
+    /// arrived. Checked before a job starts over, so that it is not uploaded twice.
+    async fn find_uploaded(
+        &self,
+        _credentials: &CredentialRef,
+        _job: &UploadJob,
+    ) -> Result<Option<String>> {
+        Ok(None)
+    }
     /// Forget a session (delete its secret URL) after completion or expiry.
     async fn discard_session(&self, session: &UploadSession) -> Result<()>;
     async fn revoke(&self, credentials: &CredentialRef) -> Result<()>;
