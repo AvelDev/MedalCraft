@@ -1,0 +1,286 @@
+//! Settings screen: form values, hotkey capture, device probe and the Google account.
+use super::{App, Form, Gui, MainWindow, Place, model, post, text, with};
+use crate::form::{self, FormValues};
+use medalcraft_core::{config::Settings, hotkey::Hotkey};
+use medalcraft_engine::{Command, config as settings_io};
+use slint::{ComponentHandle, SharedString, platform::Key};
+
+/// Chord text such as `Ctrl+Shift+F8`; empty for keys that cannot be a global hotkey.
+fn chord(key: &str, ctrl: bool, alt: bool, shift: bool, meta: bool) -> String {
+    const NAMED: [(Key, &str); 21] = [
+        (Key::F1, "F1"),
+        (Key::F2, "F2"),
+        (Key::F3, "F3"),
+        (Key::F4, "F4"),
+        (Key::F5, "F5"),
+        (Key::F6, "F6"),
+        (Key::F7, "F7"),
+        (Key::F8, "F8"),
+        (Key::F9, "F9"),
+        (Key::F10, "F10"),
+        (Key::F11, "F11"),
+        (Key::F12, "F12"),
+        (Key::Insert, "Insert"),
+        (Key::Delete, "Delete"),
+        (Key::Home, "Home"),
+        (Key::End, "End"),
+        (Key::PageUp, "PageUp"),
+        (Key::PageDown, "PageDown"),
+        (Key::Pause, "Pause"),
+        (Key::ScrollLock, "ScrollLock"),
+        (Key::Space, "Space"),
+    ];
+    let name = NAMED
+        .iter()
+        .find(|(k, _)| SharedString::from(*k) == key)
+        .map_or_else(|| key.to_uppercase(), |(_, n)| (*n).to_owned());
+    let mut parts: Vec<&str> = [
+        (ctrl, "Ctrl"),
+        (alt, "Alt"),
+        (shift, "Shift"),
+        (meta, "Win"),
+    ]
+    .iter()
+    .filter(|(on, _)| *on)
+    .map(|(_, n)| *n)
+    .collect();
+    parts.push(&name);
+    Hotkey::parse(&parts.join("+")).map_or_else(|_| String::new(), |h| h.to_string())
+}
+
+impl Gui {
+    pub(super) fn load_form(&self) {
+        let v = form::from_settings(&self.settings, &self.microphones, self.displays);
+        let f = self.ui.global::<Form>();
+        f.set_trigger(v.trigger);
+        f.set_target(v.target);
+        f.set_display(v.display);
+        f.set_fps(v.fps);
+        f.set_resolution(v.resolution);
+        f.set_bitrate(v.bitrate_mbps);
+        f.set_encoder(v.encoder);
+        f.set_codec(v.codec);
+        f.set_software(v.allow_software);
+        f.set_cursor(v.draw_cursor);
+        f.set_replay(v.replay_seconds);
+        f.set_clip(v.clip_seconds);
+        f.set_hotkey(v.hotkey.into());
+        f.set_game_audio(v.game_audio);
+        f.set_microphone(v.microphone);
+        f.set_mix(v.mix_audio);
+        f.set_directory(v.directory.into());
+        f.set_cloud(v.cloud_enabled);
+        f.set_client_id(v.client_id.into());
+        f.set_community(v.community_preview);
+        f.set_clip_dir(
+            settings_io::clip_directory(&self.settings)
+                .display()
+                .to_string()
+                .into(),
+        );
+        f.set_config_path(self.config_path.display().to_string().into());
+        f.set_error(SharedString::default());
+        f.set_dirty(false);
+    }
+
+    fn read_form(&self) -> Settings {
+        let f = self.ui.global::<Form>();
+        let values = FormValues {
+            trigger: f.get_trigger(),
+            target: f.get_target(),
+            display: f.get_display(),
+            fps: f.get_fps(),
+            resolution: f.get_resolution(),
+            bitrate_mbps: f.get_bitrate(),
+            encoder: f.get_encoder(),
+            codec: f.get_codec(),
+            allow_software: f.get_software(),
+            draw_cursor: f.get_cursor(),
+            replay_seconds: f.get_replay(),
+            clip_seconds: f.get_clip().min(f.get_replay()),
+            hotkey: f.get_hotkey().to_string(),
+            game_audio: f.get_game_audio(),
+            microphone: f.get_microphone(),
+            mix_audio: f.get_mix(),
+            directory: f.get_directory().to_string(),
+            cloud_enabled: f.get_cloud(),
+            client_id: f.get_client_id().to_string(),
+            community_preview: f.get_community(),
+        };
+        form::to_settings(&self.settings, &values, &self.microphones)
+    }
+
+    fn form_changed(&self) {
+        let f = self.ui.global::<Form>();
+        if f.get_clip() > f.get_replay() {
+            f.set_clip(f.get_replay());
+        }
+        // Compare with what an untouched form gives, not with the file: rounding and
+        // missing devices are not changes made by the user.
+        let untouched = form::to_settings(
+            &self.settings,
+            &form::from_settings(&self.settings, &self.microphones, self.displays),
+            &self.microphones,
+        );
+        f.set_dirty(self.read_form() != untouched);
+        f.set_error(SharedString::default());
+    }
+
+    fn save_form(&mut self) {
+        let updated = self.read_form();
+        if let Err(e) = settings_io::save(&self.config_path, &updated) {
+            let text = format!("Nie zapisano: {e}");
+            self.ui.global::<Form>().set_error(text.into());
+            return;
+        }
+        self.settings = updated.clone();
+        self.send(Command::ReloadSettings(Box::new(updated)));
+        self.load_form();
+        let community = self.settings.ui.community_preview;
+        self.ui.global::<App>().set_community(community);
+        if !community {
+            // Views that no longer exist must not come back through the history.
+            let here = self.place();
+            self.history
+                .retain(|p| !["friends", "profile", "post"].contains(&p.view.as_str()));
+            self.at = self.history.iter().rposition(|p| *p == here).unwrap_or(0);
+            if self.history.is_empty() {
+                self.history.push(Place::new("home", ""));
+            }
+        }
+        self.refresh_library();
+        self.refresh_cloud();
+        self.toast("ok", "Zapisano ustawienia.", None);
+    }
+
+    pub(super) fn refresh_cloud(&self) {
+        let cloud = &self.status.cloud;
+        let f = self.ui.global::<Form>();
+        let active = cloud.uploads.iter().filter(|u| u.is_active()).count();
+        let text = if !self.settings.cloud.enabled {
+            "Włącz wysyłanie i zapisz zmiany, aby się zalogować.".to_owned()
+        } else if !cloud.available {
+            if cfg!(feature = "cloud") {
+                "Podaj OAuth client ID i zapisz zmiany.".to_owned()
+            } else {
+                "Ta wersja aplikacji nie zawiera obsługi Google Drive.".to_owned()
+            }
+        } else if cloud.signing_in {
+            "Dokończ logowanie w przeglądarce.".to_owned()
+        } else if !cloud.signed_in {
+            "Nie zalogowano.".to_owned()
+        } else if active > 0 {
+            format!("Zalogowano. W kolejce: {}.", text::clips_label(active))
+        } else {
+            "Zalogowano.".to_owned()
+        };
+        f.set_cloud_text(text.into());
+        f.set_cloud_ready(self.settings.cloud.enabled && cloud.available && !cloud.signing_in);
+        f.set_signed_in(cloud.signed_in);
+    }
+}
+
+fn pick_folder() {
+    let task = async {
+        let folder = rfd::AsyncFileDialog::new()
+            .set_title("Folder klipów")
+            .pick_folder()
+            .await;
+        if let Some(folder) = folder {
+            with(|g| {
+                let path = folder.path().display().to_string();
+                g.ui.global::<Form>().set_directory(path.into());
+                g.form_changed();
+            });
+        }
+    };
+    if let Err(e) = slint::spawn_local(task) {
+        tracing::warn!(error = %e, "no folder dialog");
+    }
+}
+
+pub fn connect(ui: &MainWindow) {
+    let f = ui.global::<Form>();
+    f.on_changed(|| with(|g| g.form_changed()));
+    f.on_save(|| with(Gui::save_form));
+    f.on_reset(|| with(|g| g.load_form()));
+    f.on_pick_folder(pick_folder);
+    f.on_sign_in(|| with(|g| g.send(Command::CloudSignIn)));
+    f.on_sign_out(|| with(|g| g.send(Command::CloudSignOut)));
+    f.on_chord(|key, ctrl, alt, shift, meta| chord(&key, ctrl, alt, shift, meta).into());
+}
+
+/// FFmpeg, encoders, displays and microphones; takes seconds, so it runs in its own thread.
+pub fn probe(settings: Settings) {
+    std::thread::spawn(move || {
+        let report = medalcraft_runtime::probe(&settings);
+        let mut lines = vec![match &report.ffmpeg {
+            Ok(v) => format!("FFmpeg: {v}"),
+            Err(e) => format!("FFmpeg jest niedostępny: {e}"),
+        }];
+        for (backend, names, zero_copy) in &report.encoders {
+            let copy = if *zero_copy {
+                ", obraz nie przechodzi przez procesor"
+            } else {
+                ""
+            };
+            lines.push(format!("Enkoder {backend:?}: {}{copy}", names.join(", ")));
+        }
+        if report.encoders.is_empty() {
+            lines.push("Nie znaleziono działającego enkodera.".into());
+        }
+        lines.push(format!(
+            "Dźwięk tylko z gry: {}",
+            if report.per_application_audio {
+                "dostępny"
+            } else {
+                "niedostępny w tym systemie"
+            }
+        ));
+        post(move |g| {
+            let f = g.ui.global::<Form>();
+            f.set_probe(lines.join("\n").into());
+            let displays: Vec<SharedString> = report
+                .displays
+                .iter()
+                .map(|d| {
+                    let main = if d.primary { ", główny" } else { "" };
+                    format!("{}: {}×{}{main}", d.index + 1, d.width, d.height).into()
+                })
+                .collect();
+            g.displays = displays.len().max(1);
+            if !displays.is_empty() {
+                f.set_displays(model(displays));
+            }
+            let mut names: Vec<SharedString> = vec!["Wyłączony".into(), "Domyślny".into()];
+            names.extend(report.microphones.iter().map(|m| m.1.as_str().into()));
+            f.set_microphones(model(names));
+            g.microphones = report.microphones;
+            // Keep edits made while the probe was running.
+            let v = form::from_settings(&g.settings, &g.microphones, g.displays);
+            if !f.get_dirty() {
+                g.load_form();
+            } else {
+                f.set_microphone(v.microphone);
+                f.set_display(v.display);
+            }
+        });
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn builds_chords() {
+        let f8 = SharedString::from(Key::F8);
+        assert_eq!(chord(&f8, false, false, false, false), "F8");
+        assert_eq!(chord(&f8, true, false, true, false), "Ctrl+Shift+F8");
+        assert_eq!(chord("s", false, true, false, false), "Alt+S");
+        // Would block typing, or is only a modifier so far.
+        assert_eq!(chord("s", false, false, false, false), "");
+        let ctrl = SharedString::from(Key::Control);
+        assert_eq!(chord(&ctrl, true, false, false, false), "");
+    }
+}

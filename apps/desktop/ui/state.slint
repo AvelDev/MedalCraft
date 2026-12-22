@@ -1,0 +1,358 @@
+// Data shared with Rust. Rust fills the `in` properties and handles the callbacks.
+import { MenuItem } from "widgets.slint";
+
+export struct ClipItem {
+    id: string,
+    title: string,
+    game: string,
+    when: string,
+    duration: string,
+    size: string,
+    thumbnail: image,
+    has-thumbnail: bool,
+    favorite: bool,
+    edited: bool,
+    draft: bool,
+    selected: bool,
+    trashed: bool,
+    // disk | cloud | busy | error
+    status: string,
+    status-text: string,
+    // 0..1 while rendering or uploading, otherwise -1
+    progress: float,
+    primary: string,
+    heading: string,
+    heading-game: string,
+}
+
+export struct ClipRow {
+    headed: bool,
+    cells: [ClipItem],
+}
+
+export struct Album {
+    name: string,
+    count: int,
+}
+
+export struct Toast {
+    id: int,
+    text: string,
+    // ok | info | error
+    kind: string,
+    clip: string,
+    primary: string,
+}
+
+export struct Notice {
+    text: string,
+    when: string,
+    kind: string,
+    clip: string,
+}
+
+export struct Detail {
+    label: string,
+    value: string,
+}
+
+export struct TextItem {
+    text: string,
+    x: float,
+    y: float,
+    size: float,
+    color: color,
+    style: int,
+    start: float,
+    end: float,
+}
+
+export struct CheckItem {
+    name: string,
+    on: bool,
+}
+
+export global App {
+    // home | library | editor | clip | friends | profile | post | settings
+    in property <string> view: "home";
+    in property <bool> can-back;
+    in property <bool> can-forward;
+    in property <bool> community;
+    in property <string> version;
+
+    // Recorder
+    in property <bool> engine-ready: true;
+    in property <bool> capturing;
+    // idle | starting | rec | saving | error
+    in property <string> state-kind: "idle";
+    in property <string> state-text;
+    in property <string> game;
+    in property <string> pipeline;
+    in property <string> hotkey;
+    in property <string> message;
+    in property <string> save-text: "Zapisz klip";
+    in property <float> buffer-fraction;
+    in property <string> buffer-text;
+
+    in property <[Toast]> toasts;
+    in property <[Notice]> notices;
+    in property <int> unread;
+    in-out property <bool> fullscreen;
+
+    // "" | rename | albums | new-album | purge | empty-trash | delete-album
+    in-out property <string> dialog;
+    in-out property <string> dialog-text;
+    in property <string> dialog-subject;
+    in property <[CheckItem]> dialog-albums;
+
+    callback go(string);
+    callback back();
+    callback forward();
+    // Everything that concerns one clip: (action, clip id).
+    callback act(string, string);
+    callback save-clip();
+    callback toggle-capture();
+    callback dismiss(int);
+    callback notices-seen();
+    callback dialog-accept();
+    callback toggle-album(string);
+    callback import();
+    callback open-folder();
+}
+
+export global Lib {
+    in property <bool> loading: true;
+    in property <bool> empty;
+    in property <[ClipRow]> rows;
+    in property <int> found;
+    in property <string> found-text;
+    in property <[ClipItem]> recent;
+
+    // all | drafts | trash | favorites | uploaded | album:<name>
+    in property <string> section: "all";
+    in property <string> section-title: "Wszystkie";
+    in property <int> count-all;
+    in property <int> count-drafts;
+    in property <int> count-trash;
+    in property <int> count-favorites;
+    in property <int> count-uploaded;
+    in property <[Album]> albums;
+    in property <string> total-size;
+
+    in-out property <string> query;
+    in property <[MenuItem]> games;
+    in property <[MenuItem]> dates;
+    in property <[MenuItem]> statuses;
+    in property <[MenuItem]> sorts;
+    in property <string> game-text: "Gra";
+    in property <string> date-text: "Data";
+    in property <string> status-text: "Status";
+    in property <string> sort-text: "Najnowsze";
+    in property <bool> filtered;
+    in-out property <bool> as-list;
+    in property <int> selected;
+    in property <string> selected-text;
+
+    callback search(string);
+    callback open-section(string);
+    // (filter, value)
+    callback pick(string, string);
+    callback clear-filters();
+    callback set-columns(int);
+    callback bulk(string);
+}
+
+export global Player {
+    in property <ClipItem> clip;
+    in property <[Detail]> details;
+    in property <image> frame;
+    in property <bool> has-frame;
+    in property <string> error;
+    in property <bool> playing;
+    in property <float> position;
+    in property <float> duration;
+    in-out property <float> volume: 80;
+    in-out property <bool> muted;
+    pure callback clock(float) -> string;
+    callback toggle();
+    callback seek(float);
+    callback step(int);
+    callback volume-changed();
+    callback viewport(int, int);
+}
+
+export global Edit {
+    in property <bool> open;
+    in property <string> clip-id;
+    in property <string> title;
+    in property <float> duration: 1;
+    in property <float> source-aspect: 1.7778;
+    in property <int> audio-tracks;
+    in property <image> strip;
+    in property <image> wave-game;
+    in property <image> wave-mic;
+    in property <bool> dirty;
+    in property <bool> can-undo;
+    in property <bool> can-redo;
+    in property <string> summary;
+    in property <string> share-text;
+    in-out property <string> tool: "trim";
+
+    in-out property <float> start;
+    in-out property <float> end;
+    // 0 original, 1 = 9:16, 2 = 1:1, 3 = 4:5
+    in-out property <int> ratio;
+    in-out property <float> pan: 50;
+    in-out property <float> brightness: 100;
+    in-out property <float> contrast: 100;
+    in-out property <float> saturation: 100;
+    in-out property <float> game-volume: 100;
+    in-out property <float> mic-volume: 100;
+    in-out property <bool> game-muted;
+    in-out property <bool> mic-muted;
+    in-out property <[TextItem]> texts;
+    in-out property <int> selected: -1;
+
+    // Value changed; refresh the preview. `commit` also adds an undo step.
+    callback touch();
+    callback commit();
+    callback tool-changed();
+    callback undo();
+    callback redo();
+    callback last(int);
+    callback whole();
+    callback set-start-here();
+    callback set-end-here();
+    callback preset(int);
+    callback add-text();
+    callback remove-text();
+    // save | copy | share
+    callback finish(string);
+}
+
+export global Form {
+    in-out property <string> section: "record";
+    in property <bool> dirty;
+    in property <string> error;
+    in-out property <int> trigger;
+    in-out property <int> target;
+    in-out property <int> display;
+    in-out property <int> fps: 60;
+    in-out property <int> resolution: 2;
+    in-out property <int> bitrate: 16;
+    in-out property <int> encoder;
+    in-out property <int> codec;
+    in-out property <bool> software;
+    in-out property <bool> cursor: true;
+    in-out property <int> replay: 120;
+    in-out property <int> clip: 30;
+    in-out property <string> hotkey: "F8";
+    in-out property <int> game-audio;
+    in-out property <int> microphone;
+    in-out property <bool> mix;
+    in-out property <string> directory;
+    in-out property <bool> cloud;
+    in-out property <string> client-id;
+    in-out property <bool> community: true;
+
+    in property <[string]> displays: ["0"];
+    in property <[string]> microphones: ["Wyłączony", "Domyślny"];
+    in property <string> clip-dir;
+    in property <string> probe: "Sprawdzam FFmpeg i enkodery…";
+    in property <string> cloud-text;
+    in property <bool> cloud-ready;
+    in property <bool> signed-in;
+    in property <string> config-path;
+
+    callback changed();
+    callback save();
+    callback reset();
+    callback pick-folder();
+    callback sign-in();
+    callback sign-out();
+    // Turns a pressed key into chord text; empty = not usable alone.
+    callback chord(string, bool, bool, bool, bool) -> string;
+}
+
+export struct Person {
+    name: string,
+    avatar: image,
+    online: bool,
+    activity: string,
+    friend: bool,
+}
+
+export struct Post {
+    title: string,
+    author: string,
+    avatar: image,
+    game: string,
+    game-icon: image,
+    game-color: color,
+    picture: image,
+    when: string,
+    duration: string,
+    likes: int,
+    liked: bool,
+    comments: int,
+    saved: bool,
+}
+
+export struct Comment {
+    author: string,
+    avatar: image,
+    when: string,
+    text: string,
+}
+
+export struct GameChip {
+    name: string,
+    icon: image,
+    color: color,
+}
+
+// Planned community part. There is no server: everything here is sample data.
+export global Demo {
+    in property <[Post]> feed;
+    in property <[Post]> mine;
+    in-out property <int> tab;
+    in property <[GameChip]> games;
+    in-out property <int> game: -1;
+    in property <[Person]> people;
+    in property <[Comment]> comments;
+    in property <Post> post;
+    out property <image> banner: @image-url("demo/banner.jpg");
+    out property <[image]> avatars: [
+        @image-url("demo/av-0.png"),
+        @image-url("demo/av-1.png"),
+        @image-url("demo/av-2.png"),
+        @image-url("demo/av-3.png"),
+        @image-url("demo/av-4.png"),
+        @image-url("demo/av-5.png"),
+        @image-url("demo/av-6.png"),
+        @image-url("demo/av-7.png"),
+        @image-url("demo/av-8.png"),
+        @image-url("demo/av-9.png"),
+    ];
+    out property <[image]> pictures: [
+        @image-url("demo/rdz-20.jpg"),
+        @image-url("demo/wie-02.jpg"),
+        @image-url("demo/pol-20.jpg"),
+        @image-url("demo/gt-10.jpg"),
+        @image-url("demo/klo-20.jpg"),
+        @image-url("demo/s9-10.jpg"),
+        @image-url("demo/klo-06.jpg"),
+        @image-url("demo/rdz-08.jpg"),
+        @image-url("demo/wie-12.jpg"),
+        @image-url("demo/gt-20.jpg"),
+        @image-url("demo/pol-12.jpg"),
+        @image-url("demo/s9-04.jpg"),
+        @image-url("demo/gt-04.jpg"),
+        @image-url("demo/pol-02.jpg"),
+        @image-url("demo/wie-10.jpg"),
+    ];
+    callback refilter();
+    // (action: open | like | save, title)
+    callback act(string, string);
+    callback comment(string);
+}

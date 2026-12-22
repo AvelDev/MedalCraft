@@ -19,12 +19,23 @@ tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 slint = { workspace = true, optional = true }
+medalcraft-capture = { workspace = true, optional = true }
+arboard = { workspace = true, optional = true }
+cpal = { workspace = true, optional = true }
+rfd = { workspace = true, optional = true }
 
 [build-dependencies]
 slint-build = { workspace = true, optional = true }
 
 [features]
 default = ["windows-native"]
-gui = ["dep:slint", "dep:slint-build"]
+gui = [
+    "dep:slint",
+    "dep:slint-build",
+    "dep:medalcraft-capture",
+    "dep:arboard",
+    "dep:cpal",
+    "dep:rfd",
+]
 windows-native = ["medalcraft-runtime/windows-native"]
 cloud = ["medalcraft-runtime/cloud"]

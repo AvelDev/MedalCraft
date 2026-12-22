@@ -1,0 +1,262 @@
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { App, Player } from "state.slint";
+import { Txt, Icon, Press, Btn, IconBtn, Slide, Empty } from "widgets.slint";
+
+// Picture area shared by the player and the editor.
+export component Stage inherits Rectangle {
+    in property <bool> rounded: true;
+    callback clicked();
+    callback double-clicked();
+    function report() {
+        Player.viewport(round(self.width / 1phx), round(self.height / 1phx));
+    }
+    changed width => { self.report(); }
+    changed height => { self.report(); }
+    init => { self.report(); }
+    Rectangle {
+        background: #08080a;
+        border-radius: root.rounded ? T.r2 : 0px;
+    }
+    if Player.has-frame && Player.error == "": Image {
+        width: 100%;
+        height: 100%;
+        source: Player.frame;
+        image-fit: contain;
+    }
+    if !Player.has-frame && Player.error == "": Icon {
+        size: 32px;
+        source: Icons.film;
+        color: T.tx3;
+    }
+    if Player.error != "": Empty {
+        icon: Icons.triangle-alert;
+        title: "Nie można otworzyć tego nagrania";
+        text: Player.error;
+    }
+    TouchArea {
+        clicked => { root.clicked(); }
+        double-clicked => { root.double-clicked(); }
+    }
+    @children
+}
+
+export component Volume inherits Rectangle {
+    width: 132px;
+    height: 36px;
+    HorizontalLayout {
+        spacing: 4px;
+        IconBtn {
+            icon: Player.muted || Player.volume == 0 ? Icons.volume-x : Icons.volume-2;
+            tip: Player.muted ? "Włącz dźwięk, M" : "Wycisz, M";
+            clicked => {
+                Player.muted = !Player.muted;
+                Player.volume-changed();
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            Slide {
+                label: "Głośność";
+                value <=> Player.volume;
+                step: 5;
+                moved => {
+                    Player.muted = false;
+                    Player.volume-changed();
+                }
+            }
+        }
+    }
+}
+
+component Controls inherits Rectangle {
+    height: 64px;
+    VerticalLayout {
+        Slide {
+            label: "Pozycja";
+            maximum: max(Player.duration, 0.1);
+            step: 0.05;
+            value: Player.position;
+            moved(v) => { Player.seek(v); }
+        }
+        HorizontalLayout {
+            height: 40px;
+            spacing: 4px;
+            IconBtn {
+                icon: Player.playing ? Icons.pause-fill : Icons.play-fill;
+                tint: T.tx;
+                tip: Player.playing ? "Pauza, spacja" : "Odtwórz, spacja";
+                clicked => { Player.toggle(); }
+            }
+            Volume { }
+            Rectangle { width: 8px; }
+            Txt {
+                text: Player.clock(Player.position) + " / " + Player.clock(Player.duration);
+                color: T.tx2;
+                horizontal-stretch: 1;
+            }
+            IconBtn {
+                icon: Icons.step-back;
+                tip: "Klatka wstecz, ←";
+                clicked => { Player.step(-1); }
+            }
+            IconBtn {
+                icon: Icons.step-forward;
+                tip: "Klatka naprzód, →";
+                clicked => { Player.step(1); }
+            }
+            IconBtn {
+                icon: App.fullscreen ? Icons.minimize : Icons.maximize;
+                tip: App.fullscreen ? "Zamknij pełny ekran, F" : "Pełny ekran, F";
+                clicked => { App.fullscreen = !App.fullscreen; }
+            }
+        }
+    }
+}
+
+export component ClipView inherits Rectangle {
+    if App.fullscreen: VerticalLayout {
+        Stage {
+            rounded: false;
+            vertical-stretch: 1;
+            clicked => { Player.toggle(); }
+            double-clicked => { App.fullscreen = false; }
+        }
+        VerticalLayout {
+            padding-left: 24px;
+            padding-right: 24px;
+            Controls { }
+        }
+    }
+    if !App.fullscreen: HorizontalLayout {
+        x: 0;
+        y: 0;
+        padding: 18px;
+        padding-left: 24px;
+        padding-right: 24px;
+        spacing: 24px;
+        VerticalLayout {
+            spacing: 6px;
+            horizontal-stretch: 1;
+            Stage {
+                vertical-stretch: 1;
+                clicked => { Player.toggle(); }
+                double-clicked => { App.fullscreen = true; }
+            }
+            Controls { }
+        }
+        Rectangle {
+            width: root.width > 1040px ? 312px : 248px;
+            Flickable {
+                content-height: side.preferred-height;
+                side := VerticalLayout {
+                    alignment: start;
+                    spacing: 6px;
+                    HorizontalLayout {
+                        spacing: 4px;
+                        Txt {
+                            text: Player.clip.title;
+                            font-size: 19px;
+                            font-weight: 600;
+                            wrap: word-wrap;
+                            horizontal-stretch: 1;
+                        }
+                        VerticalLayout {
+                            alignment: start;
+                            IconBtn {
+                                icon: Icons.pencil;
+                                icon-size: 16px;
+                                tip: "Zmień nazwę";
+                                clicked => { App.act("rename", Player.clip.id); }
+                            }
+                        }
+                    }
+                    Txt {
+                        text: Player.clip.game + ", " + Player.clip.when;
+                        color: T.tx2;
+                        height: 24px;
+                    }
+                    Rectangle { height: 8px; }
+                    Btn {
+                        kind: "pri";
+                        text: Player.clip.progress >= 0 ? Player.clip.status-text : Player.clip.primary;
+                        enabled: Player.clip.progress < 0;
+                        icon: Player.clip.status == "cloud" ? Icons.link : Icons.copy;
+                        clicked => { App.act("primary", Player.clip.id); }
+                    }
+                    if Player.clip.progress >= 0: Btn {
+                        text: "Anuluj";
+                        icon: Icons.x;
+                        clicked => { App.act("cancel", Player.clip.id); }
+                    }
+                    Btn {
+                        text: "Edytuj";
+                        icon: Icons.scissors;
+                        clicked => { App.act("edit", Player.clip.id); }
+                    }
+                    Rectangle { height: 10px; }
+                    HorizontalLayout {
+                        spacing: 4px;
+                        alignment: start;
+                        IconBtn {
+                            icon: Player.clip.favorite ? Icons.star-fill : Icons.star;
+                            tint: Player.clip.favorite ? T.warn : T.tx2;
+                            tip: Player.clip.favorite ? "Usuń z ulubionych" : "Dodaj do ulubionych";
+                            clicked => { App.act("favorite", Player.clip.id); }
+                        }
+                        IconBtn {
+                            icon: Icons.folder-plus;
+                            tip: "Dodaj do albumu";
+                            clicked => { App.act("albums", Player.clip.id); }
+                        }
+                        IconBtn {
+                            icon: Icons.folder-open;
+                            tip: "Pokaż w folderze";
+                            clicked => { App.act("reveal", Player.clip.id); }
+                        }
+                        IconBtn {
+                            icon: Icons.trash-2;
+                            tip: "Przenieś do kosza";
+                            clicked => { App.act("trash", Player.clip.id); }
+                        }
+                    }
+                    Rectangle { height: 10px; }
+                    for d in Player.details: HorizontalLayout {
+                        height: 30px;
+                        spacing: 12px;
+                        Txt {
+                            text: d.label;
+                            font-size: 13px;
+                            color: T.tx3;
+                            width: 84px;
+                        }
+                        Txt {
+                            text: d.value;
+                            font-size: 13px;
+                            color: T.tx2;
+                            horizontal-stretch: 1;
+                        }
+                    }
+                    Rectangle { height: 14px; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Btn {
+                            small: true;
+                            text: "Nowszy";
+                            icon: Icons.chevron-left;
+                            horizontal-stretch: 1;
+                            clicked => { App.act("newer", Player.clip.id); }
+                        }
+                        Btn {
+                            small: true;
+                            text: "Starszy";
+                            icon: Icons.chevron-right;
+                            horizontal-stretch: 1;
+                            clicked => { App.act("older", Player.clip.id); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

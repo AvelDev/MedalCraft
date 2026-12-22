@@ -1,0 +1,211 @@
+//! Polish texts built from engine data. Pure code.
+use chrono::{DateTime, Datelike, Local, NaiveDate, TimeZone};
+use medalcraft_engine::{EngineState, EngineStatus};
+
+pub fn human_size(bytes: u64) -> String {
+    const UNITS: [&str; 4] = ["B", "KB", "MB", "GB"];
+    let mut v = bytes as f64;
+    let mut unit = 0;
+    while v >= 1024.0 && unit < UNITS.len() - 1 {
+        v /= 1024.0;
+        unit += 1;
+    }
+    if unit == 0 {
+        format!("{bytes} B")
+    } else if v >= 100.0 {
+        format!("{v:.0} {}", UNITS[unit])
+    } else {
+        format!("{v:.1} {}", UNITS[unit]).replace('.', ",")
+    }
+}
+
+/// Polish plural: 1 klip, 2–4 klipy, 5+ klipów (12–14 use the genitive form).
+pub fn clips_label(n: usize) -> String {
+    let word = match (n % 10, n % 100) {
+        _ if n == 1 => "klip",
+        (2..=4, r) if !(12..=14).contains(&r) => "klipy",
+        _ => "klipów",
+    };
+    format!("{n} {word}")
+}
+
+pub fn duration(ms: u64) -> String {
+    let s = (ms + 500) / 1000;
+    format!("{}:{:02}", s / 60, s % 60)
+}
+
+/// Player clock with tenths of a second.
+pub fn clock(seconds: f32) -> String {
+    let tenths = (f64::from(seconds.max(0.0)) * 10.0 + 0.001) as u64;
+    format!("{}:{:02},{}", tenths / 600, tenths / 10 % 60, tenths % 10)
+}
+
+pub fn local(unix_ms: u64) -> Option<DateTime<Local>> {
+    Local.timestamp_millis_opt(unix_ms as i64).single()
+}
+
+/// Heading of a day in the library.
+pub fn day(date: NaiveDate, today: NaiveDate) -> String {
+    const MONTHS: [&str; 12] = [
+        "stycznia",
+        "lutego",
+        "marca",
+        "kwietnia",
+        "maja",
+        "czerwca",
+        "lipca",
+        "sierpnia",
+        "września",
+        "października",
+        "listopada",
+        "grudnia",
+    ];
+    match (today - date).num_days() {
+        0 => "Dzisiaj".into(),
+        1 => "Wczoraj".into(),
+        _ => {
+            let text = format!("{} {}", date.day(), MONTHS[date.month0() as usize]);
+            if date.year() == today.year() {
+                text
+            } else {
+                format!("{text} {}", date.year())
+            }
+        }
+    }
+}
+
+pub fn when(unix_ms: u64, now: DateTime<Local>) -> String {
+    let Some(t) = local(unix_ms) else {
+        return String::new();
+    };
+    match (now.date_naive() - t.date_naive()).num_days() {
+        0 => t.format("%H:%M").to_string(),
+        1 => t.format("wczoraj %H:%M").to_string(),
+        _ => t.format("%d.%m.%Y").to_string(),
+    }
+}
+
+/// Warnings of the engine are English log texts with stable beginnings.
+pub fn translate(message: &str) -> String {
+    const PREFIXES: [(&str, &str); 30] = [
+        ("cannot import the file: ", "Nie zaimportowano pliku: "),
+        ("cannot delete clip: ", "Nie usunięto klipu: "),
+        ("cannot create clip file: ", "Nie utworzono pliku klipu: "),
+        ("cannot save the copy: ", "Nie zapisano nowego klipu: "),
+        ("cannot prepare the clip: ", "Nie przygotowano klipu: "),
+        ("cannot create the link: ", "Nie utworzono linku: "),
+        (
+            "cannot queue upload: ",
+            "Nie dodano klipu do kolejki wysyłania: ",
+        ),
+        ("cannot upload ", "Nie przesłano klipu "),
+        ("cannot cancel the upload: ", "Nie anulowano wysyłania: "),
+        (
+            "cannot read clip library: ",
+            "Nie można odczytać folderu klipów: ",
+        ),
+        (
+            "the clip is already being prepared",
+            "Ten klip jest już przygotowywany.",
+        ),
+        (
+            "the clip is being uploaded; cancel the upload first",
+            "Ten klip jest właśnie wysyłany. Najpierw anuluj wysyłanie.",
+        ),
+        (
+            "the clip is being uploaded; rename it afterwards",
+            "Ten klip jest właśnie wysyłany. Zmień nazwę po zakończeniu.",
+        ),
+        (
+            "the clip cannot be uploaded now",
+            "Tego klipu nie można teraz wysłać.",
+        ),
+        (
+            "clip queued; sign in to start uploading",
+            "Klip czeka w kolejce. Zaloguj się do Google Drive w ustawieniach.",
+        ),
+        (
+            "cloud uploads are disabled in settings",
+            "Wysyłanie do Google Drive jest wyłączone w ustawieniach.",
+        ),
+        ("cloud uploads disabled: ", "Google Drive niedostępny: "),
+        ("sign-in failed: ", "Logowanie nie powiodło się: "),
+        ("sign-out failed: ", "Wylogowanie nie powiodło się: "),
+        (
+            "game detection unavailable: ",
+            "Wykrywanie gier nie działa: ",
+        ),
+        (
+            "audio unavailable, recording video only: ",
+            "Nagrywam bez dźwięku: ",
+        ),
+        ("settings rejected: ", "Ustawienia odrzucone: "),
+        (
+            "the clip folder change applies after restarting MedalCraft",
+            "Nowy folder klipów zadziała po ponownym uruchomieniu aplikacji.",
+        ),
+        ("cannot restore clip: ", "Nie przywrócono klipu: "),
+        ("cannot rename clip: ", "Nie zmieniono nazwy: "),
+        ("cannot empty the trash: ", "Nie opróżniono kosza: "),
+        ("cannot change clip: ", "Nie zapisano zmiany klipu: "),
+        ("cannot create album: ", "Nie utworzono albumu: "),
+        ("cannot delete album: ", "Nie usunięto albumu: "),
+        ("clip export failed: ", "Nie zapisano pliku: "),
+    ];
+    PREFIXES
+        .iter()
+        .find_map(|(en, pl)| message.strip_prefix(en).map(|rest| format!("{pl}{rest}")))
+        .unwrap_or_else(|| message.to_owned())
+}
+
+/// (kind, text) of the recorder state.
+pub fn state(s: &EngineStatus) -> (&'static str, String) {
+    use medalcraft_core::config::Trigger;
+    match s.state() {
+        EngineState::Idle => (
+            "idle",
+            if s.settings.detection.trigger == Trigger::Games {
+                "Czekam na grę".into()
+            } else {
+                "Nie nagrywam".into()
+            },
+        ),
+        EngineState::AwaitingPermission => ("starting", "Uruchamiam nagrywanie".into()),
+        EngineState::Capturing => ("rec", "Nagrywam".into()),
+        EngineState::Saving => ("saving", "Zapisuję klip".into()),
+        EngineState::Stopping => ("idle", "Zatrzymuję nagrywanie".into()),
+        EngineState::Faulted(m) => ("error", format!("Nagrywanie nie działa: {}", translate(&m))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn formats_times_and_sizes() {
+        assert_eq!(clock(7.4), "0:07,4");
+        assert_eq!(clock(83.04), "1:23,0");
+        assert_eq!(duration(59_700), "1:00");
+        assert_eq!(human_size(1_572_864), "1,5 MB");
+        assert_eq!(human_size(12), "12 B");
+    }
+
+    #[test]
+    fn names_days() {
+        let today = NaiveDate::from_ymd_opt(2026, 1, 2).unwrap();
+        let at = |y, m, d| day(NaiveDate::from_ymd_opt(y, m, d).unwrap(), today);
+        assert_eq!(at(2026, 1, 2), "Dzisiaj");
+        assert_eq!(at(2026, 1, 1), "Wczoraj");
+        assert_eq!(at(2025, 12, 24), "24 grudnia 2025");
+    }
+
+    #[test]
+    fn translates_known_warnings_only() {
+        assert_eq!(
+            translate("cannot import the file: zły format"),
+            "Nie zaimportowano pliku: zły format"
+        );
+        assert_eq!(translate("something new"), "something new");
+    }
+}

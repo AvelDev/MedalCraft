@@ -1,0 +1,268 @@
+//! Library view model: filtering, sorting and packing day groups into rows. Pure code.
+use super::text;
+use chrono::{DateTime, Local, NaiveDate};
+use medalcraft_core::library::ClipRecord;
+
+/// Label of clips recorded without a detected game.
+pub const NO_GAME: &str = "Pulpit";
+
+pub fn game(c: &ClipRecord) -> &str {
+    c.game.as_deref().unwrap_or(NO_GAME)
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Sort {
+    #[default]
+    Newest,
+    Oldest,
+    Longest,
+    Largest,
+    Name,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Query {
+    /// all | drafts | trash | favorites | uploaded | album:<name>
+    pub section: String,
+    pub text: String,
+    pub game: Option<String>,
+    /// Newest N days, counted in calendar days.
+    pub days: Option<i64>,
+    /// disk | cloud | edited
+    pub status: Option<String>,
+    pub sort: Sort,
+}
+
+impl Default for Query {
+    fn default() -> Self {
+        Self {
+            section: "all".into(),
+            text: String::new(),
+            game: None,
+            days: None,
+            status: None,
+            sort: Sort::Newest,
+        }
+    }
+}
+
+impl Query {
+    pub fn filtered(&self) -> bool {
+        self.game.is_some() || self.days.is_some() || self.status.is_some()
+    }
+    pub fn clear(&mut self) {
+        (self.game, self.days, self.status) = (None, None, None);
+        self.text.clear();
+    }
+    pub fn album(&self) -> Option<&str> {
+        self.section.strip_prefix("album:")
+    }
+}
+
+/// Lowercase without Polish diacritics, so "lodka" finds "Łódka".
+fn fold(s: &str) -> String {
+    s.to_lowercase()
+        .chars()
+        .map(|c| match c {
+            'ą' => 'a',
+            'ć' => 'c',
+            'ę' => 'e',
+            'ł' => 'l',
+            'ń' => 'n',
+            'ó' => 'o',
+            'ś' => 's',
+            'ź' | 'ż' => 'z',
+            c => c,
+        })
+        .collect()
+}
+
+pub fn select(
+    clips: &[ClipRecord],
+    trash: &[ClipRecord],
+    q: &Query,
+    today: NaiveDate,
+) -> Vec<ClipRecord> {
+    let words: Vec<String> = fold(&q.text).split_whitespace().map(Into::into).collect();
+    let in_trash = q.section == "trash";
+    let mut found: Vec<ClipRecord> = if in_trash { trash } else { clips }
+        .iter()
+        .filter(|c| match q.section.as_str() {
+            "drafts" => c.draft.is_some(),
+            "favorites" => c.favorite,
+            "uploaded" => c.remote_id.is_some(),
+            _ => q
+                .album()
+                .is_none_or(|name| c.albums.iter().any(|a| a == name)),
+        })
+        .filter(|c| {
+            let hay = fold(&format!("{} {}", c.title, game(c)));
+            words.iter().all(|w| hay.contains(w))
+        })
+        .filter(|c| in_trash || q.game.as_deref().is_none_or(|g| g == game(c)))
+        .filter(|c| {
+            in_trash
+                || q.days.is_none_or(|n| {
+                    text::local(c.created_unix_ms)
+                        .is_some_and(|t| (today - t.date_naive()).num_days() < n)
+                })
+        })
+        .filter(|c| {
+            in_trash
+                || match q.status.as_deref() {
+                    Some("disk") => c.remote_id.is_none(),
+                    Some("cloud") => c.remote_id.is_some(),
+                    Some("edited") => c.edit.is_some(),
+                    _ => true,
+                }
+        })
+        .cloned()
+        .collect();
+    if in_trash {
+        return found; // newest deletion first
+    }
+    match q.sort {
+        Sort::Newest => found.sort_by_key(|c| std::cmp::Reverse(c.created_unix_ms)),
+        Sort::Oldest => found.sort_by_key(|c| c.created_unix_ms),
+        Sort::Longest => found.sort_by_key(|c| std::cmp::Reverse(c.duration_ms)),
+        Sort::Largest => found.sort_by_key(|c| std::cmp::Reverse(c.size_bytes)),
+        Sort::Name => found.sort_by_key(|c| fold(&c.title)),
+    }
+    found
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Cell {
+    pub index: usize,
+    /// (day, game), on the first clip of a group.
+    pub heading: Option<(String, String)>,
+}
+
+/// Rows of clip indices. Groups that fit completely share a row.
+pub fn rows(
+    clips: &[ClipRecord],
+    columns: usize,
+    grouped: bool,
+    now: DateTime<Local>,
+) -> Vec<Vec<Cell>> {
+    let columns = columns.max(1);
+    let plain = |index| Cell {
+        index,
+        heading: None,
+    };
+    if !grouped {
+        let all: Vec<Cell> = (0..clips.len()).map(plain).collect();
+        return all.chunks(columns).map(<[Cell]>::to_vec).collect();
+    }
+    let key = |c: &ClipRecord| {
+        let date = text::local(c.created_unix_ms).map(|t| t.date_naive());
+        (date, game(c).to_owned())
+    };
+    let today = now.date_naive();
+    let mut out: Vec<Vec<Cell>> = Vec::new();
+    // The last row holds only complete groups, so another one may join it.
+    let mut open = false;
+    let mut start = 0;
+    while start < clips.len() {
+        let group = key(&clips[start]);
+        let len = clips[start..]
+            .iter()
+            .take_while(|c| key(c) == group)
+            .count();
+        let mut cells: Vec<Cell> = (start..start + len).map(plain).collect();
+        let day = group.0.map_or_else(String::new, |d| text::day(d, today));
+        cells[0].heading = Some((day, group.1));
+        match out.last_mut() {
+            Some(row) if open && row.len() + len <= columns => row.extend(cells),
+            _ => {
+                open = len <= columns;
+                out.extend(cells.chunks(columns).map(<[Cell]>::to_vec));
+            }
+        }
+        start += len;
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const DAY: u64 = 86_400_000;
+
+    fn clip(id: &str, game: Option<&str>, at: u64) -> ClipRecord {
+        ClipRecord {
+            id: id.into(),
+            title: id.into(),
+            game: game.map(Into::into),
+            created_unix_ms: at,
+            ..ClipRecord::default()
+        }
+    }
+
+    fn now() -> DateTime<Local> {
+        text::local(1_780_000_000_000).unwrap()
+    }
+
+    fn at() -> u64 {
+        // Noon of the same local day keeps every clip on the intended date.
+        let noon = now().date_naive().and_hms_opt(12, 0, 0).unwrap();
+        noon.and_local_timezone(Local).unwrap().timestamp_millis() as u64
+    }
+
+    #[test]
+    fn small_groups_share_a_row_and_large_ones_do_not() {
+        let t = at();
+        let clips = [
+            clip("a", Some("X"), t),
+            clip("b", Some("Y"), t - 1),
+            clip("c", Some("Y"), t - 2),
+            clip("d", None, t - DAY),
+            clip("e", None, t - DAY - 1),
+            clip("f", None, t - DAY - 2),
+            clip("g", None, t - DAY - 3),
+            clip("h", Some("X"), t - 2 * DAY),
+        ];
+        let r = rows(&clips, 3, true, now());
+        let shape: Vec<usize> = r.iter().map(Vec::len).collect();
+        assert_eq!(shape, [3, 3, 1, 1]);
+        assert_eq!(r[0][1].heading, Some(("Dzisiaj".into(), "Y".into())));
+        assert_eq!(r[1][0].heading, Some(("Wczoraj".into(), NO_GAME.into())));
+        assert_eq!(r[2][0].heading, None);
+        assert_eq!(rows(&clips, 3, false, now()).len(), 3);
+    }
+
+    #[test]
+    fn filters_combine() {
+        let t = at();
+        let mut clips = vec![
+            clip("Łódka nocą", Some("Żagle"), t),
+            clip("Stary", Some("Żagle"), t - 40 * DAY),
+            clip("Inny", None, t),
+        ];
+        clips[2].favorite = true;
+        clips[1].albums = vec!["Lato".into()];
+        let ids = |q: &Query| -> Vec<String> {
+            select(&clips, &[], q, now().date_naive())
+                .into_iter()
+                .map(|c| c.id)
+                .collect()
+        };
+        let mut q = Query {
+            text: "lodka zagle".into(),
+            ..Query::default()
+        };
+        assert_eq!(ids(&q), ["Łódka nocą"]);
+        q.clear();
+        q.game = Some("Żagle".into());
+        q.days = Some(7);
+        assert_eq!(ids(&q), ["Łódka nocą"]);
+        let section = |s: &str| Query {
+            section: s.into(),
+            ..Query::default()
+        };
+        assert_eq!(ids(&section("favorites")), ["Inny"]);
+        assert_eq!(ids(&section("album:Lato")), ["Stary"]);
+        assert!(ids(&section("trash")).is_empty());
+    }
+}

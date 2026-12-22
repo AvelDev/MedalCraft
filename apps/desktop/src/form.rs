@@ -26,6 +26,7 @@ pub struct FormValues {
     pub directory: String,
     pub cloud_enabled: bool,
     pub client_id: String,
+    pub community_preview: bool,
 }
 
 /// Bounding boxes offered in the UI; index 5 = custom values from the file.
@@ -110,6 +111,7 @@ pub fn from_settings(
         directory: s.clips.directory.display().to_string(),
         cloud_enabled: s.cloud.enabled,
         client_id: s.cloud.client_id.clone(),
+        community_preview: s.ui.community_preview,
     }
 }
 
@@ -179,6 +181,7 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.clips.directory = PathBuf::from(f.directory.trim());
     s.cloud.enabled = f.cloud_enabled;
     s.cloud.client_id = f.client_id.trim().to_owned();
+    s.ui.community_preview = f.community_preview;
     s
 }
 
@@ -214,6 +217,7 @@ mod tests {
         s.capture.height = 0;
         s.audio.game_audio = GameAudio::Off;
         s.audio.microphone = "{id-2}".into();
+        s.ui.community_preview = false;
         let f = from_settings(&s, &mics(), 1);
         assert_eq!((f.trigger, f.target, f.encoder, f.codec), (2, 1, 6, 1));
         assert_eq!((f.resolution, f.game_audio, f.microphone), (0, 2, 3));

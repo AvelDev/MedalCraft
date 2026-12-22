@@ -1,0 +1,1534 @@
+//! Slint front-end. Runs the Slint event loop on the main thread and the engine on a
+//! Tokio runtime; data crosses over as plain values via `invoke_from_event_loop`.
+//!
+//! `Gui` owns everything the UI needs. Slint callbacks and worker threads reach it through
+//! `with`, always on the UI thread.
+mod demo;
+mod editor;
+mod player;
+mod settings;
+mod shelf;
+mod text;
+
+#[cfg(test)]
+pub(crate) use text::clips_label;
+
+use chrono::Local;
+use editor::Editing;
+use medalcraft_core::{
+    config::Settings,
+    edit::ClipEdit,
+    library::{ClipPatch, ClipRecord},
+};
+use medalcraft_engine::{
+    Command, EngineEvent, EngineHandle, EngineStatus, config as settings_io, uploads::UploadPhase,
+};
+use player::{Signal, Viewer};
+use shelf::{Query, Sort};
+use slint::{
+    ComponentHandle, Image, Model, ModelNotify, ModelRc, ModelTracker, SharedString, VecModel,
+    platform::Key,
+};
+use std::{
+    cell::RefCell,
+    collections::{HashSet, VecDeque},
+    path::{Path, PathBuf},
+    rc::Rc,
+    sync::Arc,
+    time::Duration,
+};
+
+slint::include_modules!();
+
+const TOAST_TIME: Duration = Duration::from_secs(7);
+const MAX_NOTICES: usize = 30;
+const RECENT: usize = 12;
+
+pub(crate) fn model<T: Clone + 'static>(items: Vec<T>) -> ModelRc<T> {
+    ModelRc::new(VecModel::from(items))
+}
+
+thread_local! {
+    static GUI: RefCell<Option<Gui>> = const { RefCell::new(None) };
+}
+
+fn with(f: impl FnOnce(&mut Gui)) {
+    GUI.with(|g| match g.try_borrow_mut() {
+        Ok(mut g) => {
+            if let Some(g) = g.as_mut() {
+                f(g);
+            }
+        }
+        Err(_) => tracing::warn!("nested UI call ignored"),
+    });
+}
+
+/// Run on the UI thread from any thread.
+fn post(f: impl FnOnce(&mut Gui) + Send + 'static) {
+    let _ = slint::invoke_from_event_loop(move || with(f));
+}
+
+/// Recently shown thumbnails; the list asks only for visible clips.
+#[derive(Default)]
+struct Thumbnails(RefCell<VecDeque<(PathBuf, Image)>>);
+
+impl Thumbnails {
+    const KEEP: usize = 96;
+
+    fn get(&self, path: Option<&Path>) -> Option<Image> {
+        let path = path?;
+        let mut cache = self.0.borrow_mut();
+        if let Some(i) = cache.iter().position(|(p, _)| p == path) {
+            let hit = cache.remove(i)?;
+            let image = hit.1.clone();
+            cache.push_back(hit);
+            return Some(image);
+        }
+        let image = Image::load_from_path(path).ok()?;
+        if cache.len() >= Self::KEEP {
+            cache.pop_front();
+        }
+        cache.push_back((path.to_path_buf(), image.clone()));
+        Some(image)
+    }
+}
+
+/// Clips of one row (or grid) whose pictures load on first display.
+struct Cells {
+    items: RefCell<Vec<(ClipItem, Option<PathBuf>)>>,
+    thumbnails: Rc<Thumbnails>,
+    notify: ModelNotify,
+}
+
+impl Cells {
+    fn new(items: Vec<(ClipItem, Option<PathBuf>)>, thumbnails: &Rc<Thumbnails>) -> Rc<Self> {
+        Rc::new(Self {
+            items: RefCell::new(items),
+            thumbnails: Rc::clone(thumbnails),
+            notify: ModelNotify::default(),
+        })
+    }
+
+    /// Same clips in the same places: refresh only what changed.
+    fn update(&self, new: Vec<(ClipItem, Option<PathBuf>)>) -> bool {
+        {
+            let old = self.items.borrow();
+            if old.len() != new.len() || old.iter().zip(&new).any(|(a, b)| a.0.id != b.0.id) {
+                return false;
+            }
+        }
+        for (i, item) in new.into_iter().enumerate() {
+            if self.items.borrow()[i] != item {
+                self.items.borrow_mut()[i] = item;
+                self.notify.row_changed(i);
+            }
+        }
+        true
+    }
+}
+
+impl Model for Cells {
+    type Data = ClipItem;
+    fn row_count(&self) -> usize {
+        self.items.borrow().len()
+    }
+    fn row_data(&self, row: usize) -> Option<ClipItem> {
+        let (mut item, path) = self.items.borrow().get(row).cloned()?;
+        if let Some(image) = self.thumbnails.get(path.as_deref()) {
+            item.thumbnail = image;
+            item.has_thumbnail = true;
+        }
+        Some(item)
+    }
+    fn model_tracker(&self) -> &dyn ModelTracker {
+        &self.notify
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct Place {
+    view: String,
+    clip: String,
+}
+
+impl Place {
+    fn new(view: &str, clip: &str) -> Self {
+        Self {
+            view: view.into(),
+            clip: clip.into(),
+        }
+    }
+}
+
+struct Gui {
+    ui: MainWindow,
+    engine: Option<EngineHandle>,
+    settings: Settings,
+    config_path: PathBuf,
+    microphones: Vec<(String, String)>,
+    displays: usize,
+
+    status: EngineStatus,
+    query: Query,
+    columns: usize,
+    selected: HashSet<String>,
+    /// Clips as shown in the library, in order.
+    shown: Vec<ClipRecord>,
+    rows: Vec<Rc<Cells>>,
+    headed: Vec<bool>,
+    recent: Option<Rc<Cells>>,
+    thumbnails: Rc<Thumbnails>,
+
+    history: Vec<Place>,
+    at: usize,
+    viewer: Viewer,
+    editing: Option<Editing>,
+    community: demo::Community,
+
+    toasts: Rc<VecModel<Toast>>,
+    next_toast: i32,
+    notices: Rc<VecModel<Notice>>,
+    unread: i32,
+    /// Clips the open dialog is about.
+    subject: Vec<String>,
+    clipboard: Option<arboard::Clipboard>,
+}
+
+impl Gui {
+    fn send(&self, command: Command) {
+        if let Some(h) = &self.engine
+            && let Err(e) = h.try_send(command)
+        {
+            tracing::warn!(error = %e, "command dropped");
+        }
+    }
+
+    fn clip(&self, id: &str) -> Option<ClipRecord> {
+        self.status
+            .clips
+            .iter()
+            .chain(&self.status.trash)
+            .find(|c| c.id == id)
+            .cloned()
+    }
+
+    fn place(&self) -> Place {
+        self.history[self.at].clone()
+    }
+
+    fn cloud_ready(&self) -> bool {
+        self.settings.cloud.enabled && self.status.cloud.available && self.status.cloud.signed_in
+    }
+
+    fn primary_text(&self, c: &ClipRecord) -> &'static str {
+        if c.link.is_some() || (self.cloud_ready() && c.remote_id.is_some()) {
+            "Kopiuj link"
+        } else if self.cloud_ready() {
+            "Prześlij i kopiuj link"
+        } else {
+            "Kopiuj plik"
+        }
+    }
+
+    fn item(&self, c: &ClipRecord, trashed: bool) -> (ClipItem, Option<PathBuf>) {
+        let upload = self
+            .status
+            .cloud
+            .uploads
+            .iter()
+            .rev()
+            .find(|u| u.clip_id == c.id);
+        let render = self.status.renders.iter().find(|r| r.clip_id == c.id);
+        let (status, status_text, progress) = if let Some(r) = render {
+            (
+                "busy",
+                format!("Przygotowuję {}%", r.percent),
+                r.percent as f32 / 100.0,
+            )
+        } else if let Some(u) = upload.filter(|u| u.is_active()) {
+            let part = u.confirmed_bytes as f32 / u.total_bytes.max(1) as f32;
+            let text = match &u.phase {
+                UploadPhase::Uploading => format!("Przesyłam {:.0}%", part * 100.0),
+                UploadPhase::Retrying { in_seconds } => format!("Ponowię za {in_seconds} s"),
+                _ => "Czeka na wysłanie".into(),
+            };
+            ("busy", text, part)
+        } else if c.remote_id.is_some() {
+            ("cloud", "W Google Drive".into(), -1.0)
+        } else if upload.is_some_and(|u| matches!(u.phase, UploadPhase::Failed(_))) {
+            ("error", "Nie przesłano".into(), -1.0)
+        } else {
+            ("disk", "Na dysku".into(), -1.0)
+        };
+        let length = c.edit.as_ref().map_or(c.duration_ms, |e| {
+            e.clone().clamped(c.duration_ms).length_ms()
+        });
+        let item = ClipItem {
+            id: c.id.clone().into(),
+            title: c.title.clone().into(),
+            game: shelf::game(c).into(),
+            when: text::when(c.created_unix_ms, Local::now()).into(),
+            duration: if c.duration_ms == 0 {
+                SharedString::default()
+            } else {
+                text::duration(length).into()
+            },
+            size: text::human_size(c.size_bytes).into(),
+            favorite: c.favorite,
+            edited: c.edit.is_some(),
+            draft: c.draft.is_some(),
+            selected: self.selected.contains(&c.id),
+            trashed,
+            status: status.into(),
+            status_text: status_text.into(),
+            progress,
+            primary: self.primary_text(c).into(),
+            ..ClipItem::default()
+        };
+        (item, c.thumbnail.clone())
+    }
+
+    // ---- status -----------------------------------------------------------------------
+
+    fn apply_status(&mut self, s: EngineStatus) {
+        let app = self.ui.global::<App>();
+        let (kind, state) = text::state(&s);
+        let replay = f64::from(s.settings.replay.duration_seconds.max(1));
+        let buffered = s.buffered.as_secs_f64().min(replay);
+        let capturing = s.is_capturing();
+        app.set_state_kind(kind.into());
+        app.set_state_text(state.into());
+        app.set_capturing(capturing);
+        app.set_game(s.game.clone().unwrap_or_default().into());
+        app.set_pipeline(
+            if s.pipeline.is_empty() || !capturing {
+                String::new()
+            } else {
+                let tracks = match s.audio_tracks {
+                    0 => "bez dźwięku".to_owned(),
+                    1 => "1 ścieżka dźwięku".to_owned(),
+                    n => format!("{n} ścieżki dźwięku"),
+                };
+                format!("{}, {tracks}", s.pipeline)
+            }
+            .into(),
+        );
+        app.set_buffer_text(
+            format!(
+                "{buffered:.0} z {replay:.0} s, {}",
+                text::human_size(s.buffer_bytes as u64)
+            )
+            .into(),
+        );
+        app.set_buffer_fraction((buffered / replay) as f32);
+        app.set_hotkey(s.hotkey.clone().unwrap_or_default().into());
+        app.set_save_text(
+            if s.saving > 0 {
+                "Zapisuję klip"
+            } else {
+                "Zapisz klip"
+            }
+            .into(),
+        );
+        let problem = s
+            .last_error
+            .as_deref()
+            .map(text::translate)
+            .or_else(|| {
+                s.hotkey_error
+                    .as_deref()
+                    .map(|e| format!("Skrót nie działa: {e}"))
+            })
+            .unwrap_or_default();
+        app.set_message(problem.into());
+
+        let old = std::mem::replace(&mut self.status, s);
+        let new = &self.status;
+        let changed = old.library_ready != new.library_ready
+            || old.clips != new.clips
+            || old.trash != new.trash
+            || old.albums != new.albums
+            || old.renders != new.renders
+            || old.cloud != new.cloud;
+        if changed {
+            self.refresh_library();
+            self.refresh_cloud();
+        }
+    }
+
+    fn refresh_library(&mut self) {
+        let now = Local::now();
+        let lib = self.ui.global::<Lib>();
+        let s = &self.status;
+        let known: HashSet<&str> = s.clips.iter().map(|c| c.id.as_str()).collect();
+        self.selected.retain(|id| known.contains(id.as_str()));
+        if self
+            .query
+            .album()
+            .is_some_and(|a| !s.albums.iter().any(|b| b == a))
+        {
+            self.query.section = "all".into();
+        }
+        let count = |f: &dyn Fn(&ClipRecord) -> bool| s.clips.iter().filter(|c| f(c)).count();
+        lib.set_loading(!s.library_ready && self.engine.is_some());
+        lib.set_count_all(s.clips.len() as i32);
+        lib.set_count_drafts(count(&|c| c.draft.is_some()) as i32);
+        lib.set_count_favorites(count(&|c| c.favorite) as i32);
+        lib.set_count_uploaded(count(&|c| c.remote_id.is_some()) as i32);
+        lib.set_count_trash(s.trash.len() as i32);
+        lib.set_albums(model(
+            s.albums
+                .iter()
+                .map(|name| Album {
+                    name: name.into(),
+                    count: count(&|c| c.albums.contains(name)) as i32,
+                })
+                .collect(),
+        ));
+        let total: u64 = s.clips.iter().chain(&s.trash).map(|c| c.size_bytes).sum();
+        lib.set_total_size(text::human_size(total).into());
+
+        let q = &self.query;
+        self.shown = shelf::select(&s.clips, &s.trash, q, now.date_naive());
+        let size: u64 = self.shown.iter().map(|c| c.size_bytes).sum();
+        lib.set_section(q.section.as_str().into());
+        lib.set_section_title(
+            match q.section.as_str() {
+                "all" => "Wszystkie",
+                "drafts" => "Szkice",
+                "trash" => "Kosz",
+                "favorites" => "Ulubione",
+                "uploaded" => "Przesłane",
+                _ => q.album().unwrap_or_default(),
+            }
+            .into(),
+        );
+        lib.set_found(self.shown.len() as i32);
+        lib.set_found_text(
+            if self.shown.is_empty() {
+                String::new()
+            } else {
+                format!(
+                    "{}, {}",
+                    text::clips_label(self.shown.len()),
+                    text::human_size(size)
+                )
+            }
+            .into(),
+        );
+        lib.set_filtered(q.filtered());
+        lib.set_selected(self.selected.len() as i32);
+        lib.set_selected_text(
+            format!("Zaznaczono {}", text::clips_label(self.selected.len())).into(),
+        );
+        self.show_filters(&lib);
+
+        let trashed = q.section == "trash";
+        let grouped = !trashed && matches!(q.sort, Sort::Newest | Sort::Oldest);
+        let layout = shelf::rows(&self.shown, self.columns, grouped, now);
+        let headed: Vec<bool> = layout
+            .iter()
+            .map(|r| r.iter().any(|c| c.heading.is_some()))
+            .collect();
+        let rows: Vec<Vec<_>> = layout
+            .iter()
+            .map(|row| {
+                row.iter()
+                    .map(|cell| {
+                        let mut item = self.item(&self.shown[cell.index], trashed);
+                        if let Some((day, game)) = &cell.heading {
+                            item.0.heading = day.into();
+                            item.0.heading_game = game.into();
+                        }
+                        item
+                    })
+                    .collect()
+            })
+            .collect();
+        let same = self.headed == headed
+            && self.rows.len() == rows.len()
+            && self
+                .rows
+                .iter()
+                .zip(rows.clone())
+                .all(|(old, new)| old.update(new));
+        if !same {
+            self.rows = rows
+                .into_iter()
+                .map(|r| Cells::new(r, &self.thumbnails))
+                .collect();
+            lib.set_rows(model(
+                self.rows
+                    .iter()
+                    .zip(&headed)
+                    .map(|(cells, headed)| ClipRow {
+                        headed: *headed,
+                        cells: ModelRc::from(Rc::clone(cells) as Rc<dyn Model<Data = ClipItem>>),
+                    })
+                    .collect(),
+            ));
+            self.headed = headed;
+        }
+
+        let mut newest: Vec<&ClipRecord> = self.status.clips.iter().collect();
+        newest.sort_by_key(|c| std::cmp::Reverse(c.created_unix_ms));
+        let recent: Vec<_> = newest
+            .iter()
+            .take(RECENT)
+            .map(|c| self.item(c, false))
+            .collect();
+        if !self
+            .recent
+            .as_ref()
+            .is_some_and(|r| r.update(recent.clone()))
+        {
+            let cells = Cells::new(recent, &self.thumbnails);
+            lib.set_recent(ModelRc::from(
+                Rc::clone(&cells) as Rc<dyn Model<Data = ClipItem>>
+            ));
+            self.recent = Some(cells);
+        }
+        self.refresh_open_clip();
+    }
+
+    fn show_filters(&self, lib: &Lib) {
+        let q = &self.query;
+        let entry = |id: &str, text: &str, checked: bool| MenuItem {
+            id: id.into(),
+            text: text.into(),
+            checked,
+            danger: false,
+        };
+        let mut names: Vec<&str> = self.status.clips.iter().map(shelf::game).collect();
+        names.sort_by_key(|n| n.to_lowercase());
+        names.dedup();
+        let mut games = vec![entry("", "Wszystkie gry", q.game.is_none())];
+        games.extend(
+            names
+                .iter()
+                .map(|n| entry(n, n, q.game.as_deref() == Some(n))),
+        );
+        lib.set_games(model(games));
+        let dates = [
+            ("", "Cały czas", None),
+            ("1", "Dzisiaj", Some(1)),
+            ("7", "Ostatnie 7 dni", Some(7)),
+            ("30", "Ostatnie 30 dni", Some(30)),
+        ];
+        let statuses = [
+            ("", "Wszystkie", None),
+            ("disk", "Tylko na dysku", Some("disk")),
+            ("cloud", "W Google Drive", Some("cloud")),
+            ("edited", "Po edycji", Some("edited")),
+        ];
+        let sorts = [
+            ("newest", "Najnowsze", Sort::Newest),
+            ("oldest", "Najstarsze", Sort::Oldest),
+            ("longest", "Najdłuższe", Sort::Longest),
+            ("largest", "Największe", Sort::Largest),
+            ("name", "Nazwa", Sort::Name),
+        ];
+        lib.set_dates(model(
+            dates.map(|(i, t, v)| entry(i, t, q.days == v)).to_vec(),
+        ));
+        lib.set_statuses(model(
+            statuses
+                .map(|(i, t, v)| entry(i, t, q.status.as_deref() == v))
+                .to_vec(),
+        ));
+        lib.set_sorts(model(
+            sorts.map(|(i, t, v)| entry(i, t, q.sort == v)).to_vec(),
+        ));
+        lib.set_game_text(q.game.as_deref().unwrap_or("Gra").into());
+        lib.set_date_text(
+            dates
+                .iter()
+                .find(|d| d.2 == q.days && d.2.is_some())
+                .map_or("Data", |d| d.1)
+                .into(),
+        );
+        lib.set_status_text(
+            statuses
+                .iter()
+                .find(|d| d.2 == q.status.as_deref() && d.2.is_some())
+                .map_or("Status", |d| d.1)
+                .into(),
+        );
+        lib.set_sort_text(
+            sorts
+                .iter()
+                .find(|d| d.2 == q.sort)
+                .map_or("", |d| d.1)
+                .into(),
+        );
+    }
+
+    /// Clip shown by the player or the editor after its metadata changed.
+    fn refresh_open_clip(&mut self) {
+        let place = self.place();
+        if place.view != "clip" && (place.view != "editor" || place.clip.is_empty()) {
+            return;
+        }
+        let Some(c) = self.status.clips.iter().find(|c| c.id == place.clip) else {
+            if self.status.library_ready {
+                self.viewer.close();
+                self.editing = None;
+                self.history.retain(|p| p.clip != place.clip);
+                if self.history.is_empty() {
+                    self.history.push(Place::new("library", ""));
+                }
+                self.at = self.history.len() - 1;
+                self.enter();
+            }
+            return;
+        };
+        let (mut item, thumbnail) = self.item(c, false);
+        if let Some(image) = self.thumbnails.get(thumbnail.as_deref()) {
+            (item.thumbnail, item.has_thumbnail) = (image, true);
+        }
+        let edit = self.ui.global::<Edit>();
+        edit.set_title(item.title.clone());
+        edit.set_share_text(item.primary.clone());
+        let mut details = vec![("Długość", item.duration.to_string())];
+        if let Some(i) = self.viewer.info() {
+            details.push((
+                "Obraz",
+                format!("{}×{}, {:.0} kl./s", i.width, i.height, i.fps),
+            ));
+            details.push(("Kodek", i.codec.to_uppercase()));
+        }
+        details.push(("Rozmiar", item.size.to_string()));
+        details.push((
+            "Dźwięk",
+            match c.audio_tracks {
+                0 => "brak".into(),
+                1 => "1 ścieżka".into(),
+                2 => "gra i mikrofon".into(),
+                n => format!("{n} ścieżki"),
+            },
+        ));
+        details.push(("Status", item.status_text.to_string()));
+        if !c.albums.is_empty() {
+            details.push(("Albumy", c.albums.join(", ")));
+        }
+        details.push((
+            "Plik",
+            c.path
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default(),
+        ));
+        let player = self.ui.global::<crate::gui::Player>();
+        player.set_details(model(
+            details
+                .into_iter()
+                .map(|(label, value)| Detail {
+                    label: label.into(),
+                    value: value.into(),
+                })
+                .collect(),
+        ));
+        player.set_clip(item);
+    }
+
+    // ---- navigation -------------------------------------------------------------------
+
+    fn go(&mut self, place: Place) {
+        if place == self.place() {
+            return;
+        }
+        self.leave();
+        self.history.truncate(self.at + 1);
+        self.history.push(place);
+        self.at += 1;
+        self.enter();
+    }
+
+    fn travel(&mut self, by: isize) {
+        let Some(at) = self
+            .at
+            .checked_add_signed(by)
+            .filter(|i| *i < self.history.len())
+        else {
+            return;
+        };
+        self.leave();
+        self.at = at;
+        self.enter();
+    }
+
+    /// Stop what the current view started; unsaved edits become a draft.
+    fn leave(&mut self) {
+        self.keep_draft();
+        self.editing = None;
+        self.viewer.close();
+        self.ui.global::<App>().set_fullscreen(false);
+    }
+
+    fn enter(&mut self) {
+        let place = self.place();
+        let app = self.ui.global::<App>();
+        app.set_can_back(self.at > 0);
+        app.set_can_forward(self.at + 1 < self.history.len());
+        let edit = self.ui.global::<Edit>();
+        edit.set_open(false);
+        match place.view.as_str() {
+            "clip" => self.open_player(&place.clip),
+            "editor" if !place.clip.is_empty() => self.open_editor(&place.clip),
+            _ => {}
+        }
+        self.ui.global::<App>().set_view(place.view.as_str().into());
+        self.refresh_open_clip();
+        self.ui.invoke_take_focus();
+    }
+
+    fn reset_stage(&self) {
+        let player = self.ui.global::<crate::gui::Player>();
+        player.set_has_frame(false);
+        player.set_error(SharedString::default());
+        player.set_playing(false);
+        player.set_position(0.0);
+    }
+
+    fn open_player(&mut self, id: &str) {
+        let Some(c) = self.clip(id) else { return };
+        self.reset_stage();
+        let edit = c
+            .edit
+            .unwrap_or_else(|| ClipEdit::whole(c.duration_ms))
+            .clamped(c.duration_ms);
+        self.ui
+            .global::<crate::gui::Player>()
+            .set_duration(edit.length_ms() as f32 / 1000.0);
+        self.viewer.load(&c.path, edit, true, true);
+    }
+
+    fn signal(&mut self, signal: Signal) {
+        if !self.viewer.accept(&signal) {
+            return;
+        }
+        let player = self.ui.global::<crate::gui::Player>();
+        match signal {
+            Signal::Loaded { info: Err(e), .. } => player.set_error(e.into()),
+            Signal::Loaded { info: Ok(_), .. } => {
+                self.start_editing();
+                self.refresh_open_clip();
+            }
+            Signal::Frame { picture, .. } => {
+                player.set_frame(Image::from_rgb8(picture));
+                player.set_has_frame(true);
+            }
+            Signal::Ended { .. } => {}
+        }
+        self.show_position();
+    }
+
+    fn show_position(&self) {
+        let player = self.ui.global::<crate::gui::Player>();
+        let (from, to) = self.viewer.range();
+        player.set_position((self.viewer.position - from) as f32);
+        player.set_duration((to - from) as f32);
+        player.set_playing(self.viewer.is_playing());
+    }
+
+    fn seek(&mut self, position: f64) {
+        let from = self.viewer.range().0;
+        self.viewer.seek(from + position);
+        self.show_position();
+    }
+
+    fn set_volume(&self) {
+        let p = self.ui.global::<crate::gui::Player>();
+        self.viewer
+            .set_volume(if p.get_muted() { 0.0 } else { p.get_volume() });
+    }
+
+    // ---- messages ---------------------------------------------------------------------
+
+    fn toast(&mut self, kind: &str, text: &str, clip: Option<&ClipRecord>) {
+        // The same message again replaces the old one.
+        if let Some(i) = self.toasts.iter().position(|t| t.text == text) {
+            self.toasts.remove(i);
+        }
+        while self.toasts.row_count() >= 3 {
+            self.toasts.remove(0);
+        }
+        self.next_toast += 1;
+        let id = self.next_toast;
+        self.toasts.push(Toast {
+            id,
+            text: text.into(),
+            kind: kind.into(),
+            clip: clip.map(|c| c.id.clone()).unwrap_or_default().into(),
+            primary: clip.map_or("", |c| self.primary_text(c)).into(),
+        });
+        slint::Timer::single_shot(TOAST_TIME, move || with(|g| g.dismiss(id)));
+    }
+
+    fn dismiss(&mut self, id: i32) {
+        if let Some(i) = self.toasts.iter().position(|t| t.id == id) {
+            self.toasts.remove(i);
+        }
+    }
+
+    fn notice(&mut self, kind: &str, text: &str, clip: &str) {
+        self.notices.insert(
+            0,
+            Notice {
+                text: text.into(),
+                when: Local::now().format("%H:%M").to_string().into(),
+                kind: kind.into(),
+                clip: clip.into(),
+            },
+        );
+        if self.notices.row_count() > MAX_NOTICES {
+            self.notices.remove(MAX_NOTICES);
+        }
+        self.unread += 1;
+        self.ui.global::<App>().set_unread(self.unread);
+    }
+
+    fn event(&mut self, event: EngineEvent) {
+        match event {
+            EngineEvent::ClipSaved(c) => {
+                let text = format!("Zapisano klip: {}", c.title);
+                self.toast("ok", &text, Some(&c));
+                self.notice("ok", &text, &c.id);
+            }
+            EngineEvent::ClipImported(c) => {
+                let text = format!("Zaimportowano: {}", c.title);
+                self.toast("ok", &text, None);
+                if self.place() == Place::new("editor", "") {
+                    self.status.clips.insert(0, c.clone());
+                    self.go(Place::new("editor", &c.id));
+                }
+            }
+            EngineEvent::CopySaved(c) => {
+                let text = format!("Zapisano nowy klip: {}", c.title);
+                self.toast("ok", &text, None);
+                self.notice("ok", &text, &c.id);
+            }
+            EngineEvent::FileReady { path, .. } => self.copy_file(&path),
+            EngineEvent::LinkReady { clip_id, url } => {
+                if self.clipboard(|c| c.set_text(url)) {
+                    self.toast("ok", "Link skopiowany. Wklej go na czacie.", None);
+                    if let Some(c) = self.clip(&clip_id) {
+                        self.notice("ok", &format!("Link gotowy: {}", c.title), &clip_id);
+                    }
+                }
+            }
+            EngineEvent::GameDetected(g) => self.toast("info", &format!("Wykryto grę: {g}"), None),
+            EngineEvent::SaveFailed(m) => {
+                self.problem(&format!("Nie zapisano klipu: {}", text::translate(&m)));
+            }
+            EngineEvent::CaptureFailed(m) => self.problem(&format!(
+                "Nagrywanie zatrzymało się: {}",
+                text::translate(&m)
+            )),
+            EngineEvent::Warning(m) => self.problem(&text::translate(&m)),
+            _ => {}
+        }
+    }
+
+    fn problem(&mut self, text: &str) {
+        self.toast("error", text, None);
+        self.notice("error", text, "");
+    }
+
+    /// The clipboard object stays alive: on Linux it serves the copied data.
+    fn clipboard(
+        &mut self,
+        f: impl FnOnce(&mut arboard::Clipboard) -> Result<(), arboard::Error>,
+    ) -> bool {
+        if self.clipboard.is_none() {
+            self.clipboard = arboard::Clipboard::new().ok();
+        }
+        let result = match &mut self.clipboard {
+            Some(c) => f(c).map_err(|e| e.to_string()),
+            None => Err("schowek jest niedostępny".into()),
+        };
+        if let Err(e) = &result {
+            self.toast("error", &format!("Nie skopiowano: {e}"), None);
+        }
+        result.is_ok()
+    }
+
+    fn copy_file(&mut self, path: &Path) {
+        if self.clipboard(|c| c.set().file_list(&[path])) {
+            self.toast(
+                "ok",
+                "Plik skopiowany. Wklej go na czacie przez Ctrl+V.",
+                None,
+            );
+        }
+    }
+
+    // ---- actions ----------------------------------------------------------------------
+
+    fn patch(&self, id: &str, patch: ClipPatch) {
+        self.send(Command::PatchClip {
+            id: id.into(),
+            patch,
+        });
+    }
+
+    fn act(&mut self, action: &str, id: &str) {
+        let clip = self.clip(id);
+        match action {
+            "open" if clip.is_some() => self.go(Place::new("clip", id)),
+            "edit" if clip.is_some() => self.go(Place::new("editor", id)),
+            "primary" => self.share(id),
+            "cancel" => self.send(Command::CancelTransfer(id.into())),
+            "select" => {
+                if !self.selected.remove(id) {
+                    self.selected.insert(id.into());
+                }
+                self.refresh_library();
+            }
+            "favorite" => {
+                if let Some(c) = clip {
+                    self.patch(id, ClipPatch::Favorite(!c.favorite));
+                }
+            }
+            "trash" => {
+                self.trash(vec![id.into()]);
+            }
+            "restore" => self.send(Command::RestoreClip(id.into())),
+            "reveal" => {
+                if let Some(c) = clip {
+                    reveal_path(&c.path);
+                }
+            }
+            "external" => {
+                if let Some(c) = clip {
+                    open_path(&c.path);
+                }
+            }
+            "newer" | "older" => {
+                let i = self.shown.iter().position(|c| c.id == id);
+                let next = i.and_then(|i| {
+                    if action == "newer" {
+                        i.checked_sub(1)
+                    } else {
+                        Some(i + 1)
+                    }
+                });
+                if let Some(c) = next.and_then(|i| self.shown.get(i)) {
+                    // Browsing does not fill the history.
+                    let place = Place::new("clip", &c.id);
+                    self.leave();
+                    self.history.truncate(self.at + 1);
+                    self.history[self.at] = place;
+                    self.enter();
+                }
+            }
+            "rename" => {
+                if let Some(c) = clip {
+                    self.dialog("rename", vec![id.into()], &c.title, "");
+                }
+            }
+            "albums" => self.album_dialog(vec![id.into()]),
+            "new-album" => {
+                let subject = if self.ui.global::<App>().get_dialog() == "albums" {
+                    self.subject.clone()
+                } else {
+                    Vec::new()
+                };
+                self.dialog("new-album", subject, "", "");
+            }
+            "delete-album" => {
+                if let Some(name) = self.query.album().map(str::to_owned) {
+                    let text = format!("Album „{name}” zniknie, ale jego klipy zostaną.");
+                    self.dialog("delete-album", vec![name], "", &text);
+                }
+            }
+            "purge" => {
+                if let Some(c) = clip {
+                    let text = format!("„{}” zniknie z dysku. Tego nie da się cofnąć.", c.title);
+                    self.dialog("purge", vec![id.into()], "", &text);
+                }
+            }
+            "empty-trash" => {
+                let text = format!(
+                    "Z dysku zniknie {}. Tego nie da się cofnąć.",
+                    text::clips_label(self.status.trash.len())
+                );
+                self.dialog("empty-trash", Vec::new(), "", &text);
+            }
+            _ => tracing::debug!(action, id, "ignored"),
+        }
+    }
+
+    fn share(&mut self, id: &str) {
+        let Some(c) = self.clip(id) else { return };
+        if c.link.is_some() || self.cloud_ready() {
+            if c.link.is_none() {
+                self.toast("info", "Przygotowuję link. Skopiuje się sam.", None);
+            }
+            self.send(Command::ShareClip(id.into()));
+        } else {
+            if c.edit.is_some() {
+                self.toast("info", "Przygotowuję plik. Skopiuje się sam.", None);
+            }
+            self.send(Command::PrepareFile(id.into()));
+        }
+    }
+
+    fn trash(&mut self, ids: Vec<String>) {
+        if ids.is_empty() {
+            return;
+        }
+        let text = if ids.len() == 1 {
+            "Klip przeniesiony do kosza.".to_owned()
+        } else {
+            format!("W koszu: {}.", text::clips_label(ids.len()))
+        };
+        if self.place().view == "clip" && self.place().clip == ids[0] {
+            // Windows does not move a file that a decoder still reads.
+            self.viewer.close();
+        }
+        for id in ids {
+            self.send(Command::TrashClip(id));
+        }
+        self.selected.clear();
+        self.toast("info", &text, None);
+    }
+
+    fn bulk(&mut self, action: &str) {
+        let ids: Vec<String> = self
+            .shown
+            .iter()
+            .map(|c| c.id.clone())
+            .filter(|id| self.selected.contains(id))
+            .collect();
+        match action {
+            "trash" => self.trash(ids),
+            "favorite" => {
+                for id in &ids {
+                    self.patch(id, ClipPatch::Favorite(true));
+                }
+                self.selected.clear();
+            }
+            "albums" => return self.album_dialog(ids),
+            _ => self.selected.clear(),
+        }
+        self.refresh_library();
+    }
+
+    fn dialog(&mut self, kind: &str, subject: Vec<String>, value: &str, text: &str) {
+        self.subject = subject;
+        self.viewer.pause();
+        self.show_position();
+        let app = self.ui.global::<App>();
+        app.set_dialog_text(value.into());
+        app.set_dialog_subject(text.into());
+        // Close first so that the new dialog takes the focus.
+        app.set_dialog(SharedString::default());
+        let (weak, kind) = (self.ui.as_weak(), SharedString::from(kind));
+        slint::Timer::single_shot(Duration::ZERO, move || {
+            if let Some(ui) = weak.upgrade() {
+                ui.global::<App>().set_dialog(kind);
+            }
+        });
+    }
+
+    fn album_dialog(&mut self, ids: Vec<String>) {
+        let text = match ids.as_slice() {
+            [] => return,
+            [id] => self.clip(id).map(|c| c.title).unwrap_or_default(),
+            _ => text::clips_label(ids.len()),
+        };
+        self.dialog("albums", ids, "", &text);
+        self.show_album_choices();
+    }
+
+    fn show_album_choices(&self) {
+        let clips: Vec<ClipRecord> = self.subject.iter().filter_map(|id| self.clip(id)).collect();
+        self.ui.global::<App>().set_dialog_albums(model(
+            self.status
+                .albums
+                .iter()
+                .map(|name| CheckItem {
+                    name: name.into(),
+                    on: !clips.is_empty() && clips.iter().all(|c| c.albums.contains(name)),
+                })
+                .collect(),
+        ));
+    }
+
+    fn toggle_album(&mut self, name: &str) {
+        let choices = self.ui.global::<App>().get_dialog_albums();
+        let Some((i, mut choice)) = choices.iter().enumerate().find(|(_, a)| a.name == name) else {
+            return;
+        };
+        choice.on = !choice.on;
+        for id in &self.subject {
+            self.patch(
+                id,
+                ClipPatch::Album {
+                    name: name.into(),
+                    member: choice.on,
+                },
+            );
+        }
+        choices.set_row_data(i, choice);
+    }
+
+    fn accept_dialog(&mut self) {
+        let app = self.ui.global::<App>();
+        let kind = app.get_dialog();
+        let value = app.get_dialog_text().trim().to_owned();
+        app.set_dialog(SharedString::default());
+        let subject = std::mem::take(&mut self.subject);
+        match kind.as_str() {
+            "rename" if !value.is_empty() => {
+                if let Some(id) = subject.into_iter().next() {
+                    self.send(Command::RenameClip { id, title: value });
+                }
+            }
+            "new-album" if !value.is_empty() => {
+                self.send(Command::CreateAlbum(value.clone()));
+                for id in &subject {
+                    self.patch(
+                        id,
+                        ClipPatch::Album {
+                            name: value.clone(),
+                            member: true,
+                        },
+                    );
+                }
+                if !subject.is_empty() {
+                    self.toast("ok", &format!("Dodano do albumu: {value}"), None);
+                }
+                self.selected.clear();
+            }
+            "albums" => {
+                self.selected.clear();
+                self.refresh_library();
+            }
+            "delete-album" => {
+                for name in subject {
+                    self.send(Command::DeleteAlbum(name));
+                }
+            }
+            "purge" => {
+                for id in subject {
+                    self.send(Command::PurgeClip(id));
+                }
+            }
+            "empty-trash" => self.send(Command::EmptyTrash),
+            _ => {}
+        }
+        self.ui.invoke_take_focus();
+    }
+
+    fn pick(&mut self, filter: &str, value: &str) {
+        let some = (!value.is_empty()).then(|| value.to_owned());
+        match filter {
+            "game" => self.query.game = some,
+            "date" => self.query.days = value.parse().ok(),
+            "status" => self.query.status = some,
+            _ => {
+                self.query.sort = match value {
+                    "oldest" => Sort::Oldest,
+                    "longest" => Sort::Longest,
+                    "largest" => Sort::Largest,
+                    "name" => Sort::Name,
+                    _ => Sort::Newest,
+                }
+            }
+        }
+        self.refresh_library();
+    }
+
+    fn search(&mut self, text: &str) {
+        self.query.text = text.into();
+        self.refresh_library();
+        if !text.is_empty() && self.place().view != "library" {
+            // Searching keeps the text field focused.
+            self.leave();
+            self.history.truncate(self.at + 1);
+            self.history.push(Place::new("library", ""));
+            self.at += 1;
+            let app = self.ui.global::<App>();
+            app.set_can_back(true);
+            app.set_can_forward(false);
+            self.ui.global::<Edit>().set_open(false);
+            app.set_view("library".into());
+        }
+    }
+
+    // ---- keyboard ---------------------------------------------------------------------
+
+    fn key(&mut self, text: &str, ctrl: bool, shift: bool) -> bool {
+        let is = |k: Key| SharedString::from(k) == text;
+        let place = self.place();
+        let editing = self.editing.is_some();
+        let watching = editing || place.view == "clip";
+        let app = self.ui.global::<App>();
+        if ctrl {
+            match text.to_lowercase().as_str() {
+                "f" => self.ui.invoke_focus_search(),
+                "z" if editing && !shift => self.travel_edits(-1),
+                "y" | "z" if editing => self.travel_edits(1),
+                "s" if editing => self.finish_edit("save"),
+                "a" if place.view == "library" && self.query.section != "trash" => {
+                    self.selected = self.shown.iter().map(|c| c.id.clone()).collect();
+                    self.refresh_library();
+                }
+                _ => return false,
+            }
+            return true;
+        }
+        if is(Key::Escape) {
+            if app.get_fullscreen() {
+                app.set_fullscreen(false);
+            } else if !self.selected.is_empty() {
+                self.selected.clear();
+                self.refresh_library();
+            } else if watching {
+                self.travel(-1);
+            } else {
+                return false;
+            }
+            return true;
+        }
+        if is(Key::Delete) {
+            match place.view.as_str() {
+                "library" => self.bulk("trash"),
+                "clip" => self.act("trash", &place.clip),
+                "editor" => self.remove_text(),
+                _ => return false,
+            }
+            return true;
+        }
+        if !watching {
+            return false;
+        }
+        let lower = text.to_lowercase();
+        if is(Key::Space) || lower == "k" {
+            self.viewer.toggle();
+        } else if is(Key::LeftArrow) || is(Key::RightArrow) {
+            let sign = if is(Key::LeftArrow) { -1 } else { 1 };
+            if shift {
+                let to = self.viewer.position + f64::from(sign);
+                self.viewer.seek(to);
+            } else {
+                self.viewer.step(sign);
+            }
+        } else {
+            match lower.as_str() {
+                "m" => {
+                    let p = self.ui.global::<crate::gui::Player>();
+                    p.set_muted(!p.get_muted());
+                    self.set_volume();
+                }
+                "f" if !editing => app.set_fullscreen(!app.get_fullscreen()),
+                "e" if !editing => self.act("edit", &place.clip),
+                "i" if editing => self.mark(true),
+                "o" if editing => self.mark(false),
+                _ => return false,
+            }
+        }
+        self.show_position();
+        true
+    }
+}
+
+fn open_path(path: &Path) {
+    let program = if cfg!(windows) {
+        "explorer"
+    } else if cfg!(target_os = "macos") {
+        "open"
+    } else {
+        "xdg-open"
+    };
+    if let Err(e) = std::process::Command::new(program).arg(path).spawn() {
+        tracing::warn!(error = %e, path = %path.display(), "cannot open");
+    }
+}
+
+/// Show a file selected in the file manager.
+fn reveal_path(path: &Path) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        // Explorer does not understand the usual quoting of the whole argument.
+        let _ = std::process::Command::new("explorer")
+            .raw_arg(format!("/select,\"{}\"", path.display()))
+            .spawn();
+    }
+    #[cfg(not(windows))]
+    if let Some(parent) = path.parent() {
+        open_path(parent);
+    }
+}
+
+fn import_dialog() {
+    let task = async {
+        let files = rfd::AsyncFileDialog::new()
+            .set_title("Importuj wideo")
+            .add_filter("Wideo", &["mp4", "mkv", "webm", "mov"])
+            .pick_files()
+            .await;
+        with(|g| {
+            for f in files.iter().flatten() {
+                g.send(Command::ImportClip(f.path().to_path_buf()));
+            }
+            if files.is_some() {
+                g.toast("info", "Importuję wideo.", None);
+            }
+        });
+    };
+    if let Err(e) = slint::spawn_local(task) {
+        tracing::warn!(error = %e, "no file dialog");
+    }
+}
+
+fn connect(ui: &MainWindow) {
+    let app = ui.global::<App>();
+    app.on_go(|v| with(|g| g.go(Place::new(&v, ""))));
+    app.on_back(|| with(|g| g.travel(-1)));
+    app.on_forward(|| with(|g| g.travel(1)));
+    app.on_act(|action, id| with(|g| g.act(&action, &id)));
+    app.on_save_clip(|| with(|g| g.send(Command::SaveClip { seconds: None })));
+    app.on_toggle_capture(|| {
+        with(|g| {
+            g.send(if g.status.is_capturing() {
+                Command::StopCapture
+            } else {
+                Command::StartCapture
+            });
+        });
+    });
+    app.on_dismiss(|id| with(|g| g.dismiss(id)));
+    app.on_notices_seen(|| {
+        with(|g| {
+            g.unread = 0;
+            g.ui.global::<App>().set_unread(0);
+        });
+    });
+    app.on_dialog_accept(|| with(Gui::accept_dialog));
+    app.on_toggle_album(|name| with(|g| g.toggle_album(&name)));
+    app.on_import(import_dialog);
+    app.on_open_folder(|| {
+        with(|g| {
+            let dir = settings_io::clip_directory(&g.status.settings);
+            let _ = std::fs::create_dir_all(&dir);
+            open_path(&dir);
+        });
+    });
+    ui.on_key(|text, ctrl, shift| {
+        let mut used = false;
+        with(|g| used = g.key(&text, ctrl, shift));
+        used
+    });
+
+    let lib = ui.global::<Lib>();
+    lib.on_search(|t| with(|g| g.search(&t)));
+    lib.on_open_section(|s| {
+        with(|g| {
+            g.query.section = s.to_string();
+            g.selected.clear();
+            g.refresh_library();
+        });
+    });
+    lib.on_pick(|f, v| with(|g| g.pick(&f, &v)));
+    lib.on_clear_filters(|| {
+        with(|g| {
+            g.query.clear();
+            g.ui.global::<Lib>().set_query(SharedString::default());
+            g.refresh_library();
+        });
+    });
+    lib.on_set_columns(|n| {
+        // Called while the layout is computed: change the model afterwards.
+        slint::Timer::single_shot(Duration::ZERO, move || {
+            with(|g| {
+                let n = usize::try_from(n).unwrap_or(1).max(1);
+                if g.columns != n {
+                    g.columns = n;
+                    g.refresh_library();
+                }
+            });
+        });
+    });
+    lib.on_bulk(|a| with(|g| g.bulk(&a)));
+
+    let player = ui.global::<crate::gui::Player>();
+    player.on_clock(|s| text::clock(s).into());
+    player.on_toggle(|| {
+        with(|g| {
+            g.viewer.toggle();
+            g.show_position();
+            g.ui.invoke_take_focus();
+        });
+    });
+    player.on_seek(|t| with(|g| g.seek(f64::from(t))));
+    player.on_step(|n| {
+        with(|g| {
+            g.viewer.step(n);
+            g.show_position();
+        });
+    });
+    player.on_volume_changed(|| with(|g| g.set_volume()));
+    player.on_viewport(|w, h| {
+        slint::Timer::single_shot(Duration::ZERO, move || {
+            with(|g| {
+                let size = |v: i32| u32::try_from(v).unwrap_or(0);
+                g.viewer.set_viewport((size(w), size(h)));
+                g.show_position();
+            });
+        });
+    });
+
+    let demo = ui.global::<Demo>();
+    demo.on_refilter(|| with(|g| g.community.show(&g.ui)));
+    demo.on_act(|action, title| {
+        with(|g| match action.as_str() {
+            "open" => {
+                g.community.open(&g.ui, &title);
+                g.go(Place::new("post", ""));
+            }
+            "like" => g.community.like(&g.ui, &title),
+            _ => g.community.save(&g.ui, &title),
+        });
+    });
+    demo.on_comment(|t| with(|g| g.community.comment(&g.ui, &t)));
+
+    editor::connect(ui);
+    settings::connect(ui);
+}
+
+pub fn run() -> Result<(), Box<dyn std::error::Error>> {
+    let config_path = settings_io::default_config_path();
+    let (settings, load_error) = match settings_io::load(&config_path) {
+        Ok(s) => (s, None),
+        Err(e) => (
+            Settings::default(),
+            Some(format!("Pominięto plik ustawień: {e}")),
+        ),
+    };
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .thread_name("medalcraft-rt")
+        .build()?;
+    let (engine, engine_task, build_error) = {
+        let _guard = runtime.enter();
+        match crate::compose(&settings) {
+            Ok(services) => {
+                let (h, t) = medalcraft_engine::spawn(services, settings.clone());
+                (Some(h), Some(t), None)
+            }
+            Err(e) => (None, None, Some(e.to_string())),
+        }
+    };
+
+    let ui = MainWindow::new()?;
+    let app = ui.global::<App>();
+    app.set_version(env!("CARGO_PKG_VERSION").into());
+    app.set_engine_ready(engine.is_some());
+    app.set_community(settings.ui.community_preview);
+    let toasts = Rc::new(VecModel::default());
+    let notices = Rc::new(VecModel::default());
+    app.set_toasts(ModelRc::from(Rc::clone(&toasts)));
+    app.set_notices(ModelRc::from(Rc::clone(&notices)));
+    connect(&ui);
+
+    let viewer = Viewer::new(
+        medalcraft_runtime::locate_ffmpeg(&settings).ok(),
+        Arc::new(|s| post(move |g| g.signal(s))),
+    );
+    let mut gui = Gui {
+        community: demo::Community::new(&ui),
+        ui: ui.clone_strong(),
+        engine: engine.clone(),
+        settings: settings.clone(),
+        config_path,
+        microphones: Vec::new(),
+        displays: 1,
+        status: EngineStatus {
+            settings: settings.clone(),
+            ..EngineStatus::default()
+        },
+        query: Query::default(),
+        columns: 1,
+        selected: HashSet::new(),
+        shown: Vec::new(),
+        rows: Vec::new(),
+        headed: Vec::new(),
+        recent: None,
+        thumbnails: Rc::default(),
+        history: vec![Place::new("home", "")],
+        at: 0,
+        viewer,
+        editing: None,
+        toasts,
+        next_toast: 0,
+        notices,
+        unread: 0,
+        subject: Vec::new(),
+        clipboard: None,
+    };
+    gui.set_volume();
+    gui.load_form();
+    gui.refresh_library();
+    gui.refresh_cloud();
+    if let Some(e) = &build_error {
+        let app = gui.ui.global::<App>();
+        app.set_state_kind("error".into());
+        app.set_state_text("Nagrywanie niedostępne".into());
+        app.set_message(e.into());
+    }
+    if let Some(e) = build_error.or(load_error) {
+        gui.problem(&e);
+    }
+    GUI.with(|g| *g.borrow_mut() = Some(gui));
+    settings::probe(settings);
+
+    if let Some(h) = &engine {
+        let mut rx = h.watch();
+        runtime.spawn(async move {
+            loop {
+                let status = rx.borrow_and_update().clone();
+                post(move |g| g.apply_status(status));
+                if rx.changed().await.is_err() {
+                    break;
+                }
+            }
+        });
+        let mut events = h.events();
+        runtime.spawn(async move {
+            use tokio::sync::broadcast::error::RecvError;
+            loop {
+                match events.recv().await {
+                    Ok(e) => post(move |g| g.event(e)),
+                    Err(RecvError::Lagged(_)) => {}
+                    Err(RecvError::Closed) => break,
+                }
+            }
+        });
+    }
+    // Slider and text changes in the editor reach the preview at this pace.
+    let ticker = slint::Timer::default();
+    ticker.start(
+        slint::TimerMode::Repeated,
+        Duration::from_millis(60),
+        || with(Gui::follow_edit),
+    );
+
+    ui.run()?;
+
+    drop(ticker);
+    with(Gui::leave);
+    GUI.with(|g| g.borrow_mut().take());
+    if let Some(h) = engine {
+        let _ = runtime.block_on(h.send(Command::Shutdown));
+    }
+    if let Some(task) = engine_task {
+        let _ =
+            runtime.block_on(async { tokio::time::timeout(Duration::from_secs(10), task).await });
+    }
+    runtime.shutdown_timeout(Duration::from_secs(2));
+    Ok(())
+}

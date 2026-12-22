@@ -1,0 +1,33 @@
+// Design tokens. Values come from design/prototype/css/app.css.
+export global T {
+    out property <color> bg: #0f0f12;
+    out property <color> shell: #131317;
+    out property <color> card: #18181d;
+    out property <color> up: #202027;
+    out property <color> up2: #2a2a33;
+    out property <color> line: #26262d;
+    out property <color> line2: #393943;
+    out property <color> tx: #f3f3f6;
+    out property <color> tx2: #b4b4c0;
+    out property <color> tx3: #92929f;
+    out property <color> pri: #6d28d9;
+    out property <color> pri-h: #7c3aed;
+    out property <color> pri-tx: #c4b0fb;
+    out property <color> pri-bg: #241a3d;
+    out property <color> focus: #a78bfa;
+    out property <color> rec: #ef4444;
+    out property <color> bad: #ff8f8f;
+    out property <color> bad-bg: #3a1b20;
+    out property <color> ok: #4ade80;
+    out property <color> warn: #fbbf24;
+    out property <length> r: 8px;
+    out property <length> r2: 12px;
+    out property <duration> fast: 120ms;
+}
+
+// Tooltip of the hovered control; drawn once by the shell.
+export global Tip {
+    in-out property <string> text;
+    in-out property <length> x;
+    in-out property <length> y;
+}

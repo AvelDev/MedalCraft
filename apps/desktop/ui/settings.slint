@@ -1,0 +1,496 @@
+import { ScrollView } from "std-widgets.slint";
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { App, Form } from "state.slint";
+import { Txt, Icon, Press, Btn, Slide, Seg, Select, Switch, Field } from "widgets.slint";
+import { SideItem } from "library.slint";
+
+component Row inherits Rectangle {
+    in property <string> title;
+    in property <string> text;
+    min-height: 64px;
+    HorizontalLayout {
+        padding-top: 12px;
+        padding-bottom: 12px;
+        spacing: 24px;
+        VerticalLayout {
+            alignment: center;
+            spacing: 3px;
+            horizontal-stretch: 1;
+            min-width: 160px;
+            Txt {
+                text: root.title;
+                font-weight: 600;
+            }
+            if root.text != "": Txt {
+                text: root.text;
+                font-size: 13px;
+                color: T.tx2;
+                wrap: word-wrap;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            @children
+        }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: T.line;
+    }
+}
+
+component Head inherits Txt {
+    font-size: 16px;
+    font-weight: 600;
+    height: 52px;
+    vertical-alignment: bottom;
+}
+
+component Amount inherits Rectangle {
+    in property <float> minimum;
+    in property <float> maximum;
+    in property <float> step: 1;
+    in property <string> unit;
+    in property <string> label;
+    in-out property <int> value;
+    width: 300px;
+    HorizontalLayout {
+        spacing: 14px;
+        VerticalLayout {
+            alignment: center;
+            Slide {
+                label: root.label;
+                minimum: root.minimum;
+                maximum: root.maximum;
+                step: root.step;
+                value: root.value;
+                moved(v) => {
+                    root.value = v;
+                    Form.changed();
+                }
+            }
+        }
+        Txt {
+            text: root.value + " " + root.unit;
+            width: 72px;
+            horizontal-alignment: right;
+            color: T.tx2;
+        }
+    }
+}
+
+component HotkeyBox inherits Rectangle {
+    property <bool> listening: keys.has-focus;
+    width: 260px;
+    height: 40px;
+    border-radius: T.r;
+    border-width: listening ? 2px : 1px;
+    border-color: listening ? T.focus : T.line2;
+    background: T.up;
+    Txt {
+        width: 100%;
+        height: 100%;
+        horizontal-alignment: center;
+        text: root.listening ? "Naciśnij skrót, Esc anuluje" : Form.hotkey;
+        color: root.listening ? T.pri-tx : T.tx;
+        font-weight: 600;
+    }
+    keys := FocusScope {
+        accessible-role: button;
+        accessible-label: "Skrót zapisu klipu: " + Form.hotkey;
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                self.clear-focus();
+                return accept;
+            }
+            if (e.text == Key.Tab || e.text == Key.Backtab) {
+                return reject;
+            }
+            root.take(Form.chord(e.text, e.modifiers.control, e.modifiers.alt, e.modifiers.shift, e.modifiers.meta));
+            return accept;
+        }
+    }
+    function take(chord: string) {
+        if (chord != "") {
+            Form.hotkey = chord;
+            Form.changed();
+            keys.clear-focus();
+        }
+    }
+}
+
+export component SettingsPanel inherits Rectangle {
+    VerticalLayout {
+        padding: 8px;
+        padding-top: 0px;
+        alignment: start;
+        Txt {
+            text: "  Ustawienia";
+            font-size: 17px;
+            font-weight: 600;
+            height: 58px;
+        }
+        for s in [
+            { id: "record", text: "Nagrywanie", icon: Icons.video },
+            { id: "audio", text: "Dźwięk", icon: Icons.mic },
+            { id: "keys", text: "Skrót i długość", icon: Icons.keyboard },
+            { id: "storage", text: "Magazyn", icon: Icons.hard-drive },
+            { id: "drive", text: "Google Drive", icon: Icons.cloud },
+            { id: "look", text: "Aplikacja", icon: Icons.palette },
+            { id: "probe", text: "Diagnostyka", icon: Icons.gauge },
+        ]: SideItem {
+            text: s.text;
+            icon: s.icon;
+            active: Form.section == s.id;
+            clicked => { Form.section = s.id; }
+        }
+    }
+    Txt {
+        x: 18px;
+        y: parent.height - 40px;
+        height: 24px;
+        text: "MedalCraft " + App.version + ", GPL-3.0";
+        font-size: 12px;
+        color: T.tx3;
+    }
+}
+
+export component SettingsView inherits Rectangle {
+    ScrollView {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: parent.height - (Form.dirty || Form.error != "" ? 68px : 0px);
+        content-width: self.visible-width;
+        content-height: page.preferred-height;
+        page := VerticalLayout {
+            x: 0;
+            width: min(parent.width, 880px);
+            padding-left: 36px;
+            padding-right: 36px;
+            padding-top: 18px;
+            padding-bottom: 36px;
+            alignment: start;
+            Txt {
+                text: Form.section == "record" ? "Nagrywanie" : Form.section == "audio" ? "Dźwięk" : Form.section == "keys" ? "Skrót i długość" : Form.section == "storage" ? "Magazyn" : Form.section == "drive" ? "Google Drive" : Form.section == "look" ? "Aplikacja" : "Diagnostyka";
+                font-size: 22px;
+                font-weight: 600;
+                height: 36px;
+            }
+            if Form.section == "record": VerticalLayout {
+                Head { text: "Kiedy i co nagrywać"; }
+                Row {
+                    title: "Tryb";
+                    text: "Bufor działa tylko wtedy, gdy trwa nagrywanie.";
+                    Seg {
+                        model: ["Gdy działa gra", "Zawsze", "Ręcznie"];
+                        index <=> Form.trigger;
+                        picked => { Form.changed(); }
+                    }
+                }
+                Row {
+                    title: "Źródło obrazu";
+                    text: "Okno gry pomija inne aplikacje i powiadomienia.";
+                    Seg {
+                        model: Form.target == 2 ? ["Pełny ekran", "Okno gry", "Obraz testowy"] : ["Pełny ekran", "Okno gry"];
+                        index <=> Form.target;
+                        picked => { Form.changed(); }
+                    }
+                }
+                Row {
+                    title: "Monitor";
+                    Select {
+                        model: Form.displays;
+                        index <=> Form.display;
+                        picked => { Form.changed(); }
+                    }
+                }
+                Row {
+                    title: "Kursor myszy";
+                    text: "Widoczny na nagraniu.";
+                    Switch {
+                        label: "Kursor myszy";
+                        on <=> Form.cursor;
+                        toggled => { Form.changed(); }
+                    }
+                }
+                Head { text: "Jakość"; }
+                Row {
+                    title: "Rozdzielczość";
+                    text: "Obraz nie jest powiększany ponad rozmiar ekranu.";
+                    Seg {
+                        model: Form.resolution == 5 ? ["Natywna", "720p", "1080p", "1440p", "4K", "Własna"] : ["Natywna", "720p", "1080p", "1440p", "4K"];
+                        index <=> Form.resolution;
+                        picked => { Form.changed(); }
+                    }
+                }
+                Row {
+                    title: "Klatki na sekundę";
+                    Amount {
+                        label: "Klatki na sekundę";
+                        minimum: 10;
+                        maximum: 240;
+                        step: 10;
+                        unit: "kl./s";
+                        value <=> Form.fps;
+                    }
+                }
+                Row {
+                    title: "Kodek";
+                    text: "HEVC daje mniejsze pliki, ale nie każda przeglądarka go odtworzy.";
+                    Seg {
+                        model: ["H.264", "HEVC"];
+                        index <=> Form.codec;
+                        picked => { Form.changed(); }
+                    }
+                }
+                Row {
+                    title: "Przepływność";
+                    text: "Więcej oznacza lepszy obraz i większy plik.";
+                    Amount {
+                        label: "Przepływność";
+                        minimum: 2;
+                        maximum: 80;
+                        unit: "Mb/s";
+                        value <=> Form.bitrate;
+                    }
+                }
+                Row {
+                    title: "Enkoder";
+                    text: "Automatyczny wybiera pierwszy działający na karcie graficznej.";
+                    Select {
+                        model: ["Automatyczny", "NVIDIA NVENC", "AMD AMF", "Intel Quick Sync", "VAAPI (Linux)", "Media Foundation", "Procesor (x264/x265)"];
+                        index <=> Form.encoder;
+                        picked => { Form.changed(); }
+                    }
+                }
+                Row {
+                    title: "Procesor jako zapas";
+                    text: "Gdy karta graficzna nie koduje wideo. Obciąża procesor w trakcie gry.";
+                    Switch {
+                        label: "Procesor jako zapas";
+                        on <=> Form.software;
+                        toggled => { Form.changed(); }
+                    }
+                }
+            }
+            if Form.section == "audio": VerticalLayout {
+                Row {
+                    title: "Dźwięk gry";
+                    text: "„Tylko gra” pomija Discorda i muzykę. Wymaga Windows 11 lub Server 2022.";
+                    Seg {
+                        model: ["Cały system", "Tylko gra", "Wyłączony"];
+                        index <=> Form.game-audio;
+                        picked => { Form.changed(); }
+                    }
+                }
+                Row {
+                    title: "Mikrofon";
+                    text: "Nagrywany na osobnej ścieżce, więc w edytorze ustawisz jego głośność.";
+                    Select {
+                        model: Form.microphones;
+                        index <=> Form.microphone;
+                        picked => { Form.changed(); }
+                    }
+                }
+                Row {
+                    title: "Jedna ścieżka w pliku";
+                    text: "Miesza grę i mikrofon przy zapisie. Ich głośności nie da się potem rozdzielić.";
+                    Switch {
+                        label: "Jedna ścieżka w pliku";
+                        on <=> Form.mix;
+                        toggled => { Form.changed(); }
+                    }
+                }
+            }
+            if Form.section == "keys": VerticalLayout {
+                Row {
+                    title: "Zapisz klip";
+                    text: "Działa także wtedy, gdy gra jest na pierwszym planie. Kliknij pole i naciśnij nowy skrót.";
+                    HotkeyBox { }
+                }
+                Row {
+                    title: "Bufor powtórek";
+                    text: "Jak daleko wstecz może sięgać klip. Dłuższy zajmuje więcej pamięci.";
+                    Amount {
+                        label: "Bufor powtórek";
+                        minimum: 15;
+                        maximum: 600;
+                        step: 15;
+                        unit: "s";
+                        value <=> Form.replay;
+                    }
+                }
+                Row {
+                    title: "Długość klipu";
+                    text: "Tyle ostatnich sekund zapisuje skrót. Nie więcej niż bufor.";
+                    Amount {
+                        label: "Długość klipu";
+                        minimum: 5;
+                        maximum: max(10, Form.replay);
+                        step: 5;
+                        unit: "s";
+                        value <=> Form.clip;
+                    }
+                }
+            }
+            if Form.section == "storage": VerticalLayout {
+                Row {
+                    title: "Folder klipów";
+                    text: Form.directory == "" ? Form.clip-dir : Form.directory;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Btn {
+                            text: "Zmień";
+                            clicked => { Form.pick-folder(); }
+                        }
+                        Btn {
+                            kind: "ghost";
+                            text: "Otwórz";
+                            clicked => { App.open-folder(); }
+                        }
+                    }
+                }
+                if Form.directory != "": Row {
+                    title: "Folder domyślny";
+                    text: "Wraca do folderu Wideo. Klipy z obecnego folderu zostaną tam, gdzie są.";
+                    Btn {
+                        text: "Przywróć";
+                        clicked => {
+                            Form.directory = "";
+                            Form.changed();
+                        }
+                    }
+                }
+                Txt {
+                    text: "Zmiana folderu zacznie działać po ponownym uruchomieniu aplikacji.";
+                    font-size: 13px;
+                    color: T.tx3;
+                    height: 44px;
+                }
+            }
+            if Form.section == "drive": VerticalLayout {
+                Row {
+                    title: "Wysyłanie do Google Drive";
+                    text: "Wyłączone: nic nie opuszcza komputera, a „Kopiuj plik” działa bez sieci.";
+                    Switch {
+                        label: "Wysyłanie do Google Drive";
+                        on <=> Form.cloud;
+                        toggled => { Form.changed(); }
+                    }
+                }
+                if Form.cloud: Row {
+                    title: "OAuth client ID";
+                    text: "Identyfikator aplikacji typu Desktop z Google Cloud.";
+                    Field {
+                        width: 320px;
+                        label: "OAuth client ID";
+                        placeholder: "….apps.googleusercontent.com";
+                        text <=> Form.client-id;
+                        edited => { Form.changed(); }
+                    }
+                }
+                Row {
+                    title: "Konto";
+                    text: Form.cloud-text;
+                    Btn {
+                        text: Form.signed-in ? "Wyloguj" : "Zaloguj w przeglądarce";
+                        enabled: Form.cloud-ready;
+                        clicked => {
+                            if (Form.signed-in) {
+                                Form.sign-out();
+                            } else {
+                                Form.sign-in();
+                            }
+                        }
+                    }
+                }
+                Txt {
+                    text: "„Prześlij i kopiuj link” udostępnia plik każdej osobie, która ma link. Dostęp cofniesz w Google Drive.";
+                    font-size: 13px;
+                    color: T.tx3;
+                    wrap: word-wrap;
+                    height: 56px;
+                }
+            }
+            if Form.section == "look": VerticalLayout {
+                Row {
+                    title: "Podgląd części społecznościowej";
+                    text: "Główna, znajomi i profil z przykładowymi danymi. Serwer jeszcze nie istnieje. Po wyłączeniu główna pokazuje tylko Twoje klipy.";
+                    Switch {
+                        label: "Podgląd części społecznościowej";
+                        on <=> Form.community;
+                        toggled => { Form.changed(); }
+                    }
+                }
+            }
+            if Form.section == "probe": VerticalLayout {
+                spacing: 12px;
+                padding-top: 12px;
+                Rectangle {
+                    background: T.card;
+                    border-radius: T.r2;
+                    border-width: 1px;
+                    border-color: T.line;
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 10px;
+                        Txt {
+                            text: Form.probe;
+                            font-size: 13px;
+                            color: T.tx2;
+                            wrap: word-wrap;
+                        }
+                        if App.pipeline != "": Txt {
+                            text: "Teraz: " + App.pipeline;
+                            font-size: 13px;
+                            color: T.tx2;
+                            wrap: word-wrap;
+                        }
+                        Txt {
+                            text: "Konfiguracja: " + Form.config-path;
+                            font-size: 13px;
+                            color: T.tx3;
+                            wrap: char-wrap;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if Form.dirty || Form.error != "": Rectangle {
+        y: parent.height - self.height;
+        height: 68px;
+        background: T.shell;
+        Rectangle {
+            y: 0;
+            height: 1px;
+            background: T.line;
+        }
+        HorizontalLayout {
+            width: min(parent.width, 880px);
+            x: 0;
+            padding: 16px;
+            padding-left: 36px;
+            padding-right: 36px;
+            spacing: 10px;
+            Txt {
+                text: Form.error != "" ? Form.error : "Niezapisane zmiany";
+                color: Form.error != "" ? T.bad : T.tx2;
+                horizontal-stretch: 1;
+            }
+            Btn {
+                kind: "ghost";
+                text: "Odrzuć";
+                clicked => { Form.reset(); }
+            }
+            Btn {
+                kind: "pri";
+                text: "Zapisz zmiany";
+                clicked => { Form.save(); }
+            }
+        }
+    }
+}

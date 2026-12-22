@@ -1,0 +1,742 @@
+import { ListView } from "std-widgets.slint";
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { App, Lib, ClipItem } from "state.slint";
+import { Txt, Icon, Press, Btn, IconBtn, Menu, Dropdown, Empty, Corners, Badge } from "widgets.slint";
+
+component Thumb inherits Rectangle {
+    in property <ClipItem> item;
+    Rectangle {
+        background: #08080a;
+        clip: true;
+        if root.item.has-thumbnail: Image {
+            width: 100%;
+            height: 100%;
+            source: root.item.thumbnail;
+            image-fit: cover;
+        }
+        if !root.item.has-thumbnail: Icon {
+            size: 28px;
+            source: Icons.film;
+            color: T.tx3;
+        }
+    }
+}
+
+component StatusLine inherits Rectangle {
+    in property <ClipItem> item;
+    in property <bool> with-game;
+    HorizontalLayout {
+        spacing: 6px;
+        alignment: start;
+        VerticalLayout {
+            alignment: center;
+            Icon {
+                size: 14px;
+                source: root.item.status == "cloud" ? Icons.cloud-check : root.item.status == "busy" ? Icons.cloud-upload : root.item.status == "error" ? Icons.triangle-alert : Icons.monitor;
+                color: root.item.status == "cloud" ? T.ok : root.item.status == "busy" ? T.pri-tx : root.item.status == "error" ? T.bad : T.tx3;
+            }
+        }
+        Txt {
+            text: root.item.status-text;
+            font-size: 12.5px;
+            color: root.item.status == "error" ? T.bad : T.tx3;
+        }
+        Rectangle { width: 4px; }
+        Txt {
+            text: (root.with-game ? root.item.game + ", " : "") + root.item.when;
+            font-size: 12.5px;
+            color: T.tx3;
+        }
+        Rectangle { width: 4px; }
+        Txt {
+            text: root.item.size;
+            font-size: 12.5px;
+            color: T.tx3;
+        }
+        if root.item.edited: Txt {
+            text: "  Po edycji";
+            font-size: 12.5px;
+            color: T.pri-tx;
+        }
+        if root.item.draft: Txt {
+            text: "  Szkic";
+            font-size: 12.5px;
+            color: T.warn;
+        }
+    }
+}
+
+component SelectDot inherits Press {
+    in property <bool> on;
+    width: 28px;
+    height: 28px;
+    radius: 14px;
+    checkable: true;
+    accessible-role: checkbox;
+    checked: on;
+    label: "Zaznacz klip";
+    Rectangle {
+        width: 22px;
+        height: 22px;
+        border-radius: 11px;
+        background: root.on ? T.pri-h : #0b0b0eb0;
+        border-width: root.on ? 0px : 2px;
+        border-color: #ffffffc0;
+        if root.on: Icon {
+            size: 14px;
+            source: Icons.check;
+            color: white;
+        }
+    }
+}
+
+component ClipMenu inherits Menu {
+    in property <ClipItem> item;
+    items: item.trashed ? [
+        { id: "restore", text: "Przywróć" },
+        { id: "purge", text: "Usuń na zawsze", danger: true },
+    ] : [
+        { id: "open", text: "Odtwórz" },
+        { id: "edit", text: "Edytuj" },
+        { id: "rename", text: "Zmień nazwę" },
+        { id: "favorite", text: item.favorite ? "Usuń z ulubionych" : "Dodaj do ulubionych" },
+        { id: "albums", text: "Dodaj do albumu" },
+        { id: "reveal", text: "Pokaż w folderze" },
+        { id: "external", text: "Otwórz w innym programie" },
+        { id: "trash", text: "Przenieś do kosza", danger: true },
+    ];
+    picked(id) => {
+        App.act(id, self.item.id);
+    }
+}
+
+component Progress inherits Rectangle {
+    in property <float> value;
+    height: 3px;
+    Rectangle {
+        background: T.line2;
+        Rectangle {
+            x: 0;
+            width: parent.width * clamp(root.value, 0.03, 1);
+            background: T.focus;
+        }
+    }
+}
+
+export component ClipCard inherits Rectangle {
+    in property <ClipItem> item;
+    in property <bool> simple;
+    property <length> pic: self.width * 9 / 16;
+    height: pic + (simple ? 60px : 112px);
+
+    Rectangle {
+        background: T.card;
+        border-radius: T.r2;
+    }
+    picture := Press {
+        y: 0;
+        width: 100%;
+        height: root.pic;
+        label: "Odtwórz: " + root.item.title;
+        clicked => {
+            App.act(root.simple ? "edit" : root.item.trashed ? "restore" : Lib.selected > 0 ? "select" : "open", root.item.id);
+        }
+        Thumb {
+            item: root.item;
+        }
+        if picture.hover && !root.simple && !root.item.trashed && Lib.selected == 0: Rectangle {
+            width: 48px;
+            height: 48px;
+            border-radius: 24px;
+            background: #0b0b0ec0;
+            Icon {
+                x: 16px;
+                y: 15px;
+                source: Icons.play-fill;
+                color: white;
+            }
+        }
+        if root.item.duration != "": Badge {
+            x: parent.width - self.width - 8px;
+            y: parent.height - self.height - 8px;
+            width: self.preferred-width;
+            text: root.item.duration;
+        }
+    }
+    Corners {
+        line: root.item.selected ? T.focus : T.line;
+    }
+    if !root.simple && !root.item.trashed && (root.item.selected || Lib.selected > 0 || picture.hover || dot-area.has-hover): SelectDot {
+        x: 8px;
+        y: 8px;
+        on: root.item.selected;
+        clicked => {
+            App.act("select", root.item.id);
+        }
+    }
+    dot-area := TouchArea {
+        x: 8px;
+        y: 8px;
+        width: 28px;
+        height: 28px;
+        enabled: !root.simple && !root.item.trashed;
+        clicked => {
+            App.act("select", root.item.id);
+        }
+    }
+    if root.item.favorite && !root.simple: Rectangle {
+        x: parent.width - 38px;
+        y: 8px;
+        width: 30px;
+        height: 30px;
+        border-radius: 15px;
+        background: #0b0b0eb0;
+        Icon {
+            size: 16px;
+            source: Icons.star-fill;
+            color: T.warn;
+        }
+    }
+
+    // Caption
+    if root.simple: VerticalLayout {
+        x: 12px;
+        y: root.pic + 10px;
+        width: root.width - 24px;
+        height: 40px;
+        Txt {
+            text: root.item.title;
+            font-weight: 600;
+        }
+        Txt {
+            text: root.item.game + ", " + root.item.when;
+            font-size: 12.5px;
+            color: T.tx3;
+        }
+    }
+    if !root.simple: Txt {
+        x: 12px;
+        y: root.pic + 10px;
+        width: root.width - 60px;
+        height: 24px;
+        text: root.item.title;
+        font-weight: 600;
+    }
+    if !root.simple: IconBtn {
+        x: root.width - 40px;
+        y: root.pic + 6px;
+        size: 32px;
+        icon: Icons.ellipsis-vertical;
+        tip: "Więcej";
+        clicked => {
+            menu.show();
+        }
+    }
+    menu := ClipMenu {
+        item: root.item;
+        x: root.width - self.width - 8px;
+        y: root.pic + 42px;
+    }
+    if !root.simple: StatusLine {
+        x: 12px;
+        y: root.pic + 36px;
+        width: root.width - 24px;
+        height: 20px;
+        item: root.item;
+    }
+    if !root.simple: Rectangle {
+        x: 1px;
+        y: root.pic + 65px;
+        width: root.width - 2px;
+        height: 1px;
+        background: T.line;
+    }
+    if !root.simple && root.item.progress >= 0: Progress {
+        x: 1px;
+        y: root.pic + 64px;
+        width: root.width - 2px;
+        value: root.item.progress;
+    }
+    if !root.simple: HorizontalLayout {
+        x: 4px;
+        y: root.pic + 71px;
+        width: root.width - 8px;
+        height: 36px;
+        Btn {
+            kind: "ghost";
+            icon: root.item.trashed ? Icons.undo-2 : root.item.progress >= 0 ? Icons.x : root.item.status == "cloud" ? Icons.link : Icons.copy;
+            text: root.item.trashed ? "Przywróć" : root.item.progress >= 0 ? "Anuluj" : root.item.primary;
+            clicked => {
+                App.act(root.item.trashed ? "restore" : root.item.progress >= 0 ? "cancel" : "primary", root.item.id);
+            }
+        }
+        Rectangle { }
+        if !root.item.trashed: IconBtn {
+            icon: Icons.scissors;
+            tip: "Edytuj";
+            clicked => {
+                App.act("edit", root.item.id);
+            }
+        }
+        if !root.item.trashed && root.width > 300px: IconBtn {
+            icon: Icons.folder-open;
+            tip: "Pokaż w folderze";
+            clicked => {
+                App.act("reveal", root.item.id);
+            }
+        }
+        if root.item.trashed: IconBtn {
+            icon: Icons.trash-2;
+            tip: "Usuń na zawsze";
+            clicked => {
+                App.act("purge", root.item.id);
+            }
+        }
+    }
+}
+
+component ClipLine inherits Rectangle {
+    in property <ClipItem> item;
+    height: 64px;
+    Rectangle {
+        border-radius: T.r;
+        background: root.item.selected ? T.pri-bg : hit.has-hover ? T.card : transparent;
+    }
+    hit := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            if (!root.item.trashed) {
+                App.act("open", root.item.id);
+            }
+        }
+    }
+    HorizontalLayout {
+        padding: 8px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            if !root.item.trashed: SelectDot {
+                on: root.item.selected;
+                clicked => {
+                    App.act("select", root.item.id);
+                }
+            }
+        }
+        Rectangle {
+            width: 85px;
+            Thumb {
+                item: root.item;
+            }
+            Corners {
+                radius: 6px;
+                outside: root.item.selected ? T.pri-bg : hit.has-hover ? T.card : T.bg;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 4px;
+            horizontal-stretch: 1;
+            Txt {
+                text: root.item.title;
+                font-weight: 600;
+            }
+            StatusLine {
+                item: root.item;
+                with-game: true;
+            }
+        }
+        Txt {
+            text: root.item.duration;
+            color: T.tx2;
+        }
+        VerticalLayout {
+            alignment: center;
+            Btn {
+                small: true;
+                text: root.item.trashed ? "Przywróć" : root.item.progress >= 0 ? "Anuluj" : root.item.primary;
+                clicked => {
+                    App.act(root.item.trashed ? "restore" : root.item.progress >= 0 ? "cancel" : "primary", root.item.id);
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            more := IconBtn {
+                icon: Icons.ellipsis-vertical;
+                tip: "Więcej";
+                clicked => {
+                    menu.show();
+                }
+                menu := ClipMenu {
+                    item: root.item;
+                    x: more.width - self.width;
+                    y: more.height + 4px;
+                }
+            }
+        }
+    }
+}
+
+export component SideItem inherits Press {
+    in property <string> text;
+    in property <image> icon;
+    in property <int> count;
+    in property <bool> active;
+    in property <bool> quiet;
+    height: 38px;
+    label: text;
+    Rectangle {
+        border-radius: T.r;
+        background: root.active ? T.up2 : root.hover ? T.up : transparent;
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 11px;
+        VerticalLayout {
+            alignment: center;
+            Icon {
+                source: root.icon;
+                color: root.active ? T.pri-tx : root.quiet ? T.tx3 : T.tx2;
+            }
+        }
+        Txt {
+            text: root.text;
+            font-weight: 500;
+            horizontal-stretch: 1;
+            color: root.active ? T.tx : root.quiet ? T.tx3 : T.tx2;
+        }
+        if root.count > 0: Txt {
+            text: root.count;
+            font-size: 12.5px;
+            color: T.tx3;
+        }
+    }
+}
+
+export component LibraryPanel inherits Rectangle {
+    VerticalLayout {
+        padding: 8px;
+        padding-top: 0px;
+        Txt {
+            text: "  Biblioteka";
+            font-size: 17px;
+            font-weight: 600;
+            height: 58px;
+        }
+        Flickable {
+            content-height: list.preferred-height;
+            vertical-stretch: 1;
+            list := VerticalLayout {
+                alignment: start;
+                SideItem {
+                    text: "Wszystkie";
+                    icon: Icons.layout-grid;
+                    count: Lib.count-all;
+                    active: Lib.section == "all";
+                    clicked => { Lib.open-section("all"); }
+                }
+                SideItem {
+                    text: "Szkice";
+                    icon: Icons.file-pen;
+                    count: Lib.count-drafts;
+                    active: Lib.section == "drafts";
+                    clicked => { Lib.open-section("drafts"); }
+                }
+                SideItem {
+                    text: "Kosz";
+                    icon: Icons.trash-2;
+                    count: Lib.count-trash;
+                    active: Lib.section == "trash";
+                    clicked => { Lib.open-section("trash"); }
+                }
+                Txt {
+                    text: "   Kolekcje";
+                    font-size: 13px;
+                    color: T.tx3;
+                    height: 44px;
+                }
+                SideItem {
+                    text: "Ulubione";
+                    icon: Icons.star;
+                    count: Lib.count-favorites;
+                    active: Lib.section == "favorites";
+                    clicked => { Lib.open-section("favorites"); }
+                }
+                SideItem {
+                    text: "Przesłane";
+                    icon: Icons.globe;
+                    count: Lib.count-uploaded;
+                    active: Lib.section == "uploaded";
+                    clicked => { Lib.open-section("uploaded"); }
+                }
+                for a in Lib.albums: SideItem {
+                    text: a.name;
+                    icon: Icons.folder;
+                    count: a.count;
+                    active: Lib.section == "album:" + a.name;
+                    clicked => { Lib.open-section("album:" + a.name); }
+                }
+                SideItem {
+                    text: "Nowy album";
+                    icon: Icons.folder-plus;
+                    quiet: true;
+                    clicked => { App.act("new-album", ""); }
+                }
+            }
+        }
+        Rectangle {
+            height: 1px;
+            background: T.line;
+        }
+        VerticalLayout {
+            padding: 4px;
+            padding-top: 12px;
+            spacing: 10px;
+            Btn {
+                text: "Importuj wideo";
+                icon: Icons.upload;
+                clicked => { App.import(); }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                Txt {
+                    text: "Klipy zajmują " + Lib.total-size;
+                    font-size: 12.5px;
+                    color: T.tx3;
+                    horizontal-stretch: 1;
+                }
+                IconBtn {
+                    size: 28px;
+                    icon-size: 15px;
+                    icon: Icons.folder-open;
+                    tip: "Otwórz folder klipów";
+                    clicked => { App.open-folder(); }
+                }
+            }
+        }
+    }
+}
+
+export component LibraryView inherits Rectangle {
+    property <length> inner: self.width - 48px;
+    property <int> columns: Lib.as-list ? 1 : max(1, floor((inner + 18px) / 298px));
+    property <length> cell: (inner - (columns - 1) * 18px) / columns;
+    changed columns => {
+        Lib.set-columns(self.columns);
+    }
+    init => {
+        Lib.set-columns(self.columns);
+    }
+
+    VerticalLayout {
+        x: 0;
+        y: 0;
+        padding-left: 24px;
+        padding-right: 24px;
+        padding-top: 18px;
+        spacing: 10px;
+        HorizontalLayout {
+            height: 36px;
+            spacing: 4px;
+            if Lib.section != "trash": Dropdown {
+                text: Lib.game-text;
+                icon: Icons.gamepad-2;
+                items: Lib.games;
+                active: Lib.game-text != "Gra";
+                picked(v) => { Lib.pick("game", v); }
+            }
+            if Lib.section != "trash": Dropdown {
+                text: Lib.date-text;
+                icon: Icons.calendar;
+                items: Lib.dates;
+                active: Lib.date-text != "Data";
+                picked(v) => { Lib.pick("date", v); }
+            }
+            if Lib.section != "trash": Dropdown {
+                text: Lib.status-text;
+                icon: Icons.cloud;
+                items: Lib.statuses;
+                active: Lib.status-text != "Status";
+                picked(v) => { Lib.pick("status", v); }
+            }
+            if Lib.filtered: Btn {
+                kind: "ghost";
+                text: "Wyczyść";
+                clicked => { Lib.clear-filters(); }
+            }
+            if Lib.section == "trash": Txt {
+                text: "Klipy z kosza zostają na dysku, dopóki nie usuniesz ich na zawsze.";
+                color: T.tx2;
+            }
+            Rectangle { horizontal-stretch: 1; }
+            if Lib.section == "trash" && Lib.count-trash > 0: Btn {
+                kind: "danger";
+                text: "Opróżnij kosz";
+                clicked => { App.act("empty-trash", ""); }
+            }
+            if Lib.section != "trash": Dropdown {
+                text: Lib.sort-text;
+                icon: Icons.arrow-up-down;
+                items: Lib.sorts;
+                align-right: true;
+                picked(v) => { Lib.pick("sort", v); }
+            }
+            Rectangle { width: 6px; }
+            IconBtn {
+                icon: Icons.layout-grid;
+                tip: "Siatka";
+                checked: !Lib.as-list;
+                clicked => { Lib.as-list = false; }
+            }
+            IconBtn {
+                icon: Icons.list;
+                tip: "Lista";
+                checked: Lib.as-list;
+                clicked => { Lib.as-list = true; }
+            }
+        }
+        HorizontalLayout {
+            height: 24px;
+            spacing: 10px;
+            Txt {
+                text: Lib.section-title;
+                font-size: 16px;
+                font-weight: 600;
+            }
+            Txt {
+                text: Lib.found-text;
+                font-size: 13px;
+                color: T.tx3;
+                horizontal-stretch: 1;
+            }
+            if in-album: Btn {
+                small: true;
+                kind: "ghost";
+                text: "Usuń album";
+                clicked => { App.act("delete-album", ""); }
+            }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            if Lib.loading: HorizontalLayout {
+                padding-top: 8px;
+                spacing: 18px;
+                for i in root.columns: VerticalLayout {
+                    alignment: start;
+                    spacing: 18px;
+                    for j in 3: Rectangle {
+                        height: root.cell * 9 / 16 + 112px;
+                        border-radius: T.r2;
+                        background: T.card;
+                    }
+                }
+            }
+            if !Lib.loading && Lib.found == 0: Empty {
+                icon: Lib.section == "trash" ? Icons.trash-2 : Lib.filtered || Lib.query != "" ? Icons.search : Icons.clapperboard;
+                title: Lib.filtered || Lib.query != "" ? "Nic nie pasuje" : Lib.section == "trash" ? "Kosz jest pusty" : Lib.section == "all" ? "Nie ma jeszcze klipów" : "Pusto";
+                text: Lib.filtered || Lib.query != "" ? "Zmień filtry albo wyszukiwane słowo."
+                    : Lib.section == "trash" ? "Usunięte klipy trafią tutaj."
+                    : Lib.section == "all" ? "W trakcie gry naciśnij " + App.hotkey + ", a ostatnie chwile zapiszą się jako klip."
+                    : Lib.section == "drafts" ? "Niezapisane zmiany z edytora pojawią się tutaj."
+                    : Lib.section == "favorites" ? "Oznacz klip gwiazdką w menu z trzema kropkami."
+                    : Lib.section == "uploaded" ? "Tu będą klipy wysłane do Google Drive." : "Dodaj klipy z menu z trzema kropkami.";
+                if Lib.filtered || Lib.query != "": Btn {
+                    text: "Wyczyść filtry";
+                    clicked => { Lib.clear-filters(); }
+                }
+                if Lib.section == "all" && !Lib.filtered && Lib.query == "": Btn {
+                    text: "Importuj wideo";
+                    icon: Icons.upload;
+                    clicked => { App.import(); }
+                }
+            }
+            if !Lib.loading && Lib.found > 0: ListView {
+                x: -8px;
+                width: parent.width + 24px;
+                for row in Lib.rows: Rectangle {
+                    height: (row.headed ? 34px : 0px) + (Lib.as-list ? 66px : root.cell * 9 / 16 + 130px);
+                    for clip[i] in row.cells: Rectangle {
+                        x: 8px + i * (root.cell + 18px);
+                        y: 0px;
+                        width: root.cell;
+                        height: parent.height;
+                        if clip.heading != "": HorizontalLayout {
+                            y: 0px;
+                            height: 30px;
+                            spacing: 8px;
+                            alignment: start;
+                            Txt {
+                                text: clip.heading;
+                                font-size: 15px;
+                                font-weight: 600;
+                            }
+                            Txt {
+                                text: clip.heading-game;
+                                font-size: 13px;
+                                color: T.tx3;
+                            }
+                        }
+                        if !Lib.as-list: ClipCard {
+                            y: row.headed ? 34px : 0px;
+                            width: root.cell;
+                            item: clip;
+                        }
+                        if Lib.as-list: ClipLine {
+                            y: row.headed ? 34px : 0px;
+                            width: root.cell;
+                            item: clip;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    property <bool> in-album: Lib.section != "all" && Lib.section != "drafts" && Lib.section != "trash" && Lib.section != "favorites" && Lib.section != "uploaded";
+
+    if Lib.selected > 0: Rectangle {
+        y: parent.height - 72px;
+        height: 52px;
+        width: bar.preferred-width;
+        border-radius: T.r2;
+        background: T.up;
+        border-width: 1px;
+        border-color: T.line2;
+        // Keep clicks away from the cards below.
+        TouchArea { }
+        bar := HorizontalLayout {
+            padding: 8px;
+            padding-left: 16px;
+            spacing: 8px;
+            Txt {
+                text: Lib.selected-text;
+                font-weight: 600;
+            }
+            Rectangle { width: 8px; }
+            Btn {
+                kind: "ghost";
+                text: "Ulubione";
+                icon: Icons.star;
+                clicked => { Lib.bulk("favorite"); }
+            }
+            Btn {
+                kind: "ghost";
+                text: "Do albumu";
+                icon: Icons.folder-plus;
+                clicked => { Lib.bulk("albums"); }
+            }
+            Btn {
+                kind: "danger";
+                text: "Do kosza";
+                icon: Icons.trash-2;
+                clicked => { Lib.bulk("trash"); }
+            }
+            IconBtn {
+                icon: Icons.x;
+                tip: "Odznacz";
+                clicked => { Lib.bulk("clear"); }
+            }
+        }
+    }
+}

@@ -1,0 +1,1018 @@
+import { ScrollView } from "std-widgets.slint";
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { App, Lib, Player, Edit, TextItem } from "state.slint";
+import { Txt, Icon, Press, Btn, IconBtn, Slide, Seg, Field, Empty } from "widgets.slint";
+import { Stage, Volume } from "player.slint";
+import { ClipCard } from "library.slint";
+
+component Picker inherits Rectangle {
+    property <length> inner: self.width - 48px;
+    property <int> columns: max(1, floor((inner + 18px) / 298px));
+    property <length> cell: (inner - (columns - 1) * 18px) / columns;
+    property <length> line: cell * 9 / 16 + 78px;
+    Txt {
+        x: 24px;
+        y: 20px;
+        text: "Edytor";
+        font-size: 22px;
+        font-weight: 600;
+        height: 32px;
+    }
+    Txt {
+        x: 24px;
+        y: 58px;
+        text: "Wybierz klip do przycięcia albo wczytaj plik z dysku.";
+        color: T.tx2;
+        height: 24px;
+    }
+    ScrollView {
+        x: 16px;
+        y: 96px;
+        width: parent.width - 16px;
+        height: parent.height - 96px;
+        content-width: self.visible-width;
+        content-height: (floor(Lib.recent.length / root.columns) + 1) * root.line;
+        Press {
+            x: 8px;
+            y: 0px;
+            width: root.cell;
+            height: root.line - 18px;
+            radius: T.r2;
+            label: "Importuj wideo";
+            clicked => { App.import(); }
+            Rectangle {
+                border-radius: T.r2;
+                border-width: 2px;
+                border-color: parent.hover ? T.focus : T.line2;
+                background: parent.hover ? T.shell : transparent;
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 6px;
+                HorizontalLayout {
+                    alignment: center;
+                    Icon {
+                        size: 26px;
+                        source: Icons.upload;
+                    }
+                }
+                Txt {
+                    text: "Importuj wideo";
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                }
+                Txt {
+                    text: "MP4, MKV, WebM, MOV";
+                    font-size: 12.5px;
+                    color: T.tx3;
+                    horizontal-alignment: center;
+                }
+            }
+        }
+        for clip[i] in Lib.recent: ClipCard {
+            x: 8px + mod(i + 1, root.columns) * (root.cell + 18px);
+            y: floor((i + 1) / root.columns) * root.line;
+            width: root.cell;
+            simple: true;
+            item: clip;
+        }
+    }
+}
+
+component ToolTab inherits Press {
+    in property <image> icon;
+    in property <string> text;
+    height: 60px;
+    label: text;
+    Rectangle {
+        border-radius: T.r;
+        background: root.checked ? T.pri-bg : root.hover ? T.up : transparent;
+    }
+    VerticalLayout {
+        alignment: center;
+        spacing: 4px;
+        HorizontalLayout {
+            alignment: center;
+            Icon {
+                source: root.icon;
+                color: root.checked ? T.pri-tx : T.tx2;
+            }
+        }
+        Txt {
+            text: root.text;
+            font-size: 12px;
+            font-weight: 500;
+            horizontal-alignment: center;
+            color: root.checked ? T.pri-tx : T.tx2;
+        }
+    }
+}
+
+component Head inherits Txt {
+    font-size: 16px;
+    font-weight: 600;
+    height: 28px;
+}
+
+component Note inherits Txt {
+    font-size: 13px;
+    color: T.tx2;
+    wrap: word-wrap;
+    vertical-alignment: top;
+}
+
+component Labeled inherits Rectangle {
+    in property <string> text;
+    in property <string> value;
+    VerticalLayout {
+        spacing: 4px;
+        HorizontalLayout {
+            Txt {
+                text: root.text;
+                font-size: 13px;
+                color: T.tx2;
+                horizontal-stretch: 1;
+            }
+            Txt {
+                text: root.value;
+                font-size: 13px;
+                color: T.tx3;
+            }
+        }
+        @children
+    }
+}
+
+component RatioTile inherits Press {
+    in property <string> name;
+    in property <string> use;
+    in property <float> aspect;
+    height: 76px;
+    checkable: true;
+    accessible-role: checkbox;
+    label: name + ", " + use;
+    Rectangle {
+        border-radius: T.r;
+        background: root.hover ? T.up2 : T.up;
+        border-width: root.checked ? 2px : 1px;
+        border-color: root.checked ? T.focus : T.line;
+    }
+    VerticalLayout {
+        alignment: center;
+        spacing: 3px;
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                height: 22px;
+                width: 30px;
+                Rectangle {
+                    width: root.aspect > 1.36 ? 30px : 22px * root.aspect;
+                    height: root.aspect > 1.36 ? 30px / root.aspect : 22px;
+                    border-radius: 3px;
+                    border-width: 2px;
+                    border-color: root.checked ? T.pri-tx : T.tx2;
+                }
+            }
+        }
+        Txt {
+            text: root.name;
+            font-size: 12.5px;
+            font-weight: 600;
+            horizontal-alignment: center;
+        }
+        Txt {
+            text: root.use;
+            font-size: 11px;
+            color: T.tx3;
+            horizontal-alignment: center;
+        }
+    }
+}
+
+component Tools inherits Rectangle {
+    Flickable {
+        x: 16px;
+        y: 14px;
+        width: parent.width - 32px;
+        height: parent.height - 14px;
+        content-height: max(self.height, body.preferred-height + 16px);
+        body := VerticalLayout {
+            alignment: start;
+            spacing: 10px;
+            if Edit.tool == "trim": VerticalLayout {
+                spacing: 10px;
+                Head { text: "Przytnij"; }
+                Note { text: "Przeciągnij fioletowe uchwyty na osi czasu albo ustaw głowicę i użyj przycisków."; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    for t[i] in ["Początek", "Koniec"]: Rectangle {
+                        height: 54px;
+                        horizontal-stretch: 1;
+                        border-radius: T.r;
+                        background: T.up;
+                        VerticalLayout {
+                            padding: 8px;
+                            padding-left: 12px;
+                            Txt {
+                                text: t;
+                                font-size: 12px;
+                                color: T.tx3;
+                            }
+                            Txt {
+                                text: Player.clock(i == 0 ? Edit.start : Edit.end);
+                                font-weight: 600;
+                            }
+                        }
+                    }
+                }
+                if Edit.duration > 10: Btn {
+                    text: "Ostatnie 10 s";
+                    clicked => { Edit.last(10); }
+                }
+                if Edit.duration > 15: Btn {
+                    text: "Ostatnie 15 s";
+                    clicked => { Edit.last(15); }
+                }
+                if Edit.duration > 30: Btn {
+                    text: "Ostatnie 30 s";
+                    clicked => { Edit.last(30); }
+                }
+                Btn {
+                    text: "Cały klip";
+                    clicked => { Edit.whole(); }
+                }
+            }
+            if Edit.tool == "crop": VerticalLayout {
+                spacing: 10px;
+                Head { text: "Kadr"; }
+                Note { text: Edit.ratio == 0 ? "Wybierz proporcje. Kadr przesuniesz na podglądzie." : "Przeciągnij jasny kadr na podglądzie albo użyj suwaka."; }
+                for row in 2: HorizontalLayout {
+                    spacing: 8px;
+                    for col in 2: RatioTile {
+                        property <int> n: row * 2 + col;
+                        horizontal-stretch: 1;
+                        name: ["Oryginał", "9:16", "1:1", "4:5"][n];
+                        use: ["YouTube", "Shorts, TikTok", "Kwadrat", "Instagram"][n];
+                        aspect: n == 0 ? Edit.source-aspect : n == 1 ? 0.5625 : n == 2 ? 1 : 0.8;
+                        checked: Edit.ratio == n;
+                        clicked => {
+                            Edit.ratio = self.n;
+                            Edit.commit();
+                        }
+                    }
+                }
+                if Edit.ratio != 0: Labeled {
+                    text: "Położenie kadru";
+                    Slide {
+                        label: "Położenie kadru";
+                        value <=> Edit.pan;
+                        released => { Edit.commit(); }
+                    }
+                }
+            }
+            if Edit.tool == "text": VerticalLayout {
+                spacing: 10px;
+                Head { text: "Tekst"; }
+                Btn {
+                    kind: "pri";
+                    text: "Dodaj tekst";
+                    icon: Icons.plus;
+                    clicked => { Edit.add-text(); }
+                }
+                if Edit.selected < 0: Note { text: "Napis pojawi się na środku kadru. Potem przeciągnij go w dowolne miejsce."; }
+                if Edit.selected >= 0: VerticalLayout {
+                    spacing: 10px;
+                    Field {
+                        label: "Treść napisu";
+                        placeholder: "Treść napisu";
+                        text: Edit.texts[Edit.selected].text;
+                        edited(t) => {
+                            Edit.texts[Edit.selected].text = t;
+                            Edit.touch();
+                        }
+                        accepted => { Edit.commit(); }
+                    }
+                    Labeled {
+                        text: "Rozmiar";
+                        Slide {
+                            label: "Rozmiar";
+                            minimum: 4;
+                            maximum: 18;
+                            value: Edit.texts[Edit.selected].size;
+                            moved(v) => { Edit.texts[Edit.selected].size = v; }
+                            released => { Edit.commit(); }
+                        }
+                    }
+                    Seg {
+                        model: ["Cień", "Tło", "Obrys"];
+                        index: Edit.texts[Edit.selected].style;
+                        picked(i) => {
+                            Edit.texts[Edit.selected].style = i;
+                            Edit.commit();
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        for c[i] in [#ffffff, #ffd84a, #ff6b57, #6fe3a1, #b79cff]: Press {
+                            width: 30px;
+                            height: 30px;
+                            radius: 15px;
+                            checkable: true;
+                            accessible-role: checkbox;
+                            checked: Edit.texts[Edit.selected].color == c;
+                            label: "Kolor: " + ["biały", "żółty", "czerwony", "zielony", "fioletowy"][i];
+                            clicked => {
+                                Edit.texts[Edit.selected].color = c;
+                                Edit.commit();
+                            }
+                            Rectangle {
+                                border-radius: 15px;
+                                border-width: parent.checked ? 2px : 0px;
+                                border-color: T.focus;
+                                Rectangle {
+                                    width: 22px;
+                                    height: 22px;
+                                    border-radius: 11px;
+                                    background: c;
+                                }
+                            }
+                        }
+                    }
+                    Note { text: "Czas wyświetlania zmienisz blokiem na osi czasu."; }
+                    Btn {
+                        kind: "danger";
+                        text: "Usuń tekst";
+                        icon: Icons.trash-2;
+                        clicked => { Edit.remove-text(); }
+                    }
+                }
+            }
+            if Edit.tool == "filter": VerticalLayout {
+                spacing: 10px;
+                Head { text: "Filtry"; }
+                for name[i] in ["Bez filtra", "Wyrazisty", "Spokojny", "Jasny", "Czarno-biały"]: Btn {
+                    text: name;
+                    small: true;
+                    clicked => { Edit.preset(i); }
+                }
+                Labeled {
+                    text: "Jasność";
+                    value: Edit.brightness + "%";
+                    Slide {
+                        label: "Jasność";
+                        minimum: 50;
+                        maximum: 150;
+                        value <=> Edit.brightness;
+                        released => { Edit.commit(); }
+                    }
+                }
+                Labeled {
+                    text: "Kontrast";
+                    value: Edit.contrast + "%";
+                    Slide {
+                        label: "Kontrast";
+                        minimum: 50;
+                        maximum: 150;
+                        value <=> Edit.contrast;
+                        released => { Edit.commit(); }
+                    }
+                }
+                Labeled {
+                    text: "Nasycenie";
+                    value: Edit.saturation + "%";
+                    Slide {
+                        label: "Nasycenie";
+                        maximum: 200;
+                        value <=> Edit.saturation;
+                        released => { Edit.commit(); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+component Preview inherits Rectangle {
+    // Rectangle of the visible picture inside the stage.
+    property <bool> cropping: Edit.tool == "crop" && Edit.ratio != 0;
+    property <float> wanted: Edit.ratio == 0 ? Edit.source-aspect : Edit.ratio == 1 ? 0.5625 : Edit.ratio == 2 ? 1 : 0.8;
+    property <float> aspect: Edit.tool == "crop" ? Edit.source-aspect : wanted;
+    property <length> pw: min(stage.width, stage.height * aspect);
+    property <length> ph: pw / aspect;
+    stage := Stage {
+        clicked => { Player.toggle(); }
+        if root.cropping: Rectangle {
+            width: root.pw;
+            height: root.ph;
+            clip: true;
+            crop := Rectangle {
+                width: min(parent.width, parent.height * root.wanted);
+                height: min(parent.height, parent.width / root.wanted);
+                x: (parent.width - self.width) * Edit.pan / 100;
+                border-width: 2px;
+                border-color: white;
+            }
+            Rectangle {
+                x: 0;
+                width: crop.x;
+                background: #000000a8;
+            }
+            Rectangle {
+                x: crop.x + crop.width;
+                width: parent.width - self.x;
+                background: #000000a8;
+            }
+            grab := TouchArea {
+                property <float> before;
+                mouse-cursor: ew-resize;
+                pointer-event(e) => {
+                    if (e.kind == PointerEventKind.down) {
+                        self.before = Edit.pan;
+                    } else if (e.kind == PointerEventKind.up) {
+                        Edit.commit();
+                    }
+                }
+                moved => {
+                    if (self.pressed && parent.width > crop.width + 1px) {
+                        Edit.pan = clamp(self.before + (self.mouse-x - self.pressed-x) / (parent.width - crop.width) * 100, 0, 100);
+                    }
+                }
+            }
+        }
+        if Edit.tool == "text" && Edit.selected >= 0: Rectangle {
+            width: root.pw;
+            height: root.ph;
+            Rectangle {
+                x: parent.width * Edit.texts[Edit.selected].x / 100 - self.width / 2;
+                y: parent.height * Edit.texts[Edit.selected].y / 100 - self.height / 2;
+                // Rough text width; FFmpeg draws the real letters.
+                width: Edit.texts[Edit.selected].text.character-count * parent.height * Edit.texts[Edit.selected].size / 100 * 0.56 + 16px;
+                height: parent.height * (Edit.texts[Edit.selected].size + 4) / 100;
+                border-width: 1px;
+                border-color: T.focus;
+                border-radius: 4px;
+            }
+            TouchArea {
+                mouse-cursor: move;
+                function follow() {
+                    Edit.texts[Edit.selected].x = clamp(self.mouse-x / self.width * 100, 4, 96);
+                    Edit.texts[Edit.selected].y = clamp(self.mouse-y / self.height * 100, 5, 95);
+                }
+                pointer-event(e) => {
+                    if (e.kind == PointerEventKind.down) {
+                        self.follow();
+                    } else if (e.kind == PointerEventKind.up) {
+                        Edit.commit();
+                    }
+                }
+                moved => {
+                    if (self.pressed) {
+                        self.follow();
+                    }
+                }
+            }
+        }
+    }
+}
+
+component Handle inherits TouchArea {
+    in property <string> label;
+    in property <float> time;
+    in property <length> lane;
+    in property <bool> right;
+    callback drag(float);
+    callback done();
+    width: 16px;
+    mouse-cursor: ew-resize;
+    accessible-role: slider;
+    accessible-label: label;
+    accessible-value: time;
+    moved => {
+        if (self.pressed) {
+            root.drag((self.x + self.mouse-x - self.pressed-x + (root.right ? 2px : 14px)) / root.lane * Edit.duration);
+        }
+    }
+    pointer-event(e) => {
+        if (e.kind == PointerEventKind.up) {
+            root.done();
+        }
+    }
+    Rectangle {
+        background: root.has-hover || root.pressed ? T.focus : T.pri-h;
+        x: root.right ? 2px : 0px;
+        width: 14px;
+        border-radius: 5px;
+        Rectangle {
+            width: 2px;
+            height: 16px;
+            background: white;
+            border-radius: 1px;
+        }
+    }
+}
+
+component Lane inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in-out property <float> volume;
+    in-out property <bool> muted;
+    height: 46px;
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 6px;
+        VerticalLayout {
+            alignment: center;
+            IconBtn {
+                size: 30px;
+                icon-size: 16px;
+                icon: root.muted ? Icons.volume-x : root.icon;
+                tip: (root.muted ? "Włącz: " : "Wycisz: ") + root.text;
+                clicked => {
+                    root.muted = !root.muted;
+                    Edit.commit();
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            Txt {
+                text: root.text;
+                font-size: 12.5px;
+            }
+            Slide {
+                label: "Głośność: " + root.text;
+                maximum: 150;
+                step: 5;
+                value <=> root.volume;
+                height: 18px;
+                moved => { Edit.touch(); }
+                released => { Edit.commit(); }
+            }
+        }
+    }
+}
+
+component TextBlock inherits TouchArea {
+    in property <TextItem> item;
+    in property <int> index;
+    in property <length> lane;
+    property <float> start0;
+    property <float> end0;
+    property <int> edge;
+    x: item.start / Edit.duration * lane;
+    width: max(20px, (item.end - item.start) / Edit.duration * lane);
+    property <length> origin;
+    mouse-cursor: self.mouse-x < 9px || self.mouse-x > self.width - 9px ? ew-resize : grab;
+    pointer-event(e) => {
+        if (e.kind == PointerEventKind.down) {
+            Edit.selected = self.index;
+            if (Edit.tool != "text") {
+                Edit.tool = "text";
+                Edit.tool-changed();
+            }
+            self.start0 = self.item.start;
+            self.end0 = self.item.end;
+            self.origin = self.x + self.mouse-x;
+            self.edge = self.mouse-x < 9px ? 1 : self.mouse-x > self.width - 9px ? 2 : 0;
+        } else if (e.kind == PointerEventKind.up) {
+            Edit.commit();
+        }
+    }
+    moved => {
+        if (self.pressed) {
+            root.shift((self.x + self.mouse-x - self.origin) / root.lane * Edit.duration);
+        }
+    }
+    function shift(d: float) {
+        if (self.edge == 1) {
+            Edit.texts[self.index].start = clamp(self.start0 + d, 0, self.end0 - 0.3);
+        } else if (self.edge == 2) {
+            Edit.texts[self.index].end = clamp(self.end0 + d, self.start0 + 0.3, Edit.duration);
+        } else {
+            Edit.texts[self.index].start = self.start0 + clamp(d, -self.start0, Edit.duration - self.end0);
+            Edit.texts[self.index].end = self.end0 + clamp(d, -self.start0, Edit.duration - self.end0);
+        }
+    }
+    Rectangle {
+        clip: true;
+        border-radius: 5px;
+        background: root.index == Edit.selected ? T.pri : #3b2a63;
+        Txt {
+            x: 8px;
+            width: parent.width - 12px;
+            height: 100%;
+            font-size: 12px;
+            text: root.item.text == "" ? "Pusty tekst" : root.item.text;
+        }
+    }
+}
+
+component Timeline inherits Rectangle {
+    property <float> zoom: 1;
+    property <length> lane: (view.width - 32px) * zoom;
+    property <float> tick: Edit.duration / zoom <= 12 ? 1 : Edit.duration / zoom <= 30 ? 2 : Edit.duration / zoom <= 70 ? 5 : Edit.duration / zoom <= 180 ? 15 : 60;
+    property <length> texts-h: Edit.texts.length > 0 ? 30px : 0px;
+    property <length> audio-y: 82px + texts-h;
+    function set-zoom(z: float) {
+        root.zoom = clamp(z, 1, 8);
+        view.content-x = clamp(-(Player.position / Edit.duration * root.lane) + view.width / 2, min(view.width - root.lane - 32px, 0px), 0px);
+    }
+    preferred-height: 40px + audio-y + Edit.audio-tracks * 46px + 10px;
+    min-height: self.preferred-height;
+    max-height: self.preferred-height;
+    Rectangle {
+        background: T.shell;
+        border-width: 0px;
+        Rectangle {
+            y: 0;
+            height: 1px;
+            background: T.line;
+        }
+    }
+    HorizontalLayout {
+        x: 0;
+        y: 4px;
+        width: parent.width;
+        height: 36px;
+        padding: 3px;
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 8px;
+        Btn {
+            small: true;
+            text: "Początek tutaj";
+            tip: "Klawisz I";
+            clicked => { Edit.set-start-here(); }
+        }
+        Btn {
+            small: true;
+            text: "Koniec tutaj";
+            tip: "Klawisz O";
+            clicked => { Edit.set-end-here(); }
+        }
+        Txt {
+            text: Edit.summary;
+            font-size: 13px;
+            color: T.tx2;
+            horizontal-stretch: 1;
+        }
+        IconBtn {
+            size: 30px;
+            icon: Icons.zoom-out;
+            tip: "Oddal";
+            enabled: root.zoom > 1;
+            clicked => { root.set-zoom(root.zoom / 1.5); }
+        }
+        IconBtn {
+            size: 30px;
+            icon: Icons.zoom-in;
+            tip: "Przybliż";
+            enabled: root.zoom < 8;
+            clicked => { root.set-zoom(root.zoom * 1.5); }
+        }
+    }
+    // Labels
+    HorizontalLayout {
+        x: 12px;
+        y: 62px;
+        height: 54px;
+        width: 160px;
+        spacing: 12px;
+        alignment: start;
+        VerticalLayout {
+            alignment: center;
+            padding-left: 6px;
+            Icon {
+                size: 16px;
+                source: Icons.film;
+            }
+        }
+        Txt {
+            text: "Wideo";
+            font-size: 12.5px;
+        }
+    }
+    if Edit.texts.length > 0: HorizontalLayout {
+        x: 12px;
+        y: 118px;
+        height: 28px;
+        width: 160px;
+        spacing: 12px;
+        alignment: start;
+        VerticalLayout {
+            alignment: center;
+            padding-left: 6px;
+            Icon {
+                size: 16px;
+                source: Icons.type;
+            }
+        }
+        Txt {
+            text: "Tekst";
+            font-size: 12.5px;
+        }
+    }
+    if Edit.audio-tracks > 0: Lane {
+        x: 0;
+        y: 40px + root.audio-y;
+        width: 184px;
+        text: Edit.audio-tracks > 1 ? "Dźwięk gry" : "Dźwięk";
+        icon: Icons.volume-2;
+        volume <=> Edit.game-volume;
+        muted <=> Edit.game-muted;
+    }
+    if Edit.audio-tracks > 1: Lane {
+        x: 0;
+        y: 86px + root.audio-y;
+        width: 184px;
+        text: "Mikrofon";
+        icon: Icons.mic;
+        volume <=> Edit.mic-volume;
+        muted <=> Edit.mic-muted;
+    }
+
+    view := Flickable {
+        x: 184px;
+        y: 40px;
+        width: parent.width - 184px;
+        height: parent.height - 40px;
+        interactive: false;
+        content-width: root.lane + 32px;
+        content-height: self.height;
+        scrub := TouchArea {
+            x: 16px;
+            width: root.lane;
+            function follow() {
+                Player.seek(clamp(self.mouse-x / self.width, 0, 1) * Edit.duration);
+            }
+            pointer-event(e) => {
+                if (e.kind == PointerEventKind.down) {
+                    self.follow();
+                }
+            }
+            moved => {
+                if (self.pressed) {
+                    self.follow();
+                }
+            }
+            scroll-event(e) => {
+                if (e.modifiers.control) {
+                    root.set-zoom(e.delta-y > 0 ? root.zoom * 1.25 : root.zoom / 1.25);
+                } else {
+                    view.content-x = clamp(view.content-x + e.delta-y + e.delta-x, min(view.width - root.lane - 32px, 0px), 0px);
+                }
+                return accept;
+            }
+        }
+        Rectangle {
+            x: 16px;
+            width: root.lane;
+            for i in floor(Edit.duration / root.tick) + 1: Txt {
+                x: i * root.tick / Edit.duration * root.lane;
+                y: 0px;
+                height: 20px;
+                width: 48px;
+                font-size: 11px;
+                color: T.tx3;
+                visible: self.x < root.lane - 26px;
+                text: floor(i * root.tick / 60) + ":" + (mod(i * root.tick, 60) < 10 ? "0" : "") + mod(i * root.tick, 60);
+            }
+            Image {
+                y: 22px;
+                width: 100%;
+                height: 54px;
+                source: Edit.strip;
+                image-fit: fill;
+            }
+            for t[i] in Edit.texts: TextBlock {
+                y: 80px;
+                height: 26px;
+                item: t;
+                index: i;
+                lane: root.lane;
+            }
+            if Edit.audio-tracks > 0: Rectangle {
+                y: root.audio-y + 2px;
+                height: 42px;
+                background: T.card;
+                border-radius: 6px;
+                Image {
+                    width: 100%;
+                    height: parent.height * clamp(Edit.game-volume / 100, 0.06, 1);
+                    source: Edit.wave-game;
+                    image-fit: fill;
+                    opacity: Edit.game-muted ? 0.2 : 1;
+                }
+            }
+            if Edit.audio-tracks > 1: Rectangle {
+                y: root.audio-y + 48px;
+                height: 42px;
+                background: T.card;
+                border-radius: 6px;
+                Image {
+                    width: 100%;
+                    height: parent.height * clamp(Edit.mic-volume / 100, 0.06, 1);
+                    source: Edit.wave-mic;
+                    image-fit: fill;
+                    opacity: Edit.mic-muted ? 0.2 : 1;
+                }
+            }
+            // Cut parts
+            Rectangle {
+                x: 0;
+                y: 22px;
+                width: Edit.start / Edit.duration * root.lane;
+                height: parent.height - 30px;
+                background: #0f0f12c8;
+            }
+            Rectangle {
+                x: Edit.end / Edit.duration * root.lane;
+                y: 22px;
+                width: parent.width - self.x;
+                height: parent.height - 30px;
+                background: #0f0f12c8;
+            }
+            Rectangle {
+                x: Edit.start / Edit.duration * root.lane;
+                y: 20px;
+                width: (Edit.end - Edit.start) / Edit.duration * root.lane;
+                height: 58px;
+                border-width: 2px;
+                border-color: T.pri-h;
+                border-radius: 4px;
+            }
+            Handle {
+                label: "Początek przycięcia";
+                x: Edit.start / Edit.duration * root.lane - 14px;
+                y: 20px;
+                height: 58px;
+                lane: root.lane;
+                time: Edit.start;
+                drag(t) => {
+                    Edit.start = clamp(t, 0, Edit.end - 0.5);
+                    Player.seek(Edit.start);
+                }
+                done => { Edit.commit(); }
+            }
+            Handle {
+                label: "Koniec przycięcia";
+                right: true;
+                x: Edit.end / Edit.duration * root.lane - 2px;
+                y: 20px;
+                height: 58px;
+                lane: root.lane;
+                time: Edit.end;
+                drag(t) => {
+                    Edit.end = clamp(t, Edit.start + 0.5, Edit.duration);
+                    Player.seek(Edit.end);
+                }
+                done => { Edit.commit(); }
+            }
+            Rectangle {
+                x: Player.position / Edit.duration * root.lane - 1px;
+                y: 10px;
+                width: 2px;
+                height: parent.height - 18px;
+                background: white;
+                Rectangle {
+                    y: 0;
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 5px;
+                    background: white;
+                }
+            }
+        }
+    }
+}
+
+export component EditorView inherits Rectangle {
+    if !Edit.open: Picker { width: 100%; height: 100%; }
+    if Edit.open: VerticalLayout {
+        x: 0;
+        y: 0;
+        HorizontalLayout {
+            height: 56px;
+            padding: 10px;
+            padding-left: 12px;
+            padding-right: 16px;
+            spacing: 6px;
+            IconBtn {
+                icon: Icons.chevron-left;
+                tip: "Wróć";
+                clicked => { App.back(); }
+            }
+            Txt {
+                text: Edit.title;
+                font-size: 16px;
+                font-weight: 600;
+                horizontal-stretch: 1;
+            }
+            IconBtn {
+                icon: Icons.undo-2;
+                tip: "Cofnij, Ctrl+Z";
+                enabled: Edit.can-undo;
+                clicked => { Edit.undo(); }
+            }
+            IconBtn {
+                icon: Icons.redo-2;
+                tip: "Ponów, Ctrl+Y";
+                enabled: Edit.can-redo;
+                clicked => { Edit.redo(); }
+            }
+            Rectangle { width: 4px; }
+            if root.width > 1000px: Btn {
+                kind: "ghost";
+                text: "Zapisz jako nowy klip";
+                clicked => { Edit.finish("copy"); }
+            }
+            Btn {
+                text: "Zapisz";
+                enabled: Edit.dirty;
+                tip: "Oryginał zostaje bez zmian";
+                clicked => { Edit.finish("save"); }
+            }
+            Btn {
+                kind: "pri";
+                text: Edit.share-text;
+                icon: Icons.copy;
+                clicked => { Edit.finish("share"); }
+            }
+        }
+        HorizontalLayout {
+            vertical-stretch: 1;
+            Rectangle {
+                width: 88px;
+                VerticalLayout {
+                    padding: 8px;
+                    spacing: 4px;
+                    alignment: start;
+                    for t in [
+                        { id: "trim", text: "Przytnij", icon: Icons.scissors },
+                        { id: "crop", text: "Kadr", icon: Icons.crop },
+                        { id: "text", text: "Tekst", icon: Icons.type },
+                        { id: "filter", text: "Filtry", icon: Icons.sliders-horizontal },
+                    ]: ToolTab {
+                        text: t.text;
+                        icon: t.icon;
+                        checked: Edit.tool == t.id;
+                        clicked => {
+                            Edit.tool = t.id;
+                            Edit.tool-changed();
+                        }
+                    }
+                }
+            }
+            Rectangle {
+                width: 252px;
+                background: T.shell;
+                border-radius: T.r2;
+                Tools { width: 100%; height: 100%; }
+            }
+            VerticalLayout {
+                padding: 0px;
+                padding-left: 16px;
+                padding-right: 16px;
+                horizontal-stretch: 1;
+                Preview {
+                    vertical-stretch: 1;
+                }
+                HorizontalLayout {
+                    height: 52px;
+                    padding-top: 8px;
+                    padding-bottom: 8px;
+                    spacing: 4px;
+                    Txt {
+                        text: Player.clock(Player.position) + " / " + Player.clock(Edit.duration);
+                        font-size: 13px;
+                        color: T.tx2;
+                        width: 132px;
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    IconBtn {
+                        icon: Icons.step-back;
+                        tip: "Klatka wstecz, ←";
+                        clicked => { Player.step(-1); }
+                    }
+                    IconBtn {
+                        icon: Player.playing ? Icons.pause-fill : Icons.play-fill;
+                        tint: T.tx;
+                        tip: Player.playing ? "Pauza, spacja" : "Odtwórz, spacja";
+                        clicked => { Player.toggle(); }
+                    }
+                    IconBtn {
+                        icon: Icons.step-forward;
+                        tip: "Klatka naprzód, →";
+                        clicked => { Player.step(1); }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    Volume { }
+                }
+            }
+        }
+        Timeline { }
+    }
+}

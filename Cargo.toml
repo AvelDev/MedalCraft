@@ -46,6 +46,9 @@ keyring = { version = "3", features = ["windows-native", "linux-native-sync-pers
 rusqlite = { version = "0.37", features = ["bundled"] }
 slint = { version = "1.19", default-features = false, features = ["std", "backend-winit", "renderer-software", "compat-1-2"] }
 slint-build = "1.19"
+arboard = { version = "3.7", default-features = false }
+cpal = "0.18"
+rfd = "0.17"
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

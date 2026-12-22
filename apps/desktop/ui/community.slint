@@ -1,0 +1,707 @@
+// Home plus the planned community screens. People and posts are sample data.
+import { ScrollView } from "std-widgets.slint";
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { App, Lib, Demo, Post, Person, ClipItem } from "state.slint";
+import { Txt, Icon, Press, Btn, IconBtn, Pill, Field, Empty, Corners, Badge } from "widgets.slint";
+import { ClipCard } from "library.slint";
+
+component SampleTag inherits Rectangle {
+    height: 28px;
+    width: tag.preferred-width;
+    border-radius: T.r;
+    border-width: 1px;
+    border-color: T.line2;
+    tag := HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 7px;
+        VerticalLayout {
+            alignment: center;
+            Icon {
+                size: 14px;
+                source: Icons.flask-conical;
+            }
+        }
+        Txt {
+            text: "Dane przykładowe";
+            font-size: 12.5px;
+            color: T.tx2;
+        }
+    }
+}
+
+component GameIcon inherits Rectangle {
+    in property <image> source;
+    in property <length> size: 20px;
+    width: size;
+    height: size;
+    border-radius: size / 4;
+    Icon {
+        size: root.size * 0.68;
+        source: root.source;
+        color: white;
+    }
+}
+
+component PostCard inherits Rectangle {
+    in property <Post> post;
+    property <length> pic: self.width * 9 / 16;
+    height: pic + 146px;
+    Rectangle {
+        background: T.card;
+        border-radius: T.r2;
+    }
+    Press {
+        height: root.pic;
+        label: root.post.title;
+        clicked => { Demo.act("open", root.post.title); }
+        Image {
+            width: 100%;
+            height: 100%;
+            source: root.post.picture;
+            image-fit: cover;
+        }
+        Badge {
+            x: parent.width - self.width - 8px;
+            y: parent.height - self.height - 8px;
+            width: self.preferred-width;
+            text: root.post.duration;
+        }
+        y: 0;
+    }
+    Corners { }
+    Image {
+        x: 12px;
+        y: root.pic + 12px;
+        width: 34px;
+        height: 34px;
+        source: root.post.avatar;
+    }
+    Txt {
+        x: 56px;
+        y: root.pic + 10px;
+        width: parent.width - 68px;
+        height: 22px;
+        text: root.post.title;
+        font-weight: 600;
+    }
+    Txt {
+        x: 56px;
+        y: root.pic + 32px;
+        width: parent.width - 68px;
+        height: 20px;
+        text: root.post.author + "   " + root.post.when;
+        font-size: 13px;
+        color: T.tx2;
+    }
+    HorizontalLayout {
+        x: 56px;
+        y: root.pic + 56px;
+        height: 20px;
+        spacing: 8px;
+        alignment: start;
+        GameIcon {
+            source: root.post.game-icon;
+            background: root.post.game-color;
+        }
+        Txt {
+            text: root.post.game;
+            font-size: 13px;
+            color: T.tx3;
+        }
+    }
+    HorizontalLayout {
+        x: 4px;
+        y: root.pic + 98px;
+        width: parent.width - 8px;
+        height: 36px;
+        Btn {
+            kind: "ghost";
+            text: root.post.likes;
+            icon: root.post.liked ? Icons.heart-fill : Icons.heart;
+            label: "Polub";
+            clicked => { Demo.act("like", root.post.title); }
+        }
+        Btn {
+            kind: "ghost";
+            text: root.post.comments;
+            icon: Icons.message-circle;
+            label: "Komentarze";
+            clicked => { Demo.act("open", root.post.title); }
+        }
+        Rectangle { horizontal-stretch: 1; }
+        IconBtn {
+            icon: root.post.saved ? Icons.bookmark-fill : Icons.bookmark;
+            tint: root.post.saved ? T.pri-tx : T.tx2;
+            tip: "Zapisz na później";
+            clicked => { Demo.act("save", root.post.title); }
+        }
+    }
+}
+
+component PostGrid inherits Rectangle {
+    in property <[Post]> posts;
+    property <int> columns: max(1, floor((self.width + 18px) / 298px));
+    property <length> cell: (self.width - (columns - 1) * 18px) / columns;
+    property <length> line: cell * 9 / 16 + 164px;
+    height: ceil(posts.length / columns) * line;
+    for p[i] in root.posts: PostCard {
+        x: mod(i, root.columns) * (root.cell + 18px);
+        y: floor(i / root.columns) * root.line;
+        width: root.cell;
+        post: p;
+    }
+}
+
+component PersonLine inherits Rectangle {
+    in property <Person> person;
+    in property <length> size: 34px;
+    HorizontalLayout {
+        spacing: 11px;
+        Rectangle {
+            width: root.size;
+            Image {
+                width: root.size;
+                height: root.size;
+                source: root.person.avatar;
+            }
+            Rectangle {
+                x: root.size - 11px;
+                y: parent.height / 2 + root.size / 2 - 11px;
+                width: 12px;
+                height: 12px;
+                border-radius: 6px;
+                border-width: 2px;
+                border-color: T.shell;
+                background: root.person.online ? T.ok : T.tx3;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Txt {
+                text: root.person.name;
+                font-weight: 600;
+            }
+            Txt {
+                text: root.person.activity;
+                font-size: 12.5px;
+                color: root.person.online ? T.ok : T.tx3;
+            }
+        }
+    }
+}
+
+component FreshLine inherits Press {
+    in property <ClipItem> item;
+    height: 50px;
+    label: "Odtwórz: " + item.title;
+    clicked => { App.act("open", root.item.id); }
+    Rectangle {
+        border-radius: T.r;
+        background: root.hover ? T.up : transparent;
+    }
+    HorizontalLayout {
+        padding: 6px;
+        padding-right: 4px;
+        spacing: 11px;
+        Rectangle {
+            width: 66px;
+            background: #08080a;
+            Image {
+                width: 100%;
+                height: 100%;
+                source: root.item.thumbnail;
+                image-fit: cover;
+            }
+            Corners {
+                radius: 5px;
+                outside: root.hover ? T.up : T.shell;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Txt {
+                text: root.item.title;
+                font-size: 13px;
+                font-weight: 600;
+            }
+            Txt {
+                text: root.item.when;
+                font-size: 12px;
+                color: T.tx3;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            IconBtn {
+                size: 32px;
+                icon-size: 16px;
+                icon: root.item.status == "cloud" ? Icons.link : Icons.copy;
+                tip: root.item.primary;
+                clicked => { App.act("primary", root.item.id); }
+            }
+        }
+    }
+}
+
+export component HomePanel inherits Rectangle {
+    VerticalLayout {
+        padding: 12px;
+        padding-top: 0px;
+        HorizontalLayout {
+            height: 58px;
+            padding-left: 6px;
+            Txt {
+                text: "Znajomi online";
+                font-size: 16px;
+                font-weight: 600;
+                horizontal-stretch: 1;
+            }
+            VerticalLayout {
+                alignment: center;
+                IconBtn {
+                    icon: Icons.users;
+                    tip: "Wszyscy znajomi";
+                    clicked => { App.go("friends"); }
+                }
+            }
+        }
+        Flickable {
+            vertical-stretch: 1;
+            content-height: body.preferred-height;
+            body := VerticalLayout {
+                alignment: start;
+                for p in Demo.people: Rectangle {
+                    height: p.online && p.friend ? 52px : 0px;
+                    visible: self.height > 0px;
+                    if p.online && p.friend: PersonLine {
+                        x: 6px;
+                        width: parent.width - 6px;
+                        person: p;
+                    }
+                }
+                Txt {
+                    text: "  Dane przykładowe";
+                    font-size: 12px;
+                    color: T.tx3;
+                    height: 24px;
+                }
+                Txt {
+                    text: "  Świeże na dysku";
+                    font-size: 13px;
+                    color: T.tx2;
+                    height: 44px;
+                }
+                for c[i] in Lib.recent: Rectangle {
+                    height: i < 4 ? 50px : 0px;
+                    if i < 4: FreshLine {
+                        item: c;
+                    }
+                }
+                if Lib.recent.length == 0: Txt {
+                    text: "Zapisane klipy pojawią się tutaj.";
+                    font-size: 13px;
+                    color: T.tx3;
+                    wrap: word-wrap;
+                }
+            }
+        }
+        Rectangle { height: 10px; }
+        Btn {
+            text: "Otwórz bibliotekę";
+            icon: Icons.clapperboard;
+            clicked => { App.go("library"); }
+        }
+    }
+}
+
+// Home without the community preview: the newest local clips.
+component LocalHome inherits Rectangle {
+    property <length> inner: self.width - 48px;
+    property <int> columns: max(1, floor((inner + 18px) / 298px));
+    property <length> cell: (inner - (columns - 1) * 18px) / columns;
+    property <length> line: cell * 9 / 16 + 130px;
+    HorizontalLayout {
+        x: 24px;
+        y: 18px;
+        width: root.inner;
+        height: 40px;
+        Txt {
+            text: "Ostatnie klipy";
+            font-size: 22px;
+            font-weight: 600;
+            horizontal-stretch: 1;
+        }
+        Btn {
+            text: "Otwórz bibliotekę";
+            icon: Icons.clapperboard;
+            clicked => { App.go("library"); }
+        }
+    }
+    if Lib.recent.length == 0: Empty {
+        icon: Icons.clapperboard;
+        title: "Nie ma jeszcze klipów";
+        text: "W trakcie gry naciśnij " + App.hotkey + ", a ostatnie chwile zapiszą się jako klip.";
+    }
+    if Lib.recent.length > 0: ScrollView {
+        x: 16px;
+        y: 76px;
+        width: parent.width - 16px;
+        height: parent.height - 76px;
+        content-width: self.visible-width;
+        content-height: ceil(Lib.recent.length / root.columns) * root.line;
+        for clip[i] in Lib.recent: ClipCard {
+            x: 8px + mod(i, root.columns) * (root.cell + 18px);
+            y: floor(i / root.columns) * root.line;
+            width: root.cell;
+            item: clip;
+        }
+    }
+}
+
+component Chip inherits Press {
+    in property <string> text;
+    in property <image> icon;
+    in property <color> tint;
+    height: 44px;
+    checkable: true;
+    accessible-role: checkbox;
+    label: text;
+    Rectangle {
+        border-radius: T.r;
+        background: root.checked ? T.pri-bg : root.hover ? T.up : T.card;
+        border-width: 1px;
+        border-color: root.checked ? T.pri-h : T.line;
+    }
+    HorizontalLayout {
+        padding: 7px;
+        padding-right: 14px;
+        spacing: 10px;
+        GameIcon {
+            size: 30px;
+            source: root.icon;
+            background: root.tint;
+        }
+        Txt {
+            text: root.text;
+            font-weight: 500;
+        }
+    }
+}
+
+export component HomeView inherits Rectangle {
+    if !App.community: LocalHome { width: 100%; height: 100%; }
+    if App.community: ScrollView {
+        content-width: self.visible-width;
+        content-height: 148px + grid.height;
+        HorizontalLayout {
+            x: 24px;
+            y: 18px;
+            width: root.width - 48px;
+            height: 36px;
+            spacing: 4px;
+            for t[i] in ["Dla Ciebie", "Obserwowani", "Popularne teraz"]: Pill {
+                text: t;
+                checked: Demo.tab == i;
+                clicked => {
+                    Demo.tab = i;
+                    Demo.refilter();
+                }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            VerticalLayout {
+                alignment: center;
+                SampleTag { }
+            }
+        }
+        Flickable {
+            x: 24px;
+            y: 70px;
+            width: root.width - 48px;
+            height: 44px;
+            content-width: chips.preferred-width;
+            chips := HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                Chip {
+                    text: "Wszystkie";
+                    icon: Icons.gamepad-2;
+                    tint: T.line2;
+                    checked: Demo.game == -1;
+                    clicked => {
+                        Demo.game = -1;
+                        Demo.refilter();
+                    }
+                }
+                for g[i] in Demo.games: Chip {
+                    text: g.name;
+                    icon: g.icon;
+                    tint: g.color;
+                    checked: Demo.game == i;
+                    clicked => {
+                        Demo.game = i;
+                        Demo.refilter();
+                    }
+                }
+            }
+        }
+        grid := PostGrid {
+            x: 24px;
+            y: 132px;
+            width: root.width - 48px;
+            posts: Demo.feed;
+        }
+        if Demo.feed.length == 0: Txt {
+            x: 24px;
+            y: 170px;
+            text: "Brak przykładowych klipów z tej gry.";
+            color: T.tx2;
+        }
+    }
+}
+
+export component FriendsView inherits Rectangle {
+    property <int> tab;
+    ScrollView {
+        content-width: self.visible-width;
+        content-height: page.preferred-height;
+        page := VerticalLayout {
+            padding: 24px;
+            padding-top: 18px;
+            spacing: 12px;
+            alignment: start;
+            HorizontalLayout {
+                Txt {
+                    text: "Znajomi";
+                    font-size: 22px;
+                    font-weight: 600;
+                    horizontal-stretch: 1;
+                }
+                SampleTag { }
+            }
+            Txt {
+                text: "Tak będzie wyglądać lista znajomych. Zaproszenia i wiadomości wymagają serwera, którego jeszcze nie ma.";
+                color: T.tx2;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                spacing: 4px;
+                alignment: start;
+                for t[i] in ["Wszyscy", "Online", "Zaproszenia"]: Pill {
+                    text: t;
+                    checked: root.tab == i;
+                    clicked => { root.tab = i; }
+                }
+            }
+            for p in Demo.people: Rectangle {
+                property <bool> shown: root.tab == 0 ? p.friend : root.tab == 1 ? p.friend && p.online : !p.friend;
+                height: shown ? 64px : 0px;
+                visible: shown;
+                if root.tab != 2 ? p.friend && (root.tab == 0 || p.online) : !p.friend: PersonLine {
+                    height: 64px;
+                    size: 42px;
+                    person: p;
+                }
+                Rectangle {
+                    y: parent.height - 1px;
+                    height: 1px;
+                    background: T.line;
+                }
+            }
+        }
+    }
+}
+
+export component ProfileView inherits Rectangle {
+    ScrollView {
+        content-width: self.visible-width;
+        content-height: 390px + grid.height;
+        Image {
+            x: 0;
+            y: 0;
+            width: root.width;
+            height: 190px;
+            source: Demo.banner;
+            image-fit: cover;
+        }
+        Rectangle {
+            x: 24px;
+            y: 144px;
+            width: 104px;
+            height: 104px;
+            border-radius: 52px;
+            background: T.bg;
+            Image {
+                width: 94px;
+                height: 94px;
+                source: Demo.avatars[1];
+            }
+        }
+        VerticalLayout {
+            x: 148px;
+            y: 204px;
+            width: root.width - 172px;
+            alignment: start;
+            spacing: 6px;
+            HorizontalLayout {
+                Txt {
+                    text: "Kosmaty";
+                    font-size: 22px;
+                    font-weight: 600;
+                    horizontal-stretch: 1;
+                }
+                SampleTag { }
+            }
+            Txt {
+                text: "Gram po pracy, nagrywam głównie wpadki. Najczęściej Strefa 9 i wyścigi.";
+                color: T.tx2;
+                wrap: word-wrap;
+            }
+            Txt {
+                text: "214 obserwujących     63 obserwowanych     18 tys. wyświetleń";
+                font-size: 13px;
+                color: T.tx3;
+            }
+        }
+        Txt {
+            x: 24px;
+            y: 322px;
+            height: 32px;
+            text: "Klipy";
+            font-size: 16px;
+            font-weight: 600;
+        }
+        grid := PostGrid {
+            x: 24px;
+            y: 366px;
+            width: root.width - 48px;
+            posts: Demo.mine;
+        }
+    }
+}
+
+export component PostView inherits Rectangle {
+    HorizontalLayout {
+        x: 0;
+        y: 0;
+        padding: 18px;
+        padding-left: 24px;
+        padding-right: 24px;
+        spacing: 24px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: start;
+            spacing: 14px;
+            picture := Rectangle {
+                height: min(self.width * 9 / 16, root.height - 150px);
+                background: #08080a;
+                Image {
+                    width: 100%;
+                    height: 100%;
+                    source: Demo.post.picture;
+                    image-fit: contain;
+                }
+                Corners { }
+                Rectangle {
+                    y: parent.height - 44px;
+                    width: info.preferred-width + 24px;
+                    height: 32px;
+                    border-radius: T.r;
+                    background: #0b0b0ed0;
+                    info := Txt {
+                        text: "Przykładowy klip, nie ma pliku wideo";
+                        font-size: 13px;
+                    }
+                }
+            }
+            Txt {
+                text: Demo.post.title;
+                font-size: 20px;
+                font-weight: 600;
+            }
+            HorizontalLayout {
+                spacing: 10px;
+                height: 36px;
+                Image {
+                    width: 36px;
+                    source: Demo.post.avatar;
+                }
+                Txt {
+                    text: Demo.post.author + ", " + Demo.post.game + ", " + Demo.post.when;
+                    color: T.tx2;
+                    horizontal-stretch: 1;
+                }
+                Btn {
+                    text: Demo.post.likes;
+                    label: "Polub";
+                    icon: Demo.post.liked ? Icons.heart-fill : Icons.heart;
+                    clicked => { Demo.act("like", Demo.post.title); }
+                }
+            }
+        }
+        VerticalLayout {
+            width: root.width > 1040px ? 320px : 260px;
+            spacing: 12px;
+            HorizontalLayout {
+                height: 32px;
+                Txt {
+                    text: "Komentarze";
+                    font-size: 16px;
+                    font-weight: 600;
+                    horizontal-stretch: 1;
+                }
+                SampleTag { }
+            }
+            Flickable {
+                vertical-stretch: 1;
+                content-height: list.preferred-height;
+                list := VerticalLayout {
+                    alignment: start;
+                    spacing: 14px;
+                    if Demo.comments.length == 0: Txt {
+                        text: "Nikt jeszcze nie skomentował.";
+                        color: T.tx3;
+                    }
+                    for c in Demo.comments: HorizontalLayout {
+                        spacing: 10px;
+                        VerticalLayout {
+                            alignment: start;
+                            Image {
+                                width: 30px;
+                                height: 30px;
+                                source: c.avatar;
+                            }
+                        }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            spacing: 2px;
+                            Txt {
+                                text: c.author + "  " + c.when;
+                                font-size: 12.5px;
+                                color: T.tx3;
+                            }
+                            Txt {
+                                text: c.text;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                }
+            }
+            Field {
+                placeholder: "Napisz komentarz";
+                accepted(t) => {
+                    if (t != "") {
+                        Demo.comment(t);
+                        self.text = "";
+                    }
+                }
+            }
+        }
+    }
+}

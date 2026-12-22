@@ -1,0 +1,720 @@
+import { ScrollView } from "std-widgets.slint";
+import { T, Tip } from "theme.slint";
+import { Icons } from "icons.slint";
+
+export struct MenuItem {
+    id: string,
+    text: string,
+    checked: bool,
+    danger: bool,
+}
+
+export component Txt inherits Text {
+    color: T.tx;
+    font-size: 14px;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+export component Icon inherits Image {
+    in property <length> size: 18px;
+    in property <brush> color: T.tx2;
+    width: size;
+    height: size;
+    image-fit: contain;
+    colorize: color;
+}
+
+// Clickable, focusable base of every control.
+export component Press inherits Rectangle {
+    in property <string> label;
+    in property <string> tip;
+    in property <bool> enabled: true;
+    in property <bool> checkable;
+    in property <bool> checked;
+    in property <length> radius: T.r;
+    in property <bool> tip-right;
+    out property <bool> hover: ta.has-hover && root.enabled;
+    out property <bool> pressed: ta.pressed;
+    callback clicked();
+    callback double-clicked();
+
+    accessible-role: button;
+    accessible-label: label != "" ? label : tip;
+    accessible-enabled: enabled;
+    accessible-checkable: checkable;
+    accessible-checked: checked;
+    accessible-action-default => {
+        root.clicked();
+    }
+
+    changed hover => {
+        if (self.tip != "") {
+            if (self.hover) {
+                Tip.x = self.absolute-position.x + (self.tip-right ? self.width + 8px : self.width / 2);
+                Tip.y = self.absolute-position.y + (self.tip-right ? self.height / 2 - 14px : self.height + 6px);
+                Tip.text = self.tip;
+            } else if (Tip.text == self.tip) {
+                Tip.text = "";
+            }
+        }
+    }
+
+    fs := FocusScope {
+        enabled: root.enabled;
+        focus-on-click: false;
+        key-pressed(e) => {
+            if (e.text == " " || e.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => {
+            Tip.text = "";
+            root.clicked();
+        }
+        double-clicked => {
+            root.double-clicked();
+        }
+    }
+
+    @children
+
+    if fs.has-focus: Rectangle {
+        x: -2px;
+        y: -2px;
+        width: root.width + 4px;
+        height: root.height + 4px;
+        border-width: 2px;
+        border-color: T.focus;
+        border-radius: root.radius + 2px;
+    }
+}
+
+export component Btn inherits Press {
+    in property <string> text;
+    in property <image> icon;
+    // plain | pri | ghost | danger
+    in property <string> kind: "plain";
+    in property <bool> small;
+    horizontal-stretch: 0;
+    height: small ? 30px : 36px;
+    label: text;
+    opacity: root.enabled ? 1 : 0.45;
+
+    Rectangle {
+        border-radius: root.radius;
+        background: root.kind == "pri" ? (root.hover ? T.pri-h : T.pri)
+            : root.kind == "danger" ? (root.hover ? #4a2229 : T.bad-bg)
+            : root.kind == "ghost" ? (root.hover ? T.up : transparent)
+            : (root.hover ? T.up2 : T.up);
+        border-width: root.kind == "plain" ? 1px : 0px;
+        border-color: T.line2;
+        animate background { duration: T.fast; }
+    }
+
+    HorizontalLayout {
+        padding-left: root.small ? 10px : 14px;
+        padding-right: self.padding-left;
+        spacing: 8px;
+        alignment: center;
+        if root.icon.width > 0: VerticalLayout {
+            alignment: center;
+            Icon {
+                size: 16px;
+                source: root.icon;
+                color: label-text.color;
+            }
+        }
+        label-text := Txt {
+            text: root.text;
+            font-size: root.small ? 13px : 14px;
+            font-weight: 600;
+            color: root.kind == "pri" ? white : root.kind == "danger" ? T.bad : T.tx;
+        }
+    }
+}
+
+export component IconBtn inherits Press {
+    in property <image> icon;
+    in property <length> size: 36px;
+    in property <length> icon-size: 18px;
+    in property <brush> tint: root.hover || root.checked ? T.tx : T.tx2;
+    width: size;
+    height: size;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    opacity: root.enabled ? 1 : 0.4;
+    Rectangle {
+        border-radius: root.radius;
+        background: root.checked ? T.up2 : root.hover ? T.up : transparent;
+    }
+    Icon {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        size: root.icon-size;
+        source: root.icon;
+        color: root.tint;
+    }
+}
+
+component MenuRow inherits Press {
+    in property <MenuItem> item;
+    height: 34px;
+    radius: 6px;
+    label: item.text;
+    Rectangle {
+        border-radius: 6px;
+        background: root.hover ? T.up2 : transparent;
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 8px;
+        Txt {
+            text: root.item.text;
+            horizontal-stretch: 1;
+            color: root.item.danger ? T.bad : root.item.checked ? T.pri-tx : T.tx;
+        }
+        if root.item.checked: VerticalLayout {
+            alignment: center;
+            Icon {
+                size: 16px;
+                source: Icons.check;
+                color: T.pri-tx;
+            }
+        }
+    }
+}
+
+export component Menu inherits PopupWindow {
+    in property <[MenuItem]> items;
+    in property <length> max-list-height: 360px;
+    callback picked(string);
+    width: 224px;
+    height: min(list.preferred-height, max-list-height) + 14px;
+    close-policy: close-on-click-outside;
+    Rectangle {
+        background: T.card;
+        border-width: 1px;
+        border-color: T.line2;
+        border-radius: 10px;
+        Flickable {
+            x: 7px;
+            y: 7px;
+            width: parent.width - 14px;
+            height: parent.height - 14px;
+            content-height: list.preferred-height;
+            list := VerticalLayout {
+                alignment: start;
+                for it in root.items: MenuRow {
+                    item: it;
+                    clicked => {
+                        // Closing destroys this row, so it comes last.
+                        root.picked(it.id);
+                        root.close();
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Button with a value and a menu, used by library filters and form selects.
+export component Dropdown inherits Press {
+    in property <string> text;
+    in property <image> icon;
+    in property <[MenuItem]> items;
+    in property <bool> active;
+    in property <bool> framed;
+    in property <bool> align-right;
+    horizontal-stretch: 0;
+    callback picked(string);
+    height: 36px;
+    label: text;
+    clicked => {
+        menu.show();
+    }
+    Rectangle {
+        border-radius: T.r;
+        border-width: root.framed ? 1px : 0px;
+        border-color: T.line2;
+        background: root.hover || menu.is-open ? T.up2 : root.active ? T.pri-bg : root.framed ? T.up : transparent;
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 8px;
+        if root.icon.width > 0: VerticalLayout {
+            alignment: center;
+            Icon {
+                source: root.icon;
+                color: root.active ? T.pri-tx : T.tx2;
+            }
+        }
+        Txt {
+            text: root.text;
+            font-weight: 500;
+            horizontal-stretch: 1;
+            color: root.active ? T.pri-tx : T.tx;
+        }
+        VerticalLayout {
+            alignment: center;
+            Icon {
+                size: 16px;
+                source: Icons.chevron-down;
+            }
+        }
+    }
+    menu := Menu {
+        x: root.align-right ? root.width - self.width : 0px;
+        y: root.height + 6px;
+        items: root.items;
+        picked(id) => {
+            root.picked(id);
+        }
+    }
+}
+
+component SelectRow inherits Press {
+    in property <string> text;
+    in property <bool> current;
+    height: 34px;
+    radius: 6px;
+    label: text;
+    Rectangle {
+        border-radius: 6px;
+        background: root.hover ? T.up2 : transparent;
+    }
+    Txt {
+        x: 10px;
+        width: parent.width - 20px;
+        height: 100%;
+        text: root.text;
+        color: root.current ? T.pri-tx : T.tx;
+    }
+}
+
+export component Select inherits Press {
+    in property <[string]> model;
+    in-out property <int> index;
+    callback picked(int);
+    height: 36px;
+    width: 260px;
+    label: model[index];
+    accessible-role: combobox;
+    clicked => {
+        popup.show();
+    }
+    Rectangle {
+        border-radius: T.r;
+        border-width: 1px;
+        border-color: T.line2;
+        background: root.hover ? T.up2 : T.up;
+    }
+    Txt {
+        x: 12px;
+        width: parent.width - 44px;
+        height: 100%;
+        text: root.model[root.index];
+    }
+    Icon {
+        x: parent.width - 28px;
+        y: 10px;
+        size: 16px;
+        source: Icons.chevron-down;
+    }
+    popup := PopupWindow {
+        y: root.height + 6px;
+        width: root.width;
+        height: min(root.model.length * 34px, 306px) + 14px;
+        close-policy: close-on-click-outside;
+        Rectangle {
+            background: T.card;
+            border-width: 1px;
+            border-color: T.line2;
+            border-radius: 10px;
+            Flickable {
+                x: 7px;
+                y: 7px;
+                width: parent.width - 14px;
+                height: parent.height - 14px;
+                content-height: root.model.length * 34px;
+                for t[i] in root.model: SelectRow {
+                    y: i * 34px;
+                    text: t;
+                    current: i == root.index;
+                    clicked => {
+                        root.index = i;
+                        root.picked(i);
+                        popup.close();
+                    }
+                }
+            }
+        }
+    }
+}
+
+component SegItem inherits Press {
+    in property <string> text;
+    checkable: true;
+    accessible-role: checkbox;
+    radius: 6px;
+    label: text;
+    Rectangle {
+        border-radius: 6px;
+        background: root.checked ? T.up2 : root.hover ? T.up : transparent;
+    }
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        alignment: center;
+        Txt {
+            text: root.text;
+            font-size: 13px;
+            font-weight: 500;
+            color: root.checked ? T.tx : T.tx2;
+        }
+    }
+}
+
+export component Seg inherits Rectangle {
+    in property <[string]> model;
+    in-out property <int> index;
+    callback picked(int);
+    height: 36px;
+    horizontal-stretch: 0;
+    Rectangle {
+        border-radius: T.r;
+        border-width: 1px;
+        border-color: T.line;
+        background: T.shell;
+    }
+    HorizontalLayout {
+        padding: 3px;
+        spacing: 2px;
+        for t[i] in root.model: SegItem {
+            text: t;
+            checked: i == root.index;
+            clicked => {
+                root.index = i;
+                root.picked(i);
+            }
+        }
+    }
+}
+
+export component Switch inherits Press {
+    in-out property <bool> on;
+    callback toggled();
+    width: 40px;
+    height: 24px;
+    radius: 12px;
+    checkable: true;
+    accessible-role: checkbox;
+    checked: on;
+    clicked => {
+        root.on = !root.on;
+        root.toggled();
+    }
+    Rectangle {
+        border-radius: 12px;
+        background: root.on ? T.pri-h : T.up2;
+        border-width: root.on ? 0px : 1px;
+        border-color: T.line2;
+        animate background { duration: T.fast; }
+        Rectangle {
+            x: root.on ? 19px : 3px;
+            y: 3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 9px;
+            background: white;
+            animate x { duration: T.fast; easing: ease-out; }
+        }
+    }
+}
+
+export component Slide inherits Rectangle {
+    in property <string> label;
+    in property <float> minimum: 0;
+    in property <float> maximum: 100;
+    in property <float> step: 1;
+    in property <bool> enabled: true;
+    in-out property <float> value;
+    callback moved(float);
+    callback released(float);
+    property <float> part: clamp((value - minimum) / max(maximum - minimum, 0.001), 0, 1);
+    height: 24px;
+    min-width: 60px;
+    opacity: enabled ? 1 : 0.4;
+    accessible-role: slider;
+    accessible-label: label;
+    accessible-value: value;
+    accessible-value-minimum: minimum;
+    accessible-value-maximum: maximum;
+    accessible-value-step: step;
+
+    function put(v: float) {
+        root.value = clamp(round((v - root.minimum) / root.step) * root.step + root.minimum, root.minimum, root.maximum);
+        root.moved(root.value);
+    }
+
+    fs := FocusScope {
+        enabled: root.enabled;
+        focus-on-click: false;
+        key-pressed(e) => {
+            if (e.text == Key.LeftArrow || e.text == Key.DownArrow) {
+                root.put(root.value - root.step);
+            } else if (e.text == Key.RightArrow || e.text == Key.UpArrow) {
+                root.put(root.value + root.step);
+            } else {
+                return reject;
+            }
+            root.released(root.value);
+            return accept;
+        }
+    }
+    Rectangle {
+        y: 10px;
+        height: 4px;
+        border-radius: 2px;
+        background: T.line2;
+        Rectangle {
+            x: 0;
+            width: parent.width * root.part;
+            border-radius: 2px;
+            background: T.focus;
+        }
+    }
+    Rectangle {
+        x: (parent.width - 14px) * root.part;
+        y: 5px;
+        width: 14px;
+        height: 14px;
+        border-radius: 7px;
+        background: white;
+        border-width: fs.has-focus ? 3px : 0px;
+        border-color: T.focus;
+    }
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        function follow() {
+            root.put(root.minimum + (self.mouse-x - 7px) / max(self.width - 14px, 1px) * (root.maximum - root.minimum));
+        }
+        pointer-event(e) => {
+            if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                self.follow();
+            } else if (e.button == PointerEventButton.left && e.kind == PointerEventKind.up) {
+                root.released(root.value);
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                self.follow();
+            }
+        }
+    }
+}
+
+export component Field inherits Rectangle {
+    in property <string> placeholder;
+    in property <string> label: placeholder;
+    in property <image> icon;
+    in property <bool> clearable;
+    in-out property <string> text <=> input.text;
+    out property <bool> focused: input.has-focus;
+    callback edited(string);
+    callback accepted(string);
+    callback escaped();
+    height: 36px;
+    min-width: 80px;
+    forward-focus: input;
+    public function select-all() {
+        input.select-all();
+    }
+    Rectangle {
+        border-radius: T.r;
+        background: T.shell;
+        border-width: 1px;
+        border-color: input.has-focus ? T.focus : T.line2;
+    }
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: root.clearable && input.text != "" ? 2px : 12px;
+        spacing: 10px;
+        if root.icon.width > 0: VerticalLayout {
+            alignment: center;
+            Icon {
+                source: root.icon;
+            }
+        }
+        Rectangle {
+            clip: true;
+            horizontal-stretch: 1;
+            if input.text == "" && input.preedit-text == "": Txt {
+                width: 100%;
+                height: 100%;
+                text: root.placeholder;
+                color: T.tx3;
+            }
+            input := TextInput {
+                width: 100%;
+                height: 100%;
+                vertical-alignment: center;
+                font-size: 14px;
+                color: T.tx;
+                selection-background-color: T.pri;
+                selection-foreground-color: white;
+                accessible-label: root.label;
+                edited => {
+                    root.edited(self.text);
+                }
+                accepted => {
+                    root.accepted(self.text);
+                }
+                key-pressed(e) => {
+                    if (e.text == Key.Escape) {
+                        root.escaped();
+                        self.clear-focus();
+                        return accept;
+                    }
+                    return reject;
+                }
+            }
+        }
+        if root.clearable && input.text != "": VerticalLayout {
+            alignment: center;
+            IconBtn {
+                size: 30px;
+                icon-size: 14px;
+                icon: Icons.x;
+                tip: "Wyczyść";
+                clicked => {
+                    input.text = "";
+                    root.edited("");
+                }
+            }
+        }
+    }
+}
+
+export component Empty inherits Rectangle {
+    in property <image> icon;
+    in property <string> title;
+    in property <string> text;
+    VerticalLayout {
+        x: 0;
+        y: 0;
+        alignment: center;
+        spacing: 8px;
+        HorizontalLayout {
+            alignment: center;
+            Icon {
+                size: 34px;
+                source: root.icon;
+                color: T.tx3;
+            }
+        }
+        Rectangle { height: 6px; }
+        Txt {
+            text: root.title;
+            font-size: 18px;
+            font-weight: 600;
+            horizontal-alignment: center;
+        }
+        HorizontalLayout {
+            alignment: center;
+            Txt {
+                text: root.text;
+                color: T.tx2;
+                width: min(root.width - 40px, 460px);
+                horizontal-alignment: center;
+                wrap: word-wrap;
+            }
+        }
+        Rectangle { height: 8px; }
+        HorizontalLayout {
+            alignment: center;
+            spacing: 10px;
+            @children
+        }
+    }
+}
+
+// Rounded corners over a picture: the software renderer clips only to rectangles.
+export component Corners inherits Rectangle {
+    in property <color> outside: T.bg;
+    in property <color> line: T.line;
+    in property <length> radius: T.r2;
+    Rectangle {
+        x: -8px;
+        y: -8px;
+        width: parent.width + 16px;
+        height: parent.height + 16px;
+        border-width: 8px;
+        border-radius: root.radius + 8px;
+        border-color: root.outside;
+    }
+    Rectangle {
+        border-width: 1px;
+        border-radius: root.radius;
+        border-color: root.line;
+    }
+}
+
+export component Badge inherits Rectangle {
+    in property <string> text;
+    height: 22px;
+    horizontal-stretch: 0;
+    Rectangle {
+        border-radius: 6px;
+        background: #0b0b0ee0;
+    }
+    HorizontalLayout {
+        padding-left: 7px;
+        padding-right: 7px;
+        Txt {
+            text: root.text;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+    }
+}
+
+export component Pill inherits Press {
+    in property <string> text;
+    in property <int> count: -1;
+    height: 36px;
+    radius: 18px;
+    checkable: true;
+    accessible-role: checkbox;
+    label: text;
+    Rectangle {
+        border-radius: 18px;
+        background: root.checked ? T.tx : root.hover ? T.up : transparent;
+    }
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 7px;
+        Txt {
+            text: root.text;
+            font-weight: 500;
+            color: root.checked ? T.bg : T.tx2;
+        }
+        if root.count >= 0: Txt {
+            text: root.count;
+            font-size: 12px;
+            color: root.checked ? #4b4b57 : T.tx3;
+        }
+    }
+}
