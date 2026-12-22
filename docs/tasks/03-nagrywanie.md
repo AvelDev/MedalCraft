@@ -102,8 +102,28 @@ dźwięku oraz test mikrofonu z odsłuchem przed i po.
 **Pliki:** `crates/capture/src/audio.rs`, `crates/core/src/config.rs`, `apps/desktop/ui/settings.slint`
 
 **Gotowe, gdy**
-- [ ] Filtr nie przesuwa dźwięku względem obrazu i nie dotyka ścieżki gry.
+- [x] Filtr nie przesuwa dźwięku względem obrazu i nie dotyka ścieżki gry.
 - [ ] Zmierzony jest koszt CPU.
+
+**Wyniki (22.12.2026).** Wybrany jest RNNoise w wersji Rust: `nnnoiseless` 0.5.2, licencja BSD-3-Clause (zgodna z GPL-3.0), z modelem Xiph
+w środku. Źródło: https://github.com/jneem/nnnoiseless, treść licencji: `assets/licenses/nnnoiseless.txt`.
+
+Porównanie na syntetycznej mowie z szumem (szum w pauzach / zniekształcenie widma mowy, mniej znaczy lepiej):
+
+| Filtr | Wentylator | Biały szum | Klawiatura | Przesunięcie |
+|---|---|---|---|---|
+| `afftdn`, najlepsze z 6 ustawień dla białego szumu | −0,8 dB / 11,2 dB | −19,6 dB / 11,1 dB | −8,5 dB / 14,3 dB | 25 ms |
+| `arnndn`, model `std` | −22,6 dB / 9,5 dB | −20,3 dB / 10,7 dB | −14,2 dB / 3,0 dB | 10 ms |
+| `nnnoiseless` | −29,0 dB / 9,7 dB | −18,6 dB / 10,5 dB | −11,1 dB / 2,9 dB | 0 po korekcie |
+
+- `arnndn` działa podobnie, ale wymaga osobnego pliku modelu, a repozytorium modeli nie podaje dla niego zwykłej licencji.
+  Oba filtry FFmpeg opóźniają dźwięk. Nasz filtr usuwa swoje opóźnienie co do próbki.
+- Test `noise_reduction_keeps_the_time_and_the_track_of_the_game` koduje obie ścieżki do AAC przy 48 i 44,1 kHz: ścieżka gry jest
+  identyczna co do próbki, a mikrofon przesunięty o najwyżej 3 próbki (0,06 ms).
+- Przełącznik jest domyślnie wyłączony. Próbka z testu mikrofonu zostaje w pamięci i znika po wyjściu z ustawień.
+
+**Zostało dla człowieka:** zmierz koszt procesora przy nagrywaniu z redukcją i bez niej (w trakcie prac komputer był zajęty grą).
+Nagraj próbkę prawdziwym mikrofonem i posłuchaj obu wersji. Odsłuchu nie sprawdzono, bo testy nie mogły odtwarzać dźwięku.
 
 ## 3.5 Nakładka w grze
 

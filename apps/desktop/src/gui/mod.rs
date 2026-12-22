@@ -42,7 +42,7 @@ use std::{
     collections::{HashMap, HashSet, VecDeque},
     path::{Path, PathBuf},
     rc::{Rc, Weak},
-    sync::{Arc, Condvar, Mutex, PoisonError},
+    sync::{Arc, Condvar, Mutex, PoisonError, atomic::AtomicBool},
     time::{Duration, Instant},
 };
 
@@ -289,6 +289,10 @@ struct Gui {
     /// State of the entry when it was last read.
     autostart_on: bool,
     autostart_read: Instant,
+    /// Sample of the microphone without and with the noise reduction.
+    mic_test: Option<[Arc<[f32]>; 2]>,
+    /// Stops the sample that is playing.
+    mic_playing: Option<Arc<AtomicBool>>,
     query: Query,
     columns: usize,
     selected: HashSet<String>,
@@ -891,6 +895,9 @@ impl Gui {
 
     /// Stop what the current view started; unsaved edits become a draft.
     fn leave(&mut self) {
+        if self.place().view == "settings" {
+            self.forget_microphone();
+        }
         self.keep_draft();
         self.editing = None;
         self.viewer.close();
@@ -1984,6 +1991,8 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         config_broken: load_error.is_some(),
         autostart_on: autostart.as_ref().is_some_and(Autostart::enabled),
         autostart_read: Instant::now(),
+        mic_test: None,
+        mic_playing: None,
         autostart,
         query: Query::default(),
         columns: 1,
@@ -2007,6 +2016,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     let background = options.background && gui.starts_hidden();
     gui.set_volume();
     gui.load_form();
+    gui.forget_microphone();
     gui.refresh_library();
     gui.refresh_cloud();
     if let Some(e) = &build_error {

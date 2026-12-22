@@ -392,6 +392,38 @@ export component SettingsView inherits Rectangle {
                     }
                 }
                 Row {
+                    title: "Redukcja szumów";
+                    text: "Tłumi wentylator i klawiaturę. Działa tylko na mikrofonie.";
+                    Switch {
+                        label: "Redukcja szumów";
+                        on <=> Form.noise-reduction;
+                        toggled => { Form.changed(); }
+                    }
+                }
+                if Form.microphone > 0: Row {
+                    title: "Test mikrofonu";
+                    text: Form.mic-text;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        if Form.mic-test == "ready": Btn {
+                            text: "Bez redukcji";
+                            icon: Form.mic-playing == "before" ? Icons.pause : Icons.play;
+                            clicked => { Form.play-microphone("before"); }
+                        }
+                        if Form.mic-test == "ready": Btn {
+                            text: "Z redukcją";
+                            icon: Form.mic-playing == "after" ? Icons.pause : Icons.play;
+                            clicked => { Form.play-microphone("after"); }
+                        }
+                        Btn {
+                            text: Form.mic-test == "idle" ? "Nagraj próbkę" : Form.mic-test == "ready" ? "Od nowa" : "Słucham…";
+                            icon: Icons.mic;
+                            enabled: Form.mic-test != "listening";
+                            clicked => { Form.test-microphone(); }
+                        }
+                    }
+                }
+                Row {
                     title: "Jedna ścieżka w pliku";
                     text: "Miesza grę i mikrofon przy zapisie. Ich głośności nie da się potem rozdzielić.";
                     Switch {

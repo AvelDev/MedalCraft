@@ -24,6 +24,7 @@ prawdziwego konta.
 - „Kopiuj plik” wkłada gotowy klip do schowka, więc na czacie wystarczy Ctrl+V.
 - Zamknięte okno chowa się do zasobnika, a nagrywanie i skrót działają dalej. Program może też startować z systemem (Ustawienia → Aplikacja).
 - Długie nagranie (Shift+F8) zapisuje cały mecz obok klipów. Potem można z niego wyciąć klipy w edytorze.
+- Opcjonalna redukcja szumów mikrofonu z testem przed i po.
 - Opcjonalny limit miejsca. Automatyczne sprzątanie jest domyślnie wyłączone, a przed włączeniem pokazuje, co zniknie.
 - Zrzut ekranu (Ctrl+F8) zapisuje PNG w pełnej rozdzielczości, także bez włączonego nagrywania.
 - Dźwięk potwierdza zapis klipu w grze, a inny oznacza błąd. Przy schowanym oknie przychodzi też powiadomienie.
@@ -70,6 +71,7 @@ obsługuje operacje sterujące i I/O, a natywne pętle capture mają własne wą
 Licencja projektu: GPL-3.0-or-later. Pełny tekst: [LICENSE](LICENSE).
 Dobór dystrybuowanego FFmpeg i zależności wymaga zachowania ich licencji;
 sterowniki i SDK producentów GPU nie są częścią repozytorium.
+Redukcja szumów używa nnnoiseless (RNNoise, BSD-3-Clause): [assets/licenses/nnnoiseless.txt](assets/licenses/nnnoiseless.txt).
 
 ## 2. Struktura repozytorium
 

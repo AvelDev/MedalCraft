@@ -17,7 +17,17 @@ use medalcraft_engine::{
 };
 use medalcraft_platform::autostart::Autostart;
 use slint::{ComponentHandle, SharedString, platform::Key};
-use std::time::{Duration, Instant};
+use std::{
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
+    time::{Duration, Instant},
+};
+
+const MIC_TEST: Duration = Duration::from_secs(5);
+/// Loudest sample of a microphone that hears nothing.
+const SILENT: f32 = 0.003;
 
 /// Chord text such as `Ctrl+Shift+F8`; empty for keys that cannot be a global hotkey.
 fn chord(key: &str, ctrl: bool, alt: bool, shift: bool, meta: bool) -> String {
@@ -94,6 +104,7 @@ impl Gui {
         f.set_trash_days(v.trash_days);
         f.set_game_audio(v.game_audio);
         f.set_microphone(v.microphone);
+        f.set_noise_reduction(v.noise_reduction);
         f.set_mix(v.mix_audio);
         f.set_directory(v.directory.into());
         f.set_cloud(v.cloud_enabled);
@@ -139,6 +150,7 @@ impl Gui {
             trash_days: f.get_trash_days(),
             game_audio: f.get_game_audio(),
             microphone: f.get_microphone(),
+            noise_reduction: f.get_noise_reduction(),
             mix_audio: f.get_mix(),
             directory: f.get_directory().to_string(),
             cloud_enabled: f.get_cloud(),
@@ -290,6 +302,73 @@ impl Gui {
         self.toast("ok", "Zapisano ustawienia.", None);
     }
 
+    /// Record a sample of the chosen microphone and prepare both versions.
+    fn test_microphone(&mut self) {
+        self.stop_microphone();
+        let f = self.ui.global::<Form>();
+        f.set_mic_test("listening".into());
+        f.set_mic_text("Mów normalnie przez 5 sekund.".into());
+        let settings = self.read_form();
+        std::thread::spawn(move || {
+            let result = medalcraft_runtime::test_microphone(&settings, MIC_TEST);
+            post(move |g| {
+                let heard = result.map(|test| {
+                    let loud = test.before.iter().any(|s| s.abs() > SILENT);
+                    g.mic_test = Some([test.before.into(), test.after.into()]);
+                    loud
+                });
+                if g.place().view != "settings" {
+                    g.forget_microphone();
+                    return;
+                }
+                let f = g.ui.global::<Form>();
+                f.set_mic_test(if heard.is_ok() { "ready" } else { "idle" }.into());
+                f.set_mic_text(text::microphone_test(heard).into());
+            });
+        });
+    }
+
+    pub(super) fn stop_microphone(&mut self) {
+        if let Some(stop) = self.mic_playing.take() {
+            stop.store(true, Ordering::Release);
+        }
+        self.ui
+            .global::<Form>()
+            .set_mic_playing(SharedString::default());
+    }
+
+    fn play_microphone(&mut self, which: &str) {
+        let same = self.ui.global::<Form>().get_mic_playing() == which;
+        self.stop_microphone();
+        let Some([before, after]) = self.mic_test.as_ref().filter(|_| !same) else {
+            return;
+        };
+        let samples = Arc::clone(if which == "after" { after } else { before });
+        let stop = Arc::new(AtomicBool::new(false));
+        self.mic_playing = Some(Arc::clone(&stop));
+        self.ui.global::<Form>().set_mic_playing(which.into());
+        sound::play_samples(samples, Arc::clone(&stop), move || {
+            post(move |g| {
+                // Another one may be playing already.
+                if g.mic_playing
+                    .as_ref()
+                    .is_some_and(|s| Arc::ptr_eq(s, &stop))
+                {
+                    g.stop_microphone();
+                }
+            });
+        });
+    }
+
+    /// The sample is only for this visit to the settings.
+    pub(super) fn forget_microphone(&mut self) {
+        self.stop_microphone();
+        self.mic_test = None;
+        let f = self.ui.global::<Form>();
+        f.set_mic_test("idle".into());
+        f.set_mic_text(text::MICROPHONE_HINT.into());
+    }
+
     pub(super) fn refresh_cloud(&self) {
         let cloud = &self.status.cloud;
         let f = self.ui.global::<Form>();
@@ -343,6 +422,8 @@ pub fn connect(ui: &MainWindow) {
     f.on_reset(|| with(|g| g.load_form()));
     f.on_pick_folder(pick_folder);
     f.on_clear_renders(|| with(|g| g.send(Command::ClearRenders)));
+    f.on_test_microphone(|| with(Gui::test_microphone));
+    f.on_play_microphone(|which| with(|g| g.play_microphone(&which)));
     f.on_try_sound(|| {
         with(|g| {
             let volume = g.ui.global::<Form>().get_save_sound_volume();

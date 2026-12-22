@@ -117,6 +117,18 @@ pub fn cleaned(trashed: usize, purged: usize) -> String {
     }
 }
 
+pub const MICROPHONE_HINT: &str =
+    "Nagra 5 sekund, żeby porównać dźwięk bez redukcji i z redukcją. Próbka nie trafia na dysk.";
+
+/// `Ok(false)`: the recording is silent.
+pub fn microphone_test(heard: medalcraft_core::Result<bool>) -> String {
+    match heard {
+        Ok(true) => "Odtwórz obie wersje i porównaj.".into(),
+        Ok(false) => "Mikrofon nic nie usłyszał. Sprawdź, czy nie jest wyciszony.".into(),
+        Err(e) => format!("Nie udało się nagrać: {}", translate(&e.to_string())),
+    }
+}
+
 /// Polish plural: 1 klip, 2–4 klipy, 5+ klipów (12–14 use the genitive form).
 fn plural(n: usize, [one, few, many]: [&str; 3]) -> String {
     let word = match (n % 10, n % 100) {
@@ -309,7 +321,11 @@ pub fn translate(message: &str) -> String {
 /// Replace the end of a message from a known cause on; what precedes it, such as a file
 /// name, stays.
 fn translate_cause(message: &str) -> String {
-    const CAUSES: [(&str, &str); 9] = [
+    const CAUSES: [(&str, &str); 10] = [
+        (
+            "backend error: the microphone gave no sound",
+            "Mikrofon nie wysłał dźwięku.",
+        ),
         (
             "backend error: no picture to take",
             "Nie ma obrazu do zapisania. Okno gry może być zminimalizowane.",

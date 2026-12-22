@@ -39,6 +39,7 @@ separate_tracks = true
 include_process_children = true
 game_audio = "system"        # "application" (Windows build >= 20348) | "system" | "off"
 microphone = "off"           # "off" | "default" | device id/name
+noise_reduction = false      # RNNoise on the microphone track
 bitrate = 160000
 
 [detection]

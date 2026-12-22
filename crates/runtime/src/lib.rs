@@ -2,6 +2,7 @@
 //! on this OS/build and wires them into `EngineServices`.
 use medalcraft_capture::{
     audio::{FfmpegAudioEncoder, TestToneAudioCapturer},
+    denoise,
     edit::FfmpegClipEditor,
     encoder::encoder_name,
     ffmpeg::Ffmpeg,
@@ -12,9 +13,9 @@ use medalcraft_capture::{
     video::FfmpegVideoCapturer,
 };
 use medalcraft_core::{
-    Result,
+    Error, Result,
     audio::AudioCapturer,
-    config::{Settings, TargetMode},
+    config::{GameAudio, Settings, TargetMode},
     video::{EncoderBackend, HardwareEncoder},
 };
 use medalcraft_engine::{EngineServices, config::clip_directory};
@@ -23,6 +24,7 @@ use medalcraft_platform::{
 };
 use std::{path::Path, sync::Arc, time::Duration};
 
+pub use medalcraft_capture::denoise::RATE as MICROPHONE_RATE;
 pub use medalcraft_engine as engine;
 
 fn audio_capturer(settings: &Settings, ffmpeg: &Ffmpeg) -> Box<dyn AudioCapturer> {
@@ -71,10 +73,8 @@ pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
         video: Box::new(video),
         audio: audio_capturer(settings, &ffmpeg),
         audio_encoder: Box::new(move |s: &Settings| {
-            Box::new(FfmpegAudioEncoder::new(
-                encoder_ffmpeg.clone(),
-                s.audio.bitrate,
-            ))
+            let encoder = FfmpegAudioEncoder::new(encoder_ffmpeg.clone(), s.audio.bitrate);
+            Box::new(encoder.with_noise_reduction(s.audio.noise_reduction))
         }),
         detector: Box::new(|s: &Settings| {
             let catalog = GameCatalog::new(&s.detection.extra_games, &s.detection.ignored);
@@ -147,6 +147,54 @@ pub fn probe(settings: &Settings) -> ProbeReport {
     report
 }
 
+/// A short recording of the microphone, mono at `denoise::RATE`. It never reaches the disk.
+#[derive(Clone, Debug, Default)]
+pub struct MicrophoneTest {
+    pub before: Vec<f32>,
+    pub after: Vec<f32>,
+}
+
+/// Listen to the microphone of these settings; blocks for `length` and a moment more.
+/// The test picture gets a test tone instead.
+pub fn test_microphone(settings: &Settings, length: Duration) -> Result<MicrophoneTest> {
+    let mut settings = settings.clone();
+    settings.audio.game_audio = GameAudio::Off;
+    let routes = medalcraft_engine::policy::audio_routes(&settings, None, None);
+    if routes.is_empty() {
+        return Err(Error::config("no microphone is selected"));
+    }
+    let mut capturer = audio_capturer(&settings, &locate_ffmpeg(&settings)?);
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(1)
+        .enable_all()
+        .build()?;
+    runtime.block_on(async {
+        capturer.separate_tracks(routes)?;
+        let (tx, mut rx) = tokio::sync::mpsc::channel(1024);
+        let cancel = tokio_util::sync::CancellationToken::new();
+        capturer.capture_app_audio(tx, cancel.clone()).await?;
+        let (mut samples, mut format) = (Vec::new(), None);
+        let listening = async {
+            while let Some(p) = rx.recv().await {
+                let own = (p.sample_rate, p.channels);
+                if *format.get_or_insert(own) == own {
+                    samples.extend_from_slice(&p.samples);
+                }
+            }
+        };
+        let _ = tokio::time::timeout(length, listening).await;
+        cancel.cancel();
+        capturer.stop().await?;
+        let Some((rate, channels)) = format else {
+            return Err(Error::backend("the microphone gave no sound"));
+        };
+        Ok(MicrophoneTest {
+            before: denoise::whole(&samples, rate, channels, false),
+            after: denoise::whole(&samples, rate, channels, true),
+        })
+    })
+}
+
 /// Google Drive uploads (`cloud` feature); the engine opens them when settings enable it.
 #[cfg(feature = "cloud")]
 mod cloud {
@@ -197,5 +245,25 @@ mod cloud {
             .await;
             Ok(Some(manager))
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_microphone_test_gives_both_versions() {
+        let mut settings = Settings::default();
+        settings.capture.target = TargetMode::TestPattern;
+        if locate_ffmpeg(&settings).is_err() {
+            return;
+        }
+        let length = Duration::from_millis(600);
+        assert!(test_microphone(&settings, length).is_err(), "off");
+        settings.audio.microphone = "default".into();
+        let test = test_microphone(&settings, length).unwrap();
+        assert_eq!(test.before.len(), test.after.len());
+        assert!(test.before.len() > 20_000, "{}", test.before.len());
     }
 }

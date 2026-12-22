@@ -60,6 +60,10 @@ Zrzut ekranu robi osobny, krótki proces FFmpeg z tym samym źródłem co nagran
 Działa więc bez sesji i jej nie przerywa. PNG pojawia się w folderze gry dopiero jako cały plik. W bibliotece
 rekord ma typ (klip, nagranie, zrzut); brak typu w starych metadanych oznacza klip. Obcych plików PNG biblioteka nie pokazuje.
 
+Redukcja szumów (`denoise.rs`, RNNoise) działa w wątku, który karmi koder AAC, i tylko na ścieżce mikrofonu.
+Opóźnienie sieci jest usuwane przed kodowaniem, więc znaczniki czasu się nie zmieniają. Kolejka przed koderem mieści 10 s dźwięku,
+żeby chwilowy brak procesora nie zostawiał ciszy.
+
 Co kilka sekund silnik czyta wolne miejsce, a po zapisie i co 10 minut sprawdza limit (`storage.rs`). Automatyczne
 sprzątanie jest domyślnie wyłączone. Wybór klipów jest osobną funkcją bez skutków ubocznych, używaną też do podglądu.
 

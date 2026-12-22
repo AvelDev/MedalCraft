@@ -39,19 +39,48 @@ impl Sound {
 pub fn play(sound: Sound, percent: u8) {
     let thread = std::thread::Builder::new().name("medalcraft-sound".into());
     let _ = thread.spawn(move || {
-        if let Err(e) = play_on(&DefaultOutput, sound, percent) {
+        if let Err(e) = play_signal(&DefaultOutput, sound, percent) {
             tracing::debug!(error = %e, "no signal sound");
         }
     });
 }
 
-fn play_on(
+/// Mono samples at `RATE` as they are; `done` runs at the end, also after `stop`.
+pub fn play_samples(
+    samples: Arc<[f32]>,
+    stop: Arc<AtomicBool>,
+    done: impl FnOnce() + Send + 'static,
+) {
+    let thread = std::thread::Builder::new().name("medalcraft-sample".into());
+    let _ = thread.spawn(move || {
+        if let Err(e) = play_on(&DefaultOutput, &samples, 1.0, &stop) {
+            tracing::warn!(error = %e, "cannot play the sample");
+        }
+        done();
+    });
+}
+
+fn play_signal(
     output: &dyn Output,
     sound: Sound,
     percent: u8,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let gain = (f32::from(percent.min(100)) / 100.0).powi(2);
-    let samples = sound.samples();
+    play_on(
+        output,
+        &sound.samples().into(),
+        gain,
+        &AtomicBool::new(false),
+    )
+}
+
+fn play_on(
+    output: &dyn Output,
+    samples: &Arc<[f32]>,
+    gain: f32,
+    stop: &AtomicBool,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let samples = Arc::clone(samples);
     let (rate, channels) = output.format()?;
     let step = f64::from(RATE) / f64::from(rate);
     let length = Duration::from_secs_f64(samples.len() as f64 / f64::from(RATE));
@@ -76,11 +105,16 @@ fn play_on(
     )?;
     // A stuck device must not keep the thread.
     let limit = Instant::now() + length + Duration::from_secs(2);
-    while !ended.load(Ordering::Acquire) && !lost.load(Ordering::Acquire) && Instant::now() < limit
+    while !ended.load(Ordering::Acquire)
+        && !lost.load(Ordering::Acquire)
+        && !stop.load(Ordering::Acquire)
+        && Instant::now() < limit
     {
         std::thread::sleep(Duration::from_millis(10));
     }
-    std::thread::sleep(TAIL);
+    if !stop.load(Ordering::Acquire) {
+        std::thread::sleep(TAIL);
+    }
     Ok(())
 }
 
@@ -120,7 +154,7 @@ mod tests {
             rate,
             heard: Mutex::default(),
         };
-        play_on(&tape, sound, percent).unwrap();
+        play_signal(&tape, sound, percent).unwrap();
         tape.heard.into_inner().unwrap()
     }
 

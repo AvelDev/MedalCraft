@@ -202,6 +202,8 @@ pub struct AudioSettings {
     pub game_audio: GameAudio,
     /// "off", "default" or a device identifier reported by the backend.
     pub microphone: String,
+    /// Only for the microphone.
+    pub noise_reduction: bool,
     pub bitrate: u32,
 }
 
@@ -212,6 +214,7 @@ impl Default for AudioSettings {
             include_process_children: true,
             game_audio: GameAudio::System,
             microphone: "off".into(),
+            noise_reduction: false,
             bitrate: 160_000,
         }
     }

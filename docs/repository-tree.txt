@@ -49,6 +49,8 @@ MedalCraft/
 │   │   ├── Inter-Medium.ttf
 │   │   ├── Inter-Regular.ttf
 │   │   └── Inter-SemiBold.ttf
+│   ├── licenses/
+│   │   └── nnnoiseless.txt
 │   └── sounds/
 │       ├── failed.wav
 │       ├── make.py
@@ -64,6 +66,7 @@ MedalCraft/
 │   │   │   │   └── mux.rs
 │   │   │   ├── audio.rs
 │   │   │   ├── bitstream.rs
+│   │   │   ├── denoise.rs
 │   │   │   ├── edit.rs
 │   │   │   ├── encoder.rs
 │   │   │   ├── ffmpeg.rs

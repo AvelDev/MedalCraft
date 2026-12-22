@@ -1,6 +1,7 @@
 //! Audio: PCM → AAC encoder worker, a synthetic tone source and an FFmpeg-device source.
 use crate::{
     bitstream::AdtsSplitter,
+    denoise::{self, Denoiser},
     ffmpeg::{Ffmpeg, StderrTail},
 };
 use async_trait::async_trait;
@@ -57,26 +58,29 @@ struct TrackEncoder {
     base: Duration,
     written_frames: u64,
     dropped_chunks: u64,
-    pcm: Option<std_mpsc::SyncSender<Vec<u8>>>,
+    pcm: Option<std_mpsc::SyncSender<Vec<f32>>>,
     child: Child,
     writer: Option<JoinHandle<()>>,
     reader: Option<JoinHandle<()>>,
 }
 
 impl TrackEncoder {
+    /// The first packet sets the format and the start of the track.
     fn spawn(
         ffmpeg: &Ffmpeg,
-        track: TrackId,
-        sample_rate: u32,
-        channels: u16,
-        base: Duration,
+        first: &AudioPacket,
         bitrate: u32,
+        denoise: bool,
         output: mpsc::Sender<EncodedPacket>,
     ) -> Result<Self> {
+        let (track, base) = (first.track, first.pts);
+        let (sample_rate, channels) = (first.sample_rate, first.channels);
+        let mut denoiser = denoise.then(|| Denoiser::new(sample_rate, channels));
+        let encoded_rate = if denoise { denoise::RATE } else { sample_rate };
         let mut child = ffmpeg
             .command()
             .args(["-loglevel", "error", "-nostdin", "-f", "f32le", "-ar"])
-            .arg(sample_rate.to_string())
+            .arg(encoded_rate.to_string())
             .arg("-ac")
             .arg(channels.to_string())
             .args(["-i", "pipe:0", "-c:a", "aac", "-b:a"])
@@ -90,14 +94,25 @@ impl TrackEncoder {
         let mut stdin = child.stdin.take().expect("stdin piped");
         let mut stdout = child.stdout.take().expect("stdout piped");
         StderrTail::default().spawn_reader(child.stderr.take().expect("stderr piped"));
-        let (pcm_tx, pcm_rx) = std_mpsc::sync_channel::<Vec<u8>>(64);
+        let (pcm_tx, pcm_rx) = std_mpsc::sync_channel::<Vec<f32>>(64);
         let writer = std::thread::Builder::new()
             .name("audio-enc-in".into())
             .spawn(move || {
+                let mut write = |samples: &[f32]| {
+                    let bytes: Vec<u8> = samples.iter().flat_map(|s| s.to_le_bytes()).collect();
+                    stdin.write_all(&bytes).is_ok()
+                };
                 for chunk in pcm_rx {
-                    if stdin.write_all(&chunk).is_err() {
-                        break;
+                    let ok = match &mut denoiser {
+                        Some(d) => write(&d.process(&chunk)),
+                        None => write(&chunk),
+                    };
+                    if !ok {
+                        return;
                     }
+                }
+                if let Some(d) = denoiser {
+                    write(&d.finish());
                 }
                 // Dropping stdin lets FFmpeg flush the final frames and exit.
             })
@@ -108,7 +123,7 @@ impl TrackEncoder {
                 let mut splitter = AdtsSplitter::default();
                 let mut samples_out: u64 = 0;
                 let mut buf = vec![0u8; 16 * 1024];
-                let rate = u64::from(sample_rate.max(1));
+                let rate = u64::from(encoded_rate.max(1));
                 loop {
                     let n = match stdout.read(&mut buf) {
                         Ok(0) | Err(_) => break,
@@ -166,9 +181,8 @@ impl TrackEncoder {
         if frames == 0 {
             return;
         }
-        let bytes: Vec<u8> = samples.iter().flat_map(|s| s.to_le_bytes()).collect();
         if let Some(pcm) = &self.pcm {
-            match pcm.try_send(bytes) {
+            match pcm.try_send(samples.to_vec()) {
                 Ok(()) => self.written_frames += frames,
                 // Not advancing the counter turns this into a gap filled with silence later.
                 Err(_) => self.dropped_chunks += 1,
@@ -234,6 +248,7 @@ impl TrackEncoder {
 pub struct FfmpegAudioEncoder {
     ffmpeg: Ffmpeg,
     bitrate: u32,
+    denoise: bool,
     running: Option<(CancellationToken, tokio::task::JoinHandle<()>)>,
 }
 
@@ -242,8 +257,15 @@ impl FfmpegAudioEncoder {
         Self {
             ffmpeg,
             bitrate,
+            denoise: false,
             running: None,
         }
+    }
+
+    /// Reduce the noise of the microphone track; other tracks stay as they are.
+    pub fn with_noise_reduction(mut self, on: bool) -> Self {
+        self.denoise = on;
+        self
     }
 }
 
@@ -256,6 +278,7 @@ async fn finish_all(tracks: &mut HashMap<TrackId, TrackEncoder>) {
 async fn dispatch(
     ffmpeg: Ffmpeg,
     bitrate: u32,
+    denoise: bool,
     mut input: mpsc::Receiver<AudioPacket>,
     output: mpsc::Sender<EncodedPacket>,
     cancel: CancellationToken,
@@ -279,11 +302,9 @@ async fn dispatch(
                 if let std::collections::hash_map::Entry::Vacant(slot) = tracks.entry(packet.track) {
                     match TrackEncoder::spawn(
                         &ffmpeg,
-                        packet.track,
-                        packet.sample_rate,
-                        packet.channels,
-                        packet.pts,
+                        &packet,
                         bitrate,
+                        denoise && packet.track == TrackId::MICROPHONE,
                         output.clone(),
                     ) {
                         Ok(t) => {
@@ -329,6 +350,7 @@ impl AudioEncoder for FfmpegAudioEncoder {
         let task = tokio::spawn(dispatch(
             self.ffmpeg.clone(),
             self.bitrate,
+            self.denoise,
             input,
             output,
             stop.clone(),
@@ -747,5 +769,98 @@ mod tests {
         assert!(got.windows(2).all(|w| w[1].pts > w[0].pts));
         assert_eq!(got[0].frames(), CHUNK_FRAMES);
         assert_eq!(got[0].duration(), Duration::from_millis(10));
+    }
+
+    /// Both tracks get the same speech with noise at the same moments.
+    async fn encoded(ffmpeg: &Ffmpeg, reduce: bool, rate: u32) -> HashMap<TrackId, Vec<f32>> {
+        use crate::denoise::tests::{hiss, voice};
+        let clean = voice(rate, 3.0);
+        let noise = hiss(clean.len(), 0.02);
+        let noisy: Vec<f32> = clean.iter().zip(&noise).map(|(a, b)| a + b).collect();
+        let mut encoder =
+            FfmpegAudioEncoder::new(ffmpeg.clone(), 160_000).with_noise_reduction(reduce);
+        let (tx, rx) = mpsc::channel(4096);
+        let (out_tx, mut out) = mpsc::channel(4096);
+        encoder
+            .start(rx, out_tx, CancellationToken::new())
+            .await
+            .unwrap();
+        let block = rate as usize / 100;
+        // In the future, so that no silence is added while the test runs.
+        let start = SessionClock::now() + Duration::from_secs(60);
+        for (i, part) in noisy.chunks(block).enumerate() {
+            for track in [TrackId::GAME_AUDIO, TrackId::MICROPHONE] {
+                let packet = AudioPacket {
+                    track,
+                    pts: start + Duration::from_millis(10 * i as u64),
+                    sample_rate: rate,
+                    channels: 1,
+                    samples: Arc::from(part),
+                };
+                tx.send(packet).await.unwrap();
+            }
+            tokio::time::sleep(Duration::from_millis(3)).await;
+        }
+        drop(tx);
+        let mut streams: HashMap<TrackId, Vec<u8>> = HashMap::new();
+        let mut last: HashMap<TrackId, Duration> = HashMap::new();
+        while let Some(p) = out.recv().await {
+            if let std::collections::hash_map::Entry::Vacant(first) = last.entry(p.track) {
+                assert_eq!(p.pts, start);
+                first.insert(p.pts);
+            }
+            last.insert(p.track, p.pts);
+            streams.entry(p.track).or_default().extend(&p.data[..]);
+        }
+        encoder.stop().await.unwrap();
+        let ends: Vec<i128> = last.values().map(|d| d.as_millis() as i128).collect();
+        assert!((ends[0] - ends[1]).abs() <= 25, "{ends:?}");
+        let mut tracks = HashMap::new();
+        for (track, bytes) in streams {
+            let dir = tempfile::tempdir().unwrap();
+            let file = dir.path().join("a.aac");
+            std::fs::write(&file, bytes).unwrap();
+            let raw = ffmpeg
+                .command()
+                .args(["-loglevel", "error", "-i"])
+                .arg(&file)
+                .args(["-f", "f32le", "-ar", "48000", "-ac", "1", "pipe:1"])
+                .output()
+                .unwrap()
+                .stdout;
+            let own_rate = match track == TrackId::MICROPHONE && reduce {
+                true => denoise::RATE,
+                false => rate,
+            };
+            // The priming samples of AAC; the time stamps already leave them out.
+            let priming = AAC_FRAME * denoise::RATE / own_rate;
+            let samples = raw
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|b| f32::from_le_bytes(*b));
+            tracks.insert(track, samples.skip(priming as usize).collect());
+        }
+        tracks
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn noise_reduction_keeps_the_time_and_the_track_of_the_game() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            return;
+        };
+        for rate in [48_000, 44_100] {
+            let plain = encoded(&ffmpeg, false, rate).await;
+            let reduced = encoded(&ffmpeg, true, rate).await;
+            let game = &reduced[&TrackId::GAME_AUDIO];
+            assert!(
+                game == &plain[&TrackId::GAME_AUDIO],
+                "the game track changed"
+            );
+            let mic = &reduced[&TrackId::MICROPHONE];
+            assert!(mic != &plain[&TrackId::MICROPHONE]);
+            let moved = crate::denoise::tests::shift(game, mic);
+            assert!(moved.abs() <= 3, "{rate}: {moved} samples");
+        }
     }
 }

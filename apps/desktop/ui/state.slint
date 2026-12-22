@@ -286,6 +286,14 @@ export global Form {
     in-out property <string> screenshot-hotkey;
     in-out property <int> game-audio;
     in-out property <int> microphone;
+    in-out property <bool> noise-reduction;
+    // idle | listening | ready
+    in property <string> mic-test: "idle";
+    in property <string> mic-text;
+    // before | after | empty
+    in property <string> mic-playing;
+    callback test-microphone();
+    callback play-microphone(string);
     in-out property <bool> mix;
     in-out property <string> directory;
     in-out property <bool> cloud;

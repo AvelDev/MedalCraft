@@ -27,6 +27,7 @@ pub struct FormValues {
     pub trash_days: i32,
     pub game_audio: i32,
     pub microphone: i32,
+    pub noise_reduction: bool,
     pub mix_audio: bool,
     pub directory: String,
     pub cloud_enabled: bool,
@@ -133,6 +134,7 @@ pub fn from_settings(
             &s.audio.game_audio,
         ),
         microphone,
+        noise_reduction: s.audio.noise_reduction,
         mix_audio: s.clips.mix_audio_on_export,
         directory: s.clips.directory.display().to_string(),
         cloud_enabled: s.cloud.enabled,
@@ -211,6 +213,7 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
             .and_then(|i| microphones.get(i))
             .map_or_else(|| "default".into(), |(id, _)| id.clone()),
     };
+    s.audio.noise_reduction = f.noise_reduction;
     s.clips.mix_audio_on_export = f.mix_audio;
     s.clips.directory = PathBuf::from(f.directory.trim());
     s.cloud.enabled = f.cloud_enabled;
@@ -254,6 +257,7 @@ mod tests {
         s.capture.height = 0;
         s.audio.game_audio = GameAudio::Off;
         s.audio.microphone = "{id-2}".into();
+        s.audio.noise_reduction = true;
         s.ui.community_preview = false;
         s.ui.on_close = CloseAction::Quit;
         s.ui.save_sound = false;
