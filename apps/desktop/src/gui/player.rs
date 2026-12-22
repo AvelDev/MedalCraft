@@ -674,10 +674,10 @@ impl Task {
     }
 }
 
-type Fill = Box<dyn FnMut(&mut [f32]) + Send>;
+pub(super) type Fill = Box<dyn FnMut(&mut [f32]) + Send>;
 
 /// Where the sound goes; tests replace the real device.
-trait Output: Send + Sync {
+pub(super) trait Output: Send + Sync {
     /// Sample rate and number of channels.
     fn format(&self) -> Result<(u32, usize), BoxError>;
     /// Plays until the returned value is dropped; sets `lost` when a new start is needed.
@@ -685,7 +685,7 @@ trait Output: Send + Sync {
 }
 
 /// The default output device at the moment of each start.
-struct DefaultOutput;
+pub(super) struct DefaultOutput;
 
 impl DefaultOutput {
     fn device() -> Result<cpal::Device, BoxError> {

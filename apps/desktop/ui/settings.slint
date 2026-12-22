@@ -306,6 +306,7 @@ export component SettingsView inherits Rectangle {
                 }
             }
             if Form.section == "audio": VerticalLayout {
+                Head { text: "Na nagraniu"; }
                 Row {
                     title: "Dźwięk gry";
                     text: "„Tylko gra” pomija Discorda i muzykę. Wymaga Windows 11 lub Server 2022.";
@@ -333,6 +334,37 @@ export component SettingsView inherits Rectangle {
                         label: "Jedna ścieżka w pliku";
                         on <=> Form.mix;
                         toggled => { Form.changed(); }
+                    }
+                }
+                Head { text: "Sygnał zapisu"; }
+                Row {
+                    title: "Dźwięk po zapisie klipu";
+                    text: Form.save-sound && Form.game-audio == 0 ? "Po błędzie zabrzmi inny. Przy dźwięku „Cały system” sygnał nagrywa się i może trafić do następnego klipu. „Tylko gra” go pomija." : "Po błędzie zabrzmi inny.";
+                    Switch {
+                        label: "Dźwięk po zapisie klipu";
+                        on <=> Form.save-sound;
+                        toggled => { Form.changed(); }
+                    }
+                }
+                if Form.save-sound: Row {
+                    title: "Głośność sygnału";
+                    HorizontalLayout {
+                        spacing: 12px;
+                        Btn {
+                            text: "Posłuchaj";
+                            clicked => { Form.try-sound(); }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Amount {
+                                label: "Głośność sygnału";
+                                minimum: 5;
+                                maximum: 100;
+                                step: 5;
+                                unit: "%";
+                                value <=> Form.save-sound-volume;
+                            }
+                        }
                     }
                 }
             }

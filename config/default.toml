@@ -52,3 +52,5 @@ path = ""                    # empty = MEDALCRAFT_FFMPEG or PATH
 community_preview = true     # planned community screens with sample data; false hides them
 on_close = "tray"            # closing the window: "tray" (keep recording) | "quit"
 tray_explained = false       # set after the first closing explained the icon
+save_sound = true            # short sound after a clip is saved, another after a failure
+save_sound_volume = 60       # 0-100

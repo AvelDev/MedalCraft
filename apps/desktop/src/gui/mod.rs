@@ -8,6 +8,7 @@ mod editor;
 mod player;
 mod settings;
 mod shelf;
+mod sound;
 mod text;
 mod tray;
 
@@ -34,6 +35,7 @@ use slint::{
     ComponentHandle, Image, Model, ModelNotify, ModelRc, ModelTracker, SharedString, VecModel,
     platform::Key,
 };
+use sound::Sound;
 use std::{
     cell::RefCell,
     collections::{HashMap, HashSet, VecDeque},
@@ -277,6 +279,8 @@ struct Gui {
     /// Latest status that the hidden window has not shown yet.
     unseen: Option<EngineStatus>,
     tray: Option<Tray>,
+    /// Last message of the system: its text, time and clip.
+    notified: Option<(String, Instant, String)>,
     ticker: slint::Timer,
     /// The settings file could not be read, so defaults are in use.
     config_broken: bool,
@@ -926,6 +930,7 @@ impl Gui {
 
     fn toast(&mut self, kind: &str, text: &str, clip: Option<&ClipRecord>) {
         if self.hidden {
+            self.notify(kind, text, clip);
             return;
         }
         // The same message again replaces the old one.
@@ -973,6 +978,7 @@ impl Gui {
     fn event(&mut self, event: EngineEvent) {
         match event {
             EngineEvent::ClipSaved(c) => {
+                self.signal_sound(Sound::Saved);
                 let text = format!("Zapisano klip: {}", c.title);
                 self.toast("ok", &text, Some(&c));
                 self.notice("ok", &text, &c.id);
@@ -1001,6 +1007,7 @@ impl Gui {
             }
             EngineEvent::GameDetected(g) => self.toast("info", &format!("Wykryto grę: {g}"), None),
             EngineEvent::SaveFailed(m) => {
+                self.signal_sound(Sound::Failed);
                 self.problem(&format!("Nie zapisano klipu: {}", text::translate(&m)));
             }
             EngineEvent::CaptureFailed(m) => self.problem(&format!(
@@ -1009,6 +1016,13 @@ impl Gui {
             )),
             EngineEvent::Warning(m) => self.problem(&text::translate(&m)),
             _ => {}
+        }
+    }
+
+    fn signal_sound(&self, sound: Sound) {
+        let ui = &self.settings.ui;
+        if ui.save_sound {
+            sound::play(sound, ui.save_sound_volume);
         }
     }
 
@@ -1774,6 +1788,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         hidden: false,
         unseen: None,
         tray: tray::create(),
+        notified: None,
         ticker,
         config_broken: load_error.is_some(),
         autostart_on: autostart.as_ref().is_some_and(Autostart::enabled),
@@ -1846,6 +1861,10 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
             let _ = done.send(());
         });
         shown.recv_timeout(Duration::from_secs(10)).is_ok()
+    });
+    medalcraft_platform::tray::on_notice(|| {
+        // Not from inside the window procedure of the icon.
+        post(Gui::open_notified);
     });
     if background {
         tray::expect_icon(30);

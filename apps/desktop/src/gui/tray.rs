@@ -1,13 +1,14 @@
 //! Life without a window: the icon in the notification area, hiding and coming back.
-use super::{App, Gui, MainWindow, Tray, settings_io, text, with};
-use medalcraft_core::config::CloseAction;
+use super::{App, Gui, MainWindow, Place, Tray, settings_io, text, with};
+use medalcraft_core::{config::CloseAction, library::ClipRecord};
 use medalcraft_engine::{Command, EngineStatus};
 use medalcraft_platform::tray;
 use slint::{CloseRequestResponse, ComponentHandle, Image, SharedString};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// Longer texts would be cut by Windows without a sign of it.
 const MAX_TIP: usize = 120;
+const REPEAT: Duration = Duration::from_secs(300);
 
 /// (state, text) of the icon.
 fn describe(s: &EngineStatus) -> (&'static str, String) {
@@ -124,6 +125,30 @@ impl Gui {
             }
         }
         self.hide_window();
+    }
+
+    /// Stands in for a toast while there is no window.
+    pub(super) fn notify(&mut self, kind: &str, text: &str, clip: Option<&ClipRecord>) {
+        // A recording that cannot start is tried again and again.
+        let repeated = self
+            .notified
+            .as_ref()
+            .is_some_and(|(last, at, _)| last == text && at.elapsed() < REPEAT);
+        if kind == "info" || repeated {
+            return;
+        }
+        let id = clip.map(|c| c.id.clone()).unwrap_or_default();
+        self.notified = Some((text.into(), Instant::now(), id));
+        tray::notify("MedalCraft", text, kind == "error");
+    }
+
+    pub(super) fn open_notified(&mut self) {
+        self.show_window();
+        if let Some((_, _, clip)) = self.notified.take()
+            && self.clip(&clip).is_some()
+        {
+            self.go(Place::new("clip", &clip));
+        }
     }
 
     /// Releases the player and stops everything that only serves the view.

@@ -431,6 +431,15 @@ async fn games_trigger_records_saves_and_stops() {
     };
     assert_eq!(record.game.as_deref(), Some("Hades II"));
 
+    // Later the old video is gone and the hotkey says that nothing is recorded.
+    wait_for(&h.handle, "empty buffer", |s| s.buffered.is_zero()).await;
+    hotkey.send(HotkeyAction::SaveClip).await.unwrap();
+    let failed = next_event(&mut events, |e| {
+        matches!(e, EngineEvent::SaveFailed(_) | EngineEvent::ClipSaved(_))
+    })
+    .await;
+    assert!(matches!(failed, EngineEvent::SaveFailed(m) if m.starts_with("nothing to save yet")));
+
     h.handle.send(Command::Shutdown).await.unwrap();
     h.task.await.unwrap();
 }

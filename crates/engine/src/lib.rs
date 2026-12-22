@@ -217,6 +217,9 @@ const MAX_BACKOFF: Duration = Duration::from_secs(60);
 const STABLE_SESSION: Duration = Duration::from_secs(30);
 /// How long a lost picture may be replaced without giving up the replay buffer.
 const RECOVERY: Duration = Duration::from_secs(5);
+/// A clip of the end of a game can still be saved this long after the recording ends.
+/// Later the hotkey reports that nothing is recorded instead of saving old video.
+const AFTERGLOW: Duration = Duration::from_secs(if cfg!(test) { 2 } else { 60 });
 /// Longest wait for clips that are still being written when the engine stops.
 pub const SAVE_PATIENCE: Duration = Duration::from_secs(300);
 
@@ -253,6 +256,8 @@ pub struct Engine {
     games: Vec<ProcessInfo>,
     /// Game of the latest session; kept after exit so post-game clips are labelled.
     last_game: Option<ProcessInfo>,
+    /// When the video left after the last session is dropped.
+    stale_at: Option<Instant>,
     manual: Option<bool>,
     restart_at: Option<Instant>,
     backoff: Duration,
@@ -349,6 +354,7 @@ impl Engine {
             session: None,
             games: Vec::new(),
             last_game: None,
+            stale_at: None,
             manual: None,
             restart_at: None,
             backoff: Duration::from_secs(2),
@@ -767,6 +773,7 @@ impl Engine {
             let buffer = self.video.replay_buffer();
             buffer.configure(replay)?;
             buffer.clear();
+            self.stale_at = None;
             buffer.set_mux_options(options);
         }
         let (tx, rx) = mpsc::channel(PACKET_QUEUE);
@@ -859,6 +866,7 @@ impl Engine {
             tracing::warn!(error = %e, "video stop");
         }
         self.status.pipeline.clear();
+        self.stale_at = Some(Instant::now() + AFTERGLOW);
         self.refresh_state();
     }
 
@@ -965,6 +973,10 @@ impl Engine {
         } else if self.restart_at.is_some_and(|t| Instant::now() >= t) {
             self.restart_at = None;
             self.reconcile().await;
+        }
+        if self.session.is_none() && self.stale_at.is_some_and(|t| Instant::now() >= t) {
+            self.stale_at = None;
+            self.video.replay_buffer().clear();
         }
         let stats = self.video.replay_buffer().stats();
         self.status.buffered = stats.buffered;

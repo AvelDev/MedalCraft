@@ -124,7 +124,7 @@ w `.medalcraft/renders` w folderze klipów. Kosz to przeniesienie w obrębie teg
 Na jeden plik ustawień działa jedna aplikacja okienkowa; kolejne uruchomienie pokazuje okno pierwszej i się kończy.
 Zamknięte okno znika, a w zasobniku zostaje ikona. Schowane okno nie ma odtwarzacza ani tickera
 i nie odświeża widoków; ostatni status engine czeka na jego powrót. Bez zasobnika zamknięcie okna kończy program.
-Przy końcu pracy engine czeka na zapisywane klipy.
+Przy końcu pracy engine czeka na zapisywane klipy. Bufor po nagrywaniu żyje jeszcze minutę, potem jest czyszczony.
 Link do pliku w Google Drive powstaje tylko na wyraźne polecenie „Prześlij i kopiuj link”.
 
 ## Zakres testów

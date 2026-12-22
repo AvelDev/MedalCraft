@@ -168,7 +168,8 @@ pub fn translate(message: &str) -> String {
 /// Replace the end of a message from a known cause on; what precedes it, such as a file
 /// name, stays.
 fn translate_cause(message: &str) -> String {
-    const CAUSES: [(&str, &str); 7] = [
+    const CAUSES: [(&str, &str); 8] = [
+        ("nothing to save yet: ", "Nic nie jest teraz nagrywane."),
         (
             "format error: no video",
             "Plik jest uszkodzony albo nie zawiera obrazu.",
@@ -259,6 +260,10 @@ mod tests {
         assert_eq!(
             translate("cannot import a.mkv: I/O: There is not enough space (os error 112)"),
             "Nie zaimportowano pliku a.mkv: Na dysku brakuje miejsca."
+        );
+        assert_eq!(
+            translate("nothing to save yet: invalid state: replay buffer has no video yet"),
+            "Nic nie jest teraz nagrywane."
         );
         assert_eq!(translate("something new"), "something new");
     }

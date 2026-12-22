@@ -194,5 +194,6 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Edytor | Działa: przycinanie, kadr, teksty, filtry, głośność, zapis nowego klipu |
 | Link do klipu | Przez Google Drive, na polecenie użytkownika |
 | Zasobnik | Działa: ikona ze stanem (nagrywa, czeka, błąd) i menu. Zamknięcie okna chowa je tam albo kończy program. Start z systemem od razu do zasobnika |
+| Sygnał zapisu | Działa: dźwięk po zapisie i inny po błędzie, z głośnością; powiadomienie przy schowanym oknie |
 | Główna, znajomi, profil | Podgląd z przykładowymi danymi; potrzebny osobny serwer |
 | Długie nagrania, zrzuty ekranu, limit dysku, redukcja szumów, nakładka | Brak w engine, więc nie ma ich w interfejsie |

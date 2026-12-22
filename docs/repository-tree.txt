@@ -19,6 +19,7 @@ MedalCraft/
 │       │   │   ├── player.rs
 │       │   │   ├── settings.rs
 │       │   │   ├── shelf.rs
+│       │   │   ├── sound.rs
 │       │   │   ├── text.rs
 │       │   │   └── tray.rs
 │       │   ├── form.rs
@@ -42,12 +43,16 @@ MedalCraft/
 │       ├── Cargo.toml
 │       └── build.rs
 ├── assets/
-│   └── fonts/
-│       ├── Inter-Bold.ttf
-│       ├── Inter-LICENSE.txt
-│       ├── Inter-Medium.ttf
-│       ├── Inter-Regular.ttf
-│       └── Inter-SemiBold.ttf
+│   ├── fonts/
+│   │   ├── Inter-Bold.ttf
+│   │   ├── Inter-LICENSE.txt
+│   │   ├── Inter-Medium.ttf
+│   │   ├── Inter-Regular.ttf
+│   │   └── Inter-SemiBold.ttf
+│   └── sounds/
+│       ├── failed.wav
+│       ├── make.py
+│       └── saved.wav
 ├── config/
 │   └── default.toml
 ├── crates/

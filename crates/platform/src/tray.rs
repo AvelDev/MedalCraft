@@ -13,6 +13,42 @@ pub fn icon_present() -> bool {
     }
 }
 
+/// Message of the system for a time without a window. Makes no sound.
+/// Call it on the thread of the event loop.
+pub fn notify(title: &str, text: &str, error: bool) {
+    #[cfg(all(target_os = "windows", feature = "windows-native"))]
+    if let Err(e) = crate::windows::tray::notify(title, text, error) {
+        tracing::debug!(error = %e, "no notification");
+    }
+    #[cfg(target_os = "linux")]
+    {
+        // Optional part of every desktop; without it there is only the sound.
+        let mut command = std::process::Command::new("notify-send");
+        command
+            .args(["--app-name=MedalCraft", "--urgency"])
+            .arg(if error { "critical" } else { "normal" })
+            .args(["--", title, text]);
+        std::thread::spawn(move || {
+            if let Err(e) = command.status() {
+                tracing::debug!(error = %e, "no notification");
+            }
+        });
+    }
+    #[cfg(not(any(
+        target_os = "linux",
+        all(target_os = "windows", feature = "windows-native")
+    )))]
+    let _ = (title, text, error);
+}
+
+/// `clicked` runs when the user picks the last message. Only Windows reports it.
+pub fn on_notice(clicked: fn()) {
+    #[cfg(all(target_os = "windows", feature = "windows-native"))]
+    crate::windows::tray::on_notice(clicked);
+    #[cfg(not(all(target_os = "windows", feature = "windows-native")))]
+    let _ = clicked;
+}
+
 /// Bring a window above the others; Windows allows it only after an action of the user.
 #[cfg(windows)]
 pub fn bring_to_front(hwnd: isize) {

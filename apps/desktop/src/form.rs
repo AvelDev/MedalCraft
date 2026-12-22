@@ -28,6 +28,8 @@ pub struct FormValues {
     pub client_id: String,
     pub community_preview: bool,
     pub on_close: i32,
+    pub save_sound: bool,
+    pub save_sound_volume: i32,
 }
 
 /// Bounding boxes offered in the UI; index 5 = custom values from the file.
@@ -115,6 +117,8 @@ pub fn from_settings(
         client_id: s.cloud.client_id.clone(),
         community_preview: s.ui.community_preview,
         on_close: index_of(&CLOSE_ACTIONS, &s.ui.on_close),
+        save_sound: s.ui.save_sound,
+        save_sound_volume: s.ui.save_sound_volume.into(),
     }
 }
 
@@ -186,6 +190,8 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.cloud.client_id = f.client_id.trim().to_owned();
     s.ui.community_preview = f.community_preview;
     s.ui.on_close = pick(&CLOSE_ACTIONS, f.on_close, CloseAction::Tray);
+    s.ui.save_sound = f.save_sound;
+    s.ui.save_sound_volume = f.save_sound_volume.clamp(0, 100) as u8;
     s
 }
 
@@ -223,6 +229,8 @@ mod tests {
         s.audio.microphone = "{id-2}".into();
         s.ui.community_preview = false;
         s.ui.on_close = CloseAction::Quit;
+        s.ui.save_sound = false;
+        s.ui.save_sound_volume = 35;
         let f = from_settings(&s, &mics(), 1);
         assert_eq!((f.trigger, f.target, f.encoder, f.codec), (2, 1, 6, 1));
         assert_eq!((f.resolution, f.game_audio, f.microphone), (0, 2, 3));

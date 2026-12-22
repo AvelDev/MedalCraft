@@ -253,6 +253,10 @@ pub struct UiSettings {
     pub on_close: CloseAction,
     /// The user has been told that closing the window does not end the application.
     pub tray_explained: bool,
+    /// Sound after a clip is saved, and another one when it is not.
+    pub save_sound: bool,
+    /// 0..=100
+    pub save_sound_volume: u8,
 }
 
 impl Default for UiSettings {
@@ -261,6 +265,8 @@ impl Default for UiSettings {
             community_preview: true,
             on_close: CloseAction::Tray,
             tray_explained: false,
+            save_sound: true,
+            save_sound_volume: 60,
         }
     }
 }
@@ -270,6 +276,9 @@ const CHUNK_ALIGNMENT: u64 = 256 * 1024;
 impl Settings {
     /// Reject values that would make the pipeline misbehave instead of clamping silently.
     pub fn validate(&self) -> Result<()> {
+        if self.ui.save_sound_volume > 100 {
+            return Err(Error::config("ui.save_sound_volume must be in 0..=100"));
+        }
         let c = &self.capture;
         if !(1..=240).contains(&c.fps) {
             return Err(Error::config("capture.fps must be in 1..=240"));

@@ -1,5 +1,9 @@
 //! Settings screen: form values, hotkey capture, device probe and the Google account.
-use super::{App, Form, Gui, MainWindow, Place, model, post, text, with};
+use super::{
+    App, Form, Gui, MainWindow, Place, model, post,
+    sound::{self, Sound},
+    text, with,
+};
 use crate::form::{self, FormValues};
 use medalcraft_core::{config::Settings, hotkey::Hotkey};
 use medalcraft_engine::{Command, config as settings_io};
@@ -75,6 +79,8 @@ impl Gui {
         f.set_client_id(v.client_id.into());
         f.set_community(v.community_preview);
         f.set_on_close(v.on_close);
+        f.set_save_sound(v.save_sound);
+        f.set_save_sound_volume(v.save_sound_volume);
         f.set_autostart_ready(self.autostart.is_some());
         f.set_autostart(self.autostart_on);
         f.set_clip_dir(
@@ -112,6 +118,8 @@ impl Gui {
             client_id: f.get_client_id().to_string(),
             community_preview: f.get_community(),
             on_close: f.get_on_close(),
+            save_sound: f.get_save_sound(),
+            save_sound_volume: f.get_save_sound_volume(),
         };
         form::to_settings(&self.settings, &values, &self.microphones)
     }
@@ -241,6 +249,12 @@ pub fn connect(ui: &MainWindow) {
     f.on_save(|| with(Gui::save_form));
     f.on_reset(|| with(|g| g.load_form()));
     f.on_pick_folder(pick_folder);
+    f.on_try_sound(|| {
+        with(|g| {
+            let volume = g.ui.global::<Form>().get_save_sound_volume();
+            sound::play(Sound::Saved, volume.clamp(0, 100) as u8);
+        });
+    });
     f.on_sign_in(|| with(|g| g.send(Command::CloudSignIn)));
     f.on_sign_out(|| with(|g| g.send(Command::CloudSignOut)));
     f.on_chord(|key, ctrl, alt, shift, meta| chord(&key, ctrl, alt, shift, meta).into());

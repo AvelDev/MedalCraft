@@ -99,4 +99,27 @@ gdy okno jest schowane.
 
 **Gotowe, gdy**
 - [ ] W grze na pełnym ekranie sygnał potwierdza zapis i nie zabiera fokusu.
-- [ ] Naciśnięcie skrótu bez aktywnego nagrywania daje sygnał błędu.
+- [x] Naciśnięcie skrótu bez aktywnego nagrywania daje sygnał błędu.
+
+**Wyniki (22.12.2026).** Dźwięki leżą w `assets/sounds/` i powstają ze skryptu `make.py`, więc nie mają obcej licencji.
+Odtwarza je `gui/sound.rs`. Ustawienia: Dźwięk → Sygnał zapisu (włączony, głośność 60%, przycisk „Posłuchaj”).
+
+- Sygnał zmierzono nagrywaniem dźwięku systemu przy głośności 20%. Największa głośność nut (pełna skala = 1), dwie próby;
+  w tle grał inny dźwięk z komputera:
+
+| Próba | 880 Hz (zapis) | 262 Hz (błąd) |
+|---|---|---|
+| tło | 0,0005 / 0,0011 | 0,0032 / 0,0026 |
+| zapis klipu | 0,0032 / 0,0058 | 0,0038 / 0,0027 |
+| skrót bez nagrywania | 0,0005 / 0,0014 | 0,0110 / 0,0077 |
+| sygnał wyłączony, skrót bez nagrywania | 0,0007 / 0,0010 | 0,0021 / 0,0037 |
+
+- „Cały system” nagrywa sygnał, więc może on trafić do następnego klipu. „Tylko gra” go nie nagrywa (0,0000 w tej samej chwili).
+  Ustawienia mówią o tym przy przełączniku.
+- Przez minutę po końcu nagrywania skrót nadal zapisuje końcówkę gry i gra sygnał zapisu. Potem bufor jest czyszczony i skrót daje
+  sygnał błędu. Wcześniej stary obraz zostawał w buforze do następnego nagrywania. Sprawdza to `games_trigger_records_saves_and_stops`.
+- Przy schowanym oknie zapis i błąd dają też ciche powiadomienie systemowe. Kliknięcie otwiera klip. Sprawdzono je na zastępczym
+  pasku zadań, nie w Eksploratorze.
+
+**Zostało dla człowieka:** w grze na pełnym ekranie naciśnij skrót: ma zabrzmieć sygnał, a gra ma zostać na wierzchu.
+Potem schowaj okno i sprawdź, jak powiadomienie wygląda w Windows.

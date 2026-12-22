@@ -271,6 +271,9 @@ export global Form {
     // Kept by the system, not in the settings file.
     in-out property <bool> autostart;
     in property <bool> autostart-ready;
+    in-out property <bool> save-sound;
+    in-out property <int> save-sound-volume;
+    callback try-sound();
 
     in property <[string]> displays: ["0"];
     in property <[string]> microphones: ["Wyłączony", "Domyślny"];
