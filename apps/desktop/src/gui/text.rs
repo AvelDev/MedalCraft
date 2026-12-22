@@ -92,7 +92,7 @@ pub fn translate(message: &str) -> String {
             "game window capture failed, recording the display instead: ",
             "Nie udało się nagrać okna gry, więc nagrywam cały ekran: ",
         ),
-        ("cannot import the file: ", "Nie zaimportowano pliku: "),
+        ("cannot import ", "Nie zaimportowano pliku "),
         ("cannot delete clip: ", "Nie usunięto klipu: "),
         ("cannot create clip file: ", "Nie utworzono pliku klipu: "),
         ("cannot save the copy: ", "Nie zapisano nowego klipu: "),
@@ -158,7 +158,53 @@ pub fn translate(message: &str) -> String {
     ];
     PREFIXES
         .iter()
-        .find_map(|(en, pl)| message.strip_prefix(en).map(|rest| format!("{pl}{rest}")))
+        .find_map(|(en, pl)| {
+            let rest = message.strip_prefix(en)?;
+            Some(format!("{pl}{}", translate_cause(rest)))
+        })
+        .unwrap_or_else(|| translate_cause(message))
+}
+
+/// Replace the end of a message from a known cause on; what precedes it, such as a file
+/// name, stays.
+fn translate_cause(message: &str) -> String {
+    const CAUSES: [(&str, &str); 7] = [
+        (
+            "format error: no video",
+            "Plik jest uszkodzony albo nie zawiera obrazu.",
+        ),
+        (
+            "format error: unreadable picture",
+            "Nie można odczytać obrazu. Plik jest uszkodzony albo ma nieobsługiwany format.",
+        ),
+        (
+            "unsupported capability: this file type",
+            "Możesz zaimportować pliki MP4, MKV, WebM i MOV.",
+        ),
+        (
+            "not found: ffmpeg",
+            "Brakuje programu FFmpeg. Szczegóły są w ustawieniach.",
+        ),
+        ("capture source ended", "Obraz do nagrania zniknął."),
+        ("gfxcapture", "Windows nie udostępnił obrazu okna."),
+        ("network: ", "Brak połączenia z siecią."),
+    ];
+    // Windows error codes; the text next to them is in the language of the system.
+    if let Some(at) = message.find("I/O: ") {
+        let known = [
+            ("(os error 112)", "Na dysku brakuje miejsca."),
+            ("(os error 39)", "Na dysku brakuje miejsca."),
+            ("(os error 32)", "Plik jest używany przez inny program."),
+            ("(os error 5)", "Brak dostępu do pliku lub folderu."),
+            ("(os error 2)", "Pliku nie ma już na dysku."),
+        ];
+        if let Some((_, pl)) = known.iter().find(|(code, _)| message.contains(code)) {
+            return format!("{}{pl}", &message[..at]);
+        }
+    }
+    CAUSES
+        .iter()
+        .find_map(|(en, pl)| message.find(en).map(|at| format!("{}{pl}", &message[..at])))
         .unwrap_or_else(|| message.to_owned())
 }
 
@@ -207,8 +253,12 @@ mod tests {
     #[test]
     fn translates_known_warnings_only() {
         assert_eq!(
-            translate("cannot import the file: zły format"),
-            "Nie zaimportowano pliku: zły format"
+            translate("cannot import a.mp4: format error: no video"),
+            "Nie zaimportowano pliku a.mp4: Plik jest uszkodzony albo nie zawiera obrazu."
+        );
+        assert_eq!(
+            translate("cannot import a.mkv: I/O: There is not enough space (os error 112)"),
+            "Nie zaimportowano pliku a.mkv: Na dysku brakuje miejsca."
         );
         assert_eq!(translate("something new"), "something new");
     }

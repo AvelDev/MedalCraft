@@ -39,7 +39,10 @@ pub(crate) struct Render {
 
 #[derive(Debug)]
 pub(crate) enum Job {
-    Imported(Result<ClipRecord>),
+    Imported {
+        file: String,
+        result: Result<ClipRecord>,
+    },
     /// A separate clip made from an edit.
     Copied {
         source: String,
@@ -120,7 +123,12 @@ impl Engine {
     pub(crate) fn import(&self, path: PathBuf) {
         let (library, tx) = (Arc::clone(&self.library), self.jobs_tx.clone());
         tokio::spawn(async move {
-            let _ = tx.send(Job::Imported(library.import(&path).await)).await;
+            let file = path
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            let result = library.import(&path).await;
+            let _ = tx.send(Job::Imported { file, result }).await;
         });
     }
 
@@ -283,11 +291,16 @@ impl Engine {
 
     pub(crate) async fn on_job(&mut self, job: Job) {
         match job {
-            Job::Imported(Ok(record)) => {
+            Job::Imported {
+                result: Ok(record), ..
+            } => {
                 self.refresh_library().await;
                 self.emit(EngineEvent::ClipImported(record));
             }
-            Job::Imported(Err(e)) => self.warn(format!("cannot import the file: {e}")),
+            Job::Imported {
+                file,
+                result: Err(e),
+            } => self.warn(format!("cannot import {file}: {e}")),
             Job::Copied { source, result } => {
                 self.renders.retain(|r| r.clip_id != source);
                 match result {

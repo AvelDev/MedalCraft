@@ -44,12 +44,34 @@ pub fn inspect(ffmpeg: &Ffmpeg, path: &Path) -> Result<MediaInfo> {
         .arg(path)
         .stdin(Stdio::null())
         .output()?;
-    parse_info(&String::from_utf8_lossy(&out.stderr))
-        .ok_or_else(|| Error::format(format!("no video in {}", path.display())))
+    let mut info = parse_info(&String::from_utf8_lossy(&out.stderr))
+        .ok_or_else(|| Error::format("no video"))?;
+    if info.duration_ms == 0 {
+        info.duration_ms = measure_duration(ffmpeg, path)?;
+    }
+    if info.duration_ms == 0 {
+        return Err(Error::format("no video"));
+    }
+    Ok(info)
+}
+
+/// Files recorded by a browser do not state their length: read them to the end.
+fn measure_duration(ffmpeg: &Ffmpeg, path: &Path) -> Result<u64> {
+    let mut args = os(["-loglevel", "error", "-nostdin", "-i"]);
+    args.push(path.into());
+    args.extend(os(["-map", "0:v:0", "-c", "copy", "-progress", "pipe:1"]));
+    args.extend(os(["-f", "null", "-"]));
+    let progress = String::from_utf8_lossy(&ffmpeg.run(args)?).into_owned();
+    Ok(progress
+        .lines()
+        .rev()
+        .find_map(|l| l.strip_prefix("out_time_us=")?.trim().parse::<u64>().ok())
+        .map_or(0, |us| us / 1000))
 }
 
 fn parse_info(text: &str) -> Option<MediaInfo> {
     let mut info = MediaInfo::default();
+    let mut in_video = false;
     for line in text.lines().map(str::trim) {
         if let Some(rest) = line.strip_prefix("Duration: ") {
             let mut parts = rest.split([',', ' ']).next()?.split(':');
@@ -57,13 +79,21 @@ fn parse_info(text: &str) -> Option<MediaInfo> {
             if let (Some(h), Some(m), Some(s)) = (next(), next(), next()) {
                 info.duration_ms = ((h * 3600.0 + m * 60.0 + s) * 1000.0).round() as u64;
             }
+        } else if let Some(rotation) = line.strip_prefix("Display Matrix: rotation of ") {
+            // FFmpeg turns the picture before any filter: phones record this way.
+            let degrees: f32 = rotation.split(' ').next()?.parse().unwrap_or(0.0);
+            if in_video && (degrees.abs() - 90.0).abs() < 1.0 {
+                (info.width, info.height) = (info.height, info.width);
+            }
         } else if line.starts_with("Stream #") {
+            in_video = false;
             if line.contains(" Audio: ") {
                 info.audio_tracks += 1;
             } else if let Some((_, video)) = line.split_once(" Video: ")
                 && info.width == 0
                 && !line.contains("(attached pic)")
             {
+                in_video = true;
                 info.codec = video.split([' ', ',']).next()?.to_owned();
                 for part in video.split(", ") {
                     let size = part.split(' ').next().unwrap_or("");
@@ -78,6 +108,9 @@ fn parse_info(text: &str) -> Option<MediaInfo> {
                 }
             }
         }
+    }
+    if info.fps <= 0.0 {
+        info.fps = 30.0; // Variable rate without an average.
     }
     (info.width > 0 && info.height > 0).then_some(info)
 }
@@ -506,6 +539,13 @@ mod tests {
         assert_eq!((i.audio_tracks, i.codec.as_str()), (2, "h264"));
         assert!((i.fps - 59.94).abs() < 0.01);
         assert!(parse_info("Stream #0:0: Audio: mp3").is_none());
+        let phone = "Stream #0:0: Video: hevc (Main), yuv420p, 1920x1080, 29.97 fps
+      Side data:
+        Display Matrix: rotation of -90.00 degrees
+  Stream #0:1: Audio: aac (LC), 48000 Hz, stereo
+";
+        let i = parse_info(phone).unwrap();
+        assert_eq!((i.width, i.height, i.audio_tracks), (1080, 1920, 1));
     }
 
     #[test]

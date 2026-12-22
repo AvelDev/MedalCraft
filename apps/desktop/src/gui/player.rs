@@ -175,7 +175,9 @@ impl Viewer {
             let info = match ffmpeg {
                 None => Err("Brakuje programu FFmpeg. Szczegóły są w ustawieniach.".into()),
                 Some(_) if !path.is_file() => Err("Pliku nie ma już na dysku.".into()),
-                Some(f) => edit::inspect(&f, &path).map_err(|e| e.to_string()),
+                Some(f) => {
+                    edit::inspect(&f, &path).map_err(|e| super::text::translate(&e.to_string()))
+                }
             };
             sink(Signal::Loaded { epoch, info });
         });

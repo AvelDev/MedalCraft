@@ -1,6 +1,9 @@
 //! Folder-based clip library: `<root>/<Game>/<Game> <date>.mp4`, metadata and thumbnails
 //! under `<root>/.medalcraft/`. Nothing leaves the machine.
-use crate::{edit::inspect, ffmpeg::Ffmpeg};
+use crate::{
+    edit::{fit, frame, inspect},
+    ffmpeg::Ffmpeg,
+};
 use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
@@ -19,6 +22,8 @@ use std::{
 const META_DIR: &str = ".medalcraft";
 const CLIP_EXTENSIONS: [&str; 5] = ["mp4", "mkv", "ts", "webm", "mov"];
 const IMPORT_FOLDER: &str = "Zaimportowane";
+/// An unfinished import older than this was left by a closed application.
+const STALE_IMPORT: Duration = Duration::from_secs(24 * 3600);
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -94,12 +99,68 @@ fn local_stamp(unix_ms: u64) -> String {
         .unwrap_or_else(|| unix_ms.to_string())
 }
 
+fn remove_stale_imports(folder: &Path) {
+    let Ok(entries) = std::fs::read_dir(folder) else {
+        return;
+    };
+    for path in entries.flatten().map(|e| e.path()) {
+        let stale = path.extension().is_some_and(|e| e == "part")
+            && std::fs::metadata(&path)
+                .and_then(|m| m.created().or_else(|_| m.modified()))
+                .is_ok_and(|t| t.elapsed().is_ok_and(|age| age > STALE_IMPORT));
+        if stale {
+            let _ = std::fs::remove_file(&path);
+        }
+    }
+}
+
+/// Name for an imported file and the temporary file that reserves it: several imports
+/// may run at once. Existing files are never replaced.
+fn reserve_import(dir: &Path, stem: &str, extension: &str) -> Result<(PathBuf, PathBuf)> {
+    for n in 1..1000 {
+        let name = match n {
+            1 => format!("{stem}.{extension}"),
+            n => format!("{stem} ({n}).{extension}"),
+        };
+        let (path, part) = (dir.join(&name), dir.join(format!("{name}.part")));
+        if path.exists() {
+            continue;
+        }
+        match std::fs::File::create_new(&part) {
+            // Another import may have finished under this name in the meantime.
+            Ok(_) if path.exists() => {
+                let _ = std::fs::remove_file(&part);
+            }
+            Ok(_) => return Ok((path, part)),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(e.into()),
+        }
+    }
+    Err(Error::Storage(
+        "could not allocate a unique clip name".into(),
+    ))
+}
+
+/// Copy a video into the library; the source is only read.
+fn copy_import(source: &Path, part: &Path, destination: &Path) -> std::io::Result<()> {
+    std::fs::copy(source, part)?;
+    let mut permissions = std::fs::metadata(part)?.permissions();
+    if permissions.readonly() {
+        // The copy inherits the attribute, which would block renaming and deleting it.
+        #[allow(clippy::permissions_set_readonly_false)]
+        permissions.set_readonly(false);
+        std::fs::set_permissions(part, permissions)?;
+    }
+    std::fs::rename(part, destination)
+}
+
 impl FsClipLibrary {
     pub fn new(root: impl Into<PathBuf>, ffmpeg: Option<Ffmpeg>) -> Result<Self> {
         let root = root.into();
         for dir in ["meta", "thumbs", "trash", "renders"] {
             std::fs::create_dir_all(root.join(META_DIR).join(dir))?;
         }
+        remove_stale_imports(&root.join(IMPORT_FOLDER));
         Ok(Self {
             root,
             ffmpeg,
@@ -498,33 +559,30 @@ impl ClipLibrary for FsClipLibrary {
                 .unwrap_or_default(),
         );
         let dir = self.root.join(IMPORT_FOLDER);
-        std::fs::create_dir_all(&dir)?;
-        let destination = (1..1000)
-            .map(|n| match n {
-                1 => dir.join(format!("{stem}.{extension}")),
-                n => dir.join(format!("{stem} ({n}).{extension}")),
-            })
-            .find(|p| !p.exists())
-            .ok_or_else(|| Error::Storage("could not allocate a unique clip name".into()))?;
-        let (from, to) = (source.to_path_buf(), destination.clone());
-        let info = tokio::task::spawn_blocking(move || {
+        let from = source.to_path_buf();
+        let (info, destination) = tokio::task::spawn_blocking(move || {
             let info = inspect(&ffmpeg, &from)?;
-            let part = to.with_extension("part");
-            if let Err(e) = std::fs::copy(&from, &part).and_then(|_| std::fs::rename(&part, &to)) {
-                let _ = std::fs::remove_file(&part);
-                return Err(Error::from(e));
+            // Headers can be fine in a file whose picture cannot be decoded.
+            let size = fit((info.width, info.height), (320, 320));
+            let whole = ClipEdit::whole(info.duration_ms);
+            frame(&ffmpeg, &from, &whole, &info, 0, size)
+                .map_err(|e| Error::format(format!("unreadable picture: {e}")))?;
+            std::fs::create_dir_all(&dir)?;
+            let result = reserve_import(&dir, &stem, &extension).and_then(|(to, part)| {
+                copy_import(&from, &part, &to).map_err(|e| {
+                    let _ = std::fs::remove_file(&part);
+                    Error::from(e)
+                })?;
+                Ok((info, to))
+            });
+            if result.is_err() {
+                // Fails with "not empty" while other clips remain.
+                let _ = std::fs::remove_dir(&dir);
             }
-            Ok(info)
+            result
         })
         .await
-        .map_err(|e| Error::backend(e.to_string()))?;
-        let info = match info {
-            Ok(info) => info,
-            Err(e) => {
-                self.remove_empty_folder(&destination);
-                return Err(e);
-            }
-        };
+        .map_err(|e| Error::backend(e.to_string()))??;
         let clip = Clip {
             path: destination,
             duration: Duration::from_millis(info.duration_ms),
@@ -653,6 +711,102 @@ mod tests {
         assert_eq!(sanitize_name("com1.txt"), "com1.txt_");
         assert_eq!(sanitize_name("trailing dot."), "trailing dot");
         assert_eq!(sanitize_name(&"x".repeat(200)).len(), 80);
+    }
+
+    /// Runs only where FFmpeg is installed.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn imports_formats_and_leaves_the_sources_alone() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let from = dir.path().join("źródło");
+        std::fs::create_dir(&from).unwrap();
+        let make = |name: &str, options: &str| {
+            let input = "-loglevel error -y -f lavfi -i testsrc2=s=320x180:r=30:d=1 \
+                         -f lavfi -i sine=440:d=1";
+            let path = from.join(name);
+            let mut args: Vec<std::ffi::OsString> = input
+                .split_whitespace()
+                .chain(options.split_whitespace())
+                .map(Into::into)
+                .collect();
+            args.push(path.clone().into());
+            ffmpeg.run(args).ok().map(|_| path)
+        };
+        let mut sources: Vec<PathBuf> = [
+            ("klip.mp4", "-c:v mpeg4 -pix_fmt yuv420p"),
+            ("klip.mkv", "-c:v mpeg4 -pix_fmt yuv420p"),
+            ("klip.mov", "-c:v mpeg4 -pix_fmt yuv420p"),
+        ]
+        .into_iter()
+        .map(|(name, options)| make(name, options).unwrap())
+        .collect();
+        // Like a browser recording: the length is not written anywhere.
+        sources.extend(make(
+            "klip.webm",
+            "-c:v libvpx -b:v 300k -c:a libopus -live 1",
+        ));
+        let mut read_only = std::fs::metadata(&sources[0]).unwrap().permissions();
+        read_only.set_readonly(true);
+        std::fs::set_permissions(&sources[0], read_only).unwrap();
+        let state = |p: &PathBuf| {
+            let meta = std::fs::metadata(p).unwrap();
+            (std::fs::read(p).unwrap(), meta.modified().unwrap())
+        };
+        let before: Vec<_> = sources.iter().map(state).collect();
+
+        let root = dir.path().join("klipy");
+        let lib = std::sync::Arc::new(FsClipLibrary::new(&root, Some(ffmpeg.clone())).unwrap());
+        // All at once and every file twice: names must not collide.
+        let tasks: Vec<_> = sources
+            .iter()
+            .chain(&sources)
+            .cloned()
+            .map(|path| {
+                let lib = std::sync::Arc::clone(&lib);
+                tokio::spawn(async move { lib.import(&path).await.unwrap() })
+            })
+            .collect();
+        let mut ids = Vec::new();
+        for task in tasks {
+            let record = task.await.unwrap();
+            assert!(record.duration_ms.abs_diff(1000) < 120, "{record:?}");
+            assert!(record.thumbnail.is_some() && record.audio_tracks == 1);
+            ids.push(record.id);
+        }
+        ids.sort();
+        ids.dedup();
+        assert_eq!(ids.len(), 2 * sources.len());
+        assert!(ids.contains(&"Zaimportowane/klip (2).mp4".to_owned()));
+        // The copy of a read-only file is an ordinary clip.
+        lib.delete("Zaimportowane/klip.mp4").await.unwrap();
+        lib.trash("Zaimportowane/klip (2).mp4").await.unwrap();
+
+        for (name, data) in [
+            ("śmieci.mkv", vec![7u8; 5000]),
+            ("ucięty.mp4", before[0].0[..4000].to_vec()),
+        ] {
+            let path = from.join(name);
+            std::fs::write(&path, data).unwrap();
+            let error = lib.import(&path).await.unwrap_err().to_string();
+            assert!(error.contains("no video"), "{error}");
+        }
+        assert!(lib.import(&from.join("tekst.txt")).await.is_err());
+        assert!(lib.import(&from.join("nie ma.mp4")).await.is_err());
+        let left = std::fs::read_dir(root.join(IMPORT_FOLDER)).unwrap();
+        assert!(
+            left.flatten()
+                .all(|e| e.path().extension().is_none_or(|x| x != "part"))
+        );
+        let after: Vec<_> = sources.iter().map(state).collect();
+        assert!(before == after, "sources changed");
+        #[allow(clippy::permissions_set_readonly_false)]
+        {
+            let mut writable = std::fs::metadata(&sources[0]).unwrap().permissions();
+            writable.set_readonly(false);
+            std::fs::set_permissions(&sources[0], writable).unwrap();
+        }
     }
 
     #[tokio::test]

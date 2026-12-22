@@ -82,8 +82,16 @@ nagrywania i odtwarzania (w testach urządzenie jest zastępcze).
 **Pliki:** `apps/desktop/src/gui/mod.rs`, `crates/capture/src/library.rs`
 
 **Gotowe, gdy**
-- [ ] Każdy format da się odtworzyć i edytować albo aplikacja jasno mówi, dlaczego nie.
-- [ ] Plik źródłowy zostaje bez zmian.
+- [x] Każdy format da się odtworzyć i edytować albo aplikacja jasno mówi, dlaczego nie.
+- [x] Plik źródłowy zostaje bez zmian.
+
+**Wyniki (22.12.2026).** Okno systemowe obsłużone w działającej aplikacji, test: `imports_formats_and_leaves_the_sources_alone`.
+
+- MP4 (H.264), MKV (HEVC 10 bit), WebM (VP9, także bez zapisanej długości) i MOV z obrotem 90° odtwarzają się i otwierają w edytorze.
+- Anulowanie nic nie zmienia. Zajęta nazwa dostaje „(2)”. Ucięty i losowy plik: „Plik jest uszkodzony albo nie zawiera obrazu”.
+- Plik 5,2 GB: 1,3 s, okno reaguje przez cały czas. Suma kontrolna i data źródeł bez zmian.
+- Poprawione: obrócone nagrania z telefonu i WebM bez długości nie dawały się odtworzyć; równoległe importy o tej samej
+  nazwie mogły się nadpisać; kopia pliku tylko do odczytu nie dawała się usunąć; komunikaty były po angielsku.
 
 ## 1.4 Google Drive na prawdziwym koncie
 
