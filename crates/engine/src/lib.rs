@@ -7,6 +7,7 @@ pub mod config;
 mod jobs;
 pub mod policy;
 mod recording;
+pub mod storage;
 pub mod uploads;
 
 pub use jobs::RenderStatus;
@@ -109,6 +110,8 @@ pub enum Command {
         title: String,
     },
     RefreshLibrary,
+    /// Delete the files prepared for sharing.
+    ClearRenders,
     UploadClip(String),
     CloudSignIn,
     CloudSignOut,
@@ -127,6 +130,18 @@ pub enum EngineEvent {
     ClipSaved(ClipRecord),
     ScreenshotSaved(ClipRecord),
     ScreenshotFailed(String),
+    /// Free bytes; sent once until there is space again.
+    LowSpace(u64),
+    /// The clips exceed the limit and the automatic clean-up is off.
+    OverLimit {
+        used: u64,
+        limit: u64,
+    },
+    /// Clips moved to the trash and deleted from it.
+    CleanedUp {
+        trashed: usize,
+        purged: usize,
+    },
     RecordingStarted,
     /// The file is being finished.
     RecordingStopped(StopReason),
@@ -173,6 +188,7 @@ pub struct EngineStatus {
     /// False until the first scan of the clip folder ends.
     pub library_ready: bool,
     pub trash: Vec<ClipRecord>,
+    pub usage: storage::Usage,
     pub albums: Vec<String>,
     pub renders: Vec<RenderStatus>,
     pub settings: Settings,
@@ -281,6 +297,7 @@ pub struct Engine {
     /// Screenshots being taken.
     grabbing: usize,
     recording: Option<Recording>,
+    storage: storage::Watch,
     /// Recordings started so far; the number is their id.
     recordings: u64,
     /// Stopped recordings whose files are not finished yet.
@@ -390,6 +407,7 @@ impl Engine {
             grabber: services.grabber,
             grabbing: 0,
             recording: None,
+            storage: storage::Watch::default(),
             recordings: 0,
             finishing: HashSet::new(),
             library: services.library,
@@ -563,6 +581,7 @@ impl Engine {
                 self.report(r, "cannot empty the trash");
                 self.refresh_library().await;
             }
+            Command::ClearRenders => self.clear_renders().await,
             Command::PatchClip { id, patch } => {
                 if matches!(patch, ClipPatch::Edit(_)) && self.is_busy(&id) {
                     self.warn("the clip is being uploaded; cancel the upload first".into());
@@ -758,6 +777,7 @@ impl Engine {
         }
         self.status.library_ready = true;
         self.refresh_extras().await;
+        self.refresh_usage();
         tracing::debug!(
             clips = self.status.clips.len(),
             ms = started.elapsed().as_millis() as u64,
@@ -1047,6 +1067,7 @@ impl Engine {
 
     async fn on_tick(&mut self) {
         self.watch_recording().await;
+        self.watch_storage().await;
         if let Some(session) = &mut self.session {
             let health = self.video.health();
             if !health.running {
@@ -1133,6 +1154,19 @@ impl Engine {
         }
     }
 
+    fn save_failed(&mut self, message: String) {
+        self.status.last_error = Some(message.clone());
+        self.emit(EngineEvent::SaveFailed(message));
+        self.publish();
+    }
+
+    /// Unknown free space does not stop a save.
+    fn has_space(&self, bytes: u64) -> bool {
+        self.library
+            .space()
+            .map_or(true, |s| s.free >= storage::needed(bytes))
+    }
+
     fn save_clip(&mut self, seconds: Option<u32>) {
         let seconds = seconds.unwrap_or(self.settings.clips.clip_seconds).max(1);
         let packets = match self
@@ -1141,14 +1175,13 @@ impl Engine {
             .snapshot(Duration::from_secs(u64::from(seconds)))
         {
             Ok(p) => p,
-            Err(e) => {
-                let message = format!("nothing to save yet: {e}");
-                self.status.last_error = Some(message.clone());
-                self.emit(EngineEvent::SaveFailed(message));
-                self.publish();
-                return;
-            }
+            Err(e) => return self.save_failed(format!("nothing to save yet: {e}")),
         };
+        // Checked first: a disk that fills up on the way costs the whole clip.
+        let bytes = packets.iter().map(|p| p.data.len() as u64).sum();
+        if !self.has_space(bytes) {
+            return self.save_failed("not enough free disk space to save".into());
+        }
         let metadata = ClipMetadata {
             game: self
                 .current_game()
@@ -1159,13 +1192,7 @@ impl Engine {
         };
         let destination = match self.library.allocate(&metadata) {
             Ok(d) => d,
-            Err(e) => {
-                let message = format!("cannot create clip file: {e}");
-                self.status.last_error = Some(message.clone());
-                self.emit(EngineEvent::SaveFailed(message));
-                self.publish();
-                return;
-            }
+            Err(e) => return self.save_failed(format!("cannot create clip file: {e}")),
         };
         let (muxer, library, tx) = (
             Arc::clone(&self.muxer),
@@ -1191,6 +1218,7 @@ impl Engine {
         let result = match saved {
             Saved::Clip(result) => result,
             Saved::Recording(Ok(record)) => {
+                self.tidy_soon();
                 tracing::info!(path = %record.path.display(), "recording saved");
                 self.status.last_clip = Some(record.clone());
                 self.emit(EngineEvent::RecordingSaved(record));
@@ -1224,6 +1252,7 @@ impl Engine {
             }
         };
         self.status.saving = self.status.saving.saturating_sub(1);
+        self.tidy_soon();
         match result {
             Ok(record) => {
                 tracing::info!(path = %record.path.display(), "clip saved");
@@ -1243,6 +1272,11 @@ impl Engine {
     }
 
     fn take_screenshot(&mut self) {
+        if !self.has_space(0) {
+            let message = "not enough free disk space to save".to_owned();
+            self.emit(EngineEvent::ScreenshotFailed(message));
+            return;
+        }
         let game = self.current_game();
         let target = policy::video_target(&self.settings, game);
         let metadata = ClipMetadata {
@@ -1298,6 +1332,10 @@ impl Engine {
         }
         if old.detection != self.settings.detection {
             self.start_detector();
+        }
+        if old.storage != self.settings.storage {
+            self.storage = storage::Watch::default();
+            self.refresh_usage();
         }
         if old.cloud != self.settings.cloud {
             self.open_uploads();

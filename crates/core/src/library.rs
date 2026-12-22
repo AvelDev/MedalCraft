@@ -53,6 +53,10 @@ pub struct ClipRecord {
     pub edit: Option<ClipEdit>,
     /// Editor changes the user has not saved yet.
     pub draft: Option<ClipEdit>,
+    /// Put into the folder by hand, not made or imported by this program.
+    pub foreign: bool,
+    /// When the clip was moved to the trash; 0 = it is not there or the date is unknown.
+    pub trashed_unix_ms: u64,
 }
 
 /// One metadata change.
@@ -96,6 +100,11 @@ pub trait ClipLibrary: Send + Sync {
     async fn import(&self, source: &Path) -> Result<ClipRecord>;
     /// Where the rendered version of an edited clip is cached until the edit changes.
     fn render_path(&self, id: &str) -> PathBuf;
+
+    /// Space taken by prepared files, thumbnails and recordings in progress.
+    fn work_bytes(&self) -> u64;
+    /// Delete the prepared files of all clips but these.
+    fn clear_renders(&self, keep: &[String]) -> Result<()>;
 
     async fn trash(&self, id: &str) -> Result<()>;
     /// Newest deletion first; ids are the ones the clips had in the library.

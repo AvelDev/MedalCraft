@@ -273,14 +273,13 @@ fn mux_blocking(
         let _ = t.join();
     }
     let result = match (written, status.success()) {
-        (Ok((tracks, duration)), true) => {
-            std::fs::rename(&temp, destination)?;
-            Ok(Clip {
+        (Ok((tracks, duration)), true) => std::fs::rename(&temp, destination)
+            .map(|()| Clip {
                 path: destination.to_path_buf(),
                 duration,
                 tracks: tracks.into_iter().map(|(id, _)| id).collect(),
             })
-        }
+            .map_err(Error::from),
         (Err(e), _) => Err(match tail.summary() {
             Some(s) => Error::backend(format!("{e}; ffmpeg: {s}")),
             None => e,
@@ -389,5 +388,29 @@ mod tests {
     fn temp_file_is_hidden_sibling() {
         let t = temp_path(Path::new("/clips/Game/a.mp4"));
         assert_eq!(t, Path::new("/clips/Game/.a.mp4.partial"));
+    }
+
+    /// A stand-in for FFmpeg that runs out of space half-way.
+    #[cfg(windows)]
+    #[test]
+    fn a_full_disk_leaves_no_part_of_a_clip() {
+        let dir = tempfile::tempdir().unwrap();
+        let script = dir.path().join("ffmpeg.cmd");
+        std::fs::write(
+            &script,
+            "@echo off\r\nfor %%a in (%*) do set last=%%~a\r\necho half>\"%last%\"\r\n\
+             if exist \"%last%\" echo written, then: No space left on device 1>&2\r\nexit 1\r\n",
+        )
+        .unwrap();
+        let ffmpeg = Ffmpeg::locate(Some(&script)).unwrap();
+        let to = dir.path().join("Gra").join("Gra 1.mp4");
+        let packets = [
+            pkt(0, Codec::H264, 0, true, SPS_PPS_IDR),
+            pkt(0, Codec::H264, 20, false, P_FRAME),
+        ];
+        let error = mux_blocking(&ffmpeg, &packets, &to, &MuxOptions::default()).unwrap_err();
+        let text = error.to_string();
+        assert!(text.contains("written, then: No space left"), "{text}");
+        assert_eq!(std::fs::read_dir(to.parent().unwrap()).unwrap().count(), 0);
     }
 }

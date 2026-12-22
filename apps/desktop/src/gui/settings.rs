@@ -1,12 +1,20 @@
 //! Settings screen: form values, hotkey capture, device probe and the Google account.
 use super::{
-    App, Form, Gui, MainWindow, Place, model, post,
+    App, Form, Gui, MainWindow, Place, Share, model, post,
     sound::{self, Sound},
     text, with,
 };
 use crate::form::{self, FormValues};
-use medalcraft_core::{config::Settings, hotkey::Hotkey};
-use medalcraft_engine::{Command, config as settings_io};
+use chrono::Local;
+use medalcraft_core::{
+    config::{Settings, StorageSettings},
+    hotkey::Hotkey,
+    library::ClipRecord,
+};
+use medalcraft_engine::{
+    Command, config as settings_io,
+    storage::{self, Cleanup},
+};
 use medalcraft_platform::autostart::Autostart;
 use slint::{ComponentHandle, SharedString, platform::Key};
 use std::time::{Duration, Instant};
@@ -73,6 +81,17 @@ impl Gui {
         f.set_hotkey(v.hotkey.into());
         f.set_recording_hotkey(v.recording_hotkey.into());
         f.set_screenshot_hotkey(v.screenshot_hotkey.into());
+        let s = &self.settings.storage;
+        let limits = form::LIMITS.iter().map(|gb| text::limit(*gb));
+        let own = (v.limit as usize == form::LIMITS.len()).then(|| text::limit(s.limit_gb));
+        f.set_limits(model(limits.chain(own).map(Into::into).collect()));
+        let days = form::TRASH_DAYS.iter().map(|d| text::days(*d));
+        let own =
+            (v.trash_days as usize == form::TRASH_DAYS.len()).then(|| text::days(s.trash_days));
+        f.set_trash_days_model(model(days.chain(own).map(Into::into).collect()));
+        f.set_limit(v.limit);
+        f.set_auto_delete(v.auto_delete);
+        f.set_trash_days(v.trash_days);
         f.set_game_audio(v.game_audio);
         f.set_microphone(v.microphone);
         f.set_mix(v.mix_audio);
@@ -94,6 +113,7 @@ impl Gui {
         f.set_config_path(self.config_path.display().to_string().into());
         f.set_error(SharedString::default());
         f.set_dirty(false);
+        self.refresh_storage();
     }
 
     fn read_form(&self) -> Settings {
@@ -114,6 +134,9 @@ impl Gui {
             hotkey: f.get_hotkey().to_string(),
             recording_hotkey: f.get_recording_hotkey().to_string(),
             screenshot_hotkey: f.get_screenshot_hotkey().to_string(),
+            limit: f.get_limit(),
+            auto_delete: f.get_auto_delete(),
+            trash_days: f.get_trash_days(),
             game_audio: f.get_game_audio(),
             microphone: f.get_microphone(),
             mix_audio: f.get_mix(),
@@ -142,6 +165,60 @@ impl Gui {
         );
         f.set_dirty(self.read_form() != untouched || f.get_autostart() != self.autostart_on);
         f.set_error(SharedString::default());
+        self.refresh_storage();
+    }
+
+    /// What the engine would clean up with these settings.
+    fn cleanup(&self, settings: &StorageSettings) -> Cleanup {
+        let s = &self.status;
+        let now = Local::now().timestamp_millis().max(0) as u64;
+        storage::plan(&s.clips, &s.trash, settings, now, |id| {
+            s.renders.iter().any(|r| r.clip_id == id)
+                || s.cloud
+                    .uploads
+                    .iter()
+                    .any(|u| u.clip_id == id && u.is_active())
+        })
+    }
+
+    fn describe_cleanup(&self, plan: &Cleanup) -> String {
+        let find = |ids: &[String], from: &[ClipRecord]| -> Vec<ClipRecord> {
+            ids.iter()
+                .filter_map(|id| from.iter().find(|c| c.id == *id).cloned())
+                .collect()
+        };
+        text::cleanup(
+            &find(&plan.to_trash, &self.status.clips),
+            &find(&plan.to_purge, &self.status.trash),
+        )
+    }
+
+    pub(super) fn refresh_storage(&self) {
+        let u = &self.status.usage;
+        let f = self.ui.global::<Form>();
+        let share = |name: &str, bytes: u64| Share {
+            name: name.into(),
+            size: text::human_size(bytes).into(),
+            part: if u.total > 0 {
+                (bytes as f64 / u.total as f64) as f32
+            } else {
+                0.0
+            },
+        };
+        f.set_shares(model(vec![
+            share("Klipy", u.clips),
+            share("Kosz", u.trash),
+            share("Pliki robocze", u.work),
+        ]));
+        f.set_disk_text(text::disk(u).into());
+        f.set_disk_low(u.is_low());
+        f.set_can_clear(u.work > 0);
+        let wanted = self.read_form().storage;
+        let mut cleanup = String::new();
+        if wanted.auto_delete {
+            cleanup = self.describe_cleanup(&self.cleanup(&wanted));
+        }
+        f.set_cleanup(cleanup.into());
     }
 
     /// The entry can be changed in the Task Manager while the switch is on the screen.
@@ -162,11 +239,18 @@ impl Gui {
         }
     }
 
-    fn save_form(&mut self) {
+    /// `confirmed`: the user has seen what the automatic clean-up deletes.
+    pub(super) fn save_form(&mut self, confirmed: bool) {
         let updated = self.read_form();
         if let Some(hotkey) = updated.repeated_hotkey() {
             let text = format!("Skrót {hotkey} jest ustawiony dla dwóch czynności.");
             self.ui.global::<Form>().set_error(text.into());
+            return;
+        }
+        let plan = self.cleanup(&updated.storage);
+        if !confirmed && updated.storage != self.settings.storage && !plan.is_empty() {
+            let text = self.describe_cleanup(&plan);
+            self.dialog("cleanup", Vec::new(), "", &text);
             return;
         }
         let autostart = self.ui.global::<Form>().get_autostart();
@@ -255,9 +339,10 @@ fn pick_folder() {
 pub fn connect(ui: &MainWindow) {
     let f = ui.global::<Form>();
     f.on_changed(|| with(|g| g.form_changed()));
-    f.on_save(|| with(Gui::save_form));
+    f.on_save(|| with(|g| g.save_form(false)));
     f.on_reset(|| with(|g| g.load_form()));
     f.on_pick_folder(pick_folder);
+    f.on_clear_renders(|| with(|g| g.send(Command::ClearRenders)));
     f.on_try_sound(|| {
         with(|g| {
             let volume = g.ui.global::<Form>().get_save_sound_volume();

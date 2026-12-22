@@ -60,6 +60,9 @@ Zrzut ekranu robi osobny, krótki proces FFmpeg z tym samym źródłem co nagran
 Działa więc bez sesji i jej nie przerywa. PNG pojawia się w folderze gry dopiero jako cały plik. W bibliotece
 rekord ma typ (klip, nagranie, zrzut); brak typu w starych metadanych oznacza klip. Obcych plików PNG biblioteka nie pokazuje.
 
+Co kilka sekund silnik czyta wolne miejsce, a po zapisie i co 10 minut sprawdza limit (`storage.rs`). Automatyczne
+sprzątanie jest domyślnie wyłączone. Wybór klipów jest osobną funkcją bez skutków ubocznych, używaną też do podglądu.
+
 Wszystkie ścieżki używają jednej monotonicznej osi czasu sesji. Kalibracja zegarów
 urządzeń, drift correction i resampling są obowiązkiem workerów, nie GUI.
 

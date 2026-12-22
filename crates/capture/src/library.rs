@@ -68,6 +68,21 @@ fn disk_space(path: &Path) -> Result<DiskSpace> {
     })
 }
 
+/// Size of all files in a folder and its subfolders.
+fn folder_bytes(dir: &Path) -> u64 {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return 0;
+    };
+    entries
+        .flatten()
+        .filter_map(|e| Some((e.metadata().ok()?, e)))
+        .map(|(meta, e)| match meta.is_dir() {
+            true => folder_bytes(&e.path()),
+            false => meta.len(),
+        })
+        .sum()
+}
+
 /// Modification time and size of a file.
 type Stamp = (Option<SystemTime>, u64);
 
@@ -372,9 +387,12 @@ impl FsClipLibrary {
         let tmp = path.with_extension("json.tmp");
         let json = serde_json::to_vec_pretty(sidecar)
             .map_err(|e| Error::Storage(format!("serialize metadata: {e}")))?;
-        std::fs::write(&tmp, json)?;
-        std::fs::rename(&tmp, &path)?;
-        Ok(())
+        let result = std::fs::write(&tmp, json).and_then(|()| std::fs::rename(&tmp, &path));
+        if result.is_err() {
+            // A full disk leaves a part of the file.
+            let _ = std::fs::remove_file(&tmp);
+        }
+        Ok(result?)
     }
 
     fn record(&self, id: String, path: PathBuf) -> Result<ClipRecord> {
@@ -386,6 +404,12 @@ impl FsClipLibrary {
         Ok(Self::describe(id, path, meta.len(), sidecar, thumb))
     }
 
+    /// Every clip made or imported here has a length and every screenshot a sidecar, also
+    /// in libraries from before this distinction.
+    fn is_foreign(sidecar: &Sidecar) -> bool {
+        sidecar.duration_ms == 0 && sidecar.kind != ClipKind::Screenshot
+    }
+
     fn describe(
         id: String,
         path: PathBuf,
@@ -394,6 +418,8 @@ impl FsClipLibrary {
         thumbnail: Option<PathBuf>,
     ) -> ClipRecord {
         ClipRecord {
+            foreign: Self::is_foreign(&sidecar),
+            trashed_unix_ms: sidecar.trashed_unix_ms,
             id,
             path,
             thumbnail,
@@ -611,7 +637,15 @@ impl ClipLibrary for FsClipLibrary {
             audio_tracks: clip.tracks.len().saturating_sub(1) as u32,
             ..Sidecar::default()
         };
-        self.write_sidecar(&id, &sidecar)?;
+        if let Err(e) = self.write_sidecar(&id, &sidecar) {
+            // The file is complete, so a video stays, listed under its name. A picture
+            // without metadata would never be shown.
+            if metadata.kind == ClipKind::Screenshot {
+                let _ = std::fs::remove_file(&clip.path);
+                return Err(e);
+            }
+            tracing::warn!(error = %e, "metadata not saved");
+        }
         if let Some(ffmpeg) = self.ffmpeg.clone() {
             let (path, thumb, duration) = (clip.path.clone(), self.thumb_path(&id), clip.duration);
             let result = tokio::task::spawn_blocking(move || {
@@ -767,6 +801,25 @@ impl ClipLibrary for FsClipLibrary {
         // Own folder per clip, so the file keeps a readable name when it is shared.
         let stem = Path::new(id).file_stem().unwrap_or_default();
         self.render_dir(id).join(stem).with_added_extension("mp4")
+    }
+
+    fn work_bytes(&self) -> u64 {
+        let own = self.root.join(META_DIR);
+        ["renders", "thumbs", RECORDINGS]
+            .iter()
+            .map(|d| folder_bytes(&own.join(d)))
+            .sum()
+    }
+
+    fn clear_renders(&self, keep: &[String]) -> Result<()> {
+        let keep: Vec<PathBuf> = keep.iter().map(|id| self.render_dir(id)).collect();
+        for entry in std::fs::read_dir(self.root.join(META_DIR).join("renders"))?.flatten() {
+            let path = entry.path();
+            if path.is_dir() && !keep.contains(&path) {
+                std::fs::remove_dir_all(&path)?;
+            }
+        }
+        Ok(())
     }
 
     async fn trash(&self, id: &str) -> Result<()> {
@@ -1169,5 +1222,20 @@ mod tests {
         assert_eq!(lib.trashed().await.unwrap()[0].kind, ClipKind::Screenshot);
         lib.restore(&renamed.id).await.unwrap();
         assert_eq!(lib.list().await.unwrap().len(), 2);
+    }
+
+    #[tokio::test]
+    async fn prepared_files_can_be_cleared_except_those_in_use() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = FsClipLibrary::new(dir.path(), None).unwrap();
+        for id in ["Gra/a.mp4", "Gra/b.mp4"] {
+            let path = lib.render_path(id);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, [0; 100]).unwrap();
+        }
+        assert_eq!(lib.work_bytes(), 200);
+        lib.clear_renders(&["Gra/b.mp4".into()]).unwrap();
+        assert_eq!(lib.work_bytes(), 100);
+        assert!(lib.render_path("Gra/b.mp4").is_file());
     }
 }

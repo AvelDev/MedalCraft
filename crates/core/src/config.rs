@@ -10,6 +10,7 @@ pub struct Settings {
     pub replay: ReplaySettings,
     pub clips: ClipSettings,
     pub hotkeys: HotkeySettings,
+    pub storage: StorageSettings,
     pub audio: AudioSettings,
     pub detection: DetectionSettings,
     pub cloud: CloudSettings,
@@ -129,6 +130,28 @@ impl Default for ClipSettings {
             clip_seconds: 30,
             hotkey: "F8".into(),
             mix_audio_on_export: false,
+        }
+    }
+}
+
+/// Space for clips. Nothing is deleted unless `auto_delete` is on.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct StorageSettings {
+    /// Limit for the clips in the library, in GiB; 0 = none.
+    pub limit_gb: u32,
+    /// Move the oldest clips over the limit to the trash and empty the trash after
+    /// `trash_days`.
+    pub auto_delete: bool,
+    pub trash_days: u32,
+}
+
+impl Default for StorageSettings {
+    fn default() -> Self {
+        Self {
+            limit_gb: 0,
+            auto_delete: false,
+            trash_days: 30,
         }
     }
 }
@@ -362,6 +385,12 @@ impl Settings {
         Hotkey::parse(&k.hotkey)?;
         for text in self.hotkeys.all() {
             Hotkey::parse(text)?;
+        }
+        if self.storage.limit_gb > 100_000 {
+            return Err(Error::config("storage.limit_gb must be in 0..=100000"));
+        }
+        if !(1..=3650).contains(&self.storage.trash_days) {
+            return Err(Error::config("storage.trash_days must be in 1..=3650"));
         }
         let a = &self.audio;
         if !(32_000..=512_000).contains(&a.bitrate) {

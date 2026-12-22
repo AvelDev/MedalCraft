@@ -28,6 +28,12 @@ mix_audio_on_export = false  # true = one mixed audio track instead of game + mi
 recording = "Shift+F8"       # starts and finishes a long recording
 screenshot = "Ctrl+F8"       # full-size PNG in the folder of the game
 
+[storage]
+limit_gb = 0                 # space for the clips in the library, 0 = no limit
+auto_delete = false          # true = oldest clips over the limit go to the trash and
+                             # the trash is emptied after trash_days
+trash_days = 30
+
 [audio]
 separate_tracks = true
 include_process_children = true

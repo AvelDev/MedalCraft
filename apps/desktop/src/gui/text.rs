@@ -1,10 +1,11 @@
 //! Polish texts built from engine data. Pure code.
 use chrono::{DateTime, Datelike, Local, NaiveDate, TimeZone};
 use medalcraft_core::{
+    config::StorageSettings,
     hotkey::HotkeyAction,
     library::{ClipKind, ClipRecord},
 };
-use medalcraft_engine::{EngineState, EngineStatus};
+use medalcraft_engine::{EngineState, EngineStatus, storage::Usage};
 
 pub fn human_size(bytes: u64) -> String {
     const UNITS: [&str; 4] = ["B", "KB", "MB", "GB"];
@@ -38,6 +39,81 @@ pub fn items_label<'a>(items: impl IntoIterator<Item = &'a ClipRecord>) -> Strin
         0 => clips_label(all),
         n if n == all => plural(n, ["zrzut", "zrzuty", "zrzutów"]),
         _ => plural(all, ["element", "elementy", "elementów"]),
+    }
+}
+
+/// „Bez limitu” or „50 GB”.
+pub fn limit(gb: u32) -> String {
+    match gb {
+        0 => "Bez limitu".into(),
+        gb => format!("{gb} GB"),
+    }
+}
+
+pub fn days(n: u32) -> String {
+    if n == 1 {
+        "1 dniu".into()
+    } else {
+        format!("{n} dniach")
+    }
+}
+
+pub fn disk(u: &Usage) -> String {
+    if u.total == 0 {
+        return "Nie wiadomo, ile miejsca zostało na dysku.".into();
+    }
+    let free = format!("Wolne {} z {}.", human_size(u.free), human_size(u.total));
+    if u.is_low() {
+        return format!("{free} Nowe klipy mogą się nie zapisać.");
+    }
+    free
+}
+
+pub fn space_problem(u: &Usage) -> Option<String> {
+    u.is_low()
+        .then(|| format!("Na dysku zostało tylko {}.", human_size(u.free)))
+}
+
+pub fn trash_note(s: &StorageSettings) -> String {
+    if s.auto_delete {
+        return format!("Klipy z kosza znikają na zawsze po {}.", days(s.trash_days));
+    }
+    "Klipy z kosza zostają na dysku, dopóki nie usuniesz ich na zawsze.".into()
+}
+
+/// What the automatic clean-up will do, with the names of the first clips.
+pub fn cleanup(to_trash: &[ClipRecord], to_purge: &[ClipRecord]) -> String {
+    let list = |clips: &[ClipRecord]| {
+        let bytes = clips.iter().map(|c| c.size_bytes).sum();
+        let mut names: Vec<String> = clips.iter().take(3).map(|c| c.title.clone()).collect();
+        if clips.len() > names.len() {
+            names.push(format!("i {} więcej", clips.len() - names.len()));
+        }
+        let (label, size) = (items_label(clips), human_size(bytes));
+        format!("{label}, {size} ({})", names.join(", "))
+    };
+    let mut parts = Vec::new();
+    if !to_trash.is_empty() {
+        parts.push(format!("Do kosza trafi teraz: {}.", list(to_trash)));
+    }
+    if !to_purge.is_empty() {
+        parts.push(format!("Na zawsze zniknie z kosza: {}.", list(to_purge)));
+    }
+    if parts.is_empty() {
+        return "Po zapisaniu ustawień nic teraz nie zniknie.".into();
+    }
+    parts.join("\n")
+}
+
+pub fn cleaned(trashed: usize, purged: usize) -> String {
+    match (trashed, purged) {
+        (n, 0) => format!("Limit miejsca: do kosza przeniesiono {}.", clips_label(n)),
+        (0, n) => format!("Z kosza usunięto na zawsze {}.", clips_label(n)),
+        (t, p) => format!(
+            "Do kosza przeniesiono {}, a z kosza usunięto na zawsze {}.",
+            clips_label(t),
+            clips_label(p)
+        ),
     }
 }
 
@@ -135,7 +211,15 @@ pub fn when(unix_ms: u64, now: DateTime<Local>) -> String {
 
 /// Warnings of the engine are English log texts with stable beginnings.
 pub fn translate(message: &str) -> String {
-    const PREFIXES: [(&str, &str); 34] = [
+    const PREFIXES: [(&str, &str); 36] = [
+        (
+            "not enough free disk space to save",
+            "Na dysku brakuje miejsca.",
+        ),
+        (
+            "cannot delete prepared files: ",
+            "Nie usunięto plików roboczych: ",
+        ),
         (
             "not enough free disk space to record",
             "Na dysku brakuje miejsca.",
@@ -251,6 +335,11 @@ fn translate_cause(message: &str) -> String {
         ("gfxcapture", "Windows nie udostępnił obrazu okna."),
         ("network: ", "Brak połączenia z siecią."),
     ];
+    // FFmpeg's text, which may follow its other complaints.
+    if message.contains("No space left on device") {
+        let at = message.find("backend error: ").unwrap_or(0);
+        return format!("{}Na dysku brakuje miejsca.", &message[..at]);
+    }
     // Windows error codes; the text next to them is in the language of the system.
     if let Some(at) = message.find("I/O: ") {
         let known = [
@@ -315,6 +404,28 @@ mod tests {
         assert_eq!(items_label([&clip, &clip]), "2 klipy");
         assert_eq!(items_label(vec![&shot; 5]), "5 zrzutów");
         assert_eq!(items_label([&clip, &shot]), "2 elementy");
+    }
+
+    #[test]
+    fn describes_the_clean_up() {
+        let clips: Vec<ClipRecord> = (1..=5)
+            .map(|n| ClipRecord {
+                title: format!("K{n}"),
+                size_bytes: 1 << 20,
+                ..ClipRecord::default()
+            })
+            .collect();
+        assert_eq!(
+            cleanup(&clips, &clips[..1]),
+            "Do kosza trafi teraz: 5 klipów, 5,0 MB (K1, K2, K3, i 2 więcej).\n\
+             Na zawsze zniknie z kosza: 1 klip, 1,0 MB (K1)."
+        );
+        assert!(cleanup(&[], &[]).contains("nic"));
+        let full = "clip export failed: backend error: ffmpeg stdin: pipe; ffmpeg: x: No space left on device";
+        assert_eq!(
+            translate(full),
+            "Nie zapisano pliku: Na dysku brakuje miejsca."
+        );
     }
 
     #[test]

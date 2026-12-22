@@ -22,6 +22,9 @@ pub struct FormValues {
     pub hotkey: String,
     pub recording_hotkey: String,
     pub screenshot_hotkey: String,
+    pub limit: i32,
+    pub auto_delete: bool,
+    pub trash_days: i32,
     pub game_audio: i32,
     pub microphone: i32,
     pub mix_audio: bool,
@@ -42,6 +45,10 @@ pub const RESOLUTIONS: [(u32, u32); 5] = [
     (2560, 1440),
     (3840, 2160),
 ];
+/// Limits for clips in GiB and days in the trash; the index after the last one keeps a
+/// value from the file.
+pub const LIMITS: [u32; 8] = [0, 10, 20, 50, 100, 200, 500, 1000];
+pub const TRASH_DAYS: [u32; 5] = [1, 7, 14, 30, 90];
 const CUSTOM_RESOLUTION: i32 = 5;
 const CLOSE_ACTIONS: [CloseAction; 2] = [CloseAction::Tray, CloseAction::Quit];
 
@@ -57,6 +64,14 @@ const ENCODERS: [EncoderChoice; 7] = [
 
 fn index_of<T: PartialEq>(items: &[T], value: &T) -> i32 {
     items.iter().position(|v| v == value).unwrap_or(0) as i32
+}
+
+/// Place of an offered value, or the one after them for another value.
+fn offered(items: &[u32], value: u32) -> i32 {
+    items
+        .iter()
+        .position(|v| *v == value)
+        .unwrap_or(items.len()) as i32
 }
 
 fn clamp_i32(v: u32) -> i32 {
@@ -110,6 +125,9 @@ pub fn from_settings(
         hotkey: s.clips.hotkey.clone(),
         recording_hotkey: s.hotkeys.recording.clone(),
         screenshot_hotkey: s.hotkeys.screenshot.clone(),
+        limit: offered(&LIMITS, s.storage.limit_gb),
+        auto_delete: s.storage.auto_delete,
+        trash_days: offered(&TRASH_DAYS, s.storage.trash_days),
         game_audio: index_of(
             &[GameAudio::System, GameAudio::Application, GameAudio::Off],
             &s.audio.game_audio,
@@ -177,6 +195,9 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.clips.hotkey = f.hotkey.trim().to_owned();
     s.hotkeys.recording = f.recording_hotkey.trim().to_owned();
     s.hotkeys.screenshot = f.screenshot_hotkey.trim().to_owned();
+    s.storage.limit_gb = pick(&LIMITS, f.limit, s.storage.limit_gb);
+    s.storage.auto_delete = f.auto_delete;
+    s.storage.trash_days = pick(&TRASH_DAYS, f.trash_days, s.storage.trash_days);
     s.audio.game_audio = pick(
         &[GameAudio::System, GameAudio::Application, GameAudio::Off],
         f.game_audio,
@@ -239,6 +260,9 @@ mod tests {
         s.ui.save_sound_volume = 35;
         s.hotkeys.recording = String::new();
         s.hotkeys.screenshot = "Alt+F2".into();
+        s.storage.limit_gb = 50;
+        s.storage.auto_delete = true;
+        s.storage.trash_days = 7;
         let f = from_settings(&s, &mics(), 1);
         assert_eq!((f.trigger, f.target, f.encoder, f.codec), (2, 1, 6, 1));
         assert_eq!((f.resolution, f.game_audio, f.microphone), (0, 2, 3));
@@ -251,10 +275,13 @@ mod tests {
         let mut s = Settings::default();
         s.capture.width = 1600;
         s.capture.height = 900;
+        s.storage.limit_gb = 75;
+        s.storage.trash_days = 3;
         let f = from_settings(&s, &[], 1);
         assert_eq!(f.resolution, 5);
         let back = to_settings(&s, &f, &[]);
         assert_eq!((back.capture.width, back.capture.height), (1600, 900));
+        assert_eq!(back.storage, s.storage);
     }
 
     #[cfg(feature = "gui")]

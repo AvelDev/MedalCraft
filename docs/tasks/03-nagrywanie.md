@@ -76,8 +76,23 @@ rozdzielczość monitora. Sprawdź to samo przy włączonym nagrywaniu monitora 
 **Pliki:** `crates/engine/`, `crates/capture/src/library.rs`, `crates/core/src/config.rs`, `apps/desktop/ui/settings.slint`
 
 **Gotowe, gdy**
-- [ ] Testy pokazują, że nic chronionego nie jest usuwane.
-- [ ] Pełny dysk daje czytelny błąd i nie zostawia uszkodzonego klipu.
+- [x] Testy pokazują, że nic chronionego nie jest usuwane.
+- [x] Pełny dysk daje czytelny błąd i nie zostawia uszkodzonego klipu.
+
+**Wyniki (22.12.2026).** Wybór klipów to czysta funkcja `plan` w `crates/engine/src/storage.rs`. Ten sam wynik widać w ustawieniach
+i w oknie z pytaniem przed zapisaniem zmiany, więc podgląd nie różni się od działania.
+
+- Limit liczy klipy w bibliotece, bez kosza i plików roboczych. Bez sprzątania kończy się na ostrzeżeniu.
+- Nietykalne są: ulubione, klipy w albumach, szkice, klipy wysyłane i przygotowywane, klipy z ostatniej godziny oraz pliki spoza aplikacji
+  (bez metadanych albo bez długości, którą dostaje każdy własny klip). Dotyczy to też kosza. Klip w koszu bez daty usunięcia zostaje.
+- Sprzątanie czeka na koniec nagrania i zapisu, a przy włączonej chmurze także na wczytanie kolejki wysyłania.
+- Testy: `nothing_protected_is_deleted`, `off_by_default`, `the_clean_up_moves_only_unprotected_clips_to_the_trash`,
+  `the_clean_up_waits_for_a_recording`.
+- Próba w aplikacji: 7 klipów (1,8 GB) przy limicie 1 GB i 2 klipy w koszu. Do kosza trafiły 3 zwykłe klipy, na zawsze zniknął 1 klip usunięty
+  60 dni wcześniej. Ulubiony, klip z albumu, szkic i obcy plik zostały, choć limit nadal był przekroczony.
+- Pełny dysk był symulowany. Gdy miejsca nie starczy, zapis kończy się od razu („Na dysku brakuje miejsca.”)
+  (`a_full_disk_fails_a_save_before_it_starts`). Gdy zabraknie go w trakcie, znika też niedokończony plik
+  (`a_full_disk_leaves_no_part_of_a_clip`, z zastępczym FFmpeg). Ostrzeżenie pojawia się poniżej 3 GB wolnego miejsca.
 
 ## 3.4 Redukcja szumów mikrofonu
 

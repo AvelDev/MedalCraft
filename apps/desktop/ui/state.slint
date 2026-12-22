@@ -154,6 +154,8 @@ export global Lib {
     in property <int> count-uploaded;
     in property <[Album]> albums;
     in property <string> total-size;
+    in property <bool> over-limit;
+    in property <string> trash-note;
 
     in-out property <string> query;
     in property <[MenuItem]> games;
@@ -256,6 +258,13 @@ export global Edit {
     callback finish(string);
 }
 
+// A part of the disk
+export struct Share {
+    name: string,
+    size: string,
+    part: float,
+}
+
 export global Form {
     in-out property <string> section: "record";
     in property <bool> dirty;
@@ -294,6 +303,20 @@ export global Form {
     in property <[string]> displays: ["0"];
     in property <[string]> microphones: ["Wyłączony", "Domyślny"];
     in property <string> clip-dir;
+
+    // Limit for the clips and days in the trash, as indices of the offered values
+    in-out property <int> limit;
+    in property <[string]> limits;
+    in-out property <bool> auto-delete;
+    in-out property <int> trash-days;
+    in property <[string]> trash-days-model;
+    // What the clean-up would do after saving; empty = off
+    in property <string> cleanup;
+    in property <[Share]> shares;
+    in property <string> disk-text;
+    in property <bool> disk-low;
+    in property <bool> can-clear;
+    callback clear-renders();
     in property <string> probe: "Sprawdzam FFmpeg i enkodery…";
     in property <string> cloud-text;
     in property <bool> cloud-ready;

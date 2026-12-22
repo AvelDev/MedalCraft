@@ -43,7 +43,7 @@ Działa dziś:
 - wysyłanie do Google Drive i link do pliku w opcjonalnym buildzie.
 
 Zaprojektowane, bez implementacji:
-- limit dysku, automatyczne usuwanie, redukcja szumów, nakładka w grze;
+- redukcja szumów, nakładka w grze;
 - cała część społecznościowa: konta, feed, profile, znajomi, komentarze, publikowanie, linki publiczne. Potwierdzona jako projekt na przyszłość. Serwer to osobny, późniejszy etap.
 
 Nierozstrzygnięte: hosting i moderacja serwera społeczności.

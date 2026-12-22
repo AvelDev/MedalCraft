@@ -233,6 +233,19 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                     human_size(r.size_bytes),
                     r.path.display()
                 ),
+                EngineEvent::LowSpace(free) => {
+                    eprintln!("! na dysku zostało {} MB", free >> 20);
+                }
+                EngineEvent::OverLimit { used, limit } => {
+                    eprintln!(
+                        "! klipy zajmują {} MB, limit {} MB",
+                        used >> 20,
+                        limit >> 20
+                    );
+                }
+                EngineEvent::CleanedUp { trashed, purged } => {
+                    println!("sprzątanie: do kosza {trashed}, z kosza na zawsze {purged}");
+                }
                 EngineEvent::RecordingFailed(m) => eprintln!("✖ długie nagranie: {m}"),
                 EngineEvent::Warning(m) => eprintln!("⚠ {m}"),
                 // Answers to library commands that the CLI does not send.

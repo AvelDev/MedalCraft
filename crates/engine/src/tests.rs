@@ -1191,6 +1191,7 @@ async fn screenshots_need_no_capture_and_leave_a_running_one_alone() {
         .send(GameEvent::GameStarted(game(5, "Hades II")))
         .await
         .unwrap();
+    wait_for(&h.handle, "game", |s| s.game.is_some()).await;
     h.handle.send(Command::StartCapture).await.unwrap();
     h.handle.send(Command::StartRecording).await.unwrap();
     wait_for(&h.handle, "recording", |s| s.recording.is_some()).await;
@@ -1231,5 +1232,119 @@ async fn a_taken_hotkey_does_not_disable_the_others() {
     let reload = Command::ReloadSettings(Box::new(settings));
     h.handle.send(reload).await.unwrap();
     wait_for(&h.handle, "no problems", |s| s.hotkey_problems.is_empty()).await;
+    finish(h).await;
+}
+
+fn old_clip(dir: &std::path::Path, name: &str, megabytes: u64, sidecar: &str) {
+    std::fs::create_dir_all(dir.join("Gra")).unwrap();
+    std::fs::create_dir_all(dir.join(".medalcraft/meta")).unwrap();
+    let file = std::fs::File::create(dir.join("Gra").join(format!("{name}.mp4"))).unwrap();
+    file.set_len(megabytes << 20).unwrap();
+    if !sidecar.is_empty() {
+        let text = format!(r#"{{"title":"{name}","created_unix_ms":1000{sidecar}}}"#);
+        let path = dir.join(format!(".medalcraft/meta/Gra~{name}.mp4.json"));
+        std::fs::write(path, text).unwrap();
+    }
+}
+
+fn tidy_settings(auto_delete: bool) -> Settings {
+    let mut s = Settings::default();
+    s.storage.limit_gb = 1;
+    s.storage.auto_delete = auto_delete;
+    s
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_clean_up_moves_only_unprotected_clips_to_the_trash() {
+    let dir = tempfile::tempdir().unwrap();
+    let of = |name: &str, extra: &str| {
+        old_clip(
+            dir.path(),
+            name,
+            180,
+            &format!(r#","duration_ms":5000{extra}"#),
+        );
+    };
+    of("zwykly", "");
+    of("ulubiony", r#","favorite":true"#);
+    of("album", r#","albums":["A"]"#);
+    of("szkic", r#","draft":{}"#);
+    old_clip(dir.path(), "obcy", 180, "");
+    // A foreign file that was once a favourite has metadata, but still no length.
+    old_clip(dir.path(), "obcy2", 180, r#","favorite":false"#);
+
+    let h = harness_in(dir, tidy_settings(false), FileMuxer::default());
+    let mut events = h.handle.events();
+    let s = wait_for(&h.handle, "library", |s| s.library_ready).await;
+    assert_eq!(s.clips.len(), 6);
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+    assert_eq!(h.handle.status().clips.len(), 6, "off means off");
+
+    let on = Box::new(tidy_settings(true));
+    h.handle.send(Command::ReloadSettings(on)).await.unwrap();
+    let cleaned = |e: &EngineEvent| matches!(e, EngineEvent::CleanedUp { .. });
+    assert_eq!(
+        next_event(&mut events, cleaned).await,
+        EngineEvent::CleanedUp {
+            trashed: 1,
+            purged: 0
+        }
+    );
+    let s = wait_for(&h.handle, "trash", |s| s.trash.len() == 1).await;
+    assert_eq!(s.trash[0].id, "Gra/zwykly.mp4");
+    assert!(s.trash[0].trashed_unix_ms > 0);
+    assert_eq!(s.clips.len(), 5);
+    assert_eq!(s.usage.trash, 180 << 20);
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_clean_up_waits_for_a_recording() {
+    let dir = tempfile::tempdir().unwrap();
+    for name in ["a", "b"] {
+        old_clip(dir.path(), name, 540, r#","duration_ms":5000"#);
+    }
+    let h = harness_in(dir, tidy_settings(false), FileMuxer::default());
+    let mut events = h.handle.events();
+    h.handle.send(Command::StartRecording).await.unwrap();
+    wait_for(&h.handle, "recording", |s| {
+        s.recording.as_ref().is_some_and(|r| r.bytes > 2000)
+    })
+    .await;
+    let on = Box::new(tidy_settings(true));
+    h.handle.send(Command::ReloadSettings(on)).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+    assert!(h.handle.status().trash.is_empty());
+    h.handle.send(Command::StopRecording).await.unwrap();
+    let new = recorded(&mut events).await;
+    let s = wait_for(&h.handle, "trash", |s| s.trash.len() == 1).await;
+    assert!(s.clips.iter().any(|c| c.id == new.id));
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_full_disk_fails_a_save_before_it_starts() {
+    let h = harness(always());
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "video", |s| s.buffer_bytes > 0).await;
+    h.free.store(10 << 20, Ordering::SeqCst);
+    let low = |e: &EngineEvent| matches!(e, EngineEvent::LowSpace(_));
+    next_event(&mut events, low).await;
+    for command in [Command::SaveClip { seconds: None }, Command::TakeScreenshot] {
+        h.handle.send(command).await.unwrap();
+        let failed = |e: &EngineEvent| {
+            matches!(e, EngineEvent::SaveFailed(m) | EngineEvent::ScreenshotFailed(m)
+                if m == "not enough free disk space to save")
+        };
+        next_event(&mut events, failed).await;
+    }
+    let files = std::fs::read_dir(h.dir.path()).unwrap().count();
+    assert_eq!(files, 1, "only .medalcraft");
+    h.free.store(50 << 30, Ordering::SeqCst);
+    h.handle
+        .send(Command::SaveClip { seconds: None })
+        .await
+        .unwrap();
+    next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved(_))).await;
     finish(h).await;
 }

@@ -160,6 +160,54 @@ component HotkeyBox inherits Rectangle {
     }
 }
 
+component DiskUse inherits VerticalLayout {
+    property <[color]> colors: [T.pri, T.warn, T.tx3];
+    padding-top: 10px;
+    padding-bottom: 14px;
+    spacing: 10px;
+    Rectangle {
+        height: 10px;
+        border-radius: 5px;
+        background: T.up2;
+        clip: true;
+        accessible-role: image;
+        accessible-label: "Zajęte miejsce na dysku. " + Form.disk-text;
+        HorizontalLayout {
+            alignment: start;
+            for s[i] in Form.shares: Rectangle {
+                width: s.part <= 0 ? 0px : max(2px, root.width * s.part);
+                background: root.colors[i];
+            }
+        }
+    }
+    HorizontalLayout {
+        spacing: 18px;
+        alignment: start;
+        for s[i] in Form.shares: HorizontalLayout {
+            spacing: 7px;
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 9px;
+                    height: 9px;
+                    border-radius: 4.5px;
+                    background: root.colors[i];
+                }
+            }
+            Txt {
+                text: s.name + ": " + s.size;
+                font-size: 13px;
+            }
+        }
+    }
+    Txt {
+        text: Form.disk-text;
+        font-size: 13px;
+        color: Form.disk-low ? T.warn : T.tx2;
+        wrap: word-wrap;
+    }
+}
+
 export component SettingsPanel inherits Rectangle {
     VerticalLayout {
         padding: 8px;
@@ -437,6 +485,7 @@ export component SettingsView inherits Rectangle {
                 }
             }
             if Form.section == "storage": VerticalLayout {
+                DiskUse { }
                 Row {
                     title: "Folder klipów";
                     text: Form.directory == "" ? Form.clip-dir : Form.directory;
@@ -469,6 +518,45 @@ export component SettingsView inherits Rectangle {
                     font-size: 13px;
                     color: T.tx3;
                     height: 44px;
+                }
+                Head { text: "Limit i sprzątanie"; }
+                Row {
+                    title: "Limit miejsca na klipy";
+                    text: Form.auto-delete ? "Liczy klipy w bibliotece, bez kosza i plików roboczych." : "Po przekroczeniu zobaczysz ostrzeżenie. Klipy nie znikną same.";
+                    Select {
+                        title: "Limit miejsca na klipy";
+                        model: Form.limits;
+                        index <=> Form.limit;
+                        picked => { Form.changed(); }
+                    }
+                }
+                Row {
+                    title: "Sprzątaj automatycznie";
+                    text: "Najstarsze klipy ponad limit idą do kosza, a kosz opróżnia się po czasie. Zostają ulubione, klipy w albumach, szkice, klipy w trakcie wysyłania, klipy z ostatniej godziny i pliki spoza aplikacji.";
+                    Switch {
+                        label: "Sprzątaj automatycznie";
+                        on <=> Form.auto-delete;
+                        toggled => { Form.changed(); }
+                    }
+                }
+                if Form.auto-delete: Row {
+                    title: "Usuwaj z kosza na zawsze po";
+                    text: Form.cleanup;
+                    Select {
+                        title: "Usuwaj z kosza na zawsze po";
+                        model: Form.trash-days-model;
+                        index <=> Form.trash-days;
+                        picked => { Form.changed(); }
+                    }
+                }
+                Row {
+                    title: "Pliki robocze";
+                    text: "Klipy przygotowane do skopiowania lub wysłania. Usunięte powstaną znowu, gdy będą potrzebne.";
+                    Btn {
+                        text: "Usuń";
+                        enabled: Form.can-clear;
+                        clicked => { Form.clear-renders(); }
+                    }
                 }
             }
             if Form.section == "drive": VerticalLayout {

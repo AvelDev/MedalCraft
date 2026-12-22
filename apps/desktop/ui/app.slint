@@ -462,7 +462,7 @@ component Dialog inherits PopupWindow {
     close-policy: no-auto-close;
     width: 420px;
     height: box.preferred-height;
-    property <bool> asks: App.dialog == "purge" || App.dialog == "empty-trash" || App.dialog == "delete-album";
+    property <bool> asks: App.dialog == "purge" || App.dialog == "empty-trash" || App.dialog == "delete-album" || App.dialog == "cleanup";
     property <bool> explains: App.dialog == "tray";
     property <bool> named: !root.asks && !root.explains && App.dialog != "albums";
     property <string> problem: (App.dialog == "rename" || App.dialog == "new-album") && App.dialog-text == "" ? "empty" : "";
@@ -496,7 +496,7 @@ component Dialog inherits PopupWindow {
             padding: 22px;
             spacing: 14px;
             heading := Txt {
-                text: App.dialog == "rename" ? "Zmień nazwę" : App.dialog == "albums" ? "Dodaj do albumu" : App.dialog == "new-album" ? "Nowy album" : App.dialog == "delete-album" ? "Usunąć album?" : App.dialog == "purge" ? "Usunąć na zawsze?" : root.explains ? "MedalCraft działa dalej" : "Opróżnić kosz?";
+                text: App.dialog == "rename" ? "Zmień nazwę" : App.dialog == "albums" ? "Dodaj do albumu" : App.dialog == "new-album" ? "Nowy album" : App.dialog == "delete-album" ? "Usunąć album?" : App.dialog == "purge" ? "Usunąć na zawsze?" : App.dialog == "cleanup" ? "Włączyć sprzątanie?" : root.explains ? "MedalCraft działa dalej" : "Opróżnić kosz?";
                 font-size: 18px;
                 font-weight: 600;
             }
@@ -567,7 +567,7 @@ component Dialog inherits PopupWindow {
                 Btn {
                     kind: root.asks ? "danger" : "pri";
                     enabled: root.problem == "";
-                    text: root.explains ? "Schowaj okno" : App.dialog == "albums" ? "Gotowe" : App.dialog == "new-album" ? "Utwórz" : root.asks ? "Usuń" : "Zapisz";
+                    text: root.explains ? "Schowaj okno" : App.dialog == "albums" ? "Gotowe" : App.dialog == "new-album" ? "Utwórz" : App.dialog == "cleanup" ? "Zapisz i sprzątaj" : root.asks ? "Usuń" : "Zapisz";
                     clicked => { App.dialog-accept(); }
                 }
             }

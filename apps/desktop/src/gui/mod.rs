@@ -23,7 +23,7 @@ use medalcraft_core::{
     library::{ClipKind, ClipPatch, ClipRecord},
 };
 use medalcraft_engine::{
-    Command, EngineEvent, EngineHandle, EngineStatus, StopReason, config as settings_io,
+    Command, EngineEvent, EngineHandle, EngineStatus, StopReason, config as settings_io, storage,
     uploads::UploadPhase,
 };
 use medalcraft_platform::{
@@ -511,11 +511,15 @@ impl Gui {
             .as_deref()
             .map(text::translate)
             .or_else(|| text::hotkey_problem(&s))
+            .or_else(|| text::space_problem(&s.usage))
             .unwrap_or_default();
         app.set_message(problem.into());
 
         let old = std::mem::replace(&mut self.status, s);
         let new = &self.status;
+        if old.usage != new.usage {
+            self.refresh_storage();
+        }
         let changed = old.library_ready != new.library_ready
             || old.clips != new.clips
             || old.trash != new.trash
@@ -580,8 +584,18 @@ impl Gui {
                 })
                 .collect(),
         ));
-        let total: u64 = s.clips.iter().chain(&s.trash).map(|c| c.size_bytes).sum();
-        lib.set_total_size(text::human_size(total).into());
+        let limit = storage::limit_bytes(&self.settings.storage);
+        let used = text::human_size(s.usage.clips);
+        lib.set_total_size(
+            limit
+                .map_or(used.clone(), |l| {
+                    format!("{used} z {}", text::human_size(l))
+                })
+                .into(),
+        );
+        lib.set_over_limit(limit.is_some_and(|l| s.usage.clips > l));
+        lib.set_trash_note(text::trash_note(&self.settings.storage).into());
+        self.refresh_storage();
 
         let q = &self.query;
         self.shown = shelf::select(&s.clips, &s.trash, q, now.date_naive());
@@ -1154,6 +1168,20 @@ impl Gui {
                 self.signal_sound(Sound::Failed);
                 self.problem(&format!("Długie nagranie: {}", text::translate(&m)));
             }
+            EngineEvent::LowSpace(free) => self.problem(&format!(
+                "Na dysku z klipami zostało {}. Nowe klipy mogą się nie zapisać.",
+                text::human_size(free)
+            )),
+            EngineEvent::OverLimit { used, limit } => self.problem(&format!(
+                "Klipy zajmują {}, a limit to {}. Usuń zbędne albo zmień limit w ustawieniach.",
+                text::human_size(used),
+                text::human_size(limit)
+            )),
+            EngineEvent::CleanedUp { trashed, purged } => {
+                let text = text::cleaned(trashed, purged);
+                self.toast("ok", &text, None);
+                self.notice("ok", &text, "");
+            }
             EngineEvent::Warning(m) => self.problem(&text::translate(&m)),
             _ => {}
         }
@@ -1464,6 +1492,7 @@ impl Gui {
                 }
             }
             "empty-trash" => self.send(Command::EmptyTrash),
+            "cleanup" => self.save_form(true),
             "tray" => self.close_to_tray(),
             _ => {}
         }

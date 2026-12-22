@@ -198,4 +198,5 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Długie nagranie | Działa: przycisk z licznikiem na górnym pasku, osobny skrót, filtr „Długie nagrania” |
 | Zrzuty ekranu | Działa: skrót, menu nagrywania i zasobnika, widok „Zrzuty ekranu”, podgląd, „Kopiuj obraz” |
 | Główna, znajomi, profil | Podgląd z przykładowymi danymi; potrzebny osobny serwer |
-| Limit dysku, redukcja szumów, nakładka | Brak w engine, więc nie ma ich w interfejsie |
+| Limit dysku i sprzątanie | Działa: Ustawienia → Magazyn, domyślnie bez limitu i bez usuwania |
+| Redukcja szumów, nakładka | Brak w engine, więc nie ma ich w interfejsie |

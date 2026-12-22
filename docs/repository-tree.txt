@@ -112,6 +112,7 @@ MedalCraft/
 │   │   │   ├── lib.rs
 │   │   │   ├── policy.rs
 │   │   │   ├── recording.rs
+│   │   │   ├── storage.rs
 │   │   │   ├── tests.rs
 │   │   │   └── uploads.rs
 │   │   ├── tests/
