@@ -1,0 +1,197 @@
+# Projekt interfejsu MedalCraft
+
+Klikalny prototyp: [design/prototype/index.html](../design/prototype/index.html). Otwórz plik w przeglądarce, bez serwera i budowania.
+Ten dokument opisuje układ, komponenty i stany siedmiu widoków. Projekt jest przeniesiony do Slint; stan opisuje ostatnia sekcja.
+
+Gry, osoby, liczby i komentarze w prototypie są zmyślone. Społeczność, konta i linki publiczne nie mają jeszcze serwera.
+
+## Jak oglądać
+
+- Stany puste, ładowania i błędu: przycisk „Dane przykładowe” w górnym pasku. Można też dopisać do adresu `?stan=pusty`, `?stan=ladowanie`, `?stan=blad`, np. `#/biblioteka?stan=pusty`.
+- Błąd przesyłania: w tym samym menu włącz „Przerywaj przesyłanie”.
+- `F8` zapisuje przykładowy klip z każdego widoku.
+- „Importuj wideo” wczytuje prawdziwy plik z dysku. Można go przyciąć w edytorze.
+- Pliki `*.mp4` są ignorowane przez Git. Po świeżym klonowaniu odtworzy je `python design/media-src/render.py`.
+
+## Decyzje, które warto znać
+
+| Temat | Decyzja |
+| --- | --- |
+| Sidebar | Pasek ikon i panel kontekstowy, jak w Medal.tv. Miniprofil jest na dole paska ikon. Znajomi online są tylko w panelu na głównej. |
+| Akcent | Fiolet `#6D28D9`. Czerwień jest zarezerwowana dla nagrywania i usuwania. |
+| „Kopiuj link” | Klip, który jest tylko na dysku, ma przycisk „Prześlij i kopiuj link”. Przesyłanie można anulować, a komunikat mówi, kto zobaczy klip. |
+| Status „Niezapisane” | Nazwany „Nieprzesłane”. Każdy klip w bibliotece jest już zapisany na dysku. |
+| Edycja | Nie zmienia oryginału na dysku. Przycięcie, kadr, teksty, filtr i miks dźwięku są zapisane obok klipu i wracają po ponownym otwarciu edytora. „Zapisz jako kopię” tworzy osobny klip. |
+| Wyjście z edytora | Nieopublikowane zmiany trafiają do szkiców. |
+| Ustawienia | Działają dopiero po zapisaniu. Wyjście bez zapisu cofa zmiany i pozwala je jednak zapisać. |
+| Premium | Nie istnieje. Nie ma kłódek, koron, bannerów ani znaku wodnego. |
+
+## Powłoka
+
+```text
+┌──────┬────────────────────────────────────────────────────────────────┐
+│ logo │ ← →  ● Nagrywam: gra ▾  [F8 Zapisz 15 s]  Długie     🔍  Demo 🔔│ 56
+├──────┼────────────┬───────────────────────────────────────────────────┤
+│ Gł.  │ Panel      │ Treść widoku                                      │
+│ Bibl.│ widoku     │                                                   │
+│ Edyt.│            │                                                   │
+│ Znaj.│            │                                                   │
+│      │            │                                                   │
+│      │            │                                                   │
+│      │            │                                                   │
+│ ustaw│            │                                                   │
+│ profil            │                                                   │
+└──────┴────────────┴───────────────────────────────────────────────────┘
+  72        272        reszta
+```
+
+**Komponenty:** stan nagrywania z menu (zatrzymaj, gra, ustawienia), przycisk klipu z linią zapełnienia bufora, długie nagranie z licznikiem, wyszukiwarka klipów, osób i gier (`Ctrl+K`), powiadomienia, powiadomienie o zapisie z akcjami „Przytnij” i „Kopiuj link”.
+
+**Stany:** nagrywa, czeka na grę (przycisk klipu wyłączony), bufor się zapełnia, zapisano. Poniżej 1100 px panel chowa się pod przycisk. Najmniejsze okno: 960×620.
+
+## 1. Główna
+
+```text
+Panel: Znajomi online │ [Dla Ciebie] Obserwowani  Popularne teraz  Twoje gry
+       (o) nick, gra  │ [Wszystkie][gra][gra][gra]…
+       Świeże na dysku│ ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐
+       ▭ klip     🔗  │ │ 16:9    │ │         │ │         │ │         │
+       ▭ klip     🔗  │ │(o) tytuł│ │         │ │         │ │         │
+       [Biblioteka]   │ │♥ 💬 ↗ 🔖│ │         │ │         │ │         │
+```
+
+**Komponenty:** zakładki, kafle gier, karta klipu (podgląd po najechaniu z paskiem postępu, czas trwania, tytuł, gra, awatar i nick, data, polubienie, komentarze, udostępnianie, zapis na później).
+
+**Stany:**
+- Pusty: „Zacznij od kilku znajomych” z wyszukiwaniem i popularnymi.
+- Pusty po filtrze: nazwa gry i powrót do wszystkich.
+- Ładowanie: szkielety kart.
+- Błąd: serwer nie odpowiada, a nagrywanie i biblioteka działają dalej.
+
+## 2. Biblioteka
+
+```text
+Panel: Wszystkie   13 │ Gra▾ Data▾ Status▾        13 klipów  Najnowsze▾ [▦|☰] 🔍
+       Zrzuty       3 │ ○ Dziś  gra              ○ Wczoraj  gra
+       Szkice       2 │ ┌─────────┐ ┌─────────┐  ┌─────────┐
+       Kosz           │ │○      ☆ │ │         │  │         │
+       Kolekcje       │ │     0:18│ │         │  │         │
+       Ulubione …     │ │ tytuł ✎ ⋮ │         │  │         │
+       [Importuj]     │ │ dysk MB fps czas    │  │         │
+       Dysk ▬▬──      │ │ Kopiuj link    ✂ ☁ │  │         │
+```
+
+**Komponenty:** kolekcje i albumy, filtry, sortowanie, siatka i lista, wyszukiwarka, nagłówek dnia i gry nad pierwszą kartą grupy, zaznaczanie pojedyncze i grupami, pasek akcji zbiorczych (prześlij, przenieś, usuń), zmiana tytułu w miejscu, menu karty, pasek dysku, kosz z przywracaniem.
+
+**Stany:**
+- Pusty: podpowiada skrót i oferuje zapis lub import.
+- Pusty po filtrach: „Wyczyść filtry”. Osobne teksty mają też kosz i albumy.
+- Ładowanie: szkielety.
+- Błąd: folder nie odpowiada, z odnośnikiem do ustawień magazynu.
+- Karta: spoczynek, najechanie, zaznaczenie, przesyłanie z postępem i anulowaniem, błąd przesyłania z ponowieniem, przesłany, nowo zapisany.
+- Usunięcie: do kosza z „Cofnij”. Trwałe usunięcie wymaga potwierdzenia.
+
+## 3. Edytor
+
+```text
+┌ ‹ tytuł                        ↶ ↷  [Zapisz jako kopię] [Kopiuj link] ┐
+│Przytnij│ opcje       │                         │ Publikacja           │
+│Kadr    │ narzędzia   │      podgląd 16:9       │ tytuł, tagi          │
+│Tekst   │             │                         │ kto zobaczy          │
+│Filtry  │             │  0:00,0  ◁ ▶ ▷   🔊 ⛶  │ [Opublikuj]          │
+├────────┴─────────────┴─────────────────────────┴──────────────────────┤
+│ [Początek tutaj] [Koniec tutaj]  zakres                         – +   │
+│ Wideo          ▐▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▌                                │
+│ Tekst          ▐   [napis]           ▌                                │
+│ 🔊 Gra  ─●──   ▐▂▃▅▃▂▃▅▃▂▃▅▃▂▃▅▃▂▃▅▃▌                                │
+│ 🎤 Mikr ──●─   ▐  ▃▅▃    ▂▅▃     ▃▅ ▌                                │
+└───────────────────────────────────────────────────────────────────────┘
+```
+
+**Komponenty:** odtwarzacz z krokiem o klatkę, uchwyty przycinania, głowica, miniatury klatek, dwie ścieżki dźwięku z głośnością i wyciszeniem, powiększanie osi (`Ctrl` + kółko), kadr 16:9, 9:16, 1:1 i 4:5 z przesuwaniem, teksty przeciągane na obrazie i na osi, filtry z korektą, historia zmian, widoczność klipu, szacowany rozmiar.
+
+**Stany:**
+- Bez wybranego klipu: lista ostatnich klipów i import.
+- Pusty: podpowiada skrót.
+- Błąd: plik uszkodzony lub przeniesiony, oryginał bez zmian.
+- Publikowanie: postęp w przycisku, możliwość anulowania, potem przejście do klipu.
+- Niskie lub wąskie okno: widoczność klipu to lista tuż nad „Opublikuj”.
+- Klawisze: `Spacja`, `←` `→`, `I`, `O`, `Ctrl+Z`, `Ctrl+Y`, `Delete` dla tekstu. Uchwyty działają też ze strzałkami.
+
+## 4. Klip
+
+```text
+┌──────────────────────────────────────┐ Komentarze 3
+│                                      │ (o) [napisz komentarz      ]
+│             odtwarzacz               │     [Wstaw @0:14]   [Wyślij]
+│  ▬▬▬●──◆────◆──── (◆ komentarze)     │ (o) nick  @0:06 treść
+└──────────────────────────────────────┘
+ Tytuł                 ♥  [Udostępnij] [Osadź] ⋮   Podobne klipy
+ wyświetlenia, data, jakość                       ▭ tytuł, autor
+ (o) autor                       [Obserwuj]       ▭ tytuł, autor
+ opis, gra, #tagi
+```
+
+**Komponenty:** odtwarzacz (jakość, prędkość 0,25–2×, pętla, pobieranie MP4, pełny ekran), znaczniki komentarzy na pasku, klikalny czas w komentarzu, udostępnianie, kod do osadzenia, zgłoszenie w menu.
+
+**Stany:** klip tylko na dysku (zamiast komentarzy zachęta do przesłania), brak komentarzy, klip usunięty, ładowanie, błąd połączenia, błąd odtwarzania pliku.
+
+## 5. Profil
+
+```text
+┌──────────────────────── baner ────────────────────────┐
+└(o)────────────────────────────────────────────────────┘
+     Nick                                 [Edytuj profil]
+     Gra w …                        albo  [Obserwuj] [Dodaj]
+     bio
+     klipy  obserwujący  obserwowani  wyświetlenia
+ [Wszystkie klipy] Przypięte  Albumy  Gry
+ karty klipów
+```
+
+**Komponenty:** baner, awatar ze statusem, statystyki, zakładki, album z okładką z trzech klipów, kafle gier, edycja nicku, opisu i banera.
+
+**Stany:** własny i cudzy profil, znajomy (można napisać), wysłane zaproszenie, brak klipów, brak przypiętych, brak albumów, ładowanie, błąd.
+
+## 6. Znajomi
+
+```text
+[Wszyscy 6] Online 4  Oczekujące zaproszenia 2  Wyszukaj │ Aktywność
+(o) nick, gra       ▭ ostatni klip     [Wiadomość] ⋮     │ (o) lubi klip   ▭
+(o) nick, gra       ▭ ostatni klip     [Wiadomość] ⋮     │ (o) komentuje   ▭
+```
+
+**Komponenty:** zakładki z licznikami, wiersz znajomego z ostatnim klipem, wiadomość, zaproszenie do gry, zaproszenia otrzymane i wysłane, wyszukiwarka, lista aktywności z oznaczaniem jako przeczytane.
+
+**Stany:** brak znajomych, brak zaproszeń, brak wyników, ładowanie, błąd. Usunięcie znajomego można cofnąć. Teksty powiadomień są w czasie teraźniejszym („lubi”, „komentuje”), więc nie zakładają płci.
+
+## 7. Ustawienia
+
+```text
+Panel: Nagrywanie     │ Nagrywanie
+       Audio          │ Tryb                 [Gdy działa gra|Zawsze|Ręcznie]
+       Skróty         │ Rozdzielczość        [720p|1080p|1440p|4K]
+       Magazyn        │ Klatki na sekundę    [30|60|120]
+       Wygląd         │ Długość bufora       ──●────  2:00
+       Konto          │ …
+       Google Drive   │ ┌ Masz niezapisane zmiany   [Cofnij] [Zapisz] ┐
+       Diagnostyka    │ └─────────────────────────────────────────────┘
+```
+
+**Komponenty:** przełącznik segmentowy, lista, suwak z wartością, włącznik, pole skrótu nasłuchujące klawiszy, test mikrofonu, wybór pozycji nakładki na podglądzie ekranu, pasek zapisu.
+
+**Stany:** zmiany niezapisane, zapisane, nasłuchiwanie skrótu, konflikt skrótów, brak skrótu, uszkodzony plik konfiguracji. Przy długości bufora widać szacowane zużycie pamięci.
+
+Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te funkcje dzisiaj.
+
+## Stan w aplikacji
+
+| Element | Stan |
+| --- | --- |
+| Powłoka, biblioteka, ustawienia | Działa: `apps/desktop/ui` |
+| Kosz, albumy, ulubione, szkice, import | Działa |
+| Odtwarzacz | Działa: klatki z FFmpeg w `slint::Image`, dźwięk przez cpal |
+| Edytor | Działa: przycinanie, kadr, teksty, filtry, głośność, zapis nowego klipu |
+| Link do klipu | Przez Google Drive, na polecenie użytkownika |
+| Główna, znajomi, profil | Podgląd z przykładowymi danymi; potrzebny osobny serwer |
+| Długie nagrania, zrzuty ekranu, limit dysku, redukcja szumów, nakładka | Brak w engine, więc nie ma ich w interfejsie |

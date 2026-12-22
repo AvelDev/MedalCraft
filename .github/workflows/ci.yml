@@ -26,7 +26,7 @@ jobs:
       - run: sudo apt-get update
       - run: >-
           sudo apt-get install -y build-essential pkg-config clang libclang-dev
-          libpipewire-0.3-dev libpulse-dev libdbus-1-dev libudev-dev
+          libpipewire-0.3-dev libpulse-dev libdbus-1-dev libudev-dev libasound2-dev
           libavcodec-dev libavformat-dev libavutil-dev libswresample-dev
           libwayland-dev libxkbcommon-dev libx11-dev libxcb1-dev
           libx11-xcb-dev libxcb-shape0-dev libxcb-xfixes0-dev libegl1-mesa-dev
@@ -34,7 +34,8 @@ jobs:
       - run: cargo check -p medalcraft-cli --features linux-native,ffmpeg,cloud --locked
       - run: cargo clippy -p medalcraft-cloud -p medalcraft-runtime --features medalcraft-runtime/cloud --all-targets --locked -- -D warnings
       - run: cargo test -p medalcraft-cloud --features google-drive,sqlite-queue --locked
-      - run: cargo check -p medalcraft-desktop --features gui,cloud --locked
+      - run: cargo clippy -p medalcraft-desktop --features gui,cloud --all-targets --locked -- -D warnings
+      - run: cargo test -p medalcraft-desktop --features gui,cloud --locked
   windows-integrations:
     runs-on: windows-2022
     steps:
@@ -43,5 +44,6 @@ jobs:
       - run: cargo check -p medalcraft-cli --features windows-native,cloud --locked
       - run: cargo clippy -p medalcraft-cloud -p medalcraft-runtime --features medalcraft-runtime/cloud --all-targets --locked -- -D warnings
       - run: cargo test -p medalcraft-cloud --features google-drive,sqlite-queue --locked
-      - run: cargo check -p medalcraft-desktop --features gui,cloud --locked
+      - run: cargo clippy -p medalcraft-desktop --features gui,cloud --all-targets --locked -- -D warnings
+      - run: cargo test -p medalcraft-desktop --features gui,cloud --locked
       # FFmpeg Windows requires a pinned shared SDK + import libraries; see docs/development.md.

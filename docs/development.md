@@ -20,10 +20,12 @@ cargo build --workspace --locked
 Zależności integracyjne oraz opcjonalne GUI:
 
 ```sh
-sudo apt-get install -y clang libclang-dev   libpipewire-0.3-dev libpulse-dev libdbus-1-dev libudev-dev   libavcodec-dev libavformat-dev libavutil-dev libswresample-dev   libwayland-dev libxkbcommon-dev libx11-dev libxcb1-dev libx11-xcb-dev   libxcb-shape0-dev libxcb-xfixes0-dev libegl1-mesa-dev
+sudo apt-get install -y clang libclang-dev   libpipewire-0.3-dev libpulse-dev libdbus-1-dev libudev-dev libasound2-dev   libavcodec-dev libavformat-dev libavutil-dev libswresample-dev   libwayland-dev libxkbcommon-dev libx11-dev libxcb1-dev libx11-xcb-dev   libxcb-shape0-dev libxcb-xfixes0-dev libegl1-mesa-dev
 cargo check -p medalcraft-cli --features linux-native,ffmpeg,cloud --locked
 cargo run -p medalcraft-desktop --features gui --locked
 ```
+
+`libasound2-dev` jest potrzebne do dźwięku w odtwarzaczu GUI (cpal).
 
 Do działania przyszłych backendów potrzebne będą PipeWire/WirePlumber,
 xdg-desktop-portal i backend zgodny z compositorem (GNOME, KDE lub wlroots).
@@ -65,9 +67,18 @@ oraz klienta OAuth typu Desktop. Użyj drive.file i PKCE, dodaj konta testowe zg
 z trybem projektu. Zbuduj aplikację z `--features cloud`, włącz chmurę w ustawieniach
 i podaj client ID (lub MEDALCRAFT_GOOGLE_CLIENT_ID). Jeżeli Google wymaga przy wymianie
 kodu sekretu klienta Desktop, ustaw MEDALCRAFT_GOOGLE_CLIENT_SECRET w środowisku.
-Logowanie: GUI → Ustawienia → Zaloguj albo polecenie `login` w konsoli CLI.
+Logowanie: GUI → Ustawienia → Google Drive → Zaloguj w przeglądarce albo polecenie `login` w konsoli CLI.
 Tokeny trafiają do systemowego magazynu poświadczeń. Nie commituj refresh/access tokenów. Korzystanie z chmury
 podlega limitom i warunkom dostawcy; projekt nie oferuje własnego hostingu.
+
+## Interfejs
+
+Widoki są w `apps/desktop/ui/`, logika w `apps/desktop/src/gui/`. Kolory, odstępy i rozmiary
+pochodzą z `theme.slint`, wspólne kontrolki z `widgets.slint`. Zasady i stany widoków opisuje
+[ui-design.md](ui-design.md), a klikalny prototyp leży w `design/`.
+Jego filmy nie są w repo; tworzy je `design/media-src/render.py`.
+Do prób bez ruszania własnych ustawień wskaż osobny plik w `MEDALCRAFT_CONFIG`
+i ustaw w nim `clips.directory` oraz `capture.target = "test-pattern"`.
 
 ## Nowy adapter
 

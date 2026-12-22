@@ -2,6 +2,7 @@ MedalCraft/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
+├── .impeccable/
 ├── apps/
 │   ├── cli/
 │   │   ├── src/
@@ -11,13 +12,39 @@ MedalCraft/
 │   │   └── Cargo.toml
 │   └── desktop/
 │       ├── src/
+│       │   ├── gui/
+│       │   │   ├── demo.rs
+│       │   │   ├── editor.rs
+│       │   │   ├── mod.rs
+│       │   │   ├── player.rs
+│       │   │   ├── settings.rs
+│       │   │   ├── shelf.rs
+│       │   │   └── text.rs
 │       │   ├── form.rs
-│       │   ├── gui.rs
 │       │   └── main.rs
 │       ├── ui/
-│       │   └── app.slint
+│       │   ├── demo/
+│       │   ├── icons/
+│       │   ├── app.slint
+│       │   ├── community.slint
+│       │   ├── editor.slint
+│       │   ├── icons.slint
+│       │   ├── library.slint
+│       │   ├── logo.svg
+│       │   ├── player.slint
+│       │   ├── settings.slint
+│       │   ├── state.slint
+│       │   ├── theme.slint
+│       │   └── widgets.slint
 │       ├── Cargo.toml
 │       └── build.rs
+├── assets/
+│   └── fonts/
+│       ├── Inter-Bold.ttf
+│       ├── Inter-LICENSE.txt
+│       ├── Inter-Medium.ttf
+│       ├── Inter-Regular.ttf
+│       └── Inter-SemiBold.ttf
 ├── config/
 │   └── default.toml
 ├── crates/
@@ -29,6 +56,7 @@ MedalCraft/
 │   │   │   │   └── mux.rs
 │   │   │   ├── audio.rs
 │   │   │   ├── bitstream.rs
+│   │   │   ├── edit.rs
 │   │   │   ├── encoder.rs
 │   │   │   ├── ffmpeg.rs
 │   │   │   ├── host.rs
@@ -57,6 +85,7 @@ MedalCraft/
 │   │   │   ├── cloud.rs
 │   │   │   ├── config.rs
 │   │   │   ├── detection.rs
+│   │   │   ├── edit.rs
 │   │   │   ├── error.rs
 │   │   │   ├── hotkey.rs
 │   │   │   ├── lib.rs
@@ -69,6 +98,7 @@ MedalCraft/
 │   ├── engine/
 │   │   ├── src/
 │   │   │   ├── config.rs
+│   │   │   ├── jobs.rs
 │   │   │   ├── lib.rs
 │   │   │   ├── policy.rs
 │   │   │   ├── tests.rs
@@ -102,11 +132,147 @@ MedalCraft/
 │       ├── tests/
 │       │   └── engine_e2e.rs
 │       └── Cargo.toml
+├── design/
+│   ├── media-src/
+│   │   ├── preview.py
+│   │   ├── render.py
+│   │   └── scenes.html
+│   └── prototype/
+│       ├── assets/
+│       │   ├── fonts/
+│       │   │   ├── inter-latin-ext.woff2
+│       │   │   └── inter-latin.woff2
+│       │   ├── LUCIDE-LICENSE
+│       │   ├── logo.svg
+│       │   └── plik.svg
+│       ├── css/
+│       │   └── app.css
+│       ├── js/
+│       │   ├── app.js
+│       │   ├── data.js
+│       │   ├── editor.js
+│       │   ├── icons.js
+│       │   ├── peaks.js
+│       │   ├── player.js
+│       │   ├── ui.js
+│       │   └── views.js
+│       ├── media/
+│       │   ├── av-0.jpg
+│       │   ├── av-1.jpg
+│       │   ├── av-2.jpg
+│       │   ├── av-3.jpg
+│       │   ├── av-4.jpg
+│       │   ├── av-5.jpg
+│       │   ├── av-6.jpg
+│       │   ├── av-7.jpg
+│       │   ├── av-8.jpg
+│       │   ├── av-9.jpg
+│       │   ├── banner-1-10.jpg
+│       │   ├── banner-2-10.jpg
+│       │   ├── banner-3-20.jpg
+│       │   ├── banner-4-02.jpg
+│       │   ├── banner-4-20.jpg
+│       │   ├── banner-5-02.jpg
+│       │   ├── banner-5-20.jpg
+│       │   ├── banner-6-02.jpg
+│       │   ├── banner-6-10.jpg
+│       │   ├── game-1.m4a
+│       │   ├── game-2.m4a
+│       │   ├── game-3.m4a
+│       │   ├── game-4.m4a
+│       │   ├── game-5.m4a
+│       │   ├── game-6.m4a
+│       │   ├── mic-1.m4a
+│       │   ├── mic-2.m4a
+│       │   ├── mic-3.m4a
+│       │   ├── mic-4.m4a
+│       │   ├── mic-5.m4a
+│       │   ├── mic-6.m4a
+│       │   ├── strip-1.jpg
+│       │   ├── strip-2.jpg
+│       │   ├── strip-3.jpg
+│       │   ├── strip-4.jpg
+│       │   ├── strip-5.jpg
+│       │   ├── strip-6.jpg
+│       │   ├── thumb-1-00.jpg
+│       │   ├── thumb-1-02.jpg
+│       │   ├── thumb-1-04.jpg
+│       │   ├── thumb-1-06.jpg
+│       │   ├── thumb-1-08.jpg
+│       │   ├── thumb-1-10.jpg
+│       │   ├── thumb-1-12.jpg
+│       │   ├── thumb-1-14.jpg
+│       │   ├── thumb-1-16.jpg
+│       │   ├── thumb-1-18.jpg
+│       │   ├── thumb-1-20.jpg
+│       │   ├── thumb-1-22.jpg
+│       │   ├── thumb-2-00.jpg
+│       │   ├── thumb-2-02.jpg
+│       │   ├── thumb-2-04.jpg
+│       │   ├── thumb-2-06.jpg
+│       │   ├── thumb-2-08.jpg
+│       │   ├── thumb-2-10.jpg
+│       │   ├── thumb-2-12.jpg
+│       │   ├── thumb-2-14.jpg
+│       │   ├── thumb-2-16.jpg
+│       │   ├── thumb-2-18.jpg
+│       │   ├── thumb-2-20.jpg
+│       │   ├── thumb-2-22.jpg
+│       │   ├── thumb-3-00.jpg
+│       │   ├── thumb-3-02.jpg
+│       │   ├── thumb-3-04.jpg
+│       │   ├── thumb-3-06.jpg
+│       │   ├── thumb-3-08.jpg
+│       │   ├── thumb-3-10.jpg
+│       │   ├── thumb-3-12.jpg
+│       │   ├── thumb-3-14.jpg
+│       │   ├── thumb-3-16.jpg
+│       │   ├── thumb-3-18.jpg
+│       │   ├── thumb-3-20.jpg
+│       │   ├── thumb-3-22.jpg
+│       │   ├── thumb-4-00.jpg
+│       │   ├── thumb-4-02.jpg
+│       │   ├── thumb-4-04.jpg
+│       │   ├── thumb-4-06.jpg
+│       │   ├── thumb-4-08.jpg
+│       │   ├── thumb-4-10.jpg
+│       │   ├── thumb-4-12.jpg
+│       │   ├── thumb-4-14.jpg
+│       │   ├── thumb-4-16.jpg
+│       │   ├── thumb-4-18.jpg
+│       │   ├── thumb-4-20.jpg
+│       │   ├── thumb-4-22.jpg
+│       │   ├── thumb-5-00.jpg
+│       │   ├── thumb-5-02.jpg
+│       │   ├── thumb-5-04.jpg
+│       │   ├── thumb-5-06.jpg
+│       │   ├── thumb-5-08.jpg
+│       │   ├── thumb-5-10.jpg
+│       │   ├── thumb-5-12.jpg
+│       │   ├── thumb-5-14.jpg
+│       │   ├── thumb-5-16.jpg
+│       │   ├── thumb-5-18.jpg
+│       │   ├── thumb-5-20.jpg
+│       │   ├── thumb-5-22.jpg
+│       │   ├── thumb-6-00.jpg
+│       │   ├── thumb-6-02.jpg
+│       │   ├── thumb-6-04.jpg
+│       │   ├── thumb-6-06.jpg
+│       │   ├── thumb-6-08.jpg
+│       │   ├── thumb-6-10.jpg
+│       │   ├── thumb-6-12.jpg
+│       │   ├── thumb-6-14.jpg
+│       │   ├── thumb-6-16.jpg
+│       │   ├── thumb-6-18.jpg
+│       │   ├── thumb-6-20.jpg
+│       │   └── thumb-6-22.jpg
+│       └── index.html
 ├── docs/
 │   ├── architecture.md
 │   ├── development.md
 │   ├── references.md
-│   └── repository-tree.txt
+│   ├── repository-tree.txt
+│   └── ui-design.md
 ├── scripts/
 │   ├── check.ps1
 │   └── check.sh
@@ -118,6 +284,7 @@ MedalCraft/
 ├── Cargo.lock
 ├── Cargo.toml
 ├── LICENSE
+├── PRODUCT.md
 ├── README.md
 ├── SECURITY.md
 ├── rust-toolchain.toml

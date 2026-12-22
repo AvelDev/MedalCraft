@@ -6,3 +6,5 @@
 *.sqlite*
 *.token
 *.pem
+/.impeccable/review/
+/.impeccable/hook.cache.json

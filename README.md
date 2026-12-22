@@ -16,6 +16,15 @@ Rozwój i testy odbywają się na Windows; ścieżki dla Linuksa wymagają spraw
 na sprzęcie. Wysyłanie do Google Drive jest testowane na atrapie serwera, bez
 prawdziwego konta.
 
+## Aplikacja
+
+- Biblioteka: gry, daty, albumy, ulubione, wyszukiwarka, kosz i import wideo.
+- Odtwarzacz z dźwiękiem, pełnym ekranem i przewijaniem po klatce.
+- Edytor: przycinanie, kadr 9:16, 1:1 i 4:5, teksty, filtry i głośność. Oryginał zostaje bez zmian.
+- „Kopiuj plik” wkłada gotowy klip do schowka, więc na czacie wystarczy Ctrl+V.
+- Strona główna, znajomi i profil to podgląd z przykładowymi danymi; serwera społeczności
+  jeszcze nie ma. Wyłącza go Ustawienia → Aplikacja.
+
 ## Szybki start
 
 Potrzebny jest Rust (rustup) oraz `ffmpeg` w PATH, w `MEDALCRAFT_FFMPEG` albo
@@ -64,7 +73,7 @@ Pełne drzewo plików: [docs/repository-tree.txt](docs/repository-tree.txt).
 ```text
 apps/
   cli/                 rejestrator konsolowy i diagnostyka
-  desktop/             GUI Slint: nagrywanie, biblioteka, ustawienia
+  desktop/             GUI Slint: biblioteka, odtwarzacz, edytor, ustawienia
 crates/
   core/                DTO, błędy, kontrakty video/audio/detection/cloud
   platform/            Linux i Windows; izolacja natywnych zasobów
@@ -72,6 +81,7 @@ crates/
   cloud/               Google Drive, credential port, kolejka i migracja SQL
   engine/              stany, komendy, konfiguracja, worker uploadów
   runtime/             composition root wspólny dla CLI i GUI
+design/                klikalny prototyp interfejsu (HTML)
 config/default.toml    przykład konfiguracji
 scripts/               lokalne sprawdzenia Bash / PowerShell
 .github/workflows/     budowanie i testy Linux / Windows

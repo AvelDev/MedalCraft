@@ -110,6 +110,15 @@ a zmiana nazwy klipu z aktywnym uploadem jest odrzucana.
 Anulowanie i usuwanie lokalnych danych są osobnymi działaniami. Chmura domyślnie
 wyłączona, brak automatycznego publicznego udostępniania plików.
 
+## Interfejs i edycja klipów
+
+GUI działa w wątku głównym, a engine w Tokio; łączą je komendy i zdarzenia. Odtwarzacz
+i miniatury dekoduje proces FFmpeg: klatki trafiają potokiem do `slint::Image`, dźwięk przez cpal.
+Edycja jest zapisem parametrów obok klipu i nie zmienia oryginału. Gotowy plik powstaje
+w kolejce zadań engine przy kopiowaniu, wysyłaniu albo zapisie nowego klipu; wynik leży
+w `.medalcraft/renders` w folderze klipów. Kosz to przeniesienie w obrębie tego folderu.
+Link do pliku w Google Drive powstaje tylko na wyraźne polecenie „Prześlij i kopiuj link”.
+
 ## Zakres testów
 
 Testy obejmują m.in. granice GOP, potok z syntetycznym źródłem, kolejkę/lease, OAuth
