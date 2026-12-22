@@ -31,9 +31,14 @@ i dźwiękiem), więc kryteria zostają otwarte. Na nim wszystkie trzy są speł
 | Zwykłe okno | ekran / okno gry | 59,9 / 58,9 | 50 / 33 ms | 15,3 s |
 
 - Start 1,8 s po uruchomieniu programu, koniec do 1 s po zamknięciu.
-- FPS programu przy GPU zajętym w 90%: 72,5 bez nagrywania i 72,4 z nagrywaniem. Rejestrator: 0,2–1,1% CPU,
-  170–190 MB RAM, 0–3 p.p. GPU, 9–16 p.p. układu NVENC. W tle przez cały czas nagrywała druga kopia MedalCraft
-  użytkownika, więc punkt odniesienia nie jest czysty.
+- FPS programu, w tle nic nie nagrywa (średnie z dwóch par po 14 s):
+
+  | Źródło | FPS bez / z nagrywaniem | GPU | NVENC | Rejestrator |
+  | --- | --- | --- | --- | --- |
+  | Okno gry | 72,7 / 72,4 (−0,4%) | 84 / 86% | 0 / 6% | 0,4% CPU, 174 MB RAM |
+  | Ekran (jedna para) | 72,6 / 72,7 | 81 / 84% | 3 / 13% | 0,4% CPU, 185 MB RAM |
+
+  Pierwsza para dla ekranu odrzucona: inny program obciążał wtedy GPU i NVENC.
 - Poprawione: zamknięcie okna gry zgłaszało błąd nagrywania; wyjście z pełnego ekranu (Alt+Tab) kasowało bufor;
   okno gry otwarte później niż proces powodowało nagrywanie całego ekranu do końca sesji.
 - BongoCat nie jest grą: programy ze sklepów, które nie są grami, są na liście `STORE_TOOLS` w `catalog.rs`.
