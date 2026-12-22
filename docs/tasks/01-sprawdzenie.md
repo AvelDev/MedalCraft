@@ -151,6 +151,10 @@ skalowanie 125% i drugi monitor.
   w odstępie 0–300 ms. Bez błędu, okno wraca na swoje miejsce.
 - Przy mocno zajętym procesorze przejście trwa do 2 s, ale kończy się dobrze.
 - Log: `RUST_LOG=medalcraft_desktop=debug`, wpisy „window changed”.
+- Miganie drugiego ekranu zgłoszone podczas testów: przyczyny nie ustalono. Aplikacja nie zmienia trybu ekranu, a okna testowe były
+  na niewidocznym pulpicie. Sterownik NVIDIA zgłosił tego dnia 4 błędy (zdarzenie 153), z tego 3 przed początkiem testów.
+  Aplikacja sprawdzała jednak kodery na karcie przy każdym starcie, a testy uruchamiały ją często. Teraz robi to dopiero po
+  otwarciu ustawień albo przy nagrywaniu.
 - Przy okazji: zamknięcie aplikacji podczas startu odtwarzania zostawiało zawieszony proces FFmpeg. Aplikacja na niego teraz czeka.
 
 ## 1.6 Klawiatura i czytnik ekranu
@@ -184,5 +188,22 @@ skalowanie 125% i drugi monitor.
 **Pliki:** `apps/desktop/src/gui/shelf.rs`, `apps/desktop/ui/library.slint`, `crates/capture/src/library.rs`
 
 **Gotowe, gdy**
-- [ ] Przewijanie jest płynne, a miniatury spoza ekranu nie zajmują pamięci bez potrzeby.
-- [ ] Zapis klipu nie zamraża okna.
+- [x] Przewijanie jest płynne, a miniatury spoza ekranu nie zajmują pamięci bez potrzeby.
+- [x] Zapis klipu nie zamraża okna.
+
+**Wyniki (22.12.2026).** 1000 klipów z miniaturami 640×360, okno 1280×800, obraz testowy i koder procesora. „Zwłoka” to czas,
+po którym wątek okna odpowiada na komunikat, mierzony co kilka milisekund. Po dwa przebiegi.
+
+| | Przed | Po |
+|---|---|---|
+| Okno widoczne od startu | 0,4 s | 0,1–0,4 s |
+| Pierwszy odczyt listy | 201 ms | 68–97 ms |
+| Odświeżenie listy po zmianie | 146–161 ms | 5–8 ms |
+| Zwłoka przy szybkim przewijaniu, 95% / najdłuższa | 8–19 / 20–54 ms | 6 / 15–22 ms |
+| Pamięć na miniatury po przewinięciu | +68 MB | +38 MB |
+| Najdłuższa zwłoka podczas zapisu klipu | 8–13 ms | 6–9 ms |
+
+- Miniatury dekoduje osobny wątek, od najnowszego żądania. W pamięci zostaje 48 ostatnich (było 96).
+- Odświeżenie czyta z dysku tylko zmienione opisy klipów. Test: `a_repeated_listing_notices_every_change`.
+- Czas odświeżenia: `RUST_LOG=medalcraft_engine=debug`, wpis „library refreshed”.
+- Pomiar na oknie poza ekranem i syntetycznych klipach. Płynność na oko na prawdziwym monitorze może potwierdzić człowiek.

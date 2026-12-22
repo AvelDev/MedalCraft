@@ -659,12 +659,18 @@ impl Engine {
     }
 
     async fn refresh_library(&mut self) {
+        let started = Instant::now();
         match self.library.list().await {
             Ok(clips) => self.status.clips = clips,
             Err(e) => self.warn(format!("cannot read clip library: {e}")),
         }
         self.status.library_ready = true;
         self.refresh_extras().await;
+        tracing::debug!(
+            clips = self.status.clips.len(),
+            ms = started.elapsed().as_millis() as u64,
+            "library refreshed"
+        );
     }
 
     fn current_game(&self) -> Option<&ProcessInfo> {

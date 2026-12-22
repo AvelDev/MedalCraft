@@ -31,10 +31,10 @@ use slint::{
 };
 use std::{
     cell::RefCell,
-    collections::{HashSet, VecDeque},
+    collections::{HashMap, HashSet, VecDeque},
     path::{Path, PathBuf},
-    rc::Rc,
-    sync::Arc,
+    rc::{Rc, Weak},
+    sync::{Arc, Condvar, Mutex, PoisonError},
     time::Duration,
 };
 
@@ -68,28 +68,114 @@ fn post(f: impl FnOnce(&mut Gui) + Send + 'static) {
     let _ = slint::invoke_from_event_loop(move || with(f));
 }
 
-/// Recently shown thumbnails; the list asks only for visible clips.
-#[derive(Default)]
-struct Thumbnails(RefCell<VecDeque<(PathBuf, Image)>>);
+/// Recently shown thumbnails; the list asks only for visible clips. Pictures are decoded
+/// in a separate thread, because even a few of them would hold up scrolling.
+struct Thumbnails {
+    ready: RefCell<VecDeque<(PathBuf, Image)>>,
+    waiting: RefCell<HashMap<PathBuf, Vec<Weak<Cells>>>>,
+    /// Pictures to decode; the newest request goes first.
+    queue: Arc<(Mutex<Vec<PathBuf>>, Condvar)>,
+}
 
 impl Thumbnails {
-    const KEEP: usize = 96;
+    /// About 0.7 MB each.
+    const KEEP: usize = 48;
+    /// Older requests belong to clips that have already been scrolled away.
+    const QUEUE: usize = 64;
 
-    fn get(&self, path: Option<&Path>) -> Option<Image> {
-        let path = path?;
-        let mut cache = self.0.borrow_mut();
-        if let Some(i) = cache.iter().position(|(p, _)| p == path) {
-            let hit = cache.remove(i)?;
-            let image = hit.1.clone();
-            cache.push_back(hit);
+    fn new() -> Self {
+        let queue = Arc::new((Mutex::new(Vec::new()), Condvar::new()));
+        let jobs = Arc::clone(&queue);
+        std::thread::spawn(move || {
+            loop {
+                let path = {
+                    let (list, added) = &*jobs;
+                    let list = list.lock().unwrap_or_else(PoisonError::into_inner);
+                    let mut list = added
+                        .wait_while(list, |l: &mut Vec<PathBuf>| l.is_empty())
+                        .unwrap_or_else(PoisonError::into_inner);
+                    list.pop()
+                };
+                let Some(path) = path else { continue };
+                let pixels = Image::load_from_path(&path).ok().and_then(|i| i.to_rgb8());
+                let done = slint::invoke_from_event_loop(move || {
+                    let thumbnails = GUI.with(|g| {
+                        let gui = g.try_borrow().ok()?;
+                        Some(Rc::clone(&gui.as_ref()?.thumbnails))
+                    });
+                    if let Some(t) = thumbnails {
+                        t.decoded(path, pixels.map(Image::from_rgb8));
+                    }
+                });
+                if done.is_err() {
+                    return; // the window is closed
+                }
+            }
+        });
+        Self {
+            ready: RefCell::default(),
+            waiting: RefCell::default(),
+            queue,
+        }
+    }
+
+    fn find(&self, path: &Path) -> Option<Image> {
+        let mut ready = self.ready.borrow_mut();
+        let i = ready.iter().position(|(p, _)| p == path)?;
+        let hit = ready.remove(i)?;
+        let image = hit.1.clone();
+        ready.push_back(hit);
+        Some(image)
+    }
+
+    fn keep(&self, path: PathBuf, image: Image) {
+        let mut ready = self.ready.borrow_mut();
+        if ready.len() >= Self::KEEP {
+            ready.pop_front();
+        }
+        ready.push_back((path, image));
+    }
+
+    /// One picture at once, for the page of a clip.
+    fn load(&self, path: &Path) -> Option<Image> {
+        self.find(path).or_else(|| {
+            let image = Image::load_from_path(path).ok()?;
+            self.keep(path.to_path_buf(), image.clone());
+            Some(image)
+        })
+    }
+
+    /// A picture that is not ready yet arrives later as a change of the row.
+    fn get(&self, path: &Path, cells: &Weak<Cells>) -> Option<Image> {
+        if let Some(image) = self.find(path) {
             return Some(image);
         }
-        let image = Image::load_from_path(path).ok()?;
-        if cache.len() >= Self::KEEP {
-            cache.pop_front();
+        let mut waiting = self.waiting.borrow_mut();
+        if let Some(list) = waiting.get_mut(path) {
+            if !list.iter().any(|c| c.ptr_eq(cells)) {
+                list.push(Weak::clone(cells));
+            }
+            return None;
         }
-        cache.push_back((path.to_path_buf(), image.clone()));
-        Some(image)
+        waiting.insert(path.to_path_buf(), vec![Weak::clone(cells)]);
+        let (list, added) = &*self.queue;
+        let mut list = list.lock().unwrap_or_else(PoisonError::into_inner);
+        list.push(path.to_path_buf());
+        if list.len() > Self::QUEUE {
+            waiting.remove(&list.remove(0));
+        }
+        added.notify_one();
+        None
+    }
+
+    fn decoded(&self, path: PathBuf, image: Option<Image>) {
+        let cells = self.waiting.borrow_mut().remove(&path).unwrap_or_default();
+        // A broken picture keeps its placeholder.
+        let Some(image) = image else { return };
+        self.keep(path.clone(), image);
+        for cells in cells.iter().filter_map(Weak::upgrade) {
+            cells.picture_ready(&path);
+        }
     }
 }
 
@@ -98,15 +184,25 @@ struct Cells {
     items: RefCell<Vec<(ClipItem, Option<PathBuf>)>>,
     thumbnails: Rc<Thumbnails>,
     notify: ModelNotify,
+    me: Weak<Cells>,
 }
 
 impl Cells {
     fn new(items: Vec<(ClipItem, Option<PathBuf>)>, thumbnails: &Rc<Thumbnails>) -> Rc<Self> {
-        Rc::new(Self {
+        Rc::new_cyclic(|me| Self {
             items: RefCell::new(items),
             thumbnails: Rc::clone(thumbnails),
             notify: ModelNotify::default(),
+            me: Weak::clone(me),
         })
+    }
+
+    fn picture_ready(&self, path: &Path) {
+        let row = |(_, p): &(ClipItem, Option<PathBuf>)| p.as_deref() == Some(path);
+        let row = self.items.borrow().iter().position(row);
+        if let Some(row) = row {
+            self.notify.row_changed(row);
+        }
     }
 
     /// Same clips in the same places: refresh only what changed.
@@ -134,7 +230,7 @@ impl Model for Cells {
     }
     fn row_data(&self, row: usize) -> Option<ClipItem> {
         let (mut item, path) = self.items.borrow().get(row).cloned()?;
-        if let Some(image) = self.thumbnails.get(path.as_deref()) {
+        if let Some(image) = path.and_then(|p| self.thumbnails.get(&p, &self.me)) {
             item.thumbnail = image;
             item.has_thumbnail = true;
         }
@@ -611,7 +707,7 @@ impl Gui {
             return;
         };
         let (mut item, thumbnail) = self.item(c, false);
-        if let Some(image) = self.thumbnails.get(thumbnail.as_deref()) {
+        if let Some(image) = thumbnail.and_then(|p| self.thumbnails.load(&p)) {
             (item.thumbnail, item.has_thumbnail) = (image, true);
         }
         let edit = self.ui.global::<Edit>();
@@ -1616,7 +1712,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         rows: Vec::new(),
         headed: Vec::new(),
         recent: None,
-        thumbnails: Rc::default(),
+        thumbnails: Rc::new(Thumbnails::new()),
         history: vec![Place::new("home", "")],
         at: 0,
         viewer,

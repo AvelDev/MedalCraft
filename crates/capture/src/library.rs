@@ -13,9 +13,10 @@ use medalcraft_core::{
 };
 use serde::{Deserialize, Serialize};
 use std::{
+    collections::HashMap,
     path::{Component, Path, PathBuf},
     process::Stdio,
-    sync::{Mutex, MutexGuard},
+    sync::{Mutex, MutexGuard, PoisonError},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
@@ -49,6 +50,35 @@ pub struct FsClipLibrary {
     ffmpeg: Option<Ffmpeg>,
     /// Serialises read-modify-write of sidecars (engine task vs. upload worker).
     sidecars: Mutex<()>,
+    /// Sidecars from the last listing by file name; a listing reads only changed files.
+    known: Mutex<HashMap<String, (Stamp, Sidecar)>>,
+}
+
+/// Modification time and size of a file.
+type Stamp = (Option<SystemTime>, u64);
+
+/// Files of a folder. Windows returns this data with the names, so it costs no extra call.
+fn stamps(dir: &Path) -> HashMap<String, Stamp> {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return HashMap::new();
+    };
+    entries
+        .flatten()
+        .filter_map(|e| {
+            let meta = e.metadata().ok()?;
+            let name = e.file_name().into_string().ok()?;
+            Some((name, (meta.modified().ok(), meta.len())))
+        })
+        .collect()
+}
+
+/// Metadata of a listed file or of the target of a link.
+fn entry_metadata(entry: &std::fs::DirEntry) -> Option<std::fs::Metadata> {
+    let meta = entry.metadata().ok()?;
+    if meta.is_symlink() {
+        return std::fs::metadata(entry.path()).ok();
+    }
+    Some(meta)
 }
 
 /// File-system safe name (also on Windows); never empty.
@@ -165,6 +195,7 @@ impl FsClipLibrary {
             root,
             ffmpeg,
             sidecars: Mutex::new(()),
+            known: Mutex::default(),
         })
     }
 
@@ -246,9 +277,7 @@ impl FsClipLibrary {
     }
 
     fn lock(&self) -> MutexGuard<'_, ()> {
-        self.sidecars
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
+        self.sidecars.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Change the sidecar of an existing clip, creating one for a foreign file.
@@ -306,16 +335,26 @@ impl FsClipLibrary {
         let sidecar = self
             .read_sidecar(&id)
             .unwrap_or_else(|| Self::foreign_sidecar(&path, &meta));
-        let thumb = self.thumb_path(&id);
-        Ok(ClipRecord {
+        let thumb = Some(self.thumb_path(&id)).filter(|t| t.is_file());
+        Ok(Self::describe(id, path, meta.len(), sidecar, thumb))
+    }
+
+    fn describe(
+        id: String,
+        path: PathBuf,
+        size_bytes: u64,
+        sidecar: Sidecar,
+        thumbnail: Option<PathBuf>,
+    ) -> ClipRecord {
+        ClipRecord {
             id,
             path,
-            thumbnail: thumb.is_file().then_some(thumb),
+            thumbnail,
             title: sidecar.title,
             game: sidecar.game,
             created_unix_ms: sidecar.created_unix_ms,
             duration_ms: sidecar.duration_ms,
-            size_bytes: meta.len(),
+            size_bytes,
             audio_tracks: sidecar.audio_tracks,
             remote_id: sidecar.remote_id,
             link: sidecar.link,
@@ -323,7 +362,7 @@ impl FsClipLibrary {
             albums: sidecar.albums,
             edit: sidecar.edit,
             draft: sidecar.draft,
-        })
+        }
     }
 
     fn make_thumbnail(
@@ -354,8 +393,8 @@ impl FsClipLibrary {
         }
     }
 
-    fn scan(&self) -> Vec<(String, PathBuf)> {
-        let mut found: Vec<PathBuf> = Vec::new();
+    fn scan(&self) -> Vec<(String, PathBuf, std::fs::Metadata)> {
+        let mut found: Vec<(PathBuf, std::fs::Metadata)> = Vec::new();
         let is_clip = |p: &Path| {
             p.extension()
                 .and_then(|e| e.to_str())
@@ -373,22 +412,56 @@ impl FsClipLibrary {
             if hidden(&path) {
                 continue;
             }
-            if path.is_dir() {
+            let Some(meta) = entry_metadata(&entry) else {
+                continue;
+            };
+            if meta.is_dir() {
                 if let Ok(inner) = std::fs::read_dir(&path) {
                     for e in inner.flatten() {
                         let p = e.path();
-                        if p.is_file() && is_clip(&p) && !hidden(&p) {
-                            found.push(p);
+                        if is_clip(&p)
+                            && !hidden(&p)
+                            && let Some(meta) = entry_metadata(&e).filter(|m| m.is_file())
+                        {
+                            found.push((p, meta));
                         }
                     }
                 }
             } else if is_clip(&path) {
-                found.push(path);
+                found.push((path, meta));
             }
         }
         found
             .into_iter()
-            .filter_map(|p| self.id_for(&p).map(|id| (id, p)))
+            .filter_map(|(p, meta)| self.id_for(&p).map(|id| (id, p, meta)))
+            .collect()
+    }
+
+    fn records(&self) -> Vec<ClipRecord> {
+        let meta_dir = self.root.join(META_DIR);
+        let sidecars = stamps(&meta_dir.join("meta"));
+        let thumbs = stamps(&meta_dir.join("thumbs"));
+        let mut known = self.known.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut before = std::mem::take(&mut *known);
+        self.scan()
+            .into_iter()
+            .map(|(id, path, meta)| {
+                let key = Self::key(&id);
+                let name = format!("{key}.json");
+                let sidecar = sidecars.get(&name).and_then(|stamp| {
+                    let sidecar = match before.remove(&name) {
+                        Some((old, sidecar)) if old == *stamp => sidecar,
+                        _ => self.read_sidecar(&id)?,
+                    };
+                    known.insert(name, (*stamp, sidecar.clone()));
+                    Some(sidecar)
+                });
+                let sidecar = sidecar.unwrap_or_else(|| Self::foreign_sidecar(&path, &meta));
+                let thumb = thumbs
+                    .contains_key(&format!("{key}.jpg"))
+                    .then(|| self.thumb_path(&id));
+                Self::describe(id, path, meta.len(), sidecar, thumb)
+            })
             .collect()
     }
 }
@@ -452,11 +525,7 @@ impl ClipLibrary for FsClipLibrary {
     }
 
     async fn list(&self) -> Result<Vec<ClipRecord>> {
-        let mut records: Vec<ClipRecord> = self
-            .scan()
-            .into_iter()
-            .filter_map(|(id, path)| self.record(id, path).ok())
-            .collect();
+        let mut records = self.records();
         records.sort_by_key(|r| std::cmp::Reverse(r.created_unix_ms));
         Ok(records)
     }
@@ -711,6 +780,43 @@ mod tests {
         assert_eq!(sanitize_name("com1.txt"), "com1.txt_");
         assert_eq!(sanitize_name("trailing dot."), "trailing dot");
         assert_eq!(sanitize_name(&"x".repeat(200)).len(), 80);
+    }
+
+    #[tokio::test]
+    async fn a_repeated_listing_notices_every_change() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = FsClipLibrary::new(dir.path(), None).unwrap();
+        std::fs::create_dir(dir.path().join("Gra")).unwrap();
+        for name in ["a.mp4", "b.mp4", "notatki.txt"] {
+            std::fs::write(dir.path().join("Gra").join(name), name).unwrap();
+        }
+        let find = |list: &[ClipRecord], id: &str| list.iter().find(|c| c.id == id).cloned();
+        let list = lib.list().await.unwrap();
+        assert_eq!(list.len(), 2);
+        assert_eq!(find(&list, "Gra/a.mp4").unwrap().title, "a");
+
+        let a = "Gra/a.mp4";
+        lib.patch(a, ClipPatch::Favorite(true)).await.unwrap();
+        assert!(find(&lib.list().await.unwrap(), a).unwrap().favorite);
+        // The same length as before, so only the time of the file tells.
+        for name in ["raz", "dwa"] {
+            lib.modify(a, |s| s.title = name.into()).unwrap();
+            assert_eq!(find(&lib.list().await.unwrap(), a).unwrap().title, name);
+        }
+
+        std::fs::write(lib.thumb_path(a), "jpg").unwrap();
+        std::fs::write(dir.path().join(a), "longer").unwrap();
+        let changed = find(&lib.list().await.unwrap(), a).unwrap();
+        assert_eq!(changed.thumbnail, Some(lib.thumb_path(a)));
+        assert_eq!(changed.size_bytes, 6);
+        assert_eq!(Some(changed), lib.record(a.into(), dir.path().join(a)).ok());
+
+        lib.trash(a).await.unwrap();
+        assert_eq!(lib.list().await.unwrap().len(), 1);
+        lib.restore(a).await.unwrap();
+        assert!(find(&lib.list().await.unwrap(), a).unwrap().favorite);
+        std::fs::remove_file(lib.meta_path(a)).unwrap();
+        assert!(!find(&lib.list().await.unwrap(), a).unwrap().favorite);
     }
 
     /// Runs only where FFmpeg is installed.
