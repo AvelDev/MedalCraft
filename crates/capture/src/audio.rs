@@ -31,6 +31,9 @@ const DRIFT_TOLERANCE: Duration = Duration::from_millis(40);
 const RESTART_GAP: Duration = Duration::from_secs(5);
 /// Idle tracks are padded with silence up to `now - HEARTBEAT_LAG`.
 const HEARTBEAT_LAG: Duration = Duration::from_millis(100);
+/// But not so soon after a packet: on a busy computer the next one may only be late, and
+/// sound that finds silence in its place is lost.
+const PATIENCE: Duration = Duration::from_secs(1);
 /// Blocks of 10 ms waiting for the encoder process. A game that takes the whole CPU can
 /// hold it up for seconds; what does not fit becomes silence.
 const PCM_QUEUE: usize = 1000;
@@ -60,6 +63,7 @@ struct TrackEncoder {
     channels: u16,
     base: Duration,
     written_frames: u64,
+    heard: Instant,
     dropped_chunks: u64,
     pcm: Option<std_mpsc::SyncSender<Vec<f32>>>,
     child: Child,
@@ -160,6 +164,7 @@ impl TrackEncoder {
             channels,
             base,
             written_frames: 0,
+            heard: Instant::now(),
             dropped_chunks: 0,
             pcm: Some(pcm_tx),
             child,
@@ -209,6 +214,7 @@ impl TrackEncoder {
 
     /// Place a packet on the timeline: pad gaps, trim overlaps, write the rest.
     fn push(&mut self, packet: &AudioPacket) {
+        self.heard = Instant::now();
         let expected = self.expected();
         let ch = usize::from(self.channels.max(1));
         if packet.pts > expected + DRIFT_TOLERANCE {
@@ -291,6 +297,8 @@ async fn dispatch(
     tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     loop {
         tokio::select! {
+            // Waiting packets go before silence.
+            biased;
             _ = cancel.cancelled() => break,
             packet = input.recv() => {
                 let Some(packet) = packet else { break };
@@ -325,7 +333,7 @@ async fn dispatch(
             }
             _ = tick.tick() => {
                 let horizon = SessionClock::now().saturating_sub(HEARTBEAT_LAG);
-                for t in tracks.values_mut() {
+                for t in tracks.values_mut().filter(|t| t.heard.elapsed() > PATIENCE) {
                     let expected = t.expected();
                     if horizon > expected + HEARTBEAT_LAG {
                         let frames = t.frames_for(horizon - expected);
@@ -823,28 +831,13 @@ mod tests {
         assert!((ends[0] - ends[1]).abs() <= 25, "{ends:?}");
         let mut tracks = HashMap::new();
         for (track, bytes) in streams {
-            let dir = tempfile::tempdir().unwrap();
-            let file = dir.path().join("a.aac");
-            std::fs::write(&file, bytes).unwrap();
-            let raw = ffmpeg
-                .command()
-                .args(["-loglevel", "error", "-i"])
-                .arg(&file)
-                .args(["-f", "f32le", "-ar", "48000", "-ac", "1", "pipe:1"])
-                .output()
-                .unwrap()
-                .stdout;
             let own_rate = match track == TrackId::MICROPHONE && reduce {
                 true => denoise::RATE,
                 false => rate,
             };
             // The priming samples of AAC; the time stamps already leave them out.
             let priming = AAC_FRAME * denoise::RATE / own_rate;
-            let samples = raw
-                .as_chunks::<4>()
-                .0
-                .iter()
-                .map(|b| f32::from_le_bytes(*b));
+            let samples = decode(ffmpeg, &bytes).into_iter();
             tracks.insert(track, samples.skip(priming as usize).collect());
         }
         tracks
@@ -868,5 +861,69 @@ mod tests {
             let moved = crate::denoise::tests::shift(game, mic);
             assert!(moved.abs() <= 3, "{rate}: {moved} samples");
         }
+    }
+
+    fn decode(ffmpeg: &Ffmpeg, bytes: &[u8]) -> Vec<f32> {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("a.aac");
+        std::fs::write(&file, bytes).unwrap();
+        let raw = ffmpeg
+            .command()
+            .args(["-loglevel", "error", "-i"])
+            .arg(&file)
+            .args(["-f", "f32le", "-ar", "48000", "-ac", "1", "pipe:1"])
+            .output()
+            .unwrap()
+            .stdout;
+        let samples = raw.as_chunks::<4>().0;
+        samples.iter().map(|b| f32::from_le_bytes(*b)).collect()
+    }
+
+    /// On a busy computer the sound comes in bursts, long after it was heard.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn late_sound_is_not_replaced_by_silence() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            return;
+        };
+        let mut encoder = FfmpegAudioEncoder::new(ffmpeg.clone(), 160_000);
+        let (tx, rx) = mpsc::channel(4096);
+        let (out_tx, mut out) = mpsc::channel(4096);
+        let start = SessionClock::now();
+        let send = |blocks: std::ops::Range<usize>| {
+            for i in blocks {
+                let tone = |n: usize| 0.3 * ((i * CHUNK_FRAMES + n) as f32 * 0.05).sin();
+                let samples: Vec<f32> = (0..CHUNK_FRAMES).map(tone).collect();
+                let packet = AudioPacket {
+                    track: TrackId::GAME_AUDIO,
+                    pts: start + Duration::from_millis(10 * i as u64),
+                    sample_rate: TONE_RATE,
+                    channels: 1,
+                    samples: Arc::from(samples),
+                };
+                tx.try_send(packet).unwrap();
+            }
+        };
+        tokio::time::sleep(Duration::from_secs(2)).await;
+        send(0..200);
+        let cancel = CancellationToken::new();
+        encoder.start(rx, out_tx, cancel).await.unwrap();
+        tokio::time::sleep(Duration::from_millis(600)).await;
+        send(200..260);
+        // A source that went quiet for good still gets its silence.
+        tokio::time::sleep(Duration::from_millis(1800)).await;
+        encoder.stop().await.unwrap();
+        let (mut bytes, mut end) = (Vec::new(), start);
+        while let Some(p) = out.recv().await {
+            bytes.extend(&p.data[..]);
+            end = p.pts;
+        }
+        assert!(end > start + Duration::from_millis(4000), "{end:?}");
+        let sound = decode(&ffmpeg, &bytes);
+        let quiet = sound[AAC_FRAME as usize..]
+            .chunks(CHUNK_FRAMES)
+            .take(258)
+            .filter(|b| b.iter().all(|s| s.abs() < 0.1))
+            .count();
+        assert_eq!(quiet, 0);
     }
 }
