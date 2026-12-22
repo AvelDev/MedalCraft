@@ -36,7 +36,7 @@ Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
 | 2.2 Jedna instancja aplikacji | S | 2.1 | [x] |
 | 2.3 Start z systemem | S | 2.1, 2.2 | [ ] |
 | 2.4 Sygnał zapisu klipu w grze | M | 2.1 | [ ] |
-| 3.1 Długie nagranie | L | 1.1 | [ ] |
+| 3.1 Długie nagranie | L | 1.1 | [x] |
 | 3.2 Zrzuty ekranu | M | 1.1 | [ ] |
 | 3.3 Limit dysku i sprzątanie | M | – | [x] |
 | 3.4 Redukcja szumów mikrofonu | M | 1.2 | [ ] |

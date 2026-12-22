@@ -17,7 +17,7 @@ Najpierw engine z testami, potem interfejs.
 **Pliki:** `crates/engine/src/lib.rs`, `crates/capture/src/{mux,video,library,edit}.rs`, `crates/core/src/{config,hotkey,library}.rs`
 
 **Gotowe, gdy**
-- [ ] Godzinne nagranie ma zgodny dźwięk, a pamięć nie rośnie.
+- [x] Godzinne nagranie ma zgodny dźwięk, a pamięć nie rośnie.
 - [x] Zabicie procesu zostawia plik, który da się odtworzyć.
 - [x] Skrót klipu działa w trakcie nagrania.
 - [x] Zerwanie i wznowienie przechwytywania nie psuje pliku.
@@ -26,6 +26,12 @@ Najpierw engine z testami, potem interfejs.
 Jak to działa, opisuje `docs/architecture.md`. Próby w aplikacji: obraz testowy 640×360, 15 kl./s, dwa tony jako
 gra i mikrofon, kodowanie na procesorze, okno na niewidocznym pulpicie.
 
+- Prawdziwa godzina w tle: obraz 3599,33 s, obie ścieżki dźwięku 3599,24 s, jedyna cisza to pierwsze 0,46 s. Pamięć procesu:
+  46 MB po 5 min, 50 MB od 35. minuty do końca, razem z trzema klipami zapisanymi po drodze. Domknięcie pliku trwało 0,2 s.
+- Wcześniejsze godziny na zajętym komputerze pokazały trzy błędy, już poprawione. Kolejka przed koderem mieściła 0,64 s i gubiła dźwięk
+  (35 s ciszy w godzinie). Cisza dla pustych ścieżek wypierała dźwięk, który tylko się spóźnił (11 s).
+  W trybie „Ręcznie” uruchomienie gry przerywało nagranie. Testy: `noise_reduction_keeps_the_time_and_the_track_of_the_game`,
+  `late_sound_is_not_replaced_by_silence`, `a_game_does_not_stop_what_was_started_by_hand`.
 - Zabity proces aplikacji zostawił plik 10,93 s, który dekoduje się bez błędów. Następny start dodał go do biblioteki.
 - Zabity w trakcie enkoder wznowił się sam. Powstał jeden plik 17,40 s; obraz i dźwięk skończyły się w odstępie 0,12 s.
 - Klip zapisany skrótem w trakcie nagrania i nagranie zakończone po nim są w bibliotece jako dwa osobne pliki.

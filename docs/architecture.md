@@ -68,7 +68,7 @@ więc nagrywanie i długie nagranie kończą się tak samo jak po wyjściu z gry
 
 Redukcja szumów (`denoise.rs`, RNNoise) działa w wątku, który karmi koder AAC, i tylko na ścieżce mikrofonu.
 Opóźnienie sieci jest usuwane przed kodowaniem, więc znaczniki czasu się nie zmieniają. Kolejka przed koderem mieści 10 s dźwięku,
-żeby chwilowy brak procesora nie zostawiał ciszy.
+żeby chwilowy brak procesora nie zostawiał ciszy. Ścieżka bez dźwięku dostaje ciszę dopiero sekundę po ostatnim pakiecie.
 
 Co kilka sekund silnik czyta wolne miejsce, a po zapisie i co 10 minut sprawdza limit (`storage.rs`). Automatyczne
 sprzątanie jest domyślnie wyłączone. Wybór klipów jest osobną funkcją bez skutków ubocznych, używaną też do podglądu.
