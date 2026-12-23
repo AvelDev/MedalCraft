@@ -1644,6 +1644,7 @@ impl Gui {
             maximized = window.is_maximized(),
             "window changed"
         );
+        tray::sharpen_icon(window);
     }
 
     // ---- clip grid --------------------------------------------------------------------

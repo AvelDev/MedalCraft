@@ -38,7 +38,15 @@ w `Cargo.toml`, `CHANGELOG.md`.
 
 **Gotowe, gdy**
 - [ ] Ikona jest ostra na pasku zadań, w Alt+Tab i w Eksploratorze.
-- [ ] Wersja w aplikacji i we właściwościach pliku jest ta sama.
+  Zostaje jedno spojrzenie człowieka na te trzy miejsca, najlepiej przy skali 100% i 125–150%.
+- [x] Wersja w aplikacji i we właściwościach pliku jest ta sama.
+
+**Wyniki (23.12.2026).** `assets/icon/make.py` rysuje z logo osiem rozmiarów (16–256), każdy osobno. Do 24 pikseli kreski są wyrównane do siatki,
+a do 20 nie ma kropki, bo zlewałaby się z literą. Ikonę, nazwę i wersję wkłada do exe `winresource` (MIT) w `build.rs`.
+
+- Slint daje Windows jeden obrazek na wszystko, a system go pomniejsza. Program podmienia go na ikony z exe w rozmiarach dla danej skali.
+  Przy 125% okno miało ikony 20 i 40 pikseli, zgodne piksel w piksel z plikiem ICO, także po powrocie z zasobnika i w oknie odrzuconych ustawień.
+- Właściwości pliku: 0.1.0; Ustawienia pokazują „MedalCraft 0.1.0”. Obie liczby pochodzą z `Cargo.toml`.
 
 ## 4.3 Instalator Windows
 

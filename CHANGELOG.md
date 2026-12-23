@@ -1,0 +1,18 @@
+# Zmiany
+
+Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
+Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go program, plik exe i instalator.
+
+## [Niewydane]
+
+Pierwsza wersja, 0.1.0.
+
+### Dodane
+
+- Bufor ostatnich minut gry i klip po naciśnięciu skrótu, enkoder sprzętowy (NVENC, AMF, QSV, Media Foundation).
+- Długie nagrania, zrzuty ekranu, limit miejsca i sprzątanie na życzenie.
+- Dźwięk systemu, samej gry i mikrofonu, z opcjonalną redukcją szumów.
+- Biblioteka, odtwarzacz i edytor z przycinaniem, kadrem, tekstami i filtrami.
+- Ikona w zasobniku, start z systemem, sygnały zapisu i nakładka w grze.
+- Opcjonalne wysyłanie do Google Drive.
+- FFmpeg 9.0.2 w paczce dla Windows; można wskazać własny.

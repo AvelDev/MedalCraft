@@ -6,7 +6,7 @@ resolver = "3"
 version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
-repository = "https://github.com/REPLACE-ME/MedalCraft"
+repository = "https://github.com/AvelDev/MedalCraft"
 publish = false
 
 [workspace.dependencies]
@@ -47,6 +47,7 @@ keyring = { version = "3", features = ["windows-native", "linux-native-sync-pers
 rusqlite = { version = "0.37", features = ["bundled"] }
 slint = { version = "1.19", default-features = false, features = ["std", "backend-winit", "renderer-software", "accessibility", "compat-1-2", "system-tray"] }
 slint-build = "1.19"
+winresource = { version = "0.1.34", default-features = false }
 # RNNoise in Rust with its model built in (BSD-3-Clause)
 nnnoiseless = { version = "0.5.2", default-features = false }
 arboard = { version = "3.7", default-features = false, features = ["image-data"] }

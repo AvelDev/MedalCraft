@@ -4,6 +4,7 @@ pub mod autostart;
 pub mod displays;
 pub mod game_windows;
 pub mod hotkeys;
+pub mod icon;
 pub mod instance;
 pub mod overlay;
 pub mod tray;

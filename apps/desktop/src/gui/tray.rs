@@ -66,16 +66,28 @@ pub fn expect_icon(tries: u32) {
     });
 }
 
+#[cfg(windows)]
+fn native(window: &slint::Window) -> Option<isize> {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    match window.window_handle().window_handle().ok()?.as_raw() {
+        RawWindowHandle::Win32(h) => Some(h.hwnd.get()),
+        _ => None,
+    }
+}
+
 pub fn to_front(window: &slint::Window) {
     #[cfg(windows)]
-    {
-        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
-        let handle = window.window_handle();
-        if let Ok(h) = handle.window_handle()
-            && let RawWindowHandle::Win32(h) = h.as_raw()
-        {
-            tray::bring_to_front(h.hwnd.get());
-        }
+    if let Some(hwnd) = native(window) {
+        tray::bring_to_front(hwnd);
+    }
+    #[cfg(not(windows))]
+    let _ = window;
+}
+
+pub fn sharpen_icon(window: &slint::Window) {
+    #[cfg(windows)]
+    if let Some(hwnd) = native(window) {
+        tray::sharpen_icon(hwnd);
     }
     #[cfg(not(windows))]
     let _ = window;

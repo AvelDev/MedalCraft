@@ -57,3 +57,12 @@ pub fn bring_to_front(hwnd: isize) {
     #[cfg(not(feature = "windows-native"))]
     let _ = hwnd;
 }
+
+/// Give a window the icons of the program file in the sizes of its screen.
+#[cfg(windows)]
+pub fn sharpen_icon(hwnd: isize) {
+    #[cfg(feature = "windows-native")]
+    crate::windows::icon::sharpen(hwnd);
+    #[cfg(not(feature = "windows-native"))]
+    let _ = hwnd;
+}

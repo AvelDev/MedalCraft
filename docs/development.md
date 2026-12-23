@@ -4,8 +4,7 @@
 
 Rust przez rustup; wersja w rust-toolchain.toml. Cargo.lock jest wersjonowany.
 Toolchain 1.99.1 jest punktem reprodukowalności, nie deklaracją MSRV.
-Po aktualizacji zależności uruchom cały CI. GitHub URL w workspace.package to
-placeholder do zastąpienia przed publikacją. Repo nie zawiera sekretów ani SDK GPU.
+Po aktualizacji zależności uruchom cały CI. Repo nie zawiera sekretów ani SDK GPU.
 
 ## Linux (Ubuntu 24.04 / Debian — nazwy pakietów mogą się różnić)
 
@@ -85,6 +84,9 @@ Taka aplikacja działa obok normalnej: ma własną blokadę instancji, bazę wys
 
 Argumenty aplikacji okienkowej: `--config <plik>`, `--background` (start w zasobniku, bez okna)
 i `--remove-autostart` (usuwa wpis startu z systemem i kończy).
+
+Ikona Windows (`assets/icon/medalcraft.ico`) powstaje z logo: `python assets/icon/make.py apps/desktop/ui/logo.svg assets/icon/medalcraft.ico`
+(potrzebny Pillow). `apps/desktop/build.rs` wkłada ją do pliku exe razem z nazwą i wersją z `Cargo.toml`.
 
 ## Nowy adapter
 

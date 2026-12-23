@@ -56,6 +56,9 @@ MedalCraft/
 │   │   ├── Inter-Medium.ttf
 │   │   ├── Inter-Regular.ttf
 │   │   └── Inter-SemiBold.ttf
+│   ├── icon/
+│   │   ├── make.py
+│   │   └── medalcraft.ico
 │   ├── licenses/
 │   │   ├── ffmpeg.txt
 │   │   └── nnnoiseless.txt
@@ -141,7 +144,9 @@ MedalCraft/
 │   │   │   ├── windows/
 │   │   │   │   ├── autostart.rs
 │   │   │   │   ├── displays.rs
+│   │   │   │   ├── game_windows.rs
 │   │   │   │   ├── hotkeys.rs
+│   │   │   │   ├── icon.rs
 │   │   │   │   ├── instance.rs
 │   │   │   │   ├── mod.rs
 │   │   │   │   ├── overlay.rs
@@ -313,6 +318,7 @@ MedalCraft/
 ├── .env.example
 ├── .gitattributes
 ├── .gitignore
+├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── Cargo.lock
 ├── Cargo.toml

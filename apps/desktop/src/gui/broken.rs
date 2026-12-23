@@ -89,6 +89,13 @@ pub fn ask(
     });
     WINDOW.with(|w| *w.borrow_mut() = Some(ui.as_weak()));
     opened();
+    let window = ui.as_weak();
+    // The window exists once the loop runs.
+    slint::Timer::single_shot(std::time::Duration::from_millis(100), move || {
+        if let Some(ui) = window.upgrade() {
+            super::tray::sharpen_icon(ui.window());
+        }
+    });
     let done = ui.run();
     WINDOW.with(|w| w.borrow_mut().take());
     done?;
