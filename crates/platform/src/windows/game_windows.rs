@@ -1,9 +1,11 @@
 //! Top-level windows that can be the picture of a game.
 use ::windows::Win32::{
     Foundation::{HWND, LPARAM, RECT},
+    Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow},
     UI::WindowsAndMessaging::{
-        EnumWindows, GWL_EXSTYLE, GetWindowLongW, GetWindowPlacement, GetWindowRect,
-        GetWindowThreadProcessId, IsIconic, IsWindowVisible, WINDOWPLACEMENT, WS_EX_TOOLWINDOW,
+        EnumWindows, GWL_EXSTYLE, GWL_STYLE, GetWindowLongW, GetWindowPlacement, GetWindowRect,
+        GetWindowThreadProcessId, IsIconic, IsWindowVisible, WINDOWPLACEMENT, WS_CAPTION,
+        WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
     },
 };
 use ::windows::core::BOOL;
@@ -17,6 +19,28 @@ pub struct TopWindow {
     pub pid: u32,
     pub window: GameWindow,
     pub area: u64,
+    /// Covers a whole monitor and has no title bar: full screen or a window without borders.
+    pub whole_screen: bool,
+}
+
+fn covers_monitor(hwnd: HWND, rect: &RECT) -> bool {
+    let mut info = MONITORINFO {
+        cbSize: size_of::<MONITORINFO>() as u32,
+        ..Default::default()
+    };
+    // SAFETY: reads the state of the window and writes to the live structure with its size set.
+    unsafe {
+        // A maximized window with a hidden taskbar has the same size, but keeps its title.
+        if GetWindowLongW(hwnd, GWL_STYLE) as u32 & WS_CAPTION.0 == WS_CAPTION.0 {
+            return false;
+        }
+        let monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+        if !GetMonitorInfoW(monitor, &mut info).as_bool() {
+            return false;
+        }
+    }
+    let m = info.rcMonitor;
+    rect.left <= m.left && rect.top <= m.top && rect.right >= m.right && rect.bottom >= m.bottom
 }
 
 fn describe(hwnd: HWND) -> Option<TopWindow> {
@@ -24,10 +48,9 @@ fn describe(hwnd: HWND) -> Option<TopWindow> {
     let mut rect = RECT::default();
     // SAFETY: the calls only read window state and write to the live locals passed here; a
     // stale handle makes them fail, which is handled.
-    let minimized = unsafe {
-        if !IsWindowVisible(hwnd).as_bool()
-            || GetWindowLongW(hwnd, GWL_EXSTYLE) as u32 & WS_EX_TOOLWINDOW.0 != 0
-        {
+    let (minimized, passive) = unsafe {
+        let style = GetWindowLongW(hwnd, GWL_EXSTYLE) as u32;
+        if !IsWindowVisible(hwnd).as_bool() || style & WS_EX_TOOLWINDOW.0 != 0 {
             return None;
         }
         GetWindowThreadProcessId(hwnd, Some(&mut pid));
@@ -42,7 +65,9 @@ fn describe(hwnd: HWND) -> Option<TopWindow> {
         } else {
             GetWindowRect(hwnd, &mut rect).ok()?;
         }
-        minimized
+        // A layer above other programs, which lets the clicks through.
+        let passive = style & (WS_EX_NOACTIVATE.0 | WS_EX_TRANSPARENT.0) != 0;
+        (minimized, passive)
     };
     let (w, h) = (rect.right - rect.left, rect.bottom - rect.top);
     (pid != 0 && w >= MIN_SIDE && h >= MIN_SIDE).then(|| TopWindow {
@@ -53,6 +78,7 @@ fn describe(hwnd: HWND) -> Option<TopWindow> {
             size: None,
         },
         area: w as u64 * h as u64,
+        whole_screen: !minimized && !passive && covers_monitor(hwnd, &rect),
     })
 }
 

@@ -169,7 +169,7 @@ pub fn capture_changed(old: &Settings, new: &Settings) -> bool {
 mod tests {
     use super::*;
     use medalcraft_core::{
-        detection::{GraphicsApi, Runtime},
+        detection::{Evidence, GraphicsApi, Runtime},
         media::ProcessIdentity,
     };
     use std::path::PathBuf;
@@ -184,6 +184,7 @@ mod tests {
             file: "game.exe".into(),
             executable: PathBuf::from(r"C:\Games\Game\game.exe"),
             parent: None,
+            why: Evidence::Known,
             runtime: Runtime::Native,
             graphics: GraphicsApi::Unknown,
             steam_app_id: None,

@@ -1,68 +1,131 @@
-//! Polling game detector built on `sysinfo`, with Windows foreground tracking and Linux
-//! `/proc` hints. Runs with normal user rights: no injection, hooks or driver access.
-use crate::catalog::{GameCatalog, ProcessFacts};
+//! Polling game detector. Runs with normal user rights: no injection, hooks or driver
+//! access. A process is examined once, when it appears; later only its window and its use of
+//! the graphics card may change what is known about it.
+use crate::{
+    catalog::{Classification, GameCatalog, ProcessFacts, Verdict, plain_unreal},
+    processes::{Row, Table},
+    stores::Stores,
+    traces::{self, Judgement, Load, Traces},
+};
 use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
-    detection::{GameDetector, GameEvent, GraphicsApi, ProcessInfo},
+    detection::{Evidence, GameDetector, GameEvent, GameWindow, GraphicsApi, ProcessInfo, Unsure},
     media::ProcessIdentity,
 };
 use std::{
     collections::{HashMap, HashSet},
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::{Arc, Mutex},
-    time::Duration,
+    time::{Duration, Instant},
 };
-use sysinfo::{Pid, ProcessRefreshKind, ProcessStatus, ProcessesToUpdate, System, UpdateKind};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
+#[cfg(all(target_os = "windows", feature = "windows-native"))]
+use crate::windows::gpu::Meter;
+#[cfg(not(all(target_os = "windows", feature = "windows-native")))]
+use drm::Meter;
+
+/// A game installed a moment ago is missing in lists read earlier.
+const STORES_AGE: Duration = Duration::from_secs(60);
+/// How far up a window looks for the game it belongs to.
+const GENERATIONS: usize = 4;
+
 pub struct ProcessGameDetector {
-    catalog: Arc<GameCatalog>,
     poll: Duration,
-    system: Arc<Mutex<System>>,
+    state: Arc<Mutex<Watcher>>,
 }
 
 impl ProcessGameDetector {
     pub fn new(catalog: GameCatalog, poll: Duration) -> Result<Self> {
-        let system =
-            System::new().map_err(|e| Error::backend(format!("process table unavailable: {e}")))?;
         Ok(Self {
-            catalog: Arc::new(catalog),
             poll,
-            system: Arc::new(Mutex::new(system)),
+            state: Arc::new(Mutex::new(Watcher::new(catalog)?)),
         })
     }
 
-    async fn scan(&self) -> Result<Vec<ProcessInfo>> {
-        let (system, catalog) = (Arc::clone(&self.system), Arc::clone(&self.catalog));
+    async fn ask<T: Send + 'static>(
+        &self,
+        question: impl FnOnce(&mut Watcher) -> T + Send + 'static,
+    ) -> Result<T> {
+        let state = Arc::clone(&self.state);
         tokio::task::spawn_blocking(move || {
-            let mut system = system
+            let mut state = state
                 .lock()
                 .map_err(|_| Error::InvalidState("process table poisoned"))?;
-            Ok(scan(&mut system, &catalog))
+            Ok(question(&mut state))
         })
         .await
         .map_err(|e| Error::backend(format!("process scan: {e}")))?
     }
 }
 
-fn identity(system: &System, pid: Pid) -> Option<ProcessIdentity> {
-    system.process(pid).map(|p| ProcessIdentity {
-        pid: pid.as_u32(),
-        started_at_unix_ms: p.start_time() * 1000,
-    })
+/// A window of any program.
+#[derive(Clone, Copy, Debug)]
+struct Shown {
+    pid: u32,
+    window: GameWindow,
+    area: u64,
+    whole_screen: bool,
 }
 
-fn refresh_kind() -> ProcessRefreshKind {
-    let kind = ProcessRefreshKind::nothing()
-        .with_exe(UpdateKind::OnlyIfNotSet)
-        .with_cmd(UpdateKind::OnlyIfNotSet);
-    if cfg!(target_os = "linux") {
-        kind.with_environ(UpdateKind::OnlyIfNotSet)
-    } else {
-        kind
+/// `None` where nobody may ask about the windows of others (Wayland) or there are none.
+fn windows() -> Option<Vec<Shown>> {
+    #[cfg(all(target_os = "windows", feature = "windows-native"))]
+    let list = crate::windows::game_windows::list();
+    #[cfg(all(target_os = "linux", feature = "linux-native"))]
+    let list = crate::linux::x11::windows();
+    #[cfg(any(
+        all(target_os = "linux", feature = "linux-native"),
+        all(target_os = "windows", feature = "windows-native")
+    ))]
+    {
+        let shown = list.iter().map(|w| Shown {
+            pid: w.pid,
+            window: w.window,
+            area: w.area,
+            whole_screen: w.whole_screen,
+        });
+        (!list.is_empty()).then(|| shown.collect())
     }
+    #[cfg(not(any(
+        all(target_os = "linux", feature = "linux-native"),
+        all(target_os = "windows", feature = "windows-native")
+    )))]
+    None
+}
+
+fn foreground_pid() -> Option<u32> {
+    #[cfg(all(target_os = "windows", feature = "windows-native"))]
+    return crate::windows::foreground_pid();
+    #[cfg(all(target_os = "linux", feature = "linux-native"))]
+    return crate::linux::x11::active_pid();
+    #[cfg(not(any(
+        all(target_os = "linux", feature = "linux-native"),
+        all(target_os = "windows", feature = "windows-native")
+    )))]
+    None
+}
+
+/// Lower-case paths of the programs that Windows took for games.
+fn marked() -> HashSet<String> {
+    #[cfg(all(target_os = "windows", feature = "windows-native"))]
+    return crate::windows::stores::marked();
+    #[cfg(not(all(target_os = "windows", feature = "windows-native")))]
+    HashSet::new()
+}
+
+/// What the program calls itself.
+fn title(program: &Path, traces: &Traces) -> Option<String> {
+    #[cfg(all(target_os = "windows", feature = "windows-native"))]
+    let product = || crate::windows::stores::product(&program.to_string_lossy());
+    #[cfg(not(all(target_os = "windows", feature = "windows-native")))]
+    let product = || {
+        let _ = program;
+        None
+    };
+    traces.title.clone().or_else(product)
 }
 
 fn graphics_hint(pid: u32) -> GraphicsApi {
@@ -79,59 +142,453 @@ fn graphics_hint(pid: u32) -> GraphicsApi {
     }
 }
 
-fn facts(p: &sysinfo::Process) -> ProcessFacts {
-    let texts = |items: &[std::ffi::OsString]| {
-        items
-            .iter()
-            .map(|a| a.to_string_lossy().into_owned())
-            .collect()
-    };
-    ProcessFacts {
-        file_name: p
-            .exe()
-            .and_then(|e| e.file_name())
-            .unwrap_or_else(|| p.name())
-            .to_string_lossy()
-            .into_owned(),
-        exe: p.exe().map(|e| e.to_string_lossy().into_owned()),
-        cmd: texts(p.cmd()),
-        environ: texts(p.environ()),
+/// Use of the graphics card by one process, from `/proc`.
+#[cfg(not(all(target_os = "windows", feature = "windows-native")))]
+mod drm {
+    use super::{HashMap, Instant, Load};
+
+    #[derive(Debug)]
+    pub struct Meter {
+        pid: u32,
+        last: (Instant, u64, u64),
+    }
+
+    fn time(pid: u32) -> Option<(u64, u64)> {
+        let files = std::fs::read_dir(format!("/proc/{pid}/fdinfo")).ok()?;
+        // A client may have many descriptors, and each one tells all its time.
+        let clients: HashMap<String, (u64, u64)> = files
+            .flatten()
+            .filter_map(|f| crate::traces::drm_time(&std::fs::read_to_string(f.path()).ok()?))
+            .map(|(client, draws, decodes)| (client, (draws, decodes)))
+            .collect();
+        (!clients.is_empty()).then(|| {
+            let all = clients.values();
+            all.fold((0, 0), |sum, c| (sum.0 + c.0, sum.1 + c.1))
+        })
+    }
+
+    impl Meter {
+        pub fn new(pid: u32) -> Option<Self> {
+            let (draws, decodes) = time(pid)?;
+            Some(Self {
+                pid,
+                last: (Instant::now(), draws, decodes),
+            })
+        }
+
+        pub fn read(&mut self) -> Option<Load> {
+            let (draws, decodes) = time(self.pid)?;
+            let (at, old_draws, old_decodes) = self.last;
+            self.last = (Instant::now(), draws, decodes);
+            let nanoseconds = at.elapsed().as_nanos().max(1) as f32;
+            let part = |new: u64, old: u64| new.saturating_sub(old) as f32 * 100. / nanoseconds;
+            Some(Load {
+                draws: part(draws, old_draws),
+                decodes: part(decodes, old_decodes),
+            })
+        }
+    }
+}
+
+/// A program that nobody knows, but that has a window.
+#[derive(Debug)]
+struct Suspect {
+    traces: Traces,
+    marked: bool,
+    meter: Option<Meter>,
+    /// Scans in a row in which it looked like a game.
+    likely: u32,
+    /// Its name, once the user has to say. Stays until the program ends.
+    ask: Option<String>,
+}
+
+#[derive(Debug)]
+struct Entry {
+    row: Row,
+    exe: Option<String>,
+    verdict: Verdict,
+    suspect: Option<Suspect>,
+}
+
+impl Entry {
+    fn identity(&self) -> ProcessIdentity {
+        ProcessIdentity {
+            pid: self.row.pid,
+            started_at_unix_ms: self.row.started_at_unix_ms,
+        }
+    }
+
+    fn game(&self) -> Option<&Classification> {
+        match &self.verdict {
+            Verdict::Game(c) => Some(c),
+            _ => None,
+        }
+    }
+}
+
+struct Watcher {
+    catalog: GameCatalog,
+    table: Table,
+    stores: Stores,
+    stores_read: Instant,
+    entries: HashMap<u32, Entry>,
+    /// Games reported before, so that one keeps its process while it runs.
+    reported: Vec<ProcessInfo>,
+}
+
+impl Watcher {
+    fn new(catalog: GameCatalog) -> Result<Self> {
+        Ok(Self {
+            catalog,
+            table: Table::new()?,
+            stores: Stores::load(),
+            stores_read: Instant::now(),
+            entries: HashMap::new(),
+            reported: Vec::new(),
+        })
+    }
+
+    fn refresh_stores(&mut self) {
+        if self.stores_read.elapsed() > STORES_AGE {
+            self.stores = Stores::load();
+            self.stores_read = Instant::now();
+        }
+    }
+
+    fn scan(&mut self) -> (Vec<ProcessInfo>, Vec<Unsure>) {
+        self.follow_processes();
+        let shown = windows();
+        self.examine(shown.as_deref());
+        let games = self.games(shown.as_deref());
+        self.reported.clone_from(&games);
+        (games, self.unsure())
+    }
+
+    fn unsure(&self) -> Vec<Unsure> {
+        let asked = self.entries.values().filter_map(|e| {
+            let name = e.suspect.as_ref()?.ask.clone()?;
+            match &e.verdict {
+                Verdict::Open { file, .. } => Some(Unsure {
+                    file: file.clone(),
+                    name,
+                }),
+                _ => None,
+            }
+        });
+        let mut unsure: Vec<Unsure> = asked.collect();
+        unsure.sort_by(|a, b| a.file.cmp(&b.file));
+        unsure.dedup_by(|a, b| a.file == b.file);
+        unsure
+    }
+
+    fn follow_processes(&mut self) {
+        let rows = self.table.refresh();
+        let mut old = std::mem::take(&mut self.entries);
+        for row in rows {
+            let entry = old.remove(&row.pid).filter(|e| e.row == row);
+            let entry = entry.unwrap_or_else(|| self.meet(row));
+            self.entries.insert(entry.row.pid, entry);
+        }
+    }
+
+    /// Everything that can be said about a new process without its window.
+    fn meet(&self, row: Row) -> Entry {
+        let facts = self.table.describe(&row);
+        let mut entry = Entry {
+            verdict: self.catalog.classify(&facts, &self.stores),
+            exe: facts.exe.clone(),
+            suspect: None,
+            row,
+        };
+        let identity = entry.identity();
+        match &mut entry.verdict {
+            // A program that behaved like a game before the detector was started again.
+            Verdict::Open { file, runtime, .. } => {
+                let mut known = self.reported.iter();
+                if let Some(known) = known.find(|g| g.identity == identity && g.why.is_behaviour())
+                {
+                    entry.verdict = Verdict::Game(Classification {
+                        name: known.name.clone(),
+                        why: known.why,
+                        file: file.clone(),
+                        runtime: *runtime,
+                        steam_app_id: None,
+                    });
+                }
+            }
+            Verdict::Game(c) if c.why == Evidence::Added => name_added(c, &facts),
+            _ => {}
+        }
+        entry
+    }
+
+    fn examine(&mut self, shown: Option<&[Shown]>) {
+        let mut seen: HashMap<u32, bool> = HashMap::new();
+        match shown {
+            Some(windows) => {
+                for w in windows.iter().filter(|w| !w.window.minimized) {
+                    *seen.entry(w.pid).or_default() |= w.whole_screen;
+                }
+            }
+            None => seen.extend(self.entries.keys().map(|pid| (*pid, false))),
+        }
+        for (pid, whole_screen) in seen {
+            let Some(mut entry) = self.entries.remove(&pid) else {
+                continue;
+            };
+            if matches!(entry.verdict, Verdict::Open { .. }) {
+                self.examine_one(&mut entry, shown.is_some().then_some(whole_screen));
+            }
+            self.entries.insert(pid, entry);
+        }
+    }
+
+    fn examine_one(&mut self, entry: &mut Entry, whole_screen: Option<bool>) {
+        let Verdict::Open {
+            name,
+            file,
+            runtime,
+            real,
+        } = entry.verdict.clone()
+        else {
+            return;
+        };
+        let game = |name: Option<String>, own: String, why| {
+            Verdict::Game(Classification {
+                name: name.unwrap_or(own),
+                why,
+                file,
+                runtime,
+                steam_app_id: None,
+            })
+        };
+        if entry.suspect.is_none() {
+            let place = real.to_string_lossy().replace('\\', "/");
+            let traces = traces::look(&real);
+            if let Some(found) = crate::stores::beside(&real) {
+                let title = found.name.or_else(|| title(&real, &traces));
+                entry.verdict = game(title, name, found.why);
+                return;
+            }
+            if traces.web {
+                entry.verdict = Verdict::No;
+                return;
+            }
+            let marked = marked().contains(&place.to_lowercase());
+            // It may be new in its store. The first look compared it with the older lists.
+            if traces.engine || marked || whole_screen == Some(true) {
+                self.refresh_stores();
+                if let Some(found) = self.stores.owner(&place) {
+                    entry.verdict = game(found.name, name, found.why);
+                    return;
+                }
+            }
+            entry.suspect = Some(Suspect {
+                traces,
+                marked,
+                meter: None,
+                likely: 0,
+                ask: None,
+            });
+        }
+        let Some(suspect) = entry.suspect.as_mut().filter(|s| s.ask.is_none()) else {
+            return;
+        };
+        let hinted = suspect.traces.engine || suspect.marked;
+        if !hinted && whole_screen != Some(true) {
+            suspect.meter = None;
+            suspect.likely = 0;
+            return;
+        }
+        let mut load = match &mut suspect.meter {
+            Some(meter) => meter.read(),
+            None => {
+                suspect.meter = Meter::new(entry.row.pid);
+                None
+            }
+        };
+        // Wayland with a driver that does not tell the use: the libraries have to do.
+        if hinted
+            && whole_screen.is_none()
+            && suspect.meter.is_none()
+            && graphics_hint(entry.row.pid) != GraphicsApi::Unknown
+        {
+            load = Some(Load {
+                draws: 100.,
+                decodes: 0.,
+            });
+        }
+        match traces::judge(hinted, whole_screen, load) {
+            Judgement::Game => {
+                let why = if suspect.traces.engine {
+                    Evidence::Engine
+                } else {
+                    Evidence::Windows
+                };
+                entry.verdict = game(title(&real, &suspect.traces), name, why);
+                entry.suspect = None;
+            }
+            Judgement::Maybe => {
+                suspect.likely += 1;
+                if suspect.likely >= traces::SURE_AFTER {
+                    suspect.ask = Some(title(&real, &suspect.traces).unwrap_or(name));
+                    suspect.meter = None;
+                }
+            }
+            Judgement::No => suspect.likely = 0,
+        }
+    }
+
+    /// The process itself or the closest one above it that is a part of a game.
+    fn part_of(&self, pid: u32) -> Option<&Entry> {
+        let mut at = pid;
+        for _ in 0..GENERATIONS {
+            let entry = self.entries.get(&at)?;
+            if entry.game().is_some() {
+                return Some(entry);
+            }
+            at = entry.row.parent;
+        }
+        None
+    }
+
+    fn descends(&self, pid: u32, from: u32) -> bool {
+        let mut at = Some(pid);
+        for _ in 0..=GENERATIONS {
+            if at == Some(from) {
+                return true;
+            }
+            at = at.and_then(|p| self.entries.get(&p)).map(|e| e.row.parent);
+        }
+        false
+    }
+
+    /// One entry for each title. Many games consist of a few programs.
+    fn games(&self, shown: Option<&[Shown]>) -> Vec<ProcessInfo> {
+        let mut best: HashMap<u32, &Shown> = HashMap::new();
+        for w in shown.unwrap_or_default() {
+            if let Some(owner) = self.part_of(w.pid) {
+                let old = best.entry(owner.row.pid).or_insert(w);
+                if w.area > old.area {
+                    *old = w;
+                }
+            }
+        }
+        let parts = self.entries.values();
+        let mut parts: Vec<Part> = parts.filter_map(|e| Some((e, e.game()?))).collect();
+        parts.sort_by_key(|(e, _)| (e.row.started_at_unix_ms, e.row.pid));
+        let mut titles: Vec<(String, Vec<Part>)> = Vec::new();
+        for part in parts {
+            let title = part.1.name.to_lowercase();
+            match titles.iter_mut().find(|(t, _)| *t == title) {
+                Some((_, parts)) => parts.push(part),
+                None => titles.push((title, vec![part])),
+            }
+        }
+        let main = |parts: &[Part]| {
+            let index = self.main_part(parts, |e| best.get(&e.row.pid).map_or(0, |w| w.area));
+            // A program of a store that works in the background has no window.
+            if index.is_none()
+                && cfg!(windows)
+                && shown.is_some()
+                && parts.iter().all(|(_, c)| c.why != Evidence::Added)
+            {
+                return None;
+            }
+            Some(index.unwrap_or(0))
+        };
+        let mut games = Vec::new();
+        for (_, parts) in titles {
+            let Some((entry, class)) = main(&parts).map(|i| parts[i]) else {
+                continue;
+            };
+            let window = parts
+                .iter()
+                .filter(|(e, _)| self.descends(e.row.pid, entry.row.pid))
+                .filter_map(|(e, _)| best.get(&e.row.pid))
+                .max_by_key(|w| w.area);
+            games.push(ProcessInfo {
+                identity: entry.identity(),
+                name: class.name.clone(),
+                file: class.file.clone(),
+                why: class.why,
+                executable: entry.exe.clone().map(PathBuf::from).unwrap_or_default(),
+                parent: self.entries.get(&entry.row.parent).map(Entry::identity),
+                runtime: class.runtime,
+                graphics: graphics_hint(entry.row.pid),
+                steam_app_id: class.steam_app_id.clone(),
+                window: window.map(|w| w.window),
+            });
+        }
+        games
+    }
+
+    /// The program that draws, not the one that started it. It stays the same as long as it
+    /// has a window. `None` when no part has or had one.
+    fn main_part(&self, parts: &[Part], area: impl Fn(&Entry) -> u64) -> Option<usize> {
+        let before = parts.iter().position(|(e, _)| {
+            let mut reported = self.reported.iter();
+            reported.any(|g| g.identity == e.identity())
+        });
+        if before.is_some_and(|i| area(parts[i].0) > 0) {
+            return before;
+        }
+        let mut drawing = Vec::from_iter(0..parts.len());
+        drawing.retain(|i| area(parts[*i].0) > 0);
+        // Ties go to the oldest.
+        drawing.sort_by_key(|i| std::cmp::Reverse(area(parts[*i].0)));
+        drawing.first().copied().or(before)
+    }
+
+    /// The game in front, or just the program in front.
+    fn foreground(&self) -> Option<ProcessIdentity> {
+        let pid = foreground_pid()?;
+        let game = self.part_of(pid).and_then(|part| {
+            let name = &part.game()?.name;
+            let same = |g: &&ProcessInfo| g.name.eq_ignore_ascii_case(name);
+            self.reported.iter().find(same).map(|g| g.identity.clone())
+        });
+        game.or_else(|| self.entries.get(&pid).map(Entry::identity))
+    }
+}
+
+type Part<'a> = (&'a Entry, &'a Classification);
+
+/// The user picked a file; the program may have a better name for itself.
+fn name_added(c: &mut Classification, facts: &ProcessFacts) {
+    let plain = c.file.strip_suffix(".exe").unwrap_or(&c.file);
+    if c.name == plain_unreal(plain)
+        && let Some(exe) = facts.exe.as_deref().map(Path::new)
+        && exe.file_name().is_some_and(|f| *f == *c.file)
+        && let Some(name) = title(exe, &traces::look(exe))
+    {
+        c.name = name;
     }
 }
 
 /// Programs the user may want to add as a game, sorted by name. On Windows only those with
 /// a window, elsewhere those of the same user.
 pub fn running_programs() -> Vec<String> {
-    let mut system = match System::new() {
-        Ok(system) => system,
+    let mut table = match Table::new() {
+        Ok(table) => table,
         Err(e) => {
             tracing::warn!(error = %e, "process table unavailable");
             return Vec::new();
         }
     };
-    let kind = refresh_kind().with_user(UpdateKind::OnlyIfNotSet);
-    system.refresh_processes_specifics(ProcessesToUpdate::All, true, kind);
     let me = std::process::id();
+    let mut rows = table.refresh();
     #[cfg(all(target_os = "windows", feature = "windows-native"))]
-    let wanted = {
-        let windows: HashSet<u32> = crate::windows::game_windows::list()
-            .iter()
-            .map(|w| w.pid)
-            .collect();
-        move |p: &sysinfo::Process| windows.contains(&p.pid().as_u32())
-    };
+    {
+        let shown: HashSet<u32> = windows().iter().flatten().map(|w| w.pid).collect();
+        rows.retain(|r| shown.contains(&r.pid));
+    }
     #[cfg(not(all(target_os = "windows", feature = "windows-native")))]
-    let wanted = {
-        let user = system
-            .process(Pid::from_u32(me))
-            .and_then(|p| p.user_id().cloned());
-        move |p: &sysinfo::Process| p.exe().is_some() && p.user_id() == user.as_ref()
-    };
-    let found = system
-        .processes()
-        .values()
-        .filter(|p| p.thread_kind().is_none() && p.pid().as_u32() != me && wanted(p))
-        .filter_map(|p| crate::catalog::program(&facts(p)));
+    rows.retain(|r| table.is_mine(r));
+    let found = rows
+        .iter()
+        .filter(|r| r.pid != me)
+        .filter_map(|r| crate::catalog::program(&table.describe(r)));
     in_order(found.collect())
 }
 
@@ -139,85 +596,6 @@ fn in_order(mut names: Vec<String>) -> Vec<String> {
     names.sort_by_key(|n| n.to_lowercase());
     names.dedup_by_key(|n| n.to_lowercase());
     names
-}
-
-/// Classify every running process; one entry per game title (oldest process wins).
-pub fn scan(system: &mut System, catalog: &GameCatalog) -> Vec<ProcessInfo> {
-    system.refresh_processes_specifics(ProcessesToUpdate::All, true, refresh_kind());
-    let mut games: Vec<ProcessInfo> = Vec::new();
-    let mut seen: HashSet<String> = HashSet::new();
-    let mut procs: Vec<_> = system
-        .processes()
-        .values()
-        // One that ended stays on the list of Linux until its parent asks about it.
-        .filter(|p| p.thread_kind().is_none() && p.status() != ProcessStatus::Zombie)
-        .collect();
-    procs.sort_by_key(|p| (p.start_time(), p.pid()));
-    for p in procs {
-        let facts = facts(p);
-        let Some(class) = catalog.classify(&facts) else {
-            continue;
-        };
-        if !seen.insert(class.name.to_lowercase()) {
-            continue;
-        }
-        let pid = p.pid().as_u32();
-        games.push(ProcessInfo {
-            identity: ProcessIdentity {
-                pid,
-                started_at_unix_ms: p.start_time() * 1000,
-            },
-            name: class.name,
-            file: class.file,
-            executable: facts.exe.map(PathBuf::from).unwrap_or_default(),
-            parent: p.parent().and_then(|pp| identity(system, pp)),
-            runtime: class.runtime,
-            graphics: graphics_hint(pid),
-            steam_app_id: class.steam_app_id,
-            window: None,
-        });
-    }
-    find_windows(system, &mut games);
-    games
-}
-
-/// Assign the largest visible window of each game; child processes count as the game,
-/// because some titles start a small process that launches the real one.
-fn find_windows(system: &System, games: &mut [ProcessInfo]) {
-    #[cfg(all(target_os = "windows", feature = "windows-native"))]
-    let list = crate::windows::game_windows::list;
-    // Empty under Wayland, where no program may ask about the windows of others.
-    #[cfg(all(target_os = "linux", feature = "linux-native"))]
-    let list = crate::linux::x11::windows;
-    #[cfg(any(
-        all(target_os = "linux", feature = "linux-native"),
-        all(target_os = "windows", feature = "windows-native")
-    ))]
-    if !games.is_empty() {
-        let mut best = vec![0u64; games.len()];
-        for w in list() {
-            let mut pid = Some(Pid::from_u32(w.pid));
-            let owner = (0..4).find_map(|_| {
-                let current = pid?;
-                let hit = games
-                    .iter()
-                    .position(|g| g.identity.pid == current.as_u32());
-                pid = system.process(current).and_then(|p| p.parent());
-                hit
-            });
-            if let Some(i) = owner
-                && w.area > best[i]
-            {
-                best[i] = w.area;
-                games[i].window = Some(w.window);
-            }
-        }
-    }
-    #[cfg(not(any(
-        all(target_os = "linux", feature = "linux-native"),
-        all(target_os = "windows", feature = "windows-native")
-    )))]
-    let _ = (system, games);
 }
 
 /// Diff two scans into ordered start/exit events.
@@ -248,41 +626,15 @@ pub fn diff(previous: &[ProcessInfo], current: &[ProcessInfo]) -> Vec<GameEvent>
     events
 }
 
-fn foreground_identity(system: &Arc<Mutex<System>>) -> Option<ProcessIdentity> {
-    #[cfg(any(
-        all(target_os = "linux", feature = "linux-native"),
-        all(target_os = "windows", feature = "windows-native")
-    ))]
-    {
-        #[cfg(windows)]
-        let pid = crate::windows::foreground_pid()?;
-        #[cfg(not(windows))]
-        let pid = crate::linux::x11::active_pid()?;
-        let system = system.lock().ok()?;
-        identity(&system, Pid::from_u32(pid))
-    }
-    #[cfg(not(any(
-        all(target_os = "linux", feature = "linux-native"),
-        all(target_os = "windows", feature = "windows-native")
-    )))]
-    {
-        let _ = system;
-        None
-    }
-}
-
 #[async_trait]
 impl GameDetector for ProcessGameDetector {
     async fn get_process_info(&self, process: &ProcessIdentity) -> Result<Option<ProcessInfo>> {
-        Ok(self
-            .scan()
-            .await?
-            .into_iter()
-            .find(|g| &g.identity == process))
+        let games = self.snapshot().await?;
+        Ok(games.into_iter().find(|g| &g.identity == process))
     }
 
     async fn snapshot(&self) -> Result<Vec<ProcessInfo>> {
-        self.scan().await
+        self.ask(|w| w.scan().0).await
     }
 
     async fn watch(
@@ -291,32 +643,36 @@ impl GameDetector for ProcessGameDetector {
         events: mpsc::Sender<GameEvent>,
         cancel: CancellationToken,
     ) -> Result<()> {
-        let mut previous = known;
+        let mut previous = known.clone();
+        self.ask(|w| w.reported = known).await?;
+        let mut unsure = Vec::new();
         let mut foreground: Option<ProcessIdentity> = None;
-        let mut failures: HashMap<&'static str, u32> = HashMap::new();
+        let mut failures = 0;
         loop {
-            match self.scan().await {
-                Ok(current) => {
-                    for event in diff(&previous, &current) {
-                        if events.send(event).await.is_err() {
-                            return Ok(());
-                        }
-                    }
+            let mut news = Vec::new();
+            match self.ask(|w| (w.scan(), w.foreground())).await {
+                Ok(((current, asked), front)) => {
+                    news.extend(diff(&previous, &current));
                     previous = current;
+                    if asked != unsure {
+                        news.push(GameEvent::Unsure(asked.clone()));
+                        unsure = asked;
+                    }
+                    if front != foreground {
+                        news.push(GameEvent::ForegroundChanged(front.clone()));
+                        foreground = front;
+                    }
                 }
                 Err(e) => {
-                    let count = failures.entry("scan").or_default();
-                    *count += 1;
+                    failures += 1;
                     tracing::warn!(error = %e, "process scan failed");
-                    if *count == 3 && events.send(GameEvent::RescanRequired).await.is_err() {
-                        return Ok(());
+                    if failures == 3 {
+                        news.push(GameEvent::RescanRequired);
                     }
                 }
             }
-            let fg = foreground_identity(&self.system);
-            if fg != foreground {
-                foreground = fg.clone();
-                if events.send(GameEvent::ForegroundChanged(fg)).await.is_err() {
+            for event in news {
+                if events.send(event).await.is_err() {
                     return Ok(());
                 }
             }
@@ -343,6 +699,7 @@ mod tests {
             file: format!("{name}.exe"),
             executable: PathBuf::new(),
             parent: None,
+            why: Evidence::Known,
             runtime: Runtime::Native,
             graphics: GraphicsApi::Unknown,
             steam_app_id: None,

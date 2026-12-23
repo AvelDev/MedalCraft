@@ -25,6 +25,7 @@ x11rb::atom_manager! {
         _NET_WM_PID,
         _NET_WM_STATE,
         _NET_WM_STATE_HIDDEN,
+        _NET_WM_STATE_FULLSCREEN,
     }
 }
 
@@ -97,6 +98,8 @@ impl Screen {
                 size: Some((size.width, size.height)),
             },
             area: u64::from(size.width) * u64::from(size.height),
+            whole_screen: shown == MapState::VIEWABLE
+                && state.contains(&self.atoms._NET_WM_STATE_FULLSCREEN),
         }))
     }
 
@@ -148,6 +151,7 @@ pub struct TopWindow {
     pub pid: u32,
     pub window: GameWindow,
     pub area: u64,
+    pub whole_screen: bool,
 }
 
 fn ask<T: Default>(question: impl FnOnce(&Screen) -> Result<T>) -> T {

@@ -289,9 +289,22 @@ pub struct DetectionSettings {
     pub extra_games: Vec<String>,
     /// Executable names never treated as games.
     pub ignored: Vec<String>,
+    /// Programs the user was asked about and has not answered yet. They are not recorded.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub unsure: Vec<String>,
 }
 
 impl DetectionSettings {
+    /// Remember the question; false when it was asked before.
+    pub fn ask(&mut self, file: &str) -> bool {
+        let lists = [&self.extra_games, &self.ignored, &self.unsure];
+        if lists.into_iter().flatten().any(|f| same_program(f, file)) {
+            return false;
+        }
+        self.unsure.push(file.trim().to_owned());
+        true
+    }
+
     /// Case does not matter, and a program is on one list at most.
     pub fn add_game(&mut self, file: &str) {
         self.forget(file);
@@ -305,7 +318,7 @@ impl DetectionSettings {
 
     /// Leaves the program to the automatic detection.
     pub fn forget(&mut self, file: &str) {
-        for list in [&mut self.extra_games, &mut self.ignored] {
+        for list in [&mut self.extra_games, &mut self.ignored, &mut self.unsure] {
             list.retain(|f| !same_program(f, file));
         }
     }
@@ -332,6 +345,7 @@ impl Default for DetectionSettings {
             poll_interval_ms: 2000,
             extra_games: Vec::new(),
             ignored: Vec::new(),
+            unsure: Vec::new(),
         }
     }
 }

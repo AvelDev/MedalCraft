@@ -1,7 +1,14 @@
 //! Game classification heuristics. Pure functions over process facts so they can be
 //! tested with fixtures on any OS. A launcher is never a game by itself.
-use medalcraft_core::detection::{GraphicsApi, Runtime};
-use std::collections::{HashMap, HashSet};
+use crate::stores::{Found, Stores};
+use medalcraft_core::{
+    config::plain_name,
+    detection::{Evidence, GraphicsApi, Runtime},
+};
+use std::{
+    collections::{HashMap, HashSet},
+    path::PathBuf,
+};
 
 /// What the detector knows about a process, independent of the OS API used.
 #[derive(Clone, Debug, Default)]
@@ -15,13 +22,36 @@ pub struct ProcessFacts {
     pub environ: Vec<String>,
 }
 
+impl ProcessFacts {
+    pub fn env(&self, key: &str) -> Option<String> {
+        self.environ
+            .iter()
+            .find_map(|e| e.strip_prefix(key)?.strip_prefix('=').map(str::to_owned))
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Classification {
     pub name: String,
+    pub why: Evidence,
     /// The program itself; under Wine the Windows one.
     pub file: String,
     pub runtime: Runtime,
     pub steam_app_id: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Verdict {
+    Game(Classification),
+    /// Surely something else, however it behaves.
+    No,
+    /// Nobody knows it: its behaviour may show more. `real` is its place on this computer.
+    Open {
+        name: String,
+        file: String,
+        runtime: Runtime,
+        real: PathBuf,
+    },
 }
 
 /// Executables of popular titles whose install path does not reveal a store library.
@@ -53,7 +83,9 @@ const KNOWN: &[(&str, &str)] = &[
     ("deadlock.exe", "Deadlock"),
     ("project8.exe", "Deadlock"),
     ("minecraft.windows.exe", "Minecraft"),
-    ("javaw.exe", "Minecraft"), // only with a Minecraft command line, see below
+    ("javaw.exe", "Minecraft"), // these only with a Minecraft command line, see below
+    ("java.exe", "Minecraft"),
+    ("java", "Minecraft"),
     ("robloxplayerbeta.exe", "Roblox"),
     ("wow.exe", "World of Warcraft"),
     ("diablo iv.exe", "Diablo IV"),
@@ -63,24 +95,38 @@ const KNOWN: &[(&str, &str)] = &[
     ("deltaforce-win64-shipping.exe", "Delta Force"),
     ("escapefromtarkov.exe", "Escape from Tarkov"),
     ("osu!.exe", "osu!"),
+    ("rustclient.exe", "Rust"),
+    ("sotgame.exe", "Sea of Thieves"),
+    ("ffxiv_dx11.exe", "Final Fantasy XIV"),
+    ("genshinimpact.exe", "Genshin Impact"),
+    ("starrail.exe", "Honkai: Star Rail"),
+    ("zenlesszonezero.exe", "Zenless Zone Zero"),
+    ("wowclassic.exe", "World of Warcraft Classic"),
+    ("sc2_x64.exe", "StarCraft II"),
+    ("diablo iii64.exe", "Diablo III"),
+    ("heroesofthestorm_x64.exe", "Heroes of the Storm"),
+    ("warcraft iii.exe", "Warcraft III"),
     ("hl2_linux", "Half-Life 2"),
     ("csgo_linux64", "Counter-Strike"),
     ("dota2", "Dota 2"),
     ("cs2", "Counter-Strike 2"),
 ];
 
+/// Steam keeps its manifests next to this folder.
+const STEAM_MARKER: &str = "/steamapps/common/";
+
 /// Store library folders; the next path segment is the game's folder name.
-const LIBRARY_MARKERS: &[&str] = &[
-    "/steamapps/common/",
-    "/epic games/",
-    "/gog games/",
-    "/gog galaxy/games/",
-    "/riot games/",
-    "/xboxgames/",
-    "/ubisoft game launcher/games/",
-    "/ea games/",
-    "/heroic/",
-    "/games/lutris/",
+const LIBRARY_MARKERS: &[(&str, Evidence)] = &[
+    (STEAM_MARKER, Evidence::Steam),
+    ("/epic games/", Evidence::Epic),
+    ("/gog games/", Evidence::Gog),
+    ("/gog galaxy/games/", Evidence::Gog),
+    ("/riot games/", Evidence::Riot),
+    ("/xboxgames/", Evidence::Xbox),
+    ("/ubisoft game launcher/games/", Evidence::Ubisoft),
+    ("/ea games/", Evidence::Ea),
+    ("/games/heroic/", Evidence::Heroic),
+    ("/games/lutris/", Evidence::Lutris),
 ];
 
 /// Substrings of executable names that are never the game itself.
@@ -118,6 +164,8 @@ const EXCLUDED_PARTS: &[&str] = &[
     "galaxyclient",
     "steam.exe",
     "steamwebhelper",
+    "leagueclient",
+    "start_protected_game",
 ];
 
 const NON_GAME_FOLDERS: &[&str] = &[
@@ -130,6 +178,8 @@ const NON_GAME_FOLDERS: &[&str] = &[
     "directx",
     "riot client",
     "epic online services",
+    "ue_",      // Unreal Engine, the editor
+    "prefixes", // Wine folders of Heroic
 ];
 
 /// Programs sold in game stores that are not games. They often run all day, so taking
@@ -156,6 +206,144 @@ const STORE_TOOLS: &[&str] = &[
     "xsoverlay",
 ];
 
+/// Programs that may cover the whole screen or use the graphics card like a game does.
+/// Names without `.exe`, so they work on both systems.
+const NOT_GAMES: &[&str] = &[
+    // Browsers
+    "arc",
+    "brave",
+    "chrome",
+    "chromium",
+    "firefox",
+    "librewolf",
+    "msedge",
+    "opera",
+    "thorium",
+    "vivaldi",
+    "waterfox",
+    "zen",
+    // Players
+    "celluloid",
+    "foobar2000",
+    "haruna",
+    "itunes",
+    "jellyfinmediaplayer",
+    "kodi",
+    "microsoft.media.player",
+    "mpc-be",
+    "mpc-be64",
+    "mpc-hc",
+    "mpc-hc64",
+    "mpv",
+    "mpvnet",
+    "plex",
+    "potplayer",
+    "potplayer64",
+    "potplayermini",
+    "potplayermini64",
+    "smplayer",
+    "spotify",
+    "stremio",
+    "totem",
+    "video.ui",
+    "vlc",
+    "wmplayer",
+    // Programs for work, also with 3D
+    "3dsmax",
+    "acad",
+    "acrobat",
+    "afterfx",
+    "blender",
+    "cinema 4d",
+    "code",
+    "davinci resolve",
+    "devenv",
+    "excel",
+    "figma",
+    "freecad",
+    "fusion360",
+    "gimp",
+    "godot",
+    "houdini",
+    "idea64",
+    "illustrator",
+    "inkscape",
+    "kdenlive",
+    "krita",
+    "maya",
+    "obsidian",
+    "photoshop",
+    "powerpnt",
+    "resolve",
+    "rider64",
+    "robloxstudiobeta",
+    "sldworks",
+    "soffice.bin",
+    "substance painter",
+    "unity",
+    "unrealeditor",
+    "winword",
+    "zbrush",
+    // Talking
+    "discord",
+    "discordcanary",
+    "discordptb",
+    "ms-teams",
+    "signal",
+    "skype",
+    "slack",
+    "teams",
+    "teamspeak",
+    "telegram",
+    "ts3client_win64",
+    "vesktop",
+    "whatsapp",
+    "zoom",
+    // Other computers in a window
+    "anydesk",
+    "mstsc",
+    "parsecd",
+    "remmina",
+    "rustdesk",
+    "teamviewer",
+    "virtualboxvm",
+    "vmconnect",
+    "vmplayer",
+    "vmware",
+    "vncviewer",
+    // Launchers
+    "battle.net",
+    "eadesktop",
+    "galaxyclient",
+    "heroic",
+    "itch",
+    "lutris",
+    "origin",
+    "playnite.desktopapp",
+    "playnite.fullscreenapp",
+    "steam",
+    "ubisoftconnect",
+    "upc",
+    // Recording and tools
+    "gamebar",
+    "java",
+    "javaw",
+    "lively",
+    "medal",
+    "medalcraft-cli",
+    "medalcraft-desktop",
+    "nvidia app",
+    "nvidia overlay",
+    "obs",
+    "obs64",
+    "rainmeter",
+    "rtss",
+    "streamlabs obs",
+    "vtube studio",
+    "wallpaper32",
+    "wallpaper64",
+];
+
 #[derive(Clone, Debug, Default)]
 pub struct GameCatalog {
     known: HashMap<String, String>,
@@ -176,93 +364,196 @@ impl GameCatalog {
         }
     }
 
-    pub fn classify(&self, p: &ProcessFacts) -> Option<Classification> {
+    pub fn classify(&self, p: &ProcessFacts, stores: &Stores) -> Verdict {
         let file = p.file_name.to_lowercase();
         if file.is_empty() || self.ignored.contains(&file) {
-            return None;
+            return Verdict::No;
         }
-        let env = |key: &str| {
-            p.environ
-                .iter()
-                .find_map(|e| e.strip_prefix(key)?.strip_prefix('=').map(str::to_owned))
-        };
-        let steam_app_id = env("SteamAppId")
-            .or_else(|| env("SteamGameId"))
+        let steam_app_id = p
+            .env("SteamAppId")
+            .or_else(|| p.env("SteamGameId"))
             .filter(|id| !id.is_empty() && id != "0");
-        let proton = env("STEAM_COMPAT_DATA_PATH").is_some();
+        let proton = p.env("STEAM_COMPAT_DATA_PATH").is_some();
         // For Wine/Proton the interesting process is the Windows executable being run.
         let wine = wine_target(p);
         let runtime = if proton {
             Runtime::Proton
-        } else if wine.is_some() || env("WINEPREFIX").is_some() {
+        } else if wine.is_some() || p.env("WINEPREFIX").is_some() {
             Runtime::Wine
         } else {
             Runtime::Native
         };
         let (eff_file, eff_path) = match &wine {
-            Some((f, path)) => (f.clone(), Some(path.clone())),
-            None => (p.file_name.clone(), p.exe.clone()),
+            Some((f, path)) => (f.clone(), unix_path(p, path)),
+            None => (
+                p.file_name.clone(),
+                p.exe.clone().unwrap_or_default().replace('\\', "/"),
+            ),
         };
         let effective = eff_file.to_lowercase();
         if self.ignored.contains(&effective) {
-            return None;
+            return Verdict::No;
         }
-        let stem = eff_file
-            .rsplit_once('.')
-            .filter(|(_, ext)| ext.eq_ignore_ascii_case("exe"))
-            .map_or(eff_file.as_str(), |(s, _)| s)
-            .to_owned();
-        let make = |name: String| {
-            Some(Classification {
-                name,
+        let stem = stem_of(&eff_file).to_owned();
+        let game = |name: Option<String>, why| {
+            Verdict::Game(Classification {
+                name: name.unwrap_or_else(|| plain_unreal(&stem).to_owned()),
+                why,
                 file: eff_file.clone(),
                 runtime,
                 steam_app_id: steam_app_id.clone(),
             })
         };
+        let known = self.known.get(&effective).filter(|_| {
+            !["java", "java.exe", "javaw.exe"].contains(&effective.as_str()) || is_minecraft(p)
+        });
 
         if self.extra.contains(&file) || self.extra.contains(&effective) {
-            return make(stem);
+            let name = known.cloned().or_else(|| match shelf(&eff_path, stores) {
+                Shelf::Game(found) => found.name,
+                _ => None,
+            });
+            return game(name, Evidence::Added);
         }
-        if let Some(title) = self.known.get(&effective) {
-            if effective == "javaw.exe" {
-                let is_minecraft = p
-                    .cmd
-                    .iter()
-                    .any(|a| a.to_lowercase().contains("net.minecraft"));
-                return is_minecraft.then(|| title.clone()).and_then(make);
-            }
-            return make(title.clone());
+        if let Some(title) = known {
+            // Where it comes from says more than being on a list.
+            let why = match shelf(&eff_path, stores) {
+                Shelf::Game(found) => found.why,
+                _ => Evidence::Known,
+            };
+            return game(Some(title.clone()), why);
         }
         if EXCLUDED_PARTS.iter().any(|part| effective.contains(part))
             || is_runtime_helper(&effective)
+            || NOT_GAMES.contains(&plain_name(&effective).as_str())
         {
-            return None;
+            return Verdict::No;
         }
-        let original_path = eff_path.unwrap_or_default().replace('\\', "/");
-        let path = original_path.to_lowercase();
-        for marker in LIBRARY_MARKERS {
-            if let Some(idx) = path.find(marker) {
-                let folder = original_path[idx + marker.len()..]
-                    .split('/')
-                    .next()
-                    .unwrap_or("");
-                let lower = folder.to_lowercase();
-                if folder.is_empty()
-                    || NON_GAME_FOLDERS.iter().any(|n| lower.starts_with(n))
-                    || STORE_TOOLS.contains(&lower.as_str())
-                {
-                    return None;
-                }
-                return make(folder.to_owned());
-            }
+        match shelf(&eff_path, stores) {
+            Shelf::Game(found) => return game(found.name, found.why),
+            Shelf::Tool => return Verdict::No,
+            Shelf::Empty => {}
         }
-        // Steam sets SteamAppId for games it launches (Linux, incl. Proton).
-        if steam_app_id.is_some() && !effective.starts_with("steam") && !belongs_to_system(&path) {
-            return make(stem);
+        if belongs_to_system(&eff_path.to_lowercase()) || effective.starts_with("steam") {
+            return Verdict::No;
         }
-        None
+        // Launchers of Linux leave their variables to the games.
+        if let Some(found) = crate::stores::from_launcher(p) {
+            return game(found.name, found.why);
+        }
+        if let Some(id) = &steam_app_id {
+            return game(stores.steam_app(id), Evidence::Steam);
+        }
+        if eff_path.is_empty() {
+            return Verdict::No;
+        }
+        Verdict::Open {
+            name: plain_unreal(&stem).to_owned(),
+            file: eff_file,
+            runtime,
+            real: eff_path.into(),
+        }
     }
+}
+
+enum Shelf {
+    Game(Found),
+    /// Sold in a store, but not a game.
+    Tool,
+    Empty,
+}
+
+/// Which store the program lies in.
+fn shelf(path: &str, stores: &Stores) -> Shelf {
+    let lower = path.to_lowercase();
+    // Longer or shorter in lower case only with rare letters; then the folder is not cut.
+    let original = if lower.len() == path.len() {
+        path
+    } else {
+        &lower
+    };
+    let marked = LIBRARY_MARKERS.iter().find_map(|(marker, why)| {
+        let at = lower.find(marker)?;
+        let folder = original.get(at + marker.len()..)?.split_once('/')?.0;
+        Some((*marker, *why, at, folder))
+    });
+    let Some((marker, why, at, folder)) = marked else {
+        return stores.owner(path).map_or(Shelf::Empty, Shelf::Game);
+    };
+    let plain = folder.to_lowercase();
+    if folder.is_empty()
+        || NON_GAME_FOLDERS.iter().any(|n| plain.starts_with(n))
+        || STORE_TOOLS.contains(&plain.as_str())
+    {
+        return Shelf::Tool;
+    }
+    let mut name = None;
+    if marker == STEAM_MARKER {
+        let library = original.get(..at + "/steamapps".len()).unwrap_or_default();
+        let (title, tool) = stores.steam_folder(library, folder);
+        if tool {
+            return Shelf::Tool;
+        }
+        name = title;
+    } else if let Some(found) = stores.owner(path) {
+        return Shelf::Game(found);
+    } else if let Some(found) = crate::stores::beside(path.as_ref()) {
+        name = found.name;
+    }
+    let name = name.or_else(|| Some(folder.to_owned()));
+    Shelf::Game(Found { name, why })
+}
+
+fn stem_of(file: &str) -> &str {
+    file.rsplit_once('.')
+        .filter(|(_, ext)| ext.eq_ignore_ascii_case("exe"))
+        .map_or(file, |(s, _)| s)
+}
+
+/// `Game-Win64-Shipping` is how Unreal calls the program of `Game`.
+pub fn plain_unreal(stem: &str) -> &str {
+    let lower = stem.to_ascii_lowercase();
+    [
+        "-win64-shipping",
+        "-wingdk-shipping",
+        "-win32-shipping",
+        "-linux-shipping",
+    ]
+    .iter()
+    .find_map(|end| stem.get(..lower.strip_suffix(end)?.len()))
+    .filter(|s| !s.is_empty())
+    .unwrap_or(stem)
+}
+
+/// Where a program of Wine lies on the disk.
+fn unix_path(p: &ProcessFacts, path: &str) -> String {
+    let mut chars = path.chars();
+    let (Some(letter), Some(':')) = (chars.next(), chars.next()) else {
+        return path.to_owned();
+    };
+    let rest = chars.as_str();
+    if letter.eq_ignore_ascii_case(&'z') {
+        return rest.to_owned();
+    }
+    let prefix = p.env("WINEPREFIX").or_else(|| {
+        let data = p.env("STEAM_COMPAT_DATA_PATH")?;
+        Some(format!("{data}/pfx"))
+    });
+    match prefix {
+        Some(prefix) if letter.eq_ignore_ascii_case(&'c') => format!("{prefix}/drive_c{rest}"),
+        Some(prefix) => format!("{prefix}/dosdevices/{}:{rest}", letter.to_ascii_lowercase()),
+        None => path.to_owned(),
+    }
+}
+
+/// Mods replace the program, but the files of the game and its folder stay.
+fn is_minecraft(p: &ProcessFacts) -> bool {
+    p.cmd.iter().any(|a| {
+        let a = a.replace('\\', "/").to_lowercase();
+        ["net.minecraft", "com/mojang/minecraft", "--gamedir"]
+            .iter()
+            .any(|part| a.contains(part))
+    })
 }
 
 /// Children of a game inherit its variables, also the tools of the system and of Wine.
@@ -351,6 +642,13 @@ pub fn graphics_from_maps(maps: &str) -> GraphicsApi {
 mod tests {
     use super::*;
 
+    fn check(c: &GameCatalog, p: &ProcessFacts) -> Option<Classification> {
+        match c.classify(p, &Stores::default()) {
+            Verdict::Game(game) => Some(game),
+            _ => None,
+        }
+    }
+
     fn facts(file: &str, exe: &str) -> ProcessFacts {
         ProcessFacts {
             file_name: file.into(),
@@ -362,23 +660,26 @@ mod tests {
     #[test]
     fn known_titles_and_store_folders() {
         let c = GameCatalog::new(&[], &[]);
-        let cs = c
-            .classify(&facts("cs2.exe", r"D:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe"))
+        let cs = check(&c, &facts("cs2.exe", r"D:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe"))
             .unwrap();
         assert_eq!(cs.name, "Counter-Strike 2");
-        let hades = c
-            .classify(&facts(
+        let hades = check(
+            &c,
+            &facts(
                 "Hades2.exe",
                 r"C:\Program Files (x86)\Steam\steamapps\common\Hades II\Ship\Hades2.exe",
-            ))
-            .unwrap();
+            ),
+        )
+        .unwrap();
         assert_eq!(hades.name, "Hades II");
-        let epic = c
-            .classify(&facts(
+        let epic = check(
+            &c,
+            &facts(
                 "RocketLeague.exe",
                 r"C:\Program Files\Epic Games\rocketleague\Binaries\Win64\RocketLeague.exe",
-            ))
-            .unwrap();
+            ),
+        )
+        .unwrap();
         assert_eq!(epic.name, "Rocket League");
     }
 
@@ -418,7 +719,7 @@ mod tests {
             ("notepad.exe", r"C:\Windows\notepad.exe"),
             ("javaw.exe", r"C:\Program Files\Java\bin\javaw.exe"),
         ] {
-            assert_eq!(c.classify(&facts(file, exe)), None, "{file}");
+            assert_eq!(check(&c, &facts(file, exe)), None, "{file}");
         }
     }
 
@@ -428,7 +729,7 @@ mod tests {
         let inherited = |file: &str, exe: &str| {
             let mut p = facts(file, exe);
             p.environ = vec!["SteamAppId=480".into()];
-            c.classify(&p).map(|c| c.name)
+            check(&c, &p).map(|c| c.name)
         };
         let elsewhere = inherited("gra.x86_64", "/mnt/gry/gra/gra.x86_64");
         assert_eq!(elsewhere.as_deref(), Some("gra.x86_64"));
@@ -437,25 +738,25 @@ mod tests {
         let mut wine = facts("wine64-preloader", "/opt/wine/bin/wine64-preloader");
         wine.environ = vec!["SteamAppId=480".into()];
         wine.cmd = vec![r"C:\windows\system32\xalia.exe".into()];
-        assert_eq!(c.classify(&wine), None);
+        assert_eq!(check(&c, &wine), None);
         wine.cmd = vec![r"Z:\gry\gra.exe".into()];
-        assert_eq!(c.classify(&wine).unwrap().name, "gra");
+        assert_eq!(check(&c, &wine).unwrap().name, "gra");
     }
 
     #[test]
     fn user_lists_override_heuristics() {
         let c = GameCatalog::new(&["MyIndie.EXE".into()], &["cs2.exe".into()]);
         assert_eq!(
-            c.classify(&facts("myindie.exe", r"C:\x\myindie.exe"))
+            check(&c, &facts("myindie.exe", r"C:\x\myindie.exe"))
                 .unwrap()
                 .name,
             "myindie"
         );
-        assert_eq!(c.classify(&facts("cs2.exe", r"C:\x\cs2.exe")), None);
+        assert_eq!(check(&c, &facts("cs2.exe", r"C:\x\cs2.exe")), None);
         // Someone who does want to record a desktop pet can still ask for it.
         let c = GameCatalog::new(&["bongocat.exe".into()], &[]);
         let cat = facts("BongoCat.exe", r"C:\steamapps\common\BongoCat\BongoCat.exe");
-        assert_eq!(c.classify(&cat).unwrap().name, "BongoCat");
+        assert_eq!(check(&c, &cat).unwrap().name, "BongoCat");
     }
 
     #[test]
@@ -463,7 +764,7 @@ mod tests {
         let c = GameCatalog::new(&[], &[]);
         let mut p = facts("javaw.exe", r"C:\Java\bin\javaw.exe");
         p.cmd = vec!["javaw.exe".into(), "net.minecraft.client.main.Main".into()];
-        assert_eq!(c.classify(&p).unwrap().name, "Minecraft");
+        assert_eq!(check(&c, &p).unwrap().name, "Minecraft");
     }
 
     #[test]
@@ -485,7 +786,7 @@ mod tests {
                     .into(),
             ],
         };
-        let g = c.classify(&p).unwrap();
+        let g = check(&c, &p).unwrap();
         assert_eq!(g.runtime, Runtime::Proton);
         assert_eq!(g.steam_app_id.as_deref(), Some("123456"));
         assert_eq!(g.name, "Cool Game");
@@ -495,7 +796,7 @@ mod tests {
             environ: vec!["SteamAppId=123456".into()],
             ..ProcessFacts::default()
         };
-        assert_eq!(c.classify(&reaper), None);
+        assert_eq!(check(&c, &reaper), None);
     }
 
     #[test]

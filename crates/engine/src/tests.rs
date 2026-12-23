@@ -5,7 +5,7 @@ use medalcraft_capture::{library::FsClipLibrary, replay::GopReplayBuffer};
 use medalcraft_core::{
     audio::{AudioPacket, AudioSource, AudioStream},
     config::{DetectionSettings, Trigger},
-    detection::{GameWindow, GraphicsApi, Runtime},
+    detection::{Evidence, GameWindow, GraphicsApi, Runtime},
     library::{ClipKind, DiskSpace},
     media::{Clip, Codec, MuxOptions, ProcessIdentity, RecordingRequest, TrackId},
     video::{CaptureHealth, HardwareEncoder, ReplayBuffer, ScreenPermit, ScreenRequest},
@@ -487,6 +487,7 @@ fn game(pid: u32, name: &str) -> ProcessInfo {
         file: format!("{name}.exe"),
         executable: PathBuf::from(format!("C:/Games/{name}/{name}.exe")),
         parent: None,
+        why: Evidence::Known,
         runtime: Runtime::Native,
         graphics: GraphicsApi::Unknown,
         steam_app_id: None,
@@ -1209,6 +1210,71 @@ async fn ignoring_the_game_stops_everything_at_once() {
         assert_eq!((s.game, s.game_file), (None, None));
         finish(h).await;
     }
+}
+
+/// A program that may be a game is not recorded until the user says so, and is asked about once.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn an_unsure_program_waits_for_the_answer() {
+    let mut settings = Settings::default();
+    settings.detection.trigger = Trigger::Games;
+    let h = harness(settings.clone());
+    let mut events = h.handle.events();
+    let program = Unsure {
+        file: "Zagadka.exe".into(),
+        name: "Zagadka".into(),
+    };
+    let asked = |e: &EngineEvent| matches!(e, EngineEvent::GameUnsure(_));
+    let seen = GameEvent::Unsure(vec![program.clone()]);
+    h.games.send(seen.clone()).await.unwrap();
+    let event = next_event(&mut events, asked).await;
+    assert_eq!(event, EngineEvent::GameUnsure(program.clone()));
+    let s = wait_for(&h.handle, "a question", |s| !s.unsure.is_empty()).await;
+    assert_eq!((s.unsure, s.game), (vec![program], None));
+
+    // The interface keeps the question; that alone changes nothing about the detection.
+    assert!(settings.detection.ask("zagadka.EXE"));
+    let reload = Command::ReloadSettings(Box::new(settings));
+    h.handle.send(reload).await.unwrap();
+    h.games.send(GameEvent::Unsure(vec![])).await.unwrap();
+    wait_for(&h.handle, "no question", |s| s.unsure.is_empty()).await;
+    h.games.send(seen).await.unwrap();
+    wait_for(&h.handle, "the question", |s| !s.unsure.is_empty()).await;
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    while let Ok(event) = events.try_recv() {
+        assert!(!asked(&event), "asked again");
+    }
+    assert_eq!(h.video.starts.load(Ordering::SeqCst), 0);
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_game_in_front_is_recorded() {
+    let mut settings = Settings::default();
+    settings.detection.trigger = Trigger::Games;
+    settings.audio.game_audio = medalcraft_core::config::GameAudio::Application;
+    let h = harness(settings);
+    let (first, second) = (game(5, "Pierwsza"), game(6, "Druga"));
+    let named = |name: &'static str| move |s: &EngineStatus| s.game.as_deref() == Some(name);
+    let starts = Arc::clone(&h.video.starts);
+    let session = |n| {
+        let starts = Arc::clone(&starts);
+        move |s: &EngineStatus| s.is_capturing() && starts.load(Ordering::SeqCst) == n
+    };
+    let front = |g: &ProcessInfo| GameEvent::ForegroundChanged(Some(g.identity.clone()));
+    for (event, name, sessions) in [
+        (GameEvent::GameStarted(first.clone()), "Pierwsza", 1),
+        (GameEvent::GameStarted(second.clone()), "Druga", 2),
+        (front(&first), "Pierwsza", 3),
+        // The same game and a program that is not a game change nothing.
+        (front(&first), "Pierwsza", 3),
+        (front(&game(9, "Notatnik")), "Pierwsza", 3),
+        (GameEvent::GameExited(first.identity.clone()), "Druga", 4),
+    ] {
+        h.games.send(event).await.unwrap();
+        wait_for(&h.handle, name, named(name)).await;
+        wait_for(&h.handle, "session", session(sessions)).await;
+    }
+    finish(h).await;
 }
 
 /// Broken sources, changed settings and restarted sessions do not split a recording.

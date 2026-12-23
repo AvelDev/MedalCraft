@@ -11,10 +11,14 @@ workspace = true
 [dependencies]
 medalcraft-core.workspace = true
 async-trait.workspace = true
+serde_json.workspace = true
 sysinfo.workspace = true
 tokio.workspace = true
 tokio-util.workspace = true
 tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
 
 [features]
 default = []

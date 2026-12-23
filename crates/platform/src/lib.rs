@@ -9,6 +9,9 @@ pub mod instance;
 #[cfg(all(target_os = "linux", feature = "linux-native"))]
 pub mod linux;
 pub mod overlay;
+mod processes;
+pub mod stores;
+pub mod traces;
 pub mod tray;
 #[cfg(all(target_os = "windows", feature = "windows-native"))]
 pub mod windows;

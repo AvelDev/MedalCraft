@@ -17,12 +17,12 @@ use medalcraft_core::{
     Error, Result,
     audio::{AudioCapabilities, AudioCapturer, AudioEncoder, NO_VOICE_TRACK, TrackRoute},
     clock::SessionClock,
-    config::Settings,
-    detection::{GameDetector, GameEvent, ProcessInfo},
+    config::{DetectionSettings, Settings},
+    detection::{Evidence, GameDetector, GameEvent, ProcessInfo, Unsure},
     edit::{ClipEdit, ClipEditor},
     hotkey::{Hotkey, HotkeyAction, HotkeyEvent, HotkeyOwner, HotkeyService},
     library::{ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord},
-    media::{Clip, ClipMuxer, EncodedPacket, StreamRecorder, TrackId},
+    media::{Clip, ClipMuxer, EncodedPacket, ProcessIdentity, StreamRecorder, TrackId},
     video::{
         CaptureTarget, EncoderBackend, EncoderCapability, EncoderConfig, FrameGrabber,
         ReplayConfig, ScreenAccess, VideoCapturer, VideoConfig, select_encoder,
@@ -135,6 +135,8 @@ pub enum EngineEvent {
     CaptureFailed(String),
     GameDetected(String),
     GameExited(String),
+    /// The user has to say whether this program is a game; asked once.
+    GameUnsure(Unsure),
     ClipSaved(ClipRecord),
     ScreenshotSaved(ClipRecord),
     ScreenshotFailed(String),
@@ -180,6 +182,10 @@ pub struct EngineStatus {
     pub game: Option<String>,
     /// Program of the game, as the lists in the settings name it.
     pub game_file: Option<String>,
+    /// Why it counts as a game.
+    pub game_why: Option<Evidence>,
+    /// Running programs that wait for the answer of the user. They are not recorded.
+    pub unsure: Vec<Unsure>,
     pub pipeline: String,
     pub encoder: Option<EncoderBackend>,
     pub audio_tracks: usize,
@@ -478,6 +484,7 @@ impl Engine {
     fn publish(&mut self) {
         self.status.settings = self.settings.clone();
         self.status.game_file = self.current_game().map(|g| g.file.clone());
+        self.status.game_why = self.current_game().map(|g| g.why);
         self.status.renders = self.render_status();
         self.status.cloud = self.uploads.as_ref().map(|u| u.state()).unwrap_or_default();
         self.status_tx.send_replace(self.status.clone());
@@ -1247,6 +1254,33 @@ impl Engine {
         self.publish();
     }
 
+    /// The window or the sound of the current game is recorded, not all of the computer.
+    fn follows_the_game(&self) -> bool {
+        use medalcraft_core::config::{GameAudio, TargetMode};
+        self.settings.capture.target == TargetMode::GameWindow
+            || self.settings.audio.game_audio == GameAudio::Application
+    }
+
+    /// Of a few running games the one in front is recorded. A long recording stays with
+    /// its game.
+    async fn on_foreground(&mut self, front: &ProcessIdentity) {
+        let Some(at) = self.games.iter().position(|g| g.identity == *front) else {
+            return;
+        };
+        if at + 1 == self.games.len() || self.recording.is_some() {
+            return;
+        }
+        let game = self.games.remove(at);
+        tracing::info!(game = %game.name, "another game is in front");
+        self.status.game = Some(game.name.clone());
+        self.last_game = Some(game.clone());
+        self.games.push(game);
+        if self.session.is_some() && self.follows_the_game() {
+            self.stop_capture().await;
+        }
+        self.reconcile().await;
+    }
+
     async fn on_game_event(&mut self, event: GameEvent) {
         match event {
             GameEvent::GameStarted(game) => {
@@ -1261,11 +1295,7 @@ impl Engine {
                     self.manual = None;
                 }
                 self.status.game = Some(game.name);
-                let retarget = self.settings.capture.target
-                    == medalcraft_core::config::TargetMode::GameWindow
-                    || self.settings.audio.game_audio
-                        == medalcraft_core::config::GameAudio::Application;
-                if self.session.is_some() && retarget {
+                if self.session.is_some() && self.follows_the_game() {
                     self.stop_capture().await;
                 }
                 self.restart_at = None;
@@ -1276,8 +1306,16 @@ impl Engine {
                     tracing::info!(game = %game.name, "game exited");
                     self.emit(EngineEvent::GameExited(game.name.clone()));
                 }
+                let current = self.current_game().is_some_and(|g| g.identity == identity);
                 self.games.retain(|g| g.identity != identity);
                 self.status.game = self.current_game().map(|g| g.name.clone());
+                // Another game still runs: record that one now.
+                if current && let Some(next) = self.current_game().cloned() {
+                    self.last_game = Some(next);
+                    if self.session.is_some() && self.follows_the_game() {
+                        self.stop_capture().await;
+                    }
+                }
                 if self.games.is_empty() && self.status.consent == Consent::Refused {
                     self.status.consent = Consent::None;
                 }
@@ -1295,7 +1333,19 @@ impl Engine {
                 self.follow_window().await;
                 self.publish();
             }
-            GameEvent::ForegroundChanged(_) | GameEvent::RescanRequired => {}
+            GameEvent::Unsure(programs) => {
+                let old = std::mem::replace(&mut self.status.unsure, programs);
+                self.publish();
+                for new in self.status.unsure.iter().filter(|u| !old.contains(u)) {
+                    // Asked before and not answered: it waits in the settings.
+                    if self.settings.detection.clone().ask(&new.file) {
+                        tracing::info!(program = %new.file, "it may be a game; asking");
+                        self.emit(EngineEvent::GameUnsure(new.clone()));
+                    }
+                }
+            }
+            GameEvent::ForegroundChanged(Some(front)) => self.on_foreground(&front).await,
+            GameEvent::ForegroundChanged(None) | GameEvent::RescanRequired => {}
         }
     }
 
@@ -1478,7 +1528,13 @@ impl Engine {
         if old.clips.hotkey != self.settings.clips.hotkey || old.hotkeys != self.settings.hotkeys {
             self.register_hotkeys();
         }
-        if old.detection != self.settings.detection {
+        let asked = DetectionSettings {
+            unsure: self.settings.detection.unsure.clone(),
+            ..old.detection.clone()
+        };
+        if asked != self.settings.detection {
+            // The new detector finds the rest again.
+            self.status.unsure.clear();
             let ignored = |g: &ProcessInfo| {
                 let file = &g.file;
                 self.settings.detection.ignores(file) && !old.detection.ignores(file)

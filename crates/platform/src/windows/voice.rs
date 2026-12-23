@@ -3,15 +3,10 @@
 //! Windows gives the sound of one process tree per stream, or of everything except one tree.
 //! So the conversation is the sum of a stream for each running program, and the track of the
 //! game leaves out the program that is talking. Both follow programs that start and end.
+use super::processes;
 use super::wasapi::{CHANNELS, DEVICE_CHECK, RATE, Ready, Sink, Stream, capture_thread, time_of};
+use crate::processes::Row as Process;
 use ::wasapi::{AudioClient, DeviceEnumerator, Direction, SessionState};
-use ::windows::Win32::{
-    Foundation::CloseHandle,
-    System::Diagnostics::ToolHelp::{
-        CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW,
-        TH32CS_SNAPPROCESS,
-    },
-};
 use medalcraft_core::{
     audio::{AudioSource, NO_VOICE_TRACK, VOICE_IN_GAME},
     clock::SessionClock,
@@ -42,13 +37,6 @@ pub(super) fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-#[derive(Clone, Debug)]
-struct Process {
-    pid: u32,
-    parent: u32,
-    file: String,
-}
-
 /// A process tree with nothing in it but one program for talking.
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Target {
@@ -56,34 +44,6 @@ pub(super) struct Target {
     file: String,
     /// Plays now. Known only when there is more than one target.
     active: bool,
-}
-
-fn processes() -> Vec<Process> {
-    let mut out = Vec::new();
-    // SAFETY: the snapshot handle is closed below, and `entry` is a live structure with its
-    // size set, as the calls require.
-    unsafe {
-        let Ok(snapshot) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else {
-            return out;
-        };
-        let mut entry = PROCESSENTRY32W {
-            dwSize: size_of::<PROCESSENTRY32W>() as u32,
-            ..Default::default()
-        };
-        let mut more = Process32FirstW(snapshot, &mut entry).is_ok();
-        while more {
-            let name = &entry.szExeFile;
-            let end = name.iter().position(|c| *c == 0).unwrap_or(name.len());
-            out.push(Process {
-                pid: entry.th32ProcessID,
-                parent: entry.th32ParentProcessID,
-                file: String::from_utf16_lossy(&name[..end]),
-            });
-            more = Process32NextW(snapshot, &mut entry).is_ok();
-        }
-        let _ = CloseHandle(snapshot);
-    }
-    out
 }
 
 /// Processes with a sound session: `true` = playing at this moment.
@@ -220,7 +180,7 @@ impl Watch {
         std::thread::spawn(move || {
             let _ = ::wasapi::initialize_mta();
             while !stop.is_cancelled() {
-                let found = targets(&processes(), &names, sessions);
+                let found = targets(&processes::list(), &names, sessions);
                 *lock(&shared.0) = found;
                 let _ = ready.send(());
                 std::thread::sleep(PROCESS_CHECK);
@@ -494,6 +454,7 @@ mod tests {
                 pid: *pid,
                 parent: *parent,
                 file: file.to_string(),
+                started_at_unix_ms: 0,
             })
             .collect()
     }
@@ -511,7 +472,11 @@ mod tests {
 
     #[test]
     fn finds_the_top_of_every_voice_program() {
-        assert!(processes().iter().any(|p| p.pid == std::process::id()));
+        assert!(
+            processes::list()
+                .iter()
+                .any(|p| p.pid == std::process::id())
+        );
         assert!(found(&[(4, 0, "System"), (8, 4, "game.exe")], &[]).is_empty());
         let discord = [
             (10, 4, "explorer.exe"),
