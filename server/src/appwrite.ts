@@ -23,13 +23,20 @@ export type Operation = {
 export type User = { $id: string; name: string; email: string; registration: string };
 
 export type StoredFile = { $id: string; $createdAt: string };
-export type Filter = { equal?: [field: string, value: unknown]; before?: [field: string, value: string] };
+export type Filter = {
+  /** One value or any of a list (100 at most). `$id` works too. */
+  equal?: [field: string, value: unknown];
+  /** The value in any of these fields. */
+  either?: [fields: string[], value: unknown];
+  before?: [field: string, value: string];
+  after?: [field: string, value: string];
+};
 
 /** What the rules of the community need. Tests have one in memory. */
 export interface Backend {
   row(table: string, id: string): Promise<Row | null>;
-  /** 100 rows at most. */
-  find(table: string, filter: Filter): Promise<Row[]>;
+  /** 100 rows at most, those that follow the row `last`. */
+  find(table: string, filter: Filter, last?: string | null): Promise<Row[]>;
   create(table: string, id: string, data: Record<string, unknown>): Promise<void>;
   update(table: string, id: string, data: Record<string, unknown>): Promise<void>;
   remove(table: string, id: string): Promise<void>;
@@ -99,13 +106,17 @@ export class Appwrite implements Backend {
 
   row = (table: string, id: string) => orNull(this.call<Row>("GET", `${this.#rows(table)}/${id}`));
 
-  async find(table: string, { equal, before }: Filter) {
+  async find(table: string, { equal, either, before, after }: Filter, last: string | null = null) {
     const queries = [
       query("limit", undefined, [100]),
-      ...(equal ? [query("equal", equal[0], [equal[1]])] : []),
+      ...(equal ? [query("equal", equal[0], [equal[1]].flat())] : []),
+      ...(either ? [JSON.stringify({ method: "or", values: either[0].map((f) => ({ method: "equal", attribute: f, values: [either[1]] })) })] : []),
       ...(before ? [query("lessThan", before[0], [before[1]])] : []),
+      ...(after ? [query("greaterThan", after[0], [after[1]])] : []),
+      ...(last ? [query("cursorAfter", undefined, [last])] : []),
     ];
-    return (await this.call<{ rows: Row[] }>("GET", `${this.#rows(table)}?${search(queries)}`)).rows;
+    // The number of all rows is counted only on request.
+    return (await this.call<{ rows: Row[] }>("GET", `${this.#rows(table)}?total=false&${search(queries)}`)).rows;
   }
 
   async create(table: string, id: string, data: Record<string, unknown>) {

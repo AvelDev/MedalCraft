@@ -9,7 +9,7 @@
   "scripts": {
     "check": "tsc --noEmit -p tsconfig.check.json",
     "build": "tsc",
-    "test": "node --test test/unit.test.ts",
+    "test": "node --test test/unit.test.ts test/friends.test.ts",
     "test:live": "node --test --test-concurrency=1 test/live.test.ts",
     "local": "node scripts/local.mjs",
     "deploy": "npm run build && node scripts/deploy.ts",

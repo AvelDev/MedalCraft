@@ -1,18 +1,12 @@
 // Accounts of the community: joining, profile, export and removal.
 import { randomBytes } from "node:crypto";
 import { AppwriteError, type Backend, type Filter, type Row } from "./appwrite.ts";
-import { ACCOUNTS, avatar, hash, inviteId, nick, nickKey, suggestNick, TERMS } from "./rules.ts";
+import { type Answer, allowed, DAY, HOUR, is, no, ok, pause, time } from "./common.ts";
+import * as friends from "./friends.ts";
+import { ACCOUNTS, avatar, inviteId, nick, nickKey, suggestNick, TERMS } from "./rules.ts";
 
-const HOUR = 3_600_000;
-const DAY = 24 * HOUR;
 /** Longer than the oldest backup, which must not bring an account back. */
 const REMEMBER_DELETED = 35 * DAY;
-
-export type Answer = { status: number; body: Record<string, unknown> };
-const ok = (body: Record<string, unknown> = {}): Answer => ({ status: 200, body });
-const no = (status: number, error: string): Answer => ({ status, body: { error } });
-const is = (e: unknown, status: number) => e instanceof AppwriteError && e.status === status;
-const time = (ms: number) => new Date(ms).toISOString();
 
 const profileOf = (row: Row) => ({
   state: "active",
@@ -20,29 +14,6 @@ const profileOf = (row: Row) => ({
   avatar: row.avatar ?? null,
   created_at: row.created_at,
 });
-
-/** False when the account has used up its share. The counter disappears after the period. */
-async function allowed(db: Backend, user: string, what: string, max: number, period: number, now: number) {
-  const window = Math.floor(now / period);
-  const id = hash(`${what}:${user}:${window}`);
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    try {
-      await db.increment("counters", id, "count", max);
-      return true;
-    } catch (e) {
-      if (is(e, 400)) return false;
-      if (!is(e, 404)) throw e;
-    }
-    try {
-      await db.create("counters", id, { count: 1, expires_at: time((window + 1) * period) });
-      return true;
-    } catch (e) {
-      // Another request was first.
-      if (!is(e, 409)) throw e;
-    }
-  }
-  return false;
-}
 
 async function me(db: Backend, user: string): Promise<Answer> {
   const row = await db.row("profiles", user);
@@ -86,7 +57,7 @@ async function join(db: Backend, user: string, body: Record<string, unknown>, no
       if (!is(e, 409) && !is(e, 400)) throw e;
       if (await nickTaken(db, name)) return no(409, "nick_taken");
     }
-    await new Promise((r) => setTimeout(r, 50 + Math.random() * 200));
+    await pause();
   }
   return no(503, "busy");
 }
@@ -137,7 +108,9 @@ async function getAvatar(db: Backend, user: string): Promise<Answer> {
 
 async function exportData(db: Backend, user: string, now: number): Promise<Answer> {
   if (!(await allowed(db, user, "export", 10, DAY, now))) return no(429, "too_often");
-  const [account, profile, sessions] = await Promise.all([db.user(user), db.row("profiles", user), db.sessions(user)]);
+  const [account, profile, sessions, relations, status] = await Promise.all([
+    db.user(user), db.row("profiles", user), db.sessions(user), friends.exported(db, user, now), db.row("status", user),
+  ]);
   if (!account) return no(410, "deleted");
   const picture = profile?.avatar ? await db.file(String(profile.avatar)) : null;
   return ok({
@@ -147,6 +120,8 @@ async function exportData(db: Backend, user: string, now: number): Promise<Answe
       nick: profile.nick, terms: profile.terms, created_at: profile.created_at,
       avatar_jpeg_base64: picture && Buffer.from(picture).toString("base64"),
     },
+    relations,
+    status: status && { game: status.game ?? null, expires_at: status.expires_at },
     sessions: sessions.map((s) => ({
       created_at: s.$createdAt, expires_at: s.expire, ip: s.ip, system: s.osName, client: s.clientName, country: s.countryName,
       provider: s.provider, provider_account: s.providerUid,
@@ -174,9 +149,10 @@ export async function remove(db: Backend, user: string, now: number) {
       ]);
     } catch (e) {
       if (attempt >= 4 || (!is(e, 409) && !is(e, 404))) throw e;
-      await new Promise((r) => setTimeout(r, 50 + Math.random() * 200));
+      await pause();
     }
   }
+  await friends.forget(db, user);
   // Takes the sessions, the link to Discord and the e-mail address along.
   await db.removeUser(user);
   await db.update("deletions", user, { done: true });
@@ -195,6 +171,11 @@ export async function handle(
     case "DELETE /avatar": return setAvatar(db, user, null, now);
     case "GET /avatar": return getAvatar(db, user);
     case "GET /export": return exportData(db, user, now);
+    case "GET /friends": return friends.list(db, user, now);
+    case "POST /friends": return friends.invite(db, user, body, now);
+    case "PATCH /friends": return friends.change(db, user, body, now);
+    case "PUT /status": return friends.share(db, user, body, now);
+    case "DELETE /status": return friends.hide(db, user);
     case "DELETE /me":
       await remove(db, user, now);
       return ok();
@@ -219,11 +200,16 @@ export async function clean(db: Backend, everything: boolean, now = Date.now()) 
   };
   await each(await db.find("deletions", { equal: ["done", false] }), "deleted", (d) => remove(db, d.$id, now));
   for (const [table, filter] of [
+    ["status", { before: ["expires_at", time(now)] }],
     ["deletions", { equal: ["done", true], before: ["created_at", time(now - REMEMBER_DELETED)] }],
     ["counters", { before: ["expires_at", time(now)] }],
     ["invites", { before: ["expires_at", time(now)] }],
   ] satisfies [string, Filter][]) {
-    await each(await db.find(table, filter), "expired", (row) => db.remove(table, row.$id));
+    for (let page = 0; page < 10; page += 1) {
+      const rows = await db.find(table, filter);
+      await each(rows, "expired", (row) => db.remove(table, row.$id));
+      if (rows.length < 100) break;
+    }
   }
   // Addresses of people are not kept longer than needed. The limit leaves time for the rest.
   for (let page = 0; page < 10; page += 1) {
@@ -233,6 +219,9 @@ export async function clean(db: Backend, everything: boolean, now = Date.now()) 
   }
   if (!everything) return done;
 
+  // What a request that was still running wrote after its account had been removed.
+  await each(await db.find("deletions", { equal: ["done", true], after: ["created_at", time(now - DAY)] }), "abandoned",
+    (d) => friends.forget(db, d.$id));
   // People who signed in and never joined.
   const lonely: string[] = [];
   for await (const user of all(db.users.bind(db))) {

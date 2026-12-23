@@ -1,4 +1,4 @@
-PROJEKT REGULAMINU (projekt-1)
+PROJEKT REGULAMINU (projekt-2)
 To tekst roboczy na czas testów. Nie sprawdził go jeszcze prawnik i nie obowiązuje poza testami.
 
 Czym jest społeczność
@@ -6,12 +6,13 @@ MedalCraft działa bez konta. Konto jest darmowe i opcjonalne. Dostają je osoby
 
 Co zapisuje serwer
 Identyfikator konta Discord, adres e-mail, nazwę z Discorda, Twój nick, obraz profilu, datę założenia konta i wersję tego tekstu. Przy logowaniu także adres IP i nazwę systemu, a przy każdym użyciu konta adres IP i czas w dzienniku serwera. Adresu e-mail nie pokazujemy innym. Klipów, listy gier i statystyk nie wysyłamy.
+Zapisuje też Twoich znajomych, zaproszenia i blokady. Status „w grze” jest wyłączony, dopóki go nie włączysz. Włączony pokazuje znajomym, że jesteś online i w co grasz.
 
 Jak długo
-Do usunięcia konta. Usuniesz je w ustawieniach: profil znika od razu, reszta w ciągu 24 godzin. Sam numer konta zostaje do 35 dni, żeby kopia zapasowa nie przywróciła usuniętych danych.
+Status znika po wyłączeniu, a bez odświeżenia po 15 minutach; z bazy najpóźniej godzinę później. Reszta zostaje do usunięcia konta. Usuniesz je w ustawieniach: profil znika od razu, pozostałe dane w ciągu 24 godzin. Sam numer konta zostaje do 35 dni, żeby kopia zapasowa nie przywróciła usuniętych danych.
 
 Czego nie wolno
-Podszywać się pod inne osoby, używać obraźliwych nicków i obrazów ani takich, do których nie masz praw. Konto, które łamie te zasady, może zostać usunięte.
+Podszywać się pod inne osoby, nękać innych, używać obraźliwych nicków i obrazów ani takich, do których nie masz praw. Konto, które łamie te zasady, może zostać usunięte.
 
 Twoje prawa
 W ustawieniach pobierzesz swoje dane, zmienisz je i usuniesz konto.

@@ -44,6 +44,38 @@ export const TABLES: Table[] = [
     indexes: [{ key: "expires_at", type: "key", columns: ["expires_at"] }],
   },
   {
+    // Identifier: hash of both accounts. One row for two people, so whatever they do at the same time meets here.
+    id: "relations",
+    columns: [
+      // In alphabetical order
+      { key: "one_id", type: "varchar", size: 36, required: true },
+      { key: "two_id", type: "varchar", size: 36, required: true },
+      // friends | one: invited by the first | two: invited by the second | none: only a block
+      { key: "link", type: "varchar", size: 8, required: true },
+      { key: "one_blocks", type: "boolean", required: true },
+      { key: "two_blocks", type: "boolean", required: true },
+      // The nick of the other person when it was invited or blocked. A later one is only for friends.
+      { key: "one_label", type: "varchar", size: 20 },
+      { key: "two_label", type: "varchar", size: 20 },
+      // Grows with each change; a change based on an old row fails.
+      { key: "version", type: "integer", min: 0, required: true },
+      { key: "changed_at", type: "datetime", required: true },
+    ],
+    indexes: [
+      { key: "one", type: "key", columns: ["one_id"] },
+      { key: "two", type: "key", columns: ["two_id"] },
+    ],
+  },
+  {
+    // Identifier: account. Exists only while the person shares it.
+    id: "status",
+    columns: [
+      { key: "game", type: "varchar", size: 64 },
+      { key: "expires_at", type: "datetime", required: true },
+    ],
+    indexes: [{ key: "expires_at", type: "key", columns: ["expires_at"] }],
+  },
+  {
     // Identifier: account
     id: "deletions",
     columns: [

@@ -4,9 +4,19 @@ import { createHash } from "node:crypto";
 /** Accounts of the community. The free plan is enough for twice their expected activity. */
 export const ACCOUNTS = 150;
 /** The text shown in the application: apps/desktop/assets/terms.txt. */
-export const TERMS = "projekt-1";
+export const TERMS = "projekt-2";
 export const AVATAR_BYTES = 40 * 1024;
 const AVATAR_SIDE = 512;
+/** Each friend costs two or three reads whenever the list opens. */
+export const FRIENDS = 50;
+/** Invitations of one person that wait for an answer. */
+export const SENT = 20;
+/** Invitations that wait for one person. */
+export const RECEIVED = 50;
+/** The application repeats the status every 10 minutes. */
+export const STATUS_LIFE = 15 * 60_000;
+/** More often than that nothing is written. */
+export const STATUS_PAUSE = 30_000;
 
 const LETTERS: Record<string, string> = { ł: "l", đ: "d", ø: "o", ß: "ss", æ: "ae", œ: "oe", ı: "i" };
 
@@ -15,6 +25,14 @@ export function nick(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const text = value.normalize("NFC").trim();
   return /^[\p{Script=Latin}0-9._-]{3,20}$/u.test(text) && /[\p{L}0-9]/u.test(text) ? text : null;
+}
+
+/** The name of a game as plain text in one line; `undefined` when it is not one. */
+export function game(value: unknown): string | null | undefined {
+  if (value === null) return null;
+  if (typeof value !== "string") return undefined;
+  const text = [...value.normalize("NFC").replace(/[\p{C}\s]+/gu, " ").trim()].slice(0, 64).join("").trim();
+  return text || null;
 }
 
 /** Equal for nicks that look alike: „Żółw” and „zolw”. */

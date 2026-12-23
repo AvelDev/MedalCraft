@@ -64,9 +64,13 @@ export class Memory implements Backend {
   async row(table: string, id: string) {
     return this.table(table).get(id) ?? null;
   }
-  async find(table: string, { equal, before }: Filter) {
-    return [...this.table(table).values()]
-      .filter((r) => (!equal || r[equal[0]] === equal[1]) && (!before || (r[before[0]] != null && String(r[before[0]]) < before[1])))
+  async find(table: string, { equal, either, before, after }: Filter, last: string | null = null) {
+    const all = [...this.table(table).values()];
+    return all.slice(last ? all.findIndex((r) => r.$id === last) + 1 : 0)
+      .filter((r) => !equal || [equal[1]].flat().includes(r[equal[0]]))
+      .filter((r) => !either || either[0].some((f) => r[f] === either[1]))
+      .filter((r) => !before || (r[before[0]] != null && String(r[before[0]]) < before[1]))
+      .filter((r) => !after || (r[after[0]] != null && String(r[after[0]]) > after[1]))
       .slice(0, 100);
   }
   async create(table: string, row: string, data: Record<string, unknown>) {

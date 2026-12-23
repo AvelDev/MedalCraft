@@ -3,7 +3,9 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { after, before, test } from "node:test";
-import { BUCKET, DATABASE } from "../src/appwrite.ts";
+import { handle } from "../src/accounts.ts";
+import { Appwrite, BUCKET, DATABASE } from "../src/appwrite.ts";
+import { forget } from "../src/friends.ts";
 import { ACCOUNTS, hash, inviteId, TERMS } from "../src/rules.ts";
 import { NO_SERVICES, NO_SIGN_IN, TABLES } from "../schema.ts";
 import { need, project } from "../scripts/env.ts";
@@ -72,6 +74,18 @@ async function member() {
   assert.equal((await api(who.session, "POST", "/join", await form())).status, 200);
   return who;
 }
+const nickOf = async (who: { id: string }) => String((await admin.row("profiles", who.id))!.nick);
+const seen = async (who: { session: string }) => (await api(who.session, "GET", "/friends")).body.people as any[];
+const invite = async (from: { session: string }, to: { id: string }) => api(from.session, "POST", "/friends", { nick: await nickOf(to) });
+const act = (who: { session: string }, action: string, id: string) => api(who.session, "PATCH", "/friends", { action, id });
+const between = async (a: { id: string }, b: { id: string }) => admin.row("relations", hash(`relation:${[a.id, b.id].sort()}`));
+async function friends() {
+  const [a, b] = [await member(), await member()];
+  await invite(a, b);
+  const { id } = (await seen(b))[0];
+  assert.equal((await act(b, "accept", id)).body.person.state, "friend");
+  return { a, b, id };
+}
 const count = async () => Number((await admin.row("counters", "accounts"))!.count);
 
 before(async () => {
@@ -79,9 +93,10 @@ before(async () => {
 });
 after(async () => {
   for (const p of people) {
+    await forget(admin, p);
     await admin.remove("profiles", p);
     await admin.remove("deletions", p);
-    for (const what of ["join", "nick", "avatar", "export"]) {
+    for (const what of ["join", "nick", "avatar", "export", "friends", "invite", "relation", "status"]) {
       for (const period of [3_600_000, 86_400_000]) await admin.remove("counters", hash(`${what}:${p}:${Math.floor(Date.now() / period)}`));
     }
     await admin.removeUser(p);
@@ -203,8 +218,7 @@ test("only a signed-in account runs `api`, and nobody runs `jobs`", async () => 
 
 test("a forged identity is ignored", async () => {
   const [me, victim] = [await member(), await member()];
-  const nickOf = async (who: string) => (await admin.row("profiles", who))!.nick;
-  const mine = await nickOf(me.id);
+  const mine = await nickOf(me);
   const forged = { "x-appwrite-user-id": victim.id, "X-Appwrite-User-Id": victim.id, "x-appwrite-key": "x", "x-appwrite-trigger": "schedule" };
   // Appwrite refuses such headers in the request for the function and overwrites those of the request itself.
   const call = { path: "/me", method: "GET", body: JSON.stringify({ user: victim.id, userId: victim.id }) };
@@ -284,4 +298,141 @@ test("the hourly job finishes a removal that was interrupted", async () => {
   assert.equal(JSON.parse(run.responseBody).failed, 0);
   assert.equal(await admin.user(who.id), null);
   assert.equal(await admin.row("profiles", who.id), null);
+});
+
+test("relations belong to two people; nobody else reads or changes them, whoever they claim to be", async () => {
+  const { a, b, id } = await friends();
+  const stranger = await member();
+  assert.deepEqual(await seen(stranger), []);
+  for (const action of ["accept", "decline", "cancel", "remove", "block", "unblock"]) {
+    const forged = await api(stranger.session, "PATCH", "/friends", { action, id, user: a.id, userId: a.id, from: a.id });
+    assert.deepEqual([forged.status, forged.body.error], [404, "gone"], action);
+  }
+  await api(stranger.session, "PUT", "/status", { game: "Obca", user: a.id, userId: a.id });
+  assert.equal(await admin.row("status", a.id), null);
+  assert.equal((await admin.row("status", stranger.id))!.game, "Obca");
+  await api(stranger.session, "DELETE", "/status", { user: a.id });
+  const waiting = await member();
+  await invite(waiting, a);
+  const theirs = (await seen(waiting))[0].id;
+  for (const action of ["accept", "decline", "cancel"]) assert.equal((await act(b, action, theirs)).status, 404);
+  // The invited one cannot be made a friend by the one who invites.
+  assert.equal((await act(waiting, "accept", theirs)).status, 404);
+  assert.equal((await between(a, b))!.link, "friends");
+  assert.ok(["one", "two"].includes(String((await between(waiting, a))!.link)));
+  // Nobody learns the identifier of another account.
+  assert.ok(!JSON.stringify([await seen(a), await seen(b), await seen(waiting)]).match(new RegExp([a.id, b.id, waiting.id].join("|"))));
+});
+
+test("simultaneous invitations of two people make one friendship", async () => {
+  const [a, b] = [await member(), await member()];
+  for (let i = 0; i < 4; i += 1) {
+    const answers = await Promise.all([invite(a, b), invite(b, a)]);
+    assert.ok(answers.every((r) => r.status === 200), JSON.stringify(answers));
+    const [row] = [await between(a, b)];
+    assert.equal(row!.link, "friends");
+    assert.deepEqual([(await seen(a)).length, (await seen(b)).length], [1, 1]);
+    assert.equal((await act(a, "remove", row!.$id)).status, 200);
+  }
+});
+
+test("a block during a friendship and with an invitation waiting, also at the same time as an answer", async () => {
+  const { a, b, id } = await friends();
+  await api(b.session, "PUT", "/status", { game: "Tajna gra" });
+  assert.deepEqual((await seen(a)).map((p) => [p.online, p.game]), [[true, "Tajna gra"]]);
+  assert.equal((await act(b, "block", id)).status, 200);
+  assert.deepEqual(await seen(a), []);
+  for (const action of ["block", "unblock", "remove", "accept"]) assert.deepEqual((await act(a, action, id)).body, { error: "gone" });
+  const again = await invite(a, b);
+  assert.deepEqual([again.status, again.body.person.state], [200, "sent"]);
+  assert.deepEqual((await seen(b)).map((p) => p.state), ["blocked"]);
+  assert.equal((await act(b, "accept", id)).status, 404);
+  assert.ok(!JSON.stringify([(await seen(a)), (await api(a.session, "GET", "/export")).body]).match(/block|Tajna/));
+
+  for (let i = 0; i < 4; i += 1) {
+    const [c, d] = [await member(), await member()];
+    await invite(c, d);
+    const row = (await seen(d))[0].id;
+    const [accepted, blocked] = await Promise.all([act(d, "accept", row), act(d, "block", row), act(c, "cancel", row)]);
+    const after = await between(c, d);
+    // Whoever was first, a block that was confirmed holds and leaves no friend.
+    if (blocked.status === 200) assert.ok(after && (after.one_blocks || after.two_blocks) && after.link !== "friends", JSON.stringify([accepted, after]));
+    assert.deepEqual((await seen(c)).filter((p) => p.state === "friend"), []);
+  }
+});
+
+test("the status leaves the server when it is switched off, and expires by itself", async () => {
+  const { a, b } = await friends();
+  const online = async () => (await seen(a)).map((p) => [p.online, p.game])[0];
+  assert.equal(await admin.row("status", b.id), null);
+  await api(b.session, "PUT", "/status", { game: "Gra 1" });
+  assert.deepEqual(await online(), [true, "Gra 1"]);
+  assert.equal((await api(b.session, "DELETE", "/status")).status, 200);
+  assert.equal(await admin.row("status", b.id), null);
+  assert.deepEqual(await online(), [false, null]);
+  await api(b.session, "PUT", "/status", { game: "Gra 2" });
+  assert.equal((await api(b.session, "PUT", "/status", { game: "Gra 3" })).body.error, "too_often");
+  const life = Date.parse(String((await admin.row("status", b.id))!.expires_at)) - Date.now();
+  assert.ok(life > 13 * 60_000 && life <= 15 * 60_000, String(life));
+  await admin.update("status", b.id, { expires_at: new Date(Date.now() - 1000).toISOString() });
+  assert.deepEqual(await online(), [false, null]);
+  const run = await admin.call<any>("POST", "/functions/jobs/executions", { path: "/", method: "POST" });
+  assert.equal(JSON.parse(run.responseBody).failed, 0);
+  assert.equal(await admin.row("status", b.id), null);
+});
+
+test("the export has friends and the status, and removal takes them away", async () => {
+  const { a, b } = await friends();
+  await api(a.session, "PUT", "/status", { game: "Gra" });
+  const data = (await api(a.session, "GET", "/export")).body;
+  assert.deepEqual([data.relations[0].nick, data.relations[0].state, data.status.game], [await nickOf(b), "friend", "Gra"]);
+  assert.equal((await api(a.session, "DELETE", "/me")).status, 200);
+  assert.equal(await between(a, b), null);
+  assert.equal(await admin.row("status", a.id), null);
+  assert.deepEqual(await seen(b), []);
+});
+
+/** Counts like the bill: rows read (one for an empty answer) and operations that write. */
+class Counted extends Appwrite {
+  reads = 0;
+  writes = 0;
+  override async call<T>(method: string, path: string, body?: any): Promise<T> {
+    const answer = await super.call<any>(method, path, body);
+    if (path.endsWith("/operations")) this.writes += body.operations.length;
+    else if (path.includes("/tables/") && method === "GET") this.reads += Math.max(1, answer.rows?.length ?? 1);
+    else if (path.includes("/tables/")) this.writes += 1;
+    return answer;
+  }
+}
+
+test("operations cost what docs/server.md says", async (t) => {
+  const FRIENDS = 10;
+  const db = new Counted(url, id, need("MEDALCRAFT_KEY"));
+  const me = await member();
+  const others = await Promise.all(Array.from({ length: FRIENDS + 1 }, member));
+  const cost = async (name: string, max: [number, number], who: { id: string }, method: string, path: string, body = {}, now = Date.now()) => {
+    [db.reads, db.writes] = [0, 0];
+    const answer = await handle(db, who.id, method, path, body, now);
+    assert.equal(answer.status, 200, `${name}: ${JSON.stringify(answer.body)}`);
+    t.diagnostic(`${name}: ${db.reads} reads, ${db.writes} writes`);
+    assert.ok(db.reads <= max[0] && db.writes <= max[1], `${name}: ${db.reads}/${db.writes}`);
+    return answer.body as any;
+  };
+  const ids: string[] = [];
+  for (const o of others) {
+    const { person } = (await handle(db, me.id, "POST", "/friends", { nick: await nickOf(o) })).body as any;
+    ids.push(person.id);
+    if (ids.length > FRIENDS) break;
+    await handle(db, o.id, "PATCH", "/friends", { action: "accept", id: person.id });
+  }
+  const last = others.at(-1)!;
+  await cost("cancel", [2, 3], me, "PATCH", "/friends", { action: "cancel", id: ids.at(-1) });
+  await cost("list, 10 friends offline", [22, 1], me, "GET", "/friends");
+  for (const o of others.slice(0, 3)) await cost("status, first", [1, 2], o, "PUT", "/status", { game: "Gra" });
+  await cost("status, next", [1, 1], others[0]!, "PUT", "/status", { game: "Gra" }, Date.now() + 600_000);
+  await cost("list, 10 friends, 3 online", [24, 1], me, "GET", "/friends");
+  await cost("invite", [13, 2], me, "POST", "/friends", { nick: await nickOf(last) });
+  await cost("accept", [16, 3], last, "PATCH", "/friends", { action: "accept", id: ids.at(-1) });
+  await cost("block", [3, 3], last, "PATCH", "/friends", { action: "block", id: ids.at(-1) });
+  await cost("status off", [0, 1], others[0]!, "DELETE", "/status");
 });
