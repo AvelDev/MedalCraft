@@ -164,7 +164,7 @@ Funkcja serwerowa prowadzi własny licznik miesięczny, bo limitu nie wolno prze
 | Plan Pro | od 25 USD miesięcznie [1] | Hybryda dla 1000 osób: ok. 25 USD, dla 10 000: ok. 35 USD. Z filmami dla 10 000: ok. 841 USD |
 | Filmy w Cloudflare R2 | 10 GB za darmo, transfer za 0 zł [18] | Daje odtwarzacz w Discordzie. Wymaga aktywowania subskrypcji [19] i własnej domeny [20], a nadwyżka kosztuje, więc nie spełnia dziś warunku 0 zł |
 
-Kwoty nie zawierają podatków. Plan Pro mieści 2 TB transferu i 150 GB [1], więc po przyjęciu do programu można wrócić do odtwarzacza w Discordzie.
+Kwoty policzone z cennika [1], bez podatków. Plan Pro mieści 2 TB transferu i 150 GB [1], więc po przyjęciu do programu można wrócić do odtwarzacza w Discordzie.
 
 ## 3. Budowa
 
@@ -289,7 +289,7 @@ To opis techniczny, **nie porada prawna**. Znak ⚖ oznacza sprawę dla prawnika
 
 | Dane | Po co | Jak długo |
 | --- | --- | --- |
-| Id konta Discord, e-mail, nick, awatar | Logowanie i profil. E-maila nikomu nie pokazujemy; w 6.2 sprawdzić, czy da się z niego zrezygnować | Do usunięcia konta |
+| Id konta Discord, e-mail, nick, awatar | Logowanie i profil. Appwrite zawsze prosi Discorda o e-mail; nikomu go nie pokazujemy | Do usunięcia konta |
 | Opisy klipów, obrazy, adres Drive | Strona klipu | Do cofnięcia publikacji |
 | Komentarze, polubienia, znajomi, blokady | Funkcje społeczności | Do usunięcia lub końca konta |
 | Status i nazwa gry | Znajomi widzą, że grasz. Domyślnie wyłączony i wtedy nic nie jest wysyłane | Ważny 15 minut, kasowany do godziny później |
