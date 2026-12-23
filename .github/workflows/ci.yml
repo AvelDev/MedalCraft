@@ -11,7 +11,9 @@ jobs:
         os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install pinned Rust
         shell: bash
         run: rustup show
@@ -22,7 +24,9 @@ jobs:
   linux-integrations:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: sudo apt-get update
       - run: >-
           sudo apt-get install -y build-essential pkg-config clang libclang-dev
@@ -39,11 +43,19 @@ jobs:
   windows-integrations:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: rustup show
       - run: cargo check -p medalcraft-cli --features windows-native,cloud --locked
       - run: cargo clippy -p medalcraft-cloud -p medalcraft-runtime --features medalcraft-runtime/cloud --all-targets --locked -- -D warnings
       - run: cargo test -p medalcraft-cloud --features google-drive,sqlite-queue --locked
       - run: cargo clippy -p medalcraft-desktop --features gui,cloud --all-targets --locked -- -D warnings
       - run: cargo test -p medalcraft-desktop --features gui,cloud --locked
-      # FFmpeg Windows requires a pinned shared SDK + import libraries; see docs/development.md.
+      - name: Fetch pinned FFmpeg
+        shell: pwsh
+        run: |
+          ./scripts/fetch-ffmpeg.ps1 -To build/ffmpeg -WithProbe
+          "MEDALCRAFT_FFMPEG=$PWD\build\ffmpeg\ffmpeg.exe" >> $env:GITHUB_ENV
+      - name: Test the recording pipeline with it
+        run: cargo test -p medalcraft-capture -p medalcraft-runtime --features medalcraft-runtime/windows-native --locked

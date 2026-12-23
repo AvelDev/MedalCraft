@@ -103,6 +103,12 @@ Przy próbach ustaw `MEDALCRAFT_CONFIG` na plik testowy: dziedziczy go także pr
 Ikona Windows (`assets/icon/medalcraft.ico`) powstaje z logo: `python assets/icon/make.py apps/desktop/ui/logo.svg assets/icon/medalcraft.ico`
 (potrzebny Pillow). `apps/desktop/build.rs` wkłada ją do pliku exe razem z nazwą i wersją z `Cargo.toml`.
 
+## Wydanie
+
+Tag `v<wersja>` uruchamia `.github/workflows/release.yml`: sprawdzenia, testy z przypiętym FFmpeg, paczki, próbną instalację
+i szkic wydania z sumami oraz kodem źródłowym FFmpeg. Publikuje go człowiek. Wersja musi zgadzać się z `Cargo.toml` i mieć sekcję w `CHANGELOG.md`.
+Tag z dopiskiem, np. `v0.1.0-test1`, robi próbną paczkę tej samej wersji. Workflow sprawdza [actionlint](https://github.com/rhysd/actionlint).
+
 ## Nowy adapter
 
 Zaimplementuj port za fasadą Send, zachowując natywne zasoby na ich wątku, i podłącz go

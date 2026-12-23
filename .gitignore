@@ -1,5 +1,6 @@
 /target/
 /dist/
+/build/
 /.local/
 .env
 *.mp4

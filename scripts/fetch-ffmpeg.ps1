@@ -1,11 +1,12 @@
 # Puts the pinned FFmpeg for Windows and its licence into a folder.
 #   pwsh scripts/fetch-ffmpeg.ps1 -To <folder> [-WithProbe] [-Archive <downloaded zip>]
-# Changing the version: update the values here and in assets/licenses/ffmpeg.txt; the source
-# address and its checksum are for the release page.
+#   pwsh scripts/fetch-ffmpeg.ps1 -To <folder> -Source    its source code, for the release page
+# Changing the version: update the values here and in assets/licenses/ffmpeg.txt.
 param(
     [Parameter(Mandatory)][string]$To,
     # Needed only by the tests.
     [switch]$WithProbe,
+    [switch]$Source,
     [string]$Archive
 )
 $ErrorActionPreference = "Stop"
@@ -14,6 +15,22 @@ $ProgressPreference = "SilentlyContinue"
 $Version = "9.0.2"
 $Url = "https://github.com/GyanD/codexffmpeg/releases/download/$Version/ffmpeg-$Version-essentials_build.zip"
 $Sha256 = "60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba"
+$SourceName = "ffmpeg-$Version.tar.xz"
+$SourceSha256 = "8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e"
+
+function Assert-Checksum([string]$File, [string]$Expected) {
+    $got = (Get-FileHash $File -Algorithm SHA256).Hash
+    if ($got -ne $Expected) { throw "FFmpeg checksum: expected $Expected, got $got" }
+}
+
+if ($Source) {
+    New-Item -ItemType Directory -Force $To | Out-Null
+    $file = Join-Path $To $SourceName
+    Invoke-WebRequest "https://ffmpeg.org/releases/$SourceName" -OutFile $file
+    Assert-Checksum $file $SourceSha256
+    Write-Output $file
+    return
+}
 
 $work = Join-Path ([IO.Path]::GetTempPath()) "medalcraft-ffmpeg-$([guid]::NewGuid())"
 New-Item -ItemType Directory $work | Out-Null
@@ -22,8 +39,7 @@ try {
         $Archive = Join-Path $work "ffmpeg.zip"
         Invoke-WebRequest $Url -OutFile $Archive
     }
-    $got = (Get-FileHash $Archive -Algorithm SHA256).Hash
-    if ($got -ne $Sha256) { throw "FFmpeg checksum: expected $Sha256, got $got" }
+    Assert-Checksum $Archive $Sha256
     Expand-Archive $Archive (Join-Path $work "x")
     $build = Join-Path $work "x/ffmpeg-$Version-essentials_build"
 

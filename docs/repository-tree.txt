@@ -3,7 +3,8 @@ MedalCraft/
 │   └── config.toml
 ├── .github/
 │   └── workflows/
-│       └── ci.yml
+│       ├── ci.yml
+│       └── release.yml
 ├── .impeccable/
 ├── apps/
 │   ├── cli/
@@ -320,7 +321,10 @@ MedalCraft/
 │   ├── check.sh
 │   ├── crate-licenses.ps1
 │   ├── fetch-ffmpeg.ps1
-│   └── package.ps1
+│   ├── fetch-inno.ps1
+│   ├── package.ps1
+│   ├── release-notes.ps1
+│   └── smoke-test.ps1
 ├── .editorconfig
 ├── .env.example
 ├── .gitattributes

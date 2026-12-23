@@ -136,7 +136,8 @@ dołączają tylko biblioteki dla przyszłych natywnych adapterów.
 
 Testy potoku nagrywania używają syntetycznego obrazu i zainstalowanego FFmpeg.
 [GitHub Actions](.github/workflows/ci.yml) uruchamia fmt, clippy, testy oraz build
-release na obu systemach; nie testuje nagrywania na fizycznym GPU ani sesji desktop.
+release na obu systemach, w Windows także nagrywanie z FFmpeg. Paczki po tagu `v*` tworzy
+[release.yml](.github/workflows/release.yml). CI nie testuje nagrywania na fizycznym GPU ani sesji desktop.
 
 ## 5. Środowisko deweloperskie
 
