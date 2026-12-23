@@ -25,7 +25,9 @@ use std::{
 use tokio_util::sync::CancellationToken;
 
 /// How often the list of processes is read. A program needs longer to start talking.
-const PROCESS_CHECK: Duration = Duration::from_millis(500);
+const PROCESS_CHECK: Duration = Duration::from_millis(400);
+/// How often a stream looks at the list.
+const LIST_CHECK: Duration = Duration::from_millis(100);
 /// Leaves out nobody: process IDs are multiples of four and never that high.
 const NOBODY: u32 = u32::MAX - 3;
 /// The conversation goes out this late, so that every program has delivered its part.
@@ -49,7 +51,7 @@ struct Process {
 
 /// A process tree with nothing in it but one program for talking.
 #[derive(Clone, Debug, PartialEq)]
-struct Target {
+pub(super) struct Target {
     pid: u32,
     file: String,
     /// Plays now. Known only when there is more than one target.
@@ -204,21 +206,32 @@ fn left_out(targets: &[Target], current: u32) -> (u32, Vec<String>) {
     (chosen, others)
 }
 
-/// The list of programs, read once for both tracks: they must agree on it.
+/// The list of programs, one for both tracks: they must agree on it. A thread of its own
+/// reads it, because that can take longer than the buffer of a stream lasts.
 #[derive(Default)]
-pub(super) struct Watch(Mutex<Option<(Instant, Vec<Target>)>>);
+pub(super) struct Watch(Mutex<Vec<Target>>);
 
 impl Watch {
-    fn targets(&self, names: &[String]) -> Vec<Target> {
-        let mut last = lock(&self.0);
-        if let Some((at, targets)) = &*last
-            && at.elapsed() < PROCESS_CHECK / 2
-        {
-            return targets.clone();
-        }
-        let found = targets(&processes(), names, sessions);
-        *last = Some((Instant::now(), found.clone()));
-        found
+    /// The list is there when this returns.
+    pub(super) fn start(names: Vec<String>, stop: CancellationToken) -> Arc<Self> {
+        let watch = Arc::new(Self::default());
+        let (ready, first) = std::sync::mpsc::channel();
+        let shared = Arc::clone(&watch);
+        std::thread::spawn(move || {
+            let _ = ::wasapi::initialize_mta();
+            while !stop.is_cancelled() {
+                let found = targets(&processes(), &names, sessions);
+                *lock(&shared.0) = found;
+                let _ = ready.send(());
+                std::thread::sleep(PROCESS_CHECK);
+            }
+        });
+        let _ = first.recv_timeout(Duration::from_secs(3));
+        watch
+    }
+
+    fn targets(&self) -> Vec<Target> {
+        lock(&self.0).clone()
     }
 }
 
@@ -312,22 +325,16 @@ impl Mixer {
 }
 
 /// Track of the conversation: never ends and never breaks, whatever the programs do.
-pub(super) fn record_programs(
-    names: &[String],
-    watch: &Watch,
-    sink: &Sink,
-    stop: &CancellationToken,
-    ready: &Ready,
-) {
+pub(super) fn record_programs(watch: &Watch, sink: &Sink, stop: &CancellationToken, ready: &Ready) {
     let _ = ::wasapi::initialize_mta();
     let _ = ready.send(Ok(()));
     let mut streams: HashMap<u32, Stream> = HashMap::new();
     let mut mixer = Mixer::new(SessionClock::now());
     let mut checked: Option<Instant> = None;
     while !stop.is_cancelled() {
-        if checked.is_none_or(|c| c.elapsed() > PROCESS_CHECK) {
+        if checked.is_none_or(|c| c.elapsed() > LIST_CHECK) {
             checked = Some(Instant::now());
-            let found = watch.targets(names);
+            let found = watch.targets();
             streams.retain(|pid, _| {
                 let runs = found.iter().any(|t| t.pid == *pid);
                 if !runs {
@@ -388,7 +395,6 @@ fn joined(end: Duration, pts: Duration, samples: Vec<f32>) -> (Duration, Vec<f32
 
 /// Everything except the program that is talking.
 pub(super) fn record_the_rest(
-    names: &[String],
     watch: &Watch,
     sink: Sink,
     stop: CancellationToken,
@@ -396,7 +402,7 @@ pub(super) fn record_the_rest(
     problem: &Problem,
 ) {
     let _ = ::wasapi::initialize_mta();
-    let mut current = left_out(&watch.targets(names), NOBODY).0;
+    let mut current = left_out(&watch.targets(), NOBODY).0;
     let mut stream = match open(current, false) {
         Ok(stream) => Some(stream),
         Err(e) => {
@@ -412,9 +418,9 @@ pub(super) fn record_the_rest(
     let mut checked = Instant::now();
     let mut opened = Instant::now();
     while !stop.is_cancelled() {
-        if checked.elapsed() > PROCESS_CHECK {
+        if checked.elapsed() > LIST_CHECK {
             checked = Instant::now();
-            let (pid, others) = left_out(&watch.targets(names), current);
+            let (pid, others) = left_out(&watch.targets(), current);
             let text = (!others.is_empty()).then(|| VOICE_IN_GAME.to_owned() + &others.join(", "));
             *lock(problem) = text;
             let lost = stream.is_none() && opened.elapsed() > DEVICE_CHECK;

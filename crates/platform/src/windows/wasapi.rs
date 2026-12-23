@@ -370,7 +370,19 @@ impl AudioCapturer for WasapiAudioCapturer {
         }
         let stop = cancel.child_token();
         let mut pending = Vec::new();
-        let watch = Arc::new(voice::Watch::default());
+        let names = self.routes.iter().find_map(|r| match &r.source {
+            AudioSource::Programs(names) | AudioSource::SystemWithout(names) => Some(names.clone()),
+            _ => None,
+        });
+        let watch = match names {
+            Some(names) => {
+                let stop = stop.clone();
+                tokio::task::spawn_blocking(move || voice::Watch::start(names, stop))
+                    .await
+                    .map_err(|e| Error::backend(e.to_string()))?
+            }
+            None => Arc::default(),
+        };
         self.problem = voice::Problem::default();
         for route in self.routes.clone() {
             let (ready_tx, ready_rx) = std_mpsc::channel();
@@ -385,11 +397,11 @@ impl AudioCapturer for WasapiAudioCapturer {
             let handle = std::thread::Builder::new()
                 .name("wasapi-capture".into())
                 .spawn(move || match source {
-                    AudioSource::Programs(names) => {
-                        voice::record_programs(&names, &watch, &sink, &stop, &ready_tx);
+                    AudioSource::Programs(_) => {
+                        voice::record_programs(&watch, &sink, &stop, &ready_tx);
                     }
-                    AudioSource::SystemWithout(names) => {
-                        voice::record_the_rest(&names, &watch, sink, stop, ready_tx, &problem);
+                    AudioSource::SystemWithout(_) => {
+                        voice::record_the_rest(&watch, sink, stop, ready_tx, &problem);
                     }
                     source => capture_thread(source, sink, stop, ready_tx),
                 })
