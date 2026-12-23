@@ -8,16 +8,17 @@ use crate::form::{self, FormValues};
 use chrono::Local;
 use medalcraft_core::{
     config::{Settings, StorageSettings},
-    hotkey::Hotkey,
+    hotkey::{Hotkey, HotkeyAction, HotkeyOwner},
     library::ClipRecord,
 };
 use medalcraft_engine::{
-    Command, config as settings_io,
+    Command, EngineStatus, config as settings_io,
     storage::{self, Cleanup},
 };
-use medalcraft_platform::{autostart::Autostart, overlay};
+use medalcraft_platform::{autostart::Autostart, instance, overlay};
 use slint::{ComponentHandle, Model, SharedString, platform::Key};
 use std::{
+    path::{Path, PathBuf},
     sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
@@ -93,13 +94,76 @@ pub fn find_tray(ui: &MainWindow) {
     });
 }
 
+/// The command that does what a hotkey does, for the keys of the desktop.
+fn command(program: &Path, config: Option<&Path>, argument: &str) -> String {
+    let quoted = |p: &Path| {
+        let text = p.display().to_string();
+        let plain = |c: char| c.is_alphanumeric() || "/._-+".contains(c);
+        if text.chars().all(plain) {
+            text
+        } else {
+            let escaped = text.replace('\\', r"\\").replace('"', "\\\"");
+            format!("\"{escaped}\"")
+        }
+    };
+    let mut text = quoted(program);
+    if let Some(config) = config {
+        text += &format!(" --config {}", quoted(config));
+    }
+    format!("{text} {argument}")
+}
+
+/// An AppImage runs from a folder that is gone after it ends.
+fn program() -> PathBuf {
+    std::env::var_os("APPIMAGE")
+        .map(PathBuf::from)
+        .or_else(|| std::env::current_exe().ok())
+        .unwrap_or_else(|| "medalcraft".into())
+}
+
 impl Gui {
+    /// Shown even in the middle of other changes in the form: nothing here is edited.
+    pub(super) fn follow_keys(&self, s: &EngineStatus) {
+        let f = self.ui.global::<Form>();
+        let (by, configurable) = match s.hotkeys_by {
+            HotkeyOwner::Application => ("application", false),
+            HotkeyOwner::Desktop { configurable } => ("desktop", configurable),
+            // Without the commands the fields are still better than nothing.
+            HotkeyOwner::Nobody if instance::PRESSES => ("nobody", false),
+            HotkeyOwner::Nobody => ("application", false),
+        };
+        f.set_keys_by(by.into());
+        f.set_keys_configurable(configurable);
+        let key = |action| s.key(action).unwrap_or_default();
+        f.set_clip_key(key(HotkeyAction::SaveClip).into());
+        f.set_recording_key(key(HotkeyAction::ToggleRecording).into());
+        f.set_screenshot_key(key(HotkeyAction::TakeScreenshot).into());
+    }
+
+    fn show_commands(&self) {
+        let f = self.ui.global::<Form>();
+        let own = settings_io::profile(&self.config_path).is_some();
+        let config = own.then_some(self.config_path.as_path());
+        let [clip, recording, screenshot] =
+            crate::COMMANDS.map(|(_, name)| command(&program(), config, name).into());
+        f.set_clip_command(clip);
+        f.set_recording_command(recording);
+        f.set_screenshot_command(screenshot);
+    }
+
+    fn copy_command(&mut self, text: &str) {
+        if self.clipboard(|c| c.set_text(text)) {
+            self.toast("ok", "Polecenie skopiowane.", None);
+        }
+    }
+
     pub(super) fn load_form(&self) {
         let v = form::from_settings(&self.settings, &self.microphones, self.displays);
         let f = self.ui.global::<Form>();
         f.set_system(system().into());
         let encoders = form::ENCODERS.iter().map(|(_, name)| (*name).into());
         f.set_encoders(model(encoders.collect()));
+        self.show_commands();
         f.set_trigger(v.trigger);
         f.set_target(v.target);
         f.set_display(v.display);
@@ -534,6 +598,8 @@ pub fn connect(ui: &MainWindow) {
     f.on_pick_ffmpeg(pick_ffmpeg);
     f.on_clear_renders(|| with(|g| g.send(Command::ClearRenders)));
     f.on_test_microphone(|| with(Gui::test_microphone));
+    f.on_configure_keys(|| with(|g| g.send(Command::ConfigureHotkeys)));
+    f.on_copy_text(|text| with(|g| g.copy_command(&text)));
     f.on_play_microphone(|which| with(|g| g.play_microphone(&which)));
     f.on_find_programs(|| with(|g| g.find_programs()));
     f.on_close_programs(|| {
@@ -615,6 +681,20 @@ pub fn probe(settings: Settings) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn writes_commands_for_the_desktop() {
+        let program = Path::new("/opt/MedalCraft-0.1.0.AppImage");
+        assert_eq!(
+            command(program, None, "--save-clip"),
+            "/opt/MedalCraft-0.1.0.AppImage --save-clip"
+        );
+        let config = Path::new("/home/ja/moje pliki/c.toml");
+        assert_eq!(
+            command(program, Some(config), "--screenshot"),
+            "/opt/MedalCraft-0.1.0.AppImage --config \"/home/ja/moje pliki/c.toml\" --screenshot"
+        );
+    }
 
     #[test]
     fn builds_chords() {

@@ -2,7 +2,7 @@
 use chrono::{DateTime, Datelike, Local, NaiveDate, TimeZone};
 use medalcraft_core::{
     config::{Settings, StorageSettings},
-    hotkey::HotkeyAction,
+    hotkey::{HotkeyAction, HotkeyOwner},
     library::{ClipKind, ClipRecord},
     video::EncoderBackend,
 };
@@ -192,6 +192,21 @@ pub fn hotkey_problem(s: &EngineStatus) -> Option<String> {
         let (hotkey, _) = e.split_once("hotkey ")?.1.split_once(" is unavailable")?;
         Some(format!("Skrót {hotkey} jest zajęty przez inny program."))
     };
+    let missing = |e: &str| {
+        let (_, hotkey) = e.split_once("has no key for the hotkey ")?;
+        Some(format!("Ta klawiatura nie ma klawisza {hotkey}."))
+    };
+    let taken = |e: &str| taken(e).or_else(|| missing(e));
+    match s.hotkeys_by {
+        HotkeyOwner::Application => {}
+        HotkeyOwner::Desktop { .. } if s.hotkey.is_none() => {
+            let text =
+                "Skrót zapisu klipu nie ma klawiszy. Zmień to w Ustawienia → Skróty i długość.";
+            return Some(text.into());
+        }
+        // The settings explain what to do instead; it is not a fault.
+        HotkeyOwner::Desktop { .. } | HotkeyOwner::Nobody => return None,
+    }
     if let Some(e) = &s.hotkey_error {
         return Some(taken(e).unwrap_or_else(|| format!("Skrót nie działa: {e}")));
     }

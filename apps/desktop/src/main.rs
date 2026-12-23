@@ -9,6 +9,9 @@ mod form;
 #[cfg(feature = "gui")]
 mod gui;
 
+#[cfg(any(feature = "gui", test))]
+use medalcraft_core::hotkey::HotkeyAction;
+
 #[cfg(feature = "gui")]
 fn compose(
     settings: &medalcraft_core::config::Settings,
@@ -29,6 +32,21 @@ struct Options {
     remove_data: bool,
     /// For the installer: end the running copies of this file, wait for them and end.
     quit: bool,
+    /// Do in the running application what its hotkey does, and end.
+    press: Option<HotkeyAction>,
+}
+
+#[cfg(any(feature = "gui", test))]
+const COMMANDS: [(HotkeyAction, &str); 3] = [
+    (HotkeyAction::SaveClip, "--save-clip"),
+    (HotkeyAction::ToggleRecording, "--toggle-recording"),
+    (HotkeyAction::TakeScreenshot, "--screenshot"),
+];
+
+#[cfg(any(feature = "gui", test))]
+fn command(argument: &str) -> Option<HotkeyAction> {
+    let found = COMMANDS.iter().find(|(_, name)| *name == argument);
+    found.map(|(action, _)| *action)
 }
 
 /// A GUI has nowhere to complain, so unknown arguments are only logged.
@@ -43,6 +61,7 @@ fn options(args: impl IntoIterator<Item = std::ffi::OsString>) -> Options {
             Some("--remove-autostart") => o.remove_autostart = true,
             Some("--remove-data") => o.remove_data = true,
             Some("--quit") => o.quit = true,
+            Some(other) if command(other).is_some() => o.press = command(other),
             _ => tracing::warn!(?arg, "unknown argument"),
         }
     }
@@ -90,6 +109,9 @@ mod tests {
         assert!(options(["--remove-autostart".into()]).remove_autostart);
         assert!(options(["--remove-data".into()]).remove_data);
         assert!(options(["--quit".into()]).quit);
+        for (action, name) in COMMANDS {
+            assert_eq!(options([name.into()]).press, Some(action));
+        }
         assert_eq!(options([]), Options::default());
     }
 }

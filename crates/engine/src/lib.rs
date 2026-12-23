@@ -20,7 +20,7 @@ use medalcraft_core::{
     config::Settings,
     detection::{GameDetector, GameEvent, ProcessInfo},
     edit::{ClipEdit, ClipEditor},
-    hotkey::{Hotkey, HotkeyAction, HotkeyService},
+    hotkey::{Hotkey, HotkeyAction, HotkeyEvent, HotkeyOwner, HotkeyService},
     library::{ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord},
     media::{Clip, ClipMuxer, EncodedPacket, StreamRecorder, TrackId},
     video::{
@@ -84,6 +84,10 @@ pub enum Command {
     StopRecording,
     /// A picture of what is or would be recorded.
     TakeScreenshot,
+    /// The same as the hotkey of the action.
+    Press(HotkeyAction),
+    /// Show the window of the desktop with the hotkeys, where it decides about them.
+    ConfigureHotkeys,
     ReloadSettings(Box<Settings>),
     /// Move to the trash.
     TrashClip(String),
@@ -188,7 +192,11 @@ pub struct EngineStatus {
     pub last_clip: Option<ClipRecord>,
     pub last_error: Option<String>,
     pub warning: Option<String>,
+    /// Keys that save a clip, when they work.
     pub hotkey: Option<String>,
+    /// All keys that work.
+    pub keys: Vec<(HotkeyAction, String)>,
+    pub hotkeys_by: HotkeyOwner,
     pub hotkey_error: Option<String>,
     /// Other hotkeys that do not work.
     pub hotkey_problems: Vec<(HotkeyAction, String)>,
@@ -206,6 +214,10 @@ pub struct EngineStatus {
 impl EngineStatus {
     pub fn state(&self) -> EngineState {
         self.state.clone().unwrap_or(EngineState::Idle)
+    }
+    pub fn key(&self, action: HotkeyAction) -> Option<&str> {
+        let found = self.keys.iter().find(|(a, _)| *a == action);
+        found.map(|(_, key)| key.as_str())
     }
     pub fn is_capturing(&self) -> bool {
         matches!(self.state(), EngineState::Capturing | EngineState::Saving)
@@ -262,7 +274,7 @@ enum Wake {
     Command(Option<Command>),
     Packet(Option<EncodedPacket>),
     Game(Option<GameEvent>),
-    Hotkey(HotkeyAction),
+    Hotkey(HotkeyEvent),
     Saved(Saved),
     Uploads(u64, OpenedUploads),
     Job(Job),
@@ -344,8 +356,8 @@ pub struct Engine {
     audio_caps: Option<AudioCapabilities>,
     save_tx: mpsc::Sender<Saved>,
     save_rx: mpsc::Receiver<Saved>,
-    hotkey_tx: mpsc::Sender<HotkeyAction>,
-    hotkey_rx: mpsc::Receiver<HotkeyAction>,
+    hotkey_tx: mpsc::Sender<HotkeyEvent>,
+    hotkey_rx: mpsc::Receiver<HotkeyEvent>,
     game_tx: mpsc::Sender<GameEvent>,
     game_rx: mpsc::Receiver<GameEvent>,
     shutdown: CancellationToken,
@@ -526,12 +538,7 @@ impl Engine {
                 Wake::Packet(None) => {}
                 Wake::Game(Some(event)) => self.on_game_event(event).await,
                 Wake::Game(None) => {}
-                Wake::Hotkey(HotkeyAction::SaveClip) => self.save_clip(None),
-                Wake::Hotkey(HotkeyAction::TakeScreenshot) => self.take_screenshot(),
-                Wake::Hotkey(HotkeyAction::ToggleRecording) => {
-                    self.toggle_recording().await;
-                    self.publish();
-                }
+                Wake::Hotkey(e) => self.on_hotkey(e).await,
                 Wake::Saved(result) => self.on_saved(result).await,
                 Wake::Uploads(g, r) => self.on_uploads_opened(g, r),
                 Wake::Job(j) => self.on_job(j).await,
@@ -571,6 +578,8 @@ impl Engine {
             Command::SaveClip { seconds } => self.save_clip(seconds),
             Command::StartRecording => self.start_recording().await,
             Command::TakeScreenshot => self.take_screenshot(),
+            Command::Press(action) => self.press(action).await,
+            Command::ConfigureHotkeys => self.hotkeys.configure(),
             Command::StopRecording => {
                 self.forget_waiting_recording().await;
                 self.end_recording(StopReason::User).await;
@@ -724,10 +733,14 @@ impl Engine {
 
     fn register_hotkeys(&mut self) {
         self.hotkeys.stop();
+        self.status.hotkey_problems.clear();
+        self.status.hotkey_error = None;
+        self.status.hotkeys_by = HotkeyOwner::Application;
+        self.status.keys.clear();
         let hotkey = match Hotkey::parse(&self.settings.clips.hotkey) {
             Ok(h) => h,
             Err(e) => {
-                self.status.hotkey = None;
+                self.show_keys(Vec::new());
                 self.status.hotkey_error = Some(e.to_string());
                 return;
             }
@@ -743,25 +756,65 @@ impl Engine {
             more.into_iter()
                 .filter_map(|(text, action)| Some((Hotkey::parse(text).ok()?, action))),
         );
-        self.status.hotkey_problems.clear();
+        let mut keys: Vec<_> = bindings.iter().map(|(h, a)| (*a, h.to_string())).collect();
         match self.hotkeys.start(bindings, self.hotkey_tx.clone()) {
             Ok(failed) => {
-                self.status.hotkey = Some(hotkey.to_string());
-                self.status.hotkey_error = None;
+                keys.retain(|(a, _)| failed.iter().all(|(f, _)| f != a));
                 for (action, message) in failed {
                     tracing::warn!(?action, %message, "hotkey unavailable");
                     if action == HotkeyAction::SaveClip {
-                        self.status.hotkey = None;
                         self.status.hotkey_error = Some(message);
                     } else {
                         self.status.hotkey_problems.push((action, message));
                     }
                 }
+                self.show_keys(keys);
             }
             Err(e) => {
                 tracing::warn!(error = %e, "global hotkey unavailable");
-                self.status.hotkey = None;
-                self.status.hotkey_error = Some(e.to_string());
+                self.no_hotkeys(e.to_string(), matches!(e, Error::Unsupported(_)));
+            }
+        }
+    }
+
+    fn show_keys(&mut self, keys: Vec<(HotkeyAction, String)>) {
+        let clip = keys.iter().find(|(a, _)| *a == HotkeyAction::SaveClip);
+        self.status.hotkey = clip.map(|(_, k)| k.clone());
+        self.status.keys = keys;
+    }
+
+    fn no_hotkeys(&mut self, message: String, never: bool) {
+        self.show_keys(Vec::new());
+        self.status.hotkey_error = Some(message);
+        if never {
+            self.status.hotkeys_by = HotkeyOwner::Nobody;
+        }
+    }
+
+    async fn on_hotkey(&mut self, event: HotkeyEvent) {
+        match event {
+            HotkeyEvent::Pressed(action) => self.press(action).await,
+            HotkeyEvent::Assigned { configurable, keys } => {
+                tracing::info!(?keys, "the desktop assigned the hotkeys");
+                self.status.hotkeys_by = HotkeyOwner::Desktop { configurable };
+                self.status.hotkey_error = None;
+                self.show_keys(keys);
+                self.publish();
+            }
+            HotkeyEvent::Unavailable(message) => {
+                self.no_hotkeys(message, true);
+                self.publish();
+            }
+        }
+    }
+
+    async fn press(&mut self, action: HotkeyAction) {
+        match action {
+            HotkeyAction::SaveClip => self.save_clip(None),
+            HotkeyAction::TakeScreenshot => self.take_screenshot(),
+            HotkeyAction::ToggleRecording => {
+                self.toggle_recording().await;
+                self.publish();
             }
         }
     }

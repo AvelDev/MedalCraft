@@ -4,6 +4,7 @@
 use super::{Gui, MainWindow, Place, Welcome, post, settings::probe, settings_io, text, with};
 use medalcraft_core::{
     config::{Settings, Trigger},
+    hotkey::HotkeyOwner,
     video::EncoderBackend,
 };
 use medalcraft_engine::{Command, EngineEvent, EngineStatus};
@@ -208,10 +209,14 @@ impl Gui {
         self.stop_test();
         self.first_run = false;
         self.close_welcome();
-        let hotkey = &self.settings.clips.hotkey;
-        let text = match self.settings.detection.trigger {
-            Trigger::Manual => "Nagrywanie włączysz na górnym pasku.".to_owned(),
-            _ => format!("Uruchom grę. {hotkey} zapisze jej ostatnie chwile."),
+        let hotkey = match self.status.hotkeys_by {
+            HotkeyOwner::Application => Some(&self.settings.clips.hotkey),
+            _ => self.status.hotkey.as_ref(),
+        };
+        let text = match (self.settings.detection.trigger, hotkey) {
+            (Trigger::Manual, _) => "Nagrywanie włączysz na górnym pasku.".to_owned(),
+            (_, Some(hotkey)) => format!("Uruchom grę. {hotkey} zapisze jej ostatnie chwile."),
+            (_, None) => "Uruchom grę. Klip zapiszesz na górnym pasku.".to_owned(),
         };
         self.toast("info", &text, None);
     }

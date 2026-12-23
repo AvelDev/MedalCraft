@@ -1,0 +1,216 @@
+//! Global hotkeys of a Wayland session: the GlobalShortcuts portal. The desktop takes the
+//! settings as a proposal, may ask the user, and remembers its own keys.
+use super::{keysym_name, register};
+use ashpd::desktop::{
+    Session,
+    global_shortcuts::{BindShortcutsOptions, GlobalShortcuts, NewShortcut, Shortcut},
+};
+use futures_util::StreamExt;
+use medalcraft_core::{
+    Error, Result,
+    hotkey::{Hotkey, HotkeyAction, HotkeyEvent, HotkeyService},
+};
+use tokio::{sync::mpsc, task::JoinHandle};
+
+/// Since this version the desktop can show the window with the keys.
+const CONFIGURE: u32 = 2;
+
+/// Stable: the desktop remembers the keys under this name.
+fn id(action: HotkeyAction) -> &'static str {
+    match action {
+        HotkeyAction::SaveClip => "save-clip",
+        HotkeyAction::ToggleRecording => "toggle-recording",
+        HotkeyAction::TakeScreenshot => "take-screenshot",
+    }
+}
+
+/// The desktop shows it in its own settings.
+fn description(action: HotkeyAction) -> &'static str {
+    match action {
+        HotkeyAction::SaveClip => "Zapisz klip",
+        HotkeyAction::ToggleRecording => "Zacznij lub zakończ długie nagranie",
+        HotkeyAction::TakeScreenshot => "Zrób zrzut ekranu",
+    }
+}
+
+fn action(name: &str) -> Option<HotkeyAction> {
+    HotkeyAction::ALL.into_iter().find(|a| id(*a) == name)
+}
+
+/// The notation of the XDG shortcuts specification.
+fn trigger(hotkey: &Hotkey) -> String {
+    let m = hotkey.modifiers;
+    let mut text = String::new();
+    for (on, name) in [
+        (m.ctrl, "CTRL+"),
+        (m.alt, "ALT+"),
+        (m.shift, "SHIFT+"),
+        (m.meta, "LOGO+"),
+    ] {
+        if on {
+            text.push_str(name);
+        }
+    }
+    text + &keysym_name(hotkey.key)
+}
+
+/// All actions, so that the user can give keys to every one of them in the desktop.
+fn proposal(bindings: &[(Hotkey, HotkeyAction)]) -> Vec<NewShortcut> {
+    HotkeyAction::ALL
+        .into_iter()
+        .map(|a| {
+            let wanted = bindings.iter().find(|b| b.1 == a).map(|b| trigger(&b.0));
+            NewShortcut::new(id(a), description(a)).preferred_trigger(wanted.as_deref())
+        })
+        .collect()
+}
+
+fn assigned(configurable: bool, shortcuts: &[Shortcut]) -> HotkeyEvent {
+    let keys = shortcuts
+        .iter()
+        .filter(|s| !s.trigger_description().trim().is_empty())
+        .filter_map(|s| Some((action(s.id())?, s.trigger_description().trim().to_owned())))
+        .collect();
+    HotkeyEvent::Assigned { configurable, keys }
+}
+
+/// The keys belong to the session, which must not outlive the task.
+struct Open(Option<Session<GlobalShortcuts>>);
+
+impl Drop for Open {
+    fn drop(&mut self) {
+        if let (Some(session), Ok(runtime)) = (self.0.take(), tokio::runtime::Handle::try_current())
+        {
+            runtime.spawn(async move {
+                let _ = session.close().await;
+            });
+        }
+    }
+}
+
+async fn run(
+    bindings: Vec<(Hotkey, HotkeyAction)>,
+    events: &mpsc::Sender<HotkeyEvent>,
+    mut configure: mpsc::Receiver<()>,
+) -> std::result::Result<(), ashpd::Error> {
+    register().await;
+    let portal = GlobalShortcuts::new().await?;
+    let configurable = portal.version() >= CONFIGURE;
+    let mut pressed = std::pin::pin!(portal.receive_activated().await?);
+    let mut changed = std::pin::pin!(portal.receive_shortcuts_changed().await?);
+    let open = Open(Some(portal.create_session(Default::default()).await?));
+    let Some(session) = &open.0 else {
+        return Ok(());
+    };
+    let mut closed = std::pin::pin!(session.receive_closed().await?);
+    let bound = portal
+        .bind_shortcuts(
+            session,
+            &proposal(&bindings),
+            None,
+            BindShortcutsOptions::default(),
+        )
+        .await?
+        .response();
+    let first = match bound {
+        Ok(b) => assigned(configurable, b.shortcuts()),
+        // The user closed the question of the desktop.
+        Err(ashpd::Error::Response(e)) => {
+            tracing::info!(error = %e, "the desktop assigned no hotkeys");
+            assigned(configurable, &[])
+        }
+        Err(e) => return Err(e),
+    };
+    let _ = events.send(first).await;
+    // The portal sends these only to the owner of the session, and there is one at a time.
+    loop {
+        tokio::select! {
+            Some(e) = pressed.next() => {
+                if let Some(a) = action(e.shortcut_id()) {
+                    let _ = events.try_send(HotkeyEvent::Pressed(a));
+                }
+            }
+            Some(e) = changed.next() => {
+                let _ = events.send(assigned(configurable, e.shortcuts())).await;
+            }
+            Some(()) = configure.recv() => {
+                if let Err(e) = portal.configure_shortcuts(session, None, Default::default()).await {
+                    tracing::warn!(error = %e, "the desktop did not show the hotkeys");
+                }
+            }
+            _ = closed.next() => return Err(ashpd::Error::NoResponse),
+        }
+    }
+}
+
+struct Running {
+    task: JoinHandle<()>,
+    configure: mpsc::Sender<()>,
+}
+
+/// Must be started inside a Tokio runtime.
+#[derive(Default)]
+pub struct PortalHotkeys(Option<Running>);
+
+impl HotkeyService for PortalHotkeys {
+    /// The answer of the desktop comes later, as an event.
+    fn start(
+        &mut self,
+        bindings: Vec<(Hotkey, HotkeyAction)>,
+        events: mpsc::Sender<HotkeyEvent>,
+    ) -> Result<Vec<(HotkeyAction, String)>> {
+        self.stop();
+        let runtime = tokio::runtime::Handle::try_current()
+            .map_err(|_| Error::unsupported("global hotkeys outside of a runtime"))?;
+        let (configure, asked) = mpsc::channel(1);
+        let task = runtime.spawn(async move {
+            if let Err(e) = run(bindings, &events, asked).await {
+                tracing::warn!(error = %e, "no global hotkeys from the desktop");
+                let _ = events.send(HotkeyEvent::Unavailable(e.to_string())).await;
+            }
+        });
+        self.0 = Some(Running { task, configure });
+        Ok(Vec::new())
+    }
+
+    fn stop(&mut self) {
+        if let Some(r) = self.0.take() {
+            r.task.abort();
+        }
+    }
+
+    fn configure(&mut self) {
+        if let Some(r) = &self.0 {
+            let _ = r.configure.try_send(());
+        }
+    }
+}
+
+impl Drop for PortalHotkeys {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn writes_triggers_as_the_specification_wants() {
+        let t = |text: &str| trigger(&Hotkey::parse(text).unwrap());
+        assert_eq!(t("F8"), "F8");
+        assert_eq!(t("Ctrl+Alt+S"), "CTRL+ALT+s");
+        assert_eq!(t("Win+Shift+PrintScreen"), "SHIFT+LOGO+Print");
+        assert_eq!(t("Alt+PageUp"), "ALT+Prior");
+    }
+
+    #[test]
+    fn names_are_unambiguous() {
+        for a in HotkeyAction::ALL {
+            assert_eq!(action(id(a)), Some(a));
+        }
+        assert_eq!(action("other"), None);
+        assert_eq!(proposal(&[]).len(), 3);
+    }
+}

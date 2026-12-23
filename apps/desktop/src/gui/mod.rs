@@ -23,6 +23,7 @@ use editor::Editing;
 use medalcraft_core::{
     config::Settings,
     edit::ClipEdit,
+    hotkey::HotkeyAction,
     library::{ClipKind, ClipPatch, ClipRecord},
 };
 use medalcraft_engine::{
@@ -32,7 +33,7 @@ use medalcraft_engine::{
 use medalcraft_platform::{
     autostart::Autostart,
     closing::{self, Closed},
-    instance::{self, Start},
+    instance::{self, Pressed, Request, Start},
     overlay::Overlay,
 };
 use player::{Signal, Viewer};
@@ -569,8 +570,9 @@ impl Gui {
             app.set_recording_time(text::minutes(r.seconds).into());
             app.set_recording_size(text::human_size(r.bytes).into());
         }
-        app.set_recording_hotkey(s.settings.hotkeys.recording.as_str().into());
-        app.set_screenshot_hotkey(s.settings.hotkeys.screenshot.as_str().into());
+        let key = |action| s.key(action).unwrap_or_default();
+        app.set_recording_hotkey(key(HotkeyAction::ToggleRecording).into());
+        app.set_screenshot_hotkey(key(HotkeyAction::TakeScreenshot).into());
         app.set_save_text(
             if s.saving > 0 {
                 "Zapisuję klip"
@@ -588,6 +590,7 @@ impl Gui {
             .unwrap_or_default();
         app.set_message(problem.into());
         self.follow_test(&s);
+        self.follow_keys(&s);
 
         let old = std::mem::replace(&mut self.status, s);
         let new = &self.status;
@@ -1985,10 +1988,21 @@ fn connect(ui: &MainWindow) {
     tray::connect(ui);
 }
 
-/// A later start shows the window of this one.
+/// A later start shows the window of this one, or asks for what a hotkey does.
 fn listen(instance: &mut instance::Instance) {
-    instance.listen(|| {
+    instance.listen(|request| {
         let (done, shown) = std::sync::mpsc::channel();
+        if let Request::Press(action) = request {
+            let _ = slint::invoke_from_event_loop(move || {
+                with(|g| {
+                    if g.engine.is_some() {
+                        g.send(Command::Press(action));
+                        let _ = done.send(());
+                    }
+                });
+            });
+            return shown.recv_timeout(Duration::from_secs(5)).is_ok();
+        }
         let _ = slint::invoke_from_event_loop(move || {
             if broken::show_again() {
                 let _ = done.send(());
@@ -2042,6 +2056,13 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         return match instance::start_quietly(&key) {
             Start::First(_lock) => Ok(medalcraft_runtime::forget(&config_path)?),
             _ => Err("MedalCraft działa".into()),
+        };
+    }
+    if let Some(action) = options.press {
+        return match instance::press(&key, action)? {
+            Pressed::Done => Ok(()),
+            Pressed::NotRunning => Err("MedalCraft nie działa".into()),
+            Pressed::NoAnswer => Err("MedalCraft nie wykonał polecenia".into()),
         };
     }
     let start = if options.background {

@@ -346,7 +346,7 @@ component LocalHome inherits Rectangle {
     if Lib.recent.length == 0: Empty {
         icon: Icons.clapperboard;
         title: "Nie ma jeszcze klipów";
-        text: "W trakcie gry naciśnij " + App.hotkey + ", a ostatnie chwile zapiszą się jako klip.";
+        text: "W trakcie gry " + (App.hotkey == "" ? "użyj przycisku na górnym pasku" : "naciśnij " + App.hotkey) + ", a ostatnie chwile zapiszą się jako klip.";
     }
     if Lib.recent.length > 0: ScrollView {
         x: 16px;

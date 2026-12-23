@@ -327,6 +327,20 @@ export global Form {
     in-out property <string> hotkey: "F8";
     in-out property <string> recording-hotkey;
     in-out property <string> screenshot-hotkey;
+    // Who decides about the keys: application | desktop | nobody
+    in property <string> keys-by: "application";
+    // The desktop has a window for them.
+    in property <bool> keys-configurable;
+    callback configure-keys();
+    // What the desktop chose
+    in property <string> clip-key;
+    in property <string> recording-key;
+    in property <string> screenshot-key;
+    // For keys of the desktop: clip | recording | screenshot
+    in property <string> clip-command;
+    in property <string> recording-command;
+    in property <string> screenshot-command;
+    callback copy-text(string);
     in-out property <int> game-audio;
     in-out property <int> microphone;
     in-out property <bool> noise-reduction;

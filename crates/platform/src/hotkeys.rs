@@ -1,5 +1,5 @@
-//! Global hotkeys. Windows uses RegisterHotKey on a dedicated message-loop thread;
-//! other platforms currently report Unsupported (the UI and CLI still save clips).
+//! Global hotkeys: RegisterHotKey on Windows, XGrabKey on X11 and the portal of the desktop
+//! on Wayland. Without them the user can bind the commands of the application to keys.
 use medalcraft_core::hotkey::{HotkeyService, Key};
 
 /// Win32 virtual-key code for a key.
@@ -26,7 +26,18 @@ pub fn default_hotkeys() -> Box<dyn HotkeyService> {
     {
         Box::new(crate::windows::hotkeys::WindowsHotkeys::default())
     }
-    #[cfg(not(all(target_os = "windows", feature = "windows-native")))]
+    #[cfg(all(target_os = "linux", feature = "linux-native"))]
+    {
+        if medalcraft_core::session::is_wayland() {
+            Box::new(crate::linux::shortcuts::PortalHotkeys::default())
+        } else {
+            Box::new(crate::linux::keys::X11Hotkeys::default())
+        }
+    }
+    #[cfg(not(any(
+        all(target_os = "windows", feature = "windows-native"),
+        all(target_os = "linux", feature = "linux-native")
+    )))]
     {
         Box::new(medalcraft_core::hotkey::NoHotkeys)
     }

@@ -1,9 +1,9 @@
 import { ScrollView } from "std-widgets.slint";
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
-import { Form, Welcome } from "state.slint";
+import { App, Form, Welcome } from "state.slint";
 import { Txt, Btn, Icon, Select } from "widgets.slint";
-import { Row, HotkeyBox } from "settings.slint";
+import { Row, Keys } from "settings.slint";
 
 component Head inherits Txt {
     font-size: 26px;
@@ -154,12 +154,16 @@ component FolderStep inherits Step {
 
 component HotkeyStep inherits Step {
     title: "Czym zapisywać klip?";
-    text: "Naciśnij ten skrót w grze zaraz po dobrej akcji. Kliknij pole, żeby go zmienić.";
+    text: Form.keys-by == "application" ? "Naciśnij ten skrót w grze zaraz po dobrej akcji. Kliknij pole, żeby go zmienić." + (Form.system == "wayland" ? " System zapyta o zgodę i może przydzielić inne klawisze." : "")
+        : Form.keys-by == "desktop" ? "Naciśnij ten skrót w grze zaraz po dobrej akcji. Klawisze przydzielił system, a zmienisz je w Ustawienia → Skróty i długość."
+        : "Ten pulpit nie daje aplikacjom skrótów. Dodaj własny skrót w jego ustawieniach klawiatury i wklej tam polecenie.";
     Row {
         title: "Skrót zapisu klipu";
-        text: "Zapisuje ostatnie " + Form.clip + " s gry.";
-        HotkeyBox {
+        text: Form.keys-by == "nobody" ? Form.clip-command : "Zapisuje ostatnie " + Form.clip + " s gry.";
+        Keys {
             label: "Skrót zapisu klipu";
+            assigned: Form.clip-key;
+            command: Form.clip-command;
             value <=> Form.hotkey;
         }
     }
@@ -240,7 +244,7 @@ component TestStep inherits Step {
                 kind: Welcome.test == "done" ? "ok" : "busy";
                 text: Welcome.test == "" ? "Nagrywanie zacznie się po naciśnięciu przycisku."
                     : Welcome.test == "recording" ? "Nagrywam. Jeszcze kilka sekund."
-                    : Welcome.test == "ready" ? "Teraz naciśnij " + (Welcome.hotkey-problem == "" ? Form.hotkey + " albo " : "") + "„Zapisz klip”."
+                    : Welcome.test == "ready" ? "Teraz naciśnij " + (Welcome.hotkey-problem == "" && App.hotkey != "" ? App.hotkey + " albo " : "") + "„Zapisz klip”."
                     : Welcome.test == "saving" ? "Zapisuję."
                     : "Klip jest w bibliotece.";
             }

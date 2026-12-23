@@ -291,7 +291,7 @@ impl FrameGrabber for NoteGrabber {
 
 #[derive(Clone, Default)]
 struct HotkeyControl {
-    sender: Arc<Mutex<Option<mpsc::Sender<HotkeyAction>>>>,
+    sender: Arc<Mutex<Option<mpsc::Sender<HotkeyEvent>>>>,
     registered: Arc<Mutex<Vec<String>>>,
 }
 struct FakeHotkeys(HotkeyControl);
@@ -299,7 +299,7 @@ impl HotkeyService for FakeHotkeys {
     fn start(
         &mut self,
         bindings: Vec<(Hotkey, HotkeyAction)>,
-        events: mpsc::Sender<HotkeyAction>,
+        events: mpsc::Sender<HotkeyEvent>,
     ) -> Result<Vec<(HotkeyAction, String)>> {
         self.0
             .registered
@@ -573,7 +573,10 @@ async fn games_trigger_records_saves_and_stops() {
 
     // Global hotkey saves a clip labelled with the running game.
     let hotkey = h.hotkeys.sender.lock().unwrap().clone().unwrap();
-    hotkey.send(HotkeyAction::SaveClip).await.unwrap();
+    hotkey
+        .send(HotkeyEvent::Pressed(HotkeyAction::SaveClip))
+        .await
+        .unwrap();
     let saved = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved(_))).await;
     let EngineEvent::ClipSaved(record) = saved else {
         unreachable!()
@@ -601,7 +604,10 @@ async fn games_trigger_records_saves_and_stops() {
 
     // Later the old video is gone and the hotkey says that nothing is recorded.
     wait_for(&h.handle, "empty buffer", |s| s.buffered.is_zero()).await;
-    hotkey.send(HotkeyAction::SaveClip).await.unwrap();
+    hotkey
+        .send(HotkeyEvent::Pressed(HotkeyAction::SaveClip))
+        .await
+        .unwrap();
     let failed = next_event(&mut events, |e| {
         matches!(e, EngineEvent::SaveFailed(_) | EngineEvent::ClipSaved(_))
     })
@@ -1060,7 +1066,7 @@ async fn recorded(events: &mut broadcast::Receiver<EngineEvent>) -> ClipRecord {
 
 async fn press(h: &Harness, action: HotkeyAction) {
     let sender = h.hotkeys.sender.lock().unwrap().clone().unwrap();
-    sender.send(action).await.unwrap();
+    sender.send(HotkeyEvent::Pressed(action)).await.unwrap();
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -1405,6 +1411,34 @@ async fn a_taken_hotkey_does_not_disable_the_others() {
     let reload = Command::ReloadSettings(Box::new(settings));
     h.handle.send(reload).await.unwrap();
     wait_for(&h.handle, "no problems", |s| s.hotkey_problems.is_empty()).await;
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_desktop_may_choose_other_keys_or_have_none() {
+    let mut settings = always();
+    settings.hotkeys.recording = "Shift+F8".into();
+    let h = harness(settings);
+    let s = wait_for(&h.handle, "hotkeys", |s| s.hotkey.is_some()).await;
+    assert_eq!(s.key(HotkeyAction::ToggleRecording), Some("Shift+F8"));
+    let sender = h.hotkeys.sender.lock().unwrap().clone().unwrap();
+    let keys = vec![(HotkeyAction::ToggleRecording, "Meta+R".into())];
+    let configurable = true;
+    let event = HotkeyEvent::Assigned { configurable, keys };
+    sender.send(event).await.unwrap();
+    let s = wait_for(&h.handle, "other keys", |s| s.hotkey.is_none()).await;
+    assert_eq!(s.key(HotkeyAction::ToggleRecording), Some("Meta+R"));
+    assert_eq!(s.hotkeys_by, HotkeyOwner::Desktop { configurable });
+    assert_eq!(s.hotkey_error, None);
+    let event = HotkeyEvent::Unavailable("no portal".into());
+    sender.send(event).await.unwrap();
+    let s = wait_for(&h.handle, "no keys", |s| s.keys.is_empty()).await;
+    assert_eq!(s.hotkeys_by, HotkeyOwner::Nobody);
+    // A command of the desktop does what the hotkey would.
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    let press = Command::Press(HotkeyAction::ToggleRecording);
+    h.handle.send(press).await.unwrap();
+    wait_for(&h.handle, "recording", |s| s.recording.is_some()).await;
     finish(h).await;
 }
 

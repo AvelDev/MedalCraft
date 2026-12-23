@@ -14,7 +14,7 @@ use ::windows::Win32::{
 };
 use medalcraft_core::{
     Error, Result,
-    hotkey::{Hotkey, HotkeyAction, HotkeyService},
+    hotkey::{Hotkey, HotkeyAction, HotkeyEvent, HotkeyService},
 };
 use std::{sync::mpsc as std_mpsc, thread::JoinHandle};
 use tokio::sync::mpsc;
@@ -47,7 +47,7 @@ impl HotkeyService for WindowsHotkeys {
     fn start(
         &mut self,
         bindings: Vec<(Hotkey, HotkeyAction)>,
-        events: mpsc::Sender<HotkeyAction>,
+        events: mpsc::Sender<HotkeyEvent>,
     ) -> Result<Vec<(HotkeyAction, String)>> {
         self.stop();
         let (ready_tx, ready_rx) = std_mpsc::channel();
@@ -86,7 +86,7 @@ impl HotkeyService for WindowsHotkeys {
                     if msg.message == WM_HOTKEY {
                         let index = msg.wParam.0.saturating_sub(1);
                         if let Some((_, action)) = bindings.get(index) {
-                            let _ = events.try_send(*action);
+                            let _ = events.try_send(HotkeyEvent::Pressed(*action));
                         }
                     }
                 }

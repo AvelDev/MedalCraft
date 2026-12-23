@@ -746,7 +746,7 @@ export component LibraryView inherits Rectangle {
                 title: Lib.filtered || Lib.query != "" ? "Nic nie pasuje" : Lib.section == "trash" ? "Kosz jest pusty" : Lib.section == "all" ? "Nie ma jeszcze klipów" : "Pusto";
                 text: Lib.filtered || Lib.query != "" ? "Zmień filtry albo wyszukiwane słowo."
                     : Lib.section == "trash" ? "Usunięte klipy trafią tutaj."
-                    : Lib.section == "all" ? "W trakcie gry naciśnij " + App.hotkey + ", a ostatnie chwile zapiszą się jako klip."
+                    : Lib.section == "all" ? "W trakcie gry " + (App.hotkey == "" ? "użyj przycisku na górnym pasku" : "naciśnij " + App.hotkey) + ", a ostatnie chwile zapiszą się jako klip."
                     : Lib.section == "recordings" ? "Zacznij długie nagranie przyciskiem na górnym pasku" + (App.recording-hotkey == "" ? "." : " albo skrótem " + App.recording-hotkey + ".")
                     : Lib.section == "screenshots" ? (App.screenshot-hotkey == "" ? "Zrób zrzut z menu nagrywania na górnym pasku." : "W trakcie gry naciśnij " + App.screenshot-hotkey + ".")
                     : Lib.section == "drafts" ? "Niezapisane zmiany z edytora pojawią się tutaj."

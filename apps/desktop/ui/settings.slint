@@ -160,6 +160,44 @@ export component HotkeyBox inherits Rectangle {
     }
 }
 
+// Keys of the application, keys that the desktop chose, or a command for keys of the desktop.
+export component Keys inherits Rectangle {
+    in property <string> label;
+    in-out property <string> value;
+    in property <bool> optional;
+    in property <string> assigned;
+    in property <string> command;
+    width: 260px;
+    height: 40px;
+    if Form.keys-by == "application": HotkeyBox {
+        label: root.label;
+        optional: root.optional;
+        value <=> root.value;
+    }
+    if Form.keys-by == "desktop": Rectangle {
+        border-radius: T.r;
+        background: T.up;
+        accessible-role: text;
+        accessible-label: root.label + ": " + (root.assigned == "" ? "brak skrótu" : root.assigned);
+        Txt {
+            width: 100%;
+            height: 100%;
+            horizontal-alignment: center;
+            text: root.assigned == "" ? "Brak skrótu" : root.assigned;
+            color: root.assigned == "" ? T.tx3 : T.tx;
+            font-weight: 600;
+            overflow: elide;
+        }
+    }
+    if Form.keys-by == "nobody": HorizontalLayout {
+        alignment: end;
+        Btn {
+            text: "Kopiuj polecenie";
+            clicked => { Form.copy-text(root.command); }
+        }
+    }
+}
+
 component DiskUse inherits VerticalLayout {
     property <[color]> colors: [T.pri, T.warn, T.tx3];
     padding-top: 10px;
@@ -556,29 +594,47 @@ export component SettingsView inherits Rectangle {
                 }
             }
             if Form.section == "keys": VerticalLayout {
+                if Form.keys-by == "desktop": Row {
+                    title: "Klawisze wybiera system";
+                    text: Form.keys-configurable ? "Ten pulpit sam przydziela skróty i pamięta je. Zmienisz je w jego oknie." : "Ten pulpit sam przydziela skróty i pamięta je. Zmienisz je w ustawieniach systemu, w części o skrótach klawiszowych.";
+                    if Form.keys-configurable: Btn {
+                        text: "Zmień skróty";
+                        clicked => { Form.configure-keys(); }
+                    }
+                }
+                if Form.keys-by == "nobody": Row {
+                    title: "Skróty ustawisz w systemie";
+                    text: "Ten pulpit nie daje aplikacjom skrótów. W jego ustawieniach klawiatury dodaj własny skrót i wklej polecenie. Działa, gdy MedalCraft jest uruchomiony.";
+                }
                 Row {
                     title: "Zapisz klip";
-                    text: "Działa także wtedy, gdy gra jest na pierwszym planie. Kliknij pole i naciśnij nowy skrót.";
-                    HotkeyBox {
+                    text: Form.keys-by == "nobody" ? Form.clip-command : "Działa także wtedy, gdy gra jest na pierwszym planie." + (Form.keys-by == "application" ? " Kliknij pole i naciśnij nowy skrót." : "");
+                    Keys {
                         label: "Skrót zapisu klipu";
+                        assigned: Form.clip-key;
+                        command: Form.clip-command;
                         value <=> Form.hotkey;
                     }
                 }
                 Row {
                     title: "Długie nagranie";
-                    text: "Zaczyna i kończy nagranie bez limitu długości.";
-                    HotkeyBox {
+                    text: Form.keys-by == "nobody" ? Form.recording-command : "Zaczyna i kończy nagranie bez limitu długości.";
+                    Keys {
                         label: "Skrót długiego nagrania";
                         optional: true;
+                        assigned: Form.recording-key;
+                        command: Form.recording-command;
                         value <=> Form.recording-hotkey;
                     }
                 }
                 Row {
                     title: "Zrzut ekranu";
-                    text: "Zapisuje obraz PNG w pełnej rozdzielczości, także gdy nic się nie nagrywa.";
-                    HotkeyBox {
+                    text: Form.keys-by == "nobody" ? Form.screenshot-command : "Zapisuje obraz PNG w pełnej rozdzielczości, także gdy nic się nie nagrywa.";
+                    Keys {
                         label: "Skrót zrzutu ekranu";
                         optional: true;
+                        assigned: Form.screenshot-key;
+                        command: Form.screenshot-command;
                         value <=> Form.screenshot-hotkey;
                     }
                 }

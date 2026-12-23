@@ -1,6 +1,6 @@
 //! Named objects of the logon session: a mutex as the lock, two semaphores as the
 //! question ("show the window") and the answer. Counting keeps several starts apart.
-use crate::instance::{Instance, Show, Start};
+use crate::instance::{Answer, Instance, Pressed, Request, Start};
 use ::windows::Win32::{
     Foundation::{
         CloseHandle, HANDLE, WAIT_ABANDONED, WAIT_ABANDONED_0, WAIT_FAILED, WAIT_OBJECT_0,
@@ -12,6 +12,7 @@ use ::windows::Win32::{
     UI::WindowsAndMessaging::{ASFW_ANY, AllowSetForegroundWindow},
 };
 use ::windows::core::{HSTRING, Result};
+use medalcraft_core::hotkey::HotkeyAction;
 use std::{
     io,
     sync::{
@@ -68,7 +69,7 @@ pub struct Lock {
 }
 
 impl Lock {
-    pub fn listen(&mut self, show: Show) -> io::Result<()> {
+    pub fn listen(&mut self, answer: Answer) -> io::Result<()> {
         let s = Arc::clone(&self.signals);
         let thread = std::thread::Builder::new().name("medalcraft-instance".into());
         self.listener = Some(thread.spawn(move || {
@@ -78,7 +79,7 @@ impl Lock {
                 if woken != WAIT_OBJECT_0 || s.end.load(Ordering::Acquire) {
                     break;
                 }
-                if show() {
+                if answer(Request::Show) {
                     s.shown.add_one();
                 }
             }
@@ -97,6 +98,11 @@ impl Drop for Lock {
         // SAFETY: this thread owns the mutex and the handle is still open.
         let _ = unsafe { ReleaseMutex(self.mutex) };
     }
+}
+
+/// The hotkeys of Windows always work, so nobody needs commands instead of them.
+pub fn press(_key: &str, _action: HotkeyAction) -> io::Result<Pressed> {
+    Err(io::ErrorKind::Unsupported.into())
 }
 
 pub fn start(key: &str, patience: Option<Duration>) -> io::Result<Start> {

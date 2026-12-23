@@ -134,15 +134,48 @@ pub enum HotkeyAction {
     TakeScreenshot,
 }
 
+impl HotkeyAction {
+    pub const ALL: [Self; 3] = [Self::SaveClip, Self::ToggleRecording, Self::TakeScreenshot];
+}
+
+/// Who decides which keys do what.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum HotkeyOwner {
+    /// The settings of the application.
+    #[default]
+    Application,
+    /// The desktop, which took the settings only as a proposal (Wayland).
+    Desktop {
+        /// It can show a window where the user changes them.
+        configurable: bool,
+    },
+    /// The user, who may bind the commands of the application to keys of the desktop.
+    Nobody,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum HotkeyEvent {
+    Pressed(HotkeyAction),
+    /// The desktop chose the keys, now or later. An action that is missing has none.
+    Assigned {
+        configurable: bool,
+        keys: Vec<(HotkeyAction, String)>,
+    },
+    /// Found out after the start: this desktop has no global hotkeys.
+    Unavailable(String),
+}
+
 /// Registers global hotkeys and forwards presses. Implementations own their OS thread.
 pub trait HotkeyService: Send {
     /// Returns the hotkeys that could not be registered; the others work.
     fn start(
         &mut self,
         bindings: Vec<(Hotkey, HotkeyAction)>,
-        events: mpsc::Sender<HotkeyAction>,
+        events: mpsc::Sender<HotkeyEvent>,
     ) -> Result<Vec<(HotkeyAction, String)>>;
     fn stop(&mut self);
+    /// Open the window of the desktop where the user changes the keys.
+    fn configure(&mut self) {}
 }
 
 /// Used where global hotkeys are unavailable (e.g. Wayland without portal support).
@@ -153,7 +186,7 @@ impl HotkeyService for NoHotkeys {
     fn start(
         &mut self,
         _: Vec<(Hotkey, HotkeyAction)>,
-        _: mpsc::Sender<HotkeyAction>,
+        _: mpsc::Sender<HotkeyEvent>,
     ) -> Result<Vec<(HotkeyAction, String)>> {
         Err(Error::unsupported("global hotkeys on this platform"))
     }
