@@ -1,6 +1,6 @@
 //! Sample data of the planned community part. Games, people and numbers are made up;
 //! nothing here is stored or sent.
-use super::{Comment, Demo, GameChip, Icons, MainWindow, Person, Post, model};
+use super::{Comment, Demo, GameChip, Icons, MainWindow, Post, model};
 use slint::{Color, ComponentHandle, Image, Model};
 
 /// (name, colour)
@@ -270,19 +270,6 @@ const COMMENTS: [(&str, &str, usize, &str, &str); 10] = [
     ),
 ];
 
-/// (name, avatar, online, activity, friend)
-const PEOPLE: [(&str, usize, bool, &str, bool); 9] = [
-    ("Lira_", 2, true, "gra w Trzy Wieże", true),
-    ("Borsuk", 0, true, "gra w Północ", true),
-    ("Majka", 3, true, "gra w Rdzeń", true),
-    ("tofik", 4, true, "online", true),
-    ("Zefir", 7, false, "2 godz. temu", true),
-    ("Wektor", 6, false, "wczoraj", true),
-    ("nocna_zmiana", 5, false, "zaprasza do znajomych", false),
-    ("grubyzolw", 8, false, "zaprasza do znajomych", false),
-    ("Iskra", 9, true, "zaproszenie wysłane", false),
-];
-
 const FOLLOWED: [&str; 3] = ["Majka", "Borsuk", "Lira_"];
 
 fn colour(rgb: u32) -> Color {
@@ -331,18 +318,6 @@ impl Community {
                     name: (*name).into(),
                     icon: icon.clone(),
                     color: colour(*rgb),
-                })
-                .collect(),
-        ));
-        demo.set_people(model(
-            PEOPLE
-                .iter()
-                .map(|p| Person {
-                    name: p.0.into(),
-                    avatar: avatars[p.1].clone(),
-                    online: p.2,
-                    activity: p.3.into(),
-                    friend: p.4,
                 })
                 .collect(),
         ));

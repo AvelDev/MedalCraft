@@ -7,8 +7,10 @@ mod account;
 mod broken;
 mod demo;
 mod editor;
+mod friends;
 mod overlay;
 mod player;
+mod presence;
 mod settings;
 mod shelf;
 mod sound;
@@ -22,6 +24,7 @@ pub(crate) use text::clips_label;
 use chrono::Local;
 use editor::Editing;
 use medalcraft_core::{
+    community::RelationChange,
     config::Settings,
     edit::ClipEdit,
     hotkey::HotkeyAction,
@@ -323,6 +326,7 @@ struct Gui {
     editing: Option<Editing>,
     community: demo::Community,
     account: account::Session,
+    friends: friends::Friends,
 
     toasts: Rc<VecModel<Toast>>,
     next_toast: i32,
@@ -534,6 +538,7 @@ impl Gui {
         self.show_in_tray(&s);
         if self.hidden {
             self.unseen = Some(s);
+            self.refresh_status();
             return;
         }
         let app = self.ui.global::<App>();
@@ -596,6 +601,7 @@ impl Gui {
         self.follow_keys(&s);
 
         let old = std::mem::replace(&mut self.status, s);
+        self.refresh_status();
         let new = &self.status;
         if old.usage != new.usage {
             self.refresh_storage();
@@ -990,6 +996,7 @@ impl Gui {
         edit.set_open(false);
         match place.view.as_str() {
             "clip" => self.open_player(&place.clip),
+            "friends" => self.load_friends(),
             "editor" if !place.clip.is_empty() => self.open_editor(&place.clip),
             // Trial encodings wake the graphics card, so not at every start.
             "settings" if !std::mem::replace(&mut self.probed, true) => {
@@ -1588,6 +1595,15 @@ impl Gui {
             "empty-trash" => self.send(Command::EmptyTrash),
             "cleanup" => self.save_form(true),
             "delete-account" => self.delete_account(),
+            "remove-friend" | "block" => {
+                let change = match kind.as_str() {
+                    "block" => RelationChange::Block,
+                    _ => RelationChange::Remove,
+                };
+                if let Some(id) = subject.first() {
+                    self.change_friend(change, id);
+                }
+            }
             "tray" => self.close_to_tray(),
             _ => {}
         }
@@ -1989,6 +2005,7 @@ fn connect(ui: &MainWindow) {
     editor::connect(ui);
     settings::connect(ui);
     account::connect(ui);
+    friends::connect(ui);
     welcome::connect(ui);
     tray::connect(ui);
 }
@@ -2149,6 +2166,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     let mut gui = Gui {
         community: demo::Community::new(&ui),
         account: account::Session::default(),
+        friends: friends::Friends::default(),
         ui: ui.clone_strong(),
         runtime: runtime.handle().clone(),
         engine: None,
@@ -2232,6 +2250,10 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     ui.hide()?;
 
     with(Gui::leave);
+    let presence = GUI.with(|g| g.borrow_mut().as_mut()?.take_presence());
+    if let Some(presence) = presence {
+        runtime.block_on(presence.stop());
+    }
     let engine = GUI.with(|g| {
         let gui = g.borrow_mut().take()?;
         gui.engine.zip(gui.engine_task)

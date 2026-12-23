@@ -29,6 +29,7 @@ rfd = { workspace = true, optional = true }
 raw-window-handle = { workspace = true, optional = true }
 
 [dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
 tempfile.workspace = true
 
 [build-dependencies]

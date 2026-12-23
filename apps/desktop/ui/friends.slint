@@ -1,0 +1,235 @@
+// Friends on the server from the settings. No sample data.
+import { ScrollView } from "std-widgets.slint";
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { App, Friends, Friend } from "state.slint";
+import { Txt, Icon, Btn, IconBtn, Pill, Field, Empty, Menu } from "widgets.slint";
+import { StatusRow } from "account.slint";
+
+component More inherits IconBtn {
+    in property <Friend> person;
+    icon: Icons.ellipsis-vertical;
+    label: "Więcej: " + person.nick;
+    enabled: !Friends.busy;
+    clicked => { menu.show(); }
+    menu := Menu {
+        x: root.width - self.width;
+        y: root.height + 4px;
+        by-key: root.by-key;
+        items: root.person.state == "friend" ? [
+            { id: "remove", text: "Usuń ze znajomych" },
+            { id: "block", text: "Zablokuj", danger: true },
+        ] : [{ id: "block", text: "Zablokuj", danger: true }];
+        picked(action) => { Friends.act(action, root.person.id); }
+    }
+}
+
+component FriendRow inherits Rectangle {
+    in property <Friend> person;
+    height: 64px;
+    accessible-role: groupbox;
+    accessible-label: person.nick + ", " + person.note;
+    HorizontalLayout {
+        spacing: 12px;
+        Rectangle {
+            width: 42px;
+            Rectangle {
+                width: 42px;
+                height: 42px;
+                border-radius: 21px;
+                background: T.up2;
+                Txt {
+                    width: 100%;
+                    height: 100%;
+                    text: root.person.initial;
+                    font-size: 17px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                }
+            }
+            if root.person.online: Rectangle {
+                x: 31px;
+                y: parent.height / 2 + 10px;
+                width: 13px;
+                height: 13px;
+                border-radius: 6.5px;
+                border-width: 2px;
+                border-color: T.bg;
+                background: T.ok;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Txt {
+                text: root.person.nick;
+                font-weight: 600;
+            }
+            Txt {
+                text: root.person.note;
+                font-size: 13px;
+                color: root.person.online ? T.ok : T.tx2;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                spacing: 8px;
+                if root.person.state == "received": Btn {
+                    kind: "pri";
+                    text: "Przyjmij";
+                    label: "Przyjmij zaproszenie: " + root.person.nick;
+                    min-width: self.preferred-width;
+                    enabled: !Friends.busy;
+                    clicked => { Friends.act("accept", root.person.id); }
+                }
+                if root.person.state == "received": Btn {
+                    text: "Odrzuć";
+                    label: "Odrzuć zaproszenie: " + root.person.nick;
+                    min-width: self.preferred-width;
+                    enabled: !Friends.busy;
+                    clicked => { Friends.act("decline", root.person.id); }
+                }
+                if root.person.state == "sent": Btn {
+                    text: "Cofnij";
+                    label: "Cofnij zaproszenie: " + root.person.nick;
+                    min-width: self.preferred-width;
+                    enabled: !Friends.busy;
+                    clicked => { Friends.act("cancel", root.person.id); }
+                }
+                if root.person.state == "blocked": Btn {
+                    text: "Odblokuj";
+                    label: "Odblokuj: " + root.person.nick;
+                    min-width: self.preferred-width;
+                    enabled: !Friends.busy;
+                    clicked => { Friends.act("unblock", root.person.id); }
+                }
+                if root.person.state != "blocked": More { person: root.person; }
+            }
+        }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: T.line;
+    }
+}
+
+component Refresh inherits Btn {
+    icon: Icons.refresh-cw;
+    text: Friends.busy ? "Pobieram…" : "Odśwież";
+    enabled: !Friends.busy;
+    clicked => { Friends.refresh(); }
+}
+
+export component FriendsView inherits Rectangle {
+    if Friends.state == "off" || Friends.state == "missing" || Friends.state == "out" || Friends.state == "new": Empty {
+        icon: Icons.users;
+        title: Friends.state == "off" ? "Społeczność jest wyłączona" : Friends.state == "missing" ? "Ta wersja nie obsługuje kont" : Friends.state == "new" ? "Dokończ zakładanie konta" : "Zaloguj się, żeby mieć znajomych";
+        text: Friends.state == "off" ? "Znajomi wymagają serwera i konta. Adres serwera wpiszesz w ustawieniach. Nagrywanie i biblioteka działają bez tego." : Friends.state == "missing" ? "Nagrywanie i biblioteka działają bez zmian." : Friends.state == "new" ? "Wybierz nick i wpisz zaproszenie w ustawieniach." : "Konto jest opcjonalne. Nagrywanie i biblioteka działają bez niego.";
+        if Friends.state != "missing": Btn {
+            kind: "pri";
+            text: "Otwórz ustawienia konta";
+            clicked => { Friends.set-up(); }
+        }
+    }
+    if Friends.state == "loading": Empty {
+        icon: Icons.users;
+        title: "Pobieram listę znajomych…";
+    }
+    if Friends.state == "problem": Empty {
+        icon: Icons.triangle-alert;
+        title: "Nie udało się pobrać listy";
+        text: Friends.problem + " Nagrywanie i biblioteka działają dalej.";
+        Btn {
+            text: "Spróbuj ponownie";
+            icon: Icons.refresh-cw;
+            enabled: !Friends.busy;
+            clicked => { Friends.refresh(); }
+        }
+    }
+    if Friends.state == "ready": ScrollView {
+        content-width: self.visible-width;
+        content-height: page.preferred-height;
+        page := VerticalLayout {
+            padding: 24px;
+            padding-top: 18px;
+            spacing: 12px;
+            alignment: start;
+            HorizontalLayout {
+                Txt {
+                    text: "Znajomi";
+                    font-size: 22px;
+                    font-weight: 600;
+                    horizontal-stretch: 1;
+                }
+                Refresh { }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                Field {
+                    horizontal-stretch: 1;
+                    max-width: 360px;
+                    icon: Icons.user-plus;
+                    placeholder: "Cały nick osoby";
+                    label: "Nick osoby, którą zapraszasz";
+                    text <=> Friends.nick;
+                    accepted => { Friends.invite(); }
+                    escaped => { App.release-focus(); }
+                }
+                Btn {
+                    kind: "pri";
+                    text: "Zaproś";
+                    enabled: !Friends.busy && Friends.nick != "";
+                    clicked => { Friends.invite(); }
+                }
+                Rectangle { horizontal-stretch: 1; }
+            }
+            if Friends.problem != "": Txt {
+                text: Friends.problem;
+                color: T.bad;
+                wrap: word-wrap;
+                accessible-role: text;
+                accessible-label: self.text;
+            }
+            StatusRow { }
+            HorizontalLayout {
+                spacing: 4px;
+                alignment: start;
+                Pill {
+                    text: "Wszyscy";
+                    count: Friends.count-all;
+                    checked: Friends.tab == 0;
+                    clicked => { Friends.pick-tab(0); }
+                }
+                Pill {
+                    text: "Online";
+                    count: Friends.fresh ? Friends.count-online : -1;
+                    checked: Friends.tab == 1;
+                    clicked => { Friends.pick-tab(1); }
+                }
+                Pill {
+                    text: "Zaproszenia";
+                    count: Friends.count-waiting;
+                    checked: Friends.tab == 2;
+                    clicked => { Friends.pick-tab(2); }
+                }
+                Pill {
+                    text: "Zablokowani";
+                    count: Friends.count-blocked;
+                    checked: Friends.tab == 3;
+                    clicked => { Friends.pick-tab(3); }
+                }
+            }
+            VerticalLayout {
+                for p in Friends.people: FriendRow { person: p; }
+            }
+            if Friends.people.length == 0: Txt {
+                height: 64px;
+                text: Friends.tab == 0 ? "Nie masz jeszcze znajomych. Zaproś kogoś po nicku." : Friends.tab == 1 ? (Friends.fresh ? "Nikt nie pokazuje teraz, że jest online." : "Nie wiadomo, kto jest online.") : Friends.tab == 2 ? "Żadne zaproszenie nie czeka." : "Nikt nie jest zablokowany.";
+                color: T.tx2;
+            }
+        }
+    }
+}

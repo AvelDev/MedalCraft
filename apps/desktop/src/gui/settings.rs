@@ -355,7 +355,12 @@ impl Gui {
 
     /// `confirmed`: the user has seen what the automatic clean-up deletes.
     pub(super) fn save_form(&mut self, confirmed: bool) {
-        let updated = self.read_form();
+        let mut updated = self.read_form();
+        let moved = !self.settings.community.same_server(&updated.community);
+        if moved {
+            // Switched on for another account.
+            updated.community.status = false;
+        }
         if let Some(hotkey) = updated.repeated_hotkey() {
             let text = format!("Skrót {hotkey} jest ustawiony dla dwóch czynności.");
             self.ui.global::<Form>().set_error(text.into());
@@ -383,7 +388,6 @@ impl Gui {
             self.ui.global::<Form>().set_error(text.into());
             return;
         }
-        let moved = self.settings.community != updated.community;
         self.settings = updated.clone();
         if moved {
             self.change_server();
@@ -399,8 +403,11 @@ impl Gui {
         if !community {
             // Views that no longer exist must not come back through the history.
             let here = self.place();
-            self.history
-                .retain(|p| !["friends", "profile", "post"].contains(&p.view.as_str()));
+            let friends = self.settings.community.is_set();
+            self.history.retain(|p| match p.view.as_str() {
+                "friends" => friends,
+                view => !["profile", "post"].contains(&view),
+            });
             self.at = self.history.iter().rposition(|p| *p == here).unwrap_or(0);
             if self.history.is_empty() {
                 self.history.push(Place::new("home", ""));

@@ -48,6 +48,7 @@ impl Gui {
     pub(super) fn change_server(&mut self) {
         self.account.cancel.cancel();
         self.account.visit += 1;
+        self.account.server = None;
         self.forget_account();
         let view = self.view();
         view.set_terms_text(TERMS.trim_end().into());
@@ -66,6 +67,8 @@ impl Gui {
             None if community.is_set() => "missing",
             None => "off",
         });
+        self.forget_friends();
+        self.follow_status();
         if self.ui.global::<App>().get_view() == "settings"
             && self.ui.global::<Form>().get_section() == "account"
         {
@@ -74,7 +77,8 @@ impl Gui {
     }
 
     /// What belongs to the person who was signed in.
-    fn forget_account(&self) {
+    fn forget_account(&mut self) {
+        self.forget_friends();
         let view = self.view();
         view.set_nick(SharedString::default());
         view.set_initial(SharedString::default());
@@ -86,8 +90,31 @@ impl Gui {
         view.set_avatar(Image::default());
     }
 
-    /// Ask the server in the background, then continue on the UI thread.
+    pub(super) fn has_server(&self) -> bool {
+        self.account.server.is_some()
+    }
+
+    pub(super) fn server(&self) -> Option<Arc<dyn Community>> {
+        self.account.server.clone()
+    }
+
     fn ask<T: Send + 'static, F>(
+        &self,
+        question: impl FnOnce(Arc<dyn Community>) -> F,
+        then: impl FnOnce(&mut Gui, CommunityResult<T>) + Send + 'static,
+    ) where
+        F: Future<Output = CommunityResult<T>> + Send + 'static,
+    {
+        self.view().set_busy(true);
+        self.view().set_problem(SharedString::default());
+        self.ask_quietly(question, |g, answer| {
+            g.view().set_busy(false);
+            then(g, answer);
+        });
+    }
+
+    /// Ask the server in the background, then continue on the UI thread.
+    pub(super) fn ask_quietly<T: Send + 'static, F>(
         &self,
         question: impl FnOnce(Arc<dyn Community>) -> F,
         then: impl FnOnce(&mut Gui, CommunityResult<T>) + Send + 'static,
@@ -97,15 +124,12 @@ impl Gui {
         let Some(server) = &self.account.server else {
             return;
         };
-        self.view().set_busy(true);
-        self.view().set_problem(SharedString::default());
         let visit = self.account.visit;
         let question = question(Arc::clone(server));
         self.runtime.spawn(async move {
             let answer = question.await;
             post(move |g| {
                 if g.account.visit == visit {
-                    g.view().set_busy(false);
                     then(g, answer);
                 }
             });
@@ -177,17 +201,21 @@ impl Gui {
         }
     }
 
-    fn account_problem(&mut self, e: &CommunityError) {
+    pub(super) fn account_problem(&mut self, e: &CommunityError) {
         tracing::info!(error = %e, "community");
-        let gone = matches!(e, CommunityError::SignedOut)
-            || matches!(e, CommunityError::Refused(code) if code == "deleted");
-        if gone {
-            self.forget_account();
+        if e.is_gone() {
+            self.end_account();
             self.account_state("out");
         } else if self.view().get_state() == "loading" {
             self.account_state("problem");
         }
         self.view().set_problem(text::community(e).into());
+    }
+
+    /// The switch of the status belonged to that person.
+    fn end_account(&mut self) {
+        self.keep_status_switch(false);
+        self.forget_account();
     }
 
     fn sign_in(&mut self) {
@@ -282,10 +310,17 @@ impl Gui {
     }
 
     fn sign_out(&mut self) {
+        let presence = self.take_presence();
         self.ask(
-            |c| async move { c.sign_out().await },
+            |c| async move {
+                // While there is still a session for it.
+                if let Some(presence) = presence {
+                    presence.stop().await;
+                }
+                c.sign_out().await
+            },
             |g, answer| {
-                g.forget_account();
+                g.end_account();
                 g.account_state("out");
                 match answer {
                     Ok(()) | Err(CommunityError::SignedOut) => {
@@ -312,15 +347,25 @@ impl Gui {
     }
 
     pub(super) fn delete_account(&mut self) {
+        let presence = self.take_presence();
         self.ask(
-            |c| async move { c.delete().await },
+            |c| async move {
+                // A late signal would come after the removal.
+                if let Some(presence) = presence {
+                    presence.stop().await;
+                }
+                c.delete().await
+            },
             |g, answer| match answer {
                 Ok(()) => {
-                    g.forget_account();
+                    g.end_account();
                     g.account_state("out");
                     g.toast("ok", "Konto usunięte z serwera.", None);
                 }
-                Err(e) => g.account_problem(&e),
+                Err(e) => {
+                    g.account_problem(&e);
+                    g.follow_status();
+                }
             },
         );
     }
@@ -425,7 +470,7 @@ mod tests {
 
     #[test]
     fn the_terms_have_a_version_and_say_that_they_are_a_draft() {
-        assert_eq!(terms_version(), "projekt-1");
+        assert_eq!(terms_version(), "projekt-2");
         assert!(TERMS.starts_with("PROJEKT"));
     }
 

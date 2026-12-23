@@ -1,5 +1,5 @@
 import { T } from "theme.slint";
-import { App, Form, Account } from "state.slint";
+import { App, Form, Account, Friends } from "state.slint";
 import { Txt, Btn, Switch, Field, Row, Head, Note } from "widgets.slint";
 
 component Terms inherits VerticalLayout {
@@ -36,6 +36,17 @@ component Problem inherits VerticalLayout {
         wrap: word-wrap;
         accessible-role: text;
         accessible-label: self.text;
+    }
+}
+
+// The same switch in the settings and among friends.
+export component StatusRow inherits Row {
+    title: "Pokazuj znajomym status";
+    text: Friends.sharing ? "Znajomi widzą, że masz otwarte okno MedalCraft albo grasz, oraz nazwę gry." : "Wyłączone: nazwa gry nie opuszcza tego komputera.";
+    Switch {
+        label: "Pokazuj znajomym status i nazwę gry";
+        on <=> Friends.sharing;
+        toggled => { Friends.toggle-sharing(); }
     }
 }
 
@@ -217,6 +228,7 @@ export component AccountSection inherits VerticalLayout {
                 }
             }
         }
+        StatusRow { }
         Row {
             title: "Zalogowano";
             text: "Serwer: " + Account.server;

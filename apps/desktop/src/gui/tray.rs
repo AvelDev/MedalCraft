@@ -204,6 +204,7 @@ impl Gui {
         if let Err(e) = self.ui.hide() {
             tracing::warn!(error = %e, "window not hidden");
         }
+        self.refresh_status();
         tracing::debug!("window hidden");
     }
 
@@ -219,6 +220,7 @@ impl Gui {
             if let Err(e) = self.ui.show() {
                 tracing::warn!(error = %e, "window not shown");
             }
+            self.refresh_status();
             tracing::debug!("window shown");
         }
         self.ui.window().set_minimized(false);

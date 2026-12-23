@@ -2,7 +2,7 @@
 import { ScrollView } from "std-widgets.slint";
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
-import { App, Lib, Demo, Post, Person, ClipItem } from "state.slint";
+import { App, Lib, Demo, Post, ClipItem } from "state.slint";
 import { Txt, Icon, Press, Btn, IconBtn, Pill, Field, Empty, Corners, Badge } from "widgets.slint";
 import { ClipCard } from "library.slint";
 
@@ -154,46 +154,6 @@ component PostGrid inherits Rectangle {
     }
 }
 
-component PersonLine inherits Rectangle {
-    in property <Person> person;
-    in property <length> size: 34px;
-    HorizontalLayout {
-        spacing: 11px;
-        Rectangle {
-            width: root.size;
-            Image {
-                width: root.size;
-                height: root.size;
-                source: root.person.avatar;
-            }
-            Rectangle {
-                x: root.size - 11px;
-                y: parent.height / 2 + root.size / 2 - 11px;
-                width: 12px;
-                height: 12px;
-                border-radius: 6px;
-                border-width: 2px;
-                border-color: T.shell;
-                background: root.person.online ? T.ok : T.tx3;
-            }
-        }
-        VerticalLayout {
-            alignment: center;
-            spacing: 2px;
-            horizontal-stretch: 1;
-            Txt {
-                text: root.person.name;
-                font-weight: 600;
-            }
-            Txt {
-                text: root.person.activity;
-                font-size: 12.5px;
-                color: root.person.online ? T.ok : T.tx3;
-            }
-        }
-    }
-}
-
 component FreshLine inherits Press {
     in property <ClipItem> item;
     height: 50px;
@@ -257,18 +217,9 @@ export component HomePanel inherits Rectangle {
             height: 58px;
             padding-left: 6px;
             Txt {
-                text: "Znajomi online";
+                text: "Świeże na dysku";
                 font-size: 16px;
                 font-weight: 600;
-                horizontal-stretch: 1;
-            }
-            VerticalLayout {
-                alignment: center;
-                IconBtn {
-                    icon: Icons.users;
-                    tip: "Wszyscy znajomi";
-                    clicked => { App.go("friends"); }
-                }
             }
         }
         Flickable {
@@ -276,27 +227,6 @@ export component HomePanel inherits Rectangle {
             content-height: body.preferred-height;
             body := VerticalLayout {
                 alignment: start;
-                for p in Demo.people: Rectangle {
-                    height: p.online && p.friend ? 52px : 0px;
-                    visible: self.height > 0px;
-                    if p.online && p.friend: PersonLine {
-                        x: 6px;
-                        width: parent.width - 6px;
-                        person: p;
-                    }
-                }
-                Txt {
-                    text: "  Dane przykładowe";
-                    font-size: 12px;
-                    color: T.tx3;
-                    height: 24px;
-                }
-                Txt {
-                    text: "  Świeże na dysku";
-                    font-size: 13px;
-                    color: T.tx2;
-                    height: 44px;
-                }
                 for c[i] in Lib.recent: Rectangle {
                     height: i < 4 ? 50px : 0px;
                     if i < 4: FreshLine {
@@ -461,58 +391,6 @@ export component HomeView inherits Rectangle {
             y: 170px;
             text: "Brak przykładowych klipów z tej gry.";
             color: T.tx2;
-        }
-    }
-}
-
-export component FriendsView inherits Rectangle {
-    property <int> tab;
-    ScrollView {
-        content-width: self.visible-width;
-        content-height: page.preferred-height;
-        page := VerticalLayout {
-            padding: 24px;
-            padding-top: 18px;
-            spacing: 12px;
-            alignment: start;
-            HorizontalLayout {
-                Txt {
-                    text: "Znajomi";
-                    font-size: 22px;
-                    font-weight: 600;
-                    horizontal-stretch: 1;
-                }
-                SampleTag { }
-            }
-            Txt {
-                text: "Tak będzie wyglądać lista znajomych. Zaproszenia i wiadomości wymagają serwera, którego jeszcze nie ma.";
-                color: T.tx2;
-                wrap: word-wrap;
-            }
-            HorizontalLayout {
-                spacing: 4px;
-                alignment: start;
-                for t[i] in ["Wszyscy", "Online", "Zaproszenia"]: Pill {
-                    text: t;
-                    checked: root.tab == i;
-                    clicked => { root.tab = i; }
-                }
-            }
-            for p in Demo.people: Rectangle {
-                property <bool> shown: root.tab == 0 ? p.friend : root.tab == 1 ? p.friend && p.online : !p.friend;
-                height: shown ? 64px : 0px;
-                visible: shown;
-                if root.tab != 2 ? p.friend && (root.tab == 0 || p.online) : !p.friend: PersonLine {
-                    height: 64px;
-                    size: 42px;
-                    person: p;
-                }
-                Rectangle {
-                    y: parent.height - 1px;
-                    height: 1px;
-                    background: T.line;
-                }
-            }
         }
     }
 }

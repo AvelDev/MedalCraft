@@ -109,7 +109,7 @@ export global App {
     in property <int> unread;
     in-out property <bool> fullscreen;
 
-    // "" | rename | albums | new-album | purge | empty-trash | delete-album | delete-account | cleanup | tray
+    // "" | rename | albums | new-album | purge | empty-trash | delete-album | delete-account | remove-friend | block | cleanup | tray
     in-out property <string> dialog;
     in-out property <string> dialog-text;
     in property <string> dialog-subject;
@@ -458,12 +458,44 @@ export global Account {
     callback remove();
 }
 
-export struct Person {
-    name: string,
-    avatar: image,
+export struct Friend {
+    id: string,
+    nick: string,
+    initial: string,
+    // friend | received | sent | blocked
+    state: string,
     online: bool,
-    activity: string,
-    friend: bool,
+    // What to say under the nick
+    note: string,
+}
+
+export global Friends {
+    // off: no server | missing: not in this build | out | new: no profile yet | loading | problem | ready
+    in property <string> state: "off";
+    // Why something did not work
+    in property <string> problem;
+    in property <bool> busy;
+    // People on the chosen tab
+    in property <[Friend]> people;
+    // 0 friends, 1 online, 2 invitations, 3 blocked
+    in property <int> tab;
+    in property <int> count-all;
+    in property <int> count-online;
+    in property <int> count-waiting;
+    in property <int> count-blocked;
+    // It is known who is online.
+    in property <bool> fresh: true;
+    in-out property <string> nick;
+    // The status is shown to friends.
+    in-out property <bool> sharing;
+    callback refresh();
+    callback invite();
+    callback pick-tab(int);
+    // (accept | decline | cancel | remove | block | unblock, person)
+    callback act(string, string);
+    callback toggle-sharing();
+    // Go to the settings of the account.
+    callback set-up();
 }
 
 export struct Post {
@@ -495,14 +527,13 @@ export struct GameChip {
     color: color,
 }
 
-// Planned community part. There is no server: everything here is sample data.
+// Planned home page and profile: everything here is sample data.
 export global Demo {
     in property <[Post]> feed;
     in property <[Post]> mine;
     in-out property <int> tab;
     in property <[GameChip]> games;
     in-out property <int> game: -1;
-    in property <[Person]> people;
     in property <[Comment]> comments;
     in property <Post> post;
     out property <image> banner: @image-url("demo/banner.jpg");
