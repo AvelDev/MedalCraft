@@ -55,7 +55,7 @@ Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
 | 5.5 Paczka dla Linuksa | M | 5.1 | [ ] |
 | 6.1 Projekt serwera i zasady | M | decyzje | [ ] |
 | 6.2 Konta i logowanie | L | 6.1 | [ ] |
-| 6.3 Publikowanie i link do klipu | L | 6.2 | [ ] |
+| 6.3 Publikowanie i link do klipu | L | 1.4, 6.2 | [ ] |
 | 6.4 Feed, polubienia, komentarze | L | 6.3 | [ ] |
 | 6.5 Znajomi i status „w grze” | L | 6.2 | [ ] |
 | 6.6 Moderacja i usuwanie danych | L | 6.3 | [ ] |
