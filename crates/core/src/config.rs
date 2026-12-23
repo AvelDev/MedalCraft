@@ -14,6 +14,7 @@ pub struct Settings {
     pub audio: AudioSettings,
     pub detection: DetectionSettings,
     pub cloud: CloudSettings,
+    pub community: CommunitySettings,
     pub ffmpeg: FfmpegSettings,
     pub ui: UiSettings,
 }
@@ -373,6 +374,57 @@ impl Default for UiSettings {
 
 const CHUNK_ALIGNMENT: u64 = 256 * 1024;
 
+/// Server with the accounts. Both empty = no community and no connections.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct CommunitySettings {
+    /// Address of the Appwrite API, such as `https://example.com/v1`.
+    pub server: String,
+    pub project: String,
+}
+
+impl CommunitySettings {
+    pub fn is_set(&self) -> bool {
+        !self.server.is_empty()
+    }
+
+    fn validate(&self) -> Result<()> {
+        if self.server.is_empty() && self.project.is_empty() {
+            return Ok(());
+        }
+        if self.server.is_empty() || self.project.is_empty() {
+            return Err(Error::config(
+                "community.server and community.project go together",
+            ));
+        }
+        let known = |c: char| c.is_ascii_alphanumeric() || "._-".contains(c);
+        if self.project.len() > 36 || !self.project.chars().all(known) {
+            return Err(Error::config("community.project is not a project ID"));
+        }
+        let (open, rest) = match self.server.split_once("://") {
+            Some(("https", rest)) => (false, rest),
+            Some(("http", rest)) => (true, rest),
+            _ => return Err(Error::config("community.server needs https://")),
+        };
+        let (place, path) = rest.split_once('/').unwrap_or((rest, ""));
+        let (host, port) = place.split_once(':').unwrap_or((place, "443"));
+        let plain = |c: char| c.is_ascii_alphanumeric() || ".-".contains(c);
+        if host.is_empty()
+            || !host.chars().all(plain)
+            || port.parse::<u16>().is_err()
+            || !path.chars().all(|c| known(c) || c == '/')
+            || self.server.ends_with('/')
+        {
+            return Err(Error::config("community.server is not an address"));
+        }
+        // The session would travel readable for everybody on the way.
+        if open && !["localhost", "127.0.0.1"].contains(&host) {
+            return Err(Error::config("community.server needs https://"));
+        }
+        Ok(())
+    }
+}
+
 impl Settings {
     /// Reject values that would make the pipeline misbehave instead of clamping silently.
     /// A hotkey set for two actions. Not an error in the file: a new default may meet a
@@ -478,6 +530,7 @@ impl Settings {
                 "cloud.provider supports only \"google-drive\"",
             ));
         }
+        self.community.validate()?;
         Ok(())
     }
 }
@@ -544,6 +597,49 @@ mod tests {
         assert!(s.validate().is_err());
         s.capture.height = 0;
         s.validate().unwrap();
+    }
+
+    #[test]
+    fn the_address_of_the_community_is_safe() {
+        let valid = |server: &str, project: &str| {
+            let community = CommunitySettings {
+                server: server.into(),
+                project: project.into(),
+            };
+            let s = Settings {
+                community,
+                ..Settings::default()
+            };
+            s.validate().is_ok()
+        };
+        for good in [
+            "https://fra.cloud.appwrite.io/v1",
+            "https://example.com",
+            "https://example.com:8443/a/v1",
+            "http://localhost:8090/v1",
+            "http://127.0.0.1:8090/v1",
+        ] {
+            assert!(valid(good, "medalcraft"), "{good}");
+        }
+        for bad in [
+            "http://example.com/v1",
+            "http://localhost.example.com/v1",
+            "http://localhost@example.com/v1",
+            "https://user:password@example.com/v1",
+            "https://example.com/v1?x=1",
+            "https://example.com/v1#x",
+            "https://example.com/v1/",
+            "https://exa mple.com",
+            "https://",
+            "file:///c:/x",
+            "example.com",
+        ] {
+            assert!(!valid(bad, "medalcraft"), "{bad}");
+        }
+        assert!(valid("", ""));
+        assert!(!valid("", "medalcraft"));
+        assert!(!valid("https://example.com/v1", ""));
+        assert!(!valid("https://example.com/v1", "a/b"));
     }
 
     #[test]

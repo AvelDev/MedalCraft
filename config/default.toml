@@ -56,6 +56,10 @@ max_parallel_uploads = 1     # reserved; clips are uploaded one at a time
 client_id = ""               # or MEDALCRAFT_GOOGLE_CLIENT_ID
 folder_name = "MedalCraft"
 
+[community]                  # accounts; both empty = nothing connects to any server
+server = ""                  # Appwrite API, e.g. "https://example.com/v1"
+project = ""                 # project ID on that server
+
 [ffmpeg]
 path = ""                    # empty = MEDALCRAFT_FFMPEG, the program folder or PATH
 

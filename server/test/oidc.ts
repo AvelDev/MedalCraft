@@ -1,5 +1,4 @@
 // A sign-in provider for tests on this computer: it lets everybody in as the person chosen last. Never deployed.
-// On its own: node test/oidc.ts — then the application can be tried without Discord.
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import { project } from "../scripts/env.ts";
@@ -44,10 +43,6 @@ export async function start() {
     } else if (url.pathname === "/userinfo") {
       const token = (req.headers.authorization ?? "").replace("Bearer ", "");
       json(200, JSON.parse(Buffer.from(token, "base64url").toString()));
-    } else if (url.pathname === "/next" && req.method === "POST") {
-      const wanted = JSON.parse(body) as Partial<Person>;
-      current = { ...person(wanted.name ?? "Test"), ...wanted };
-      json(200, current);
     } else {
       json(404, {});
     }
@@ -69,10 +64,4 @@ export async function start() {
       await new Promise((done) => server.close(done));
     },
   };
-}
-
-if (import.meta.main) {
-  const provider = await start();
-  console.log(`Test provider at http://127.0.0.1:${PORT}. Start the application with MEDALCRAFT_TEST_SIGN_IN=oidc.`);
-  process.on("SIGINT", () => void provider.stop());
 }

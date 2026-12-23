@@ -2,7 +2,7 @@
 //! only in the credential store. Endpoints are configurable for tests.
 use crate::{
     credentials::CredentialStore,
-    oauth::{LoopbackListener, Pkce, encode, new_state},
+    oauth::{LoopbackListener, Pkce, encode, new_state, open_browser},
 };
 use async_trait::async_trait;
 use medalcraft_core::{Error, Result, cloud::*};
@@ -53,10 +53,7 @@ impl GoogleDriveConfig {
             upload_base: "https://www.googleapis.com".into(),
             folder_name: folder_name.into(),
             sign_in_timeout: Duration::from_secs(300),
-            open_browser: Arc::new(|url| {
-                open::that_detached(url)
-                    .map_err(|e| Error::backend(format!("cannot open browser: {e}")))
-            }),
+            open_browser: Arc::new(open_browser),
         }
     }
 }

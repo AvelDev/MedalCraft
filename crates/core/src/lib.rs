@@ -3,6 +3,7 @@
 pub mod audio;
 pub mod clock;
 pub mod cloud;
+pub mod community;
 pub mod config;
 pub mod detection;
 pub mod edit;

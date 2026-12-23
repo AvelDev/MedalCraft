@@ -52,7 +52,7 @@ pub fn encode(value: &str) -> String {
     out
 }
 
-fn decode(value: &str) -> String {
+pub(crate) fn decode(value: &str) -> String {
     let bytes = value.as_bytes();
     let hex = |b: u8| (b as char).to_digit(16).map(|d| d as u8);
     let mut out = Vec::with_capacity(bytes.len());
@@ -108,20 +108,40 @@ impl LoopbackListener {
     }
 
     /// Wait for the redirect, verify `state`, return the authorization code.
-    /// Unrelated requests (favicon, probes) are answered and ignored.
     pub async fn wait_for_code(
         self,
         expected_state: &str,
         timeout: Duration,
         cancel: CancellationToken,
     ) -> Result<String> {
+        match self.wait(expected_state, "code", timeout, cancel).await? {
+            Answer::Accepted(mut params) => params
+                .remove("code")
+                .ok_or_else(|| Error::PermissionDenied("missing authorization code".into())),
+            Answer::Denied(e) => Err(Error::PermissionDenied(format!(
+                "authorization denied: {e}"
+            ))),
+            Answer::Forged => Err(Error::PermissionDenied(
+                "OAuth state mismatch; sign-in rejected".into(),
+            )),
+            Answer::TimedOut => Err(Error::PermissionDenied("sign-in timed out".into())),
+        }
+    }
+
+    /// Wait for a request with `key` or `error` and check its `state`.
+    /// Unrelated requests (favicon, probes) are answered and ignored.
+    pub async fn wait(
+        self,
+        expected_state: &str,
+        key: &str,
+        timeout: Duration,
+        cancel: CancellationToken,
+    ) -> Result<Answer> {
         let deadline = tokio::time::Instant::now() + timeout;
         loop {
             let accept = tokio::select! {
                 _ = cancel.cancelled() => return Err(Error::Cancelled),
-                _ = tokio::time::sleep_until(deadline) => {
-                    return Err(Error::PermissionDenied("sign-in timed out".into()));
-                }
+                _ = tokio::time::sleep_until(deadline) => return Ok(Answer::TimedOut),
                 a = self.listener.accept() => a?,
             };
             let (mut stream, _) = accept;
@@ -137,16 +157,8 @@ impl LoopbackListener {
                 .and_then(|l| l.split_whitespace().next())
                 .unwrap_or("");
             let query = target.split_once('?').map_or("", |(_, q)| q);
-            let params = parse_query(query);
-            let respond = |ok: bool| {
-                let body = if ok { PAGE_OK } else { PAGE_ERR };
-                format!(
-                    "HTTP/1.1 {}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-                    if ok { "200 OK" } else { "400 Bad Request" },
-                    body.len()
-                )
-            };
-            if !params.contains_key("code") && !params.contains_key("error") {
+            let mut params = parse_query(query);
+            if !params.contains_key(key) && !params.contains_key("error") {
                 let _ = stream
                     .write_all(
                         b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
@@ -154,22 +166,45 @@ impl LoopbackListener {
                     .await;
                 continue;
             }
-            let state_ok = params.get("state").map(String::as_str) == Some(expected_state);
-            let result = match (params.get("code"), params.get("error"), state_ok) {
-                (_, _, false) => Err(Error::PermissionDenied(
-                    "OAuth state mismatch; sign-in rejected".into(),
-                )),
-                (_, Some(err), true) => Err(Error::PermissionDenied(format!(
-                    "authorization denied: {err}"
-                ))),
-                (Some(code), None, true) => Ok(code.clone()),
-                _ => Err(Error::PermissionDenied("missing authorization code".into())),
+            let answer = if params.get("state").map(String::as_str) != Some(expected_state) {
+                Answer::Forged
+            } else if let Some(e) = params.remove("error") {
+                Answer::Denied(e)
+            } else {
+                Answer::Accepted(params)
             };
-            let _ = stream.write_all(respond(result.is_ok()).as_bytes()).await;
+            let (status, body) = match answer {
+                Answer::Accepted(_) => ("200 OK", PAGE_OK),
+                _ => ("400 Bad Request", PAGE_ERR),
+            };
+            let page = format!(
+                "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            let _ = stream.write_all(page.as_bytes()).await;
             let _ = stream.shutdown().await;
-            return result;
+            return Ok(answer);
         }
     }
+}
+
+/// What the browser brought back.
+#[derive(Debug)]
+pub enum Answer {
+    Accepted(HashMap<String, String>),
+    Denied(String),
+    Forged,
+    TimedOut,
+}
+
+/// The browser of the user.
+pub fn open_browser(url: &str) -> Result<()> {
+    // Tests must not touch that browser. Only builds for development know the variable.
+    #[cfg(debug_assertions)]
+    if let Some(file) = std::env::var_os("MEDALCRAFT_TEST_BROWSER") {
+        return Ok(std::fs::write(file, url)?);
+    }
+    open::that_detached(url).map_err(|e| Error::backend(format!("cannot open the browser: {e}")))
 }
 
 #[cfg(test)]

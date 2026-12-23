@@ -19,6 +19,7 @@ use medalcraft_core::audio::{AudioSource, no_test_output, test_output};
 use medalcraft_core::{
     Error, Result,
     audio::AudioCapturer,
+    community::Community,
     config::{GameAudio, Settings, TargetMode},
     video::{EncoderBackend, HardwareEncoder, Pictures, ScreenAccess},
 };
@@ -107,6 +108,16 @@ pub fn forget(config: &Path) -> Result<()> {
     )
     .and(signed_out);
     medalcraft_engine::config::forget(config).and(signed_out)
+}
+
+/// The account in the community; `None` without a server in the settings or in this build.
+pub fn community(settings: &Settings, config: &Path) -> Result<Option<Arc<dyn Community>>> {
+    #[cfg(feature = "cloud")]
+    if settings.community.is_set() {
+        return cloud::community(settings, config).map(Some);
+    }
+    let _ = (settings, config);
+    Ok(None)
 }
 
 /// Build every adapter, including cloud uploads when compiled with the `cloud` feature.
@@ -259,11 +270,14 @@ pub fn test_microphone(settings: &Settings, length: Duration) -> Result<Micropho
 mod cloud {
     use async_trait::async_trait;
     use medalcraft_cloud::{
+        appwrite::{self, AppwriteCommunity},
         credentials::{CredentialStore, KeyringCredentialStore},
         google_drive::{GoogleDriveConfig, GoogleDriveUploader, TOKEN_KEY},
         queue::SqliteUploadQueue,
     };
-    use medalcraft_core::{Error, Result, config::Settings, library::ClipLibrary};
+    use medalcraft_core::{
+        Error, Result, community::Community, config::Settings, library::ClipLibrary,
+    };
     use medalcraft_engine::{
         config::{ENV_GOOGLE_CLIENT_SECRET, profile, uploads_path},
         uploads::{UploadManager, UploadSink, UploadSinkFactory},
@@ -274,7 +288,15 @@ mod cloud {
     };
 
     pub fn sign_out(config: &Path) -> Result<()> {
-        KeyringCredentialStore::new(profile(config).as_deref()).remove(TOKEN_KEY)
+        let store = KeyringCredentialStore::new(profile(config).as_deref());
+        let drive = store.remove(TOKEN_KEY);
+        appwrite::forget(&store).and(drive)
+    }
+
+    pub fn community(settings: &Settings, config: &Path) -> Result<Arc<dyn Community>> {
+        let store = KeyringCredentialStore::new(profile(config).as_deref());
+        let community = AppwriteCommunity::new(&settings.community, Arc::new(store))?;
+        Ok(Arc::new(community))
     }
 
     pub struct GoogleDriveUploads(pub PathBuf);
