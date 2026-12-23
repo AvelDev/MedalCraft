@@ -718,6 +718,14 @@ impl AudioCapturer for GameAudioCapturer {
             let thread = std::thread::Builder::new()
                 .name(wanted.node_name().into())
                 .spawn(move || {
+                    // The track begins with the recording, also when nobody plays yet.
+                    let _ = packets.try_send(AudioPacket {
+                        track,
+                        pts: SessionClock::now(),
+                        sample_rate: RATE,
+                        channels: CHANNELS,
+                        samples: Arc::from([0.0; 960]),
+                    });
                     while !stopped.is_cancelled() && !packets.is_closed() {
                         if let Err(e) = record(&wanted, track, &packets, &problem, &stopped) {
                             tracing::warn!(error = %e, "no sound of the programs");

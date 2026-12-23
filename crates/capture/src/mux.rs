@@ -2,6 +2,7 @@
 //! temporary file next to the destination and atomically rename it on success.
 use crate::{
     bitstream,
+    edit::ALIGNED,
     ffmpeg::{Ffmpeg, StderrTail},
     ts::{
         self,
@@ -213,10 +214,13 @@ pub(crate) fn stream_args(
         .map(|s| s.to_string())
         .collect();
     if options.mix_audio && audio_count > 1 {
-        let inputs: String = (0..audio_count).map(|i| format!("[0:a:{i}]")).collect();
+        let aligned: String = (0..audio_count)
+            .map(|i| format!("[0:a:{i}]{ALIGNED}[a{i}];"))
+            .collect();
+        let inputs: String = (0..audio_count).map(|i| format!("[a{i}]")).collect();
         args.extend([
             "-filter_complex".into(),
-            format!("{inputs}amix=inputs={audio_count}:duration=longest:normalize=0[mix]"),
+            format!("{aligned}{inputs}amix=inputs={audio_count}:duration=longest:normalize=0[mix]"),
             "-map".into(),
             "[mix]".into(),
             "-c:v".into(),
@@ -414,7 +418,7 @@ mod tests {
             track_titles: vec![],
         };
         let joined = ffmpeg_args(&tracks, &mixed, Path::new("out.mp4")).join(" ");
-        assert!(joined.contains("[0:a:0][0:a:1]amix=inputs=2"));
+        assert!(joined.contains("[a0][a1]amix=inputs=2"));
         assert!(joined.ends_with("-y out.mp4"));
     }
 

@@ -247,6 +247,10 @@ pub fn video_filters(
     chain.join(",")
 }
 
+/// A track may begin later than the picture. Without this a mix would play it too early.
+/// The preview does the same.
+pub(crate) const ALIGNED: &str = "aresample=async=1:first_pts=0";
+
 /// The preview does the same: `Limiter` in the player of the application.
 const LIMITER: &str = "alimiter=limit=0.97:level=0:latency=1";
 
@@ -298,7 +302,7 @@ fn audio_filters(edit: &ClipEdit, sounds: &[Sound]) -> SoundGraph {
             String::new()
         };
         chains.push(format!(
-            "[0:a:{i}]volume={:.2}{}{end}[a{i}]",
+            "[0:a:{i}]{ALIGNED},volume={:.2}{}{end}[a{i}]",
             edit.gain(*sound),
             part_filter(edit, *sound, edit.start_ms)
         ));
@@ -459,7 +463,7 @@ pub fn waveform(
     args.push("-filter_complex".into());
     args.push(
         format!(
-            "[0:a:{track}]aformat=channel_layouts=mono,showwavespic=s={}x{}:colors=0x{color:06x}:\
+            "[0:a:{track}]{ALIGNED},aformat=channel_layouts=mono,showwavespic=s={}x{}:colors=0x{color:06x}:\
              scale=sqrt,format=rgba[w]",
             size.0, size.1
         )
@@ -790,6 +794,45 @@ mod tests {
             im += s * a.sin();
         }
         2.0 * re.hypot(im) / samples.len() as f32
+    }
+
+    /// The conversation begins 2 s after the picture: it stays there in a mix, in a track of
+    /// its own and on the time line.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_track_that_begins_later_stays_in_its_place() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("source.mp4");
+        let command = "-loglevel error -y -f lavfi -i testsrc2=s=320x180:r=30:d=4 \
+            -f lavfi -i sine=440:r=48000:d=4 -itsoffset 2 -f lavfi -i sine=1000:r=48000:d=2 \
+            -map 0 -map 1 -map 2 -metadata:s:a:0 handler_name=Gra \
+            -metadata:s:a:1 handler_name=Rozmowa -pix_fmt yuv420p -c:v mpeg4 -c:a aac";
+        let mut args: Vec<OsString> = command.split_whitespace().map(Into::into).collect();
+        args.push(source.clone().into());
+        ffmpeg.run(args).unwrap();
+        let editor = FfmpegClipEditor::new(ffmpeg.clone());
+        for (separate, track) in [(false, 0), (true, 1)] {
+            let mut edit = ClipEdit::whole(4_000);
+            edit.start_ms = 500;
+            edit.separate_tracks = separate;
+            let out = dir.path().join(format!("{separate}.mp4"));
+            rendered(&editor, &source, &edit, &out).await;
+            let sound = pcm(&ffmpeg, &out, track);
+            let at = |ms: usize| tone(&sound[ms * 48..ms * 48 + 4_800], 1_000.0);
+            assert!(at(1_300) < 0.004, "{separate}: {}", at(1_300));
+            assert!(
+                (at(1_600) - 0.125).abs() < 0.01,
+                "{separate}: {}",
+                at(1_600)
+            );
+        }
+        let (width, height) = (200, 40);
+        let wave = waveform(&ffmpeg, &source, 1, 0x8b_6c_f0, (width, height)).unwrap();
+        let above = &wave[(16 * width * 4) as usize..][..(width * 4) as usize];
+        let seen = |x: usize| above[x * 4 + 3] > 0;
+        assert!(!seen(90) && seen(110));
     }
 
     /// Three named tracks: louder, quieter and silent parts, apart and in one mix.
