@@ -791,6 +791,7 @@ pub fn for_tool(edit: &ClipEdit, tool: &str) -> ClipEdit {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::ffi::OsString;
     use std::sync::mpsc;
 
     fn viewer(ffmpeg: Option<Ffmpeg>) -> (Viewer, mpsc::Receiver<Signal>) {
@@ -1034,6 +1035,113 @@ mod tests {
         assert!((before - 0.0442).abs() < 0.01, "{before}");
         assert!((after - 0.0442).abs() < 0.01, "{after}");
         assert!(output.tone(at(2.0), at(2.8), 880.0) < 0.002, "muted track");
+    }
+
+    /// Three loud tracks of different noise, with parts and a cut: what is heard here is
+    /// what the finished file has.
+    #[test]
+    fn the_preview_sounds_like_the_finished_file() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            eprintln!("skipped: no ffmpeg");
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let (path, made) = (dir.path().join("in.mp4"), dir.path().join("out.mp4"));
+        let noise = "-f lavfi -i anoisesrc=d=5:r=48000:a=0.5:c=brown:seed=";
+        let command = format!(
+            "-loglevel error -y -f lavfi -i testsrc2=s=320x180:r=30:d=5 {noise}1 {noise}2 {noise}3 \
+             -map 0 -map 1 -map 2 -map 3 -af aformat=channel_layouts=stereo \
+             -metadata:s:a:0 handler_name=Gra -metadata:s:a:1 handler_name=Rozmowa \
+             -metadata:s:a:2 handler_name=Mikrofon -c:v mpeg4 -pix_fmt yuv420p -b:a 256k"
+        );
+        let mut args: Vec<OsString> = command.split_whitespace().map(Into::into).collect();
+        args.push(path.clone().into());
+        ffmpeg.run(args).unwrap();
+        let part = |sound, start_ms, end_ms, volume| VolumePart {
+            sound,
+            start_ms,
+            end_ms,
+            volume,
+        };
+        let edit = ClipEdit {
+            start_ms: 500,
+            game_volume: 150,
+            voice_volume: 150,
+            mic_volume: 60,
+            volume_parts: vec![
+                part(Sound::Game, 1000, 2000, 0),
+                part(Sound::Voice, 1500, 2500, 30),
+                part(Sound::Microphone, 3000, 3500, 150),
+            ],
+            ..ClipEdit::whole(5000)
+        };
+        let editor = medalcraft_capture::edit::FfmpegClipEditor::new(ffmpeg.clone());
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        runtime
+            .block_on(medalcraft_core::edit::ClipEditor::render(
+                &editor,
+                path.clone(),
+                edit.clone(),
+                made.clone(),
+                Arc::new(|_| {}),
+                tokio_util::sync::CancellationToken::new(),
+            ))
+            .unwrap();
+        let mut args: Vec<OsString> = vec!["-loglevel".into(), "error".into(), "-i".into()];
+        args.push(made.into());
+        args.extend("-map 0:a -ac 2 -f f32le -".split(' ').map(Into::into));
+        let file: Vec<f32> = ffmpeg
+            .run(args)
+            .unwrap()
+            .as_chunks::<8>()
+            .0
+            .iter()
+            .map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+            .collect();
+
+        let (mut v, rx) = viewer(Some(ffmpeg));
+        let output = Arc::new(FakeOutput::default());
+        v.output = Arc::clone(&output) as Arc<dyn Output>;
+        v.set_viewport((160, 160));
+        v.set_volume(100.0);
+        v.load(&path, edit, true, true);
+        loop {
+            let signal = rx.recv_timeout(Duration::from_secs(20)).unwrap();
+            if v.accept(&signal) && matches!(signal, Signal::Ended { .. }) {
+                break;
+            }
+        }
+        let heard: Vec<f32> = lock(&output.heard)
+            .iter()
+            .flat_map(|(_, s)| s.iter().step_by(2).copied())
+            .collect();
+        let begin = heard.iter().position(|s| *s != 0.0).unwrap();
+        // Piece by piece, because the player may skip a little to stay with the picture.
+        let piece = 4_800;
+        let (mut worst, mut near) = (f32::MIN, 0..4_800);
+        for at in (piece..file.len() - 2 * piece).step_by(piece) {
+            let wanted = &file[at..at + piece];
+            let energy: f32 = wanted.iter().map(|s| s * s).sum();
+            let error = |shift: usize| -> f32 {
+                let from = begin + at + shift;
+                let Some(ours) = heard.get(from - 2_400..from - 2_400 + piece) else {
+                    return f32::MAX;
+                };
+                wanted.iter().zip(ours).map(|(a, b)| (a - b).powi(2)).sum()
+            };
+            let (shift, least) = near
+                .clone()
+                .map(|shift| (shift, error(shift)))
+                .min_by(|a, b| a.1.total_cmp(&b.1))
+                .unwrap();
+            near = shift.saturating_sub(480)..shift + 480;
+            let difference = 10.0 * (least / energy.max(1e-9)).log10();
+            worst = worst.max(difference);
+        }
+        assert!(worst < -20.0, "{worst} dB");
     }
 
     #[test]
