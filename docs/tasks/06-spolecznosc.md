@@ -1,9 +1,12 @@
 # Etap 6: społeczność
 
-Strona główna, znajomi i profil pokazują dziś przykładowe dane z `apps/desktop/src/gui/demo.rs`. Ten etap zastępuje je
+Strona główna i profil pokazują dziś przykładowe dane z `apps/desktop/src/gui/demo.rs`. Ten etap zastępuje je
 prawdziwymi. Projekt i decyzje są w [server.md](../server.md).
 
 Stałe zasady: aplikacja lokalna działa bez konta i bez sieci, nic nie wysyła się samo, wszystko jest darmowe.
+
+**Kolejność (23.12.2026).** Użytkownik odłożył Google Drive. 6.3 i 6.4 czekają na próbę z filmem na Drive; to nie jest rezygnacja z hybrydy.
+Część 6.5, która zależy tylko od 6.2, jest zrobiona wcześniej.
 
 ## 6.1 Projekt serwera i zasady
 
@@ -64,6 +67,8 @@ Tekst regulaminu (`apps/desktop/assets/terms.txt`) to projekt dla prawnika.
 
 ## 6.3 Publikowanie i link do klipu
 
+**Odłożone** do czasu próby z filmem na Google Drive.
+
 **Zależy też od 1.4** (Google Drive na prawdziwym koncie).
 
 **Najpierw próba, przed resztą prac:** czy film z Drive odtwarza się na obcej stronie bez logowania i czy widać nazwę konta autora.
@@ -89,6 +94,8 @@ Jeśli się nie odtwarza, wracamy do wyboru wariantu.
 
 ## 6.4 Feed, polubienia, komentarze
 
+**Odłożone** razem z 6.3. Tu wraca też lista znajomych online w panelu głównej: przykładową usunięto w 6.5, a prawdziwa pojawi się z prawdziwą główną.
+
 **Zakres:** „Dla Ciebie” (najnowsze publiczne), „Obserwowani” (najnowsze od obserwowanych), „Popularne teraz” (najwięcej polubień z 7 dni), filtr po grze,
 strona klipu z komentarzami w aplikacji, zapisane klipy, listy po 20 pozycji. Obrazy zostają w pamięci podręcznej na dysku. Bez Realtime, algorytmu
 i liczenia wyświetleń.
@@ -97,7 +104,7 @@ i liczenia wyświetleń.
 - [ ] `demo.rs` i oznaczenie „Dane przykładowe” znikają z tych widoków.
 - [ ] Każdy widok ma stan ładowania, pusty, błąd i „limit serwera”.
 - [ ] Kolejność każdej zakładki jest opisana w aplikacji jednym zdaniem.
-- [ ] Zmierzone odczyty bazy na osobę nie przekraczają [szacunku](../server.md#założenia): 1590 na miesiąc przy opisanym użyciu.
+- [ ] Zmierzone odczyty bazy na osobę nie przekraczają [szacunku](../server.md#założenia): 1662 na miesiąc przy opisanym użyciu.
 
 ## 6.5 Znajomi i status „w grze”
 
@@ -106,10 +113,28 @@ Status jest domyślnie wyłączony; włączony wysyła sygnał co 10 minut i wyg
 Na sidebarze nie ma ikon znajomych (decyzja użytkownika).
 
 **Gotowe, gdy**
-- [ ] Wyłączony status nie wysyła nazwy gry na serwer.
+- [x] Wyłączony status nie wysyła nazwy gry na serwer.
 - [ ] Zablokowana osoba nie widzi w społeczności profilu, klipów, komentarzy ani statusu.
 - [ ] Aplikacja mówi, że klip publiczny każdy otworzy w przeglądarce bez logowania, także osoba zablokowana.
 - [ ] Osoba spoza znajomych nie dostaje od serwera klipu „znajomi” ani adresu jego pliku.
+
+**Wyniki (23.12.2026), część bez klipów.** Windows 11, lokalny Appwrite 2.8.1, aplikacja na ukrytym pulpicie w oknie 960×620 przez pośrednika, który zapisywał zapytania.
+
+- Działa: zaproszenie po nicku, przyjęcie, odrzucenie, cofnięcie, usunięcie, blokada i odblokowanie, status z nazwą gry, lista z odświeżaniem przy otwarciu i na życzenie.
+- **Wyłączony status:** przy uruchomionej grze i zalogowanym koncie w zapytaniach i w bazie nie było nazwy gry ani żadnego zapytania o status.
+- Włączony: znajomy zobaczył grę od razu, a jej koniec po minucie (najkrótszy odstęp między sygnałami). Wyłączenie, schowanie okna do zasobnika bez gry,
+  zamknięcie programu i wylogowanie usunęły wiersz z serwera od razu. Bez sieci aplikacja mówi, że status zniknie najpóźniej za 15 minut.
+- Sygnał co 10 minut i ponawianie sprawdza test z przyspieszonym zegarem. Wygaśnięcie i sprzątanie przez `jobs` sprawdza test na żywym serwerze z cofniętą datą; 15 minut nie odczekano.
+- Serwer na żywo: cudze relacje i podrobiona tożsamość dają odmowę; wzajemne zaproszenia wysłane naraz kończą się jedną znajomością; blokada w trakcie znajomości,
+  przy oczekującym zaproszeniu i równocześnie z przyjęciem zawsze wygrywa. Zablokowana osoba dostaje te same odpowiedzi co po usunięciu ze znajomych.
+- Usunięcie konta kasuje relacje i status, także zaczęte tuż przed nim; eksport je zawiera.
+- Stany w aplikacji: bez serwera, bez logowania, bez nicku, ładowanie, pusto, lista, brak sieci, limit serwera (odpowiedź 402 z atrapy). Bez serwera nie ma żadnego połączenia TCP.
+- Zużycie bazy zmierzono; [szacunek](../server.md#założenia) poprawiono.
+- Komplet sprawdzeń przeszedł na Windows, a clippy i testy także w kontenerze z Ubuntu 24.04. Widoku znajomych na Linuksie nie oglądano.
+
+**Otwarte w 6.5, bo zależą od klipów (6.3, 6.4):** widoczność „znajomi”, ukrywanie klipów i komentarzy przed zablokowanymi, komunikat o klipach publicznych,
+powiadomienia o nowych klipach. Blokada ukrywa dziś nick, status i zaproszenia; reszta kryterium czeka, więc nie jest zaznaczone.
+Poza tym: zdjęcia znajomych (lista pokazuje inicjał) i wyłączanie statusu od 95% miesięcznego limitu, które wymaga licznika z 6.3.
 
 ## 6.6 Moderacja i usuwanie danych
 

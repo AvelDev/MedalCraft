@@ -15,6 +15,7 @@ Tu jest to, co zostało. Szczegóły tasków są w plikach etapów.
 ## Kolejność
 
 Numery w tabeli to zalecana kolejność. Etapy 5 i 6 nie zależą od siebie.
+6.3 i 6.4 czekają na próbę z Google Drive; część 6.5 bez klipów jest zrobiona wcześniej ([wyniki](06-spolecznosc.md#65-znajomi-i-status-w-grze)).
 
 Najkrótsza droga do wersji, którą można dać znajomym: **1.1 → 1.2 → 2.1 → 2.2 → 4.1 → 4.2 → 4.3**.
 

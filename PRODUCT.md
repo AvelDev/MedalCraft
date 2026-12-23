@@ -45,7 +45,7 @@ Działa dziś:
 - wysyłanie do Google Drive i link do pliku w opcjonalnym buildzie.
 
 Zaprojektowane, bez implementacji:
-- cała część społecznościowa: konta, feed, profile, znajomi, komentarze, publikowanie, linki publiczne. Zbudowane są tylko konta, na lokalnym serwerze testowym; reszta to projekt na przyszłość ([docs/server.md](docs/server.md)).
+- cała część społecznościowa: konta, feed, profile, znajomi, komentarze, publikowanie, linki publiczne. Zbudowane są konta, znajomi i status „w grze”, na lokalnym serwerze testowym; reszta to projekt na przyszłość ([docs/server.md](docs/server.md)).
 
 Nierozstrzygnięte: kto co tydzień zagląda do konsoli Appwrite i kto jest kontaktem do zgłoszeń ([docs/server.md](docs/server.md#decyzje)).
 

@@ -31,8 +31,8 @@ prawdziwego konta.
 - Opcjonalny limit miejsca. Automatyczne sprzątanie jest domyślnie wyłączone, a przed włączeniem pokazuje, co zniknie.
 - Zrzut ekranu (Ctrl+F8) zapisuje PNG w pełnej rozdzielczości, także bez włączonego nagrywania.
 - Dźwięk potwierdza zapis klipu w grze, a inny oznacza błąd. Przy schowanym oknie przychodzi też powiadomienie.
-- Strona główna, znajomi i profil to podgląd z przykładowymi danymi. Wyłącza go Ustawienia → Aplikacja.
-- Opcjonalne konto społeczności jest w budowie i działa na razie tylko z [lokalnym serwerem](docs/server-local.md).
+- Strona główna i profil to podgląd z przykładowymi danymi. Wyłącza go Ustawienia → Aplikacja.
+- Opcjonalne konto społeczności, ze znajomymi i statusem „w grze”, jest w budowie i działa na razie tylko z [lokalnym serwerem](docs/server-local.md).
 
 ## Instalacja w Linuksie
 

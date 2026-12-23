@@ -3,7 +3,7 @@
 Klikalny prototyp: [design/prototype/index.html](../design/prototype/index.html). Otwórz plik w przeglądarce, bez serwera i budowania.
 Ten dokument opisuje układ, komponenty i stany siedmiu widoków. Projekt jest przeniesiony do Slint; stan opisuje ostatnia sekcja.
 
-Gry, osoby, liczby i komentarze w prototypie są zmyślone. Z części społecznościowej działają tylko konta (Ustawienia → Społeczność); reszta nie ma jeszcze serwera.
+Gry, osoby, liczby i komentarze w prototypie są zmyślone. Z części społecznościowej działają konta (Ustawienia → Społeczność), znajomi i status; reszta nie ma jeszcze serwera.
 
 ## Jak oglądać
 
@@ -17,7 +17,7 @@ Gry, osoby, liczby i komentarze w prototypie są zmyślone. Z części społeczn
 
 | Temat | Decyzja |
 | --- | --- |
-| Sidebar | Pasek ikon i panel kontekstowy, jak w Medal.tv. Miniprofil jest na dole paska ikon. Znajomi online są tylko w panelu na głównej. |
+| Sidebar | Pasek ikon i panel kontekstowy, jak w Medal.tv. Miniprofil jest na dole paska ikon. Znajomi online są tylko w panelu na głównej; do czasu prawdziwej głównej panel ma same klipy z dysku. |
 | Akcent | Fiolet `#6D28D9`. Czerwień jest zarezerwowana dla nagrywania i usuwania. |
 | „Kopiuj link” | Klip, który jest tylko na dysku, ma przycisk „Prześlij i kopiuj link”. Przesyłanie można anulować, a komunikat mówi, kto zobaczy klip. |
 | Status „Niezapisane” | Nazwany „Nieprzesłane”. Każdy klip w bibliotece jest już zapisany na dysku. |
@@ -198,7 +198,8 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Długie nagranie | Działa: przycisk z licznikiem na górnym pasku, osobny skrót, filtr „Długie nagrania” |
 | Zrzuty ekranu | Działa: skrót, menu nagrywania i zasobnika, widok „Zrzuty ekranu”, podgląd, „Kopiuj obraz” |
 | Konto | Ustawienia → Społeczność: logowanie, zaproszenie, nick, zdjęcie, eksport i usunięcie |
-| Główna, znajomi, profil | Podgląd z przykładowymi danymi; potrzebny osobny serwer |
+| Znajomi | Działa z serwerem społeczności: zaproszenia po nicku, lista, blokady, status i nazwa gry (domyślnie wyłączone). Bez wiadomości, aktywności i ostatniego klipu |
+| Główna, profil | Podgląd z przykładowymi danymi; potrzebny osobny serwer |
 | Limit dysku i sprzątanie | Działa: Ustawienia → Magazyn, domyślnie bez limitu i bez usuwania |
 | Redukcja szumów | Działa: Ustawienia → Dźwięk, z testem mikrofonu; domyślnie wyłączona |
 | Nakładka | Działa w Windows: Ustawienia → Aplikacja; komunikat na 3 s, poza nagraniem |

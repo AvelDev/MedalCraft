@@ -119,6 +119,7 @@ Nie mamy prawdziwych użytkowników, więc to szacunki. „Osoba” to ktoś akt
 | Powtórne pobrania | z pamięci aplikacji 40% miniatur i 80% awatarów |
 | Przechowywanie | hybryda: 12 miesięcy; filmy w Appwrite: 1 miesiąc |
 | Status „w grze” | włącza 30% osób, 40 godzin gry, sygnał co 10 minut |
+| Lista znajomych | 10 osób, otwierana przy każdym wejściu do społeczności; mieści się w „30 innych wierszach” |
 
 ```text
 filmy, transfer  = klipy × rozmiar × (1 wysłanie + 1 Discord + 10 wyświetleń) = 4 × 15 MB × 12 = 720 MB
@@ -126,8 +127,10 @@ filmy, miejsce   = klipy × rozmiar × miesiące                                
 hybryda, transfer = obrazy przy wysłaniu 0,22 + karty Discorda 0,20 + strony klipów 2,00
                     + miniatury 5,40 + awatary 0,60 + dane 0,63              =   9,05 MB
 hybryda, miejsce = 4 × 12 × 55 KB + 30 KB awatara                            =   2,67 MB
-odczyty bazy     = 15 × (40 + 30) + 40 stron klipów × 12 + 60 przy zapisach  =  1590
-zapisy bazy      = 112 + status 0,3 × 240                                    =   184
+odczyty bazy     = 15 × (40 + 30) + 40 stron klipów × 12 + 60 przy zapisach
+                    + status 0,3 × 240                                       =  1662
+zapisy bazy      = 112 + status 0,3 × 240 + liczniki listy 15 + ich sprzątanie 15
+                    + pierwszy i ostatni sygnał 12                           =   226
 wykonania        = 15 × 5 + 4 + 30 + 40 stron klipów + 72 status             =   221
 liczba osób      = limit planu / zużycie na osobę
 ```
@@ -138,17 +141,30 @@ liczba osób      = limit planu / zużycie na osobę
 | --- | --- | --- | --- | --- |
 | **Filmy w Appwrite:** transfer | 72,9 GB | 729 GB | 7,29 TB | **6 osób** |
 | miejsce | 6,0 GB | 60 GB | 603 GB | 33 osób |
-| **Hybryda:** odczyty bazy | 159 tys. | 1,59 mln | 15,9 mln | **314 osób** |
+| **Hybryda:** odczyty bazy | 166 tys. | 1,66 mln | 16,6 mln | **300 osób** |
 | transfer | 0,9 GB | 9,1 GB | 90,5 GB | 552 osób |
 | miejsce po roku | 0,27 GB | 2,7 GB | 26,7 GB | 749 osób |
-| zapisy bazy | 18 tys. | 184 tys. | 1,84 mln | 1358 osób |
+| zapisy bazy | 23 tys. | 226 tys. | 2,26 mln | 1106 osób |
 | wykonania | 22 tys. | 221 tys. | 2,21 mln | 3393 osób |
 
-- **Darmowy plan kończy się przy 7. osobie z filmami i około 315. osobie w hybrydzie.** Pierwsze kończą się odczyty bazy, nie transfer.
-- Gdy ludzie są dwa razy aktywniejsi, hybryda kończy się przy 157 osobach, a przy połowie aktywności przy 628. Stąd limit 150 kont.
+- **Darmowy plan kończy się przy 7. osobie z filmami i około 300. osobie w hybrydzie.** Pierwsze kończą się odczyty bazy, nie transfer.
+- Gdy ludzie są dwa razy aktywniejsi, hybryda kończy się przy 150 osobach, a przy połowie aktywności przy 601. Stąd limit 150 kont.
 - **100 osób się zmieści, 1000 i 10 000 nie.**
 - Domyślne nagranie MedalCraft (16 Mb/s) ma 60 MB na 30 s, więc nie przeszłoby nawet limitu 50 MB na plik. Do 50 MB wchodzi około 25 s.
 - Jedyny przypadek, w którym filmy mieszczą się w Free, to wąska grupa kilku osób.
+
+**Zmierzone w 6.5** na lokalnym Appwrite. Odczyt to każdy zwrócony wiersz i każda pusta lista, zapis to każda zmiana w transakcji.
+
+| Operacja | Odczyty | Zapisy |
+| --- | --- | --- |
+| Lista 10 znajomych, nikt nie jest online / troje online | 22 / 24 | 1 |
+| Zaproszenie (rośnie z liczbą znajomych, tu 10) | 13 | 2 |
+| Przyjęcie zaproszenia (jak wyżej) | 16 | 3 |
+| Cofnięcie zaproszenia | 2 | 3 |
+| Zablokowanie | 3 | 3 |
+| Status: pierwszy sygnał / kolejny / wyłączenie | 1 / 1 / 0 | 2 / 1 / 1 |
+
+Pierwszy szacunek nie liczył odczytu przy każdym sygnale statusu, liczników listy ani ich sprzątania. Dlatego odczyty wzrosły z 1590 do 1662, a zapisy ze 184 do 226.
 
 ### Limity i zachowanie aplikacji
 
@@ -159,8 +175,10 @@ liczba osób      = limit planu / zużycie na osobę
 | Klip | do 5 minut i 500 MB na Drive autora | Szybkie wysyłanie |
 | Obraz i miniatura | 80 KB i 25 KB | Transfer |
 | Komentarze i polubienia | 30 i 200 dziennie na konto | Odczyty, spam |
+| Znajomi | 50 znajomych, 20 zaproszeń wysłanych i 50 otrzymanych naraz | Odczyty, spam |
+| Zapytania o znajomych | dziennie 200 list, 30 zaproszeń, 100 zmian; status najwyżej co 30 s | Zgadywanie nicków, spam |
 
-Funkcja serwerowa prowadzi własny licznik miesięczny, bo limitu nie wolno przekroczyć po cichu:
+Funkcja serwerowa będzie prowadzić własny licznik miesięczny (od 6.3), bo limitu nie wolno przekroczyć po cichu:
 
 1. **Od 80%** nie ma nowych kont i publikacji. Aplikacja mówi: „Społeczność osiągnęła miesięczny limit. Publikowanie wróci w następnym okresie”.
 2. **Od 95%** feed pokazuje ostatnią zapisaną listę, a status „w grze” się wyłącza.
@@ -230,7 +248,7 @@ nie umieją go odebrać jednej osobie [28], więc blokowanie i ukrywanie musi sp
 | `clips` | author_id, nick autora, tytuł, gra, widoczność, link_id, drive_file_id, długość, wymiary, obraz, miniatura, stan, likes, comments, created_at | link_id (unikalny); widoczność+stan+data; gra+widoczność+stan+data; widoczność+stan+likes; autor+data |
 | `reactions` | clip_id, user_id, rodzaj (polubienie, zapisane), created_at | clip+user+rodzaj (unikalny); user+rodzaj+data |
 | `comments` | clip_id, author_id, nick, treść do 500 znaków, moment w klipie, stan, created_at | clip+data; autor+data |
-| `relations` | from_id, to_id, rodzaj (obserwuje, zaproszenie, znajomy, blokada), created_at | from+to+rodzaj (unikalny); to+rodzaj |
+| `relations` (id = skrót obu kont) | jeden wiersz na parę: one_id, two_id, stan (znajomi, zaproszenie od pierwszej lub drugiej osoby, brak), blokada każdej ze stron, nick każdej z zaproszenia lub blokady, version, changed_at | one_id; two_id |
 | `status` (id = id konta) | gra, expires_at | expires_at |
 | `notifications` | user_id, rodzaj, actor_id, clip_id, przeczytane, created_at | user+data |
 | `reports` | cel, zgłaszający lub e-mail, powód, treść, stan, created_at | stan+data; cel |
@@ -238,8 +256,12 @@ nie umieją go odebrać jednej osobie [28], więc blokowanie i ukrywanie musi sp
 | `counters` (id = skrót: co, kto, okres) | liczba, expires_at; wiersz `accounts` liczy konta | expires_at |
 | `deletions` (id = id konta) | done, created_at | done; created_at |
 
-Zbudowane są `profiles`, `invites`, `counters` i `deletions`; resztę dodają taski, które jej potrzebują. Zaproszenie, miejsce w limicie i profil
+Zbudowane są `profiles`, `invites`, `relations`, `status`, `counters` i `deletions`; resztę dodają taski, które jej potrzebują. Zaproszenie, miejsce w limicie i profil
 zmieniają się w jednej transakcji, więc ostatnie miejsce dostaje jedna osoba, a nieudana próba nie zużywa zaproszenia.
+
+**Para osób to jeden wiersz.** Dwa zaproszenia wysłane naraz albo blokada w trakcie przyjmowania trafiają w ten sam wiersz, a `version` przepuszcza tylko
+jedną zmianę; druga zaczyna od nowa. Z osobnych wierszy na zaproszenie, znajomość i blokadę mogłyby powstać stany sprzeczne. Obserwowanie dojdzie w 6.4
+jako dodatkowe pola.
 
 Jeden bucket `images` na obrazy i awatary, także bez uprawnień do zapisu dla klienta. W 6.2 jest całkiem zamknięty, a własny awatar oddaje funkcja `api`. Obrazy klipów publicznych i „z linkiem” są czytelne
 dla każdego, kto zna losowy identyfikator. Obrazy klipów „dla znajomych” otwiera krótko ważny token pliku [29].
@@ -261,6 +283,18 @@ dla każdego, kto zna losowy identyfikator. Obrazy klipów „dla znajomych” o
   najwięcej polubień z ostatnich 7 dni.
 - **Nie używamy Realtime.** Aplikacja odświeża widok przy otwarciu i na życzenie. Oszczędza to limit połączeń i odczyty.
 - **„Dla znajomych”** decyduje, komu pokażemy klip i jego adres. Nie zabezpiecza pliku: znajomy może przekazać dalej adres Drive. Aplikacja mówi o tym przy wyborze.
+
+### Znajomi, blokady i status
+
+- **Szukanie tylko po całym nicku**, przy zaproszeniu. Nie ma wyszukiwarki ani listy osób. Aplikacja dostaje identyfikator relacji, nigdy konta.
+- **Zablokowana osoba widzi to samo, co po usunięciu ze znajomych.** Jej nowe zaproszenie serwer przyjmuje jako wysłane, ale adresat go nie widzi.
+  Po odblokowaniu zaproszenie się pojawia. Nick osoby spoza znajomych na liście to ten z chwili zaproszenia lub blokady, więc zmiana nicku niczego nie zdradza.
+- **Online** znaczy: okno MedalCraft jest otwarte albo trwa gra. Sama ikona w zasobniku niczego nie wysyła.
+- **Status** to jeden wiersz na konto, nadpisywany. Nie ma historii gier. Wygasłego serwer nie pokazuje, a `jobs` go kasuje.
+- **Zgoda dotyczy konta i komputera.** Wylogowanie, usunięcie konta i zmiana serwera wyłączają status w aplikacji.
+
+Znane ograniczenia: limity znajomych i zaproszeń można przekroczyć o kilka przy zapytaniach wysłanych w tej samej chwili; osoba, która usunie konto i dostanie
+nowe zaproszenie do MedalCraft, omija dawne blokady; kto zaakceptował poprzednią wersję regulaminu, nie jest pytany ponownie (do rozstrzygnięcia w 6.6 ⚖).
 
 ### Logowanie
 
@@ -368,7 +402,7 @@ Serwer działa od taska 6.2. Instrukcja, także usuwania: [server-local.md](serv
 | Cudzy klip: zmiana, cofnięcie, adres Drive klipu „dla znajomych” | Odmowa |
 | Blokada, wyłączony status | Brak danych w odpowiedzi i w bazie |
 | Strona klipu pobrana bez JavaScriptu | Komplet `og:title` i `og:image`; po cofnięciu 404 |
-| 157 sztucznych osób, miesiąc ruchu | Zmierzone odczyty nie większe niż w szacunku |
+| 150 sztucznych osób, miesiąc ruchu | Zmierzone odczyty nie większe niż w szacunku |
 | Licznik na 80%, 95% i wyłączony serwer | Komunikaty z części 2, nagrywanie działa |
 | Usunięcie konta i odtworzenie kopii | Nic po koncie nie zostaje |
 

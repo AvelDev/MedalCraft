@@ -130,9 +130,13 @@ nie zakładamy jej dostępności. AV1 też podlega sprawdzeniu generacji GPU.
 ## Chmura i trwałość
 
 Konta społeczności mają osobny port `Community` (`crates/core/src/community.rs`) i adapter `crates/cloud/src/appwrite.rs`. Silnik nagrywania o nich nie wie:
-odpowiedzi trafiają tylko do sekcji „Społeczność” w ustawieniach (`gui/account.rs`). Bez adresu serwera port nie powstaje, a bez sesji aplikacja
+odpowiedzi trafiają tylko do ustawień (`gui/account.rs`) i widoku znajomych (`gui/friends.rs`). Bez adresu serwera port nie powstaje, a bez sesji aplikacja
 łączy się dopiero po kliknięciu logowania. Sesja jest w magazynie systemowym pod skrótem pary adres + projekt, a klient HTTP nie podąża za przekierowaniami,
 więc nie trafi do innego serwera. Kod serwera jest w `server/`, opis w [server.md](server.md).
+
+Bez otwarcia tych widoków łączy się tylko status (`gui/presence.rs`), i to po włączeniu przez użytkownika. Jedno zadanie w tle wysyła po kolei: sygnał co 10 minut
+albo po zmianie gry (najwyżej raz na minutę) i usunięcie statusu przy wyłączeniu, schowaniu okna bez gry, wylogowaniu i końcu programu. Na to ostatnie program
+czeka najwyżej 4 sekundy. Nieudanego sygnału nie ponawia przed następnym terminem.
 
 CloudUploader jest portem dostawcy; kolejka i harmonogram są niezależne od Google.
 OAuth: aplikacja typu Desktop, systemowa przeglądarka, losowy state, PKCE S256,
