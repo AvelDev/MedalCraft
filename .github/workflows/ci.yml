@@ -30,7 +30,7 @@ jobs:
       - run: sudo apt-get update
       - run: >-
           sudo apt-get install -y build-essential pkg-config clang libclang-dev
-          libpipewire-0.3-dev libpulse-dev libdbus-1-dev libudev-dev libasound2-dev
+          libdbus-1-dev libudev-dev libasound2-dev libfontconfig-dev
           libavcodec-dev libavformat-dev libavutil-dev libswresample-dev
           libwayland-dev libxkbcommon-dev libx11-dev libxcb1-dev
           libx11-xcb-dev libxcb-shape0-dev libxcb-xfixes0-dev libegl1-mesa-dev
@@ -40,6 +40,12 @@ jobs:
       - run: cargo test -p medalcraft-cloud --features google-drive,sqlite-queue --locked
       - run: cargo clippy -p medalcraft-desktop --features gui,cloud --all-targets --locked -- -D warnings
       - run: cargo test -p medalcraft-desktop --features gui,cloud --locked
+      - name: Fetch pinned FFmpeg
+        run: |
+          scripts/fetch-ffmpeg.sh build/ffmpeg --with-probe
+          echo "MEDALCRAFT_FFMPEG=$PWD/build/ffmpeg/ffmpeg" >> "$GITHUB_ENV"
+      - name: Test the recording pipeline with it
+        run: cargo test -p medalcraft-capture -p medalcraft-runtime --features medalcraft-runtime/linux-native --locked
   windows-integrations:
     runs-on: windows-2022
     steps:

@@ -2,7 +2,7 @@
 use medalcraft_core::{
     audio::{AudioCapabilities, AudioSource, TrackRoute},
     config::{GameAudio, Settings, TargetMode, Trigger},
-    detection::ProcessInfo,
+    detection::{GameWindow, ProcessInfo},
     media::{MuxOptions, TrackId},
     video::CaptureTarget,
 };
@@ -22,12 +22,20 @@ pub fn video_target(settings: &Settings, game: Option<&ProcessInfo>) -> CaptureT
     let display = CaptureTarget::Display(settings.capture.display.to_string());
     match (settings.capture.target, game) {
         (TargetMode::TestPattern, _) => CaptureTarget::TestPattern,
-        (TargetMode::GameWindow, Some(game)) if cfg!(windows) => game
+        (TargetMode::GameWindow, Some(game)) => game
             .window
             .filter(|w| !w.minimized)
-            .map(|w| CaptureTarget::Window(format!("hwnd:{}", w.handle)))
+            .map(|w| CaptureTarget::Window(window_selector(w)))
             .unwrap_or(display),
         _ => display,
+    }
+}
+
+/// The size is there only to make another target out of a resized window.
+fn window_selector(w: GameWindow) -> String {
+    match w.size {
+        Some((width, height)) => format!("id:{}:{width}x{height}", w.handle),
+        None => format!("id:{}", w.handle),
     }
 }
 
@@ -107,7 +115,7 @@ pub fn capture_changed(old: &Settings, new: &Settings) -> bool {
 mod tests {
     use super::*;
     use medalcraft_core::{
-        detection::{GameWindow, GraphicsApi, Runtime},
+        detection::{GraphicsApi, Runtime},
         media::ProcessIdentity,
     };
     use std::path::PathBuf;
@@ -128,6 +136,7 @@ mod tests {
             window: Some(GameWindow {
                 handle: 77,
                 minimized: false,
+                size: None,
             }),
         }
     }
@@ -152,18 +161,22 @@ mod tests {
         );
         s.capture.target = TargetMode::GameWindow;
         assert_eq!(video_target(&s, None), CaptureTarget::Display("1".into()));
-        if cfg!(windows) {
-            assert_eq!(
-                video_target(&s, Some(&game())),
-                CaptureTarget::Window("hwnd:77".into())
-            );
-            let mut hidden = game();
-            hidden.window.as_mut().unwrap().minimized = true;
-            assert_eq!(
-                video_target(&s, Some(&hidden)),
-                CaptureTarget::Display("1".into())
-            );
-        }
+        assert_eq!(
+            video_target(&s, Some(&game())),
+            CaptureTarget::Window("id:77".into())
+        );
+        let mut resized = game();
+        resized.window.as_mut().unwrap().size = Some((1280, 720));
+        assert_eq!(
+            video_target(&s, Some(&resized)),
+            CaptureTarget::Window("id:77:1280x720".into())
+        );
+        let mut hidden = game();
+        hidden.window.as_mut().unwrap().minimized = true;
+        assert_eq!(
+            video_target(&s, Some(&hidden)),
+            CaptureTarget::Display("1".into())
+        );
     }
 
     #[test]

@@ -349,7 +349,7 @@ pub fn translate(message: &str) -> String {
 /// Replace the end of a message from a known cause on; what precedes it, such as a file
 /// name, stays.
 fn translate_cause(message: &str) -> String {
-    const CAUSES: [(&str, &str); 14] = [
+    const CAUSES: &[(&str, &str)] = &[
         (
             "backend failure: audio source SystemOutput failed: no audio output \"",
             "Nie ma urządzenia ze zmiennej MEDALCRAFT_TEST_AUDIO_OUTPUT.",
@@ -360,7 +360,11 @@ fn translate_cause(message: &str) -> String {
         ),
         (
             "unsupported capability: this program is not FFmpeg",
-            "To nie jest FFmpeg. Wskaż plik ffmpeg.exe.",
+            if cfg!(windows) {
+                "To nie jest FFmpeg. Wskaż plik ffmpeg.exe."
+            } else {
+                "To nie jest FFmpeg. Wskaż plik programu ffmpeg."
+            },
         ),
         (
             "unsupported capability: this FFmpeg cannot capture the screen",
@@ -392,6 +396,10 @@ fn translate_cause(message: &str) -> String {
             "Brakuje programu FFmpeg. Wskażesz go w Ustawienia → Diagnostyka.",
         ),
         ("capture source ended", "Obraz do nagrania zniknął."),
+        (
+            "unsupported capability: recording the screen under Wayland",
+            "Nagrywanie w sesji Wayland jeszcze nie działa. Zaloguj się do sesji X11. Biblioteka i edytor działają tutaj normalnie.",
+        ),
         ("gfxcapture", "Windows nie udostępnił obrazu okna."),
         ("network: ", "Brak połączenia z siecią."),
     ];
@@ -400,8 +408,17 @@ fn translate_cause(message: &str) -> String {
         let at = message.find("backend failure: ").unwrap_or(0);
         return format!("{}Na dysku brakuje miejsca.", &message[..at]);
     }
-    // Windows error codes; the text next to them is in the language of the system.
+    // Error codes of the system; the text next to them is in its language.
     if let Some(at) = message.find("I/O: ") {
+        #[cfg(not(windows))]
+        let known = [
+            ("(os error 28)", "Na dysku brakuje miejsca."),
+            ("(os error 122)", "Na dysku brakuje miejsca."),
+            ("(os error 13)", "Brak dostępu do pliku lub folderu."),
+            ("(os error 30)", "Brak dostępu do pliku lub folderu."),
+            ("(os error 2)", "Pliku nie ma już na dysku."),
+        ];
+        #[cfg(windows)]
         let known = [
             ("(os error 112)", "Na dysku brakuje miejsca."),
             ("(os error 39)", "Na dysku brakuje miejsca."),
@@ -503,8 +520,11 @@ mod tests {
             translate("cannot import a.mp4: format error: no video"),
             "Nie zaimportowano pliku a.mp4: Plik jest uszkodzony albo nie zawiera obrazu."
         );
+        let full = if cfg!(windows) { 112 } else { 28 };
         assert_eq!(
-            translate("cannot import a.mkv: I/O: There is not enough space (os error 112)"),
+            translate(&format!(
+                "cannot import a.mkv: I/O: There is not enough space (os error {full})"
+            )),
             "Nie zaimportowano pliku a.mkv: Na dysku brakuje miejsca."
         );
         assert_eq!(

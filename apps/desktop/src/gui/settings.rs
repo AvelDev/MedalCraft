@@ -72,10 +72,34 @@ fn chord(key: &str, ctrl: bool, alt: bool, shift: bool, meta: bool) -> String {
     Hotkey::parse(&parts.join("+")).map_or_else(|_| String::new(), |h| h.to_string())
 }
 
+/// Name of the session for the texts and choices that depend on it.
+fn system() -> &'static str {
+    if cfg!(windows) {
+        "windows"
+    } else if medalcraft_core::session::is_wayland() {
+        "wayland"
+    } else {
+        "x11"
+    }
+}
+
+/// The desktop may answer late, so not on the UI thread.
+#[cfg(not(windows))]
+pub fn find_tray(ui: &MainWindow) {
+    ui.global::<Form>().set_tray_ready(false);
+    std::thread::spawn(|| {
+        let ready = medalcraft_platform::tray::icon_present();
+        post(move |g| g.ui.global::<Form>().set_tray_ready(ready));
+    });
+}
+
 impl Gui {
     pub(super) fn load_form(&self) {
         let v = form::from_settings(&self.settings, &self.microphones, self.displays);
         let f = self.ui.global::<Form>();
+        f.set_system(system().into());
+        let encoders = form::ENCODERS.iter().map(|(_, name)| (*name).into());
+        f.set_encoders(model(encoders.collect()));
         f.set_trigger(v.trigger);
         f.set_target(v.target);
         f.set_display(v.display);

@@ -50,6 +50,7 @@ fn describe(hwnd: HWND) -> Option<TopWindow> {
         window: GameWindow {
             handle: hwnd.0 as usize as u64,
             minimized,
+            size: None,
         },
         area: w as u64 * h as u64,
     })

@@ -1,0 +1,18 @@
+FFmpeg 9.0.2-39-g7adfbe40dc (ffmpeg)
+
+MedalCraft runs FFmpeg as a separate program. The file is an unchanged copy of the
+"linux64-gpl" static build by BtbN and the contributors of FFmpeg-Builds:
+  https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-10-31-12-59
+  ffmpeg-n9.0.2-39-g7adfbe40dc-linux64-gpl-9.0.tar.xz
+  SHA-256 73e29a56974ae5a651133a04584c7483b21afe941e17dc91d79814a758b608d3
+
+Licence: GNU General Public License, version 3 (ffmpeg-LICENSE.txt).
+FFmpeg is a trademark of Fabrice Bellard, originator of the FFmpeg project.
+
+Source code of FFmpeg in this version (branch release/9.0):
+  https://github.com/FFmpeg/FFmpeg/commit/7adfbe40dc
+The same source is attached to every MedalCraft release that contains this file.
+
+The configuration of the build is in ffmpeg-build.txt. The libraries inside it (x264, x265,
+libvpx and others) and the scripts that build them are in the scripts.d directory at
+  https://github.com/FFmpeg-Builds/FFmpeg-Builds

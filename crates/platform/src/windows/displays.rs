@@ -49,6 +49,8 @@ unsafe extern "system" fn collect(monitor: HMONITOR, _: HDC, _: *mut RECT, data:
         out.push(DisplayInfo {
             index: out.len() as u32,
             name: String::from_utf16_lossy(&info.szDevice[..len]),
+            x: r.left,
+            y: r.top,
             width,
             height,
             primary: info.monitorInfo.dwFlags & MONITORINFOF_PRIMARY != 0,

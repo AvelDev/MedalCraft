@@ -65,14 +65,23 @@ const OVERLAY_PLACES: [OverlayPlace; 6] = [
 ];
 const CLOSE_ACTIONS: [CloseAction; 2] = [CloseAction::Tray, CloseAction::Quit];
 
-const ENCODERS: [EncoderChoice; 7] = [
-    EncoderChoice::AutoHardware,
-    EncoderChoice::Nvenc,
-    EncoderChoice::Amf,
-    EncoderChoice::Qsv,
-    EncoderChoice::Vaapi,
-    EncoderChoice::MediaFoundation,
-    EncoderChoice::Software,
+/// Only what the capture tries on this system.
+#[cfg(windows)]
+pub const ENCODERS: &[(EncoderChoice, &str)] = &[
+    (EncoderChoice::AutoHardware, "Automatyczny"),
+    (EncoderChoice::Nvenc, "NVIDIA NVENC"),
+    (EncoderChoice::Amf, "AMD AMF"),
+    (EncoderChoice::Qsv, "Intel Quick Sync"),
+    (EncoderChoice::MediaFoundation, "Media Foundation"),
+    (EncoderChoice::Software, "Procesor (x264/x265)"),
+];
+#[cfg(not(windows))]
+pub const ENCODERS: &[(EncoderChoice, &str)] = &[
+    (EncoderChoice::AutoHardware, "Automatyczny"),
+    (EncoderChoice::Nvenc, "NVIDIA NVENC"),
+    (EncoderChoice::Vaapi, "VAAPI (AMD, Intel)"),
+    (EncoderChoice::Qsv, "Intel Quick Sync"),
+    (EncoderChoice::Software, "Procesor (x264/x265)"),
 ];
 
 fn index_of<T: PartialEq>(items: &[T], value: &T) -> i32 {
@@ -129,7 +138,10 @@ pub fn from_settings(
         fps: clamp_i32(c.fps),
         resolution,
         bitrate_mbps: clamp_i32(c.bitrate.div_ceil(1_000_000)),
-        encoder: index_of(&ENCODERS, &c.encoder),
+        encoder: ENCODERS
+            .iter()
+            .position(|(e, _)| *e == c.encoder)
+            .unwrap_or(0) as i32,
         codec: index_of(&[CodecChoice::H264, CodecChoice::Hevc], &c.codec),
         allow_software: c.allow_software_fallback,
         draw_cursor: c.draw_cursor,
@@ -199,7 +211,7 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
         s.capture.height = *h;
     }
     s.capture.bitrate = to_u32(f.bitrate_mbps).saturating_mul(1_000_000);
-    s.capture.encoder = pick(&ENCODERS, f.encoder, EncoderChoice::AutoHardware);
+    s.capture.encoder = pick(ENCODERS, f.encoder, (EncoderChoice::AutoHardware, "")).0;
     s.capture.codec = pick(
         &[CodecChoice::H264, CodecChoice::Hevc],
         f.codec,
@@ -289,7 +301,11 @@ mod tests {
         s.storage.auto_delete = true;
         s.storage.trash_days = 7;
         let f = from_settings(&s, &mics(), 1);
-        assert_eq!((f.trigger, f.target, f.encoder, f.codec), (2, 1, 6, 1));
+        let software = ENCODERS.len() as i32 - 1;
+        assert_eq!(
+            (f.trigger, f.target, f.encoder, f.codec),
+            (2, 1, software, 1)
+        );
         assert_eq!((f.resolution, f.game_audio, f.microphone), (0, 2, 3));
         let back = to_settings(&Settings::default(), &f, &mics());
         assert_eq!(back, s);

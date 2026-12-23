@@ -184,9 +184,17 @@ pub fn scan(system: &mut System, catalog: &GameCatalog) -> Vec<ProcessInfo> {
 /// because some titles start a small process that launches the real one.
 fn find_windows(system: &System, games: &mut [ProcessInfo]) {
     #[cfg(all(target_os = "windows", feature = "windows-native"))]
+    let list = crate::windows::game_windows::list;
+    // Empty under Wayland, where no program may ask about the windows of others.
+    #[cfg(all(target_os = "linux", feature = "linux-native"))]
+    let list = crate::linux::x11::windows;
+    #[cfg(any(
+        all(target_os = "linux", feature = "linux-native"),
+        all(target_os = "windows", feature = "windows-native")
+    ))]
     if !games.is_empty() {
         let mut best = vec![0u64; games.len()];
-        for w in crate::windows::game_windows::list() {
+        for w in list() {
             let mut pid = Some(Pid::from_u32(w.pid));
             let owner = (0..4).find_map(|_| {
                 let current = pid?;
@@ -204,7 +212,10 @@ fn find_windows(system: &System, games: &mut [ProcessInfo]) {
             }
         }
     }
-    #[cfg(not(all(target_os = "windows", feature = "windows-native")))]
+    #[cfg(not(any(
+        all(target_os = "linux", feature = "linux-native"),
+        all(target_os = "windows", feature = "windows-native")
+    )))]
     let _ = (system, games);
 }
 
@@ -237,13 +248,22 @@ pub fn diff(previous: &[ProcessInfo], current: &[ProcessInfo]) -> Vec<GameEvent>
 }
 
 fn foreground_identity(system: &Arc<Mutex<System>>) -> Option<ProcessIdentity> {
-    #[cfg(all(target_os = "windows", feature = "windows-native"))]
+    #[cfg(any(
+        all(target_os = "linux", feature = "linux-native"),
+        all(target_os = "windows", feature = "windows-native")
+    ))]
     {
+        #[cfg(windows)]
         let pid = crate::windows::foreground_pid()?;
+        #[cfg(not(windows))]
+        let pid = crate::linux::x11::active_pid()?;
         let system = system.lock().ok()?;
         identity(&system, Pid::from_u32(pid))
     }
-    #[cfg(not(all(target_os = "windows", feature = "windows-native")))]
+    #[cfg(not(any(
+        all(target_os = "linux", feature = "linux-native"),
+        all(target_os = "windows", feature = "windows-native")
+    )))]
     {
         let _ = system;
         None
@@ -396,6 +416,7 @@ mod tests {
         after.window = Some(medalcraft_core::detection::GameWindow {
             handle: 5,
             minimized: false,
+            size: None,
         });
         assert_eq!(
             diff(&[before], std::slice::from_ref(&after)),

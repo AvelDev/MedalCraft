@@ -323,7 +323,7 @@ export component SettingsView inherits Rectangle {
                         picked => { Form.changed(); }
                     }
                 }
-                Row {
+                if Form.system != "wayland": Row {
                     title: "Monitor";
                     Select {
                         title: "Monitor";
@@ -389,7 +389,7 @@ export component SettingsView inherits Rectangle {
                     text: "Automatyczny wybiera pierwszy działający na karcie graficznej.";
                     Select {
                         title: "Enkoder";
-                        model: ["Automatyczny", "NVIDIA NVENC", "AMD AMF", "Intel Quick Sync", "VAAPI (Linux)", "Media Foundation", "Procesor (x264/x265)"];
+                        model: Form.encoders;
                         index <=> Form.encoder;
                         picked => { Form.changed(); }
                     }
@@ -726,7 +726,7 @@ export component SettingsView inherits Rectangle {
                 }
             }
             if Form.section == "look": VerticalLayout {
-                Row {
+                if Form.tray-ready: Row {
                     title: "Zamknięcie okna";
                     text: Form.on-close == 1 ? "Kończy program razem z nagrywaniem i skrótem." : "Nagrywanie i skrót działają dalej. Okno otworzysz z ikony obok zegara.";
                     Seg {

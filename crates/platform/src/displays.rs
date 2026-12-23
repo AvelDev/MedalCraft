@@ -1,9 +1,14 @@
+use medalcraft_core::video::Area;
+
 /// A monitor as seen by the capture backend (index order matches FFmpeg's monitor index
-/// on Windows; X11 captures the whole virtual screen).
+/// on Windows; on X11 the main monitor comes first).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DisplayInfo {
     pub index: u32,
     pub name: String,
+    /// Place on the virtual screen.
+    pub x: i32,
+    pub y: i32,
     pub width: u32,
     pub height: u32,
     pub primary: bool,
@@ -14,17 +19,29 @@ pub fn list_displays() -> Vec<DisplayInfo> {
     {
         crate::windows::displays::list()
     }
-    #[cfg(not(all(target_os = "windows", feature = "windows-native")))]
+    #[cfg(all(target_os = "linux", feature = "linux-native"))]
+    {
+        crate::linux::x11::monitors()
+    }
+    #[cfg(not(any(
+        all(target_os = "linux", feature = "linux-native"),
+        all(target_os = "windows", feature = "windows-native")
+    )))]
     {
         Vec::new()
     }
 }
 
-/// Native size of a display index, for aspect-correct scaling.
-pub fn display_size(index: &str) -> Option<(u32, u32)> {
+/// Where a display index is on the virtual screen and how big it is.
+pub fn display_area(index: &str) -> Option<Area> {
     let index: u32 = index.parse().ok()?;
     list_displays()
         .into_iter()
         .find(|d| d.index == index)
-        .map(|d| (d.width, d.height))
+        .map(|d| Area {
+            x: d.x,
+            y: d.y,
+            width: d.width,
+            height: d.height,
+        })
 }

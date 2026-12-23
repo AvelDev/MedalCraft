@@ -6,7 +6,7 @@ pub mod detection;
 pub mod displays;
 pub mod hotkeys;
 pub mod instance;
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", feature = "linux-native"))]
 pub mod linux;
 pub mod overlay;
 pub mod tray;

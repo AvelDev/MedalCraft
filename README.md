@@ -6,14 +6,15 @@ Trzyma w pamięci ostatnie minuty rozgrywki i zapisuje klip po naciśnięciu skr
 
 | Funkcja | Windows | Linux |
 | --- | --- | --- |
-| Obraz | monitor lub okno gry, enkoder sprzętowy (FFmpeg) | X11 (`x11grab`); Wayland jeszcze nie |
-| Dźwięk | system, sama gra (build ≥ 20348), mikrofon | PulseAudio / PipeWire-Pulse przez FFmpeg |
+| Obraz | monitor lub okno gry, enkoder sprzętowy (FFmpeg) | X11: monitor lub okno gry (`x11grab`), NVENC; Wayland jeszcze nie |
+| Dźwięk | system, sama gra (build ≥ 20348), mikrofon | system i mikrofon (PulseAudio / PipeWire-Pulse) |
 | Wykrywanie gier | tak | tak, także Wine/Proton |
 | Skrót globalny | tak | jeszcze nie (zapis z GUI lub konsoli) |
 | Google Drive | tak (`--features cloud`) | tak (`--features cloud`), wymaga Secret Service |
 
-Rozwój i testy odbywają się na Windows; ścieżki dla Linuksa wymagają sprawdzenia
-na sprzęcie. Wysyłanie do Google Drive jest testowane na atrapie serwera, bez
+Rozwój i testy odbywają się na Windows. Linux sprawdzono w kontenerach: Ubuntu 24.04 z X11
+i Fedora 45 z KDE Plasma 6.8 (Wayland), z NVENC na karcie NVIDIA i programem udającym grę.
+Prawdziwej gry ani VAAPI nikt tam jeszcze nie sprawdził. Wysyłanie do Google Drive jest testowane na atrapie serwera, bez
 prawdziwego konta.
 
 ## Aplikacja
@@ -42,7 +43,7 @@ i co zostaje po odinstalowaniu: [docs/instalacja.md](docs/instalacja.md).
 
 Potrzebny jest Rust (rustup) oraz FFmpeg 8.1 lub nowszy. MedalCraft szuka go kolejno:
 w ustawieniach, w `MEDALCRAFT_FFMPEG`, w folderze programu i w PATH.
-Wersję używaną w paczce pobiera `pwsh scripts/fetch-ffmpeg.ps1 -To <folder>`.
+Wersję z paczki pobiera `pwsh scripts/fetch-ffmpeg.ps1 -To <folder>`, a dla Linuksa `scripts/fetch-ffmpeg.sh <folder>`.
 
 ```sh
 cargo run --release -p medalcraft-desktop --features gui,cloud --locked   # aplikacja
@@ -131,8 +132,8 @@ cargo test --workspace --features medalcraft-cli/cloud --locked
 ```
 
 Flagi: `gui` (Slint, aplikacja desktopowa), `cloud` (Google Drive, kolejka SQLite),
-`windows-native` (domyślna; WASAPI i skróty globalne). `linux-native` i `ffmpeg`
-dołączają tylko biblioteki dla przyszłych natywnych adapterów.
+`windows-native` i `linux-native` (domyślne; każda działa tylko na swoim systemie).
+`ffmpeg` dołącza tylko biblioteki libav dla przyszłego adaptera.
 
 Testy potoku nagrywania używają syntetycznego obrazu i zainstalowanego FFmpeg.
 [GitHub Actions](.github/workflows/ci.yml) uruchamia fmt, clippy, testy oraz build

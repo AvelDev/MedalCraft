@@ -92,7 +92,7 @@ pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
     let _ = config;
     let ffmpeg = locate_ffmpeg(settings)?;
     let video = FfmpegVideoCapturer::new(ffmpeg.clone())
-        .with_display_resolver(Arc::new(displays::display_size));
+        .with_display_resolver(Arc::new(displays::display_area));
     let library = FsClipLibrary::new(clip_directory(settings), Some(ffmpeg.clone()))?;
     let encoder_ffmpeg = ffmpeg.clone();
     Ok(EngineServices {
@@ -108,7 +108,10 @@ pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
             Ok(Box::new(ProcessGameDetector::new(catalog, poll)?))
         }),
         muxer: Arc::new(FfmpegClipMuxer::new(ffmpeg.clone())),
-        grabber: Arc::new(FfmpegFrameGrabber::new(ffmpeg.clone())),
+        grabber: Arc::new(
+            FfmpegFrameGrabber::new(ffmpeg.clone())
+                .with_display_resolver(Arc::new(displays::display_area)),
+        ),
         recorder: Arc::new(FfmpegRecorder::new(ffmpeg.clone())),
         editor: Arc::new(FfmpegClipEditor::new(ffmpeg)),
         library: Arc::new(library),

@@ -3,7 +3,7 @@
 use crate::{
     ffmpeg::{Ffmpeg, StderrTail},
     host::HostOs,
-    video::picture_args,
+    video::{DisplayResolver, picture_args},
 };
 use async_trait::async_trait;
 use medalcraft_core::{
@@ -23,11 +23,20 @@ const PNG_END: &[u8] = b"IEND\xae\x42\x60\x82";
 
 pub struct FfmpegFrameGrabber {
     ffmpeg: Ffmpeg,
+    display: Option<DisplayResolver>,
 }
 
 impl FfmpegFrameGrabber {
     pub fn new(ffmpeg: Ffmpeg) -> Self {
-        Self { ffmpeg }
+        Self {
+            ffmpeg,
+            display: None,
+        }
+    }
+
+    pub fn with_display_resolver(mut self, resolver: DisplayResolver) -> Self {
+        self.display = Some(resolver);
+        self
     }
 }
 
@@ -87,7 +96,11 @@ fn write(data: &[u8], to: &Path) -> Result<()> {
 #[async_trait]
 impl FrameGrabber for FfmpegFrameGrabber {
     async fn grab(&self, target: CaptureTarget, cursor: bool, to: &Path) -> Result<()> {
-        let args = picture_args(&target, cursor, HostOs::current())?;
+        let display = match (&target, &self.display) {
+            (CaptureTarget::Display(index), Some(resolve)) => resolve(index),
+            _ => None,
+        };
+        let args = picture_args(&target, cursor, HostOs::current(), display)?;
         let (ffmpeg, to) = (self.ffmpeg.clone(), to.to_path_buf());
         tokio::task::spawn_blocking(move || write(&grab(&ffmpeg, args, PATIENCE)?, &to))
             .await

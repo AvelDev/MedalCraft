@@ -1018,6 +1018,16 @@ impl Engine {
         };
         let lost = *session.lost.get_or_insert_with(Instant::now);
         let window = matches!(session.video.target, CaptureTarget::Window(_));
+        // On X11 a new size ends the source, although the window is still there.
+        if window && !cfg!(windows) {
+            let target = session.video.target.clone();
+            if self.switch_video(target).await.is_ok() {
+                if let Some(session) = &mut self.session {
+                    session.lost = None;
+                }
+                return;
+            }
+        }
         // A closed window usually means that the game is closing: let the detector tell.
         let poll = Duration::from_millis(self.settings.detection.poll_interval_ms);
         let patience = if window {

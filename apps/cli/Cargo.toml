@@ -20,9 +20,9 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 
 [features]
-# windows-native is a no-op on other targets (its dependencies are cfg(windows)).
-default = ["windows-native"]
-linux-native = ["medalcraft-platform/linux-native"]
+# Each of them does nothing on the other system.
+default = ["windows-native", "linux-native"]
+linux-native = ["medalcraft-runtime/linux-native"]
 windows-native = ["medalcraft-runtime/windows-native"]
 ffmpeg = ["medalcraft-capture/ffmpeg"]
 cloud = ["medalcraft-runtime/cloud"]

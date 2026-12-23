@@ -427,6 +427,7 @@ fn game(pid: u32, name: &str) -> ProcessInfo {
         window: Some(GameWindow {
             handle: u64::from(pid),
             minimized: false,
+            size: None,
         }),
     }
 }
@@ -637,6 +638,41 @@ async fn a_lost_picture_resumes_and_keeps_the_buffer() {
     h.task.await.unwrap();
 }
 
+#[cfg(not(windows))]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_resized_window_goes_on() {
+    let mut settings = Settings::default();
+    settings.capture.target = medalcraft_core::config::TargetMode::GameWindow;
+    let h = harness(settings);
+    let started = GameEvent::GameStarted(game(9, "Deadlock"));
+    h.games.send(started).await.unwrap();
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    let starts = Arc::clone(&h.video.starts);
+    for again in [2, 3] {
+        h.video.running.store(false, Ordering::SeqCst);
+        wait_for(&h.handle, "back", |_| {
+            starts.load(Ordering::SeqCst) == again
+        })
+        .await;
+    }
+    // Only a window that is gone gives way to the display.
+    h.video.fail_windows.store(true, Ordering::SeqCst);
+    h.video.running.store(false, Ordering::SeqCst);
+    let targets = Arc::clone(&h.video.targets);
+    let display = CaptureTarget::Display("0".into());
+    wait_for(&h.handle, "display", |_| {
+        targets.lock().unwrap().last() == Some(&display)
+    })
+    .await;
+    let window = CaptureTarget::Window("id:9".into());
+    assert_eq!(
+        targets.lock().unwrap()[..3],
+        [(); 3].map(|()| window.clone())
+    );
+    h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+}
+
 #[cfg(windows)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn window_capture_waits_for_the_window_and_ends_with_the_game() {
@@ -657,7 +693,7 @@ async fn window_capture_waits_for_the_window_and_ends_with_the_game() {
         *h.video.targets.lock().unwrap(),
         [
             CaptureTarget::Display("0".into()),
-            CaptureTarget::Window("hwnd:9".into())
+            CaptureTarget::Window("id:9".into())
         ]
     );
     // The window closes a moment before the detector notices the exit.
@@ -693,15 +729,13 @@ async fn game_window_falls_back_to_display_and_app_audio_targets_game() {
     let s = wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
     assert_eq!(s.audio_tracks, 2);
     let targets = h.video.targets.lock().unwrap().clone();
-    if cfg!(windows) {
-        assert_eq!(
-            targets,
-            vec![
-                CaptureTarget::Window("hwnd:9".into()),
-                CaptureTarget::Display("0".into())
-            ]
-        );
-    }
+    assert_eq!(
+        targets,
+        vec![
+            CaptureTarget::Window("id:9".into()),
+            CaptureTarget::Display("0".into())
+        ]
+    );
     let routes = h.audio.routes.lock().unwrap().clone();
     assert!(
         matches!(&routes[0].source, AudioSource::Application { process, .. } if process.pid == 9)

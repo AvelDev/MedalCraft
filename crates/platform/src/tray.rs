@@ -1,13 +1,20 @@
 //! State of the notification area icon that Slint shows.
 
 /// False when nothing shows the icon, so a hidden window could not be brought back.
-/// Elsewhere than on Windows Slint itself ends the event loop in that case.
 pub fn icon_present() -> bool {
     #[cfg(all(target_os = "windows", feature = "windows-native"))]
     {
         crate::windows::tray::icon_present()
     }
-    #[cfg(not(all(target_os = "windows", feature = "windows-native")))]
+    #[cfg(all(target_os = "linux", feature = "linux-native"))]
+    {
+        crate::linux::tray::icon_present()
+    }
+    // Slint itself ends the event loop when there is nothing left to show.
+    #[cfg(not(any(
+        all(target_os = "linux", feature = "linux-native"),
+        all(target_os = "windows", feature = "windows-native")
+    )))]
     {
         true
     }

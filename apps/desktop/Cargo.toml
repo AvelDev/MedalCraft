@@ -34,7 +34,8 @@ slint-build = { workspace = true, optional = true }
 winresource.workspace = true
 
 [features]
-default = ["windows-native"]
+# Each of them does nothing on the other system.
+default = ["windows-native", "linux-native"]
 gui = [
     "dep:slint",
     "dep:slint-build",
@@ -45,5 +46,6 @@ gui = [
     "dep:raw-window-handle",
     "slint/raw-window-handle-06",
 ]
+linux-native = ["medalcraft-runtime/linux-native"]
 windows-native = ["medalcraft-runtime/windows-native"]
 cloud = ["medalcraft-runtime/cloud"]

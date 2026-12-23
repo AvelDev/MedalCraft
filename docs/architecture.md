@@ -90,7 +90,7 @@ urządzeń, drift correction i resampling są obowiązkiem workerów, nie GUI.
 | Obszar | Linux | Windows |
 | --- | --- | --- |
 | Video | Wayland: ScreenCast portal + PipeWire; X11: jawny adapter | WGC/D3D11; DXGI jako późniejszy fallback |
-| Aktywne okno | X11 dostępne; Wayland zależne od compositora/uprawnień | Win32 foreground/window events |
+| Okna i aktywne okno | X11: EWMH, PID z XRes; Wayland zależne od compositora/uprawnień | Win32 foreground/window events |
 | Audio aplikacji | identyfikacja węzłów PipeWire; PulseAudio jako ograniczony fallback | process loopback i drzewo PID, build >=20348 |
 | GPU | NVENC / VAAPI / QSV wg drivera | NVENC / AMF / QSV wg drivera |
 

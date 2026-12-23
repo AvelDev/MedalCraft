@@ -37,7 +37,7 @@ pub fn candidate_backends(os: HostOs) -> &'static [EncoderBackend] {
     use EncoderBackend::*;
     match os {
         HostOs::Windows => &[Nvenc, Amf, QuickSync, MediaFoundation, Software],
-        HostOs::Linux => &[Nvenc, Vaapi, QuickSync, Software],
+        HostOs::Linux | HostOs::Wayland => &[Nvenc, Vaapi, QuickSync, Software],
         HostOs::Other => &[Software],
     }
 }

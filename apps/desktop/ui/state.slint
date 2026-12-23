@@ -304,6 +304,11 @@ export struct Share {
 }
 
 export global Form {
+    // windows | x11 | wayland
+    in property <string> system: "windows";
+    // Whether an icon can stay after the window is closed.
+    in property <bool> tray-ready: true;
+    in property <[string]> encoders;
     in-out property <string> section: "record";
     in property <bool> dirty;
     in property <string> error;

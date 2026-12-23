@@ -24,5 +24,6 @@ tempfile.workspace = true
 
 [features]
 default = []
+linux-native = ["medalcraft-platform/linux-native"]
 windows-native = ["medalcraft-platform/windows-native"]
 cloud = ["dep:async-trait", "medalcraft-cloud/google-drive", "medalcraft-cloud/sqlite-queue"]

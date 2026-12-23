@@ -61,6 +61,7 @@ MedalCraft/
 │   │   ├── make.py
 │   │   └── medalcraft.ico
 │   ├── licenses/
+│   │   ├── ffmpeg-linux.txt
 │   │   ├── ffmpeg.txt
 │   │   └── nnnoiseless.txt
 │   └── sounds/
@@ -116,6 +117,7 @@ MedalCraft/
 │   │   │   ├── lib.rs
 │   │   │   ├── library.rs
 │   │   │   ├── media.rs
+│   │   │   ├── session.rs
 │   │   │   └── video.rs
 │   │   ├── tests/
 │   │   │   └── contracts.rs
@@ -137,10 +139,7 @@ MedalCraft/
 │   │   ├── src/
 │   │   │   ├── linux/
 │   │   │   │   ├── mod.rs
-│   │   │   │   ├── pipewire.rs
-│   │   │   │   ├── portal.rs
-│   │   │   │   ├── processes.rs
-│   │   │   │   ├── pulse.rs
+│   │   │   │   ├── tray.rs
 │   │   │   │   └── x11.rs
 │   │   │   ├── windows/
 │   │   │   │   ├── autostart.rs
@@ -321,6 +320,7 @@ MedalCraft/
 │   ├── check.sh
 │   ├── crate-licenses.ps1
 │   ├── fetch-ffmpeg.ps1
+│   ├── fetch-ffmpeg.sh
 │   ├── fetch-inno.ps1
 │   ├── package.ps1
 │   ├── release-notes.ps1

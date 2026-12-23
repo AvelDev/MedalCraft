@@ -258,11 +258,21 @@ impl GameCatalog {
             }
         }
         // Steam sets SteamAppId for games it launches (Linux, incl. Proton).
-        if steam_app_id.is_some() && !effective.starts_with("steam") {
+        if steam_app_id.is_some() && !effective.starts_with("steam") && !belongs_to_system(&path) {
             return make(stem);
         }
         None
     }
+}
+
+/// Children of a game inherit its variables, also the tools of the system and of Wine.
+fn belongs_to_system(path: &str) -> bool {
+    ["/usr/", "/bin/", "/sbin/", "/lib"]
+        .iter()
+        .any(|p| path.starts_with(p))
+        || ["/windows/", "/pressure-vessel/", "/steam-runtime"]
+            .iter()
+            .any(|p| path.contains(p))
 }
 
 /// Name of the program for a list the user picks from; helpers of the system are left out.
@@ -410,6 +420,26 @@ mod tests {
         ] {
             assert_eq!(c.classify(&facts(file, exe)), None, "{file}");
         }
+    }
+
+    #[test]
+    fn tools_started_by_a_steam_game_are_not_games() {
+        let c = GameCatalog::new(&[], &[]);
+        let inherited = |file: &str, exe: &str| {
+            let mut p = facts(file, exe);
+            p.environ = vec!["SteamAppId=480".into()];
+            c.classify(&p).map(|c| c.name)
+        };
+        let elsewhere = inherited("gra.x86_64", "/mnt/gry/gra/gra.x86_64");
+        assert_eq!(elsewhere.as_deref(), Some("gra.x86_64"));
+        let tool = "/usr/libexec/gstreamer-1.0/gst-plugin-scanner";
+        assert_eq!(inherited("gst-plugin-scanner", tool), None);
+        let mut wine = facts("wine64-preloader", "/opt/wine/bin/wine64-preloader");
+        wine.environ = vec!["SteamAppId=480".into()];
+        wine.cmd = vec![r"C:\windows\system32\xalia.exe".into()];
+        assert_eq!(c.classify(&wine), None);
+        wine.cmd = vec![r"Z:\gry\gra.exe".into()];
+        assert_eq!(c.classify(&wine).unwrap().name, "gra");
     }
 
     #[test]

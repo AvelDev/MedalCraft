@@ -17,8 +17,8 @@ use medalcraft_core::{
     clock::{OffsetEstimator, SessionClock},
     media::{Codec, EncodedPacket, TrackId},
     video::{
-        CaptureHealth, CaptureTarget, EncoderBackend, HardwareEncoder, ReplayBuffer, VideoCapturer,
-        VideoConfig,
+        Area, CaptureHealth, CaptureTarget, EncoderBackend, HardwareEncoder, ReplayBuffer,
+        VideoCapturer, VideoConfig,
     },
 };
 use std::{
@@ -31,8 +31,8 @@ use std::{
 use tokio::sync::{mpsc, oneshot};
 use tokio_util::sync::CancellationToken;
 
-/// Resolves a display index to its native pixel size (for aspect-correct scaling).
-pub type DisplaySizeResolver = Arc<dyn Fn(&str) -> Option<(u32, u32)> + Send + Sync>;
+/// Finds a display index on the virtual screen.
+pub type DisplayResolver = Arc<dyn Fn(&str) -> Option<Area> + Send + Sync>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Frames {
@@ -58,6 +58,23 @@ fn graph_input(graph: String) -> Vec<String> {
     vec!["-f".into(), "lavfi".into(), "-i".into(), graph]
 }
 
+/// Scales pictures that did not come from the graphics card. A window may change its size
+/// on the way, so it gets a canvas that stays the same, like from Windows Graphics Capture.
+fn fit_filter((w, h): (u32, u32), window: bool) -> String {
+    match (w, window) {
+        // Encoders take even sizes only.
+        (0, _) => "crop=trunc(iw/2)*2:trunc(ih/2)*2".into(),
+        (_, true) => format!(
+            "scale=w={w}:h={h}:force_original_aspect_ratio=decrease:force_divisible_by=2,\
+             pad={w}:{h}:-1:-1"
+        ),
+        (_, false) => format!(
+            "scale=w='min({w},iw)':h='min({h},ih)':force_original_aspect_ratio=decrease:\
+             force_divisible_by=2"
+        ),
+    }
+}
+
 struct Source {
     args: Vec<String>,
     frames: Frames,
@@ -72,7 +89,7 @@ fn build_source(
     fps: u32,
     draw_cursor: bool,
     os: HostOs,
-    display_size: Option<(u32, u32)>,
+    display: Option<Area>,
 ) -> Result<Source> {
     let cursor = u8::from(draw_cursor);
     match (target, os) {
@@ -92,7 +109,7 @@ fn build_source(
             let index: u32 = index
                 .parse()
                 .map_err(|_| Error::config(format!("display index \"{index}\"")))?;
-            let scaled = match display_size {
+            let scaled = match display.map(|d| (d.width, d.height)) {
                 Some(size) if bound.0 != 0 => {
                     let fitted = fit_within(size, bound);
                     (fitted != (size.0 & !1, size.1 & !1)).then_some(fitted)
@@ -121,7 +138,7 @@ fn build_source(
             })
         }
         (CaptureTarget::Window(selector), HostOs::Windows) => {
-            let matcher = if let Some(hwnd) = selector.strip_prefix("hwnd:") {
+            let matcher = if let Some(hwnd) = selector.strip_prefix("id:") {
                 let hwnd = parse_handle(hwnd)?;
                 format!("hwnd={hwnd}")
             } else {
@@ -143,12 +160,6 @@ fn build_source(
             })
         }
         (CaptureTarget::Display(_) | CaptureTarget::Window(_), HostOs::Linux) => {
-            let display = std::env::var("DISPLAY").unwrap_or_default();
-            if display.is_empty() {
-                return Err(Error::unsupported(
-                    "Wayland session without X11: ScreenCast portal capture is not implemented yet",
-                ));
-            }
             let mut args: Vec<String> = vec![
                 "-f".into(),
                 "x11grab".into(),
@@ -158,21 +169,28 @@ fn build_source(
                 cursor.to_string(),
             ];
             if let CaptureTarget::Window(id) = target {
+                let id = id.strip_prefix("id:").unwrap_or(id);
+                let id = id.split_once(':').map_or(id, |(id, _size)| id);
                 args.extend(["-window_id".into(), parse_handle(id)?.to_string()]);
+            } else if let Some(d) = display {
+                // Without it all the monitors make one picture.
+                args.extend(["-video_size".into(), format!("{}x{}", d.width, d.height)]);
+                args.extend(["-grab_x".into(), d.x.to_string()]);
+                args.extend(["-grab_y".into(), d.y.to_string()]);
             }
-            args.extend(["-i".into(), display]);
-            let scale_filter = (bound.0 != 0).then(|| {
-                format!(
-                    "scale=w={}:h={}:force_original_aspect_ratio=decrease:force_divisible_by=2",
-                    bound.0, bound.1
-                )
-            });
+            // An empty name means the display of the session.
+            args.extend(["-i".into(), String::new()]);
+            let window = matches!(target, CaptureTarget::Window(_));
+            let scale_filter = Some(fit_filter(bound, window));
             Ok(Source {
                 args,
                 frames: Frames::Cpu,
                 label: "x11grab".into(),
                 scale_filter,
             })
+        }
+        (CaptureTarget::Display(_) | CaptureTarget::Window(_), HostOs::Wayland) => {
+            Err(Error::unsupported("recording the screen under Wayland"))
         }
         (CaptureTarget::Process(_), _) => Err(Error::unsupported(
             "resolve the process to a window selector before starting capture",
@@ -319,7 +337,7 @@ fn encoder_args(
 pub fn build_args(
     config: &VideoConfig,
     os: HostOs,
-    display_size: Option<(u32, u32)>,
+    display: Option<Area>,
 ) -> Result<(Vec<String>, String)> {
     let source = build_source(
         &config.target,
@@ -327,7 +345,7 @@ pub fn build_args(
         config.fps,
         config.draw_cursor,
         os,
-        display_size,
+        display,
     )?;
     let mut args: Vec<String> = ["-loglevel", "warning", "-nostats"]
         .iter()
@@ -370,8 +388,9 @@ pub(crate) fn picture_args(
     target: &CaptureTarget,
     draw_cursor: bool,
     os: HostOs,
+    display: Option<Area>,
 ) -> Result<Vec<String>> {
-    let source = build_source(target, (0, 0), 60, draw_cursor, os, None)?;
+    let source = build_source(target, (0, 0), 60, draw_cursor, os, display)?;
     let filter = match source.frames {
         Frames::D3d11 => "hwdownload,format=bgra,format=rgb24",
         Frames::Cpu => "format=rgb24",
@@ -476,7 +495,7 @@ pub struct FfmpegVideoCapturer {
     os: HostOs,
     encoder: FfmpegEncoderProbe,
     replay: GopReplayBuffer,
-    display_size: Option<DisplaySizeResolver>,
+    display: Option<DisplayResolver>,
     health: Arc<Mutex<CaptureHealth>>,
     running: Option<Running>,
 }
@@ -488,14 +507,14 @@ impl FfmpegVideoCapturer {
             ffmpeg,
             os: HostOs::current(),
             replay: GopReplayBuffer::default(),
-            display_size: None,
+            display: None,
             health: Arc::new(Mutex::new(CaptureHealth::default())),
             running: None,
         }
     }
 
-    pub fn with_display_resolver(mut self, resolver: DisplaySizeResolver) -> Self {
-        self.display_size = Some(resolver);
+    pub fn with_display_resolver(mut self, resolver: DisplayResolver) -> Self {
+        self.display = Some(resolver);
         self
     }
 
@@ -625,11 +644,11 @@ impl VideoCapturer for FfmpegVideoCapturer {
         if self.running.is_some() {
             return Err(Error::InvalidState("video capture already running"));
         }
-        let display_size = match (&config.target, &self.display_size) {
+        let display = match (&config.target, &self.display) {
             (CaptureTarget::Display(index), Some(resolve)) => resolve(index),
             _ => None,
         };
-        let (args, pipeline) = build_args(&config, self.os, display_size)?;
+        let (args, pipeline) = build_args(&config, self.os, display)?;
         tracing::info!(%pipeline, "starting video capture");
         tracing::debug!(?args, "ffmpeg video arguments");
         let mut child = self
@@ -777,7 +796,13 @@ mod tests {
     }
 
     fn joined(c: &VideoConfig, os: HostOs, size: Option<(u32, u32)>) -> String {
-        build_args(c, os, size).unwrap().0.join(" ")
+        let display = size.map(|(width, height)| Area {
+            x: 0,
+            y: 0,
+            width,
+            height,
+        });
+        build_args(c, os, display).unwrap().0.join(" ")
     }
 
     #[test]
@@ -834,7 +859,7 @@ mod tests {
         assert!(a.contains("gfxcapture=window_exe=^My Game\\\\\\\\.exe$:max_framerate=60"));
         assert!(a.contains("-vf hwdownload,format=bgra,format=yuv420p -c:v libx264"));
         let c = config(
-            CaptureTarget::Window("hwnd:0x1A".into()),
+            CaptureTarget::Window("id:0x1A".into()),
             EncoderBackend::Amf,
             0,
             0,
@@ -856,12 +881,49 @@ mod tests {
 
     #[test]
     fn a_picture_has_the_full_size_of_its_source() {
-        let args = |t| picture_args(&t, true, HostOs::Windows).unwrap().join(" ");
+        let args = |t| {
+            picture_args(&t, true, HostOs::Windows, None)
+                .unwrap()
+                .join(" ")
+        };
         let display = args(CaptureTarget::Display("1".into()));
         assert!(display.contains("ddagrab=output_idx=1:framerate=60:draw_mouse=1 "));
         assert!(display.contains("-frames:v 1 -vf hwdownload,format=bgra,format=rgb24"));
-        let window = args(CaptureTarget::Window("hwnd:16".into()));
+        let window = args(CaptureTarget::Window("id:16".into()));
         assert!(window.contains("gfxcapture=hwnd=16:") && !window.contains("resize_mode"));
+    }
+
+    #[test]
+    fn x11_takes_one_monitor_or_one_window() {
+        let mut c = config(
+            CaptureTarget::Display("1".into()),
+            EncoderBackend::Nvenc,
+            1920,
+            1080,
+        );
+        let second = Area {
+            x: 1920,
+            y: 0,
+            width: 2560,
+            height: 1440,
+        };
+        let args = |c: &VideoConfig, os| build_args(c, os, Some(second)).map(|a| a.0.join(" "));
+        let a = args(&c, HostOs::Linux).unwrap();
+        assert!(a.contains("-video_size 2560x1440 -grab_x 1920 -grab_y 0 -i "));
+        assert!(a.contains("min(1920,iw)") && !a.contains("pad="));
+        let picture = picture_args(&c.target, true, HostOs::Linux, Some(second)).unwrap();
+        assert!(picture.contains(&"2560x1440".to_owned()));
+        // XWayland would show nothing but black there.
+        assert!(matches!(
+            args(&c, HostOs::Wayland),
+            Err(Error::Unsupported(_))
+        ));
+        c.target = CaptureTarget::Window("id:77:1280x720".into());
+        let a = args(&c, HostOs::Linux).unwrap();
+        assert!(a.contains("-window_id 77 -i ") && !a.contains("-video_size"));
+        assert!(a.contains("pad=1920:1080"));
+        (c.width, c.height) = (0, 0);
+        assert!(args(&c, HostOs::Linux).unwrap().contains("-vf crop="));
     }
 
     #[test]

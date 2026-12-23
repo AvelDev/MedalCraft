@@ -892,6 +892,9 @@ mod tests {
     #[test]
     fn a_missing_test_output_is_never_replaced() {
         for id in ["", "default", "{0.0.0.00000000}.{0}"] {
+            if cfg!(target_os = "linux") && id == "default" {
+                continue; // the name of a real device in ALSA
+            }
             let output = DeviceOutput {
                 test: Some(id.into()),
             };

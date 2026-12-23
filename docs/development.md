@@ -19,21 +19,23 @@ cargo build --workspace --locked
 Zależności integracyjne oraz opcjonalne GUI:
 
 ```sh
-sudo apt-get install -y clang libclang-dev   libpipewire-0.3-dev libpulse-dev libdbus-1-dev libudev-dev libasound2-dev   libavcodec-dev libavformat-dev libavutil-dev libswresample-dev   libwayland-dev libxkbcommon-dev libx11-dev libxcb1-dev libx11-xcb-dev   libxcb-shape0-dev libxcb-xfixes0-dev libegl1-mesa-dev
-cargo check -p medalcraft-cli --features linux-native,ffmpeg,cloud --locked
-cargo run -p medalcraft-desktop --features gui --locked
+sudo apt-get install -y libdbus-1-dev libudev-dev libasound2-dev libfontconfig-dev \
+  libwayland-dev libxkbcommon-dev libx11-dev libxcb1-dev libx11-xcb-dev \
+  libxcb-shape0-dev libxcb-xfixes0-dev libegl1-mesa-dev
+scripts/fetch-ffmpeg.sh ~/ffmpeg          # FFmpeg z dystrybucji bywa starszy niż wymagane 8.1
+MEDALCRAFT_FFMPEG=~/ffmpeg/ffmpeg cargo run -p medalcraft-desktop --features gui --locked
 ```
 
-`libasound2-dev` jest potrzebne do dźwięku w odtwarzaczu GUI (cpal).
+`libasound2-dev` jest potrzebne do dźwięku w odtwarzaczu GUI (cpal), `libfontconfig-dev` do czcionek.
+Eksperymentalna flaga `ffmpeg` wymaga jeszcze pakietów `clang libclang-dev libavcodec-dev libavformat-dev libavutil-dev libswresample-dev`.
 
-Do działania przyszłych backendów potrzebne będą PipeWire/WirePlumber,
-xdg-desktop-portal i backend zgodny z compositorem (GNOME, KDE lub wlroots).
+W sesji X11 okno gry nagrywa się w całości tylko z menedżerem kompozycji (GNOME, KDE i Cinnamon mają go zawsze).
+Bez niego (np. samo Openbox) zasłonięta część okna jest czarna. Zmiana rozmiaru okna wznawia źródło, a bufor zostaje.
+
 Dla keyring potrzebny działający Secret Service i odblokowana kolekcja.
 Driver GPU musi udostępniać wybrany encoder. VAAPI wymaga m.in. libva i właściwego
 drivera; NVENC sterownika NVIDIA; QSV właściwego runtime Intel. FFmpeg z dystrybucji
-może mieć inny zestaw encoderów niż oczekiwany. Pliki dev FFmpeg i bibliotek runtime
-muszą pochodzić z kompatybilnego zestawu. PipeWire i FFmpeg bindings używają clang.
-Nie uruchamiaj aplikacji jako root, aby obchodzić portal lub dostęp do urządzeń.
+może mieć inny zestaw encoderów niż oczekiwany. Nie uruchamiaj aplikacji jako root, aby obchodzić portal lub dostęp do urządzeń.
 
 ## Windows
 

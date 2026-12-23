@@ -107,6 +107,15 @@ pub enum CaptureTarget {
     TestPattern,
 }
 
+/// A part of the virtual screen in pixels.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Area {
+    pub x: i32,
+    pub y: i32,
+    pub width: u32,
+    pub height: u32,
+}
+
 #[derive(Clone, Debug)]
 pub struct VideoConfig {
     pub target: CaptureTarget,

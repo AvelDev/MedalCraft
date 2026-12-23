@@ -18,17 +18,14 @@ tracing.workspace = true
 
 [features]
 default = []
-# Reserved native Linux adapters (PipeWire/portal/X11/Pulse); the shipped Linux path
-# uses FFmpeg devices and /proc and needs no system development packages.
-linux-native = ["dep:pipewire", "dep:ashpd", "dep:x11rb", "dep:libpulse-binding"]
+# X11 monitors and windows, the notification area.
+linux-native = ["dep:x11rb", "dep:zbus"]
 # WASAPI audio, RegisterHotKey hotkeys, monitor enumeration and foreground tracking.
 windows-native = ["dep:windows", "dep:wasapi"]
 
 [target.'cfg(target_os = "linux")'.dependencies]
-pipewire = { workspace = true, optional = true }
-ashpd = { workspace = true, optional = true }
 x11rb = { workspace = true, optional = true }
-libpulse-binding = { workspace = true, optional = true }
+zbus = { workspace = true, optional = true }
 [target.'cfg(target_os = "windows")'.dependencies]
 windows = { workspace = true, optional = true }
 wasapi = { workspace = true, optional = true }
