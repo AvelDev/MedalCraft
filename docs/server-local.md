@@ -70,6 +70,8 @@ npm run test:live    # działający lokalny serwer: uprawnienia, podrobiona toż
 Testy na żywo zakładają wymyślone osoby i po sobie sprzątają. Logowanie sprawdza `test/oidc.ts`, atrapa dostawcy OpenID Connect na `127.0.0.1:8091`,
 włączana w Appwrite tylko na czas testu. Aplikacja zna wyłącznie Discorda.
 
+Appwrite ogranicza próby logowania z jednego adresu na godzinę. Po kilku przebiegach pod rząd dwa pierwsze testy kończą się błędem 429; trzeba odczekać.
+
 Całą drogę w aplikacji można przejść bez Discorda i bez prawdziwej przeglądarki. Wersja deweloperska (`debug`) zapisuje adres logowania do pliku
 z `MEDALCRAFT_TEST_BROWSER`, zamiast go otwierać, a `node test/browser.ts <plik> [imię | deny | state]` przechodzi logowanie na atrapie.
 W wersji wydanej tej zmiennej nie ma.

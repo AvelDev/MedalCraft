@@ -55,6 +55,7 @@ logowanie przez atrapę OpenID Connect.
 - Sześć osób naraz po ostatnie zaproszenie i sześć po ostatnie miejsce: za każdym razem weszła jedna, pozostałym nie przepadły zaproszenia.
 - Usunięcie konta kasuje profil, zdjęcie, sesje i konto w kilka sekund, a przerwane kończy `jobs` w ciągu godziny. Zostaje sam identyfikator na 35 dni.
   Dziennik wywołań z adresem IP znika lokalnie po około dobie; [na Cloud trzeba to sprawdzić](../server.md#adresy-ip-po-usunięciu-konta). Tego czasu nie odczekano, sprawdzono ustawienie w bazie.
+- Komplet sprawdzeń przeszedł na Windows, a clippy i testy także w kontenerze z Ubuntu 24.04. Logowania i magazynu haseł na Linuksie nie sprawdzano w aplikacji.
 - Zmiana projektu pokazuje „Zaloguj”, a po powrocie konto jest dalej zalogowane.
 - Widok profilu i mini-profil w menu to nadal przykładowe dane; zmienia je 6.4.
 
