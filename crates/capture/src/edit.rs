@@ -470,6 +470,15 @@ pub fn waveform(
     raw_picture(ffmpeg, args, size, 4)
 }
 
+/// A waveform with nothing but the line of silence, one or two pixels high.
+pub fn is_silent(wave: &[u8], (width, height): (u32, u32)) -> bool {
+    let row = width as usize * 4;
+    let middle = height as usize / 2;
+    let rows = wave.chunks_exact(row).enumerate();
+    rows.filter(|(y, _)| y.abs_diff(middle) > 1)
+        .all(|(_, line)| line.as_chunks::<4>().0.iter().all(|p| p[3] == 0))
+}
+
 pub struct FfmpegClipEditor {
     ffmpeg: Ffmpeg,
     probe: Arc<FfmpegEncoderProbe>,

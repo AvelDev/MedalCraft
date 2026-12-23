@@ -71,6 +71,23 @@ export struct TextItem {
     end: float,
 }
 
+// One track of sound in the editor; `sound`: 0 game, 1 conversation, 2 microphone.
+export struct AudioLane {
+    sound: int,
+    name: string,
+    volume: float,
+    muted: bool,
+    wave: image,
+}
+
+// Another volume in a part of a track.
+export struct VolumeItem {
+    sound: int,
+    start: float,
+    end: float,
+    volume: float,
+}
+
 export struct CheckItem {
     name: string,
     on: bool,
@@ -253,10 +270,7 @@ export global Edit {
     in property <string> title;
     in property <float> duration: 1;
     in property <float> source-aspect: 1.7778;
-    in property <int> audio-tracks;
     in property <image> strip;
-    in property <image> wave-game;
-    in property <image> wave-mic;
     in property <bool> dirty;
     in property <bool> can-undo;
     in property <bool> can-redo;
@@ -272,10 +286,21 @@ export global Edit {
     in-out property <float> brightness: 100;
     in-out property <float> contrast: 100;
     in-out property <float> saturation: 100;
-    in-out property <float> game-volume: 100;
-    in-out property <float> mic-volume: 100;
-    in-out property <bool> game-muted;
-    in-out property <bool> mic-muted;
+    in-out property <[AudioLane]> lanes;
+    // The lane that the sound tool changes.
+    in-out property <int> lane;
+    // `sound` of the only track that is heard.
+    in-out property <int> solo: -1;
+    in-out property <[VolumeItem]> parts;
+    in-out property <int> part: -1;
+    // Marked on the lane `lane`; nothing while both are the same.
+    in-out property <float> pick-start;
+    in-out property <float> pick-end;
+    // A recording with a track for a conversation in which nobody talked.
+    in property <bool> no-voice;
+    // Tracks of a new clip, asked for before it is made.
+    in-out property <[CheckItem]> outputs;
+    in-out property <bool> separate;
     in-out property <[TextItem]> texts;
     in-out property <int> selected: -1;
 
@@ -292,6 +317,9 @@ export global Edit {
     callback preset(int);
     callback add-text();
     callback remove-text();
+    // Volume in percent for the marked place.
+    callback add-part(float);
+    callback remove-part();
     // save | copy | share
     callback finish(string);
 }

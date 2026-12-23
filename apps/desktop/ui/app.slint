@@ -5,7 +5,7 @@ import "../../../assets/fonts/Inter-Bold.ttf";
 import { T, Tip } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Lib, Player, Edit, Form, Demo, Welcome, Account, Friends } from "state.slint";
-import { Txt, Icon, Press, Btn, IconBtn, Field, Switch } from "widgets.slint";
+import { Txt, Icon, Press, Btn, IconBtn, Field, Seg, Switch } from "widgets.slint";
 import { LibraryPanel, LibraryView } from "library.slint";
 import { ClipView } from "player.slint";
 import { EditorView } from "editor.slint";
@@ -483,7 +483,9 @@ component Dialog inherits PopupWindow {
     height: box.preferred-height;
     property <bool> asks: App.dialog == "purge" || App.dialog == "empty-trash" || App.dialog == "delete-album" || App.dialog == "cleanup" || App.dialog == "delete-account" || App.dialog == "remove-friend" || App.dialog == "block";
     property <bool> explains: App.dialog == "tray";
-    property <bool> named: !root.asks && !root.explains && App.dialog != "albums";
+    property <bool> sounds: App.dialog == "copy-sound";
+    property <bool> named: !root.asks && !root.explains && !root.sounds && App.dialog != "albums";
+    property <int> heard: (Edit.outputs.length > 0 && Edit.outputs[0].on ? 1 : 0) + (Edit.outputs.length > 1 && Edit.outputs[1].on ? 1 : 0) + (Edit.outputs.length > 2 && Edit.outputs[2].on ? 1 : 0);
     property <string> problem: (App.dialog == "rename" || App.dialog == "new-album") && App.dialog-text == "" ? "empty" : "";
     keys := FocusScope {
         accessible-role: groupbox;
@@ -515,7 +517,7 @@ component Dialog inherits PopupWindow {
             padding: 22px;
             spacing: 14px;
             heading := Txt {
-                text: App.dialog == "rename" ? "Zmień nazwę" : App.dialog == "albums" ? "Dodaj do albumu" : App.dialog == "new-album" ? "Nowy album" : App.dialog == "delete-album" ? "Usunąć album?" : App.dialog == "delete-account" ? "Usunąć konto?" : App.dialog == "remove-friend" ? "Usunąć ze znajomych?" : App.dialog == "block" ? "Zablokować?" : App.dialog == "purge" ? "Usunąć na zawsze?" : App.dialog == "cleanup" ? "Włączyć sprzątanie?" : root.explains ? "MedalCraft działa dalej" : "Opróżnić kosz?";
+                text: root.sounds ? "Dźwięk nowego klipu" : App.dialog == "rename" ? "Zmień nazwę" : App.dialog == "albums" ? "Dodaj do albumu" : App.dialog == "new-album" ? "Nowy album" : App.dialog == "delete-album" ? "Usunąć album?" : App.dialog == "delete-account" ? "Usunąć konto?" : App.dialog == "remove-friend" ? "Usunąć ze znajomych?" : App.dialog == "block" ? "Zablokować?" : App.dialog == "purge" ? "Usunąć na zawsze?" : App.dialog == "cleanup" ? "Włączyć sprzątanie?" : root.explains ? "MedalCraft działa dalej" : "Opróżnić kosz?";
                 font-size: 18px;
                 font-weight: 600;
             }
@@ -540,6 +542,37 @@ component Dialog inherits PopupWindow {
                     }
                 }
                 escaped => { App.dialog = ""; }
+            }
+            if root.sounds: VerticalLayout {
+                for o[i] in Edit.outputs: HorizontalLayout {
+                    height: 38px;
+                    Txt {
+                        text: o.name;
+                        horizontal-stretch: 1;
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Switch {
+                            label: "Ścieżka w nowym klipie: " + o.name;
+                            on: o.on;
+                            toggled => { Edit.outputs[i].on = !o.on; }
+                        }
+                    }
+                }
+                Rectangle { height: 8px; }
+                Seg {
+                    title: "Ścieżki w pliku";
+                    model: ["Jedna wspólna", "Osobne"];
+                    index: Edit.separate ? 1 : 0;
+                    picked(i) => { Edit.separate = i == 1; }
+                }
+                Rectangle { height: 8px; }
+                Txt {
+                    text: root.heard == 0 ? "Nowy klip będzie bez dźwięku." : Edit.separate && root.heard > 1 ? "Do dalszego montażu. Większość programów i Discord odtworzą z takiego pliku tylko pierwszą ścieżkę." : "Wszędzie słychać wszystkie wybrane ścieżki.";
+                    color: T.tx2;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
             }
             if App.dialog == "albums": VerticalLayout {
                 for a in App.dialog-albums: HorizontalLayout {

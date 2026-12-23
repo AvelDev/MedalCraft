@@ -8,6 +8,7 @@ mod broken;
 mod demo;
 mod editor;
 mod friends;
+mod limiter;
 mod overlay;
 mod player;
 mod presence;
@@ -915,15 +916,7 @@ impl Gui {
         }
         details.push(("Rozmiar", item.size.to_string()));
         if !picture {
-            details.push((
-                "Dźwięk",
-                match c.audio_tracks {
-                    0 => "brak".into(),
-                    1 => "1 ścieżka".into(),
-                    2 => "gra i mikrofon".into(),
-                    n => format!("{n} ścieżki"),
-                },
-            ));
+            details.push(("Dźwięk", text::tracks(c)));
         }
         details.push(("Status", item.status_text.to_string()));
         if !c.albums.is_empty() {
@@ -1605,6 +1598,7 @@ impl Gui {
                 }
             }
             "tray" => self.close_to_tray(),
+            "copy-sound" => self.save_copy(),
             _ => {}
         }
     }
@@ -1766,7 +1760,7 @@ impl Gui {
             match place.view.as_str() {
                 "library" => self.bulk("trash"),
                 "clip" => self.act("trash", &place.clip),
-                "editor" => self.remove_text(),
+                "editor" => self.remove_selected(),
                 _ => return false,
             }
             return true;

@@ -161,6 +161,18 @@ pub fn clock(seconds: f32) -> String {
     format!("{},{}", minutes(tenths / 10), tenths % 10)
 }
 
+/// What can be heard in a clip.
+pub fn tracks(c: &ClipRecord) -> String {
+    let names: Vec<String> = c.sounds.iter().map(|s| s.title().to_lowercase()).collect();
+    match (&names[..], c.audio_tracks) {
+        (_, 0) => "brak".into(),
+        ([], 1) => "1 ścieżka".into(),
+        ([], n) => format!("{n} ścieżki"),
+        ([one], _) => format!("tylko {one}"),
+        ([first @ .., last], _) => format!("{} i {last}", first.join(", ")),
+    }
+}
+
 /// How the encoder that would be used is called on the start screen.
 pub fn encoder(backend: EncoderBackend) -> &'static str {
     match backend {

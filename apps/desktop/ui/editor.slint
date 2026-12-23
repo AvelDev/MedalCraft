@@ -1,7 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
-import { App, Lib, Player, Edit, TextItem } from "state.slint";
+import { App, Lib, Player, Edit, TextItem, VolumeItem, AudioLane } from "state.slint";
 import { Txt, Icon, Press, Btn, IconBtn, Slide, Seg, Field, Empty } from "widgets.slint";
 import { Stage, Volume } from "player.slint";
 import { ClipCard } from "library.slint";
@@ -83,7 +83,7 @@ component Picker inherits Rectangle {
 component ToolTab inherits Press {
     in property <image> icon;
     in property <string> text;
-    height: 60px;
+    height: 56px;
     label: text;
     Rectangle {
         border-radius: T.r;
@@ -186,6 +186,125 @@ component RatioTile inherits Press {
             font-size: 11px;
             color: T.tx3;
             horizontal-alignment: center;
+        }
+    }
+}
+
+// 0 game, 1 conversation, 2 microphone
+global Sounds {
+    public pure function icon(sound: int) -> image {
+        return sound == 0 ? Icons.gamepad-2 : sound == 1 ? Icons.message-circle : Icons.mic;
+    }
+    public pure function name(sound: int) -> string {
+        return sound == 0 ? "Gra" : sound == 1 ? "Rozmowa" : "Mikrofon";
+    }
+    public pure function percent(volume: float) -> string {
+        return volume == 0 ? "cisza" : round(volume) + "%";
+    }
+}
+
+component PartTool inherits VerticalLayout {
+    in-out property <VolumeItem> item;
+    spacing: 10px;
+    Labeled {
+        text: "Głośność fragmentu";
+        value: Sounds.percent(root.item.volume);
+        Slide {
+            label: "Głośność fragmentu";
+            maximum: 150;
+            step: 5;
+            value <=> root.item.volume;
+            moved => { Edit.touch(); }
+            released => { Edit.commit(); }
+        }
+    }
+    Labeled {
+        text: "Początek";
+        value: Player.clock(root.item.start);
+        Slide {
+            label: "Początek fragmentu";
+            maximum: Edit.duration;
+            step: 0.1;
+            value <=> root.item.start;
+            moved(v) => { root.item.start = clamp(v, 0, root.item.end - 0.1); }
+            released => { Edit.commit(); }
+        }
+    }
+    Labeled {
+        text: "Koniec";
+        value: Player.clock(root.item.end);
+        Slide {
+            label: "Koniec fragmentu";
+            maximum: Edit.duration;
+            step: 0.1;
+            value <=> root.item.end;
+            moved(v) => { root.item.end = clamp(v, root.item.start + 0.1, Edit.duration); }
+            released => { Edit.commit(); }
+        }
+    }
+    Btn {
+        text: "Gotowe";
+        clicked => { Edit.part = -1; }
+    }
+    Btn {
+        kind: "danger";
+        text: "Usuń fragment";
+        tip: "Klawisz Delete";
+        icon: Icons.trash-2;
+        clicked => { Edit.remove-part(); }
+    }
+}
+
+component SoundTool inherits VerticalLayout {
+    property <bool> marked: Edit.pick-end > Edit.pick-start;
+    property <int> sound: Edit.lane < Edit.lanes.length ? Edit.lanes[Edit.lane].sound : -1;
+    spacing: 10px;
+    Head { text: "Dźwięk"; }
+    if Edit.lanes.length == 0: Note { text: "Ten klip nie ma dźwięku."; }
+    if Edit.lanes.length > 0 && Edit.part < 0: VerticalLayout {
+        spacing: 10px;
+        if Edit.lanes.length > 1: Seg {
+            title: "Ścieżka";
+            model: Edit.lanes.length == 2 ? [Edit.lanes[0].name, Edit.lanes[1].name] : [Edit.lanes[0].name, Edit.lanes[1].name, Edit.lanes[2].name];
+            index <=> Edit.lane;
+            picked => {
+                Edit.pick-end = Edit.pick-start;
+            }
+        }
+        Note {
+            text: root.marked ? "Zaznaczono " + Player.clock(Edit.pick-start) + " – " + Player.clock(Edit.pick-end) + ". Wybierz głośność tego miejsca." : "Zaznacz miejsce, przeciągając po pasku dźwięku. Bez zaznaczenia zmiana obejmie 2 s od głowicy.";
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Btn {
+                horizontal-stretch: 1;
+                text: "Wycisz";
+                tip: "Cisza w tym miejscu";
+                clicked => { Edit.add-part(0); }
+            }
+            Btn {
+                horizontal-stretch: 1;
+                text: "Ścisz";
+                tip: "30% głośności w tym miejscu";
+                clicked => { Edit.add-part(30); }
+            }
+        }
+        VerticalLayout {
+            for p[i] in Edit.parts: VerticalLayout {
+            padding-bottom: p.sound == root.sound ? 8px : 0px;
+            if p.sound == root.sound: Btn {
+                small: true;
+                text: Player.clock(p.start) + " – " + Player.clock(p.end) + ", " + Sounds.percent(p.volume);
+                tip: "Zmień ten fragment";
+                clicked => { Edit.part = i; }
+            }
+            }
+        }
+        if Edit.no-voice: Note { text: "W tym nagraniu nikt nie rozmawiał, więc nie ma paska rozmowy."; }
+    }
+    VerticalLayout {
+        for p[i] in Edit.parts: VerticalLayout {
+            if i == Edit.part: PartTool { item <=> p; }
         }
     }
 }
@@ -350,6 +469,7 @@ component Tools inherits Rectangle {
                     }
                 }
             }
+            if Edit.tool == "sound": SoundTool { }
             if Edit.tool == "filter": VerticalLayout {
                 spacing: 10px;
                 Head { text: "Filtry"; }
@@ -539,43 +659,193 @@ component Handle inherits TouchArea {
 }
 
 component Lane inherits Rectangle {
-    in property <string> text;
-    in property <image> icon;
-    in-out property <float> volume;
-    in-out property <bool> muted;
+    in-out property <AudioLane> item;
+    property <bool> quiet: Edit.solo >= 0 ? Edit.solo != item.sound : item.muted;
+    out property <bool> focused: mute.focused || slide.focused || only.focused;
     height: 46px;
     HorizontalLayout {
         padding-left: 12px;
-        padding-right: 12px;
+        padding-right: 6px;
         spacing: 6px;
         VerticalLayout {
             alignment: center;
-            IconBtn {
+            mute := IconBtn {
                 size: 30px;
                 icon-size: 16px;
-                icon: root.muted ? Icons.volume-x : root.icon;
-                tip: (root.muted ? "Włącz: " : "Wycisz: ") + root.text;
+                icon: root.quiet ? Icons.volume-x : Edit.lanes.length == 1 ? Icons.volume-2 : Sounds.icon(root.item.sound);
+                tip: (root.item.muted ? "Włącz: " : "Wycisz: ") + root.item.name;
                 clicked => {
-                    root.muted = !root.muted;
+                    // The other tracks come back too: what is seen is what is heard.
+                    if (Edit.solo >= 0) {
+                        Edit.solo = -1;
+                    } else {
+                        root.item.muted = !root.item.muted;
+                    }
                     Edit.commit();
                 }
             }
         }
         VerticalLayout {
             alignment: center;
+            horizontal-stretch: 1;
             Txt {
-                text: root.text;
+                text: root.item.name;
                 font-size: 12.5px;
+                color: root.quiet ? T.tx3 : T.tx;
             }
-            Slide {
-                label: "Głośność: " + root.text;
+            slide := Slide {
+                label: "Głośność: " + root.item.name;
                 maximum: 150;
                 step: 5;
-                value <=> root.volume;
+                value <=> root.item.volume;
                 height: 18px;
                 moved => { Edit.touch(); }
                 released => { Edit.commit(); }
             }
+        }
+        VerticalLayout {
+            alignment: center;
+            only := IconBtn {
+                visible: Edit.lanes.length > 1;
+                tab-stop: Edit.lanes.length > 1;
+                size: 30px;
+                icon-size: 16px;
+                icon: Icons.headphones;
+                checkable: true;
+                accessible-role: checkbox;
+                checked: Edit.solo == root.item.sound;
+                tint: self.checked ? T.pri-tx : T.tx2;
+                tip: "Tylko ta ścieżka: " + root.item.name;
+                clicked => {
+                    Edit.solo = self.checked ? -1 : root.item.sound;
+                    Edit.commit();
+                }
+            }
+        }
+    }
+}
+
+component PartBlock inherits TouchArea {
+    in property <VolumeItem> item;
+    in property <int> index;
+    in property <length> lane;
+    property <float> start0;
+    property <float> end0;
+    property <int> edge;
+    property <length> origin;
+    x: item.start / Edit.duration * lane;
+    width: max(10px, (item.end - item.start) / Edit.duration * lane);
+    mouse-cursor: self.mouse-x < 7px || self.mouse-x > self.width - 7px ? ew-resize : grab;
+    pointer-event(e) => {
+        if (e.kind == PointerEventKind.down) {
+            Edit.part = self.index;
+            if (Edit.tool != "sound") {
+                Edit.tool = "sound";
+                Edit.tool-changed();
+            }
+            self.start0 = self.item.start;
+            self.end0 = self.item.end;
+            self.origin = self.x + self.mouse-x;
+            self.edge = self.mouse-x < 7px ? 1 : self.mouse-x > self.width - 7px ? 2 : 0;
+        } else if (e.kind == PointerEventKind.up) {
+            Edit.commit();
+        }
+    }
+    moved => {
+        if (self.pressed) {
+            root.shift((self.x + self.mouse-x - self.origin) / root.lane * Edit.duration);
+        }
+    }
+    function shift(d: float) {
+        if (self.edge == 1) {
+            Edit.parts[self.index].start = clamp(self.start0 + d, 0, self.end0 - 0.1);
+        } else if (self.edge == 2) {
+            Edit.parts[self.index].end = clamp(self.end0 + d, self.start0 + 0.1, Edit.duration);
+        } else {
+            Edit.parts[self.index].start = self.start0 + clamp(d, -self.start0, Edit.duration - self.end0);
+            Edit.parts[self.index].end = self.end0 + clamp(d, -self.start0, Edit.duration - self.end0);
+        }
+    }
+    Rectangle {
+        clip: true;
+        border-radius: 5px;
+        border-width: root.index == Edit.part ? 2px : 1px;
+        border-color: root.index == Edit.part ? T.focus : T.line2;
+        background: #0f0f12a8;
+        Txt {
+            x: 7px;
+            y: 3px;
+            width: parent.width - 8px;
+            height: 16px;
+            font-size: 11.5px;
+            text: Sounds.percent(root.item.volume);
+        }
+    }
+}
+
+component Track inherits Rectangle {
+    in property <int> index;
+    in property <length> lane;
+    property <int> sound: Edit.lanes[index].sound;
+    callback wheel(length, length, bool);
+    background: T.card;
+    border-radius: 6px;
+    clip: true;
+    Image {
+        width: 100%;
+        height: parent.height * clamp(Edit.lanes[root.index].volume / 100, 0.06, 1);
+        source: Edit.lanes[root.index].wave;
+        image-fit: fill;
+        opacity: (Edit.solo >= 0 ? Edit.solo != root.sound : Edit.lanes[root.index].muted) ? 0.2 : 1;
+    }
+    // A click moves the playhead, dragging marks a place.
+    TouchArea {
+        property <bool> marking;
+        pure function time(at: length) -> float {
+            return clamp(at / self.width, 0, 1) * Edit.duration;
+        }
+        pointer-event(e) => {
+            if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                self.marking = false;
+                Edit.lane = root.index;
+                Edit.part = -1;
+                Edit.pick-end = Edit.pick-start;
+                Player.seek(self.time(self.mouse-x));
+            } else if (e.button == PointerEventButton.left && e.kind == PointerEventKind.up && self.marking) {
+                Player.seek(Edit.pick-start);
+            }
+        }
+        moved => {
+            if (self.pressed && (self.marking || abs(self.mouse-x - self.pressed-x) > 4px)) {
+                if (!self.marking && Edit.tool != "sound") {
+                    Edit.tool = "sound";
+                    Edit.tool-changed();
+                }
+                self.marking = true;
+                Edit.pick-start = self.time(min(self.mouse-x, self.pressed-x));
+                Edit.pick-end = self.time(max(self.mouse-x, self.pressed-x));
+            }
+        }
+        scroll-event(e) => {
+            root.wheel(e.delta-x, e.delta-y, e.modifiers.control);
+            return accept;
+        }
+    }
+    if Edit.lane == root.index && Edit.pick-end > Edit.pick-start: Rectangle {
+        x: Edit.pick-start / Edit.duration * root.lane;
+        width: (Edit.pick-end - Edit.pick-start) / Edit.duration * root.lane;
+        border-radius: 4px;
+        border-width: 1px;
+        border-color: T.focus;
+        background: T.focus.with-alpha(0.25);
+    }
+    for p[i] in Edit.parts: Rectangle {
+        if p.sound == root.sound: PartBlock {
+            y: 0px;
+            height: root.height;
+            item: p;
+            index: i;
+            lane: root.lane;
         }
     }
 }
@@ -636,6 +906,8 @@ component TextBlock inherits TouchArea {
 }
 
 component Timeline inherits Rectangle {
+    // Two lanes of sound at a time; the wheel or the focus shows the others.
+    in property <bool> short;
     property <float> zoom: 1;
     property <length> lane: (view.width - 32px) * zoom;
     property <float> tick: Edit.duration / zoom <= 12 ? 1 : Edit.duration / zoom <= 30 ? 2 : Edit.duration / zoom <= 70 ? 5 : Edit.duration / zoom <= 180 ? 15 : Edit.duration / zoom <= 700 ? 60 : Edit.duration / zoom <= 3000 ? 300 : 900;
@@ -647,7 +919,21 @@ component Timeline inherits Rectangle {
         root.zoom = clamp(z, 1, self.max-zoom);
         view.content-x = clamp(-(Player.position / Edit.duration * root.lane) + view.width / 2, min(view.width - root.lane - 32px, 0px), 0px);
     }
-    preferred-height: 40px + audio-y + Edit.audio-tracks * 46px + 10px;
+    property <length> lanes-h: Edit.lanes.length * 46px;
+    property <length> seen-h: root.short ? min(lanes-h, 92px) : lanes-h;
+    property <length> up;
+    property <length> hidden-h: clamp(self.up, 0px, self.lanes-h - self.seen-h);
+    function wheel(dx: length, dy: length, control: bool) {
+        if (control) {
+            root.set-zoom(dy > 0 ? root.zoom * 1.25 : root.zoom / 1.25);
+        } else {
+            view.content-x = clamp(view.content-x + dy + dx, min(view.width - root.lane - 32px, 0px), 0px);
+        }
+    }
+    function scroll-lanes(dy: length) {
+        root.up = clamp(root.hidden-h - dy, 0px, root.lanes-h - root.seen-h);
+    }
+    preferred-height: 40px + audio-y + seen-h + 10px;
     min-height: self.preferred-height;
     max-height: self.preferred-height;
     Rectangle {
@@ -742,23 +1028,37 @@ component Timeline inherits Rectangle {
             font-size: 12.5px;
         }
     }
-    if Edit.audio-tracks > 0: Lane {
+    Rectangle {
         x: 0;
         y: 40px + root.audio-y;
         width: 184px;
-        text: Edit.audio-tracks > 1 ? "Dźwięk gry" : "Dźwięk";
-        icon: Icons.volume-2;
-        volume <=> Edit.game-volume;
-        muted <=> Edit.game-muted;
-    }
-    if Edit.audio-tracks > 1: Lane {
-        x: 0;
-        y: 86px + root.audio-y;
-        width: 184px;
-        text: "Mikrofon";
-        icon: Icons.mic;
-        volume <=> Edit.mic-volume;
-        muted <=> Edit.mic-muted;
+        height: root.seen-h;
+        clip: true;
+        TouchArea {
+            scroll-event(e) => {
+                root.scroll-lanes(e.delta-y);
+                return accept;
+            }
+        }
+        for lane[i] in Edit.lanes: Lane {
+            x: 0;
+            y: i * 46px - root.hidden-h;
+            width: 180px;
+            item <=> lane;
+            changed focused => {
+                if (self.focused) {
+                    root.up = clamp(root.hidden-h, (i + 1) * 46px - root.seen-h, i * 46px);
+                }
+            }
+        }
+        if root.lanes-h > root.seen-h: Rectangle {
+            x: 180px;
+            y: root.hidden-h / root.lanes-h * parent.height;
+            width: 3px;
+            height: root.seen-h / root.lanes-h * parent.height;
+            border-radius: 1.5px;
+            background: T.line2;
+        }
     }
 
     view := Flickable {
@@ -786,11 +1086,7 @@ component Timeline inherits Rectangle {
                 }
             }
             scroll-event(e) => {
-                if (e.modifiers.control) {
-                    root.set-zoom(e.delta-y > 0 ? root.zoom * 1.25 : root.zoom / 1.25);
-                } else {
-                    view.content-x = clamp(view.content-x + e.delta-y + e.delta-x, min(view.width - root.lane - 32px, 0px), 0px);
-                }
+                root.wheel(e.delta-x, e.delta-y, e.modifiers.control);
                 return accept;
             }
         }
@@ -821,30 +1117,22 @@ component Timeline inherits Rectangle {
                 index: i;
                 lane: root.lane;
             }
-            if Edit.audio-tracks > 0: Rectangle {
-                y: root.audio-y + 2px;
-                height: 42px;
-                background: T.card;
-                border-radius: 6px;
-                Image {
-                    width: 100%;
-                    height: parent.height * clamp(Edit.game-volume / 100, 0.06, 1);
-                    source: Edit.wave-game;
-                    image-fit: fill;
-                    opacity: Edit.game-muted ? 0.2 : 1;
-                }
-            }
-            if Edit.audio-tracks > 1: Rectangle {
-                y: root.audio-y + 48px;
-                height: 42px;
-                background: T.card;
-                border-radius: 6px;
-                Image {
-                    width: 100%;
-                    height: parent.height * clamp(Edit.mic-volume / 100, 0.06, 1);
-                    source: Edit.wave-mic;
-                    image-fit: fill;
-                    opacity: Edit.mic-muted ? 0.2 : 1;
+            Rectangle {
+                y: root.audio-y;
+                height: root.seen-h;
+                clip: true;
+                for lane[i] in Edit.lanes: Track {
+                    y: i * 46px + 2px - root.hidden-h;
+                    height: 42px;
+                    index: i;
+                    lane: root.lane;
+                    wheel(dx, dy, control) => {
+                        if (!control && dx == 0px && root.lanes-h > root.seen-h) {
+                            root.scroll-lanes(dy);
+                        } else {
+                            root.wheel(dx, dy, control);
+                        }
+                    }
                 }
             }
             // Cut parts
@@ -986,6 +1274,7 @@ export component EditorView inherits Rectangle {
                         { id: "trim", text: "Przytnij", icon: Icons.scissors },
                         { id: "crop", text: "Kadr", icon: Icons.crop },
                         { id: "text", text: "Tekst", icon: Icons.type },
+                        { id: "sound", text: "Dźwięk", icon: Icons.volume-2 },
                         { id: "filter", text: "Filtry", icon: Icons.sliders-horizontal },
                     ]: ToolTab {
                         text: t.text;
@@ -1045,6 +1334,6 @@ export component EditorView inherits Rectangle {
                 }
             }
         }
-        Timeline { }
+        Timeline { short: root.height < 680px; }
     }
 }

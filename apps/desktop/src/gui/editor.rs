@@ -1,10 +1,13 @@
 //! Clip editor: the Slint globals hold the live values, this module turns them into a
 //! `ClipEdit`, keeps the undo history and stores the result.
-use super::{Edit, Gui, MainWindow, TextItem, model, player, text, with};
+use super::{
+    AudioLane, CheckItem, Edit, Gui, MainWindow, TextItem, VolumeItem, model, player, text, with,
+};
 use medalcraft_capture::edit as media;
 use medalcraft_core::{
-    edit::{ClipEdit, MIN_LENGTH_MS, Ratio, TextOverlay, TextStyle},
+    edit::{ClipEdit, MIN_LENGTH_MS, Ratio, TextOverlay, TextStyle, VolumePart},
     library::{ClipPatch, ClipRecord},
+    media::Sound,
 };
 use medalcraft_engine::Command;
 use slint::{Color, ComponentHandle, Image, Model, Rgba8Pixel, SharedPixelBuffer};
@@ -14,7 +17,9 @@ const MAX_HISTORY: usize = 100;
 /// Pictures on the timeline and their height in pixels.
 const STRIP: (u32, u32) = (20, 72);
 const WAVE: (u32, u32) = (1600, 64);
-const WAVE_COLORS: [u32; 2] = [0x9b_7b_f0, 0x5f_c9_a4];
+const WAVE_COLORS: [u32; 3] = [0x9b_7b_f0, 0x6f_a8_f5, 0x5f_c9_a4];
+/// Seconds that change around the playhead when nothing is marked.
+const PART: f32 = 2.0;
 
 pub struct Editing {
     id: String,
@@ -25,6 +30,8 @@ pub struct Editing {
     history: Vec<ClipEdit>,
     at: usize,
     tool: String,
+    /// The library knows what the tracks are.
+    known: bool,
     /// Work for the timeline stops when the editor closes.
     open: Arc<()>,
 }
@@ -45,6 +52,7 @@ impl Editing {
             history: vec![current],
             at: 0,
             tool: "trim".into(),
+            known: !c.sounds.is_empty(),
             open: Arc::default(),
         }
     }
@@ -108,8 +116,29 @@ fn index<T: PartialEq>(all: &[T], v: &T) -> i32 {
     all.iter().position(|a| a == v).unwrap_or(0) as i32
 }
 
-fn read(e: &Edit, duration_ms: u64) -> ClipEdit {
-    ClipEdit {
+fn sound(i: i32) -> Option<Sound> {
+    Sound::ALL.get(usize::try_from(i).ok()?).copied()
+}
+
+/// Names of the tracks for the user. A single track of an unknown file is just the sound.
+fn lanes(sounds: &[Sound], named: bool) -> Vec<AudioLane> {
+    let lane = |s: &Sound| AudioLane {
+        sound: index(&Sound::ALL, s),
+        name: match sounds.len() {
+            1 if !named => "Dźwięk",
+            _ => s.title(),
+        }
+        .into(),
+        volume: 100.0,
+        muted: false,
+        wave: Image::default(),
+    };
+    sounds.iter().map(lane).collect()
+}
+
+/// `base` holds what the controls do not show: the volume of a track that is not there.
+fn read(e: &Edit, base: &ClipEdit, duration_ms: u64) -> ClipEdit {
+    let mut edit = ClipEdit {
         start_ms: ms(e.get_start()),
         end_ms: ms(e.get_end()),
         ratio: choice(&RATIOS, e.get_ratio()),
@@ -131,12 +160,28 @@ fn read(e: &Edit, duration_ms: u64) -> ClipEdit {
                 end_ms: ms(t.end),
             })
             .collect(),
-        game_volume: percent(e.get_game_volume()),
-        mic_volume: percent(e.get_mic_volume()),
-        game_muted: e.get_game_muted(),
-        mic_muted: e.get_mic_muted(),
+        solo: sound(e.get_solo()),
+        volume_parts: e
+            .get_parts()
+            .iter()
+            .filter_map(|p| {
+                Some(VolumePart {
+                    sound: sound(p.sound)?,
+                    start_ms: ms(p.start),
+                    end_ms: ms(p.end),
+                    volume: percent(p.volume),
+                })
+            })
+            .collect(),
+        ..base.clone()
+    };
+    for lane in e.get_lanes().iter() {
+        if let Some(sound) = sound(lane.sound) {
+            edit.set_volume(sound, percent(lane.volume));
+            edit.set_muted(sound, lane.muted);
+        }
     }
-    .clamped(duration_ms)
+    edit.clamped(duration_ms)
 }
 
 fn write(e: &Edit, v: &ClipEdit) {
@@ -147,10 +192,28 @@ fn write(e: &Edit, v: &ClipEdit) {
     e.set_brightness(v.brightness.into());
     e.set_contrast(v.contrast.into());
     e.set_saturation(v.saturation.into());
-    e.set_game_volume(v.game_volume.into());
-    e.set_mic_volume(v.mic_volume.into());
-    e.set_game_muted(v.game_muted);
-    e.set_mic_muted(v.mic_muted);
+    let rows = e.get_lanes();
+    for (i, mut lane) in rows.iter().enumerate() {
+        if let Some(sound) = sound(lane.sound) {
+            (lane.volume, lane.muted) = (v.volume(sound).into(), v.muted(sound));
+            rows.set_row_data(i, lane);
+        }
+    }
+    e.set_solo(v.solo.map_or(-1, |s| index(&Sound::ALL, &s)));
+    let parts: Vec<VolumeItem> = v
+        .volume_parts
+        .iter()
+        .map(|p| VolumeItem {
+            sound: index(&Sound::ALL, &p.sound),
+            start: seconds(p.start_ms),
+            end: seconds(p.end_ms),
+            volume: p.volume.into(),
+        })
+        .collect();
+    if e.get_part() >= parts.len() as i32 {
+        e.set_part(-1);
+    }
+    e.set_parts(model(parts));
     let texts: Vec<TextItem> = v
         .texts
         .iter()
@@ -180,10 +243,19 @@ impl Gui {
         e.set_clip_id(id.into());
         e.set_title(c.title.as_str().into());
         e.set_duration(seconds(c.duration_ms).max(0.1));
-        e.set_audio_tracks(c.audio_tracks as i32);
+        let known = !c.sounds.is_empty();
+        let sounds = if known {
+            c.sounds.clone()
+        } else {
+            Sound::unnamed(c.audio_tracks as usize)
+        };
+        e.set_lanes(model(lanes(&sounds, known)));
+        e.set_no_voice(false);
+        e.set_lane(0);
+        e.set_part(-1);
+        e.set_pick_start(0.0);
+        e.set_pick_end(0.0);
         e.set_strip(Image::default());
-        e.set_wave_game(Image::default());
-        e.set_wave_mic(Image::default());
         e.set_tool("trim".into());
         e.set_selected(-1);
         write(&e, editing.current());
@@ -218,7 +290,10 @@ impl Gui {
             write(&e, editing.current());
         }
         e.set_source_aspect(info.width as f32 / info.height.max(1) as f32);
-        e.set_audio_tracks(info.audio_tracks as i32);
+        let known = info.named || editing.known;
+        e.set_lanes(model(lanes(&info.sounds, known)));
+        e.set_lane(0);
+        write(&e, editing.current());
         let (id, info, ffmpeg) = (editing.id.clone(), info.clone(), ffmpeg.clone());
         let open = Arc::downgrade(&editing.open);
         let Some(path) = self.clip(&id).map(|c| c.path) else {
@@ -245,12 +320,19 @@ impl Gui {
             if let Err(e) = strip {
                 tracing::warn!(error = %e, "no timeline pictures");
             }
-            for track in 0..info.audio_tracks.min(2) {
+            for (track, sound) in info.sounds.iter().copied().enumerate() {
                 if open.strong_count() == 0 {
                     return;
                 }
-                let color = WAVE_COLORS[track as usize];
-                match media::waveform(&ffmpeg, &path, track, color, WAVE) {
+                let color = WAVE_COLORS[index(&Sound::ALL, &sound) as usize];
+                match media::waveform(&ffmpeg, &path, track as u32, color, WAVE) {
+                    // A long recording has a place for the conversation even without one.
+                    Ok(data) if sound == Sound::Voice && media::is_silent(&data, WAVE) => {
+                        super::post({
+                            let id = id.clone();
+                            move |g| g.hide_voice(&id)
+                        });
+                    }
                     Ok(data) => {
                         let picture = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(
                             &data, WAVE.0, WAVE.1,
@@ -259,10 +341,13 @@ impl Gui {
                             &id,
                             Box::new(move |e| {
                                 let image = Image::from_rgba8(picture);
-                                if track == 0 {
-                                    e.set_wave_game(image);
-                                } else {
-                                    e.set_wave_mic(image);
+                                let rows = e.get_lanes();
+                                let wanted = index(&Sound::ALL, &sound);
+                                if let Some(i) = rows.iter().position(|l| l.sound == wanted)
+                                    && let Some(mut lane) = rows.row_data(i)
+                                {
+                                    lane.wave = image;
+                                    rows.set_row_data(i, lane);
                                 }
                             }),
                         );
@@ -273,9 +358,34 @@ impl Gui {
         });
     }
 
+    /// An empty lane would look like a mistake. One that the user changed stays.
+    fn hide_voice(&self, id: &str) {
+        let Some(live) = self
+            .live()
+            .filter(|_| self.editing.as_ref().is_some_and(|e| e.id == id))
+        else {
+            return;
+        };
+        let plain = ClipEdit::default();
+        if live.voice_volume != plain.voice_volume
+            || live.voice_muted
+            || live.solo == Some(Sound::Voice)
+            || live.parts_of(Sound::Voice).next().is_some()
+        {
+            return;
+        }
+        let e = self.ui.global::<Edit>();
+        let voice = index(&Sound::ALL, &Sound::Voice);
+        let rest: Vec<AudioLane> = e.get_lanes().iter().filter(|l| l.sound != voice).collect();
+        e.set_lanes(model(rest));
+        e.set_lane(0);
+        e.set_no_voice(true);
+    }
+
     fn live(&self) -> Option<ClipEdit> {
         let editing = self.editing.as_ref()?;
-        Some(read(&self.ui.global::<Edit>(), editing.duration_ms))
+        let e = self.ui.global::<Edit>();
+        Some(read(&e, editing.current(), editing.duration_ms))
     }
 
     /// Timer: bring the preview up to date with the controls.
@@ -376,7 +486,7 @@ impl Gui {
         });
     }
 
-    pub(super) fn remove_text(&mut self) {
+    fn remove_text(&mut self) {
         self.set_live(|e| {
             let Ok(i) = usize::try_from(e.get_selected()) else {
                 return;
@@ -388,6 +498,95 @@ impl Gui {
             e.set_selected(-1);
             e.set_texts(model(texts));
         });
+    }
+
+    /// Another volume in the marked place, or in the next seconds.
+    fn add_part(&mut self, volume: f32) {
+        let at = self.viewer.position as f32;
+        self.set_live(|e| {
+            let Some(lane) = e.get_lanes().iter().nth(e.get_lane().max(0) as usize) else {
+                return;
+            };
+            let (mut start, mut end) = (e.get_pick_start(), e.get_pick_end());
+            if end - start < 0.05 {
+                start = at.min(e.get_duration() - 0.1).max(0.0);
+                end = (start + PART).min(e.get_duration());
+            }
+            let mut parts: Vec<VolumeItem> = e.get_parts().iter().collect();
+            parts.push(VolumeItem {
+                sound: lane.sound,
+                start,
+                end,
+                volume,
+            });
+            let last = parts.len() as i32 - 1;
+            e.set_parts(model(parts));
+            e.set_part(last);
+            e.set_pick_end(e.get_pick_start());
+        });
+    }
+
+    fn remove_part(&mut self) {
+        self.set_live(|e| {
+            let Ok(i) = usize::try_from(e.get_part()) else {
+                return;
+            };
+            let mut parts: Vec<VolumeItem> = e.get_parts().iter().collect();
+            if i < parts.len() {
+                parts.remove(i);
+            }
+            e.set_part(-1);
+            e.set_parts(model(parts));
+        });
+    }
+
+    /// Delete: whatever is selected in the open tool.
+    pub(super) fn remove_selected(&mut self) {
+        if self.ui.global::<Edit>().get_tool() == "sound" {
+            self.remove_part();
+        } else {
+            self.remove_text();
+        }
+    }
+
+    /// A new clip with several tracks: which of them, and whether they stay apart.
+    fn ask_about_tracks(&mut self) {
+        let Some(live) = self.live() else { return };
+        let e = self.ui.global::<Edit>();
+        let lanes = e.get_lanes();
+        let outputs = lanes.iter().map(|l| CheckItem {
+            on: sound(l.sound).is_some_and(|s| live.gain(s) > 0.0),
+            name: l.name,
+        });
+        e.set_outputs(model(outputs.collect()));
+        e.set_separate(false);
+        self.dialog("copy-sound", Vec::new(), "", "");
+    }
+
+    pub(super) fn save_copy(&mut self) {
+        let (Some(mut edit), Some(editing)) = (self.live(), &self.editing) else {
+            return;
+        };
+        let e = self.ui.global::<Edit>();
+        if e.get_lanes().row_count() > 1 {
+            edit.solo = None;
+            for (lane, output) in e.get_lanes().iter().zip(e.get_outputs().iter()) {
+                let Some(sound) = sound(lane.sound) else {
+                    continue;
+                };
+                edit.set_muted(sound, !output.on);
+                if output.on && edit.volume(sound) == 0 {
+                    edit.set_volume(sound, 100);
+                }
+            }
+            edit.separate_tracks = e.get_separate();
+        }
+        let id = editing.id.clone();
+        self.send(Command::SaveCopy {
+            id,
+            edit: Box::new(edit),
+        });
+        self.toast("info", "Zapisuję nowy klip w tle.", None);
     }
 
     fn stored(&self, edit: &ClipEdit) -> Option<ClipEdit> {
@@ -405,11 +604,11 @@ impl Gui {
         if how == "copy" {
             self.viewer.pause();
             self.show_position();
-            self.send(Command::SaveCopy {
-                id,
-                edit: Box::new(live),
-            });
-            self.toast("info", "Zapisuję nowy klip w tle.", None);
+            if self.ui.global::<Edit>().get_lanes().row_count() > 1 {
+                self.ask_about_tracks();
+            } else {
+                self.save_copy();
+            }
             return;
         }
         let edit = self.stored(&live);
@@ -518,6 +717,8 @@ pub fn connect(ui: &MainWindow) {
     });
     e.on_add_text(|| with(Gui::add_text));
     e.on_remove_text(|| with(Gui::remove_text));
+    e.on_add_part(|volume| with(|g| g.add_part(volume)));
+    e.on_remove_part(|| with(Gui::remove_part));
     e.on_finish(|how| {
         with(|g| {
             // A new clip leaves the open one as it was.

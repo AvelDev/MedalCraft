@@ -3,13 +3,15 @@
 //! The wall clock started with the first picture paces the video; the audio callback drops
 //! samples whenever it falls behind that clock. Single pictures while paused or scrubbing
 //! come from a worker that only ever renders the latest request.
+use super::limiter::Limiter;
 use medalcraft_capture::{
     edit::{self, MediaInfo},
     ffmpeg::Ffmpeg,
 };
 use medalcraft_core::{
     audio::{no_test_output, test_output},
-    edit::{ClipEdit, Ratio},
+    edit::{ClipEdit, Ratio, VolumePart, part_gain},
+    media::Sound,
 };
 use slint::{Rgb8Pixel, SharedPixelBuffer};
 use std::{
@@ -57,16 +59,31 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Loudness of the two tracks and of the player; changes apply while playing.
+/// The sound of an edit and the volume of the player; changes apply while playing.
 #[derive(Default)]
-pub struct Levels([AtomicU32; 3]);
+pub struct Levels {
+    volume: AtomicU32,
+    edit: Mutex<Arc<ClipEdit>>,
+}
 
-impl Levels {
-    fn set(&self, i: usize, v: f32) {
-        self.0[i].store(v.to_bits(), Ordering::Relaxed);
+/// The player starts from the volumes of the edit, `ms` is the time in the clip.
+struct TrackVolume<'a> {
+    whole: f32,
+    parts: Vec<&'a VolumePart>,
+}
+
+impl<'a> TrackVolume<'a> {
+    fn new(edit: &'a ClipEdit, sound: Sound) -> Self {
+        Self {
+            whole: edit.gain(sound),
+            parts: edit.parts_of(sound).collect(),
+        }
     }
-    fn get(&self, i: usize) -> f32 {
-        f32::from_bits(self.0[i].load(Ordering::Relaxed))
+    fn at(&self, ms: f64) -> f32 {
+        if self.parts.is_empty() {
+            return self.whole;
+        }
+        self.whole * part_gain(self.parts.iter().copied(), ms) as f32
     }
 }
 
@@ -295,14 +312,14 @@ impl Viewer {
 
     /// `percent` of the volume slider; the curve follows perceived loudness.
     pub fn set_volume(&self, percent: f32) {
+        let volume = (percent / 100.0).clamp(0.0, 1.0).powi(2);
         self.levels
-            .set(2, (percent / 100.0).clamp(0.0, 1.0).powi(2));
+            .volume
+            .store(volume.to_bits(), Ordering::Relaxed);
     }
 
     fn apply_gains(&self) {
-        let gains = edit::gains(&self.edit);
-        self.levels.set(0, gains[0]);
-        self.levels.set(1, gains[1]);
+        *lock(&self.levels.edit) = Arc::new(self.edit.clone());
     }
 
     fn picture_size(&self) -> Option<(u32, u32)> {
@@ -391,7 +408,7 @@ impl Viewer {
         };
         let shared = Arc::new(Shared {
             stop: AtomicBool::new(false),
-            audio_ready: AtomicBool::new(info.audio_tracks == 0),
+            audio_ready: AtomicBool::new(info.sounds.is_empty()),
             origin: Mutex::new(None),
             queue: Mutex::default(),
             levels: Arc::clone(&self.levels),
@@ -404,10 +421,10 @@ impl Viewer {
             shared: Arc::clone(&shared),
             _worker: Arc::clone(&self.workers),
         };
-        if info.audio_tracks > 0 {
-            let (task, tracks) = (task.clone(), info.audio_tracks.min(2));
+        if !info.sounds.is_empty() {
+            let (task, tracks) = (task.clone(), info.sounds.clone());
             let output = Arc::clone(&self.output);
-            std::thread::spawn(move || task.keep_audio(output.as_ref(), tracks));
+            std::thread::spawn(move || task.keep_audio(output.as_ref(), &tracks));
         }
         let filters = edit::video_filters(&self.edit, &info, size, (self.position * 1000.0) as u64);
         let (epoch, sink, busy) = (self.epoch, Arc::clone(&self.sink), Arc::clone(&self.busy));
@@ -549,7 +566,7 @@ impl Task {
 
     /// Sound for the whole playback. A lost or changed output device only interrupts it:
     /// the picture goes on and sound returns at the current place on the next device.
-    fn keep_audio(&self, output: &dyn Output, tracks: u32) {
+    fn keep_audio(&self, output: &dyn Output, tracks: &[Sound]) {
         let mut reported = false;
         while !self.shared.stopped() {
             let skipped = self.shared.elapsed().unwrap_or(0.0);
@@ -575,13 +592,20 @@ impl Task {
     }
 
     /// Returns false when the device went away before the end.
-    fn play_audio(&self, output: &dyn Output, tracks: u32, skipped: f64) -> Result<bool, BoxError> {
+    fn play_audio(
+        &self,
+        output: &dyn Output,
+        tracks: &[Sound],
+        skipped: f64,
+    ) -> Result<bool, BoxError> {
         let (rate, channels) = output.format()?;
         let channels = channels.max(1);
-        let per_frame = tracks as usize * 2;
+        let per_frame = tracks.len() * 2;
         let shared = Arc::clone(&self.shared);
         lock(&shared.queue).clear();
         let mut consumed = (skipped * f64::from(rate)) as u64;
+        let (from, sounds) = (self.from, tracks.to_vec());
+        let mut limiter = Limiter::new(rate);
         let fill = move |data: &mut [f32]| {
             data.fill(0.0);
             let Some(elapsed) = shared.elapsed() else {
@@ -597,20 +621,24 @@ impl Task {
                 queue.drain(..drop * per_frame);
                 consumed += drop as u64;
             }
-            let gain: [f32; 2] = std::array::from_fn(|i| shared.levels.get(i));
-            let volume = shared.levels.get(2);
+            let edit = Arc::clone(&lock(&shared.levels.edit));
+            let gains: Vec<TrackVolume> =
+                sounds.iter().map(|s| TrackVolume::new(&edit, *s)).collect();
+            let volume = f32::from_bits(shared.levels.volume.load(Ordering::Relaxed));
             for frame in data.chunks_mut(channels) {
                 if queue.len() < per_frame {
                     break;
                 }
                 let mut mix = [0.0f32; 2];
-                for g in gain.iter().take(tracks as usize) {
+                let ms = (from + consumed as f64 / f64::from(rate)) * 1000.0;
+                for gain in &gains {
+                    let g = gain.at(ms);
                     for side in &mut mix {
                         *side += queue.pop_front().unwrap_or(0.0) * g;
                     }
                 }
                 consumed += 1;
-                let mix = mix.map(|v| (v * volume).clamp(-1.0, 1.0));
+                let mix = limiter.push(mix).map(|v| v * volume);
                 if channels == 1 {
                     frame[0] = (mix[0] + mix[1]) / 2.0;
                 } else {
@@ -624,16 +652,20 @@ impl Task {
         let finished = || self.shared.stopped() || lost.load(Ordering::Acquire);
 
         let rate_text = rate.to_string();
-        let one = "[0:a:0]aresample=async=1:first_pts=0,aformat=channel_layouts=stereo[m]";
-        let two = "[0:a:0]aresample=async=1:first_pts=0,aformat=channel_layouts=stereo,apad[a];\
-                   [0:a:1]aresample=async=1:first_pts=0,aformat=channel_layouts=stereo,apad[b];\
-                   [a][b]amerge=inputs=2[m]";
-        let graph = if tracks == 1 { one } else { two };
+        let tidy = "aresample=async=1:first_pts=0,aformat=channel_layouts=stereo";
+        let graph = if tracks.len() == 1 {
+            format!("[0:a:0]{tidy}[m]")
+        } else {
+            let each = |i| format!("[0:a:{i}]{tidy},apad[t{i}];");
+            let names: String = (0..tracks.len()).map(|i| format!("[t{i}]")).collect();
+            let each: String = (0..tracks.len()).map(each).collect();
+            format!("{each}{names}amerge=inputs={}[m]", tracks.len())
+        };
         let mut decoder = self.decode(
             skipped,
             &[
                 "-filter_complex",
-                graph,
+                &graph,
                 "-map",
                 "[m]",
                 "-ar",

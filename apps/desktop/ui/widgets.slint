@@ -571,6 +571,7 @@ export component Slide inherits Rectangle {
     in property <float> step: 1;
     in property <bool> enabled: true;
     in-out property <float> value;
+    out property <bool> focused: fs.has-focus;
     callback moved(float);
     callback released(float);
     property <float> part: clamp((value - minimum) / max(maximum - minimum, 0.001), 0, 1);
