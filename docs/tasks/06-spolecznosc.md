@@ -45,7 +45,7 @@ logowanie Discordem, 16+. Otwarte zostają cotygodniowa wizyta w konsoli i konta
 - [x] Zapytanie wprost do tabel i plików, z sesją i bez, kończy się odmową.
 - [x] Usunięcie konta usuwa dane z serwera najpóźniej w 24 godziny.
 - [x] Zmiana adresu serwera nie wysyła sesji na nowy adres.
-- [ ] Logowanie działa z prawdziwym Discordem.
+- [x] Logowanie działa z prawdziwym Discordem. 23.12.2026, lokalny Appwrite 2.8.1, próbę zrobił użytkownik.
 
 **Wyniki (23.12.2026).** Windows 11, Appwrite 2.8.1 w Dockerze ([server-local.md](../server-local.md)), aplikacja na ukrytym pulpicie w oknie 960×620,
 logowanie przez atrapę OpenID Connect.

@@ -11,6 +11,7 @@ Tu jest to, co zostało. Szczegóły tasków są w plikach etapów.
 | 4. Wydanie | [04-wydanie.md](04-wydanie.md) | Instalator, który działa u kogoś bez Rusta i FFmpeg |
 | 5. Linux | [05-linux.md](05-linux.md) | Wayland, skróty globalne, dźwięk gry |
 | 6. Społeczność | [06-spolecznosc.md](06-spolecznosc.md) | Serwer, konta, feed, znajomi |
+| 7. Dźwięk i gry | [07-dzwiek-i-gry.md](07-dzwiek-i-gry.md) | Osobne ścieżki dźwięku i pewniejsze wykrywanie gier |
 
 ## Kolejność
 
@@ -54,11 +55,13 @@ Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
 | 5.4 Dźwięk samej gry | M | 5.1 | [ ] |
 | 5.5 Paczka dla Linuksa | M | 5.1 | [ ] |
 | 6.1 Projekt serwera i zasady | M | decyzje | [x] |
-| 6.2 Konta i logowanie | L | 6.1 | [ ] |
+| 6.2 Konta i logowanie | L | 6.1 | [x] |
 | 6.3 Publikowanie i link do klipu | L | 1.4, 6.2 | [ ] |
 | 6.4 Feed, polubienia, komentarze | L | 6.3 | [ ] |
 | 6.5 Znajomi i status „w grze” | L | 6.2 | [ ] |
 | 6.6 Moderacja i usuwanie danych | L | 6.3 | [ ] |
+| 7.1 Osobne ścieżki dźwięku i ich edycja | L | 1.2 | [ ] |
+| 7.2 Wykrywanie gier | M | 3.6 | [ ] |
 
 ## Decyzje do podjęcia
 

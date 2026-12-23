@@ -108,7 +108,7 @@ Panel: Wszystkie   13 │ Gra▾ Data▾ Status▾        13 klipów  Najnowsze�
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
-**Komponenty:** odtwarzacz z krokiem o klatkę, uchwyty przycinania, głowica, miniatury klatek, dwie ścieżki dźwięku z głośnością i wyciszeniem, powiększanie osi (`Ctrl` + kółko), kadr 16:9, 9:16, 1:1 i 4:5 z przesuwaniem, teksty przeciągane na obrazie i na osi, filtry z korektą, historia zmian, widoczność klipu, szacowany rozmiar.
+**Komponenty:** odtwarzacz z krokiem o klatkę, uchwyty przycinania, głowica, miniatury klatek, pasek każdej ścieżki dźwięku (gra, rozmowa, mikrofon) z głośnością, wyciszeniem, „tylko ta ścieżka” i fragmentami o innej głośności, powiększanie osi (`Ctrl` + kółko), kadr 16:9, 9:16, 1:1 i 4:5 z przesuwaniem, teksty przeciągane na obrazie i na osi, filtry z korektą, historia zmian, widoczność klipu, szacowany rozmiar.
 
 **Stany:**
 - Bez wybranego klipu: lista ostatnich klipów i import.
@@ -203,6 +203,7 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Limit dysku i sprzątanie | Działa: Ustawienia → Magazyn, domyślnie bez limitu i bez usuwania |
 | Redukcja szumów | Działa: Ustawienia → Dźwięk, z testem mikrofonu; domyślnie wyłączona |
 | Nakładka | Działa w Windows: Ustawienia → Aplikacja; komunikat na 3 s, poza nagraniem |
+| Ścieżki dźwięku | Działa: Ustawienia → Dźwięk → Rozmowa („Osobno”, „Razem z grą”, „Wyłączona”) i „Programy do rozmów”; w edytorze paski i narzędzie „Dźwięk”. „Kopiuj plik” i wysyłanie dają jedną ścieżkę z tym, co słychać w edytorze; „Zapisz jako nowy klip” pyta o ścieżki |
 | Lista gier | Działa: Ustawienia → Gry, zmiany od razu; „To nie jest gra” w menu nagrywania |
 | Pierwsze uruchomienie | Działa: folder, skrót, mikrofon, koder i próbny klip; każdy krok można pominąć |
 | Brak FFmpeg | Działa: pełny ekran z „Wskaż plik”, „Sprawdź ponownie” i „Na razie bez nagrywania”; własny plik także w Diagnostyce |

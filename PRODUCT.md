@@ -36,9 +36,9 @@ Całość jest darmowa i otwarta (GPL-3.0-or-later): bez reklam, płatności, te
 Działa dziś:
 - bufor powtórek, zapis klipu skrótem lub przyciskiem, wykrywanie gier;
 - wybór monitora lub okna gry, FPS 10–240, rozdzielczość do 2160p, H.264 i HEVC, enkodery sprzętowe;
-- osobne ścieżki dźwięku gry i mikrofonu, dźwięk per aplikacja na Windows;
+- osobne ścieżki dźwięku gry, rozmowy (Discord i inne programy z listy) i mikrofonu, dźwięk per aplikacja;
 - biblioteka: filtry, wyszukiwarka, albumy, ulubione, szkice, kosz, import wideo;
-- odtwarzacz i edytor w aplikacji (przycinanie, kadr, teksty, filtry, głośność);
+- odtwarzacz i edytor w aplikacji (przycinanie, kadr, teksty, filtry, głośność ścieżek i ich fragmentów);
 - długie nagranie obok klipów, zrzuty ekranu, limit miejsca ze sprzątaniem na życzenie;
 - redukcja szumów mikrofonu i nakładka w grze (Windows);
 - kopiowanie gotowego pliku do schowka;

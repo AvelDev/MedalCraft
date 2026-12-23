@@ -12,6 +12,8 @@ Pierwsza wersja, 0.1.0.
 - Bufor ostatnich minut gry i klip po naciśnięciu skrótu, enkoder sprzętowy (NVENC, AMF, QSV, Media Foundation).
 - Długie nagrania, zrzuty ekranu, limit miejsca i sprzątanie na życzenie.
 - Dźwięk systemu, samej gry i mikrofonu, z opcjonalną redukcją szumów.
+- Rozmowa z Discorda na osobnej ścieżce, bez przenikania do dźwięku gry. Listę programów do rozmów można zmienić.
+- W edytorze pasek każdej ścieżki: głośność, wyciszenie, „tylko ta ścieżka” i głośność wybranego fragmentu.
 - Biblioteka, odtwarzacz i edytor z przycinaniem, kadrem, tekstami i filtrami.
 - Ikona w zasobniku, start z systemem, sygnały zapisu i nakładka w grze.
 - Opcjonalne wysyłanie do Google Drive.

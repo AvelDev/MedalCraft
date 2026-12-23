@@ -100,6 +100,8 @@ Taka aplikacja działa obok normalnej: ma własną blokadę instancji, bazę wys
 Do prób z dźwiękiem ustaw `MEDALCRAFT_TEST_AUDIO_OUTPUT` na identyfikator urządzenia wyjściowego Windows, najlepiej wirtualnego
 (`{0.0.0.00000000}.{…}`, w Menedżerze urządzeń: „Wejścia i wyjścia audio” → Ścieżka wystąpienia urządzenia, bez `SWD\MMDEVAPI\`).
 Odtwarzacz, sygnały zapisu i odsłuch mikrofonu grają wtedy tylko na nim, a „Cały system” nagrywa tylko jego dźwięk.
+Rozmowa zostaje wtedy w ścieżce gry i aplikacja to zgłasza: nagranie systemu bez jednego programu obejmuje wszystkie urządzenia, więc zmienna nic by nie dała.
+Rozdzielanie sprawdzaj z „Tylko gra” i własnym programem dopisanym do `audio.voice_programs`, nie z prawdziwą rozmową.
 Gdy zmienna jest ustawiona, choćby pusta lub błędna, a takiego urządzenia nie ma, w logu jest błąd i jest cisza; urządzenie domyślne
 nie jest używane. Zmienna nie dotyczy mikrofonu ani nagrywania „Tylko gra” i nie zmienia ustawień Windows.
 Korzystają z niej też testy `cargo test`: bez niej dwa z nich na chwilę otwierają urządzenie domyślne (grają ciszę i nagrywają 0,3 s do pamięci).

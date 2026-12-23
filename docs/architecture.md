@@ -117,7 +117,24 @@ Do gry należą jej potomkowie oraz programy z tym samym folderem Proton/Wine. G
 Po 15 s bez dopasowania status dostaje `audio_problem`. Dźwięku całego systemu aplikacja wtedy nie bierze.
 
 PulseAudio może wymagać routingu do osobnego sinka; nie daje zawsze równoważnej
-izolacji per-process. Kanały game, microphone i opcjonalny mix mają osobne TrackId.
+izolacji per-process. Gra, rozmowa, mikrofon i miks mają osobne `TrackId`.
+
+**Rozmowa.** Programy z `audio.voice_programs` mają własną ścieżkę (`AudioSource::Programs`), a „Cały system” je pomija
+(`AudioSource::SystemWithout`). Role ścieżek zapisuje i czyta `Sound` z `core/src/media.rs`: tytuły „Gra”, „Rozmowa”, „Mikrofon”
+w MP4 i MKV; pliki bez tych nazw mają role według kolejności.
+
+- Windows: process loopback bierze jedno drzewo procesów na strumień i albo je nagrywa, albo pomija. Rozmowa to jeden strumień na program,
+  zsumowane w `windows/voice.rs`. Pominąć da się tylko jeden program naraz; gdy grają dwa, drugi zostaje w ścieżce gry, a `audio_problem` go wymienia.
+  Listę programów czyta jeden wątek dla obu ścieżek, co 0,4 s. Zmiana pomijanego programu to przejęcie przez nowy strumień bez luki.
+- Tryb pomijania słyszy wszystkie urządzenia wyjściowe. Mikser, który odtwarza dźwięk drugi raz (Sonar, VoiceMeeter), może przez to dać echo
+  albo wpuścić rozmowę do ścieżki gry. Wtedy pomaga ustawienie „Razem z grą”.
+- Linux: `GameAudioCapturer` ma osobny strumień PipeWire dla każdej ścieżki i łączy go z wyjściami właściwych programów; tu można pominąć ich dowolnie wiele.
+  Wyjścia filtrów i pętli (`node.link-group`) nie trafiają do ścieżki gry, bo powtarzają cudzy dźwięk. Bez PipeWire rozmowa zostaje w dźwięku systemu.
+- Gdy rozdzielić się nie da, silnik zgłasza `NO_VOICE_TRACK`. Klip bez rozmowy nie dostaje jej pustej ścieżki; długie nagranie ją ma, bo nie wiadomo z góry,
+  czy ktoś się odezwie, a edytor ukrywa pasek, na którym jest sama cisza.
+
+**Edycja dźwięku.** `part_gain` w `core/src/edit.rs` liczy głośność fragmentów z przejściem 20 ms. Podgląd (`gui/player.rs`, `limiter.rs`) i zapis
+(`capture/src/edit.rs`) stosują ten sam wzór i ogranicznik; test `the_preview_sounds_like_the_finished_file` porównuje wynik.
 Na starszych Windows jawnie zwracamy Unsupported dla process loopback;
 nie obiecujemy wsparcia wszystkich wydań Windows 10.
 
