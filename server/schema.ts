@@ -71,7 +71,7 @@ export const FUNCTIONS = [
     execute: [],
     schedule: "7 * * * *",
     timeout: 300,
-    scopes: ["rows.read", "rows.write", "files.read", "files.write", "users.read", "users.write"],
+    scopes: ["rows.read", "rows.write", "files.read", "files.write", "users.read", "users.write", "executions.read", "executions.write"],
   },
 ];
 

@@ -45,6 +45,9 @@ export interface Backend {
   file(id: string): Promise<Uint8Array | null>;
   files(after: string | null): Promise<StoredFile[]>;
   removeFile(id: string): Promise<void>;
+  /** Appwrite keeps who called the function `api`, when and from which address. The oldest 100 before `time`. */
+  calls(time: string): Promise<{ $id: string }[]>;
+  removeCall(id: string): Promise<void>;
 }
 
 const query = (method: string, attribute?: string, values?: unknown[]) =>
@@ -129,7 +132,8 @@ export class Appwrite implements Backend {
         databaseId: DATABASE,
         tableId: o.table,
         rowId: o.row,
-        data: o.data ?? {},
+        // An empty object is refused.
+        ...(o.data && { data: o.data }),
       })),
     });
     await this.call("PATCH", `/tablesdb/transactions/${$id}`, { commit: true });
@@ -167,5 +171,14 @@ export class Appwrite implements Backend {
 
   async removeFile(id: string) {
     await orNull(this.call("DELETE", `/storage/buckets/${BUCKET}/files/${id}`));
+  }
+
+  async calls(time: string) {
+    const queries = [query("lessThan", "$createdAt", [time]), query("limit", undefined, [100])];
+    return (await this.call<{ executions: { $id: string }[] }>("GET", `/functions/api/executions?${search(queries)}`)).executions;
+  }
+
+  async removeCall(id: string) {
+    await orNull(this.call("DELETE", `/functions/api/executions/${id}`));
   }
 }

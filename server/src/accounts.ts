@@ -225,6 +225,12 @@ export async function clean(db: Backend, everything: boolean, now = Date.now()) 
   ] satisfies [string, Filter][]) {
     await each(await db.find(table, filter), "expired", (row) => db.remove(table, row.$id));
   }
+  // Addresses of people are not kept longer than needed. The limit leaves time for the rest.
+  for (let page = 0; page < 10; page += 1) {
+    const calls = await db.calls(time(now - HOUR));
+    await each(calls, "expired", (c) => db.removeCall(c.$id));
+    if (calls.length < 100) break;
+  }
   if (!everything) return done;
 
   // People who signed in and never joined.

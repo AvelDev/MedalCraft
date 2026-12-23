@@ -1,0 +1,20 @@
+PROJEKT REGULAMINU (projekt-1)
+To tekst roboczy na czas testów. Nie sprawdził go jeszcze prawnik i nie obowiązuje poza testami.
+
+Czym jest społeczność
+MedalCraft działa bez konta. Konto jest darmowe i opcjonalne. Dostają je osoby z zaproszeniem, od 16 lat.
+
+Co zapisuje serwer
+Identyfikator konta Discord, adres e-mail, nazwę z Discorda, Twój nick, obraz profilu, datę założenia konta i wersję tego tekstu. Przy każdym logowaniu także adres IP oraz nazwę systemu. Adresu e-mail nie pokazujemy innym. Klipów, listy gier i statystyk nie wysyłamy.
+
+Jak długo
+Do usunięcia konta. Usuniesz je w ustawieniach: profil znika od razu, reszta w ciągu 24 godzin. Sam numer konta zostaje do 35 dni, żeby kopia zapasowa nie przywróciła usuniętych danych.
+
+Czego nie wolno
+Podszywać się pod inne osoby, używać obraźliwych nicków i obrazów ani takich, do których nie masz praw. Konto, które łamie te zasady, może zostać usunięte.
+
+Twoje prawa
+W ustawieniach pobierzesz swoje dane, zmienisz je i usuniesz konto.
+
+Czego jeszcze brakuje
+Adresu kontaktowego, danych administratora i pełnej polityki prywatności. Pojawią się przed otwarciem społeczności dla obcych osób.
