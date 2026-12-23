@@ -137,8 +137,31 @@ export global App {
 
 // Screens before the application is ready for work.
 export global Welcome {
-    // ffmpeg
+    // ffmpeg, then on the first start: folder | hotkey | microphone | encoder | test
     in property <string> step;
+    // "Krok 1 z 5"
+    in property <string> progress;
+    in property <bool> can-back;
+    callback next();
+    callback back();
+    callback skip-all();
+    // busy | found | none
+    in property <string> encoder: "busy";
+    in property <string> encoder-name;
+    callback find-encoder();
+    callback use-processor();
+    callback without-recording();
+    // Test clip: "" | recording | ready | saving | done
+    in property <string> test;
+    // Part of the few seconds that are recorded already
+    in property <float> recorded;
+    in property <string> test-clip;
+    // Why the shortcut does not work
+    in property <string> hotkey-problem;
+    callback start-test();
+    callback save-test();
+    callback change-hotkey();
+    callback watch-test();
     // Why FFmpeg was not found
     in property <string> reason;
     // Result of the last button

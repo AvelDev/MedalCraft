@@ -138,5 +138,19 @@ Każdy krok można pominąć. Bez konta i bez zgód marketingowych.
 
 **Gotowe, gdy**
 - [ ] Osoba bez wiedzy o aplikacji zapisuje pierwszy klip bez czytania dokumentacji.
-- [ ] Brak enkodera sprzętowego kończy się zrozumiałym wyborem, a nie błędem.
-- [ ] Ekran nie wraca przy kolejnym starcie.
+  Musi to sprawdzić człowiek: daj komuś paczkę bez wyjaśnień i patrz, gdzie się zatrzyma.
+- [x] Brak enkodera sprzętowego kończy się zrozumiałym wyborem, a nie błędem.
+  Sprawdzone z FFmpeg, który odmawiał kodowania na karcie, a nie na komputerze bez takiej karty.
+- [x] Ekran nie wraca przy kolejnym starcie.
+
+**Wyniki (23.12.2026).** Pięć kroków: folder, skrót, mikrofon, koder i próbny klip. Każdy można pominąć, także wszystkie naraz.
+
+- Ekran widzi tylko ktoś, kto nie ma ani pliku ustawień, ani biblioteki `.medalcraft` w domyślnym folderze. Nie ma go przy `--background`,
+  a okno o odrzuconych ustawieniach go zastępuje.
+- Każde „Dalej” zapisuje ustawienia. Zamknięcie okna w pierwszym kroku niczego nie zapisuje, więc ekran wróci; po dalszym kroku już nie.
+- Start z `--background` przed pierwszym otwarciem okna tworzy bibliotekę, więc kroki też się potem nie pokażą.
+- Bez kodera sprzętowego są trzy wyjścia: procesor, praca bez nagrywania i ponowne sprawdzenie. Kto pominie krok, przy próbie dostanie wyjaśnienie po polsku.
+- Silnik rusza po kroku z mikrofonem, więc folder można zmienić tylko przed nim.
+- Przeszły próby na niewidocznym pulpicie, z obrazem testowym i bez dźwięku: klip skrótem i przyciskiem, zajęty skrót, zły folder, brak FFmpeg,
+  „Pomiń wszystko” i obsługa klawiaturą pierwszego kroku.
+- Nie sprawdzono próby z prawdziwym ekranem, dźwiękiem i mikrofonem ani wyboru folderu w oknie systemowym z tego ekranu.

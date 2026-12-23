@@ -280,6 +280,8 @@ struct Gui {
     microphones: Vec<(String, String)>,
     /// The hardware check has started.
     probed: bool,
+    /// The steps of the first start are still ahead.
+    first_run: bool,
     displays: usize,
 
     status: EngineStatus,
@@ -585,6 +587,7 @@ impl Gui {
             .or_else(|| text::space_problem(&s.usage))
             .unwrap_or_default();
         app.set_message(problem.into());
+        self.follow_test(&s);
 
         let old = std::mem::replace(&mut self.status, s);
         let new = &self.status;
@@ -1172,6 +1175,7 @@ impl Gui {
 
     fn event(&mut self, event: EngineEvent) {
         self.told = self.show_overlay(&event);
+        self.test_event(&event);
         self.handle(event);
         self.told = false;
     }
@@ -2111,6 +2115,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         config_path,
         microphones: Vec::new(),
         probed: false,
+        first_run: false,
         displays: 1,
         status: EngineStatus {
             settings: settings.clone(),

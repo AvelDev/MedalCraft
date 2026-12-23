@@ -62,7 +62,8 @@ Program robi wtedy to samo co po „Zakończ”: domyka nagranie i czeka na zapi
 
 FFmpeg jest szukany kolejno w ustawieniach, `MEDALCRAFT_FFMPEG`, folderze programu i PATH. Plik wskazany w dwóch pierwszych
 miejscach musi istnieć; nic go nie zastępuje. Bez FFmpeg GUI działa bez silnika i pokazuje ekran, z którego można go wskazać;
-`Gui::start_engine` uruchamia wtedy silnik bez restartu programu.
+`Gui::start_engine` uruchamia wtedy silnik bez restartu programu. Przy pierwszym uruchomieniu silnik rusza
+dopiero po wyborze folderu, skrótu i mikrofonu (`gui/welcome.rs`).
 
 Zrzut ekranu robi osobny, krótki proces FFmpeg z tym samym źródłem co nagranie, ale w pełnej rozdzielczości.
 Działa więc bez sesji i jej nie przerywa. PNG pojawia się w folderze gry dopiero jako cały plik. W bibliotece

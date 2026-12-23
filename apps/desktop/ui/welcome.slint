@@ -1,8 +1,9 @@
 import { ScrollView } from "std-widgets.slint";
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
-import { Welcome } from "state.slint";
-import { Txt, Btn } from "widgets.slint";
+import { Form, Welcome } from "state.slint";
+import { Txt, Btn, Icon, Select } from "widgets.slint";
+import { Row, HotkeyBox } from "settings.slint";
 
 component Head inherits Txt {
     font-size: 26px;
@@ -22,6 +23,31 @@ component Card inherits Rectangle {
     border-color: T.line;
 }
 
+component Answer inherits Txt {
+    text: Welcome.answer;
+    color: T.bad;
+    wrap: word-wrap;
+}
+
+// Good and bad news with an icon, so the colour is not the only difference.
+component State inherits HorizontalLayout {
+    in property <string> kind;
+    in property <string> text;
+    spacing: 12px;
+    VerticalLayout {
+        alignment: center;
+        Icon {
+            source: root.kind == "ok" ? Icons.check : root.kind == "bad" ? Icons.triangle-alert : Icons.clock;
+            color: root.kind == "ok" ? T.ok : root.kind == "bad" ? T.warn : T.tx2;
+        }
+    }
+    Txt {
+        horizontal-stretch: 1;
+        text: root.text;
+        wrap: word-wrap;
+    }
+}
+
 component NoFfmpeg inherits VerticalLayout {
     spacing: 16px;
     Head { text: "Brakuje FFmpeg"; }
@@ -37,11 +63,7 @@ component NoFfmpeg inherits VerticalLayout {
         }
     }
     Note { text: "Paczka MedalCraft zawiera FFmpeg, więc najprościej zainstalować program jeszcze raz. Możesz też wskazać własny plik ffmpeg.exe w wersji 8.1 lub nowszej."; }
-    if Welcome.answer != "": Txt {
-        text: Welcome.answer;
-        color: T.bad;
-        wrap: word-wrap;
-    }
+    if Welcome.answer != "": Answer { }
     HorizontalLayout {
         spacing: 10px;
         Btn {
@@ -63,6 +85,212 @@ component NoFfmpeg inherits VerticalLayout {
     }
 }
 
+// Title, content and the row of buttons of one step.
+component Step inherits VerticalLayout {
+    in property <string> title;
+    in property <string> text;
+    in property <string> next: "Dalej";
+    // Off when the step has its own main button
+    in property <bool> main: true;
+    spacing: 16px;
+    Txt {
+        text: Welcome.progress;
+        font-size: 13px;
+        color: T.tx3;
+    }
+    Head { text: root.title; }
+    Note { text: root.text; }
+    @children
+    if Welcome.answer != "": Answer { }
+    HorizontalLayout {
+        padding-top: 8px;
+        spacing: 10px;
+        Btn {
+            text: root.next;
+            kind: root.main ? "pri" : "plain";
+            clicked => { Welcome.next(); }
+        }
+        if Welcome.can-back: Btn {
+            kind: "ghost";
+            text: "Wstecz";
+            clicked => { Welcome.back(); }
+        }
+        Rectangle { horizontal-stretch: 1; }
+        if Welcome.step != "test": Btn {
+            kind: "ghost";
+            text: "Pomiń wszystko";
+            clicked => { Welcome.skip-all(); }
+        }
+    }
+}
+
+component FolderStep inherits Step {
+    title: "Gdzie zapisywać klipy?";
+    text: "MedalCraft trzyma w pamięci ostatnie minuty gry i zapisuje klip, gdy naciśniesz skrót. Pliki zostają na tym komputerze.";
+    Card {
+        HorizontalLayout {
+            padding: 16px;
+            spacing: 16px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                Txt {
+                    text: Form.directory == "" ? Form.clip-dir : Form.directory;
+                    wrap: char-wrap;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Btn {
+                    text: "Zmień";
+                    label: "Zmień folder klipów";
+                    icon: Icons.folder-open;
+                    clicked => { Form.pick-folder(); }
+                }
+            }
+        }
+    }
+}
+
+component HotkeyStep inherits Step {
+    title: "Czym zapisywać klip?";
+    text: "Naciśnij ten skrót w grze zaraz po dobrej akcji. Kliknij pole, żeby go zmienić.";
+    Row {
+        title: "Skrót zapisu klipu";
+        text: "Zapisuje ostatnie " + Form.clip + " s gry.";
+        HotkeyBox {
+            label: "Skrót zapisu klipu";
+            value <=> Form.hotkey;
+        }
+    }
+}
+
+component MicrophoneStep inherits Step {
+    title: "Nagrywać Twój głos?";
+    text: "Domyślnie mikrofon jest wyłączony. Dźwięk gry nagrywa się niezależnie od niego.";
+    Row {
+        title: "Mikrofon";
+        text: "Możesz go włączyć także później, w Ustawienia → Dźwięk.";
+        Select {
+            title: "Mikrofon";
+            model: Form.microphones;
+            index <=> Form.microphone;
+            picked => { Form.changed(); }
+        }
+    }
+}
+
+component EncoderStep inherits Step {
+    title: "Czym nagrywać?";
+    text: "Najlepiej kartą graficzną: gra prawie tego nie odczuwa.";
+    main: Welcome.encoder != "none";
+    next: Welcome.encoder == "none" ? "Pomiń ten krok" : "Dalej";
+    Card {
+        VerticalLayout {
+            padding: 16px;
+            State {
+                kind: Welcome.encoder == "found" ? "ok" : Welcome.encoder == "none" ? "bad" : "busy";
+                text: Welcome.encoder == "found" ? "Gotowe. Nagrywa " + Welcome.encoder-name + "."
+                    : Welcome.encoder == "none" ? "Karta graficzna w tym komputerze nie potrafi teraz nagrywać wideo. Może pomóc nowszy sterownik."
+                    : "Sprawdzam kartę graficzną. Zajmie to kilka sekund.";
+            }
+        }
+    }
+    if Welcome.encoder == "none": VerticalLayout {
+        Row {
+            title: "Nagrywaj procesorem";
+            text: "Działa na każdym komputerze, ale gra może chodzić wolniej.";
+            Btn {
+                kind: "pri";
+                text: "Użyj procesora";
+                clicked => { Welcome.use-processor(); }
+            }
+        }
+        Row {
+            title: "Na razie nie nagrywaj";
+            text: "Biblioteka i edytor będą działać. Nagrywanie włączysz w ustawieniach.";
+            Btn {
+                text: "Nie nagrywaj";
+                clicked => { Welcome.without-recording(); }
+            }
+        }
+        Row {
+            title: "Sprawdź jeszcze raz";
+            text: "Na przykład po zamknięciu innego programu, który nagrywa.";
+            Btn {
+                text: "Sprawdź";
+                label: "Sprawdź kartę graficzną";
+                clicked => { Welcome.find-encoder(); }
+            }
+        }
+    }
+}
+
+component TestStep inherits Step {
+    title: Welcome.test == "done" ? "Pierwszy klip zapisany" : "Zapisz próbny klip";
+    text: Welcome.test == "done" ? "Gdy uruchomisz grę, nagrywanie zacznie się samo. Zamknięte okno chowa się obok zegara."
+        : "Próba nagra kilka sekund tego, co widać teraz na ekranie. Klip możesz potem usunąć.";
+    main: Welcome.test == "done";
+    next: Welcome.test == "done" ? "Zakończ" : "Pomiń próbę";
+    Card {
+        VerticalLayout {
+            padding: 16px;
+            spacing: 14px;
+            State {
+                kind: Welcome.test == "done" ? "ok" : "busy";
+                text: Welcome.test == "" ? "Nagrywanie zacznie się po naciśnięciu przycisku."
+                    : Welcome.test == "recording" ? "Nagrywam. Jeszcze kilka sekund."
+                    : Welcome.test == "ready" ? "Teraz naciśnij " + (Welcome.hotkey-problem == "" ? Form.hotkey + " albo " : "") + "„Zapisz klip”."
+                    : Welcome.test == "saving" ? "Zapisuję."
+                    : "Klip jest w bibliotece.";
+            }
+            if Welcome.test == "recording" || Welcome.test == "ready": Rectangle {
+                height: 4px;
+                border-radius: 2px;
+                background: T.up2;
+                Rectangle {
+                    x: 0;
+                    width: parent.width * Welcome.recorded;
+                    border-radius: 2px;
+                    background: T.rec;
+                }
+            }
+            HorizontalLayout {
+                alignment: start;
+                if Welcome.test == "": Btn {
+                    kind: "pri";
+                    icon: Icons.video;
+                    text: "Zacznij próbę";
+                    clicked => { Welcome.start-test(); }
+                }
+                if Welcome.test != "" && Welcome.test != "done": Btn {
+                    kind: "pri";
+                    enabled: Welcome.test == "ready";
+                    text: "Zapisz klip";
+                    clicked => { Welcome.save-test(); }
+                }
+                if Welcome.test == "done": Btn {
+                    icon: Icons.play;
+                    text: "Obejrzyj klip";
+                    clicked => { Welcome.watch-test(); }
+                }
+            }
+        }
+    }
+    if Welcome.hotkey-problem != "" && Welcome.test != "done": HorizontalLayout {
+        spacing: 16px;
+        State {
+            horizontal-stretch: 1;
+            kind: "bad";
+            text: Welcome.hotkey-problem;
+        }
+        Btn {
+            text: "Zmień skrót";
+            clicked => { Welcome.change-hotkey(); }
+        }
+    }
+}
+
 export component WelcomeView inherits Rectangle {
     background: T.shell;
     ScrollView {
@@ -77,6 +305,11 @@ export component WelcomeView inherits Rectangle {
                 width: min(root.width, 640px);
                 padding: 32px;
                 if Welcome.step == "ffmpeg": NoFfmpeg { }
+                if Welcome.step == "folder": FolderStep { }
+                if Welcome.step == "hotkey": HotkeyStep { }
+                if Welcome.step == "microphone": MicrophoneStep { }
+                if Welcome.step == "encoder": EncoderStep { }
+                if Welcome.step == "test": TestStep { }
             }
         }
     }

@@ -4,6 +4,7 @@ use medalcraft_core::{
     config::{Settings, StorageSettings},
     hotkey::HotkeyAction,
     library::{ClipKind, ClipRecord},
+    video::EncoderBackend,
 };
 use medalcraft_engine::{EngineState, EngineStatus, storage::Usage};
 
@@ -156,6 +157,18 @@ pub fn minutes(s: u64) -> String {
 pub fn clock(seconds: f32) -> String {
     let tenths = (f64::from(seconds.max(0.0)) * 10.0 + 0.001) as u64;
     format!("{},{}", minutes(tenths / 10), tenths % 10)
+}
+
+/// How the encoder that would be used is called on the start screen.
+pub fn encoder(backend: EncoderBackend) -> &'static str {
+    match backend {
+        EncoderBackend::Nvenc => "karta NVIDIA (NVENC)",
+        EncoderBackend::Amf => "karta AMD (AMF)",
+        EncoderBackend::QuickSync => "układ Intel (Quick Sync)",
+        EncoderBackend::Vaapi => "karta graficzna (VAAPI)",
+        EncoderBackend::MediaFoundation => "karta graficzna przez Windows (Media Foundation)",
+        EncoderBackend::Software => "procesor",
+    }
 }
 
 /// Where FFmpeg was expected.
@@ -336,7 +349,11 @@ pub fn translate(message: &str) -> String {
 /// Replace the end of a message from a known cause on; what precedes it, such as a file
 /// name, stays.
 fn translate_cause(message: &str) -> String {
-    const CAUSES: [(&str, &str); 12] = [
+    const CAUSES: [(&str, &str); 13] = [
+        (
+            "unsupported capability: no hardware ",
+            "Karta graficzna nie koduje tu wideo. Możesz włączyć Ustawienia → Nagrywanie → Procesor jako zapas.",
+        ),
         (
             "unsupported capability: this program is not FFmpeg",
             "To nie jest FFmpeg. Wskaż plik ffmpeg.exe.",
@@ -492,6 +509,15 @@ mod tests {
         );
         assert_eq!(translate("something new"), "something new");
         // The texts of the errors themselves, not copies of them.
+        let none = medalcraft_core::video::select_encoder(
+            medalcraft_core::config::EncoderChoice::AutoHardware,
+            medalcraft_core::media::Codec::H264,
+            false,
+            &[],
+        );
+        assert!(
+            translate(&none.unwrap_err().to_string()).starts_with("Karta graficzna nie koduje")
+        );
         let silent = medalcraft_core::Error::backend("the microphone gave no sound");
         assert_eq!(
             translate(&silent.to_string()),

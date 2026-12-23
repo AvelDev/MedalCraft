@@ -5,7 +5,7 @@ import { App, Form } from "state.slint";
 import { Txt, Icon, Press, Btn, Slide, Seg, Select, PlacePicker, IconBtn, Switch, Field } from "widgets.slint";
 import { SideItem } from "library.slint";
 
-component Row inherits Rectangle {
+export component Row inherits Rectangle {
     in property <string> title;
     in property <string> text;
     min-height: 64px;
@@ -81,7 +81,7 @@ component Amount inherits Rectangle {
     }
 }
 
-component HotkeyBox inherits Rectangle {
+export component HotkeyBox inherits Rectangle {
     in property <string> label;
     in-out property <string> value;
     in property <bool> optional;

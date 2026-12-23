@@ -695,6 +695,8 @@ export component MainWindow inherits Window {
             width: 380px;
             height: self.preferred-height;
             spacing: 10px;
+            // The screen itself says what happened; the buttons here would lead out of it.
+            visible: App.view != "welcome";
             for t in App.toasts: Rectangle {
                 background: T.up;
                 border-radius: T.r2;

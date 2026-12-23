@@ -132,7 +132,7 @@ impl Gui {
         self.refresh_storage();
     }
 
-    fn read_form(&self) -> Settings {
+    pub(super) fn read_form(&self) -> Settings {
         let f = self.ui.global::<Form>();
         let values = FormValues {
             trigger: f.get_trigger(),
@@ -574,6 +574,7 @@ pub fn probe(settings: Settings) {
             let mut names: Vec<SharedString> = vec!["Wyłączony".into(), "Domyślny".into()];
             names.extend(report.microphones.iter().map(|m| m.1.as_str().into()));
             f.set_microphones(model(names));
+            g.show_encoder(report.encoders.iter().map(|e| e.0));
             g.microphones = report.microphones;
             // Keep edits made while the probe was running.
             let v = form::from_settings(&g.settings, &g.microphones, g.displays);
