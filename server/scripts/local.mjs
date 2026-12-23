@@ -139,8 +139,12 @@ if (command === "up") {
 } else if (command === "stop") {
   compose("stop");
   // Afterwards, so that nothing starts them again.
-  const helpers = functions("-q");
-  if (helpers.length) run(["stop", ...helpers]);
+  const helpers = functions("-aq");
+  if (helpers.length) {
+    // The executor lets Docker always restart them, so they would come back with Docker, without a server.
+    run(["update", "--restart=no", ...helpers]);
+    run(["stop", ...helpers]);
+  }
 } else if (command === "check") {
   check();
 } else if (command === "remove") {
