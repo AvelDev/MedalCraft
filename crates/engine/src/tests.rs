@@ -516,6 +516,17 @@ async fn wait_for(
     result.unwrap_or_else(|_| panic!("timed out waiting for {what}: {:?}", handle.status().state))
 }
 
+/// For what happens outside the status of the engine.
+async fn eventually(what: &str, f: impl Fn() -> bool) {
+    tokio::time::timeout(Duration::from_secs(10), async {
+        while !f() {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .unwrap_or_else(|_| panic!("timed out waiting for {what}"));
+}
+
 async fn next_event(
     events: &mut broadcast::Receiver<EngineEvent>,
     f: impl Fn(&EngineEvent) -> bool,
@@ -1576,13 +1587,12 @@ async fn capture_waits_for_the_consent_and_a_refusal_ends_it() {
 async fn a_recording_starts_after_the_consent() {
     let (h, screen, answer) = asking_harness(Settings::default());
     h.handle.send(Command::StartRecording).await.unwrap();
-    wait_for(&h.handle, "question", |s| s.consent == Consent::Asked).await;
+    eventually("question", || screen.asked.lock().unwrap().len() == 1).await;
     // Changed their mind.
     h.handle.send(Command::StopRecording).await.unwrap();
     wait_for(&h.handle, "idle", |s| s.state() == EngineState::Idle).await;
-    let dropped = Arc::clone(&screen.dropped);
-    wait_for(&h.handle, "question closed", |_| {
-        dropped.load(Ordering::SeqCst) == 1
+    eventually("question closed", || {
+        screen.dropped.load(Ordering::SeqCst) == 1
     })
     .await;
     h.handle.send(Command::StartRecording).await.unwrap();

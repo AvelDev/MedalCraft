@@ -17,5 +17,6 @@ Pierwsza wersja, 0.1.0.
 - Opcjonalne wysyłanie do Google Drive.
 - Instalator bez uprawnień administratora i wersja przenośna.
 - Linux z X11: nagrywanie okna gry lub monitora, biblioteka, odtwarzacz i edytor.
+- Linux z Waylandem: nagrywanie okna lub monitora za zgodą udzieloną w oknie systemu.
 - FFmpeg 9.0.2 w paczce dla Windows; można wskazać własny.
 - Kroki przy pierwszym uruchomieniu: folder klipów, skrót, mikrofon, koder i próbny klip.

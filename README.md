@@ -6,14 +6,14 @@ Trzyma w pamięci ostatnie minuty rozgrywki i zapisuje klip po naciśnięciu skr
 
 | Funkcja | Windows | Linux |
 | --- | --- | --- |
-| Obraz | monitor lub okno gry, enkoder sprzętowy (FFmpeg) | X11: monitor lub okno gry (`x11grab`), NVENC; Wayland jeszcze nie |
+| Obraz | monitor lub okno gry, enkoder sprzętowy (FFmpeg) | X11: monitor lub okno gry (`x11grab`); Wayland: okno lub monitor wybrany w oknie systemu (portal, PipeWire); NVENC |
 | Dźwięk | system, sama gra (build ≥ 20348), mikrofon | system i mikrofon (PulseAudio / PipeWire-Pulse) |
 | Wykrywanie gier | tak | tak, także Wine/Proton |
 | Skrót globalny | tak | jeszcze nie (zapis z GUI lub konsoli) |
 | Google Drive | tak (`--features cloud`) | tak (`--features cloud`), wymaga Secret Service |
 
 Rozwój i testy odbywają się na Windows. Linux sprawdzono w kontenerach: Ubuntu 24.04 z X11
-i Fedora 45 z KDE Plasma 6.8 (Wayland), z NVENC na karcie NVIDIA i programem udającym grę.
+i Fedora 45 z KDE Plasma 6.8 oraz GNOME 51 (Wayland), z NVENC na karcie NVIDIA i programem udającym grę.
 Prawdziwej gry ani VAAPI nikt tam jeszcze nie sprawdził. Wysyłanie do Google Drive jest testowane na atrapie serwera, bez
 prawdziwego konta.
 
@@ -70,7 +70,7 @@ obsługuje operacje sterujące i I/O, a natywne pętle capture mają własne wą
 
 | Warstwa | Biblioteki / interfejsy |
 | --- | --- |
-| Linux video | FFmpeg `x11grab`; docelowo ScreenCast portal → PipeWire |
+| Linux video | X11: FFmpeg `x11grab`; Wayland: ScreenCast portal (ashpd) → PipeWire (pipewire-rs) → FFmpeg |
 | Windows video | FFmpeg `ddagrab` (Desktop Duplication) i `gfxcapture` (Windows Graphics Capture) |
 | Audio | WASAPI loopback, także per-process; na Linuksie FFmpeg `pulse` |
 | Kodowanie/mux | proces `ffmpeg`; NVENC, AMF, QSV, VAAPI, Media Foundation po próbnym kodowaniu |
@@ -148,7 +148,7 @@ Zmienne środowiskowe: [.env.example](.env.example).
 
 ## Dalsze moduły
 
-1. Wayland: ScreenCast portal → PipeWire.
+1. Wayland: obraz bez kopii przez CPU (DMA-BUF do NVENC / VAAPI).
 2. Skróty globalne i dźwięk per-aplikacja na Linuksie.
 3. Testy sprzętowe na GPU różnych producentów, paczka dla Linuksa.
 4. Wysyłanie równoległe i anulowanie wysyłki z GUI.

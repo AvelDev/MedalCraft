@@ -17,6 +17,11 @@ jobs:
       - name: Install pinned Rust
         shell: bash
         run: rustup show
+      - name: Install PipeWire headers
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpipewire-0.3-dev clang libclang-dev
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
@@ -29,7 +34,7 @@ jobs:
           persist-credentials: false
       - run: sudo apt-get update
       - run: >-
-          sudo apt-get install -y build-essential pkg-config clang libclang-dev
+          sudo apt-get install -y build-essential pkg-config clang libclang-dev libpipewire-0.3-dev
           libdbus-1-dev libudev-dev libasound2-dev libfontconfig-dev
           libavcodec-dev libavformat-dev libavutil-dev libswresample-dev
           libwayland-dev libxkbcommon-dev libx11-dev libxcb1-dev

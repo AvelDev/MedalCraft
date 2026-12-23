@@ -37,11 +37,26 @@ klipu w Nautilusie, Dolphinie i Discordzie, okna wyboru plików, ikona w zasobni
 **Zakres:** ScreenCast portal (`ashpd`), strumień PipeWire, restore token trzymany jak dane wrażliwe, DMA-BUF do VAAPI/NVENC
 z awaryjną kopią przez CPU, odmowa i cofnięcie zgody, zmiana rozmiaru okna.
 
-**Pliki:** `crates/platform/src/linux/{portal,pipewire}.rs`, `crates/capture/src/video.rs`, `crates/runtime/src/lib.rs`
+**Pliki:** `crates/platform/src/linux/{screen,secrets}.rs`, `crates/engine/src/screen.rs`, `crates/capture/src/video.rs`, `crates/runtime/src/lib.rs`
 
 **Gotowe, gdy**
 - [ ] Działa na GNOME i KDE, a kolejny start nie pyta ponownie o zgodę, jeśli portal na to pozwala.
-- [ ] Odmowa zgody wraca do stanu „Nie nagrywam” z wyjaśnieniem.
+  Przeszło na obu, z prawdziwym portalem, ale bez monitora i z programem udającym grę. Zostaje prawdziwa sesja i gra.
+- [x] Odmowa zgody wraca do stanu „Nie nagrywam” z wyjaśnieniem.
+
+**Wyniki (23.12.2026).** Fedora 45: KWin 6.8.4 (`--virtual`) z xdg-desktop-portal-kde 6.8.4 oraz GNOME Shell 51.2 (`--headless`,
+makieta logind) z portalem GNOME 51.0; xdg-desktop-portal 1.22.2, PipeWire 1.6.12, gnome-keyring, NVENC na RTX 4070.
+
+- KDE: zgoda w oknie systemu na okno i na monitor, klipy H.264 1080p 60 kl./s z dwiema ścieżkami dźwięku, zrzut ekranu i długie nagranie.
+- GNOME: zgoda na okno i klipy z niego. Strumień ma tam rozmiar monitora, a okno wycina się z metadanych. Monitora, zrzutu i długiego nagrania nie próbowano.
+- Zmiana rozmiaru okna wznawia źródło na obu pulpitach; klip obejmuje obraz sprzed zmiany i po niej.
+- Token jest w Secret Service. Po restarcie aplikacji żaden pulpit nie pyta. Nowe okno gry: KDE nie pyta, GNOME nie pyta tylko wtedy, gdy gra ma plik `.desktop`.
+- Odmowa (KDE) i zakończenie udostępniania (KDE przez D-Bus, GNOME ikoną w pasku) dają „Nie nagrywam” z wyjaśnieniem i sposobem powrotu.
+- Aplikacja, która wyszła bez odebrania przez rodzica (zombie), nie jest już brana za działającą grę.
+- **Nie zrobiono:** DMA-BUF do VAAPI/NVENC. Osobny proces FFmpeg nie przyjmie takich buforów, więc obraz zawsze idzie przez pamięć CPU.
+
+**Do sprawdzenia przez człowieka:** prawdziwa gra na GNOME i KDE (także pełny ekran i Proton przez XWayland), narzut kopii przez CPU
+w 1440p i 4K, monitor na GNOME, karty AMD i Intel.
 
 ## 5.3 Skróty globalne
 

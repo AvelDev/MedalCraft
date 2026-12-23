@@ -129,6 +129,7 @@ MedalCraft/
 │   │   │   ├── lib.rs
 │   │   │   ├── policy.rs
 │   │   │   ├── recording.rs
+│   │   │   ├── screen.rs
 │   │   │   ├── storage.rs
 │   │   │   ├── tests.rs
 │   │   │   └── uploads.rs
@@ -139,6 +140,8 @@ MedalCraft/
 │   │   ├── src/
 │   │   │   ├── linux/
 │   │   │   │   ├── mod.rs
+│   │   │   │   ├── screen.rs
+│   │   │   │   ├── secrets.rs
 │   │   │   │   ├── tray.rs
 │   │   │   │   └── x11.rs
 │   │   │   ├── windows/

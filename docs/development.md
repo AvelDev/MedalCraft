@@ -8,11 +8,11 @@ Po aktualizacji zależności uruchom cały CI. Repo nie zawiera sekretów ani SD
 
 ## Linux (Ubuntu 24.04 / Debian — nazwy pakietów mogą się różnić)
 
-Podstawowy build bez feature flags potrzebuje Rust i linkera C:
+Podstawowy build potrzebuje Rust, linkera C oraz nagłówków PipeWire i libclang (z nich powstają powiązania dla Waylanda):
 
 ```sh
 sudo apt-get update
-sudo apt-get install -y build-essential pkg-config
+sudo apt-get install -y build-essential pkg-config libpipewire-0.3-dev clang libclang-dev
 cargo build --workspace --locked
 ```
 
@@ -27,10 +27,16 @@ MEDALCRAFT_FFMPEG=~/ffmpeg/ffmpeg cargo run -p medalcraft-desktop --features gui
 ```
 
 `libasound2-dev` jest potrzebne do dźwięku w odtwarzaczu GUI (cpal), `libfontconfig-dev` do czcionek.
-Eksperymentalna flaga `ffmpeg` wymaga jeszcze pakietów `clang libclang-dev libavcodec-dev libavformat-dev libavutil-dev libswresample-dev`.
+Eksperymentalna flaga `ffmpeg` wymaga jeszcze pakietów `libavcodec-dev libavformat-dev libavutil-dev libswresample-dev`.
 
 W sesji X11 okno gry nagrywa się w całości tylko z menedżerem kompozycji (GNOME, KDE i Cinnamon mają go zawsze).
 Bez niego (np. samo Openbox) zasłonięta część okna jest czarna. Zmiana rozmiaru okna wznawia źródło, a bufor zostaje.
+
+W sesji Wayland źródło wybiera się w oknie systemu (portal ScreenCast). Aplikacja prosi o okno albo monitor, zależnie od
+ustawienia „Źródło obrazu”, a token zgody trzyma w Secret Service, osobno dla każdego pliku ustawień. Bez Secret Service
+system pyta po każdym starcie. KDE poznaje nowe okno tej samej gry; GNOME tylko wtedy, gdy gra ma plik `.desktop`,
+w przeciwnym razie pyta przy każdym uruchomieniu gry (monitor nie ma tego ograniczenia). Portal zna nazwę aplikacji dopiero,
+gdy w systemie jest `io.github.aveldev.MedalCraft.desktop`. Obraz idzie przez pamięć CPU: osobny proces FFmpeg nie przyjmie DMA-BUF.
 
 Dla keyring potrzebny działający Secret Service i odblokowana kolekcja.
 Driver GPU musi udostępniać wybrany encoder. VAAPI wymaga m.in. libva i właściwego
