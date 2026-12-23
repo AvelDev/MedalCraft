@@ -5,7 +5,7 @@ use crate::{
     catalog::{Classification, GameCatalog, ProcessFacts, Verdict, plain_unreal},
     processes::{Row, Table},
     stores::Stores,
-    traces::{self, Judgement, Load, Traces},
+    traces::{self, Hint, Judgement, Load, Traces},
 };
 use async_trait::async_trait;
 use medalcraft_core::{
@@ -316,7 +316,7 @@ impl Watcher {
                     });
                 }
             }
-            Verdict::Game(c) if c.why == Evidence::Added => name_added(c, &facts),
+            Verdict::Game(c) => better_name(c, &facts),
             _ => {}
         }
         entry
@@ -394,8 +394,14 @@ impl Watcher {
         let Some(suspect) = entry.suspect.as_mut().filter(|s| s.ask.is_none()) else {
             return;
         };
-        let hinted = suspect.traces.engine || suspect.marked;
-        if !hinted && whole_screen != Some(true) {
+        let hint = if suspect.traces.engine {
+            Hint::Engine
+        } else if suspect.marked {
+            Hint::Marked
+        } else {
+            Hint::None
+        };
+        if hint == Hint::None && whole_screen != Some(true) {
             suspect.meter = None;
             suspect.likely = 0;
             return;
@@ -408,7 +414,7 @@ impl Watcher {
             }
         };
         // Wayland with a driver that does not tell the use: the libraries have to do.
-        if hinted
+        if hint == Hint::Engine
             && whole_screen.is_none()
             && suspect.meter.is_none()
             && graphics_hint(entry.row.pid) != GraphicsApi::Unknown
@@ -418,12 +424,11 @@ impl Watcher {
                 decodes: 0.,
             });
         }
-        match traces::judge(hinted, whole_screen, load) {
+        match traces::judge(hint, whole_screen, load) {
             Judgement::Game => {
-                let why = if suspect.traces.engine {
-                    Evidence::Engine
-                } else {
-                    Evidence::Windows
+                let why = match hint {
+                    Hint::Engine => Evidence::Engine,
+                    _ => Evidence::Windows,
                 };
                 entry.verdict = game(title(&real, &suspect.traces), name, why);
                 entry.suspect = None;
@@ -554,15 +559,25 @@ impl Watcher {
 
 type Part<'a> = (&'a Entry, &'a Classification);
 
-/// The user picked a file; the program may have a better name for itself.
-fn name_added(c: &mut Classification, facts: &ProcessFacts) {
-    let plain = c.file.strip_suffix(".exe").unwrap_or(&c.file);
-    if c.name == plain_unreal(plain)
-        && let Some(exe) = facts.exe.as_deref().map(Path::new)
-        && exe.file_name().is_some_and(|f| *f == *c.file)
-        && let Some(name) = title(exe, &traces::look(exe))
-    {
-        c.name = name;
+/// The folder in a store or the file picked by the user is not always a good name, and the
+/// program may have a better one for itself.
+fn better_name(c: &mut Classification, facts: &ProcessFacts) {
+    let Some(exe) = facts.exe.as_deref().map(Path::new) else {
+        return;
+    };
+    // Under Wine this is the loader.
+    if exe.file_name().is_none_or(|f| *f != *c.file) || c.why == Evidence::Known {
+        return;
+    }
+    let file = c.file.strip_suffix(".exe").unwrap_or(&c.file);
+    let own = c.why == Evidence::Added && c.name == plain_unreal(file);
+    let title = title(exe, &traces::look(exe));
+    let plain = |name: &str| {
+        name.to_lowercase()
+            .replace(|c: char| !c.is_alphanumeric(), "")
+    };
+    if let Some(title) = title.filter(|t| own || plain(t) == plain(&c.name)) {
+        c.name = title;
     }
 }
 
@@ -718,6 +733,140 @@ mod tests {
             vec![GameEvent::GameExited(a.identity), GameEvent::GameStarted(c)]
         );
         assert!(diff(&[], &[]).is_empty());
+    }
+
+    /// Processes as (number, parent, name of the game), in the order they started.
+    fn watcher(all: &[(u32, u32, Option<&str>)]) -> Watcher {
+        let mut w = Watcher::new(GameCatalog::new(&[], &[])).unwrap();
+        for (order, (pid, parent, game)) in (1..).zip(all) {
+            let verdict = game.map_or(Verdict::No, |name| {
+                Verdict::Game(Classification {
+                    name: name.into(),
+                    why: Evidence::Steam,
+                    file: "gra.exe".into(),
+                    runtime: Runtime::Native,
+                    steam_app_id: None,
+                })
+            });
+            let row = Row {
+                pid: *pid,
+                parent: *parent,
+                file: "gra.exe".into(),
+                started_at_unix_ms: order,
+            };
+            let entry = Entry {
+                row,
+                exe: None,
+                verdict,
+                suspect: None,
+            };
+            w.entries.insert(*pid, entry);
+        }
+        w
+    }
+
+    fn shown(pid: u32, area: u64) -> Shown {
+        Shown {
+            pid,
+            window: GameWindow {
+                handle: u64::from(pid) * 10,
+                minimized: false,
+                size: None,
+            },
+            area,
+            whole_screen: false,
+        }
+    }
+
+    /// Number of the process and handle of the window of each game.
+    fn found(w: &mut Watcher, shown: Option<&[Shown]>) -> Vec<(u32, u64)> {
+        w.reported = w.games(shown);
+        let games = w.reported.iter();
+        let mut found: Vec<_> = games
+            .map(|g| (g.identity.pid, g.window.map_or(0, |w| w.handle)))
+            .collect();
+        found.sort();
+        found
+    }
+
+    #[test]
+    fn a_launcher_gives_way_to_the_game() {
+        // The launcher shows a splash screen, starts the game and hides.
+        let mut w = watcher(&[(1, 0, Some("Las")), (2, 1, Some("Las")), (3, 2, None)]);
+        assert_eq!(found(&mut w, Some(&[shown(1, 50)])), [(1, 10)]);
+        assert_eq!(
+            found(&mut w, Some(&[shown(1, 50), shown(2, 900)])),
+            [(1, 20)]
+        );
+        assert_eq!(found(&mut w, Some(&[shown(2, 900)])), [(2, 20)]);
+        // The window of a helper counts as the one of the game that started it.
+        assert_eq!(found(&mut w, Some(&[shown(3, 10)])), [(2, 30)]);
+        // Between two windows, and then only in the taskbar, it is still the same game.
+        assert_eq!(found(&mut w, Some(&[shown(9, 10)])), [(2, 0)]);
+        let mut hidden = shown(2, 900);
+        hidden.window.minimized = true;
+        assert_eq!(found(&mut w, Some(&[hidden])), [(2, 20)]);
+        w.entries.clear();
+        assert!(found(&mut w, Some(&[])).is_empty());
+    }
+
+    #[test]
+    fn games_that_run_together_are_apart() {
+        let mut w = watcher(&[(1, 0, Some("Las")), (2, 0, Some("Morze"))]);
+        let both = [shown(1, 50), shown(2, 60)];
+        assert_eq!(found(&mut w, Some(&both)), [(1, 10), (2, 20)]);
+        assert_eq!(found(&mut w, None), [(1, 0), (2, 0)]); // Wayland
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_store_program_without_a_window_is_not_a_game_yet() {
+        let mut w = watcher(&[(1, 0, Some("Las"))]);
+        assert!(found(&mut w, Some(&[shown(7, 50)])).is_empty());
+        assert_eq!(found(&mut w, Some(&[shown(1, 50)])), [(1, 10)]);
+    }
+
+    /// An unknown program with a window: files next to it and the whole screen decide.
+    #[test]
+    fn examines_unknown_programs() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut w = watcher(&[]);
+        let mut check = |name: &str, file: Option<&str>, whole| {
+            let folder = dir.path().join("gry").join(name);
+            std::fs::create_dir_all(&folder).unwrap();
+            if let Some(file) = file {
+                std::fs::write(folder.join(file), "").unwrap();
+            }
+            let mut entry = Entry {
+                row: Row {
+                    pid: std::process::id(),
+                    parent: 0,
+                    file: "a.exe".into(),
+                    started_at_unix_ms: 1,
+                },
+                exe: None,
+                verdict: Verdict::Open {
+                    name: "a".into(),
+                    file: "a.exe".into(),
+                    runtime: Runtime::Native,
+                    real: folder.join("a.exe"),
+                },
+                suspect: None,
+            };
+            for _ in 0..5 {
+                w.examine_one(&mut entry, Some(whole));
+            }
+            let asked = entry.suspect.as_ref().is_some_and(|s| s.ask.is_some());
+            assert!(!asked, "{name}");
+            entry.game().map(|g| g.why)
+        };
+        assert_eq!(
+            check("unity", Some("UnityPlayer.dll"), true),
+            Some(Evidence::Engine)
+        );
+        assert_eq!(check("okno", Some("UnityPlayer.dll"), false), None);
+        assert_eq!(check("film", Some("libcef.dll"), true), None);
+        assert_eq!(check("pokaz", None, true), None);
     }
 
     #[test]

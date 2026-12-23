@@ -96,6 +96,9 @@ const KNOWN: &[(&str, &str)] = &[
     ("escapefromtarkov.exe", "Escape from Tarkov"),
     ("osu!.exe", "osu!"),
     ("rustclient.exe", "Rust"),
+    ("deadbydaylight.exe", "Dead by Daylight"),
+    ("deadbydaylight-egs-shipping.exe", "Dead by Daylight"),
+    ("deadbydaylight-win64-shipping.exe", "Dead by Daylight"),
     ("sotgame.exe", "Sea of Thieves"),
     ("ffxiv_dx11.exe", "Final Fantasy XIV"),
     ("genshinimpact.exe", "Genshin Impact"),
@@ -166,6 +169,8 @@ const EXCLUDED_PARTS: &[&str] = &[
     "steamwebhelper",
     "leagueclient",
     "start_protected_game",
+    "unrealeditor",
+    "unrealinsights",
 ];
 
 const NON_GAME_FOLDERS: &[&str] = &[
@@ -281,7 +286,6 @@ const NOT_GAMES: &[&str] = &[
     "soffice.bin",
     "substance painter",
     "unity",
-    "unrealeditor",
     "winword",
     "zbrush",
     // Talking
@@ -810,5 +814,169 @@ mod tests {
             GraphicsApi::OpenGl
         );
         assert_eq!(graphics_from_maps(""), GraphicsApi::Unknown);
+    }
+
+    fn open(p: &ProcessFacts) -> bool {
+        let verdict = GameCatalog::new(&[], &[]).classify(p, &Stores::default());
+        matches!(verdict, Verdict::Open { .. })
+    }
+
+    #[test]
+    fn says_where_a_game_comes_from() {
+        let c = GameCatalog::new(&["moja.exe".into()], &[]);
+        for (file, exe, why) in [
+            (
+                "cs2.exe",
+                r"D:\steamapps\common\Counter-Strike\cs2.exe",
+                Evidence::Steam,
+            ),
+            ("cs2.exe", r"D:\cs2.exe", Evidence::Known),
+            ("a.exe", r"D:\XboxGames\Las\Content\a.exe", Evidence::Xbox),
+            (
+                "a.exe",
+                r"C:\Program Files\EA Games\Las\a.exe",
+                Evidence::Ea,
+            ),
+            ("moja.exe", r"D:\Riot Games\Las\moja.exe", Evidence::Added),
+        ] {
+            assert_eq!(check(&c, &facts(file, exe)).unwrap().why, why, "{exe}");
+        }
+    }
+
+    #[test]
+    fn ordinary_programs_are_never_asked_about() {
+        for (file, exe) in [
+            (
+                "chrome.exe",
+                r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+            ),
+            ("firefox", "/usr/lib/firefox/firefox"),
+            ("vlc", "/snap/vlc/1/usr/bin/vlc"),
+            (
+                "PotPlayerMini64.exe",
+                r"C:\Program Files\DAUM\PotPlayer\PotPlayerMini64.exe",
+            ),
+            (
+                "Discord.exe",
+                r"C:\Users\u\AppData\Local\Discord\app-1\Discord.exe",
+            ),
+            ("Code.exe", r"D:\Apps\VS Code\Code.exe"),
+            ("blender.exe", r"C:\Program Files\Blender\blender.exe"),
+            ("POWERPNT.EXE", r"C:\Program Files\Office\POWERPNT.EXE"),
+            (
+                "VirtualBoxVM.exe",
+                r"C:\Program Files\Oracle\VirtualBoxVM.exe",
+            ),
+            ("mstsc.exe", r"C:\Windows\System32\mstsc.exe"),
+            ("steam", "/home/u/.local/share/Steam/ubuntu12_32/steam"),
+            ("obs64.exe", r"D:\obs\bin\64bit\obs64.exe"),
+            ("UbisoftConnect.exe", r"C:\Ubisoft\UbisoftConnect.exe"),
+            (
+                "LeagueClientUx.exe",
+                r"C:\Riot Games\League of Legends\LeagueClientUx.exe",
+            ),
+            (
+                "UnrealEditor.exe",
+                r"D:\Epic Games\UE_5.7\Engine\UnrealEditor.exe",
+            ),
+            ("javaw.exe", r"C:\Java\bin\javaw.exe"),
+            ("Paint.exe", r"C:\Windows\Paint.exe"),
+            ("tajny.exe", ""),
+        ] {
+            let p = facts(file, exe);
+            assert!(!open(&p), "{file}");
+            assert_eq!(check(&GameCatalog::new(&[], &[]), &p), None, "{file}");
+        }
+        assert!(open(&facts("Statek.exe", r"D:\Gry\Statek\Statek.exe")));
+        assert!(open(&facts("statek", "/home/u/gry/statek/statek")));
+    }
+
+    #[test]
+    fn modded_minecraft_and_servers_of_other_programs() {
+        let c = GameCatalog::new(&[], &[]);
+        for (file, line, expected) in [
+            (
+                "java",
+                r"java -cp /x/com/mojang/minecraft/1.21/client.jar Knot",
+                true,
+            ),
+            ("javaw.exe", r"javaw --gameDir C:\gry\.mc", true),
+            ("java.exe", "java -jar serwer.jar", false),
+        ] {
+            let mut p = facts(file, "/opt/java/bin/java");
+            p.cmd = vec![line.into()];
+            assert_eq!(check(&c, &p).is_some(), expected, "{line}");
+        }
+    }
+
+    #[test]
+    fn games_of_linux_get_the_names_of_their_stores() {
+        let home = tempfile::tempdir().unwrap();
+        let steam = home.path().join(".local/share/Steam");
+        let game = steam.join("steamapps/common/chlodna_dolina");
+        std::fs::create_dir_all(&game).unwrap();
+        let manifest = "\"AppState\"\n{\n\"appid\" \"4242\"\n\"name\" \"Chłodna Dolina\"\n\"installdir\" \"chlodna_dolina\"\n}";
+        std::fs::write(steam.join("steamapps/appmanifest_4242.acf"), manifest).unwrap();
+        let stores = Stores::with(vec![], vec![steam.clone()]);
+        let c = GameCatalog::new(&[], &[]);
+        let name = |p: &ProcessFacts| match c.classify(p, &stores) {
+            Verdict::Game(g) => (g.name, g.why, g.runtime),
+            other => panic!("{other:?}"),
+        };
+        let unix = |p: &std::path::Path| p.to_string_lossy().replace('\\', "/");
+        let native = facts("dolina.x86_64", &unix(&game.join("dolina.x86_64")));
+        let expected = "Chłodna Dolina".to_owned();
+        assert_eq!(
+            name(&native),
+            (expected.clone(), Evidence::Steam, Runtime::Native)
+        );
+        // Proton, also when the game was installed inside its prefix.
+        let mut proton = facts("wine64-preloader", "/opt/proton/files/bin/wine64-preloader");
+        proton.environ = vec![
+            "SteamAppId=4242".into(),
+            "STEAM_COMPAT_DATA_PATH=/nie/ma/4242".into(),
+        ];
+        for exe in [
+            format!("Z:{}", unix(&game.join("bin/dolina.exe"))),
+            r"C:\Gry\dolina.exe".into(),
+        ] {
+            proton.cmd = vec![exe];
+            assert_eq!(
+                name(&proton),
+                (expected.clone(), Evidence::Steam, Runtime::Proton)
+            );
+        }
+        let mut lutris = facts("wine64", "/opt/wine/bin/wine64");
+        lutris.cmd = vec!["wine64".into(), r"C:\gra\gra.exe".into()];
+        lutris.environ = vec![
+            "WINEPREFIX=/nie/ma".into(),
+            "LUTRIS_GAME_UUID=1".into(),
+            "GAME_NAME=Stara Gra".into(),
+        ];
+        assert_eq!(
+            name(&lutris),
+            ("Stara Gra".into(), Evidence::Lutris, Runtime::Wine)
+        );
+        // The tools of Wine have the same variables.
+        lutris.cmd = vec![r"C:\windows\system32\winecfg.exe".into()];
+        assert_eq!(c.classify(&lutris, &stores), Verdict::No);
+    }
+
+    #[test]
+    fn programs_of_wine_have_a_place_on_the_disk() {
+        let mut p = ProcessFacts::default();
+        assert_eq!(unix_path(&p, "Z:/gry/a.exe"), "/gry/a.exe");
+        assert_eq!(unix_path(&p, "/gry/a.exe"), "/gry/a.exe");
+        assert_eq!(unix_path(&p, "C:/a.exe"), "C:/a.exe");
+        p.environ = vec!["STEAM_COMPAT_DATA_PATH=/dane/1".into()];
+        assert_eq!(unix_path(&p, "C:/a.exe"), "/dane/1/pfx/drive_c/a.exe");
+        assert_eq!(unix_path(&p, "E:/a.exe"), "/dane/1/pfx/dosdevices/e:/a.exe");
+    }
+
+    #[test]
+    fn names_of_unreal_lose_their_ending() {
+        assert_eq!(plain_unreal("Statek-Win64-Shipping"), "Statek");
+        assert_eq!(plain_unreal("Statek"), "Statek");
+        assert_eq!(plain_unreal("-Win64-Shipping"), "-Win64-Shipping");
     }
 }

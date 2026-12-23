@@ -169,6 +169,11 @@ pub fn beside(program: &Path) -> Option<Found> {
         if let Some(name) = gog_name(folder) {
             return found(tidy(&name), Evidence::Gog);
         }
+        // Epic keeps only its own files there, without the name.
+        if folder.join(".egstore").is_dir() {
+            let name = folder.file_name().map(|n| n.to_string_lossy());
+            return found(name.and_then(|n| tidy(&n)), Evidence::Epic);
+        }
     }
     None
 }
@@ -540,6 +545,7 @@ mod tests {
             r#"{"gameId":"1","rootGameId":"1","name":"Wieża"}"#,
         );
         write(root.join("zly/goggame-1.info"), "{");
+        write(root.join("Port/.egstore/a.manifest"), "");
         let found = |game| beside(&program(game)).map(|f| (f.name.unwrap_or_default(), f.why));
         let is = |name: &str, why| Some((name.to_owned(), why));
         assert_eq!(found("x"), is("Lód & Ogień", Evidence::Xbox));
@@ -548,6 +554,7 @@ mod tests {
         assert_eq!(found("old"), is("Stara Gra", Evidence::Ea));
         assert_eq!(found("gog"), is("Wieża", Evidence::Gog));
         assert_eq!(found("zly"), None);
+        assert_eq!(found("Port"), is("Port", Evidence::Epic));
         assert_eq!(found("nic"), None);
     }
 

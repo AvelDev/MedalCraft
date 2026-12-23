@@ -82,18 +82,29 @@ pub enum Judgement {
     No,
 }
 
-/// `hinted`: files of an engine or the word of Windows. `whole_screen` is `None` where
-/// windows of others cannot be seen (Wayland); `load` is `None` when it is not known.
-pub fn judge(hinted: bool, whole_screen: Option<bool>, load: Option<Load>) -> Judgement {
+/// What was known before the program did anything.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Hint {
+    /// Files of a game engine.
+    Engine,
+    /// Windows took it for a game. It is wrong now and then, so this alone is not enough.
+    Marked,
+    None,
+}
+
+/// `whole_screen` is `None` where windows of others cannot be seen (Wayland); `load` is
+/// `None` when it is not known.
+pub fn judge(hint: Hint, whole_screen: Option<bool>, load: Option<Load>) -> Judgement {
     let load = load.unwrap_or_default();
     let whole = whole_screen == Some(true);
     let film = load.decodes >= DECODES;
-    if hinted && (whole || load.draws >= DRAWS) {
-        Judgement::Game
-    } else if whole && load.draws >= DRAWS_A_LOT && !film {
-        Judgement::Maybe
-    } else {
-        Judgement::No
+    match hint {
+        Hint::Engine if whole || load.draws >= DRAWS => Judgement::Game,
+        Hint::Marked if whole => Judgement::Game,
+        _ if (whole || hint == Hint::Marked) && load.draws >= DRAWS_A_LOT && !film => {
+            Judgement::Maybe
+        }
+        _ => Judgement::No,
     }
 }
 
@@ -157,28 +168,33 @@ mod tests {
 
     #[test]
     fn asks_only_about_what_looks_like_a_game() {
+        use Hint::{Engine, Marked, None as Nothing};
         use Judgement::{Game, Maybe, No};
         let load = |draws, decodes| Some(Load { draws, decodes });
-        for (hinted, whole, load, expected) in [
+        for (hint, whole, load, expected) in [
             // A game in a window and one that covers the screen, before the first measure.
-            (true, Some(false), load(4.0, 0.0), Game),
-            (true, Some(true), None, Game),
+            (Engine, Some(false), load(4.0, 0.0), Game),
+            (Engine, Some(true), None, Game),
             // Its window under Wayland cannot be seen.
-            (true, None, load(30.0, 0.0), Game),
+            (Engine, None, load(30.0, 0.0), Game),
             // A program made with an engine that only waits.
-            (true, Some(false), load(0.3, 0.0), No),
-            (true, Some(false), None, No),
+            (Engine, Some(false), load(0.3, 0.0), No),
+            (Engine, Some(false), None, No),
+            // Windows takes some tools for games.
+            (Marked, Some(true), None, Game),
+            (Marked, Some(false), load(4.0, 0.0), No),
+            (Marked, Some(false), load(40.0, 0.0), Maybe),
             // An unknown program over the whole screen: a game, a film, a presentation.
-            (false, Some(true), load(45.0, 0.0), Maybe),
-            (false, Some(true), load(3.0, 0.0), No),
-            (false, Some(true), load(25.0, 12.0), No),
-            (false, Some(true), None, No),
+            (Nothing, Some(true), load(45.0, 0.0), Maybe),
+            (Nothing, Some(true), load(3.0, 0.0), No),
+            (Nothing, Some(true), load(25.0, 12.0), No),
+            (Nothing, Some(true), None, No),
             // Modelling in a window.
-            (false, Some(false), load(80.0, 0.0), No),
-            (false, None, load(80.0, 0.0), No),
+            (Nothing, Some(false), load(80.0, 0.0), No),
+            (Nothing, None, load(80.0, 0.0), No),
         ] {
-            let got = judge(hinted, whole, load);
-            assert_eq!(got, expected, "{hinted} {whole:?} {load:?}");
+            let got = judge(hint, whole, load);
+            assert_eq!(got, expected, "{hint:?} {whole:?} {load:?}");
         }
     }
 
