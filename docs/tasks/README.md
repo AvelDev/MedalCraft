@@ -14,8 +14,7 @@ Tu jest to, co zostało. Szczegóły tasków są w plikach etapów.
 
 ## Kolejność
 
-Numery w tabeli to zalecana kolejność. Etapy 5 i 6 nie zależą od siebie. Etap 6 czeka na decyzje
-z listy niżej.
+Numery w tabeli to zalecana kolejność. Etapy 5 i 6 nie zależą od siebie.
 
 Najkrótsza droga do wersji, którą można dać znajomym: **1.1 → 1.2 → 2.1 → 2.2 → 4.1 → 4.2 → 4.3**.
 
@@ -53,7 +52,7 @@ Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
 | 5.3 Skróty globalne | M | 5.1 | [ ] |
 | 5.4 Dźwięk samej gry | M | 5.1 | [ ] |
 | 5.5 Paczka dla Linuksa | M | 5.1 | [ ] |
-| 6.1 Projekt serwera i zasady | M | decyzje | [ ] |
+| 6.1 Projekt serwera i zasady | M | decyzje | [x] |
 | 6.2 Konta i logowanie | L | 6.1 | [ ] |
 | 6.3 Publikowanie i link do klipu | L | 1.4, 6.2 | [ ] |
 | 6.4 Feed, polubienia, komentarze | L | 6.3 | [ ] |

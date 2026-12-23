@@ -1,7 +1,7 @@
 # Etap 6: społeczność
 
 Strona główna, znajomi i profil pokazują dziś przykładowe dane z `apps/desktop/src/gui/demo.rs`. Ten etap zastępuje je
-prawdziwymi. Zaczyna się dopiero po decyzji, kto utrzymuje serwer i płaci za transfer (zob. [README](README.md#decyzje-do-podjęcia)).
+prawdziwymi. Projekt i decyzje są w [server.md](../server.md).
 
 Stałe zasady: aplikacja lokalna działa bez konta i bez sieci, nic nie wysyła się samo, wszystko jest darmowe.
 
@@ -15,14 +15,12 @@ Stałe zasady: aplikacja lokalna działa bez konta i bez sieci, nic nie wysyła 
 
 **Wynik:** dokument [docs/server.md](../server.md) do akceptacji użytkownika. Bez kodu.
 
-**Stan (23.12.2026):** dokument gotowy, czeka na [decyzje użytkownika](../server.md#decyzje-do-podjęcia).
+**Stan (23.12.2026):** użytkownik zaakceptował dokument. Jego [decyzje](../server.md#decyzje): hybryda, 0 zł bez karty, do 150 kont, zaproszenia,
+logowanie Discordem, 16+. Otwarte zostają cotygodniowa wizyta w konsoli i kontakt do zgłoszeń; oba są potrzebne przed przejściem na Cloud, nie wcześniej.
 
 **Gotowe, gdy**
-- [ ] Wybrany jest wariant i miesięczny limit kosztów.
-- [ ] Taski 6.2–6.6 są poprawione pod ten wybór.
-
-> **Taski 6.2–6.6 czekają na akceptację [docs/server.md](../server.md).** Są zapisane pod zalecany wariant: konta, opisy i obrazy
-> w Appwrite, film na Google Drive autora. Inny wybór w 6.1 oznacza ich poprawienie. Przed akceptacją nic z nich nie zaczynamy.
+- [x] Wybrany jest wariant i miesięczny limit kosztów.
+- [x] Taski 6.2–6.6 są poprawione pod ten wybór. Wybrany wariant jest tym, pod który je zapisano.
 
 ## 6.2 Konta i logowanie
 
@@ -34,7 +32,7 @@ Stałe zasady: aplikacja lokalna działa bez konta i bez sieci, nic nie wysyła 
 - Zaproszenia, limit kont, pytanie o wiek, zgoda na regulamin, nick i awatar, wylogowanie, eksport danych, usunięcie konta.
 - Adres serwera i projekt w ustawieniach, żeby przełączać wersję lokalną i Cloud.
 
-**Potrzebne od użytkownika:** aplikacja w panelu Discorda. Przed przejściem na Cloud także konto Appwrite i cotygodniowa wizyta w konsoli.
+**Potrzebne od użytkownika:** aplikacja w panelu Discorda. Przed przejściem na Cloud także konto Appwrite i [ustalony sposób cotygodniowej wizyty w konsoli](../server.md#otwarte-przed-przejściem-na-cloud).
 
 **Pliki:** `server/`, nowy port w `crates/core/`, adapter w `crates/cloud/`, `apps/desktop/ui/{settings,community}.slint`
 

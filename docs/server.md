@@ -1,13 +1,13 @@
-# Serwer społeczności: projekt do akceptacji
+# Serwer społeczności: projekt
 
-Stan: propozycja z 23.12.2026, **czeka na decyzje użytkownika**. Nic z tego dokumentu nie jest jeszcze zbudowane.
+Stan: **zaakceptowany przez użytkownika 23.12.2026**. Co jest już zbudowane, mówią wyniki tasków w [06-spolecznosc.md](tasks/06-spolecznosc.md).
 Liczby i źródła sprawdzono 23.12.2026; [lista źródeł](#źródła) jest na końcu, a w tekście są numery, np. [1].
 
 ## Na początek
 
 **Rekomendacja.** Konta, opisy klipów, komentarze i miniatury trzymamy w Appwrite. Film zostaje na Google Drive autora, który
 aplikacja już obsługuje. Link do klipu prowadzi na stronę MedalCraft z odtwarzaczem Google. Kosztuje to 0 zł i wystarcza dla około
-300 aktywnych osób; na start proponuję limit 150 kont i zaproszenia. Testujemy na Appwrite w Dockerze, potem przechodzimy na Appwrite Cloud.
+300 aktywnych osób; na start limit 150 kont i zaproszenia. Testujemy na Appwrite w Dockerze, potem przechodzimy na Appwrite Cloud.
 
 **Najważniejsze ograniczenie.** Filmy nie zmieszczą się w darmowym Appwrite Cloud. 5 GB transferu miesięcznie [1] to około
 333 odtworzenia klipu 15 MB, łącznie dla wszystkich. Przy naszych założeniach kończy się to przy **7 aktywnych osobach**.
@@ -16,19 +16,30 @@ Po przekroczeniu Appwrite odcina całe API [2], więc przestają działać takż
 Z tego wynika druga zła wiadomość: **link wklejony na Discordzie pokaże obraz i tytuł, ale nie odtwarzacz**. Discord wymaga adresu
 samego pliku wideo [3], a Google Drive go w tej roli nie zapewnia. Film w samym Discordzie nadal daje istniejące „Kopiuj plik”.
 
-### Decyzje do podjęcia
+### Decyzje
 
-| # | Pytanie | Zalecana odpowiedź |
+Podjął je użytkownik 23.12.2026. Otwarte zostają punkty 4 i 7 oraz wszystko, co ma znak ⚖.
+
+| # | Pytanie | Decyzja |
 | --- | --- | --- |
 | 1 | Który wariant? | Hybryda: Appwrite i Google Drive autora |
-| 2 | Czy wystarczy karta z obrazem na Discordzie, a odtwarzacz dopiero na stronie klipu? | Tak. Odtwarzacz w Discordzie wymaga płatnego miejsca na pliki albo darmowego planu Pro dla projektów open source ([niżej](#co-zrobić-gdy-zabraknie-miejsca)) |
-| 3 | Miesięczny limit kosztów? | 0 zł, bez podawania karty. Start z limitem 150 kont, na zaproszenia |
-| 4 | Kto zagląda do konsoli Appwrite co najmniej raz w tygodniu? Bez tego projekt jest wstrzymywany po 7 dniach, a po 90 kolejnych usuwany [4][5] | Właściciel, z przypomnieniem w kalendarzu. Jeśli to za dużo, darmowy plan się nie nadaje |
-| 5 | Czym się logować? | Na początek tylko Discord. Trzeba założyć aplikację w panelu Discorda |
-| 6 | Od jakiego wieku? | 16 lat, do potwierdzenia przez prawnika |
-| 7 | Kto figuruje jako administrator danych i kontakt do zgłoszeń? | Właściciel, z osobnym adresem e-mail tylko do tego celu |
+| 2 | Czy wystarczy karta z obrazem na Discordzie, a odtwarzacz dopiero na stronie klipu? | Tak. Odtwarzacz w Discordzie wymagałby płatnego miejsca na pliki albo darmowego planu Pro dla projektów open source ([niżej](#co-zrobić-gdy-zabraknie-miejsca)) |
+| 3 | Miesięczny limit kosztów? | 0 zł, bez podawania karty. Do 150 kont, na zaproszenia |
+| 4 | Kto zagląda do konsoli Appwrite co najmniej raz w tygodniu? Bez tego projekt jest wstrzymywany po 7 dniach, a po 90 kolejnych usuwany [4][5] | **Otwarte.** Użytkownik chce, żeby robił to Claude; sposób nie jest ustalony ([niżej](#otwarte-przed-przejściem-na-cloud)) |
+| 5 | Czym się logować? | Tylko Discord. Trzeba założyć aplikację w panelu Discorda |
+| 6 | Od jakiego wieku? | 16 lat, do potwierdzenia przez prawnika ⚖ |
+| 7 | Kto figuruje jako administrator danych i kontakt do zgłoszeń? | **Otwarte.** Zalecenie: właściciel, z osobnym adresem e-mail tylko do tego celu |
 | 8 | Kiedy wpuścić obce osoby? | Dopiero po tasku 6.6 i rozmowie z prawnikiem. Wcześniej tylko znajomi z zaproszeniem |
 | 9 | Gdzie trzymać kod serwera? | W tym repo, w folderze `server/` |
+
+Użytkownik zgodził się też na testowy Appwrite w Dockerze na swoim komputerze: około 20 GB, dostęp do gniazda Dockera, tylko `localhost`.
+
+### Otwarte przed przejściem na Cloud
+
+**Cotygodniowa wizyta w konsoli.** Ma ją robić Claude, ale to wymaga dwóch rzeczy, których nie ma: zaplanowanego zadania i dostępu do konta Appwrite
+użytkownika. Nic z tego nie jest zautomatyzowane. Do rozstrzygnięcia: czy oddać komuś lub czemuś dostęp do konta właściciela i jak go ograniczyć,
+czy taka wizyta w ogóle liczy się jako aktywność i nie jest obchodzeniem usypiania, którego nie chcemy ([część 2](#limity-darmowego-planu-appwrite-cloud)),
+i kto reaguje, gdy zadanie się nie wykona. Bez odpowiedzi nie przechodzimy na Cloud. Lokalnego serwera to nie dotyczy.
 
 ## 1. Porównanie wariantów
 
@@ -354,7 +365,7 @@ automatycznego publikowania, ikon znajomych na sidebarze, liczenia wyświetleń,
 
 | Ryzyko | Co robimy |
 | --- | --- |
-| Zapomniana wizyta w konsoli i uśpienie projektu | Przypomnienie; aplikacja lokalna działa dalej |
+| Zapomniana wizyta w konsoli i uśpienie projektu | [Do ustalenia](#otwarte-przed-przejściem-na-cloud) przed przejściem na Cloud; aplikacja lokalna działa dalej |
 | Appwrite zmienia darmowy plan | Schemat i kod w repo, eksport co tydzień, przenośność na własny serwer |
 | Limit wyczerpany przed końcem miesiąca | Progi 80% i 95%, limit kont |
 | Google blokuje popularny klip lub osadzanie | Komunikat z odnośnikiem do Drive; próba przed budową 6.3 |
