@@ -87,10 +87,25 @@ które można przypisać w środowisku graficznym; wymaga to zdalnego zapisu kli
 **Zakres:** dopasowanie węzłów PipeWire do drzewa procesów, także Proton. Gdy dopasowanie jest niepewne, aplikacja mówi o tym
 i nie przełącza się po cichu na cały system.
 
-**Pliki:** `crates/platform/src/linux/pipewire.rs`, `crates/capture/src/audio.rs`
+**Pliki:** `crates/platform/src/linux/pipewire.rs`, `crates/engine/src/policy.rs`
 
 **Gotowe, gdy**
 - [ ] Klip z gry natywnej i z Protona nie zawiera dźwięku z Discorda.
+  Sprawdzone z programami, które udają grę i Discorda, natywnie i pod Wine 9.0. Zostaje prawdziwy Proton i prawdziwy Discord.
+
+**Wyniki (23.12.2026).** PipeWire 1.0.5 (Ubuntu 24.04, X11) i 1.6.12 (Fedora 45, KDE), WirePlumber, wirtualne głośniki.
+Gra grała 440 Hz, „Discord” i muzyka 1000–3000 Hz.
+
+- Gra natywna przez PulseAudio i przez PipeWire: w klipie tylko 440 Hz. Obce tony są co najmniej 45 dB ciszej, na poziomie przecieku pomiaru.
+- Wine: tak samo, także gdy dźwięk gra inny proces niż okno gry, a „Discord.exe” działa pod Wine z innym folderem.
+- Gra bez dźwięku: po 15 s aplikacja podaje, czego nie znalazła i co teraz słychać; ścieżka gry jest pusta, bez Discorda.
+- Restart PipeWire w trakcie: aplikacja wraca do nagrywania dźwięku gry.
+- Dźwięk względem obrazu wypada tak samo jak przy „Cały system”: w KDE bez karty graficznej wyprzedza obraz o około 80 ms.
+- „Tylko gra” bez znanej gry albo bez wsparcia systemu nagrywa cały system, tak jak wcześniej, ale teraz mówi o tym (także na Windows).
+- Przy okazji: raz na około 25 prób KWin udostępnił okno, z którego nie przyszedł żaden obraz. Aplikacja otwiera wtedy udostępnienie jeszcze raz.
+
+**Do sprawdzenia przez człowieka:** gra z Protona na Steamie i Discord (natywny i z Flatpaka), dźwięk przestrzenny 5.1,
+synchronizacja obrazu z dźwiękiem na prawdziwej karcie.
 
 ## 5.5 Paczka dla Linuksa
 

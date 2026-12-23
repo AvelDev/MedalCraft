@@ -566,6 +566,9 @@ fn record(
     Ok(())
 }
 
+/// The user interface knows this text too.
+const NO_SERVER: &str = "PipeWire does not answer";
+
 /// `-EPIPE`: PipeWire closed the connection.
 const BROKEN_PIPE: i32 = -32;
 
@@ -659,7 +662,7 @@ impl AudioCapturer for GameAudioCapturer {
                 while !stopped.is_cancelled() && !packets.is_closed() {
                     if let Err(e) = record(family, track, &packets, &problem, &stopped) {
                         tracing::warn!(error = %e, "no sound of the game");
-                        tell(&problem, Some(e.to_string()));
+                        tell(&problem, Some(NO_SERVER.into()));
                     }
                     // PipeWire is starting again.
                     let since = Instant::now();

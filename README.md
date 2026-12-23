@@ -7,7 +7,7 @@ Trzyma w pamięci ostatnie minuty rozgrywki i zapisuje klip po naciśnięciu skr
 | Funkcja | Windows | Linux |
 | --- | --- | --- |
 | Obraz | monitor lub okno gry, enkoder sprzętowy (FFmpeg) | X11: monitor lub okno gry (`x11grab`); Wayland: okno lub monitor wybrany w oknie systemu (portal, PipeWire); NVENC |
-| Dźwięk | system, sama gra (build ≥ 20348), mikrofon | system i mikrofon (PulseAudio / PipeWire-Pulse) |
+| Dźwięk | system, sama gra (build ≥ 20348), mikrofon | system, sama gra (PipeWire), mikrofon |
 | Wykrywanie gier | tak | tak, także Wine/Proton |
 | Skrót globalny | tak | X11: tak; Wayland: klawisze przydziela KDE lub GNOME; gdzie indziej polecenie do własnego skrótu |
 | Google Drive | tak (`--features cloud`) | tak (`--features cloud`), wymaga Secret Service |
@@ -72,7 +72,7 @@ obsługuje operacje sterujące i I/O, a natywne pętle capture mają własne wą
 | --- | --- |
 | Linux video | X11: FFmpeg `x11grab`; Wayland: ScreenCast portal (ashpd) → PipeWire (pipewire-rs) → FFmpeg |
 | Windows video | FFmpeg `ddagrab` (Desktop Duplication) i `gfxcapture` (Windows Graphics Capture) |
-| Audio | WASAPI loopback, także per-process; na Linuksie FFmpeg `pulse` |
+| Audio | WASAPI loopback, także per-process; na Linuksie FFmpeg `pulse` i PipeWire |
 | Kodowanie/mux | proces `ffmpeg`; NVENC, AMF, QSV, VAAPI, Media Foundation po próbnym kodowaniu |
 | Cloud | reqwest + rustls, OAuth PKCE, keyring, SQLite/rusqlite |
 | Orkiestracja | Tokio, bounded channels, CancellationToken, tracing |
@@ -149,9 +149,8 @@ Zmienne środowiskowe: [.env.example](.env.example).
 ## Dalsze moduły
 
 1. Wayland: obraz bez kopii przez CPU (DMA-BUF do NVENC / VAAPI).
-2. Dźwięk per-aplikacja na Linuksie.
-3. Testy sprzętowe na GPU różnych producentów, paczka dla Linuksa.
-4. Wysyłanie równoległe i anulowanie wysyłki z GUI.
+2. Testy sprzętowe na GPU różnych producentów, paczka dla Linuksa.
+3. Wysyłanie równoległe i anulowanie wysyłki z GUI.
 
 Dokumenty: [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md),
 [architektura](docs/architecture.md), [źródła](docs/references.md).

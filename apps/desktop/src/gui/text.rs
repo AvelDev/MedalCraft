@@ -282,7 +282,7 @@ pub fn translate(message: &str) -> String {
             format!("{start} Teraz słychać: {playing}. {end}")
         };
     }
-    const PREFIXES: [(&str, &str); 38] = [
+    const PREFIXES: [(&str, &str); 39] = [
         (
             "not enough free disk space to save",
             "Na dysku brakuje miejsca.",
@@ -354,6 +354,10 @@ pub fn translate(message: &str) -> String {
         (
             "audio unavailable, recording video only: ",
             "Nagrywam bez dźwięku: ",
+        ),
+        (
+            "PipeWire does not answer",
+            "PipeWire nie odpowiada, więc nie nagrywam dźwięku gry.",
         ),
         (
             "recording the sound of the whole system: no game is known",
