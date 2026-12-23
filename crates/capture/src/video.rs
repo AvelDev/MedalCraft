@@ -345,8 +345,10 @@ pub fn build_args(
             "-an",
             "-sn",
             "-dn",
+            // A window source may be slightly faster than the encoder's clock. Passed through,
+            // two of its pictures would then get the same time.
             "-fps_mode",
-            "passthrough",
+            "vfr",
             "-f",
             "mpegts",
             "-muxdelay",

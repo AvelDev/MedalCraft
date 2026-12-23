@@ -3,8 +3,10 @@
 use medalcraft_capture::{
     audio::{FfmpegAudioEncoder, TestToneAudioCapturer},
     ffmpeg::Ffmpeg,
+    host::HostOs,
     mux::FfmpegClipMuxer,
-    video::FfmpegVideoCapturer,
+    ts::demux::TsDemuxer,
+    video::{FfmpegVideoCapturer, build_args},
 };
 use medalcraft_core::{
     audio::{AudioCapturer, AudioEncoder, AudioSource, TrackRoute},
@@ -253,4 +255,41 @@ async fn start_reports_ffmpeg_errors() {
         .await;
     assert!(result.is_err());
     assert!(!video.health().running);
+}
+
+/// `gfxcapture` limited to 60 pictures per second gives about 62.
+#[test]
+fn a_source_faster_than_the_encoder_has_no_two_pictures_at_once() {
+    let Some(ffmpeg) = ffmpeg() else { return };
+    let config = VideoConfig {
+        target: CaptureTarget::TestPattern,
+        width: 320,
+        height: 180,
+        fps: 60,
+        encoder: EncoderConfig {
+            backend: medalcraft_core::video::EncoderBackend::Software,
+            codec: medalcraft_core::media::Codec::H264,
+            bitrate: 1_000_000,
+            keyframe_interval: Duration::from_secs(1),
+        },
+        draw_cursor: false,
+    };
+    let (args, _) = build_args(&config, HostOs::current(), None).unwrap();
+    let mut args: Vec<String> = args
+        .into_iter()
+        .filter(|a| a != "-re")
+        .map(|a| a.replace(":rate=60", ":rate=125/2"))
+        .collect();
+    let output = args.len() - 1;
+    let clock = ["-enc_time_base", "1/60", "-t", "4"].map(String::from);
+    args.splice(output..output, clock);
+    let stream = ffmpeg.run(&args).unwrap();
+    let mut demuxer = TsDemuxer::new();
+    let mut pictures = demuxer.push(&stream);
+    pictures.extend(demuxer.flush());
+    let times: Vec<u64> = pictures.iter().filter_map(|p| p.pts).collect();
+    assert!((235..=241).contains(&times.len()), "{}", times.len());
+    // 90 kHz clock: one picture lasts 1500 ticks.
+    let shortest = times.windows(2).map(|t| t[1] - t[0]).min();
+    assert!(shortest >= Some(1499), "{shortest:?}");
 }
