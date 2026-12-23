@@ -734,4 +734,18 @@ mod tests {
                 .contains(&"DiscordPTB.exe".to_owned())
         );
     }
+
+    #[test]
+    fn a_program_is_asked_about_once() {
+        let old = "[detection]\nextra_games = [\"a.exe\"]\nignored = [\"b.exe\"]";
+        let mut s: Settings = toml::from_str(old).unwrap();
+        // Older versions refuse unknown keys, so an empty list stays out of the file.
+        assert!(!toml::to_string(&s).unwrap().contains("unsure"));
+        assert!(!s.detection.ask("A.EXE") && !s.detection.ask("b.exe"));
+        assert!(s.detection.ask("c.exe") && !s.detection.ask("C.exe"));
+        let mut read: Settings = toml::from_str(&toml::to_string(&s).unwrap()).unwrap();
+        assert_eq!(read, s);
+        read.detection.ignore("C.EXE");
+        assert!(read.detection.unsure.is_empty() && !read.detection.ask("c.exe"));
+    }
 }

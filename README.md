@@ -27,6 +27,7 @@ prawdziwego konta.
 - Zamknięte okno chowa się do zasobnika, a nagrywanie i skrót działają dalej. Program może też startować z systemem (Ustawienia → Aplikacja).
 - Długie nagranie (Shift+F8) zapisuje cały mecz obok klipów. Potem można z niego wyciąć klipy w edytorze.
 - Nakładka w grze z potwierdzeniem zapisu, bez wstrzykiwania kodu do gry (Windows).
+- Wykrywanie gier: nazwy ze sklepów na dysku (Steam, Epic, GOG, Xbox i inne), a poza nimi po zachowaniu programu. Gdy brak pewności, MedalCraft raz pyta „Czy to gra?” i do odpowiedzi nie nagrywa.
 - Lista gier: dodawanie z uruchomionych programów i „To nie jest gra” w menu nagrywania.
 - Opcjonalna redukcja szumów mikrofonu z testem przed i po.
 - Opcjonalny limit miejsca. Automatyczne sprzątanie jest domyślnie wyłączone, a przed włączeniem pokazuje, co zniknie.

@@ -204,6 +204,7 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Redukcja szumów | Działa: Ustawienia → Dźwięk, z testem mikrofonu; domyślnie wyłączona |
 | Nakładka | Działa w Windows: Ustawienia → Aplikacja; komunikat na 3 s, poza nagraniem |
 | Ścieżki dźwięku | Działa: Ustawienia → Dźwięk → Rozmowa („Osobno”, „Razem z grą”, „Wyłączona”) i „Programy do rozmów”; w edytorze paski i narzędzie „Dźwięk”. „Kopiuj plik” i wysyłanie dają jedną ścieżkę z tym, co słychać w edytorze; „Zapisz jako nowy klip” pyta o ścieżki |
-| Lista gier | Działa: Ustawienia → Gry, zmiany od razu; „To nie jest gra” w menu nagrywania |
+| Lista gier | Działa: Ustawienia → Gry, zmiany od razu; „To nie jest gra” w menu nagrywania; obok gry powód rozpoznania |
+| Pytanie „Czy to gra?” | Działa: karta w oknie, krótka informacja na nakładce lub powiadomienie, lista w Ustawienia → Gry |
 | Pierwsze uruchomienie | Działa: folder, skrót, mikrofon, koder i próbny klip; każdy krok można pominąć |
 | Brak FFmpeg | Działa: pełny ekran z „Wskaż plik”, „Sprawdź ponownie” i „Na razie bez nagrywania”; własny plik także w Diagnostyce |

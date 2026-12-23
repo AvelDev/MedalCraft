@@ -109,6 +109,39 @@ lub VKD3D/Vulkan na hoście. GraphicsApi jest wskazówką z poziomem Unknown,
 a nie dowodem działania gry. Iniekcja DLL, hooki i interakcja z anti-cheat nie
 wchodzą w zakres pierwszej wersji. Skanowanie ma działać z normalnymi uprawnieniami.
 
+**Po czym poznajemy grę.** Pierwsza pasująca odpowiedź wygrywa:
+
+1. Ustawienia: `ignored` nigdy, `extra_games` zawsze. Porównujemy samą nazwę pliku, więc dwa różne programy `game.exe` mają wspólną odpowiedź.
+2. Lista znanych plików (`catalog.rs`), a po niej lista programów, które grą nie są: przeglądarki, odtwarzacze, edytory, launchery, komunikatory, narzędzia.
+3. Dane sklepu na dysku (`stores.rs`), razem z prawdziwą nazwą: Steam (`appmanifest_*.acf`; typ „narzędzie” z pamięci podręcznej Steama odpada), Epic (`.item`),
+   GOG (rejestr, `goggame-*.info`), Xbox (`MicrosoftGame.config`), EA (`installerdata.xml`), Riot, Ubisoft i Battle.net (rejestr), a na Linuksie zmienne Heroic i Lutris.
+   Uszkodzony plik jest pomijany i zostaje nazwa folderu biblioteki.
+4. Zachowanie (`traces.rs`), tylko dla programów z oknem:
+
+| Ślad | Cały monitor | Karta graficzna (3D) | Wynik |
+| --- | --- | --- | --- |
+| pliki silnika obok programu (Unity, Unreal, Godot i inne) | tak | – | gra |
+| pliki silnika obok programu | nie | ≥ 2% | gra |
+| wpis Windows (`GameConfigStore`) | tak | – | gra |
+| wpis Windows | nie | ≥ 10% przez 3 odczyty | pytanie |
+| brak | tak | ≥ 10% przez 3 odczyty, bez dekodowania wideo | pytanie |
+| pliki Chromium, CEF lub Gecko | dowolnie | dowolnie | nic |
+
+`GameConfigStore` myli się na pojedynczych narzędziach, dlatego sam nie wystarcza. Film 4K60 na całym ekranie zajmował ok. 3% karty (RTX 4070), stąd próg 10%.
+Lekka gra bez śladów silnika może go nie przekroczyć; wtedy zostaje „Dodaj z uruchomionych”.
+Kartę czytamy tylko dla kandydatów: liczniki „GPU Engine” na Windows, `/proc/<pid>/fdinfo` na Linuksie. Sterownik NVIDIA na Linuksie nic tam nie podaje,
+więc liczą się pliki silnika i cały ekran.
+
+Na Windows procesy otwieramy wyłącznie z `PROCESS_QUERY_LIMITED_INFORMATION`, bez czytania pamięci, modułów i hooków. Dlatego nie używamy tam `sysinfo`,
+które prosi o `PROCESS_VM_READ`. Skan bierze same numery procesów, a szczegóły tylko nowych.
+
+Gra ze sklepu liczy się na Windows dopiero, gdy ma okno. Procesy o tej samej nazwie gry to jedna gra; gdy launcher się zamknie, zastępuje go proces z oknem.
+Z kilku gier nagrywana jest ta na wierzchu, a długie nagranie zostaje przy swojej. Pod Waylandem cudzych okien nie widać: pliki silnika i załadowana biblioteka
+graficzna dają grę, a o nieznane programy nie pytamy.
+
+Niepewny program wysyła `GameEvent::Unsure`. Silnik go nie nagrywa i raz ogłasza `GameUnsure`; pytanie trafia do `detection.unsure`,
+a odpowiedź do `extra_games` albo `ignored`. Powód rozpoznania (`Evidence`) idzie z grą aż do interfejsu.
+
 PipeWire node może nie mieć wiarygodnego PID. W takim przypadku nie zgadujemy
 źródła audio i nie przełączamy się po cichu na nagranie całego systemu.
 Na Linuksie `GameAudioCapturer` łączy swój strumień z wyjściami gry. Klient PipeWire ma numer procesu sprawdzony przez serwer,

@@ -51,6 +51,7 @@ trigger = "games"            # "games" | "always" | "manual"
 poll_interval_ms = 2000
 extra_games = []             # executable names to treat as games, e.g. ["mygame.exe"]
 ignored = []                 # executable names never treated as games
+# unsure = []                # written by the application: asked about and not answered yet, not recorded
 
 [cloud]
 enabled = false
