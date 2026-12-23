@@ -18,14 +18,18 @@ tracing.workspace = true
 
 [features]
 default = []
-# X11 monitors and windows, the notification area.
-linux-native = ["dep:x11rb", "dep:zbus"]
+# X11 monitors and windows, the notification area, the screen under Wayland.
+linux-native = ["dep:x11rb", "dep:zbus", "dep:ashpd", "dep:pipewire", "dep:futures-util", "dep:keyring"]
 # WASAPI audio, RegisterHotKey hotkeys, monitor enumeration and foreground tracking.
 windows-native = ["dep:windows", "dep:wasapi"]
 
 [target.'cfg(target_os = "linux")'.dependencies]
 x11rb = { workspace = true, optional = true }
 zbus = { workspace = true, optional = true }
+ashpd = { workspace = true, optional = true }
+pipewire = { workspace = true, optional = true }
+futures-util = { workspace = true, optional = true }
+keyring = { workspace = true, optional = true }
 [target.'cfg(target_os = "windows")'.dependencies]
 windows = { workspace = true, optional = true }
 wasapi = { workspace = true, optional = true }

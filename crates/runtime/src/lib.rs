@@ -20,7 +20,7 @@ use medalcraft_core::{
     Error, Result,
     audio::AudioCapturer,
     config::{GameAudio, Settings, TargetMode},
-    video::{EncoderBackend, HardwareEncoder},
+    video::{EncoderBackend, HardwareEncoder, Pictures, ScreenAccess},
 };
 use medalcraft_engine::{EngineServices, config::clip_directory};
 use medalcraft_platform::{
@@ -66,6 +66,21 @@ fn audio_capturer(settings: &Settings, ffmpeg: &Ffmpeg) -> Box<dyn AudioCapturer
     }
 }
 
+/// Under Wayland the desktop asks the user about the screen and hands over the pictures.
+type Screen = (Option<Arc<dyn ScreenAccess>>, Option<Arc<dyn Pictures>>);
+
+fn screen(config: &Path) -> Screen {
+    #[cfg(all(target_os = "linux", feature = "linux-native"))]
+    if medalcraft_core::session::is_wayland() {
+        let profile = medalcraft_engine::config::profile(config);
+        let portal = medalcraft_platform::linux::screen::ScreenPortal::new(profile.as_deref());
+        let portal = Arc::new(portal);
+        return (Some(portal.clone()), Some(portal));
+    }
+    let _ = config;
+    (None, None)
+}
+
 pub fn locate_ffmpeg(settings: &Settings) -> Result<Ffmpeg> {
     Ffmpeg::locate(Some(&settings.ffmpeg.path))
 }
@@ -82,16 +97,21 @@ pub fn forget(config: &Path) -> Result<()> {
     let signed_out = cloud::sign_out(config);
     #[cfg(not(feature = "cloud"))]
     let signed_out = Ok(());
+    #[cfg(all(target_os = "linux", feature = "linux-native"))]
+    let signed_out = medalcraft_platform::linux::secrets::forget(
+        medalcraft_engine::config::profile(config).as_deref(),
+    )
+    .and(signed_out);
     medalcraft_engine::config::forget(config).and(signed_out)
 }
 
 /// Build every adapter, including cloud uploads when compiled with the `cloud` feature.
 /// `config` is the settings file in use: another file has another upload queue and account.
 pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
-    #[cfg(not(feature = "cloud"))]
-    let _ = config;
     let ffmpeg = locate_ffmpeg(settings)?;
+    let (screen, pictures) = screen(config);
     let video = FfmpegVideoCapturer::new(ffmpeg.clone())
+        .with_pictures(pictures.clone())
         .with_display_resolver(Arc::new(displays::display_area));
     let library = FsClipLibrary::new(clip_directory(settings), Some(ffmpeg.clone()))?;
     let encoder_ffmpeg = ffmpeg.clone();
@@ -110,8 +130,10 @@ pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
         muxer: Arc::new(FfmpegClipMuxer::new(ffmpeg.clone())),
         grabber: Arc::new(
             FfmpegFrameGrabber::new(ffmpeg.clone())
+                .with_pictures(pictures)
                 .with_display_resolver(Arc::new(displays::display_area)),
         ),
+        screen,
         recorder: Arc::new(FfmpegRecorder::new(ffmpeg.clone())),
         editor: Arc::new(FfmpegClipEditor::new(ffmpeg)),
         library: Arc::new(library),

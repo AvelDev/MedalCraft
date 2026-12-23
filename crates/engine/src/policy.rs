@@ -18,7 +18,17 @@ pub fn should_capture(trigger: Trigger, games_running: bool, manual: Option<bool
 
 /// Video target for the current situation. The window target needs a window that shows
 /// pictures; the detector reports it later when a game is still starting.
-pub fn video_target(settings: &Settings, game: Option<&ProcessInfo>) -> CaptureTarget {
+/// With `portal` the user picks the source in a window of the desktop, once.
+pub fn video_target(
+    settings: &Settings,
+    game: Option<&ProcessInfo>,
+    portal: bool,
+) -> CaptureTarget {
+    if portal && settings.capture.target != TargetMode::TestPattern {
+        return CaptureTarget::PortalSelection {
+            window: settings.capture.target == TargetMode::GameWindow,
+        };
+    }
     let display = CaptureTarget::Display(settings.capture.display.to_string());
     match (settings.capture.target, game) {
         (TargetMode::TestPattern, _) => CaptureTarget::TestPattern,
@@ -156,25 +166,32 @@ mod tests {
         let mut s = Settings::default();
         s.capture.display = 1;
         assert_eq!(
-            video_target(&s, Some(&game())),
+            video_target(&s, Some(&game()), false),
             CaptureTarget::Display("1".into())
         );
         s.capture.target = TargetMode::GameWindow;
-        assert_eq!(video_target(&s, None), CaptureTarget::Display("1".into()));
         assert_eq!(
-            video_target(&s, Some(&game())),
+            video_target(&s, None, false),
+            CaptureTarget::Display("1".into())
+        );
+        assert_eq!(
+            video_target(&s, Some(&game()), false),
             CaptureTarget::Window("id:77".into())
         );
         let mut resized = game();
         resized.window.as_mut().unwrap().size = Some((1280, 720));
         assert_eq!(
-            video_target(&s, Some(&resized)),
+            video_target(&s, Some(&resized), false),
             CaptureTarget::Window("id:77:1280x720".into())
+        );
+        assert_eq!(
+            video_target(&s, Some(&game()), true),
+            CaptureTarget::PortalSelection { window: true }
         );
         let mut hidden = game();
         hidden.window.as_mut().unwrap().minimized = true;
         assert_eq!(
-            video_target(&s, Some(&hidden)),
+            video_target(&s, Some(&hidden), false),
             CaptureTarget::Display("1".into())
         );
     }

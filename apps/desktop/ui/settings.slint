@@ -315,7 +315,9 @@ export component SettingsView inherits Rectangle {
                 }
                 Row {
                     title: "Źródło obrazu";
-                    text: "Okno gry pomija inne aplikacje i powiadomienia.";
+                    text: Form.system == "wayland"
+                        ? "Za pierwszym razem system zapyta, który ekran albo które okno pokazać, i zapamięta wybór."
+                        : "Okno gry pomija inne aplikacje i powiadomienia.";
                     Seg {
                         title: "Źródło obrazu";
                         model: Form.target == 2 ? ["Pełny ekran", "Okno gry", "Obraz testowy"] : ["Pełny ekran", "Okno gry"];

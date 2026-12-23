@@ -274,7 +274,7 @@ fn a_source_faster_than_the_encoder_has_no_two_pictures_at_once() {
         },
         draw_cursor: false,
     };
-    let (args, _) = build_args(&config, HostOs::current(), None).unwrap();
+    let (args, _) = build_args(&config, HostOs::current(), None, None).unwrap();
     let mut args: Vec<String> = args
         .into_iter()
         .filter(|a| a != "-re")

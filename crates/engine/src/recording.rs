@@ -51,7 +51,7 @@ pub(crate) struct Recording {
     /// The recording ends with this game.
     game: Option<medalcraft_core::media::ProcessIdentity>,
     /// Capturing was off before; holds the manual switch to bring back.
-    borrowed: Option<Option<bool>>,
+    pub(crate) borrowed: Option<Option<bool>>,
     lost: Option<Instant>,
     /// The disk did not keep up: wait for the next keyframe.
     skipping: bool,
@@ -100,6 +100,8 @@ impl Engine {
     pub(crate) async fn toggle_recording(&mut self) {
         if self.recording.is_some() {
             self.end_recording(StopReason::User).await;
+        } else if self.screen.recording_waits() {
+            self.forget_waiting_recording().await;
         } else {
             self.start_recording().await;
         }
@@ -113,12 +115,16 @@ impl Engine {
             self.recording_failed("not enough free disk space to record".into());
             return;
         }
-        let mut borrowed = None;
+        let mut borrowed = self.screen.waiting_recording();
         if self.session.is_none() {
-            borrowed = Some(self.manual);
+            borrowed = borrowed.or(Some(self.manual));
             self.manual = Some(true);
             self.restart_at = None;
             self.reconcile().await;
+            if self.screen.is_asking() {
+                self.screen.record_later(borrowed.flatten());
+                return;
+            }
             if self.session.is_none() {
                 self.manual = borrowed.flatten();
                 self.reconcile().await;

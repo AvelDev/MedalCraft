@@ -6,7 +6,7 @@ use medalcraft_core::{
     library::{ClipKind, ClipRecord},
     video::EncoderBackend,
 };
-use medalcraft_engine::{EngineState, EngineStatus, storage::Usage};
+use medalcraft_engine::{Consent, EngineState, EngineStatus, storage::Usage};
 
 pub fn human_size(bytes: u64) -> String {
     const UNITS: [&str; 4] = ["B", "KB", "MB", "GB"];
@@ -397,8 +397,20 @@ fn translate_cause(message: &str) -> String {
         ),
         ("capture source ended", "Obraz do nagrania zniknął."),
         (
-            "unsupported capability: recording the screen under Wayland",
-            "Nagrywanie w sesji Wayland jeszcze nie działa. Zaloguj się do sesji X11. Biblioteka i edytor działają tutaj normalnie.",
+            "unsupported capability: this desktop has no screen sharing portal",
+            "To środowisko nie udostępnia ekranu programom. Zainstaluj xdg-desktop-portal z dodatkiem dla swojego pulpitu albo zaloguj się do sesji X11.",
+        ),
+        (
+            "unsupported capability: this desktop does not share such a source",
+            "To środowisko nie udostępnia wybranego źródła. Zmień je w Ustawienia → Nagrywanie → Źródło obrazu.",
+        ),
+        (
+            "permission denied: the screen was not shared",
+            "Nie nagrywam, bo system nie dostał zgody na pokazanie ekranu. Wybierz „Zacznij nagrywać” w menu na górze okna, a zapyta ponownie.",
+        ),
+        (
+            "permission denied: the desktop ended the sharing",
+            "Nie nagrywam, bo udostępnianie ekranu zostało zakończone. Wybierz „Zacznij nagrywać” w menu na górze okna, żeby wrócić do nagrywania.",
         ),
         ("gfxcapture", "Windows nie udostępnił obrazu okna."),
         ("network: ", "Brak połączenia z siecią."),
@@ -440,6 +452,10 @@ fn translate_cause(message: &str) -> String {
 pub fn state(s: &EngineStatus) -> (&'static str, String) {
     use medalcraft_core::config::Trigger;
     match s.state() {
+        EngineState::Idle if s.consent == Consent::Refused => ("idle", "Nie nagrywam".into()),
+        EngineState::AwaitingPermission if s.consent == Consent::Asked => {
+            ("starting", "Czekam na zgodę".into())
+        }
         EngineState::Idle => (
             "idle",
             if s.settings.detection.trigger == Trigger::Games {

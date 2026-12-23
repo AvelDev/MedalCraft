@@ -17,8 +17,8 @@ use medalcraft_core::{
     clock::{OffsetEstimator, SessionClock},
     media::{Codec, EncodedPacket, TrackId},
     video::{
-        Area, CaptureHealth, CaptureTarget, EncoderBackend, HardwareEncoder, ReplayBuffer,
-        VideoCapturer, VideoConfig,
+        Area, CaptureHealth, CaptureTarget, EncoderBackend, HardwareEncoder, Picture, Pictures,
+        PixelFormat, ReplayBuffer, VideoCapturer, VideoConfig,
     },
 };
 use std::{
@@ -75,6 +75,37 @@ fn fit_filter((w, h): (u32, u32), window: bool) -> String {
     }
 }
 
+/// Pictures of this size on the standard input.
+pub(crate) fn raw_input(picture: &Picture, live: bool) -> Vec<String> {
+    let format = match picture.format {
+        PixelFormat::Bgrx => "bgr0",
+        PixelFormat::Rgbx => "rgb0",
+    };
+    let size = format!("{}x{}", picture.width, picture.height);
+    let mut args = ["-f", "rawvideo", "-pixel_format", format, "-video_size"]
+        .map(String::from)
+        .to_vec();
+    args.push(size);
+    if live {
+        // Without the probe: it would hold back the first pictures.
+        args.extend(
+            [
+                "-framerate",
+                "1000",
+                "-use_wallclock_as_timestamps",
+                "1",
+                "-probesize",
+                "32",
+                "-analyzeduration",
+                "0",
+            ]
+            .map(String::from),
+        );
+    }
+    args.extend(["-i", "pipe:0"].map(String::from));
+    args
+}
+
 struct Source {
     args: Vec<String>,
     frames: Frames,
@@ -90,6 +121,7 @@ fn build_source(
     draw_cursor: bool,
     os: HostOs,
     display: Option<Area>,
+    first: Option<&Picture>,
 ) -> Result<Source> {
     let cursor = u8::from(draw_cursor);
     match (target, os) {
@@ -195,9 +227,17 @@ fn build_source(
         (CaptureTarget::Process(_), _) => Err(Error::unsupported(
             "resolve the process to a window selector before starting capture",
         )),
-        (CaptureTarget::PortalSelection, _) => Err(Error::unsupported(
-            "ScreenCast portal capture is not implemented yet",
-        )),
+        (CaptureTarget::PortalSelection { window }, _) => {
+            let first = first.ok_or(Error::InvalidState("no picture from the portal"))?;
+            // The timestamps are the time of arrival in milliseconds; `fps` makes an even
+            // stream of them and repeats the last picture when nothing changes.
+            Ok(Source {
+                args: raw_input(first, true),
+                frames: Frames::Cpu,
+                label: "portal".into(),
+                scale_filter: Some(format!("fps={fps},{}", fit_filter(bound, *window))),
+            })
+        }
         (_, HostOs::Other) => Err(Error::unsupported("screen capture on this OS")),
     }
 }
@@ -338,6 +378,7 @@ pub fn build_args(
     config: &VideoConfig,
     os: HostOs,
     display: Option<Area>,
+    first: Option<&Picture>,
 ) -> Result<(Vec<String>, String)> {
     let source = build_source(
         &config.target,
@@ -346,6 +387,7 @@ pub fn build_args(
         config.draw_cursor,
         os,
         display,
+        first,
     )?;
     let mut args: Vec<String> = ["-loglevel", "warning", "-nostats"]
         .iter()
@@ -390,7 +432,7 @@ pub(crate) fn picture_args(
     os: HostOs,
     display: Option<Area>,
 ) -> Result<Vec<String>> {
-    let source = build_source(target, (0, 0), 60, draw_cursor, os, display)?;
+    let source = build_source(target, (0, 0), 60, draw_cursor, os, display, None)?;
     let filter = match source.frames {
         Frames::D3d11 => "hwdownload,format=bgra,format=rgb24",
         Frames::Cpu => "format=rgb24",
@@ -490,12 +532,59 @@ struct Running {
     child: Arc<Mutex<Option<Child>>>,
 }
 
+/// A picture is repeated this often when nothing changes, so that the stream goes on.
+const REPEAT: Duration = Duration::from_millis(100);
+/// Dragging the edge of a window gives many sizes; the source restarts with the last one.
+const SETTLED: Duration = Duration::from_millis(300);
+
+/// Hands the pictures of the desktop to FFmpeg until they end or change their size. The end
+/// of the input ends FFmpeg too.
+fn feed(
+    pictures: &dyn Pictures,
+    mut to: impl Write,
+    first: Picture,
+    fps: u32,
+    stop: &CancellationToken,
+) {
+    // A source may be slightly faster than asked for; a much faster one is thinned out.
+    let gap = Duration::from_secs_f64(0.6 / f64::from(fps.max(1)));
+    let mut last = first;
+    let mut resized: Option<((u32, u32), Instant)> = None;
+    while !stop.is_cancelled() {
+        let begun = Instant::now();
+        if resized.is_none() && to.write_all(&last.data).is_err() {
+            return;
+        }
+        std::thread::sleep(gap.saturating_sub(begun.elapsed()));
+        let next = match pictures.next(last.number, REPEAT) {
+            Ok(next) => next,
+            Err(_) => return,
+        };
+        let size = next.as_ref().map(|p| (p.width, p.height, p.format));
+        match (next, size) {
+            (Some(p), Some(size)) if size != (last.width, last.height, last.format) => {
+                last.number = p.number;
+                if resized.is_none_or(|(known, _)| known != (p.width, p.height)) {
+                    resized = Some(((p.width, p.height), Instant::now()));
+                }
+            }
+            // The old size came back.
+            (Some(p), _) => (last, resized) = (p, None),
+            (None, _) => {}
+        }
+        if resized.is_some_and(|(_, since)| since.elapsed() > SETTLED) {
+            return;
+        }
+    }
+}
+
 pub struct FfmpegVideoCapturer {
     ffmpeg: Ffmpeg,
     os: HostOs,
     encoder: FfmpegEncoderProbe,
     replay: GopReplayBuffer,
     display: Option<DisplayResolver>,
+    pictures: Option<Arc<dyn Pictures>>,
     health: Arc<Mutex<CaptureHealth>>,
     running: Option<Running>,
 }
@@ -508,6 +597,7 @@ impl FfmpegVideoCapturer {
             os: HostOs::current(),
             replay: GopReplayBuffer::default(),
             display: None,
+            pictures: None,
             health: Arc::new(Mutex::new(CaptureHealth::default())),
             running: None,
         }
@@ -515,6 +605,12 @@ impl FfmpegVideoCapturer {
 
     pub fn with_display_resolver(mut self, resolver: DisplayResolver) -> Self {
         self.display = Some(resolver);
+        self
+    }
+
+    /// Where the pictures of `CaptureTarget::PortalSelection` come from.
+    pub fn with_pictures(mut self, pictures: Option<Arc<dyn Pictures>>) -> Self {
+        self.pictures = pictures;
         self
     }
 
@@ -633,6 +729,15 @@ fn reader_loop(
     // Dropping `forwarder` closes the channel and tells the engine capture ended.
 }
 
+/// A window that shows nothing new gives its first picture at once too.
+pub(crate) async fn first_picture(pictures: &Arc<dyn Pictures>) -> Result<Picture> {
+    let pictures = Arc::clone(pictures);
+    tokio::task::spawn_blocking(move || pictures.next(0, Duration::from_secs(8)))
+        .await
+        .map_err(|e| Error::backend(format!("picture task: {e}")))??
+        .ok_or_else(|| Error::backend("no picture to take"))
+}
+
 #[async_trait]
 impl VideoCapturer for FfmpegVideoCapturer {
     async fn start(
@@ -648,7 +753,15 @@ impl VideoCapturer for FfmpegVideoCapturer {
             (CaptureTarget::Display(index), Some(resolve)) => resolve(index),
             _ => None,
         };
-        let (args, pipeline) = build_args(&config, self.os, display)?;
+        let pictures = match (&config.target, &self.pictures) {
+            (CaptureTarget::PortalSelection { .. }, Some(p)) => {
+                Some((Arc::clone(p), first_picture(p).await?))
+            }
+            _ => None,
+        };
+        let fed = pictures.is_some();
+        let first = pictures.as_ref().map(|(_, first)| first);
+        let (args, pipeline) = build_args(&config, self.os, display, first)?;
         tracing::info!(%pipeline, "starting video capture");
         tracing::debug!(?args, "ffmpeg video arguments");
         let mut child = self
@@ -662,7 +775,7 @@ impl VideoCapturer for FfmpegVideoCapturer {
             .map_err(|e| Error::backend(format!("cannot start ffmpeg: {e}")))?;
         let stdout = child.stdout.take().expect("stdout piped");
         let stderr = child.stderr.take().expect("stderr piped");
-        let stdin = child.stdin.take();
+        let mut stdin = child.stdin.take();
         let tail = StderrTail::default();
         tail.spawn_reader(stderr);
         let child = Arc::new(Mutex::new(Some(child)));
@@ -676,6 +789,13 @@ impl VideoCapturer for FfmpegVideoCapturer {
             };
         });
 
+        if let (Some((pictures, first)), Some(to)) = (pictures, stdin.take_if(|_| fed)) {
+            let (fps, stop) = (config.fps, stop.clone());
+            std::thread::Builder::new()
+                .name("video-feeder".into())
+                .spawn(move || feed(&*pictures, to, first, fps, &stop))
+                .map_err(|e| Error::backend(format!("spawn feeder: {e}")))?;
+        }
         let (started_tx, started_rx) = oneshot::channel();
         let reader = {
             let (health, stop, child, tail) = (
@@ -802,7 +922,7 @@ mod tests {
             width,
             height,
         });
-        build_args(c, os, display).unwrap().0.join(" ")
+        build_args(c, os, display, None).unwrap().0.join(" ")
     }
 
     #[test]
@@ -893,6 +1013,67 @@ mod tests {
         assert!(window.contains("gfxcapture=hwnd=16:") && !window.contains("resize_mode"));
     }
 
+    struct Script(Mutex<Vec<Option<Picture>>>);
+
+    impl Pictures for Script {
+        fn next(&self, _: u64, _: Duration) -> Result<Option<Picture>> {
+            match self.0.lock().unwrap().pop() {
+                Some(p) => Ok(p),
+                None => Err(Error::backend("over")),
+            }
+        }
+    }
+
+    fn picture(number: u64, width: u32) -> Picture {
+        Picture {
+            number,
+            width,
+            height: 1,
+            format: PixelFormat::Bgrx,
+            data: Arc::new(vec![number as u8; width as usize * 4]),
+        }
+    }
+
+    #[test]
+    fn the_portal_feeds_an_even_stream() {
+        let mut c = config(
+            CaptureTarget::PortalSelection { window: true },
+            EncoderBackend::Nvenc,
+            1920,
+            1080,
+        );
+        let first = picture(1, 640);
+        let args = |c: &VideoConfig| build_args(c, HostOs::Wayland, None, Some(&first));
+        let a = args(&c).unwrap().0.join(" ");
+        assert!(a.contains("-f rawvideo -pixel_format bgr0 -video_size 640x1 "));
+        assert!(a.contains("-i pipe:0 -vf fps=60,scale=w=1920") && a.contains("pad=1920:1080"));
+        c.target = CaptureTarget::PortalSelection { window: false };
+        assert!(!args(&c).unwrap().0.join(" ").contains("pad="));
+        assert!(build_args(&c, HostOs::Wayland, None, None).is_err());
+    }
+
+    #[test]
+    fn a_new_size_ends_the_feed_but_a_short_change_does_not() {
+        let stop = CancellationToken::new();
+        let run = |mut script: Vec<Option<Picture>>| {
+            script.reverse();
+            let (source, mut out) = (Script(Mutex::new(script)), Vec::new());
+            feed(&source, &mut out, picture(1, 1), 1000, &stop);
+            let left = source.0.lock().unwrap().len();
+            (out.chunks(4).map(|p| p[0]).collect::<Vec<_>>(), left)
+        };
+        // Nothing new repeats the last picture; a passing size is left out.
+        let script = vec![None, Some(picture(2, 1)), Some(picture(3, 2)), None];
+        let script = [script, vec![Some(picture(4, 1))]].concat();
+        assert_eq!(run(script), (vec![1, 1, 2, 4], 0));
+        let steady: Vec<_> = (2..5000).map(|n| Some(picture(n, 2))).collect();
+        let (out, left) = run(steady);
+        assert_eq!(out, [1]);
+        assert!(left > 0, "ended by itself");
+        stop.cancel();
+        assert_eq!(run(vec![None]), (vec![], 1));
+    }
+
     #[test]
     fn x11_takes_one_monitor_or_one_window() {
         let mut c = config(
@@ -907,7 +1088,8 @@ mod tests {
             width: 2560,
             height: 1440,
         };
-        let args = |c: &VideoConfig, os| build_args(c, os, Some(second)).map(|a| a.0.join(" "));
+        let args =
+            |c: &VideoConfig, os| build_args(c, os, Some(second), None).map(|a| a.0.join(" "));
         let a = args(&c, HostOs::Linux).unwrap();
         assert!(a.contains("-video_size 2560x1440 -grab_x 1920 -grab_y 0 -i "));
         assert!(a.contains("min(1920,iw)") && !a.contains("pad="));
@@ -951,7 +1133,7 @@ mod tests {
             0,
         );
         assert!(matches!(
-            build_args(&c, HostOs::Windows, None),
+            build_args(&c, HostOs::Windows, None, None),
             Err(Error::Unsupported(_))
         ));
     }

@@ -8,7 +8,7 @@ use medalcraft_core::{
     detection::{GameWindow, GraphicsApi, Runtime},
     library::{ClipKind, DiskSpace},
     media::{Clip, Codec, MuxOptions, ProcessIdentity, RecordingRequest, TrackId},
-    video::{CaptureHealth, HardwareEncoder, ReplayBuffer},
+    video::{CaptureHealth, HardwareEncoder, ReplayBuffer, ScreenPermit, ScreenRequest},
 };
 use std::{
     path::PathBuf,
@@ -360,6 +360,66 @@ fn harness_with(settings: Settings, muxer: FileMuxer) -> Harness {
 }
 
 fn harness_in(dir: tempfile::TempDir, settings: Settings, muxer: FileMuxer) -> Harness {
+    harness_on(dir, settings, muxer, None)
+}
+
+/// A desktop that asks. The test answers.
+#[derive(Clone, Default)]
+struct FakeScreen {
+    asked: Arc<Mutex<Vec<ScreenRequest>>>,
+    answers: Arc<Mutex<Option<mpsc::Receiver<bool>>>>,
+    shared: Arc<AtomicBool>,
+    /// Questions that nobody waits for any more.
+    dropped: Arc<AtomicUsize>,
+}
+
+struct FakePermit(Arc<AtomicBool>);
+
+impl ScreenPermit for FakePermit {
+    fn is_alive(&self) -> bool {
+        self.0.load(Ordering::SeqCst)
+    }
+}
+
+impl Drop for FakePermit {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::SeqCst);
+    }
+}
+
+#[async_trait]
+impl ScreenAccess for FakeScreen {
+    async fn ask(&self, request: ScreenRequest) -> Result<Arc<dyn ScreenPermit>> {
+        struct Pending(Arc<AtomicUsize>, bool);
+        impl Drop for Pending {
+            fn drop(&mut self) {
+                if !self.1 {
+                    self.0.fetch_add(1, Ordering::SeqCst);
+                }
+            }
+        }
+        self.asked.lock().unwrap().push(request);
+        let mut pending = Pending(Arc::clone(&self.dropped), false);
+        let answer = std::future::poll_fn(|cx| {
+            let mut answers = self.answers.lock().unwrap();
+            answers.as_mut().unwrap().poll_recv(cx)
+        })
+        .await;
+        pending.1 = true;
+        if answer != Some(true) {
+            return Err(Error::PermissionDenied("the screen was not shared".into()));
+        }
+        self.shared.store(true, Ordering::SeqCst);
+        Ok(Arc::new(FakePermit(Arc::clone(&self.shared))))
+    }
+}
+
+fn harness_on(
+    dir: tempfile::TempDir,
+    settings: Settings,
+    muxer: FileMuxer,
+    screen: Option<FakeScreen>,
+) -> Harness {
     let video = VideoControl::default();
     let audio = AudioControl::default();
     let hotkeys = HotkeyControl::default();
@@ -393,6 +453,7 @@ fn harness_in(dir: tempfile::TempDir, settings: Settings, muxer: FileMuxer) -> H
         muxer: Arc::new(muxer),
         recorder: Arc::new(LineRecorder),
         grabber: Arc::new(NoteGrabber),
+        screen: screen.map(|s| Arc::new(s) as Arc<dyn ScreenAccess>),
         library: Arc::new(library),
         editor: Arc::new(CopyEditor),
         hotkeys: Box::new(FakeHotkeys(hotkeys.clone())),
@@ -1448,4 +1509,96 @@ async fn a_full_disk_fails_a_save_before_it_starts() {
         .unwrap();
     next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved(_))).await;
     finish(h).await;
+}
+
+fn asking_harness(settings: Settings) -> (Harness, FakeScreen, mpsc::Sender<bool>) {
+    let (answer, answers) = mpsc::channel(4);
+    let screen = FakeScreen {
+        answers: Arc::new(Mutex::new(Some(answers))),
+        ..FakeScreen::default()
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let h = harness_on(dir, settings, FileMuxer::default(), Some(screen.clone()));
+    (h, screen, answer)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn capture_waits_for_the_consent_and_a_refusal_ends_it() {
+    let (h, screen, answer) = asking_harness(Settings::default());
+    let mut events = h.handle.events();
+    let play = |pid| GameEvent::GameStarted(game(pid, "Deadlock"));
+    h.games.send(play(9)).await.unwrap();
+    let s = wait_for(&h.handle, "question", |s| s.consent == Consent::Asked).await;
+    assert_eq!(s.state(), EngineState::AwaitingPermission);
+    // The engine goes on in the meantime.
+    h.handle.send(Command::RefreshLibrary).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(700)).await;
+    assert_eq!(h.handle.status().state(), EngineState::AwaitingPermission);
+
+    answer.send(false).await.unwrap();
+    let s = wait_for(&h.handle, "refusal", |s| s.consent == Consent::Refused).await;
+    assert_eq!(s.state(), EngineState::Idle);
+    next_event(
+        &mut events,
+        |e| matches!(e, EngineEvent::Warning(m) if m.contains("not shared")),
+    )
+    .await;
+    tokio::time::sleep(Duration::from_millis(700)).await;
+    assert_eq!(screen.asked.lock().unwrap().len(), 1, "asked again");
+
+    // The user starts it by hand, agrees, and later takes the consent back.
+    h.handle.send(Command::StartCapture).await.unwrap();
+    answer.send(true).await.unwrap();
+    let s = wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    assert_eq!(s.consent, Consent::None);
+    let target = CaptureTarget::PortalSelection { window: false };
+    assert_eq!(*h.video.targets.lock().unwrap(), [target]);
+    screen.shared.store(false, Ordering::SeqCst);
+    h.video.running.store(false, Ordering::SeqCst);
+    wait_for(&h.handle, "taken back", |s| s.consent == Consent::Refused).await;
+    assert_eq!(h.handle.status().state(), EngineState::Idle);
+
+    // The next game asks again; without games nobody watches the screen.
+    let id = game(9, "Deadlock").identity;
+    h.games.send(GameEvent::GameExited(id)).await.unwrap();
+    h.games.send(play(10)).await.unwrap();
+    answer.send(true).await.unwrap();
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    let id = game(10, "Deadlock").identity;
+    h.games.send(GameEvent::GameExited(id)).await.unwrap();
+    wait_for(&h.handle, "idle", |s| s.state() == EngineState::Idle).await;
+    assert!(!screen.shared.load(Ordering::SeqCst));
+    h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_recording_starts_after_the_consent() {
+    let (h, screen, answer) = asking_harness(Settings::default());
+    h.handle.send(Command::StartRecording).await.unwrap();
+    wait_for(&h.handle, "question", |s| s.consent == Consent::Asked).await;
+    // Changed their mind.
+    h.handle.send(Command::StopRecording).await.unwrap();
+    wait_for(&h.handle, "idle", |s| s.state() == EngineState::Idle).await;
+    let dropped = Arc::clone(&screen.dropped);
+    wait_for(&h.handle, "question closed", |_| {
+        dropped.load(Ordering::SeqCst) == 1
+    })
+    .await;
+    h.handle.send(Command::StartRecording).await.unwrap();
+    answer.send(true).await.unwrap();
+    wait_for(&h.handle, "recording", |s| s.recording.is_some()).await;
+    h.handle.send(Command::StopRecording).await.unwrap();
+    // The capture was borrowed for the recording, and the screen with it.
+    wait_for(&h.handle, "idle", |s| s.state() == EngineState::Idle).await;
+    assert!(!screen.shared.load(Ordering::SeqCst));
+    // A question that nobody answers does not hold up the end.
+    h.handle.send(Command::TakeScreenshot).await.unwrap();
+    h.handle.send(Command::StartCapture).await.unwrap();
+    wait_for(&h.handle, "question", |s| s.consent == Consent::Asked).await;
+    h.handle.send(Command::Shutdown).await.unwrap();
+    tokio::time::timeout(Duration::from_secs(10), h.task)
+        .await
+        .expect("waits for the user")
+        .unwrap();
 }

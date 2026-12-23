@@ -5,6 +5,7 @@ use crate::{
 use async_trait::async_trait;
 use std::{
     path::{Path, PathBuf},
+    sync::Arc,
     time::Duration,
 };
 use tokio::sync::mpsc;
@@ -98,7 +99,11 @@ pub struct EncoderConfig {
 pub enum CaptureTarget {
     /// Backend must resolve it to a permitted native source; not a universal window handle.
     Process(ProcessIdentity),
-    PortalSelection,
+    /// A source that the user picks in a window of the desktop (Wayland).
+    PortalSelection {
+        /// One window instead of a monitor.
+        window: bool,
+    },
     /// Monitor index as understood by the backend ("0", "1", ...).
     Display(String),
     /// Backend-specific window selector (Windows: executable name, X11: window id).
@@ -183,6 +188,51 @@ pub trait FrameGrabber: Send + Sync {
     /// Save one picture of the target in its full size as PNG. Works next to a running
     /// capture and without one. After an error there is no file.
     async fn grab(&self, target: CaptureTarget, cursor: bool, to: &Path) -> Result<()>;
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PixelFormat {
+    Bgrx,
+    Rgbx,
+}
+
+/// A picture in the main memory, four bytes for a pixel, without padding.
+#[derive(Clone, Debug)]
+pub struct Picture {
+    /// Grows with every picture of a source; the first one is 1.
+    pub number: u64,
+    pub width: u32,
+    pub height: u32,
+    pub format: PixelFormat,
+    pub data: Arc<Vec<u8>>,
+}
+
+/// Pictures of what the user agreed to share.
+pub trait Pictures: Send + Sync {
+    /// Wait for a picture newer than number `after`. `None`: nothing changed for that long.
+    /// An error: the source is gone.
+    fn next(&self, after: u64, patience: Duration) -> Result<Option<Picture>>;
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ScreenRequest {
+    pub window: bool,
+    pub cursor: bool,
+    pub fps: u32,
+}
+
+/// The screen is shared as long as somebody holds it.
+pub trait ScreenPermit: Send + Sync {
+    /// False once the user or the desktop took it back, or the window is gone.
+    fn is_alive(&self) -> bool;
+}
+
+/// A desktop that asks the user before it shows the screen.
+#[async_trait]
+pub trait ScreenAccess: Send + Sync {
+    /// May wait for the user as long as it takes. Dropping the future takes the question
+    /// back. `Error::PermissionDenied`: the user refused.
+    async fn ask(&self, request: ScreenRequest) -> Result<Arc<dyn ScreenPermit>>;
 }
 
 #[async_trait]

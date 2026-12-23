@@ -3,27 +3,40 @@
 use crate::{
     ffmpeg::{Ffmpeg, StderrTail},
     host::HostOs,
-    video::{DisplayResolver, picture_args},
+    video::{DisplayResolver, first_picture, picture_args, raw_input},
 };
 use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
-    video::{CaptureTarget, FrameGrabber},
+    video::{CaptureTarget, FrameGrabber, Picture, Pictures},
 };
 use std::{
-    io::Read,
+    io::{Read, Write},
     path::Path,
     process::Stdio,
+    sync::Arc,
     time::{Duration, Instant},
 };
 
 /// A minimized window gives no pictures at all.
 const PATIENCE: Duration = Duration::from_secs(8);
 const PNG_END: &[u8] = b"IEND\xae\x42\x60\x82";
+const PNG: [&str; 9] = [
+    "-frames:v",
+    "1",
+    "-vf",
+    "format=rgb24",
+    "-c:v",
+    "png",
+    "-f",
+    "image2pipe",
+    "pipe:1",
+];
 
 pub struct FfmpegFrameGrabber {
     ffmpeg: Ffmpeg,
     display: Option<DisplayResolver>,
+    pictures: Option<Arc<dyn Pictures>>,
 }
 
 impl FfmpegFrameGrabber {
@@ -31,6 +44,7 @@ impl FfmpegFrameGrabber {
         Self {
             ffmpeg,
             display: None,
+            pictures: None,
         }
     }
 
@@ -38,13 +52,26 @@ impl FfmpegFrameGrabber {
         self.display = Some(resolver);
         self
     }
+
+    pub fn with_pictures(mut self, pictures: Option<Arc<dyn Pictures>>) -> Self {
+        self.pictures = pictures;
+        self
+    }
 }
 
-fn grab(ffmpeg: &Ffmpeg, args: Vec<String>, patience: Duration) -> Result<Vec<u8>> {
+fn grab(
+    ffmpeg: &Ffmpeg,
+    args: Vec<String>,
+    input: Option<Picture>,
+    patience: Duration,
+) -> Result<Vec<u8>> {
     let mut child = ffmpeg
         .command()
         .args(args)
-        .stdin(Stdio::null())
+        .stdin(match input {
+            Some(_) => Stdio::piped(),
+            None => Stdio::null(),
+        })
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()?;
@@ -55,6 +82,10 @@ fn grab(ffmpeg: &Ffmpeg, args: Vec<String>, patience: Duration) -> Result<Vec<u8
         let mut data = Vec::new();
         stdout.read_to_end(&mut data).map(|_| data)
     });
+    if let (Some(picture), Some(mut to)) = (input, child.stdin.take()) {
+        // FFmpeg reports by itself what it did not get.
+        std::thread::spawn(move || to.write_all(&picture.data));
+    }
     let end = Instant::now() + patience;
     let status = loop {
         match child.try_wait()? {
@@ -100,9 +131,21 @@ impl FrameGrabber for FfmpegFrameGrabber {
             (CaptureTarget::Display(index), Some(resolve)) => resolve(index),
             _ => None,
         };
-        let args = picture_args(&target, cursor, HostOs::current(), display)?;
+        let input = match (&target, &self.pictures) {
+            (CaptureTarget::PortalSelection { .. }, Some(p)) => Some(first_picture(p).await?),
+            _ => None,
+        };
+        let args = match &input {
+            Some(picture) => {
+                let mut args = vec!["-loglevel".into(), "error".into()];
+                args.extend(raw_input(picture, false));
+                args.extend(PNG.map(String::from));
+                args
+            }
+            None => picture_args(&target, cursor, HostOs::current(), display)?,
+        };
         let (ffmpeg, to) = (self.ffmpeg.clone(), to.to_path_buf());
-        tokio::task::spawn_blocking(move || write(&grab(&ffmpeg, args, PATIENCE)?, &to))
+        tokio::task::spawn_blocking(move || write(&grab(&ffmpeg, args, input, PATIENCE)?, &to))
             .await
             .map_err(|e| Error::backend(format!("screenshot task: {e}")))?
     }
@@ -131,11 +174,32 @@ mod tests {
         assert_eq!((size(16), size(20)), (1280, 720));
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
 
+        struct Red;
+        impl Pictures for Red {
+            fn next(&self, _: u64, _: Duration) -> Result<Option<Picture>> {
+                Ok(Some(Picture {
+                    number: 1,
+                    width: 321,
+                    height: 123,
+                    format: medalcraft_core::video::PixelFormat::Bgrx,
+                    data: Arc::new([0, 0, 255, 0].repeat(321 * 123)),
+                }))
+            }
+        }
+        FfmpegFrameGrabber::new(ffmpeg.clone())
+            .with_pictures(Some(Arc::new(Red)))
+            .grab(CaptureTarget::PortalSelection { window: true }, false, &to)
+            .await
+            .unwrap();
+        let data = std::fs::read(&to).unwrap();
+        let size = |at: usize| u32::from_be_bytes(data[at..at + 4].try_into().unwrap());
+        assert_eq!((size(16), size(20)), (321, 123));
+
         let slow: Vec<String> = "-re -f lavfi -i testsrc2=d=60 -f null -"
             .split(' ')
             .map(Into::into)
             .collect();
-        let e = grab(&ffmpeg, slow, Duration::from_millis(300)).unwrap_err();
+        let e = grab(&ffmpeg, slow, None, Duration::from_millis(300)).unwrap_err();
         assert!(e.to_string().contains("no picture to take"), "{e}");
         let missing = dir.path().join("brak/x.png");
         assert!(write(b"x", &missing).is_err());

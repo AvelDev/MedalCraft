@@ -7,6 +7,7 @@ pub mod config;
 mod jobs;
 pub mod policy;
 mod recording;
+mod screen;
 pub mod storage;
 pub mod uploads;
 
@@ -24,11 +25,12 @@ use medalcraft_core::{
     media::{Clip, ClipMuxer, EncodedPacket, StreamRecorder, TrackId},
     video::{
         CaptureTarget, EncoderBackend, EncoderCapability, EncoderConfig, FrameGrabber,
-        ReplayConfig, VideoCapturer, VideoConfig, select_encoder,
+        ReplayConfig, ScreenAccess, VideoCapturer, VideoConfig, select_encoder,
     },
 };
 use recording::Recording;
 pub use recording::{RESERVE, RecordingStatus, StopReason};
+pub use screen::Consent;
 use std::{
     collections::HashSet,
     path::PathBuf,
@@ -50,6 +52,8 @@ pub struct EngineServices {
     pub muxer: Arc<dyn ClipMuxer>,
     pub recorder: Arc<dyn StreamRecorder>,
     pub grabber: Arc<dyn FrameGrabber>,
+    /// Where the desktop asks the user before it shows the screen.
+    pub screen: Option<Arc<dyn ScreenAccess>>,
     pub library: Arc<dyn ClipLibrary>,
     pub editor: Arc<dyn ClipEditor>,
     pub hotkeys: Box<dyn HotkeyService>,
@@ -167,6 +171,8 @@ pub enum EngineEvent {
 #[derive(Clone, Debug, Default)]
 pub struct EngineStatus {
     pub state: Option<EngineState>,
+    /// Where the desktop has to be asked for the picture.
+    pub consent: Consent,
     pub game: Option<String>,
     /// Program of the game, as the lists in the settings name it.
     pub game_file: Option<String>,
@@ -260,6 +266,7 @@ enum Wake {
     Saved(Saved),
     Uploads(u64, OpenedUploads),
     Job(Job),
+    Consent(screen::Answer),
     Tick,
 }
 
@@ -296,6 +303,7 @@ pub struct Engine {
     muxer: Arc<dyn ClipMuxer>,
     recorder: Arc<dyn StreamRecorder>,
     grabber: Arc<dyn FrameGrabber>,
+    screen: screen::Screen,
     /// Screenshots being taken.
     grabbing: usize,
     recording: Option<Recording>,
@@ -407,6 +415,7 @@ impl Engine {
             muxer: services.muxer,
             recorder: services.recorder,
             grabber: services.grabber,
+            screen: screen::Screen::new(services.screen),
             grabbing: 0,
             recording: None,
             storage: storage::Watch::default(),
@@ -470,6 +479,7 @@ impl Engine {
         let state = match (&self.session, self.status.saving) {
             (Some(_), 0) => EngineState::Capturing,
             (Some(_), _) => EngineState::Saving,
+            (None, _) if self.screen.is_asking() => EngineState::AwaitingPermission,
             (None, _) => match self.status.state() {
                 EngineState::Faulted(m) if self.restart_at.is_some() => EngineState::Faulted(m),
                 _ => EngineState::Idle,
@@ -504,6 +514,7 @@ impl Engine {
                     Some(r) = self.save_rx.recv() => Wake::Saved(r),
                     Some((g, r)) = self.uploads_rx.recv() => Wake::Uploads(g, r),
                     Some(j) = self.jobs_rx.recv() => Wake::Job(j),
+                    a = self.screen.answer() => Wake::Consent(a),
                     _ = tick.tick() => Wake::Tick,
                 }
             };
@@ -524,12 +535,14 @@ impl Engine {
                 Wake::Saved(result) => self.on_saved(result).await,
                 Wake::Uploads(g, r) => self.on_uploads_opened(g, r),
                 Wake::Job(j) => self.on_job(j).await,
+                Wake::Consent(a) => self.on_consent(a).await,
                 Wake::Tick => self.on_tick().await,
             }
         }
         self.set_state(EngineState::Stopping);
         self.hotkeys.stop();
         self.stop_capture().await;
+        self.screen.close_for_good();
         self.end_recording_for_good().await;
         self.finish_saves().await;
         if let Some(c) = self.detector_cancel.take() {
@@ -558,7 +571,10 @@ impl Engine {
             Command::SaveClip { seconds } => self.save_clip(seconds),
             Command::StartRecording => self.start_recording().await,
             Command::TakeScreenshot => self.take_screenshot(),
-            Command::StopRecording => self.end_recording(StopReason::User).await,
+            Command::StopRecording => {
+                self.forget_waiting_recording().await;
+                self.end_recording(StopReason::User).await;
+            }
             Command::ReloadSettings(settings) => self.reload(*settings).await,
             Command::TrashClip(id) => {
                 if self.is_busy(&id) {
@@ -810,15 +826,19 @@ impl Engine {
                 if self.restart_at.is_some_and(|t| Instant::now() < t) {
                     return;
                 }
-                if let Err(e) = self.start_capture().await {
+                if self.may_see_the_screen()
+                    && let Err(e) = self.start_capture().await
+                {
                     self.fault(e.to_string()).await;
                 }
             }
             (false, true) => {
                 self.stop_capture().await;
+                self.give_back_the_screen();
                 self.emit(EngineEvent::CaptureStopped);
             }
             (false, false) => {
+                self.give_back_the_screen();
                 self.restart_at = None;
                 if matches!(self.status.state(), EngineState::Faulted(_)) {
                     self.status.state = Some(EngineState::Idle);
@@ -859,7 +879,7 @@ impl Engine {
         let game = self.current_game().cloned();
         let s = &self.settings;
         let mut config = VideoConfig {
-            target: policy::video_target(s, game.as_ref()),
+            target: policy::video_target(s, game.as_ref(), self.screen.is_needed()),
             width: s.capture.width,
             height: s.capture.height,
             fps: s.capture.fps,
@@ -1018,8 +1038,16 @@ impl Engine {
         };
         let lost = *session.lost.get_or_insert_with(Instant::now);
         let window = matches!(session.video.target, CaptureTarget::Window(_));
-        // On X11 a new size ends the source, although the window is still there.
-        if window && !cfg!(windows) {
+        // What the user chose has no substitute.
+        let chosen = matches!(session.video.target, CaptureTarget::PortalSelection { .. });
+        if chosen && !self.screen.is_shared() {
+            if lost.elapsed() >= self.window_patience() {
+                self.sharing_ended().await;
+            }
+            return;
+        }
+        // On X11 and from the portal a new size ends the source, although it is still there.
+        if (window || chosen) && !cfg!(windows) {
             let target = session.video.target.clone();
             if self.switch_video(target).await.is_ok() {
                 if let Some(session) = &mut self.session {
@@ -1028,10 +1056,8 @@ impl Engine {
                 return;
             }
         }
-        // A closed window usually means that the game is closing: let the detector tell.
-        let poll = Duration::from_millis(self.settings.detection.poll_interval_ms);
         let patience = if window {
-            (poll * 2 + Duration::from_secs(1)).min(Duration::from_secs(10))
+            self.window_patience()
         } else {
             Duration::ZERO
         };
@@ -1042,15 +1068,25 @@ impl Engine {
             self.fault(message).await;
             return;
         }
+        if chosen {
+            return;
+        }
         let target = policy::display_target(&self.settings);
         if let Err(e) = self.switch_video(target).await {
             tracing::debug!(error = %e, "video source is not back yet");
         }
     }
 
+    /// A closed window usually means that the game is closing: let the detector tell.
+    fn window_patience(&self) -> Duration {
+        let poll = Duration::from_millis(self.settings.detection.poll_interval_ms);
+        (poll * 2 + Duration::from_secs(1)).min(Duration::from_secs(10))
+    }
+
     /// Follow the game window: it may appear late or be replaced (full screen, splash).
     async fn follow_window(&mut self) {
-        let target = policy::video_target(&self.settings, self.current_game());
+        let target =
+            policy::video_target(&self.settings, self.current_game(), self.screen.is_needed());
         let Some(session) = &self.session else { return };
         if !matches!(target, CaptureTarget::Window(_)) || target == session.video.target {
             return;
@@ -1155,6 +1191,9 @@ impl Engine {
                 }
                 self.games.retain(|g| g.identity != identity);
                 self.status.game = self.current_game().map(|g| g.name.clone());
+                if self.games.is_empty() && self.status.consent == Consent::Refused {
+                    self.status.consent = Consent::None;
+                }
                 self.reconcile().await;
                 if self.recording_ends_with(&identity) {
                     self.end_recording(StopReason::GameEnded).await;
@@ -1297,13 +1336,14 @@ impl Engine {
             return;
         }
         let game = self.current_game();
-        let target = policy::video_target(&self.settings, game);
+        let target = policy::video_target(&self.settings, game, self.screen.is_needed());
         let metadata = ClipMetadata {
             game: game.map(|g| g.name.clone()),
             created_unix_ms: now_unix_ms(),
             kind: ClipKind::Screenshot,
         };
         let cursor = self.settings.capture.draw_cursor;
+        let consent = self.screen.for_a_moment(&self.settings, &target);
         let (library, grabber, tx) = (
             Arc::clone(&self.library),
             Arc::clone(&self.grabber),
@@ -1312,6 +1352,8 @@ impl Engine {
         self.grabbing += 1;
         tokio::spawn(async move {
             let result = async {
+                // The screen is shared until the picture is taken.
+                let _permit = consent.await?;
                 let path = library.allocate(&metadata)?;
                 grabber.grab(target, cursor, &path).await?;
                 let picture = Clip {
