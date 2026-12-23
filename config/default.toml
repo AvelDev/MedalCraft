@@ -59,12 +59,13 @@ folder_name = "MedalCraft"
 [community]                  # accounts; both empty = nothing connects to any server
 server = ""                  # Appwrite API, e.g. "https://example.com/v1"
 project = ""                 # project ID on that server
+status = false               # friends see that you are online and the name of the game
 
 [ffmpeg]
 path = ""                    # empty = MEDALCRAFT_FFMPEG, the program folder or PATH
 
 [ui]
-community_preview = true     # planned community screens with sample data; false hides them
+community_preview = true     # planned home page and profile with sample data; false hides them
 on_close = "tray"            # closing the window: "tray" (keep recording) | "quit"
 tray_explained = false       # set after the first closing explained the icon
 save_sound = true            # short sound after a clip is saved, another after a failure

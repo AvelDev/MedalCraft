@@ -12,6 +12,7 @@ use medalcraft_core::{
     Error,
     community::{
         Account, Application, Community, CommunityError as Failure, CommunityResult as Result,
+        Person, Relation, RelationChange,
     },
     config::CommunitySettings,
 };
@@ -213,6 +214,25 @@ fn account(body: &Value) -> Result<Account> {
     }
 }
 
+/// `None` when nothing connects the two, or for a kind that this version does not know.
+fn person(body: &Value) -> Option<Person> {
+    let text = |name: &str| body[name].as_str().map(str::to_owned);
+    Some(Person {
+        id: text("id")?,
+        nick: text("nick")?,
+        relation: match body["state"].as_str()? {
+            "friend" => Relation::Friend {
+                online: body["online"].as_bool()?,
+                game: text("game"),
+            },
+            "received" => Relation::Received,
+            "sent" => Relation::Sent,
+            "blocked" => Relation::Blocked,
+            _ => return None,
+        },
+    })
+}
+
 /// Appwrite gives the session only as a cookie.
 fn session_cookie(response: &Response, project: &str) -> Option<String> {
     let name = format!("a_session_{project}=");
@@ -329,6 +349,44 @@ impl Community for AppwriteCommunity {
         self.api("DELETE", "/me", json!({})).await?;
         self.forget_session(&session)
     }
+
+    async fn people(&self) -> Result<Vec<Person>> {
+        let answer = self.api("GET", "/friends", json!({})).await?;
+        let people = answer["people"].as_array();
+        let people = people.ok_or_else(|| Failure::Unexpected("no list of people".into()))?;
+        Ok(people.iter().filter_map(person).collect())
+    }
+
+    async fn invite(&self, nick: &str) -> Result<Person> {
+        let answer = self
+            .api("POST", "/friends", json!({ "nick": nick }))
+            .await?;
+        person(&answer["person"]).ok_or_else(|| Failure::Unexpected("no person".into()))
+    }
+
+    async fn change_relation(&self, id: &str, change: RelationChange) -> Result<Option<Person>> {
+        let action = match change {
+            RelationChange::Accept => "accept",
+            RelationChange::Decline => "decline",
+            RelationChange::Cancel => "cancel",
+            RelationChange::Remove => "remove",
+            RelationChange::Block => "block",
+            RelationChange::Unblock => "unblock",
+        };
+        let body = json!({ "id": id, "action": action });
+        let answer = self.api("PATCH", "/friends", body).await?;
+        Ok(person(&answer["person"]))
+    }
+
+    async fn share_status(&self, game: Option<&str>) -> Result<()> {
+        self.api("PUT", "/status", json!({ "game": game })).await?;
+        Ok(())
+    }
+
+    async fn clear_status(&self) -> Result<()> {
+        self.api("DELETE", "/status", json!({})).await?;
+        Ok(())
+    }
 }
 
 #[cfg(test)]
@@ -344,6 +402,7 @@ mod tests {
         let settings = CommunitySettings {
             server: server.into(),
             project: "medalcraft".into(),
+            status: false,
         };
         AppwriteCommunity::new(&settings, store.clone()).unwrap()
     }
@@ -473,6 +532,56 @@ mod tests {
         // Gone from this computer although the server does not know.
         assert!(matches!(c.sign_out().await, Err(Failure::Offline(_))));
         assert!(!c.signed_in().unwrap());
+    }
+
+    #[tokio::test]
+    async fn people_and_the_status() {
+        let server = MockServer::start().await;
+        let list = json!({ "people": [
+            { "id": "a", "state": "friend", "nick": "ala", "online": true, "game": "Gra" },
+            { "id": "b", "state": "sent", "nick": "ola" },
+            { "id": "c", "state": "z przyszłości", "nick": "ewa" },
+        ], "person": { "id": "a", "state": "none" } });
+        function(&server, 200, list).await;
+        let store = Arc::new(MemoryCredentialStore::default());
+        let c = community(&server.uri(), &store);
+        assert!(matches!(
+            c.share_status(Some("Gra")).await,
+            Err(Failure::SignedOut)
+        ));
+        assert!(server.received_requests().await.unwrap().is_empty());
+        c.remember("se+ja==").unwrap();
+        let person = |id: &str, nick: &str, relation| Person {
+            id: id.into(),
+            nick: nick.into(),
+            relation,
+        };
+        let friend = Relation::Friend {
+            online: true,
+            game: Some("Gra".into()),
+        };
+        let expected = [
+            person("a", "ala", friend),
+            person("b", "ola", Relation::Sent),
+        ];
+        assert_eq!(c.people().await.unwrap(), expected);
+        let gone = c.change_relation("a", RelationChange::Remove).await;
+        assert_eq!(gone.unwrap(), None);
+        c.share_status(Some("Gra")).await.unwrap();
+        c.clear_status().await.unwrap();
+        let sent: Vec<Value> = server.received_requests().await.unwrap()[1..]
+            .iter()
+            .map(|r| r.body_json().unwrap())
+            .collect();
+        let call = |i: usize| {
+            let body: Value = serde_json::from_str(sent[i]["body"].as_str().unwrap()).unwrap();
+            (sent[i]["method"].clone(), sent[i]["path"].clone(), body)
+        };
+        let remove = json!({ "id": "a", "action": "remove" });
+        assert_eq!(call(0), (json!("PATCH"), json!("/friends"), remove));
+        let game = json!({ "game": "Gra" });
+        assert_eq!(call(1), (json!("PUT"), json!("/status"), game));
+        assert_eq!(call(2), (json!("DELETE"), json!("/status"), json!({})));
     }
 
     #[tokio::test]

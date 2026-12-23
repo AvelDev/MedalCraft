@@ -381,11 +381,18 @@ pub struct CommunitySettings {
     /// Address of the Appwrite API, such as `https://example.com/v1`.
     pub server: String,
     pub project: String,
+    /// Friends see that the user is online and the name of the game. Belongs to the account
+    /// signed in now, so it goes off with it.
+    pub status: bool,
 }
 
 impl CommunitySettings {
     pub fn is_set(&self) -> bool {
         !self.server.is_empty()
+    }
+
+    pub fn same_server(&self, other: &Self) -> bool {
+        (&self.server, &self.project) == (&other.server, &other.project)
     }
 
     fn validate(&self) -> Result<()> {
@@ -605,6 +612,7 @@ mod tests {
             let community = CommunitySettings {
                 server: server.into(),
                 project: project.into(),
+                status: false,
             };
             let s = Settings {
                 community,

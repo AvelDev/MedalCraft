@@ -33,6 +33,17 @@ pub enum CommunityError {
     Local(#[from] Error),
 }
 
+impl CommunityError {
+    /// The session or the account is no more, so nobody is signed in.
+    pub fn is_gone(&self) -> bool {
+        match self {
+            Self::SignedOut => true,
+            Self::Refused(code) => code == "deleted",
+            _ => false,
+        }
+    }
+}
+
 pub type CommunityResult<T> = Result<T, CommunityError>;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -56,6 +67,38 @@ pub struct Application {
     pub terms: String,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Relation {
+    /// The game is known only while the friend shares it.
+    Friend { online: bool, game: Option<String> },
+    /// This person waits for an answer.
+    Received,
+    /// The other person has not answered, or does not see the invitation at all.
+    Sent,
+    /// By the user. A block by the other person is never told.
+    Blocked,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Person {
+    /// Of the relation, not of the other account.
+    pub id: String,
+    pub nick: String,
+    pub relation: Relation,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RelationChange {
+    Accept,
+    Decline,
+    /// Take back an invitation.
+    Cancel,
+    /// End a friendship.
+    Remove,
+    Block,
+    Unblock,
+}
+
 /// One server and project. A session of one never goes to another.
 #[async_trait]
 pub trait Community: Send + Sync {
@@ -74,4 +117,17 @@ pub trait Community: Send + Sync {
     /// Everything the server knows about the account, as readable JSON.
     async fn export(&self) -> CommunityResult<String>;
     async fn delete(&self) -> CommunityResult<()>;
+    /// Friends, invitations and people blocked by the user.
+    async fn people(&self) -> CommunityResult<Vec<Person>>;
+    /// By the whole nick. An invitation from that person is accepted instead.
+    async fn invite(&self, nick: &str) -> CommunityResult<Person>;
+    /// `None`: nothing connects the two any more.
+    async fn change_relation(
+        &self,
+        id: &str,
+        change: RelationChange,
+    ) -> CommunityResult<Option<Person>>;
+    /// Online for the next 15 minutes, with a game or without.
+    async fn share_status(&self, game: Option<&str>) -> CommunityResult<()>;
+    async fn clear_status(&self) -> CommunityResult<()>;
 }
