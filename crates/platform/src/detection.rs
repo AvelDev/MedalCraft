@@ -13,7 +13,7 @@ use std::{
     sync::{Arc, Mutex},
     time::Duration,
 };
-use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
+use sysinfo::{Pid, ProcessRefreshKind, ProcessStatus, ProcessesToUpdate, System, UpdateKind};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
@@ -149,7 +149,8 @@ pub fn scan(system: &mut System, catalog: &GameCatalog) -> Vec<ProcessInfo> {
     let mut procs: Vec<_> = system
         .processes()
         .values()
-        .filter(|p| p.thread_kind().is_none())
+        // One that ended stays on the list of Linux until its parent asks about it.
+        .filter(|p| p.thread_kind().is_none() && p.status() != ProcessStatus::Zombie)
         .collect();
     procs.sort_by_key(|p| (p.start_time(), p.pid()));
     for p in procs {
