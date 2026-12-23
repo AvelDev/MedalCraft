@@ -40,6 +40,21 @@ gra i mikrofon, kodowanie na procesorze, okno na niewidocznym pulpicie.
 - Koder programowy opóźniał obraz względem dźwięku o ok. 1,5 s przy 15 kl./s, także w zwykłych klipach. Dostał `-tune zerolatency`.
 - Testy: `crates/capture/src/record.rs`, `crates/engine/src/tests.rs` (`a_recording_*`, `recordings_of_a_killed_application_are_recovered`).
 
+**Wyniki (23.12.2026).** Dwa nagrania okna programu testowego po 301 s, NVENC, 1920×1080, 60 kl./s. W programie jest zakodowany czas,
+a co sekundę błysk z dźwiękiem.
+
+| Dźwięk | Względem obrazu na początku / końcu | Skrajnie | Przerwy w dźwięku |
+|---|---|---|---|
+| „Cały system” (wirtualny głośnik) | −17 / −9 ms | −28…−3 ms | jedna, ok. 10 ms w 255. sekundzie |
+| „Tylko gra” | −26 / −20 ms | −31…−14 ms | brak |
+
+- Przyczyny tej jednej przerwy nie znamy. Nie wróciła w drugim nagraniu ani w nagraniu samego głośnika z tego czasu.
+- Klip skrótem i zrzut w trakcie działają, a nagranie zostaje jednym plikiem. Najdłuższa przerwa w obrazie: 33 ms.
+- Poprawione: przechwytywanie okna dawało w obu nagraniach 62 obrazy na sekundę, więc co ok. 26. miał ten sam czas co poprzedni (ok. 4% klatek za dużo).
+  Teraz FFmpeg takie obrazy pomija. Test na źródle 62,5 kl./s: `a_source_faster_than_the_encoder_has_no_two_pictures_at_once`.
+  Po poprawce 5 klipów z okna (NVENC) nie ma takich par, a 4 z nich mają 59,8–59,9 kl./s. Jeden, gdy oba tryby gubiły klatki,
+  miał 54,3. Tego dnia stary tryb też już nie dawał par (układ monitorów był inny), więc naprawę pokazuje test, nie te klipy.
+
 **Zostało dla człowieka:** nagraj prawdziwą grę koderem sprzętowym i sprawdź, czy dźwięk pasuje do obrazu na początku i na końcu.
 
 ## 3.2 Zrzuty ekranu
@@ -64,6 +79,9 @@ gra i mikrofon, kodowanie na procesorze, okno na niewidocznym pulpicie.
   (`only_own_screenshots_are_listed_and_old_libraries_open`).
 - Bez sesji i w trakcie nagrania: `screenshots_need_no_capture_and_leave_a_running_one_alone`.
 - Zrzut nie ma edycji, odtwarzania ani wysyłki. Na liście, w podglądzie i w powiadomieniu jest „Kopiuj obraz”.
+
+**Wyniki (23.12.2026).** Zrzut okna programu testowego przed długim nagraniem i w jego trakcie: 1280×720, czyli dokładnie wnętrze okna,
+z właściwym obrazem (nie czarny). Obraz pochodzi z chwili ok. 0,25 s po skrócie. Kryterium czeka na prawdziwą grę.
 
 **Zostało dla człowieka:** w grze na pełnym ekranie (także w trybie wyłącznym) naciśnij Ctrl+F8. Zrzut ma pokazać grę i mieć
 rozdzielczość monitora. Sprawdź to samo przy włączonym nagrywaniu monitora i okna gry oraz przy HDR.
@@ -109,7 +127,7 @@ dźwięku oraz test mikrofonu z odsłuchem przed i po.
 
 **Gotowe, gdy**
 - [x] Filtr nie przesuwa dźwięku względem obrazu i nie dotyka ścieżki gry.
-- [ ] Zmierzony jest koszt CPU.
+- [x] Zmierzony jest koszt CPU.
 
 **Wyniki (22.12.2026).** Wybrany jest RNNoise w wersji Rust: `nnnoiseless` 0.5.2, licencja BSD-3-Clause (zgodna z GPL-3.0), z modelem Xiph
 w środku. Źródło: https://github.com/jneem/nnnoiseless, treść licencji: `assets/licenses/nnnoiseless.txt`.
@@ -128,8 +146,17 @@ Porównanie na syntetycznej mowie z szumem (szum w pauzach / zniekształcenie wi
   identyczna co do próbki, a mikrofon przesunięty o najwyżej 3 próbki (0,06 ms).
 - Przełącznik jest domyślnie wyłączony. Próbka z testu mikrofonu zostaje w pamięci i znika po wyjściu z ustawień.
 
-**Zostało dla człowieka:** zmierz koszt procesora przy nagrywaniu z redukcją i bez niej (w trakcie prac komputer był zajęty grą).
-Nagraj próbkę prawdziwym mikrofonem i posłuchaj obu wersji. Odsłuchu nie sprawdzono, bo testy nie mogły odtwarzać dźwięku.
+**Wyniki (23.12.2026).** Ryzen 5 7600, ta sama syntetyczna mowa z szumem (120 s), trzy powtórzenia. Procent dotyczy jednego rdzenia.
+
+| Mikrofon | Bez redukcji | Z redukcją |
+|---|---|---|
+| mono | do 0,01% | 0,34% |
+| stereo | 0,01% | 0,66–0,69% |
+
+- Cały proces CLI z obrazem testowym i tonem zamiast mikrofonu, po 45 s: bez redukcji 2,3 i 2,5% rdzenia, z redukcją 2,6 i 3,5%.
+- Odsłuch próbki na wirtualnym głośniku: obie wersje grają po 5 s. Próbką był ton, nie prawdziwy mikrofon.
+
+**Zostało dla człowieka:** nagraj próbkę prawdziwym mikrofonem i posłuchaj obu wersji.
 
 ## 3.5 Nakładka w grze
 
@@ -143,7 +170,7 @@ przezroczyste dla kliknięć. W wyłącznym pełnym ekranie może być niewidocz
 **Pliki:** `apps/desktop/src/gui/`, `crates/platform/src/windows/`
 
 **Gotowe, gdy**
-- [ ] Nakładki nie ma na klipie i nie zmienia ona FPS w mierzalny sposób.
+- [x] Nakładki nie ma na klipie i nie zmienia ona FPS w mierzalny sposób.
 - [x] Ustawienia mówią, kiedy nie będzie widoczna.
 
 **Wyniki (22.12.2026).** Osobne okno Win32 (`crates/platform/src/windows/overlay.rs`), widoczne tylko przez 3 s po zdarzeniu: start nagrywania,
@@ -154,6 +181,24 @@ zapis klipu lub zrzutu, początek i koniec długiego nagrania, błąd. Ustawieni
 - Zmiana miejsca i wyłączenie działają po zapisie ustawień, bez restartu. Wyłączenie usuwa okno.
 - Windows przed 10 2004 (kompilacja 19041) nagrałby w miejscu nakładki czarny prostokąt, więc tam się nie włącza. Nie ma jej też na Linuksie.
 - Gdy okno MedalCraft jest schowane, nakładka zastępuje powiadomienie systemowe o udanym zapisie. Błąd pokazują oba.
+
+**Wyniki (23.12.2026).** Program testowy w zwykłym oknie na głównym ekranie, nakładka nad jego obrazem.
+
+- Klip z okna i klip z ekranu: nakładka była widoczna przez 185 klatek, a obraz pod nią różni się od wzoru najwyżej o 0 i 2 z 255.
+  Zwykłe okienko położone obok dla kontroli widać na wszystkich 275 klatkach klipu z ekranu.
+- FPS na przemian z nakładką i bez niej, po 7 s, w tle nagrywanie okna (NVENC):
+
+  | GPU | Bez | Z nakładką |
+  |---|---|---|
+  | lekkie obciążenie, 4 pary | 116,3 | 116,3 |
+  | ok. 60%, 4 pary | 115,9 | 116,8 |
+  | pełne obciążenie, 4 pary | 35,4 (33,8–37,0) | 35,2 (34,5–35,9) |
+  | duże obciążenie, 5 par, mediana | 112,4 | 112,5 |
+
+  Mediana, bo w jednym odcinku bez nakładki coś innego zajęło kartę (73,9 kl./s).
+
+- Najdłuższa klatka przy pełnym obciążeniu: 34 ms bez nakładki, 34–50 ms z nią i raz 847 ms, w pierwszym odcinku.
+  W 16 pozostałych odcinkach z nakładką tak długa klatka się nie powtórzyła. Przyczyny nie znamy.
 
 **Zostało dla człowieka:** nagraj grę w oknie bez ramek z przechwytywaniem ekranu i okna gry i sprawdź, że komunikatu nie ma na klipie.
 Porównaj FPS gry z nakładką i bez niej w chwili komunikatu.

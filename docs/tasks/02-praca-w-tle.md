@@ -121,5 +121,9 @@ Odtwarza je `gui/sound.rs`. Ustawienia: Dźwięk → Sygnał zapisu (włączony,
 - Przy schowanym oknie zapis i błąd dają też ciche powiadomienie systemowe. Kliknięcie otwiera klip. Sprawdzono je na zastępczym
   pasku zadań, nie w Eksploratorze.
 
+**Wyniki (23.12.2026).** Sygnały nagrane z wirtualnego głośnika, bez innych dźwięków w tle, głośność 50%. Skrót bez nagrywania
+zagrał `failed.wav` po ok. 0,1 s, zapis klipu `saved.wav` po ok. 0,2 s. Oba zgadzają się z plikami co do próbki
+(podobieństwo 1,000, wzmocnienie 0,25). Koniec długiego nagrania też gra sygnał zapisu.
+
 **Zostało dla człowieka:** w grze na pełnym ekranie naciśnij skrót: ma zabrzmieć sygnał, a gra ma zostać na wierzchu.
 Potem schowaj okno i sprawdź, jak powiadomienie wygląda w Windows.

@@ -75,6 +75,16 @@ podczas nagrywania (test wymagałby zmiany ustawień ekranu), oraz FPS w grze be
   urządzenia domyślnego miało ciszę do końca sesji; dźwięk mógł stale spóźniać się o 100 ms (teraz najwyżej 40 ms).
 - Dźwięk mono (np. z importu) jest w podglądzie o 3 dB cichszy niż w gotowym pliku.
 
+**Wyniki (23.12.2026).** Odtwarzacz i edytor w aplikacji na niewidocznym pulpicie. Dźwięk szedł na wirtualny głośnik
+([zmienna do testów](../development.md#interfejs)) i stamtąd był nagrywany; w klipie był ton, z którego widać miejsce w pliku.
+
+- Pauza ucisza dźwięk w ok. 50 ms, a wznowienie zaczyna w tym samym miejscu. Przewinięcie na 12 i 20 s trafia w te miejsca.
+  Głośność 80% i 50% daje wzmocnienie 0,64 i 0,25. Wyciszenie to cisza. Wewnątrz odtwarzanych fragmentów nie było przerw.
+- Dźwięk był 28–40 ms za obrazem. Pomiar porównuje go ze zrzutami okna, więc zawiera też ich opóźnienie.
+- Edytor: suwak gry 40% i mikrofonu 150% dały w podglądzie 0,40 i 1,50, a wyciszenie ciszę. W gotowym klipie gra ma 0,40,
+  a wyciszony mikrofon 0.
+- Bez urządzenia obraz idzie dalej, nic nie gra, a w dzienniku jest przyczyna.
+
 **Do sprawdzenia przez człowieka:** własny mikrofon razem z grą oraz przełączenie słuchawek i głośników podczas
 nagrywania i odtwarzania (w testach urządzenie jest zastępcze).
 

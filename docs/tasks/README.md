@@ -39,8 +39,8 @@ Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
 | 3.1 Długie nagranie | L | 1.1 | [x] |
 | 3.2 Zrzuty ekranu | M | 1.1 | [ ] |
 | 3.3 Limit dysku i sprzątanie | M | – | [x] |
-| 3.4 Redukcja szumów mikrofonu | M | 1.2 | [ ] |
-| 3.5 Nakładka w grze | L | 2.4 | [ ] |
+| 3.4 Redukcja szumów mikrofonu | M | 1.2 | [x] |
+| 3.5 Nakładka w grze | L | 2.4 | [x] |
 | 3.6 Lista gier w ustawieniach | S | – | [x] |
 | 3.7 Odrzucony plik ustawień | S | – | [x] |
 | 4.1 FFmpeg razem z aplikacją | M | – | [ ] |
