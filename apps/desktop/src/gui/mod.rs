@@ -2079,10 +2079,10 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         .thread_name("medalcraft-rt")
         .build()?;
 
+    let ui = MainWindow::new()?;
     // Wayland takes the icon of the window from the desktop file of this name.
     #[cfg(target_os = "linux")]
     slint::set_xdg_app_id("io.github.aveldev.MedalCraft")?;
-    let ui = MainWindow::new()?;
     let app = ui.global::<App>();
     app.set_version(env!("CARGO_PKG_VERSION").into());
     app.set_engine_ready(false);
