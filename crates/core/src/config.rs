@@ -204,6 +204,9 @@ pub enum VoiceAudio {
     #[default]
     Auto,
     Separate,
+    /// In the track of the game, as far as the whole system is recorded there. For computers
+    /// where a mixer program plays everything once more and a separate track has an echo.
+    Together,
     Off,
 }
 
@@ -246,7 +249,7 @@ impl AudioSettings {
         let wanted = match self.voice_audio {
             VoiceAudio::Auto => self.game_audio == GameAudio::System,
             VoiceAudio::Separate => true,
-            VoiceAudio::Off => false,
+            VoiceAudio::Together | VoiceAudio::Off => false,
         };
         wanted && self.voice_programs.iter().any(|p| !p.trim().is_empty())
     }

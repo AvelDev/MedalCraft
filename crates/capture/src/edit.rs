@@ -255,22 +255,22 @@ const LIMITER: &str = "alimiter=limit=0.97:level=0:latency=1";
 fn part_filter(edit: &ClipEdit, sound: Sound, start_ms: u64) -> String {
     let at = |ms: u64| (ms as f64 - start_ms as f64) / 1000.0;
     let fade = FADE_MS as f64 / 1000.0;
-    let (mut gain, mut places) = (String::from("st(0,1);"), Vec::new());
+    let mut gain = String::from("st(0,1);");
     for p in edit.parts_of(sound) {
         let (from, to) = (at(p.start_ms), at(p.end_ms));
         gain.push_str(&format!(
-            "st(0,ld(0)+({:.2}-ld(0))*clip(1+min(t-({from:.3}),{to:.3}-t)/{fade},0,1));",
+            "st(0,ld(0)+({:.2}-ld(0))*clip(1+min(t-({from:.3}),({to:.3})-t)/{fade},0,1));",
             f64::from(p.volume) / 100.0
         ));
-        // Whole blocks of samples go through the filter: some room on both sides.
-        places.push(format!("between(t,{:.3},{:.3})", from - 0.2, to + 0.2));
     }
-    if places.is_empty() {
+    if edit.parts_of(sound).next().is_none() {
         return String::new();
     }
+    // The volume changes only between blocks. With 8 samples in one the steps are 43 dB
+    // below the sound, for the 20 ms of a fade.
     format!(
-        ",aeval='{gain}val(0)*ld(0)|{gain}val(1)*ld(0)':c=stereo:enable='{}'",
-        places.join("+")
+        ",asetnsamples=n=8:p=0,volume='{gain}ld(0)':eval=frame:precision=float,\
+         asetnsamples=n=1024:p=0"
     )
 }
 
@@ -298,7 +298,7 @@ fn audio_filters(edit: &ClipEdit, sounds: &[Sound]) -> SoundGraph {
             String::new()
         };
         chains.push(format!(
-            "[0:a:{i}]aformat=channel_layouts=stereo,volume={:.2}{}{end}[a{i}]",
+            "[0:a:{i}]volume={:.2}{}{end}[a{i}]",
             edit.gain(*sound),
             part_filter(edit, *sound, edit.start_ms)
         ));

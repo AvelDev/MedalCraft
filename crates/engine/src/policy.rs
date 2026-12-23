@@ -91,7 +91,10 @@ pub fn audio_routes(
         let named = settings.audio.voice_programs.iter().map(|p| p.trim());
         named.filter(|p| !p.is_empty()).map(Into::into).collect()
     };
-    let system = if caps.is_some_and(|c| c.system_without) && !programs.is_empty() {
+    let system = if caps.is_some_and(|c| c.system_without)
+        && settings.audio.voice_audio != VoiceAudio::Together
+        && !programs.is_empty()
+    {
         AudioSource::SystemWithout(programs.clone())
     } else {
         AudioSource::SystemOutput
@@ -269,6 +272,10 @@ mod tests {
         let r = audio_routes(&s, Some(&game()), Some(&caps));
         assert_eq!(r.len(), 1);
         assert_eq!(r[0].source, AudioSource::SystemWithout(voice.clone()));
+        s.audio.voice_audio = VoiceAudio::Together;
+        let r = audio_routes(&s, Some(&game()), Some(&caps));
+        assert_eq!((r.len(), &r[0].source), (1, &AudioSource::SystemOutput));
+        assert!(!voice_is_missing(&s, &r));
         s.audio.voice_audio = VoiceAudio::Auto;
 
         s.audio.game_audio = GameAudio::Application;

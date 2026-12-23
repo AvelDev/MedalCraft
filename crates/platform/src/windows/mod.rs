@@ -9,6 +9,7 @@ pub mod icon;
 pub mod instance;
 pub mod overlay;
 pub mod tray;
+mod voice;
 pub mod wasapi;
 
 use ::windows::Win32::{

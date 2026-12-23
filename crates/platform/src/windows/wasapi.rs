@@ -1,7 +1,7 @@
 //! WASAPI capture: default-output loopback, per-process loopback (build >= 20348) and
 //! microphones. One thread per route owns its COM objects; packets carry QPC-derived
 //! session timestamps and are handed over with `try_send` (never blocking the device).
-use super::{PROCESS_LOOPBACK_MIN_BUILD, QpcMapper, build_number};
+use super::{PROCESS_LOOPBACK_MIN_BUILD, QpcMapper, build_number, voice};
 use ::wasapi::{
     AudioClient, Device, DeviceEnumerator, DeviceState, Direction, SampleType, StreamMode,
     WaveFormat,
@@ -28,8 +28,8 @@ use std::{
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
-const RATE: usize = 48_000;
-const CHANNELS: usize = 2;
+pub(super) const RATE: usize = 48_000;
+pub(super) const CHANNELS: usize = 2;
 
 /// The default output device, or only the one named by a test.
 fn output_device(test: Option<&str>) -> std::result::Result<Device, String> {
@@ -70,19 +70,122 @@ fn open_client(source: &AudioSource) -> std::result::Result<AudioClient, String>
             .map_err(e)?;
             device.get_iaudioclient().map_err(e)
         }
-        AudioSource::Application {
-            process,
-            include_children,
-        } => {
-            AudioClient::new_application_loopback_client(process.pid, *include_children).map_err(e)
+        // "false" would mean everything except this process.
+        AudioSource::Application { process, .. } => {
+            AudioClient::new_application_loopback_client(process.pid, true).map_err(e)
+        }
+        AudioSource::SystemWithout(_) | AudioSource::Programs(_) => {
+            Err("the programs have their own threads".into())
         }
         AudioSource::TestTone { .. } => Err("test tones are not a WASAPI source".into()),
     }
 }
 
+/// A running capture client.
+pub(super) struct Stream {
+    client: AudioClient,
+    event: ::wasapi::Handle,
+    capture: ::wasapi::AudioCaptureClient,
+    mapper: Option<QpcMapper>,
+    next_pts: Option<Duration>,
+    buffer: Vec<u8>,
+}
+
+impl Stream {
+    pub(super) fn start(mut client: AudioClient) -> std::result::Result<Self, String> {
+        let e = |err: ::wasapi::WasapiError| err.to_string();
+        let format = WaveFormat::new(32, 32, SampleType::Float, RATE, CHANNELS, None);
+        let mode = StreamMode::EventsShared {
+            autoconvert: true,
+            buffer_duration_hns: 1_000_000, // 100 ms of headroom against scheduling jitter
+        };
+        client
+            .initialize_client(&format, Direction::Capture, mode, None)
+            .map_err(e)?;
+        let event = client.set_get_eventhandle().map_err(e)?;
+        let capture = client.get_audiocaptureclient().map_err(e)?;
+        client.start_stream().map_err(e)?;
+        Ok(Self {
+            client,
+            event,
+            capture,
+            mapper: QpcMapper::new(),
+            next_pts: None,
+            buffer: vec![0u8; RATE * 4 * CHANNELS], // 1 s, far above one device packet
+        })
+    }
+
+    /// Timeouts are normal: loopback of a device delivers nothing while it is silent.
+    pub(super) fn wait(&self) {
+        let _ = self.event.wait_for_event(50);
+    }
+
+    /// The next waiting packet: its time on the session clock and the samples.
+    pub(super) fn read(&mut self) -> std::result::Result<Option<(Duration, Vec<f32>)>, String> {
+        let e = |err: ::wasapi::WasapiError| err.to_string();
+        if self.capture.get_next_packet_size().map_err(e)?.unwrap_or(0) == 0 {
+            return Ok(None);
+        }
+        let (frames, info) = self.capture.read_from_device(&mut self.buffer).map_err(e)?;
+        if frames == 0 {
+            return Ok(None);
+        }
+        let pts = match (self.mapper, info.timestamp, info.flags.timestamp_error) {
+            (Some(m), ts, false) if ts > 0 => SessionClock::at(m.to_instant(ts)),
+            _ => self.next_pts.unwrap_or_else(SessionClock::now),
+        };
+        self.next_pts = Some(pts + time_of(frames as usize));
+        let samples = self.buffer[..frames as usize * 4 * CHANNELS]
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|b| f32::from_le_bytes(*b))
+            .collect();
+        Ok(Some((pts, samples)))
+    }
+}
+
+impl Drop for Stream {
+    fn drop(&mut self) {
+        let _ = self.client.stop_stream();
+    }
+}
+
+pub(super) fn time_of(frames: usize) -> Duration {
+    Duration::from_nanos((frames * 1_000_000_000 / RATE) as u64)
+}
+
+/// Where the packets of a route go; never blocks the device.
+pub(super) struct Sink {
+    pub track: TrackId,
+    pub tx: mpsc::Sender<AudioPacket>,
+    pub dropped: Arc<AtomicU64>,
+}
+
+impl Sink {
+    /// False when nobody listens any more.
+    pub(super) fn send(&self, pts: Duration, samples: Vec<f32>) -> bool {
+        let packet = AudioPacket {
+            track: self.track,
+            pts,
+            sample_rate: RATE as u32,
+            channels: CHANNELS as u16,
+            samples: Arc::from(samples),
+        };
+        match self.tx.try_send(packet) {
+            Err(mpsc::error::TrySendError::Closed(_)) => return false,
+            Err(mpsc::error::TrySendError::Full(_)) => {
+                self.dropped.fetch_add(1, Ordering::Relaxed);
+            }
+            Ok(()) => {}
+        }
+        true
+    }
+}
+
 /// How often a route looks for a new default device, and the pause between attempts to
 /// open a device that went away.
-const DEVICE_CHECK: Duration = Duration::from_secs(1);
+pub(super) const DEVICE_CHECK: Duration = Duration::from_secs(1);
 
 /// Id of the default device that a route follows; `None` for a chosen device or process.
 fn followed_device(source: &AudioSource) -> Option<String> {
@@ -96,20 +199,20 @@ fn followed_device(source: &AudioSource) -> Option<String> {
         .ok()
 }
 
+pub(super) type Ready = std_mpsc::Sender<std::result::Result<(), String>>;
+
 /// Runs on the route thread until `stop`. Reports the first init success/failure once.
 /// A device that goes away later is opened again; the encoder fills the gap with silence.
-fn capture_thread(
+pub(super) fn capture_thread(
     source: AudioSource,
-    track: TrackId,
-    tx: mpsc::Sender<AudioPacket>,
+    sink: Sink,
     stop: CancellationToken,
-    ready: std_mpsc::Sender<std::result::Result<(), String>>,
-    dropped: Arc<AtomicU64>,
+    ready: Ready,
 ) {
     let _ = ::wasapi::initialize_mta();
     let mut opened = false;
     keep_open(&stop, DEVICE_CHECK, || {
-        let result = capture_device(&source, track, &tx, &stop, &dropped, || {
+        let result = capture_device(&source, &sink, &stop, || {
             if !std::mem::replace(&mut opened, true) {
                 let _ = ready.send(Ok(()));
             }
@@ -121,9 +224,9 @@ fn capture_thread(
             }
             Err(message) => {
                 tracing::debug!(error = %message, "audio device is not available");
-                !tx.is_closed()
+                !sink.tx.is_closed()
             }
-            Ok(()) => !tx.is_closed(),
+            Ok(()) => !sink.tx.is_closed(),
         }
     });
 }
@@ -141,35 +244,16 @@ fn keep_open(stop: &CancellationToken, pause: Duration, mut run: impl FnMut() ->
 /// Capture from one device until it fails, stops being the default or the route ends.
 fn capture_device(
     source: &AudioSource,
-    track: TrackId,
-    tx: &mpsc::Sender<AudioPacket>,
+    sink: &Sink,
     stop: &CancellationToken,
-    dropped: &AtomicU64,
     opened: impl FnOnce(),
 ) -> std::result::Result<(), String> {
-    let e = |err: ::wasapi::WasapiError| err.to_string();
     let followed = followed_device(source);
-    let mut client = open_client(source)?;
-    let format = WaveFormat::new(32, 32, SampleType::Float, RATE, CHANNELS, None);
-    let mode = StreamMode::EventsShared {
-        autoconvert: true,
-        buffer_duration_hns: 1_000_000, // 100 ms of headroom against scheduling jitter
-    };
-    client
-        .initialize_client(&format, Direction::Capture, mode, None)
-        .map_err(e)?;
-    let event = client.set_get_eventhandle().map_err(e)?;
-    let capture = client.get_audiocaptureclient().map_err(e)?;
-    client.start_stream().map_err(e)?;
+    let mut stream = Stream::start(open_client(source)?)?;
     opened();
-    let mapper = QpcMapper::new();
-    let frame_bytes = 4 * CHANNELS;
-    let mut buffer = vec![0u8; RATE * frame_bytes]; // 1 s, far above one device packet
-    let mut next_pts = None::<Duration>;
     let mut checked = Instant::now();
     while !stop.is_cancelled() {
-        // Timeouts are normal: loopback delivers nothing while the output is silent.
-        let _ = event.wait_for_event(50);
+        stream.wait();
         if followed.is_some() && checked.elapsed() > DEVICE_CHECK {
             checked = Instant::now();
             let current = followed_device(source);
@@ -178,46 +262,12 @@ fn capture_device(
                 break;
             }
         }
-        loop {
-            if capture.get_next_packet_size().map_err(e)?.unwrap_or(0) == 0 {
-                break;
-            }
-            let (frames, info) = capture.read_from_device(&mut buffer).map_err(e)?;
-            if frames == 0 {
-                break;
-            }
-            let pts = match (mapper, info.timestamp, info.flags.timestamp_error) {
-                (Some(m), ts, false) if ts > 0 => SessionClock::at(m.to_instant(ts)),
-                _ => next_pts.unwrap_or_else(SessionClock::now),
-            };
-            let frames = frames as usize;
-            next_pts = Some(pts + Duration::from_nanos((frames * 1_000_000_000 / RATE) as u64));
-            let samples: Vec<f32> = buffer[..frames * frame_bytes]
-                .as_chunks::<4>()
-                .0
-                .iter()
-                .map(|b| f32::from_le_bytes(*b))
-                .collect();
-            let packet = AudioPacket {
-                track,
-                pts,
-                sample_rate: RATE as u32,
-                channels: CHANNELS as u16,
-                samples: Arc::from(samples),
-            };
-            match tx.try_send(packet) {
-                Ok(()) => {}
-                Err(mpsc::error::TrySendError::Full(_)) => {
-                    dropped.fetch_add(1, Ordering::Relaxed);
-                }
-                Err(mpsc::error::TrySendError::Closed(_)) => {
-                    let _ = client.stop_stream();
-                    return Ok(());
-                }
+        while let Some((pts, samples)) = stream.read()? {
+            if !sink.send(pts, samples) {
+                return Ok(());
             }
         }
     }
-    let _ = client.stop_stream();
     Ok(())
 }
 
@@ -227,6 +277,7 @@ pub struct WasapiAudioCapturer {
     threads: Vec<JoinHandle<()>>,
     stop: Option<CancellationToken>,
     dropped: Arc<AtomicU64>,
+    problem: voice::Problem,
 }
 
 impl WasapiAudioCapturer {
@@ -264,6 +315,8 @@ impl AudioCapturer for WasapiAudioCapturer {
         Ok(AudioCapabilities {
             per_application: per_app,
             process_tree: per_app,
+            // It hears every output device, so a test would record what the user listens to.
+            system_without: per_app && test_output().is_none(),
             separate_tracks: true,
         })
     }
@@ -291,7 +344,11 @@ impl AudioCapturer for WasapiAudioCapturer {
                 AudioSource::TestTone { .. } => {
                     return Err(Error::unsupported("WASAPI cannot generate test tones"));
                 }
-                AudioSource::Application { .. } if !per_application_supported() => {
+                AudioSource::Application { .. }
+                | AudioSource::Programs(_)
+                | AudioSource::SystemWithout(_)
+                    if !per_application_supported() =>
+                {
                     return Err(Error::unsupported(format!(
                         "per-application audio needs Windows build {PROCESS_LOOPBACK_MIN_BUILD} or newer"
                     )));
@@ -313,13 +370,29 @@ impl AudioCapturer for WasapiAudioCapturer {
         }
         let stop = cancel.child_token();
         let mut pending = Vec::new();
+        let watch = Arc::new(voice::Watch::default());
+        self.problem = voice::Problem::default();
         for route in self.routes.clone() {
             let (ready_tx, ready_rx) = std_mpsc::channel();
-            let (tx, stop, dropped) = (packets.clone(), stop.clone(), Arc::clone(&self.dropped));
+            let stop = stop.clone();
+            let sink = Sink {
+                track: route.track,
+                tx: packets.clone(),
+                dropped: Arc::clone(&self.dropped),
+            };
+            let (watch, problem) = (Arc::clone(&watch), Arc::clone(&self.problem));
             let source = route.source.clone();
             let handle = std::thread::Builder::new()
                 .name("wasapi-capture".into())
-                .spawn(move || capture_thread(source, route.track, tx, stop, ready_tx, dropped))
+                .spawn(move || match source {
+                    AudioSource::Programs(names) => {
+                        voice::record_programs(&names, &watch, &sink, &stop, &ready_tx);
+                    }
+                    AudioSource::SystemWithout(names) => {
+                        voice::record_the_rest(&names, &watch, sink, stop, ready_tx, &problem);
+                    }
+                    source => capture_thread(source, sink, stop, ready_tx),
+                })
                 .map_err(|e| Error::backend(e.to_string()))?;
             self.threads.push(handle);
             pending.push((route, ready_rx));
@@ -346,6 +419,10 @@ impl AudioCapturer for WasapiAudioCapturer {
             )));
         }
         Ok(())
+    }
+
+    fn problem(&self) -> Option<String> {
+        voice::lock(&self.problem).clone()
     }
 
     async fn stop(&mut self) -> Result<()> {
