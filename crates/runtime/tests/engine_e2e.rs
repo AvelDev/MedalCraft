@@ -95,9 +95,8 @@ async fn records_test_pattern_and_saves_a_playable_clip() {
         .unwrap();
     let ready = tokio::time::timeout(Duration::from_secs(30), async {
         loop {
-            match events.recv().await.unwrap() {
-                EngineEvent::FileReady { path, .. } => return path,
-                _ => {}
+            if let EngineEvent::FileReady { path, .. } = events.recv().await.unwrap() {
+                return path;
             }
         }
     })
