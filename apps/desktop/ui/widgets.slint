@@ -860,3 +860,52 @@ export component Pill inherits Press {
         }
     }
 }
+
+export component Row inherits Rectangle {
+    in property <string> title;
+    in property <string> text;
+    min-height: 64px;
+    HorizontalLayout {
+        padding-top: 12px;
+        padding-bottom: 12px;
+        spacing: 24px;
+        VerticalLayout {
+            alignment: center;
+            spacing: 3px;
+            horizontal-stretch: 1;
+            min-width: 160px;
+            Txt {
+                text: root.title;
+                font-weight: 600;
+            }
+            if root.text != "": Txt {
+                text: root.text;
+                font-size: 13px;
+                color: T.tx2;
+                wrap: word-wrap;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            @children
+        }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: T.line;
+    }
+}
+
+export component Head inherits Txt {
+    font-size: 16px;
+    font-weight: 600;
+    height: 52px;
+    vertical-alignment: bottom;
+}
+
+export component Note inherits Txt {
+    font-size: 13px;
+    color: T.tx2;
+    wrap: word-wrap;
+}

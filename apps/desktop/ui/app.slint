@@ -4,7 +4,7 @@ import "../../../assets/fonts/Inter-SemiBold.ttf";
 import "../../../assets/fonts/Inter-Bold.ttf";
 import { T, Tip } from "theme.slint";
 import { Icons } from "icons.slint";
-import { App, Lib, Player, Edit, Form, Demo, Welcome } from "state.slint";
+import { App, Lib, Player, Edit, Form, Demo, Welcome, Account } from "state.slint";
 import { Txt, Icon, Press, Btn, IconBtn, Field, Switch } from "widgets.slint";
 import { LibraryPanel, LibraryView } from "library.slint";
 import { ClipView } from "player.slint";
@@ -14,7 +14,7 @@ import { HomePanel, HomeView, FriendsView, ProfileView, PostView } from "communi
 import { Tray } from "tray.slint";
 import { BrokenSettings } from "broken.slint";
 import { WelcomeView } from "welcome.slint";
-export { BrokenSettings, Welcome, App, Lib, Player, Edit, Form, Demo, Icons, Tray }
+export { BrokenSettings, Welcome, App, Lib, Player, Edit, Form, Demo, Account, Icons, Tray }
 
 component RailItem inherits Press {
     in property <image> icon;
@@ -480,7 +480,7 @@ component Dialog inherits PopupWindow {
     close-policy: no-auto-close;
     width: 420px;
     height: box.preferred-height;
-    property <bool> asks: App.dialog == "purge" || App.dialog == "empty-trash" || App.dialog == "delete-album" || App.dialog == "cleanup";
+    property <bool> asks: App.dialog == "purge" || App.dialog == "empty-trash" || App.dialog == "delete-album" || App.dialog == "cleanup" || App.dialog == "delete-account";
     property <bool> explains: App.dialog == "tray";
     property <bool> named: !root.asks && !root.explains && App.dialog != "albums";
     property <string> problem: (App.dialog == "rename" || App.dialog == "new-album") && App.dialog-text == "" ? "empty" : "";
@@ -514,7 +514,7 @@ component Dialog inherits PopupWindow {
             padding: 22px;
             spacing: 14px;
             heading := Txt {
-                text: App.dialog == "rename" ? "Zmień nazwę" : App.dialog == "albums" ? "Dodaj do albumu" : App.dialog == "new-album" ? "Nowy album" : App.dialog == "delete-album" ? "Usunąć album?" : App.dialog == "purge" ? "Usunąć na zawsze?" : App.dialog == "cleanup" ? "Włączyć sprzątanie?" : root.explains ? "MedalCraft działa dalej" : "Opróżnić kosz?";
+                text: App.dialog == "rename" ? "Zmień nazwę" : App.dialog == "albums" ? "Dodaj do albumu" : App.dialog == "new-album" ? "Nowy album" : App.dialog == "delete-album" ? "Usunąć album?" : App.dialog == "delete-account" ? "Usunąć konto?" : App.dialog == "purge" ? "Usunąć na zawsze?" : App.dialog == "cleanup" ? "Włączyć sprzątanie?" : root.explains ? "MedalCraft działa dalej" : "Opróżnić kosz?";
                 font-size: 18px;
                 font-weight: 600;
             }

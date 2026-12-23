@@ -109,7 +109,7 @@ export global App {
     in property <int> unread;
     in-out property <bool> fullscreen;
 
-    // "" | rename | albums | new-album | purge | empty-trash | delete-album | tray
+    // "" | rename | albums | new-album | purge | empty-trash | delete-album | delete-account | cleanup | tray
     in-out property <string> dialog;
     in-out property <string> dialog-text;
     in property <string> dialog-subject;
@@ -362,6 +362,9 @@ export global Form {
     callback pick-ffmpeg();
     in-out property <bool> cloud;
     in-out property <string> client-id;
+    // Address and project of the server with the accounts
+    in-out property <string> server;
+    in-out property <string> project;
     in-out property <bool> community: true;
     // 0 tray, 1 quit
     in-out property <int> on-close;
@@ -418,6 +421,41 @@ export global Form {
     callback sign-out();
     // Turns a pressed key into chord text; empty = not usable alone.
     callback chord(string, bool, bool, bool, bool) -> string;
+}
+
+// The account on the server from the settings.
+export global Account {
+    // off: no server | missing: not in this build | out | browser | loading | new | active | problem
+    in property <string> state: "off";
+    // Host of the server in use
+    in property <string> server;
+    // Why something did not work
+    in property <string> problem;
+    // An answer is awaited; the controls wait too.
+    in property <bool> busy;
+    in property <string> nick;
+    // Shown without a picture
+    in property <string> initial;
+    in property <image> avatar;
+    in property <bool> has-avatar;
+    in property <string> terms-text;
+    in-out property <string> new-nick;
+    in-out property <string> invite;
+    in-out property <bool> adult;
+    in-out property <bool> agreed;
+    // The section has been opened.
+    callback opened();
+    callback retry();
+    callback sign-in();
+    callback cancel();
+    callback join();
+    callback rename();
+    callback pick-avatar();
+    callback remove-avatar();
+    callback export();
+    callback sign-out();
+    // Without questions when nothing has been set up yet.
+    callback remove();
 }
 
 export struct Person {

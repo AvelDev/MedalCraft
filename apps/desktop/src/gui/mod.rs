@@ -3,6 +3,7 @@
 //!
 //! `Gui` owns everything the UI needs. Slint callbacks and worker threads reach it through
 //! `with`, always on the UI thread.
+mod account;
 mod broken;
 mod demo;
 mod editor;
@@ -321,6 +322,7 @@ struct Gui {
     viewer: Viewer,
     editing: Option<Editing>,
     community: demo::Community,
+    account: account::Session,
 
     toasts: Rc<VecModel<Toast>>,
     next_toast: i32,
@@ -1585,6 +1587,7 @@ impl Gui {
             }
             "empty-trash" => self.send(Command::EmptyTrash),
             "cleanup" => self.save_form(true),
+            "delete-account" => self.delete_account(),
             "tray" => self.close_to_tray(),
             _ => {}
         }
@@ -1985,6 +1988,7 @@ fn connect(ui: &MainWindow) {
 
     editor::connect(ui);
     settings::connect(ui);
+    account::connect(ui);
     welcome::connect(ui);
     tray::connect(ui);
 }
@@ -2144,6 +2148,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     );
     let mut gui = Gui {
         community: demo::Community::new(&ui),
+        account: account::Session::default(),
         ui: ui.clone_strong(),
         runtime: runtime.handle().clone(),
         engine: None,
@@ -2193,6 +2198,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     gui.set_volume();
     gui.follow_overlay();
     gui.load_form();
+    gui.change_server();
     gui.forget_microphone();
     gui.start();
     gui.refresh_library();

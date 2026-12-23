@@ -1,0 +1,275 @@
+import { T } from "theme.slint";
+import { App, Form, Account } from "state.slint";
+import { Txt, Btn, Switch, Field, Row, Head, Note } from "widgets.slint";
+
+component Terms inherits VerticalLayout {
+    property <bool> open;
+    spacing: 10px;
+    padding-top: 12px;
+    padding-bottom: 6px;
+    HorizontalLayout {
+        alignment: start;
+        Btn {
+            small: true;
+            text: root.open ? "Ukryj regulamin" : "Pokaż regulamin (projekt)";
+            clicked => { root.open = !root.open; }
+        }
+    }
+    if root.open: Rectangle {
+        background: T.card;
+        border-radius: T.r2;
+        border-width: 1px;
+        border-color: T.line;
+        VerticalLayout {
+            padding: 16px;
+            Note { text: Account.terms-text; }
+        }
+    }
+}
+
+component Problem inherits VerticalLayout {
+    padding-top: 12px;
+    padding-bottom: 4px;
+    Txt {
+        text: Account.problem;
+        color: T.bad;
+        wrap: word-wrap;
+        accessible-role: text;
+        accessible-label: self.text;
+    }
+}
+
+export component AccountSection inherits VerticalLayout {
+    init => { Account.opened(); }
+    Note {
+        text: "Konto jest opcjonalne. Nagrywanie, biblioteka i edytor działają bez niego. Klipy zostają na tym komputerze.";
+    }
+    if Account.problem != "": Problem { }
+    if Account.state == "missing": Row {
+        title: "Konto";
+        text: "Ta wersja aplikacji nie zawiera obsługi kont.";
+    }
+    if Account.state == "out" || Account.state == "browser": VerticalLayout {
+        Row {
+            title: "Konto na serwerze " + Account.server;
+            text: Account.state == "browser" ? "Dokończ logowanie w przeglądarce." : "Potrzebujesz konta Discord, zaproszenia i ukończonych 16 lat. Serwer dostanie z Discorda Twój identyfikator, nazwę i adres e‑mail.";
+            if Account.state == "out": Btn {
+                kind: "pri";
+                text: "Zaloguj przez Discord";
+                clicked => { Account.sign-in(); }
+            }
+            if Account.state == "browser": Btn {
+                text: "Anuluj";
+                clicked => { Account.cancel(); }
+            }
+        }
+        Terms { }
+    }
+    if Account.state == "loading": Row {
+        title: "Konto na serwerze " + Account.server;
+        text: "Łączę z serwerem…";
+    }
+    if Account.state == "problem": Row {
+        title: "Konto na serwerze " + Account.server;
+        text: "Reszta aplikacji działa bez zmian.";
+        HorizontalLayout {
+            spacing: 8px;
+            Btn {
+                kind: "ghost";
+                text: "Wyloguj";
+                enabled: !Account.busy;
+                clicked => { Account.sign-out(); }
+            }
+            Btn {
+                text: "Spróbuj ponownie";
+                enabled: !Account.busy;
+                clicked => { Account.retry(); }
+            }
+        }
+    }
+    if Account.state == "new": VerticalLayout {
+        Head { text: "Załóż konto"; }
+        Row {
+            title: "Nick";
+            text: "Od 3 do 20 znaków: litery, cyfry, kropka, myślnik i podkreślenie.";
+            Field {
+                width: 260px;
+                label: "Nick";
+                text <=> Account.new-nick;
+                escaped => { App.release-focus(); }
+            }
+        }
+        Row {
+            title: "Zaproszenie";
+            text: "Kod od osoby, która prowadzi społeczność. Działa raz.";
+            Field {
+                width: 260px;
+                label: "Zaproszenie";
+                placeholder: "XXXXX-XXXXX-XXXXX-XXXXX";
+                text <=> Account.invite;
+                escaped => { App.release-focus(); }
+            }
+        }
+        Row {
+            title: "Mam ukończone 16 lat";
+            Switch {
+                label: "Mam ukończone 16 lat";
+                on <=> Account.adult;
+            }
+        }
+        Row {
+            title: "Akceptuję regulamin";
+            text: "To projekt na czas testów, jeszcze bez oceny prawnika.";
+            Switch {
+                label: "Akceptuję regulamin";
+                on <=> Account.agreed;
+            }
+        }
+        Terms { }
+        HorizontalLayout {
+            padding-top: 10px;
+            padding-bottom: 8px;
+            spacing: 8px;
+            alignment: end;
+            Btn {
+                kind: "ghost";
+                text: "Rezygnuję";
+                label: "Rezygnuję i usuwam dane z serwera";
+                enabled: !Account.busy;
+                clicked => { Account.remove(); }
+            }
+            Btn {
+                kind: "pri";
+                text: Account.busy ? "Chwila…" : "Załóż konto";
+                enabled: !Account.busy && Account.adult && Account.agreed && Account.new-nick != "" && Account.invite != "";
+                clicked => { Account.join(); }
+            }
+        }
+        Note { text: "„Rezygnuję” od razu usuwa z serwera to, co przekazał Discord."; }
+    }
+    if Account.state == "active": VerticalLayout {
+        Row {
+            title: "Zdjęcie";
+            text: "Aplikacja zmniejszy je i usunie z niego dane o miejscu i aparacie.";
+            HorizontalLayout {
+                spacing: 8px;
+                Rectangle {
+                    width: 48px;
+                    height: 48px;
+                    border-radius: 24px;
+                    background: Account.has-avatar ? transparent : T.up2;
+                    if !Account.has-avatar: Txt {
+                        text: Account.initial;
+                        font-size: 20px;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                        width: 100%;
+                        height: 100%;
+                    }
+                    if Account.has-avatar: Image {
+                        width: 100%;
+                        height: 100%;
+                        source: Account.avatar;
+                        accessible-role: image;
+                        accessible-label: "Twoje zdjęcie";
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Btn {
+                        text: "Wybierz";
+                        label: "Wybierz zdjęcie";
+                        min-width: self.preferred-width;
+                        enabled: !Account.busy;
+                        clicked => { Account.pick-avatar(); }
+                    }
+                }
+                if Account.has-avatar: VerticalLayout {
+                    alignment: center;
+                    Btn {
+                        kind: "ghost";
+                        text: "Usuń";
+                        label: "Usuń zdjęcie";
+                        min-width: self.preferred-width;
+                        enabled: !Account.busy;
+                        clicked => { Account.remove-avatar(); }
+                    }
+                }
+            }
+        }
+        Row {
+            title: "Nick";
+            text: "Zmienisz go do pięciu razy dziennie.";
+            HorizontalLayout {
+                spacing: 8px;
+                Field {
+                    width: 200px;
+                    label: "Nick";
+                    text <=> Account.new-nick;
+                    accepted => { Account.rename(); }
+                    escaped => { App.release-focus(); }
+                }
+                Btn {
+                    text: "Zmień";
+                    label: "Zmień nick";
+                    enabled: !Account.busy && Account.new-nick != Account.nick && Account.new-nick != "";
+                    clicked => { Account.rename(); }
+                }
+            }
+        }
+        Row {
+            title: "Zalogowano";
+            text: "Serwer: " + Account.server;
+            Btn {
+                text: "Wyloguj";
+                enabled: !Account.busy;
+                clicked => { Account.sign-out(); }
+            }
+        }
+        Row {
+            title: "Twoje dane";
+            text: "Plik JSON ze wszystkim, co serwer wie o koncie. Zawiera adres e‑mail i adresy IP logowań.";
+            Btn {
+                text: "Zapisz plik";
+                label: "Zapisz plik z danymi konta";
+                enabled: !Account.busy;
+                clicked => { Account.export(); }
+            }
+        }
+        Row {
+            title: "Usunięcie konta";
+            text: "Profil znika od razu, reszta danych w ciągu 24 godzin.";
+            Btn {
+                kind: "danger";
+                text: "Usuń konto";
+                enabled: !Account.busy;
+                clicked => { Account.remove(); }
+            }
+        }
+        Terms { }
+    }
+    Head { text: "Serwer"; }
+    Row {
+        title: "Adres";
+        text: Form.server == "" ? "Bez adresu społeczność jest wyłączona i aplikacja nie łączy się z żadnym jej serwerem." : "Dostaniesz go od osoby, która prowadzi społeczność.";
+        Field {
+            width: 320px;
+            label: "Adres serwera";
+            placeholder: "https://…/v1";
+            text <=> Form.server;
+            edited => { Form.changed(); }
+            escaped => { App.release-focus(); }
+        }
+    }
+    Row {
+        title: "Projekt";
+        text: "Każdy serwer i projekt ma osobne logowanie.";
+        Field {
+            width: 320px;
+            label: "Identyfikator projektu";
+            text <=> Form.project;
+            edited => { Form.changed(); }
+            escaped => { App.release-focus(); }
+        }
+    }
+}

@@ -2,51 +2,9 @@ import { ScrollView } from "std-widgets.slint";
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Form } from "state.slint";
-import { Txt, Icon, Press, Btn, Slide, Seg, Select, PlacePicker, IconBtn, Switch, Field } from "widgets.slint";
+import { Txt, Icon, Press, Btn, Slide, Seg, Select, PlacePicker, IconBtn, Switch, Field, Row, Head, Note } from "widgets.slint";
 import { SideItem } from "library.slint";
-
-export component Row inherits Rectangle {
-    in property <string> title;
-    in property <string> text;
-    min-height: 64px;
-    HorizontalLayout {
-        padding-top: 12px;
-        padding-bottom: 12px;
-        spacing: 24px;
-        VerticalLayout {
-            alignment: center;
-            spacing: 3px;
-            horizontal-stretch: 1;
-            min-width: 160px;
-            Txt {
-                text: root.title;
-                font-weight: 600;
-            }
-            if root.text != "": Txt {
-                text: root.text;
-                font-size: 13px;
-                color: T.tx2;
-                wrap: word-wrap;
-            }
-        }
-        VerticalLayout {
-            alignment: center;
-            @children
-        }
-    }
-    Rectangle {
-        y: parent.height - 1px;
-        height: 1px;
-        background: T.line;
-    }
-}
-
-component Head inherits Txt {
-    font-size: 16px;
-    font-weight: 600;
-    height: 52px;
-    vertical-alignment: bottom;
-}
+import { AccountSection } from "account.slint";
 
 component Amount inherits Rectangle {
     in property <float> minimum;
@@ -274,12 +232,6 @@ component GameRow inherits Rectangle {
     }
 }
 
-component Note inherits Txt {
-    font-size: 13px;
-    color: T.tx2;
-    wrap: word-wrap;
-}
-
 export component SettingsPanel inherits Rectangle {
     VerticalLayout {
         padding: 8px;
@@ -298,6 +250,7 @@ export component SettingsPanel inherits Rectangle {
             { id: "keys", text: "Skróty i długość", icon: Icons.keyboard },
             { id: "storage", text: "Magazyn", icon: Icons.hard-drive },
             { id: "drive", text: "Google Drive", icon: Icons.cloud },
+            { id: "account", text: "Społeczność", icon: Icons.users },
             { id: "look", text: "Aplikacja", icon: Icons.palette },
             { id: "probe", text: "Diagnostyka", icon: Icons.gauge },
         ]: SideItem {
@@ -334,7 +287,7 @@ export component SettingsView inherits Rectangle {
             padding-bottom: 36px;
             alignment: start;
             Txt {
-                text: Form.section == "record" ? "Nagrywanie" : Form.section == "games" ? "Gry" : Form.section == "audio" ? "Dźwięk" : Form.section == "keys" ? "Skróty i długość" : Form.section == "storage" ? "Magazyn" : Form.section == "drive" ? "Google Drive" : Form.section == "look" ? "Aplikacja" : "Diagnostyka";
+                text: Form.section == "record" ? "Nagrywanie" : Form.section == "games" ? "Gry" : Form.section == "audio" ? "Dźwięk" : Form.section == "keys" ? "Skróty i długość" : Form.section == "storage" ? "Magazyn" : Form.section == "drive" ? "Google Drive" : Form.section == "account" ? "Społeczność" : Form.section == "look" ? "Aplikacja" : "Diagnostyka";
                 font-size: 22px;
                 font-weight: 600;
                 height: 36px;
@@ -808,6 +761,7 @@ export component SettingsView inherits Rectangle {
                     height: 56px;
                 }
             }
+            if Form.section == "account": AccountSection { }
             if Form.section == "look": VerticalLayout {
                 if Form.tray-ready: Row {
                     title: "Zamknięcie okna";
@@ -848,7 +802,7 @@ export component SettingsView inherits Rectangle {
                 }
                 Row {
                     title: "Podgląd części społecznościowej";
-                    text: "Główna, znajomi i profil z przykładowymi danymi. Serwer jeszcze nie istnieje. Po wyłączeniu główna pokazuje tylko Twoje klipy.";
+                    text: "Główna, znajomi i profil z przykładowymi danymi. Te ekrany nie łączą się jeszcze z żadnym serwerem. Po wyłączeniu główna pokazuje tylko Twoje klipy.";
                     Switch {
                         label: "Podgląd części społecznościowej";
                         on <=> Form.community;

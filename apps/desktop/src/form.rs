@@ -33,6 +33,8 @@ pub struct FormValues {
     pub ffmpeg: String,
     pub cloud_enabled: bool,
     pub client_id: String,
+    pub server: String,
+    pub project: String,
     pub community_preview: bool,
     pub on_close: i32,
     pub save_sound: bool,
@@ -164,6 +166,8 @@ pub fn from_settings(
         ffmpeg: s.ffmpeg.path.display().to_string(),
         cloud_enabled: s.cloud.enabled,
         client_id: s.cloud.client_id.clone(),
+        server: s.community.server.clone(),
+        project: s.community.project.clone(),
         community_preview: s.ui.community_preview,
         on_close: index_of(&CLOSE_ACTIONS, &s.ui.on_close),
         save_sound: s.ui.save_sound,
@@ -246,6 +250,8 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.ffmpeg.path = PathBuf::from(f.ffmpeg.trim());
     s.cloud.enabled = f.cloud_enabled;
     s.cloud.client_id = f.client_id.trim().to_owned();
+    s.community.server = f.server.trim().trim_end_matches('/').to_owned();
+    s.community.project = f.project.trim().to_owned();
     s.ui.community_preview = f.community_preview;
     s.ui.on_close = pick(&CLOSE_ACTIONS, f.on_close, CloseAction::Tray);
     s.ui.save_sound = f.save_sound;
@@ -288,6 +294,8 @@ mod tests {
         s.audio.game_audio = GameAudio::Off;
         s.audio.microphone = "{id-2}".into();
         s.audio.noise_reduction = true;
+        s.community.server = "https://example.com/v1".into();
+        s.community.project = "medalcraft".into();
         s.ui.community_preview = false;
         s.ffmpeg.path = "C:/narzędzia/ffmpeg.exe".into();
         s.ui.on_close = CloseAction::Quit;

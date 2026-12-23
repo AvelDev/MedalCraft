@@ -2,6 +2,7 @@
 use chrono::{DateTime, Datelike, Local, NaiveDate, TimeZone};
 use medalcraft_core::{
     audio::NO_GAME_SOUND,
+    community::CommunityError,
     config::{Settings, StorageSettings},
     hotkey::{HotkeyAction, HotkeyOwner},
     library::{ClipKind, ClipRecord},
@@ -172,6 +173,51 @@ pub fn encoder(backend: EncoderBackend) -> &'static str {
     }
 }
 
+/// Why the server with the accounts did not do what was asked.
+pub fn community(e: &CommunityError) -> String {
+    match e {
+        CommunityError::SignedOut => "Sesja wygasła. Zaloguj się ponownie.",
+        CommunityError::Cancelled => "",
+        CommunityError::NoAnswer => {
+            "Przeglądarka nie odpowiedziała w ciągu 5 minut. Spróbuj ponownie."
+        }
+        CommunityError::Forged => {
+            "Odpowiedź z przeglądarki nie pasuje do tego logowania, więc ją odrzucono. Spróbuj ponownie."
+        }
+        CommunityError::SignIn(kind) => match kind.as_str() {
+            "user_count_exceeded" => "Na serwerze nie ma już miejsca na nowe konta.",
+            "user_blocked" => "To konto jest zablokowane.",
+            _ => "Logowanie nie powiodło się albo zostało przerwane w przeglądarce.",
+        },
+        CommunityError::Refused(code) => match code.as_str() {
+            "deleted" => "Tego konta nie ma już na serwerze.",
+            "too_young" => "Społeczność jest dla osób od 16 lat.",
+            "terms_changed" => "Regulamin się zmienił. Zaktualizuj aplikację, aby założyć konto.",
+            "nick_invalid" => {
+                "Nick może mieć od 3 do 20 znaków: litery, cyfry, kropkę, myślnik i podkreślenie."
+            }
+            "nick_taken" => "Ten nick albo bardzo podobny jest już zajęty.",
+            "invite_invalid" => "To zaproszenie jest nieprawidłowe albo wygasło.",
+            "invite_used" => "To zaproszenie zostało już użyte.",
+            "full" => "Na serwerze nie ma już miejsca na nowe konta.",
+            "avatar_invalid" => "Nie można użyć tego pliku jako zdjęcia. Wybierz inny.",
+            "too_often" => "Za dużo prób. Spróbuj ponownie później.",
+            _ => "Serwer nie wykonał polecenia. Spróbuj ponownie później.",
+        },
+        CommunityError::Offline(_) => {
+            "Serwer społeczności nie odpowiada. Sprawdź połączenie z siecią."
+        }
+        CommunityError::Limit => {
+            "Społeczność wykorzystała swój darmowy limit. Spróbuj ponownie później."
+        }
+        CommunityError::Unexpected(_) => {
+            "To nie wygląda na serwer społeczności. Sprawdź adres i projekt."
+        }
+        CommunityError::Local(e) => return translate(&e.to_string()),
+    }
+    .into()
+}
+
 /// Where FFmpeg was expected.
 pub fn no_ffmpeg(s: &Settings) -> String {
     let variable = std::env::var(medalcraft_runtime::ENV_FFMPEG).unwrap_or_default();
@@ -282,7 +328,7 @@ pub fn translate(message: &str) -> String {
             format!("{start} Teraz słychać: {playing}. {end}")
         };
     }
-    const PREFIXES: [(&str, &str); 39] = [
+    const PREFIXES: &[(&str, &str)] = &[
         (
             "not enough free disk space to save",
             "Na dysku brakuje miejsca.",
@@ -393,6 +439,22 @@ pub fn translate(message: &str) -> String {
 /// name, stays.
 fn translate_cause(message: &str) -> String {
     const CAUSES: &[(&str, &str)] = &[
+        (
+            "invalid configuration: community.server and community.project",
+            "Podaj adres serwera i projekt albo zostaw oba pola puste.",
+        ),
+        (
+            "invalid configuration: community.server needs https://",
+            "Adres serwera musi zaczynać się od https://.",
+        ),
+        (
+            "invalid configuration: community.server",
+            "To nie jest adres serwera. Przykład: https://example.com/v1.",
+        ),
+        (
+            "invalid configuration: community.project",
+            "To nie jest identyfikator projektu.",
+        ),
         (
             "backend failure: audio source SystemOutput failed: no audio output \"",
             "Nie ma urządzenia ze zmiennej MEDALCRAFT_TEST_AUDIO_OUTPUT.",

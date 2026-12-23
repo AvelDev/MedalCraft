@@ -200,6 +200,8 @@ impl Gui {
         f.set_ffmpeg(v.ffmpeg.into());
         f.set_cloud(v.cloud_enabled);
         f.set_client_id(v.client_id.into());
+        f.set_server(v.server.into());
+        f.set_project(v.project.into());
         f.set_community(v.community_preview);
         f.set_on_close(v.on_close);
         f.set_save_sound(v.save_sound);
@@ -251,6 +253,8 @@ impl Gui {
             ffmpeg: f.get_ffmpeg().to_string(),
             cloud_enabled: f.get_cloud(),
             client_id: f.get_client_id().to_string(),
+            server: f.get_server().to_string(),
+            project: f.get_project().to_string(),
             community_preview: f.get_community(),
             on_close: f.get_on_close(),
             save_sound: f.get_save_sound(),
@@ -379,7 +383,11 @@ impl Gui {
             self.ui.global::<Form>().set_error(text.into());
             return;
         }
+        let moved = self.settings.community != updated.community;
         self.settings = updated.clone();
+        if moved {
+            self.change_server();
+        }
         self.follow_overlay();
         self.send(Command::ReloadSettings(Box::new(updated)));
         if self.engine.is_none() {

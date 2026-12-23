@@ -55,6 +55,7 @@ nnnoiseless = { version = "0.5.2", default-features = false }
 arboard = { version = "3.7", default-features = false, features = ["image-data", "wayland-data-control"] }
 cpal = "0.18"
 rfd = "0.17"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 raw-window-handle = "0.6"
 
 [workspace.lints.rust]
