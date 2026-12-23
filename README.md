@@ -9,7 +9,7 @@ Trzyma w pamięci ostatnie minuty rozgrywki i zapisuje klip po naciśnięciu skr
 | Obraz | monitor lub okno gry, enkoder sprzętowy (FFmpeg) | X11: monitor lub okno gry (`x11grab`); Wayland: okno lub monitor wybrany w oknie systemu (portal, PipeWire); NVENC |
 | Dźwięk | system, sama gra (build ≥ 20348), mikrofon | system i mikrofon (PulseAudio / PipeWire-Pulse) |
 | Wykrywanie gier | tak | tak, także Wine/Proton |
-| Skrót globalny | tak | jeszcze nie (zapis z GUI lub konsoli) |
+| Skrót globalny | tak | X11: tak; Wayland: klawisze przydziela KDE lub GNOME; gdzie indziej polecenie do własnego skrótu |
 | Google Drive | tak (`--features cloud`) | tak (`--features cloud`), wymaga Secret Service |
 
 Rozwój i testy odbywają się na Windows. Linux sprawdzono w kontenerach: Ubuntu 24.04 z X11
@@ -149,7 +149,7 @@ Zmienne środowiskowe: [.env.example](.env.example).
 ## Dalsze moduły
 
 1. Wayland: obraz bez kopii przez CPU (DMA-BUF do NVENC / VAAPI).
-2. Skróty globalne i dźwięk per-aplikacja na Linuksie.
+2. Dźwięk per-aplikacja na Linuksie.
 3. Testy sprzętowe na GPU różnych producentów, paczka dla Linuksa.
 4. Wysyłanie równoległe i anulowanie wysyłki z GUI.
 

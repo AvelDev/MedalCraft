@@ -135,6 +135,7 @@ impl Gui {
         };
         f.set_keys_by(by.into());
         f.set_keys_configurable(configurable);
+        f.set_keys_problem(text::hotkey_problems(s).join(" ").into());
         let key = |action| s.key(action).unwrap_or_default();
         f.set_clip_key(key(HotkeyAction::SaveClip).into());
         f.set_recording_key(key(HotkeyAction::ToggleRecording).into());

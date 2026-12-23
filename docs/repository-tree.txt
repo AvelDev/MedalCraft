@@ -139,9 +139,11 @@ MedalCraft/
 │   ├── platform/
 │   │   ├── src/
 │   │   │   ├── linux/
+│   │   │   │   ├── keys.rs
 │   │   │   │   ├── mod.rs
 │   │   │   │   ├── screen.rs
 │   │   │   │   ├── secrets.rs
+│   │   │   │   ├── shortcuts.rs
 │   │   │   │   ├── tray.rs
 │   │   │   │   └── x11.rs
 │   │   │   ├── windows/

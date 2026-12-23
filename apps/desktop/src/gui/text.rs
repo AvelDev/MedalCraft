@@ -188,40 +188,41 @@ pub fn no_ffmpeg(s: &Settings) -> String {
 
 /// What keeps a global hotkey from working.
 pub fn hotkey_problem(s: &EngineStatus) -> Option<String> {
-    let taken = |e: &str| {
-        let (hotkey, _) = e.split_once("hotkey ")?.1.split_once(" is unavailable")?;
-        Some(format!("Skrót {hotkey} jest zajęty przez inny program."))
-    };
-    let missing = |e: &str| {
-        let (_, hotkey) = e.split_once("has no key for the hotkey ")?;
-        Some(format!("Ta klawiatura nie ma klawisza {hotkey}."))
-    };
-    let taken = |e: &str| taken(e).or_else(|| missing(e));
-    match s.hotkeys_by {
-        HotkeyOwner::Application => {}
+    let text = match s.hotkeys_by {
+        HotkeyOwner::Application => return hotkey_problems(s).into_iter().next(),
         HotkeyOwner::Asked => {
-            return Some(
-                "System pyta o skróty w osobnym oknie. Zadziałają po jego zatwierdzeniu.".into(),
-            );
+            "System pyta o skróty w osobnym oknie. Zadziałają po jego zatwierdzeniu."
         }
         HotkeyOwner::Desktop { .. } if s.hotkey.is_none() => {
-            let text =
-                "Skrót zapisu klipu nie ma klawiszy. Zmień to w Ustawienia → Skróty i długość.";
-            return Some(text.into());
+            "Skrót zapisu klipu nie ma klawiszy. Zmień to w Ustawienia → Skróty i długość."
         }
         // The settings explain what to do instead; it is not a fault.
         HotkeyOwner::Desktop { .. } | HotkeyOwner::Nobody => return None,
-    }
-    if let Some(e) = &s.hotkey_error {
-        return Some(taken(e).unwrap_or_else(|| format!("Skrót nie działa: {e}")));
-    }
-    let (action, e) = s.hotkey_problems.first()?;
-    let name = match action {
-        HotkeyAction::ToggleRecording => "długiego nagrania",
-        HotkeyAction::TakeScreenshot => "zrzutu ekranu",
-        HotkeyAction::SaveClip => "zapisu klipu",
     };
-    Some(taken(e).unwrap_or_else(|| format!("Skrót {name} nie działa: {e}")))
+    Some(text.into())
+}
+
+/// Every key of the application that does not work.
+pub fn hotkey_problems(s: &EngineStatus) -> Vec<String> {
+    let known = |e: &str| {
+        if let Some((_, hotkey)) = e.split_once("has no key for the hotkey ") {
+            return Some(format!("Ta klawiatura nie ma klawisza {hotkey}."));
+        }
+        let (hotkey, _) = e.split_once("hotkey ")?.1.split_once(" is unavailable")?;
+        Some(format!("Skrót {hotkey} jest zajęty przez inny program."))
+    };
+    let clip = s.hotkey_error.iter().map(|e| ("", e));
+    let others = s.hotkey_problems.iter().map(|(action, e)| {
+        let name = match action {
+            HotkeyAction::ToggleRecording => " długiego nagrania",
+            HotkeyAction::TakeScreenshot => " zrzutu ekranu",
+            HotkeyAction::SaveClip => " zapisu klipu",
+        };
+        (name, e)
+    });
+    clip.chain(others)
+        .map(|(name, e)| known(e).unwrap_or_else(|| format!("Skrót{name} nie działa: {e}")))
+        .collect()
 }
 
 pub fn local(unix_ms: u64) -> Option<DateTime<Local>> {

@@ -38,6 +38,11 @@ system pyta po każdym starcie. KDE poznaje nowe okno tej samej gry; GNOME tylko
 w przeciwnym razie pyta przy każdym uruchomieniu gry (monitor nie ma tego ograniczenia). Portal zna nazwę aplikacji dopiero,
 gdy w systemie jest `io.github.aveldev.MedalCraft.desktop`. Obraz idzie przez pamięć CPU: osobny proces FFmpeg nie przyjmie DMA-BUF.
 
+Skróty globalne: na X11 `XGrabKey`, na Waylandzie portal GlobalShortcuts (KDE, GNOME od 48). Portal wymaga nazwy aplikacji, więc
+bez pliku `.desktop` nie działa. Wtedy, i na pulpitach bez portalu, ustawienia pokazują polecenia do własnych skrótów systemu:
+`medalcraft-desktop --save-clip`, `--toggle-recording`, `--screenshot`. Wykonuje je działająca aplikacja; kod wyjścia 1 oznacza,
+że nie działa albo nie odpowiada. Z własnym plikiem ustawień potrzebne jest też to samo `--config`. Na Windows tych poleceń nie ma.
+
 Dla keyring potrzebny działający Secret Service i odblokowana kolekcja.
 Driver GPU musi udostępniać wybrany encoder. VAAPI wymaga m.in. libva i właściwego
 drivera; NVENC sterownika NVIDIA; QSV właściwego runtime Intel. FFmpeg z dystrybucji

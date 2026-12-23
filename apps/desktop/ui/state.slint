@@ -329,6 +329,8 @@ export global Form {
     in-out property <string> screenshot-hotkey;
     // Who decides about the keys: application | asked | desktop | nobody
     in property <string> keys-by: "application";
+    // Why some of them do not work, for keys of the application
+    in property <string> keys-problem;
     // The desktop has a window for them.
     in property <bool> keys-configurable;
     callback configure-keys();

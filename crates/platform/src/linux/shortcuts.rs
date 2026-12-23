@@ -70,11 +70,27 @@ fn proposal(bindings: &[(Hotkey, HotkeyAction)]) -> Vec<NewShortcut> {
         .collect()
 }
 
+/// GNOME writes a sentence with an accelerator of GTK: `Press <Shift>F8`.
+fn keys(description: &str, gnome: bool) -> String {
+    let text = description.trim();
+    if !gnome {
+        return text.into();
+    }
+    let accelerator = text.rsplit(' ').next().unwrap_or(text);
+    accelerator
+        .replace("<Control>", "Ctrl+")
+        .replace('<', "")
+        .replace('>', "+")
+}
+
 fn assigned(configurable: bool, shortcuts: &[Shortcut]) -> HotkeyEvent {
+    let desktop = std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default();
+    let gnome = desktop.split(':').any(|d| d == "GNOME");
     let keys = shortcuts
         .iter()
-        .filter(|s| !s.trigger_description().trim().is_empty())
-        .filter_map(|s| Some((action(s.id())?, s.trigger_description().trim().to_owned())))
+        .map(|s| (s.id(), keys(s.trigger_description(), gnome)))
+        .filter(|(_, keys)| !keys.is_empty())
+        .filter_map(|(id, keys)| Some((action(id)?, keys)))
         .collect();
     HotkeyEvent::Assigned { configurable, keys }
 }
@@ -217,6 +233,14 @@ mod tests {
         assert_eq!(t("Ctrl+Alt+S"), "CTRL+ALT+s");
         assert_eq!(t("Win+Shift+PrintScreen"), "SHIFT+LOGO+Print");
         assert_eq!(t("Alt+PageUp"), "ALT+Prior");
+    }
+
+    #[test]
+    fn reads_what_the_desktops_write() {
+        assert_eq!(keys("Press F8", true), "F8");
+        assert_eq!(keys("Naciśnij <Shift><Control>F8", true), "Shift+Ctrl+F8");
+        assert_eq!(keys("", true), "");
+        assert_eq!(keys("Meta+Page Up", false), "Meta+Page Up");
     }
 
     #[test]

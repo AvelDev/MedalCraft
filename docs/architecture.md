@@ -92,6 +92,7 @@ urządzeń, drift correction i resampling są obowiązkiem workerów, nie GUI.
 | Video | Wayland: ScreenCast portal + PipeWire (kopia przez CPU, surowe klatki na stdin FFmpeg); X11: `x11grab` | WGC/D3D11; DXGI jako późniejszy fallback |
 | Okna i aktywne okno | X11: EWMH, PID z XRes; Wayland zależne od compositora/uprawnień | Win32 foreground/window events |
 | Audio aplikacji | identyfikacja węzłów PipeWire; PulseAudio jako ograniczony fallback | process loopback i drzewo PID, build >=20348 |
+| Skróty globalne | X11: XGrabKey; Wayland: portal GlobalShortcuts, w zapasie polecenia przez gniazdo jednej instancji | RegisterHotKey |
 | GPU | NVENC / VAAPI / QSV wg drivera | NVENC / AMF / QSV wg drivera |
 
 Wayland nie daje uniwersalnego, cichego wyboru dowolnego okna ani globalnej

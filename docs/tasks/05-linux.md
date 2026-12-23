@@ -63,11 +63,24 @@ w 1440p i 4K, monitor na GNOME, karty AMD i Intel.
 **Zakres:** portal GlobalShortcuts na Waylandzie, `XGrabKey` na X11. Gdy portal nie istnieje, ustawienia podają polecenie,
 które można przypisać w środowisku graficznym; wymaga to zdalnego zapisu klipu w działającej aplikacji.
 
-**Pliki:** `crates/platform/src/hotkeys.rs`, `crates/platform/src/linux/`
+**Pliki:** `crates/platform/src/hotkeys.rs`, `crates/platform/src/linux/{keys,shortcuts}.rs`, `crates/platform/src/instance.rs`
 
 **Gotowe, gdy**
 - [ ] Skrót działa, gdy gra ma fokus, na X11 i KDE.
-- [ ] Konflikt skrótu jest widoczny w ustawieniach.
+  Działa z programem udającym grę w Xvfb i w KWin bez monitora. Zostaje prawdziwa gra, zwłaszcza pełnoekranowa.
+- [x] Konflikt skrótu jest widoczny w ustawieniach.
+
+**Wyniki (23.12.2026).** Te same środowiska co w 5.1 i 5.2; klawisze wciskane przez XTEST, fake input KWin i RemoteDesktop w Mutterze.
+
+- X11, KDE i GNOME: z fokusem na oknie gry zadziałały zapis klipu, zrzut ekranu oraz początek i koniec długiego nagrania.
+- X11: Num Lock i Caps Lock nie przeszkadzają, przytrzymanie daje jeden klip, zmiana układu klawiatury nie gubi skrótów.
+- Konflikt: na X11 zajęte skróty wymienia strona „Skróty i długość”. W KDE ostrzega okno systemu, a skrót bez klawiszy ma w ustawieniach „Brak skrótu” z wyjaśnieniem.
+- Na Waylandzie klawisze przydziela system: nasze są propozycją, ustawienia pokazują te prawdziwe, a „Zmień skróty” otwiera stronę MedalCraft w ustawieniach KDE.
+  W GNOME ten przycisk nie był sprawdzony.
+- Okno KDE z pytaniem chowało się pod oknem aplikacji, dlatego pytamy dwie sekundy po starcie, a do odpowiedzi aplikacja o nim przypomina.
+- Bez portalu (GNOME bez pliku `.desktop`) ustawienia pokazują polecenia. Wszystkie trzy zadziałały w około 10 ms; bez działającej aplikacji kończą się błędem.
+
+**Do sprawdzenia przez człowieka:** gra pełnoekranowa na X11 (gra, która przejmuje całą klawiaturę, blokuje `XGrabKey`) i na KDE, Proton.
 
 ## 5.4 Dźwięk samej gry
 

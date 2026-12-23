@@ -594,6 +594,25 @@ export component SettingsView inherits Rectangle {
                 }
             }
             if Form.section == "keys": VerticalLayout {
+                if Form.keys-by == "application" && Form.keys-problem != "": HorizontalLayout {
+                    padding-top: 12px;
+                    padding-bottom: 12px;
+                    spacing: 10px;
+                    VerticalLayout {
+                        alignment: center;
+                        Icon {
+                            source: Icons.triangle-alert;
+                            size: 18px;
+                            color: T.warn;
+                        }
+                    }
+                    Txt {
+                        horizontal-stretch: 1;
+                        text: Form.keys-problem;
+                        color: T.warn;
+                        wrap: word-wrap;
+                    }
+                }
                 if Form.keys-by == "desktop": Row {
                     title: "Klawisze wybiera system";
                     text: Form.keys-configurable ? "Ten pulpit sam przydziela skróty i pamięta je. Zmienisz je w jego oknie." : "Ten pulpit sam przydziela skróty i pamięta je. Zmienisz je w ustawieniach systemu, w części o skrótach klawiszowych.";
