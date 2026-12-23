@@ -47,7 +47,7 @@ Zlecenie użytkownika z 23.12.2026: oddzielić w filmie głos z Discorda, dźwi�
 
 ## 7.2 Wykrywanie gier
 
-Dziś grę rozpoznaje `catalog.rs`: lista znanych plików, foldery bibliotek (Steam, Epic, GOG i inne) i zmienne Steama na Linuksie. Resztę
+Przed tym zadaniem grę rozpoznawał `catalog.rs`: lista znanych plików, foldery bibliotek (Steam, Epic, GOG i inne) i zmienne Steama na Linuksie. Resztę
 dopisuje użytkownik w Ustawienia → Gry.
 
 **Zakres**
@@ -64,8 +64,33 @@ dopisuje użytkownik w Ustawienia → Gry.
 **Gotowe, gdy**
 - [ ] Gry z co najmniej trzech sklepów i jedna spoza sklepu są wykrywane w ciągu 5 s od pojawienia się okna.
 - [ ] Zestaw zwykłych programów, także na pełnym ekranie, nie uruchamia nagrywania.
-- [ ] Niepewny program daje jedno pytanie, a odpowiedź działa od razu i po ponownym uruchomieniu.
-- [ ] Dodane i pominięte programy z obecnych ustawień działają jak dotąd.
-- [ ] Wykrywanie w spoczynku nie zużywa więcej procesora niż dziś.
-- [ ] Testy mają przykłady procesów z Windows i z Linuksa, także spod Protona.
+- [x] Niepewny program daje jedno pytanie, a odpowiedź działa od razu i po ponownym uruchomieniu.
+- [x] Dodane i pominięte programy z obecnych ustawień działają jak dotąd.
+- [x] Wykrywanie w spoczynku nie zużywa więcej procesora niż dziś.
+- [x] Testy mają przykłady procesów z Windows i z Linuksa, także spod Protona.
 - [ ] Użytkownik potwierdził to na swoich grach.
+
+**Zrobione:** nazwy z danych sklepów, rozpoznawanie po zachowaniu, pytanie „Czy to gra?” (karta w oknie, nakładka albo powiadomienie, lista w ustawieniach),
+powód rozpoznania w menu nagrywania i w Ustawienia → Gry, wybór gry na wierzchu przy kilku naraz. Sygnały i progi opisuje [architektura](../architecture.md#systemy-i-wykrywanie).
+
+**Wyniki (23.12.2026)**, własny program testowy z oknem Direct3D 11 na ukrytym pulpicie, sprawdzanie co 2 s. To nie są prawdziwe gry.
+
+| Próba na Windows | Wynik |
+|---|---|
+| Foldery udające Steam, Xbox, GOG i EA, zwykłe okno | gra z nazwą ze sklepu po najwyżej 1,9 s |
+| Pliki Unity, okno, karta zajęta | gra z tytułem z plików silnika po 3,8 s |
+| Bez śladów, cały ekran, karta zajęta | jedno pytanie po 7,4–8,4 s, bez nagrywania |
+| Pliki Chromium albo nazwa przeglądarki, cały ekran, karta zajęta | nic |
+| Film 4K w odtwarzaczu na całym ekranie; cały ekran prawie bez karty; okno z zajętą kartą | nic |
+| Odpowiedź „Tak” | nagrywanie po ok. 3 s, a po restarcie programu od razu bez pytania |
+| Odpowiedź „Nie”, potem restart | brak nagrywania i pytań |
+| Launcher, gra, zamknięcie launchera, minimalizacja, restart gry | cały czas jedna, właściwa gra |
+
+- Linux (Ubuntu 24.04 w kontenerze, X11): Steam, Proton, Lutris i Unity na całym ekranie wykryte po najwyżej 2 s, nieznany program na całym ekranie pominięty.
+  Heroic, Flatpaka i Waylanda nie uruchamiano. Użycia karty na Linuksie też nie sprawdzono, bo kontener jej nie ma.
+- Procesor w spoczynku, 60 s, ten sam program pomiarowy. Windows, ok. 530 procesów: przed 391, 438 i 453 ms (0,65–0,76% jednego rdzenia), po 78, 125, 125 i 219 ms (0,13–0,36%).
+  Linux, ok. 160 procesów: przed 186–192 ms, po 187 i 189 ms.
+- Przegląd plików programów na komputerze testowym (tylko odczyt, ponad 3300 plików exe): za gry uznano tylko pliki z folderów gier.
+  Połowa z nich to narzędzia leżące obok gry; na Windows liczą się dopiero wtedy, gdy same pokażą okno.
+  Wśród ok. 530 działających procesów nie było żadnej pomyłki.
+- Listy znanych gier nic nie odświeża przez sieć. Rośnie z nowymi wersjami programu, a braki uzupełniają sklepy i zachowanie.
