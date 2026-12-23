@@ -183,6 +183,8 @@ pub struct EngineStatus {
     pub pipeline: String,
     pub encoder: Option<EncoderBackend>,
     pub audio_tracks: usize,
+    /// Why the sound of the game is missing from the recording.
+    pub audio_problem: Option<String>,
     pub buffered: Duration,
     pub buffer_bytes: usize,
     pub dropped_packets: u64,
@@ -988,6 +990,14 @@ impl Engine {
         let routes = policy::audio_routes(&self.settings, game.as_ref(), audio_caps.as_ref());
         self.status.audio_tracks = 0;
         let mut tracks: Vec<TrackId> = routes.iter().map(|r| r.track).collect();
+        if policy::everything_is_heard(&self.settings, &routes) {
+            let why = if game.is_none() {
+                "no game is known"
+            } else {
+                "it is not supported here"
+            };
+            self.warn(format!("recording the sound of the whole system: {why}"));
+        }
         if !routes.is_empty() {
             let count = routes.len();
             match self.start_audio(routes, tx, cancel.clone()).await {
@@ -1051,6 +1061,7 @@ impl Engine {
         if let Err(e) = self.audio.stop().await {
             tracing::warn!(error = %e, "audio stop");
         }
+        self.status.audio_problem = None;
         if let Some(mut encoder) = self.audio_encoder.take()
             && let Err(e) = encoder.stop().await
         {
@@ -1196,6 +1207,13 @@ impl Engine {
             if session.started.elapsed() > STABLE_SESSION {
                 self.backoff = Duration::from_secs(2);
             }
+            let problem = self.audio.problem();
+            if self.status.audio_problem.is_none()
+                && let Some(new) = &problem
+            {
+                self.warn(new.clone());
+            }
+            self.status.audio_problem = problem;
         } else if self.restart_at.is_some_and(|t| Instant::now() >= t) {
             self.restart_at = None;
             self.reconcile().await;

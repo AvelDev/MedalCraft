@@ -344,6 +344,8 @@ export global Form {
     in property <string> screenshot-command;
     callback copy-text(string);
     in-out property <int> game-audio;
+    // What the system needs for the sound of the game alone
+    in property <string> game-audio-needs;
     in-out property <int> microphone;
     in-out property <bool> noise-reduction;
     // idle | listening | ready

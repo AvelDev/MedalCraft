@@ -43,7 +43,7 @@ fn audio_capturer(settings: &Settings, ffmpeg: &Ffmpeg) -> Box<dyn AudioCapturer
     }
     #[cfg(target_os = "linux")]
     {
-        Box::new(medalcraft_capture::audio::FfmpegAudioCapturer::new(
+        let devices = Box::new(medalcraft_capture::audio::FfmpegAudioCapturer::new(
             ffmpeg.clone(),
             Arc::new(|source: &AudioSource| match test_output() {
                 // PulseAudio has other device names; at least the speakers stay out of it.
@@ -52,7 +52,11 @@ fn audio_capturer(settings: &Settings, ffmpeg: &Ffmpeg) -> Box<dyn AudioCapturer
                 }
                 _ => medalcraft_capture::audio::pulse_inputs(source),
             }),
-        ))
+        ));
+        #[cfg(feature = "linux-native")]
+        let devices =
+            Box::new(medalcraft_platform::linux::pipewire::GameAudioCapturer::new(devices));
+        devices
     }
     #[cfg(not(any(
         target_os = "linux",
@@ -194,6 +198,10 @@ pub fn probe(settings: &Settings) -> ProbeReport {
     {
         report.microphones =
             medalcraft_platform::windows::wasapi::WasapiAudioCapturer::microphones();
+    }
+    #[cfg(all(target_os = "linux", feature = "linux-native"))]
+    {
+        report.microphones = medalcraft_platform::linux::pipewire::microphones();
     }
     report
 }

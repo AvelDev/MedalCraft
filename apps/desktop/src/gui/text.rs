@@ -1,6 +1,7 @@
 //! Polish texts built from engine data. Pure code.
 use chrono::{DateTime, Datelike, Local, NaiveDate, TimeZone};
 use medalcraft_core::{
+    audio::NO_GAME_SOUND,
     config::{Settings, StorageSettings},
     hotkey::{HotkeyAction, HotkeyOwner},
     library::{ClipKind, ClipRecord},
@@ -272,7 +273,16 @@ pub fn when(unix_ms: u64, now: DateTime<Local>) -> String {
 
 /// Warnings of the engine are English log texts with stable beginnings.
 pub fn translate(message: &str) -> String {
-    const PREFIXES: [(&str, &str); 36] = [
+    if let Some(playing) = message.strip_prefix(NO_GAME_SOUND) {
+        let start = "Nie znajduję dźwięku gry, więc go nie nagrywam.";
+        let end = "Możesz wybrać „Cały system” w Ustawienia → Dźwięk.";
+        return if playing.is_empty() {
+            format!("{start} Teraz nic nie gra.")
+        } else {
+            format!("{start} Teraz słychać: {playing}. {end}")
+        };
+    }
+    const PREFIXES: [(&str, &str); 38] = [
         (
             "not enough free disk space to save",
             "Na dysku brakuje miejsca.",
@@ -344,6 +354,14 @@ pub fn translate(message: &str) -> String {
         (
             "audio unavailable, recording video only: ",
             "Nagrywam bez dźwięku: ",
+        ),
+        (
+            "recording the sound of the whole system: no game is known",
+            "Nagrywam dźwięk całego systemu, bo nie widzę gry.",
+        ),
+        (
+            "recording the sound of the whole system: it is not supported here",
+            "Nagrywam dźwięk całego systemu, bo ten system nie pozwala nagrać samej gry.",
         ),
         ("settings rejected: ", "Ustawienia odrzucone: "),
         (
@@ -585,6 +603,11 @@ mod tests {
         );
         assert!(
             translate(&none.unwrap_err().to_string()).starts_with("Karta graficzna nie koduje")
+        );
+        assert_eq!(
+            translate(&format!("{NO_GAME_SOUND}Discord, Firefox")),
+            "Nie znajduję dźwięku gry, więc go nie nagrywam. Teraz słychać: Discord, Firefox. \
+             Możesz wybrać „Cały system” w Ustawienia → Dźwięk."
         );
         let silent = medalcraft_core::Error::backend("the microphone gave no sound");
         assert_eq!(

@@ -492,8 +492,8 @@ impl AudioCapturer for TestToneAudioCapturer {
 /// Builds FFmpeg input arguments for an audio route on this platform.
 pub type InputResolver = Arc<dyn Fn(&AudioSource) -> Result<Vec<String>> + Send + Sync>;
 
-/// PulseAudio / PipeWire-pulse inputs on Linux. Per-application capture needs a
-/// dedicated sink and is reported as unsupported rather than silently recording all.
+/// PulseAudio / PipeWire-pulse inputs on Linux. The sound of one application comes from
+/// PipeWire itself and is reported as unsupported here rather than silently recording all.
 pub fn pulse_inputs(source: &AudioSource) -> Result<Vec<String>> {
     let device = match source {
         AudioSource::SystemOutput => "@DEFAULT_MONITOR@".to_owned(),
@@ -501,7 +501,7 @@ pub fn pulse_inputs(source: &AudioSource) -> Result<Vec<String>> {
         AudioSource::Microphone(name) => name.clone(),
         AudioSource::Application { .. } => {
             return Err(Error::unsupported(
-                "per-application audio on Linux (PipeWire node routing) is not implemented yet",
+                "PulseAudio has no sound of one application",
             ));
         }
         AudioSource::TestTone { frequency_hz } => {

@@ -125,6 +125,7 @@ impl VideoCapturer for FakeVideo {
 
 #[derive(Default, Clone)]
 struct AudioControl {
+    problem: Arc<Mutex<Option<String>>>,
     routes: Arc<Mutex<Vec<TrackRoute>>>,
 }
 
@@ -145,6 +146,9 @@ impl AudioCapturer for FakeAudio {
     fn separate_tracks(&mut self, routes: Vec<TrackRoute>) -> Result<()> {
         *self.0.routes.lock().unwrap() = routes;
         Ok(())
+    }
+    fn problem(&self) -> Option<String> {
+        self.0.problem.lock().unwrap().clone()
     }
     async fn capture_app_audio(
         &mut self,
@@ -819,6 +823,31 @@ async fn game_window_falls_back_to_display_and_app_audio_targets_game() {
         matches!(&routes[0].source, AudioSource::Application { process, .. } if process.pid == 9)
     );
     assert_eq!(routes[1].source, AudioSource::Microphone("default".into()));
+    h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_missing_sound_of_a_game_is_reported_once() {
+    let mut settings = Settings::default();
+    settings.detection.trigger = Trigger::Games;
+    settings.audio.game_audio = medalcraft_core::config::GameAudio::Application;
+    let h = harness(settings);
+    let mut events = h.handle.events();
+    h.games
+        .send(GameEvent::GameStarted(game(9, "Deadlock")))
+        .await
+        .unwrap();
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    *h.audio.problem.lock().unwrap() = Some("no sound".into());
+    wait_for(&h.handle, "problem", |s| s.audio_problem.is_some()).await;
+    *h.audio.problem.lock().unwrap() = None;
+    wait_for(&h.handle, "no problem", |s| s.audio_problem.is_none()).await;
+    let mut warnings = 0;
+    while let Ok(e) = events.try_recv() {
+        warnings += usize::from(matches!(e, EngineEvent::Warning(w) if w == "no sound"));
+    }
+    assert_eq!(warnings, 1);
     h.handle.send(Command::Shutdown).await.unwrap();
     h.task.await.unwrap();
 }

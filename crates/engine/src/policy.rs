@@ -103,6 +103,12 @@ pub fn audio_routes(
     routes
 }
 
+/// "Only the game" was chosen, but the whole system is recorded.
+pub fn everything_is_heard(settings: &Settings, routes: &[TrackRoute]) -> bool {
+    settings.audio.game_audio == GameAudio::Application
+        && routes.iter().any(|r| r.source == AudioSource::SystemOutput)
+}
+
 pub fn mux_options(settings: &Settings) -> MuxOptions {
     MuxOptions {
         mix_audio: settings.clips.mix_audio_on_export,
@@ -212,10 +218,12 @@ mod tests {
         s.audio.microphone = "default".into();
         let r = audio_routes(&s, Some(&game()), Some(&caps));
         assert!(matches!(r[0].source, AudioSource::Application { .. }));
+        assert!(!everything_is_heard(&s, &r));
         assert_eq!(r[1].track, TrackId::MICROPHONE);
         // No per-app support -> system loopback rather than silence.
         let r = audio_routes(&s, Some(&game()), None);
         assert_eq!(r[0].source, AudioSource::SystemOutput);
+        assert!(everything_is_heard(&s, &r));
 
         s.audio.game_audio = GameAudio::Off;
         s.audio.microphone = "off".into();

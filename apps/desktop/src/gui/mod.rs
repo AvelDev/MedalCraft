@@ -586,6 +586,7 @@ impl Gui {
             .as_deref()
             .map(text::translate)
             .or_else(|| text::hotkey_problem(&s))
+            .or_else(|| s.audio_problem.as_deref().map(text::translate))
             .or_else(|| text::space_problem(&s.usage))
             .unwrap_or_default();
         app.set_message(problem.into());

@@ -502,7 +502,7 @@ export component SettingsView inherits Rectangle {
                 Head { text: "Na nagraniu"; }
                 Row {
                     title: "Dźwięk gry";
-                    text: "„Tylko gra” pomija Discorda i muzykę. Wymaga Windows 11 lub Server 2022.";
+                    text: "„Tylko gra” pomija Discorda i muzykę. " + Form.game-audio-needs;
                     Seg {
                         title: "Dźwięk gry";
                         model: ["Cały system", "Tylko gra", "Wyłączony"];

@@ -648,8 +648,16 @@ pub fn probe(settings: Settings) {
                 "niedostępny w tym systemie"
             }
         ));
+        let needs = if cfg!(windows) {
+            "Wymaga Windows 11 lub Server 2022."
+        } else if report.per_application_audio {
+            ""
+        } else {
+            "Wymaga PipeWire, który odtwarza dźwięk. W tym systemie go nie ma."
+        };
         post(move |g| {
             let f = g.ui.global::<Form>();
+            f.set_game_audio_needs(needs.into());
             f.set_probe(lines.join("\n").into());
             let displays: Vec<SharedString> = report
                 .displays

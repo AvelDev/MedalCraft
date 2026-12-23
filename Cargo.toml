@@ -31,6 +31,7 @@ tokio-util = { version = "0.7", features = ["rt"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 pipewire = "0.10"
+rustix = { version = "1", features = ["time"] }
 zbus = "5"
 ashpd = { version = "0.14", default-features = false, features = ["tokio", "screencast", "global_shortcuts"] }
 futures-util = { version = "0.3", default-features = false }

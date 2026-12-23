@@ -21,6 +21,10 @@ pub fn no_test_output(id: &str) -> String {
     format!("no audio output {id:?} from {ENV_TEST_OUTPUT}")
 }
 
+/// Start of a problem of a route; the names of the programs that play follow. The user
+/// interface knows this text.
+pub const NO_GAME_SOUND: &str = "no sound of the game was found; playing now: ";
+
 #[derive(Clone, Debug)]
 pub struct AudioStream {
     pub id: String,
@@ -75,7 +79,7 @@ pub struct AudioCapabilities {
 }
 
 #[async_trait]
-pub trait AudioCapturer: Send {
+pub trait AudioCapturer: Send + Sync {
     fn capabilities(&self) -> Result<AudioCapabilities>;
     async fn list_streams(&self) -> Result<Vec<AudioStream>>;
     /// Configure before start; reject routes that would mix or duplicate track IDs.
@@ -86,6 +90,10 @@ pub trait AudioCapturer: Send {
         packets: mpsc::Sender<AudioPacket>,
         cancel: CancellationToken,
     ) -> Result<()>;
+    /// Why a running route has no sound, when the source knows it.
+    fn problem(&self) -> Option<String> {
+        None
+    }
     async fn stop(&mut self) -> Result<()>;
 }
 
