@@ -10,3 +10,7 @@
 *.pem
 /.impeccable/review/
 /.impeccable/hook.cache.json
+/server/.env*.local
+/server/.local/
+/server/node_modules/
+/server/build/

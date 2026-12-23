@@ -1,0 +1,22 @@
+{
+  "name": "medalcraft-server",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "check": "tsc --noEmit -p tsconfig.check.json",
+    "build": "tsc",
+    "test": "node --test test/unit.test.ts",
+    "test:live": "node --test --test-concurrency=1 test/live.test.ts",
+    "local": "node scripts/local.mjs",
+    "deploy": "npm run build && node scripts/deploy.ts",
+    "invite": "node scripts/invite.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,7 @@
+# Changes to the compose file that Appwrite 2.8.1 generates. Used only by scripts/local.mjs.
+# Every published port must stay on 127.0.0.1; `npm run local -- check` verifies it.
+services:
+  traefik:
+    # Without `!override` Compose adds these to the original ones, and MQTT opens 8883 and 8084 to the whole network.
+    ports: !override
+      - 127.0.0.1:8090:80
