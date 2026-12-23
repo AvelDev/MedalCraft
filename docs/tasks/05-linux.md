@@ -48,7 +48,7 @@ z awaryjną kopią przez CPU, odmowa i cofnięcie zgody, zmiana rozmiaru okna.
 makieta logind) z portalem GNOME 51.0; xdg-desktop-portal 1.22.2, PipeWire 1.6.12, gnome-keyring, NVENC na RTX 4070.
 
 - KDE: zgoda w oknie systemu na okno i na monitor, klipy H.264 1080p 60 kl./s z dwiema ścieżkami dźwięku, zrzut ekranu i długie nagranie.
-- GNOME: zgoda na okno i klipy z niego. Strumień ma tam rozmiar monitora, a okno wycina się z metadanych. Monitora, zrzutu i długiego nagrania nie próbowano.
+- GNOME: zgoda na okno i klipy z niego. Strumień ma tam rozmiar monitora, a okno wycina się z metadanych. Monitora nie próbowano.
 - Zmiana rozmiaru okna wznawia źródło na obu pulpitach; klip obejmuje obraz sprzed zmiany i po niej.
 - Token jest w Secret Service. Po restarcie aplikacji żaden pulpit nie pyta. Nowe okno gry: KDE nie pyta, GNOME nie pyta tylko wtedy, gdy gra ma plik `.desktop`.
 - Odmowa (KDE) i zakończenie udostępniania (KDE przez D-Bus, GNOME ikoną w pasku) dają „Nie nagrywam” z wyjaśnieniem i sposobem powrotu.
@@ -112,5 +112,31 @@ synchronizacja obrazu z dźwiękiem na prawdziwej karcie.
 **Zakres:** wybierz Flatpak albo AppImage. Przy Flatpaku sprawdź dostęp do procesów innych aplikacji, bo od niego zależy
 wykrywanie gier. Plik `.desktop`, ikona, metadane AppStream.
 
+**Pliki:** `scripts/package-linux.sh`, `scripts/crate-licenses.py`, `packaging/linux/`, `crates/platform/src/linux/menu.rs`, `docs/instalacja-linux.md`
+
 **Gotowe, gdy**
 - [ ] Paczka działa na Ubuntu i Fedorze bez instalowania zależności ręcznie.
+  Działa w kontenerach z pakietami ich pulpitów, bez monitora i z programem udającym grę. Zostaje zwykła instalacja obu systemów.
+
+**Decyzja: AppImage.** Flatpak ma własną przestrzeń procesów, więc aplikacja nie widzi `/proc` gier, a od tego zależą wykrywanie gier
+i „Tylko gra”. Wynika to z dokumentacji Flatpaka; paczki Flatpak nie zbudowano.
+
+**Wyniki (23.12.2026).** `MedalCraft-0.1.0-x86_64.AppImage`, 81 MB, zbudowany na Ubuntu 24.04, z FFmpeg i licencjami w środku.
+
+| | Ubuntu 24.04.5, `ubuntu-desktop-minimal` | Fedora 45, `workstation-product-environment` |
+| --- | --- | --- |
+| Brakujące biblioteki (`ldd`), start przez FUSE | 0, tak | 0, tak |
+| Pulpit | GNOME Shell 46.0 | GNOME Shell 51.2 |
+| Zgoda, klip 1080p (NVENC), zrzut | tak | tak, a zapamiętana zgoda działa z oo7 |
+| Dźwięk „Tylko gra” | tylko gra | tylko gra |
+| Skróty | brak portalu: ustawienia podają polecenia ze ścieżką AppImage; zapis klipu i zrzut zadziałały | klawisze od GNOME, F8 zapisuje klip, po restarcie bez pytania |
+| Wpis w menu z ikoną, `--remove-data` | tak, klipy zostają | tak, klipy zostają |
+
+- Bibliotek nie sprawdzano z dodatkami: `ldd` i start przez FUSE poszły przed doinstalowaniem narzędzi do prób.
+- Sterownik NVIDIA pochodził z kontenera, a logind był makietą.
+- `desktop-file-validate` i `appstreamcli validate` nie zgłaszają błędów.
+- Wymaga glibc 2.39, więc nie ruszy na Ubuntu 22.04 ani Debianie 12.
+- **Nie zrobiono:** budowanie AppImage w CI i dołączanie go do wydania (`release.yml` tworzy tylko paczki Windows).
+
+**Do sprawdzenia przez człowieka:** AppImage na świeżo zainstalowanym Ubuntu i Fedorze: podwójne kliknięcie w menedżerze plików, wpis w menu,
+nagranie prawdziwej gry ze zwykłym sterownikiem.
