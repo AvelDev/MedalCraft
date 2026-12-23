@@ -22,6 +22,8 @@ fn message(event: &EngineEvent) -> Option<(Tone, String)> {
         E::RecordingFailed(_) => (Tone::Bad, "Długie nagranie nie działa".into()),
         E::ScreenshotSaved(_) => (Tone::Good, "Zapisano zrzut ekranu".into()),
         E::ScreenshotFailed(_) => (Tone::Bad, "Nie zapisano zrzutu ekranu".into()),
+        // Answered later, in the window of the application: the program keeps the focus.
+        E::GameUnsure(_) => (Tone::Good, "Czy to gra? Odpowiedz w MedalCraft".into()),
         E::LowSpace(_) => (Tone::Bad, "Kończy się miejsce na dysku".into()),
         _ => return None,
     })

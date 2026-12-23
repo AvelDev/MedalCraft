@@ -126,18 +126,30 @@ component RecorderMenu inherits PopupWindow {
             }
             if App.game != "": HorizontalLayout {
                 spacing: 8px;
-                Txt {
-                    text: "Gra: " + App.game;
-                    font-size: 13px;
-                    color: T.tx2;
+                VerticalLayout {
                     horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: 2px;
+                    Txt {
+                        text: "Gra: " + App.game;
+                        font-size: 13px;
+                        color: T.tx2;
+                    }
+                    Txt {
+                        text: App.game-why;
+                        font-size: 12.5px;
+                        color: T.tx3;
+                    }
                 }
-                Btn {
-                    small: true;
-                    text: "To nie jest gra";
-                    clicked => {
-                        App.not-a-game();
-                        root.close();
+                VerticalLayout {
+                    alignment: center;
+                    Btn {
+                        small: true;
+                        text: "To nie jest gra";
+                        clicked => {
+                            App.not-a-game();
+                            root.close();
+                        }
                     }
                 }
             }
@@ -731,6 +743,70 @@ export component MainWindow inherits Window {
             spacing: 10px;
             // The screen itself says what happened; the buttons here would lead out of it.
             visible: App.view != "welcome";
+            for q in App.questions: Rectangle {
+                background: T.up;
+                border-radius: T.r2;
+                border-width: 1px;
+                border-color: T.pri;
+                TouchArea { }
+                HorizontalLayout {
+                    padding: 12px;
+                    padding-left: 16px;
+                    spacing: 12px;
+                    VerticalLayout {
+                        alignment: start;
+                        padding-top: 6px;
+                        Icon {
+                            source: Icons.gamepad-2;
+                            color: T.pri-tx;
+                        }
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        spacing: 8px;
+                        padding-top: 4px;
+                        Txt {
+                            text: "Czy „" + q.name + "” to gra?";
+                            font-weight: 600;
+                            wrap: word-wrap;
+                        }
+                        Txt {
+                            text: q.file + " wygląda jak gra. Nagrywanie ruszy, gdy odpowiesz „Tak”.";
+                            font-size: 13px;
+                            color: T.tx2;
+                            wrap: word-wrap;
+                        }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: start;
+                            Btn {
+                                small: true;
+                                kind: "pri";
+                                text: "Tak, to gra";
+                                label: "Tak, " + q.name + " to gra";
+                                clicked => { App.answer("yes", q.file); }
+                            }
+                            Btn {
+                                small: true;
+                                text: "Nie";
+                                label: "Nie, " + q.name + " to nie gra";
+                                clicked => { App.answer("no", q.file); }
+                            }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: start;
+                        IconBtn {
+                            size: 30px;
+                            icon-size: 15px;
+                            icon: Icons.x;
+                            label: "Odpowiem później";
+                            clicked => { App.answer("later", q.file); }
+                        }
+                    }
+                }
+            }
             for t in App.toasts: Rectangle {
                 background: T.up;
                 border-radius: T.r2;

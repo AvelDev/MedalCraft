@@ -93,6 +93,12 @@ export struct CheckItem {
     on: bool,
 }
 
+// A program that may be a game.
+export struct Question {
+    file: string,
+    name: string,
+}
+
 export global App {
     // home | library | editor | clip | friends | profile | post | settings | welcome
     in property <string> view: "home";
@@ -108,6 +114,8 @@ export global App {
     in property <string> state-kind: "idle";
     in property <string> state-text;
     in property <string> game;
+    // Why it counts as a game
+    in property <string> game-why;
     in property <string> pipeline;
     in property <string> hotkey;
     // Long recording: its time and size
@@ -122,6 +130,7 @@ export global App {
     in property <string> buffer-text;
 
     in property <[Toast]> toasts;
+    in property <[Question]> questions;
     in property <[Notice]> notices;
     in property <int> unread;
     in-out property <bool> fullscreen;
@@ -140,6 +149,8 @@ export global App {
     callback save-clip();
     callback toggle-capture();
     callback not-a-game();
+    // yes | no | later; program
+    callback answer(string, string);
     callback toggle-recording();
     callback take-screenshot();
     callback dismiss(int);
@@ -410,6 +421,8 @@ export global Form {
     // Programs by file name; changes to these lists apply at once.
     in property <[string]> added-games;
     in property <[string]> ignored-games;
+    // The user has not said yet whether these are games.
+    in property <[string]> unsure-games;
     in property <[string]> programs;
     // idle | loading | ready
     in property <string> programs-state: "idle";

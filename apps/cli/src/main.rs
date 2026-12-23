@@ -212,6 +212,10 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                 EngineEvent::CaptureFailed(m) => eprintln!("✖ błąd przechwytywania: {m}"),
                 EngineEvent::GameDetected(g) => println!("🎮 wykryto grę: {g}"),
                 EngineEvent::GameExited(g) => println!("🎮 zamknięto grę: {g}"),
+                EngineEvent::GameUnsure(u) => println!(
+                    "? {} wygląda jak gra. Jeśli nią jest, dopisz \"{}\" do detection.extra_games, a jeśli nie, do detection.ignored",
+                    u.name, u.file
+                ),
                 EngineEvent::ClipSaved(r) => println!(
                     "✔ zapisano klip ({:.1} s, {}): {}",
                     r.duration_ms as f64 / 1000.0,

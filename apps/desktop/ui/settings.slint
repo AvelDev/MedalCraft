@@ -232,6 +232,43 @@ component GameRow inherits Rectangle {
     }
 }
 
+component UnsureRow inherits Rectangle {
+    in property <string> name;
+    callback answered(string);
+    height: 48px;
+    HorizontalLayout {
+        spacing: 8px;
+        Txt {
+            text: root.name;
+            horizontal-stretch: 1;
+        }
+        VerticalLayout {
+            alignment: center;
+            Btn {
+                small: true;
+                kind: "pri";
+                text: "Tak, to gra";
+                label: "Tak, " + root.name + " to gra";
+                clicked => { root.answered("add"); }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            Btn {
+                small: true;
+                text: "Nie";
+                label: "Nie, " + root.name + " to nie gra";
+                clicked => { root.answered("ignore"); }
+            }
+        }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: T.line;
+    }
+}
+
 // Programs that run now, to pick one of them.
 component ProgramPicker inherits VerticalLayout {
     in property <string> empty;
@@ -439,6 +476,24 @@ export component SettingsView inherits Rectangle {
             if Form.section == "games": VerticalLayout {
                 spacing: 8px;
                 Note { text: "Większość gier MedalCraft rozpoznaje sam. Zmiany na tej stronie działają od razu."; }
+                if App.game != "": Head { text: "Teraz działa"; }
+                if App.game != "": Row {
+                    title: App.game;
+                    text: App.game-why;
+                    Btn {
+                        small: true;
+                        text: "To nie jest gra";
+                        clicked => { App.not-a-game(); }
+                    }
+                }
+                if Form.unsure-games.length > 0: Head { text: "Czy to gra?"; }
+                if Form.unsure-games.length > 0: Note { text: "Te programy wyglądały jak gry. MedalCraft nagra je dopiero, gdy odpowiesz „Tak”."; }
+                VerticalLayout {
+                    for name in Form.unsure-games: UnsureRow {
+                        name: name;
+                        answered(action) => { Form.change-game(action, name); }
+                    }
+                }
                 Head { text: "Dodane gry"; }
                 if Form.added-games.length == 0: Note { text: "Brak. Dodaj grę, której MedalCraft nie rozpoznał."; }
                 VerticalLayout {

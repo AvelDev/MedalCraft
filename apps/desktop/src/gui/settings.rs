@@ -1,6 +1,6 @@
 //! Settings screen: form values, hotkey capture, device probe and the Google account.
 use super::{
-    App, Form, Gui, MainWindow, Place, Share, model, post,
+    App, Form, Gui, MainWindow, Place, Question, Share, model, post,
     sound::{self, Sound},
     text, welcome, with,
 };
@@ -8,6 +8,7 @@ use crate::form::{self, FormValues};
 use chrono::Local;
 use medalcraft_core::{
     config::{Settings, StorageSettings},
+    detection::Unsure,
     hotkey::{Hotkey, HotkeyAction, HotkeyOwner},
     library::ClipRecord,
 };
@@ -425,6 +426,7 @@ impl Gui {
         let names = |list: &[String]| model(list.iter().map(SharedString::from).collect());
         f.set_added_games(names(&self.settings.detection.extra_games));
         f.set_ignored_games(names(&self.settings.detection.ignored));
+        f.set_unsure_games(names(&self.settings.detection.unsure));
         f.set_voice_programs(names(&self.settings.audio.voice_programs));
     }
 
@@ -446,6 +448,7 @@ impl Gui {
         self.settings = updated.clone();
         self.send(Command::ReloadSettings(Box::new(updated)));
         self.show_games();
+        self.show_questions();
         let f = self.ui.global::<Form>();
         let left = f.get_programs().iter().filter(|p| p != file).collect();
         f.set_programs(model(left));
@@ -464,6 +467,58 @@ impl Gui {
         if let Some(file) = self.status.game_file.clone() {
             self.change_game("ignore", &file);
         }
+    }
+
+    /// Remembered at once, so nobody is asked about the same program again.
+    pub(super) fn ask_about(&mut self, program: &Unsure) {
+        let mut updated = self.settings.clone();
+        updated.detection.ask(&program.file);
+        if let Err(e) = settings_io::save(&self.config_path, &updated) {
+            tracing::warn!(error = %e, "the question is not saved");
+        }
+        self.settings = updated.clone();
+        self.send(Command::ReloadSettings(Box::new(updated)));
+        self.show_games();
+        let question = format!("Czy „{}” to gra?", program.name);
+        self.notice(
+            "info",
+            &format!("{question} Odpowiedz w Ustawienia → Gry."),
+            "",
+        );
+        if self.hidden && !self.told {
+            self.notify(
+                "ask",
+                &format!("{question} Kliknij, żeby odpowiedzieć."),
+                None,
+            );
+        }
+    }
+
+    pub(super) fn answer_question(&mut self, answer: &str, file: &str) {
+        match answer {
+            "yes" => self.change_game("add", file),
+            "no" => self.change_game("ignore", file),
+            _ => {
+                self.later.insert(file.to_lowercase());
+            }
+        }
+        self.show_questions();
+    }
+
+    /// Only about programs that run now; the settings have the rest.
+    pub(super) fn show_questions(&self) {
+        let waits = |file: &String| {
+            let lists = &self.settings.detection.unsure;
+            lists.iter().any(|f| f.eq_ignore_ascii_case(file))
+                && !self.later.contains(&file.to_lowercase())
+        };
+        let asked = self.status.unsure.iter().filter(|u| waits(&u.file));
+        let questions = asked.map(|u| Question {
+            file: u.file.as_str().into(),
+            name: u.name.as_str().into(),
+        });
+        let app = self.ui.global::<App>();
+        app.set_questions(model(questions.take(2).collect()));
     }
 
     fn find_programs(&self) {

@@ -4,6 +4,7 @@ use medalcraft_core::{
     audio::{NO_GAME_SOUND, NO_VOICE_TRACK, VOICE_IN_GAME},
     community::CommunityError,
     config::{Settings, StorageSettings},
+    detection::Evidence,
     hotkey::{HotkeyAction, HotkeyOwner},
     library::{ClipKind, ClipRecord},
     video::EncoderBackend,
@@ -581,6 +582,26 @@ fn translate_cause(message: &str) -> String {
         .iter()
         .find_map(|(en, pl)| message.find(en).map(|at| format!("{}{pl}", &message[..at])))
         .unwrap_or_else(|| message.to_owned())
+}
+
+/// Why a program counts as a game.
+pub fn why(evidence: Evidence) -> &'static str {
+    match evidence {
+        Evidence::Added => "Dodana przez Ciebie",
+        Evidence::Known => "Lista znanych gier",
+        Evidence::Steam => "Biblioteka Steam",
+        Evidence::Epic => "Biblioteka Epic Games",
+        Evidence::Gog => "Biblioteka GOG",
+        Evidence::Xbox => "Biblioteka Xbox",
+        Evidence::Riot => "Biblioteka Riot Games",
+        Evidence::Ubisoft => "Biblioteka Ubisoft",
+        Evidence::Ea => "Biblioteka EA",
+        Evidence::BattleNet => "Biblioteka Battle.net",
+        Evidence::Heroic => "Biblioteka Heroic",
+        Evidence::Lutris => "Biblioteka Lutris",
+        Evidence::Windows => "Windows uznaje ją za grę",
+        Evidence::Engine => "Ma pliki silnika gier",
+    }
 }
 
 /// (kind, text) of the recorder state.

@@ -329,6 +329,8 @@ struct Gui {
     account: account::Session,
     friends: friends::Friends,
 
+    /// Programs whose question was closed without an answer.
+    later: HashSet<String>,
     toasts: Rc<VecModel<Toast>>,
     next_toast: i32,
     notices: Rc<VecModel<Notice>>,
@@ -551,6 +553,7 @@ impl Gui {
         app.set_state_text(state.into());
         app.set_capturing(capturing);
         app.set_game(s.game.clone().unwrap_or_default().into());
+        app.set_game_why(s.game_why.map_or("", text::why).into());
         app.set_pipeline(
             if s.pipeline.is_empty() || !capturing {
                 String::new()
@@ -606,6 +609,9 @@ impl Gui {
         let new = &self.status;
         if old.usage != new.usage {
             self.refresh_storage();
+        }
+        if old.unsure != new.unsure {
+            self.show_questions();
         }
         let changed = old.library_ready != new.library_ready
             || old.clips != new.clips
@@ -1217,6 +1223,10 @@ impl Gui {
                 }
             }
             EngineEvent::GameDetected(g) => self.toast("info", &format!("Wykryto grę: {g}"), None),
+            EngineEvent::GameUnsure(program) => {
+                self.ask_about(&program);
+                self.show_questions();
+            }
             EngineEvent::SaveFailed(m) => {
                 self.signal_sound(Sound::Failed);
                 self.problem(&format!("Nie zapisano klipu: {}", text::translate(&m)));
@@ -1891,6 +1901,7 @@ fn connect(ui: &MainWindow) {
     app.on_save_clip(|| with(|g| g.send(Command::SaveClip { seconds: None })));
     app.on_toggle_capture(|| with(Gui::toggle_capture));
     app.on_not_a_game(|| with(Gui::not_a_game));
+    app.on_answer(|answer, file| with(|g| g.answer_question(&answer, &file)));
     app.on_toggle_recording(|| with(Gui::toggle_recording));
     app.on_take_screenshot(|| with(|g| g.send(Command::TakeScreenshot)));
     app.on_dismiss(|id| with(|g| g.dismiss(id)));
@@ -2199,6 +2210,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         at: 0,
         viewer,
         editing: None,
+        later: HashSet::new(),
         toasts,
         next_toast: 0,
         notices,
