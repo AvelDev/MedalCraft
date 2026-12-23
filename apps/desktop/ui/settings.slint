@@ -232,6 +232,45 @@ component GameRow inherits Rectangle {
     }
 }
 
+// Programs that run now, to pick one of them.
+component ProgramPicker inherits VerticalLayout {
+    in property <string> empty;
+    callback picked(string);
+    spacing: 8px;
+    HorizontalLayout {
+        alignment: start;
+        Btn {
+            text: Form.programs-state == "idle" ? "Dodaj z uruchomionych" : Form.programs-state == "loading" ? "Szukam…" : "Ukryj listę";
+            icon: Form.programs-state == "ready" ? Icons.x : Icons.plus;
+            enabled: Form.programs-state != "loading";
+            clicked => {
+                if (Form.programs-state == "ready") {
+                    Form.close-programs();
+                } else {
+                    Form.find-programs();
+                }
+            }
+        }
+    }
+    if Form.programs-state == "ready": Rectangle {
+        background: T.card;
+        border-radius: T.r2;
+        border-width: 1px;
+        border-color: T.line;
+        VerticalLayout {
+            padding: 12px;
+            padding-left: 16px;
+            padding-right: 16px;
+            if Form.programs.length == 0: Note { text: root.empty; }
+            for name in Form.programs: GameRow {
+                name: name;
+                action: "Dodaj";
+                clicked => { root.picked(name); }
+            }
+        }
+    }
+}
+
 export component SettingsPanel inherits Rectangle {
     VerticalLayout {
         padding: 8px;
@@ -409,37 +448,9 @@ export component SettingsView inherits Rectangle {
                         clicked => { Form.change-game("forget", name); }
                     }
                 }
-                HorizontalLayout {
-                    alignment: start;
-                    Btn {
-                        text: Form.programs-state == "idle" ? "Dodaj z uruchomionych" : Form.programs-state == "loading" ? "Szukam…" : "Ukryj listę";
-                        icon: Form.programs-state == "ready" ? Icons.x : Icons.plus;
-                        enabled: Form.programs-state != "loading";
-                        clicked => {
-                            if (Form.programs-state == "ready") {
-                                Form.close-programs();
-                            } else {
-                                Form.find-programs();
-                            }
-                        }
-                    }
-                }
-                if Form.programs-state == "ready": Rectangle {
-                    background: T.card;
-                    border-radius: T.r2;
-                    border-width: 1px;
-                    border-color: T.line;
-                    VerticalLayout {
-                        padding: 12px;
-                        padding-left: 16px;
-                        padding-right: 16px;
-                        if Form.programs.length == 0: Note { text: "Nie znaleziono nowych programów. Uruchom grę i spróbuj ponownie."; }
-                        for name in Form.programs: GameRow {
-                            name: name;
-                            action: "Dodaj";
-                            clicked => { Form.change-game("add", name); }
-                        }
-                    }
+                ProgramPicker {
+                    empty: "Nie znaleziono nowych programów. Uruchom grę i spróbuj ponownie.";
+                    picked(name) => { Form.change-game("add", name); }
                 }
                 Head { text: "Pominięte programy"; }
                 if Form.ignored-games.length == 0: Note { text: "Brak. Gdy MedalCraft weźmie zwykły program za grę, wybierz „To nie jest gra” w menu nagrywania."; }
@@ -455,12 +466,31 @@ export component SettingsView inherits Rectangle {
                 Head { text: "Na nagraniu"; }
                 Row {
                     title: "Dźwięk gry";
-                    text: "„Tylko gra” pomija Discorda i muzykę. " + Form.game-audio-needs;
+                    text: "„Tylko gra” pomija muzykę i inne programy. " + Form.game-audio-needs;
                     Seg {
                         title: "Dźwięk gry";
                         model: ["Cały system", "Tylko gra", "Wyłączony"];
                         index <=> Form.game-audio;
                         picked => { Form.changed(); }
+                    }
+                }
+                Row {
+                    title: "Rozmowa";
+                    text: Form.voice == 2 || (Form.voice == 1 && Form.game-audio != 0) ? (Form.game-audio == 0 && !Form.voice-separable ? "Ten system nie umie jej pominąć, więc nagra się razem z grą. " + Form.game-audio-needs : "Nie będzie jej na nagraniu.") : !Form.voice-separable ? "Ten system nie umie jej oddzielić. " + Form.game-audio-needs : Form.voice == 1 ? "Zostaje w dźwięku gry. Wybierz, gdy na osobnej ścieżce słychać echo, np. przy Sonar lub VoiceMeeter." : "Głosy z Discorda trafiają na osobną ścieżkę i nie ma ich w dźwięku gry.";
+                    if Form.game-audio == 0: Seg {
+                        title: "Rozmowa";
+                        model: ["Osobno", "Razem z grą", "Wyłączona"];
+                        index <=> Form.voice;
+                        picked => { Form.changed(); }
+                    }
+                    if Form.game-audio != 0: Seg {
+                        title: "Rozmowa";
+                        model: ["Osobno", "Wyłączona"];
+                        index: Form.voice == 0 ? 0 : 1;
+                        picked(i) => {
+                            Form.voice = i == 0 ? 0 : 2;
+                            Form.changed();
+                        }
                     }
                 }
                 Row {
@@ -507,13 +537,30 @@ export component SettingsView inherits Rectangle {
                 }
                 Row {
                     title: "Jedna ścieżka w pliku";
-                    text: "Miesza grę i mikrofon przy zapisie. Ich głośności nie da się potem rozdzielić.";
+                    text: "Miesza grę, rozmowę i mikrofon przy zapisie. Potem nie da się ich rozdzielić.";
                     Switch {
                         label: "Jedna ścieżka w pliku";
                         on <=> Form.mix;
                         toggled => { Form.changed(); }
                     }
                 }
+                Rectangle { height: 14px; }
+                Head { text: "Programy do rozmów"; }
+                Rectangle { height: 6px; }
+                Note { text: Form.voice-programs.length == 0 ? "Brak, więc rozmowa nie jest oddzielana od gry." : "Ich dźwięk to rozmowa. Zmiany na tej liście działają od razu."; }
+                VerticalLayout {
+                    for name in Form.voice-programs: GameRow {
+                        name: name;
+                        action: "Usuń";
+                        clicked => { Form.change-game("no-voice", name); }
+                    }
+                }
+                Rectangle { height: 10px; }
+                ProgramPicker {
+                    empty: "Nie znaleziono nowych programów. Otwórz okno programu do rozmów i spróbuj ponownie.";
+                    picked(name) => { Form.change-game("voice", name); }
+                }
+                Rectangle { height: 14px; }
                 Head { text: "Sygnał zapisu"; }
                 Row {
                     title: "Dźwięk po zapisie klipu";

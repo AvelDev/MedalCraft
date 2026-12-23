@@ -1,7 +1,8 @@
 //! Mapping between `Settings` and the settings form (indices of combo boxes etc.).
 //! Pure code so it is unit-tested without building the GUI.
 use medalcraft_core::config::{
-    CloseAction, CodecChoice, EncoderChoice, GameAudio, OverlayPlace, Settings, TargetMode, Trigger,
+    AudioSettings, CloseAction, CodecChoice, EncoderChoice, GameAudio, OverlayPlace, Settings,
+    TargetMode, Trigger, VoiceAudio,
 };
 use std::path::PathBuf;
 
@@ -26,6 +27,8 @@ pub struct FormValues {
     pub auto_delete: bool,
     pub trash_days: i32,
     pub game_audio: i32,
+    /// 0 own track, 1 with the game, 2 left out
+    pub voice: i32,
     pub microphone: i32,
     pub noise_reduction: bool,
     pub mix_audio: bool,
@@ -98,6 +101,16 @@ fn offered(items: &[u32], value: u32) -> i32 {
         .unwrap_or(items.len()) as i32
 }
 
+/// What the settings do about the conversation. The one that decides by itself has no place
+/// in the form, so it is shown as what it decides.
+fn voice(s: &AudioSettings) -> i32 {
+    match (s.voice_audio, s.game_audio) {
+        (VoiceAudio::Separate, _) | (VoiceAudio::Auto, GameAudio::System) => 0,
+        (VoiceAudio::Together, GameAudio::System) => 1,
+        _ => 2,
+    }
+}
+
 fn clamp_i32(v: u32) -> i32 {
     i32::try_from(v).unwrap_or(i32::MAX)
 }
@@ -159,6 +172,7 @@ pub fn from_settings(
             &[GameAudio::System, GameAudio::Application, GameAudio::Off],
             &s.audio.game_audio,
         ),
+        voice: voice(&s.audio),
         microphone,
         noise_reduction: s.audio.noise_reduction,
         mix_audio: s.clips.mix_audio_on_export,
@@ -236,6 +250,13 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
         f.game_audio,
         GameAudio::System,
     );
+    if voice(&s.audio) != f.voice {
+        s.audio.voice_audio = pick(
+            &[VoiceAudio::Separate, VoiceAudio::Together, VoiceAudio::Off],
+            f.voice,
+            VoiceAudio::Auto,
+        );
+    }
     s.audio.microphone = match f.microphone {
         0 => "off".into(),
         1 => "default".into(),
@@ -294,6 +315,7 @@ mod tests {
         s.audio.game_audio = GameAudio::Off;
         s.audio.microphone = "{id-2}".into();
         s.audio.noise_reduction = true;
+        s.audio.voice_audio = VoiceAudio::Separate;
         s.community.server = "https://example.com/v1".into();
         s.community.project = "medalcraft".into();
         s.ui.community_preview = false;
@@ -317,6 +339,22 @@ mod tests {
         assert_eq!((f.resolution, f.game_audio, f.microphone), (0, 2, 3));
         let back = to_settings(&Settings::default(), &f, &mics());
         assert_eq!(back, s);
+    }
+
+    #[test]
+    fn the_conversation_stays_as_the_form_shows_it() {
+        let mut s = Settings::default();
+        let mut f = from_settings(&s, &[], 1);
+        assert_eq!(f.voice, 0);
+        f.game_audio = 1;
+        let both = to_settings(&s, &f, &[]);
+        assert_eq!(both.audio.voice_audio, VoiceAudio::Separate);
+        f.voice = 2;
+        let game = to_settings(&s, &f, &[]);
+        assert_eq!(game.audio.voice_audio, VoiceAudio::Auto);
+        assert!(!game.audio.voice_enabled());
+        s.audio.voice_audio = VoiceAudio::Together;
+        assert_eq!(from_settings(&s, &[], 1).voice, 1);
     }
 
     #[test]

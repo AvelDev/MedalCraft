@@ -374,6 +374,10 @@ fn probe(settings: &Settings) {
             "nie"
         }
     );
+    println!(
+        "Rozmowa na osobnej ścieżce: {}",
+        if r.voice_apart { "tak" } else { "nie" }
+    );
     for (id, name) in &r.microphones {
         println!("Mikrofon: {name}  [{id}]");
     }

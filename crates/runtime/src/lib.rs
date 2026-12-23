@@ -167,6 +167,8 @@ pub struct ProbeReport {
     pub encoders: Vec<(EncoderBackend, Vec<String>, bool)>,
     pub displays: Vec<displays::DisplayInfo>,
     pub per_application_audio: bool,
+    /// The conversation can be kept out of the track of the game.
+    pub voice_apart: bool,
     pub microphones: Vec<(String, String)>,
 }
 
@@ -176,6 +178,7 @@ pub fn probe(settings: &Settings) -> ProbeReport {
         encoders: Vec::new(),
         displays: displays::list_displays(),
         per_application_audio: false,
+        voice_apart: false,
         microphones: Vec::new(),
     };
     match locate_ffmpeg(settings) {
@@ -201,6 +204,7 @@ pub fn probe(settings: &Settings) -> ProbeReport {
             }
             if let Ok(caps) = audio_capturer(settings, &ffmpeg).capabilities() {
                 report.per_application_audio = caps.per_application;
+                report.voice_apart = caps.system_without;
             }
         }
         Err(e) => report.ffmpeg = Err(e.to_string()),

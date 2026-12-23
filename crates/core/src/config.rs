@@ -254,6 +254,16 @@ impl AudioSettings {
         wanted && self.voice_programs.iter().any(|p| !p.trim().is_empty())
     }
 
+    pub fn add_voice_program(&mut self, file: &str) {
+        self.forget_voice_program(file);
+        self.voice_programs.push(file.trim().to_owned());
+    }
+
+    pub fn forget_voice_program(&mut self, file: &str) {
+        self.voice_programs
+            .retain(|f| plain_name(f) != plain_name(file));
+    }
+
     pub fn microphone_enabled(&self) -> bool {
         !self.microphone.trim().is_empty() && !self.microphone.eq_ignore_ascii_case("off")
     }

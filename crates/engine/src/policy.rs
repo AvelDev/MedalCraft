@@ -141,11 +141,13 @@ pub fn everything_is_heard(settings: &Settings, routes: &[TrackRoute]) -> bool {
         })
 }
 
-/// A track with the conversation was wanted, but the system cannot make it.
+/// The conversation was wanted on its own track or not at all, but the system cannot do it.
 pub fn voice_is_missing(settings: &Settings, routes: &[TrackRoute]) -> bool {
     settings.capture.target != TargetMode::TestPattern
-        && settings.audio.voice_enabled()
-        && routes.iter().all(|r| r.track != TrackId::VOICE)
+        && match settings.audio.voice_audio {
+            VoiceAudio::Off => routes.iter().any(|r| r.source == AudioSource::SystemOutput),
+            _ => settings.audio.voice_enabled() && routes.iter().all(|r| r.track != TrackId::VOICE),
+        }
 }
 
 pub fn mux_options(settings: &Settings) -> MuxOptions {
@@ -269,6 +271,7 @@ mod tests {
         }
         // Nobody wanted the conversation: it is left out, not mixed into the game.
         s.audio.voice_audio = VoiceAudio::Off;
+        assert!(voice_is_missing(&s, &audio_routes(&s, None, None)));
         let r = audio_routes(&s, Some(&game()), Some(&caps));
         assert_eq!(r.len(), 1);
         assert_eq!(r[0].source, AudioSource::SystemWithout(voice.clone()));

@@ -193,6 +193,7 @@ impl Gui {
         f.set_auto_delete(v.auto_delete);
         f.set_trash_days(v.trash_days);
         f.set_game_audio(v.game_audio);
+        f.set_voice(v.voice);
         f.set_microphone(v.microphone);
         f.set_noise_reduction(v.noise_reduction);
         f.set_mix(v.mix_audio);
@@ -246,6 +247,7 @@ impl Gui {
             auto_delete: f.get_auto_delete(),
             trash_days: f.get_trash_days(),
             game_audio: f.get_game_audio(),
+            voice: f.get_voice(),
             microphone: f.get_microphone(),
             noise_reduction: f.get_noise_reduction(),
             mix_audio: f.get_mix(),
@@ -423,6 +425,7 @@ impl Gui {
         let names = |list: &[String]| model(list.iter().map(SharedString::from).collect());
         f.set_added_games(names(&self.settings.detection.extra_games));
         f.set_ignored_games(names(&self.settings.detection.ignored));
+        f.set_voice_programs(names(&self.settings.audio.voice_programs));
     }
 
     /// Saved and applied at once; other changes in the form keep waiting.
@@ -431,6 +434,8 @@ impl Gui {
         match action {
             "add" => updated.detection.add_game(file),
             "ignore" => updated.detection.ignore(file),
+            "voice" => updated.audio.add_voice_program(file),
+            "no-voice" => updated.audio.forget_voice_program(file),
             _ => updated.detection.forget(file),
         }
         if let Err(e) = settings_io::save(&self.config_path, &updated) {
@@ -448,6 +453,8 @@ impl Gui {
         let text = match action {
             "add" => format!("{file} to teraz gra."),
             "ignore" => format!("{file} nie uruchomi już nagrywania."),
+            "voice" => format!("Dźwięk z {file} to teraz rozmowa."),
+            "no-voice" => format!("Dźwięk z {file} nie jest już oddzielany."),
             _ => format!("{file}: decyduje MedalCraft."),
         };
         self.toast("ok", &text, None);
@@ -466,12 +473,20 @@ impl Gui {
         std::thread::spawn(|| {
             let found = medalcraft_platform::detection::running_programs();
             post(move |g| {
-                let known = &g.settings.detection.extra_games;
+                let known = [
+                    &g.settings.detection.extra_games,
+                    &g.settings.audio.voice_programs,
+                ];
                 let current = g.status.game_file.as_ref();
                 let new = found
                     .iter()
                     .filter(|f| Some(*f) != current)
-                    .filter(|f| !known.iter().any(|k| k.eq_ignore_ascii_case(f)))
+                    .filter(|f| {
+                        !known
+                            .into_iter()
+                            .flatten()
+                            .any(|k| k.eq_ignore_ascii_case(f))
+                    })
                     .map(SharedString::from);
                 let f = g.ui.global::<Form>();
                 f.set_programs(model(new.collect()));
@@ -673,6 +688,7 @@ pub fn probe(settings: Settings) {
         post(move |g| {
             let f = g.ui.global::<Form>();
             f.set_game_audio_needs(needs.into());
+            f.set_voice_separable(report.voice_apart);
             f.set_probe(lines.join("\n").into());
             let displays: Vec<SharedString> = report
                 .displays

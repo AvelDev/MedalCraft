@@ -1,7 +1,7 @@
 //! Polish texts built from engine data. Pure code.
 use chrono::{DateTime, Datelike, Local, NaiveDate, TimeZone};
 use medalcraft_core::{
-    audio::NO_GAME_SOUND,
+    audio::{NO_GAME_SOUND, NO_VOICE_TRACK, VOICE_IN_GAME},
     community::CommunityError,
     config::{Settings, StorageSettings},
     hotkey::{HotkeyAction, HotkeyOwner},
@@ -349,6 +349,11 @@ pub fn translate(message: &str) -> String {
             format!("{start} Teraz słychać: {playing}. {end}")
         };
     }
+    if let Some(others) = message.strip_prefix(VOICE_IN_GAME) {
+        return format!(
+            "Z dźwięku gry mogę pominąć tylko jeden program do rozmów. Nagrywa się z nią też: {others}."
+        );
+    }
     const PREFIXES: &[(&str, &str)] = &[
         (
             "not enough free disk space to save",
@@ -538,6 +543,10 @@ fn translate_cause(message: &str) -> String {
             "permission denied: the desktop ended the sharing",
             "Nie nagrywam, bo udostępnianie ekranu zostało zakończone. Wybierz „Zacznij nagrywać” w menu na górze okna, żeby wrócić do nagrywania.",
         ),
+        (
+            NO_VOICE_TRACK,
+            "Rozmowa nagrywa się razem z grą, bo tutaj nie da się jej oddzielić.",
+        ),
         ("gfxcapture", "Windows nie udostępnił obrazu okna."),
         ("network: ", "Brak połączenia z siecią."),
     ];
@@ -696,6 +705,11 @@ mod tests {
             "Nie znajduję dźwięku gry, więc go nie nagrywam. Teraz słychać: Discord, Firefox. \
              Możesz wybrać „Cały system” w Ustawienia → Dźwięk."
         );
+        assert_eq!(
+            translate(&format!("{VOICE_IN_GAME}Zoom")),
+            "Z dźwięku gry mogę pominąć tylko jeden program do rozmów. Nagrywa się z nią też: Zoom."
+        );
+        assert!(translate(NO_VOICE_TRACK).starts_with("Rozmowa nagrywa się razem z grą"));
         let silent = medalcraft_core::Error::backend("the microphone gave no sound");
         assert_eq!(
             translate(&silent.to_string()),

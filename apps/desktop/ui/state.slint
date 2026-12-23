@@ -374,6 +374,11 @@ export global Form {
     in-out property <int> game-audio;
     // What the system needs for the sound of the game alone
     in property <string> game-audio-needs;
+    // The conversation: 0 own track, 1 with the game, 2 left out
+    in-out property <int> voice;
+    // The system can keep it out of the track of the game.
+    in property <bool> voice-separable: true;
+    in property <[string]> voice-programs;
     in-out property <int> microphone;
     in-out property <bool> noise-reduction;
     // idle | listening | ready
@@ -410,7 +415,7 @@ export global Form {
     in property <string> programs-state: "idle";
     callback find-programs();
     callback close-programs();
-    // add | ignore | forget, program
+    // add | ignore | forget, or voice | no-voice for the programs for talking; program
     callback change-game(string, string);
     // Only where recordings can leave it out.
     in property <bool> overlay-ready;
