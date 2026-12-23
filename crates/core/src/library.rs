@@ -1,5 +1,9 @@
 //! Local clip library contract. Clips stay on disk; metadata is a sidecar, never remote.
-use crate::{Result, edit::ClipEdit, media::Clip};
+use crate::{
+    Result,
+    edit::ClipEdit,
+    media::{Clip, Sound},
+};
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -43,6 +47,8 @@ pub struct ClipRecord {
     pub duration_ms: u64,
     pub size_bytes: u64,
     pub audio_tracks: u32,
+    /// What the tracks hold, in the order of the file; empty when it is not known.
+    pub sounds: Vec<Sound>,
     /// Remote file id after a completed upload.
     pub remote_id: Option<String>,
     /// Public link, once the user asked for one.

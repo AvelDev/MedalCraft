@@ -12,7 +12,7 @@ use async_trait::async_trait;
 pub use medalcraft_core::media::ClipMuxer;
 use medalcraft_core::{
     Error, Result,
-    media::{Clip, Codec, EncodedPacket, MuxOptions, TrackId},
+    media::{Clip, Codec, EncodedPacket, MuxOptions, Sound, TrackId},
 };
 use std::{
     collections::BTreeMap,
@@ -37,11 +37,42 @@ impl FfmpegClipMuxer {
     }
 }
 
-/// Layout of a clip: one video track first, then audio tracks in TrackId order.
+/// Layout of a clip: one video track first, then the sound in the order of `Sound::ALL`.
 struct Plan {
     tracks: Vec<(TrackId, Codec)>,
     start: Duration,
     end: Duration,
+}
+
+/// Programs that play only one track play the first one, so the game goes first.
+pub(crate) fn sound_order(track: TrackId) -> (usize, TrackId) {
+    let place = Sound::ALL.iter().position(|s| s.track() == track);
+    (place.unwrap_or(Sound::ALL.len()), track)
+}
+
+/// What the file holds: with one mix there is only one track of sound.
+pub(crate) fn written_tracks(tracks: &[(TrackId, Codec)], options: &MuxOptions) -> Vec<TrackId> {
+    if options.mix_audio && tracks.len() > 2 {
+        return vec![tracks[0].0, TrackId::MIXED];
+    }
+    tracks.iter().map(|(id, _)| *id).collect()
+}
+
+/// An AAC frame of digital silence has 13 bytes with its header, or 28 with the name of the
+/// encoder. The quietest sound that can be heard needs more.
+const SILENT_FRAME: usize = 30;
+
+/// Nobody talked: a track of silence would only be in the way in the clip.
+fn without_silent_voice(mut packets: Vec<EncodedPacket>) -> Vec<EncodedPacket> {
+    let voice = |p: &EncodedPacket| p.track == TrackId::VOICE;
+    if packets
+        .iter()
+        .filter(|p| voice(p))
+        .all(|p| p.codec == Codec::Aac && p.data.len() <= SILENT_FRAME)
+    {
+        packets.retain(|p| !voice(p));
+    }
+    packets
 }
 
 fn plan(packets: &[EncodedPacket]) -> Result<Plan> {
@@ -66,7 +97,7 @@ fn plan(packets: &[EncodedPacket]) -> Result<Plan> {
         )));
     }
     let mut ordered: Vec<(TrackId, Codec)> = tracks.into_iter().collect();
-    ordered.sort_by_key(|(id, codec)| (!codec.is_video(), *id));
+    ordered.sort_by_key(|(id, codec)| (!codec.is_video(), sound_order(*id)));
     let start = packets
         .iter()
         .map(|p| p.dts.min(p.pts))
@@ -235,9 +266,12 @@ impl ClipMuxer for FfmpegClipMuxer {
         options: MuxOptions,
     ) -> Result<Clip> {
         let ffmpeg = self.ffmpeg.clone();
-        tokio::task::spawn_blocking(move || mux_blocking(&ffmpeg, &packets, &destination, &options))
-            .await
-            .map_err(|e| Error::backend(format!("mux task panicked: {e}")))?
+        tokio::task::spawn_blocking(move || {
+            let packets = without_silent_voice(packets);
+            mux_blocking(&ffmpeg, &packets, &destination, &options)
+        })
+        .await
+        .map_err(|e| Error::backend(format!("mux task panicked: {e}")))?
     }
 }
 
@@ -277,7 +311,7 @@ fn mux_blocking(
             .map(|()| Clip {
                 path: destination.to_path_buf(),
                 duration,
-                tracks: tracks.into_iter().map(|(id, _)| id).collect(),
+                tracks: written_tracks(&tracks, options),
             })
             .map_err(Error::from),
         (Err(e), _) => Err(match tail.summary() {
@@ -382,6 +416,31 @@ mod tests {
         let joined = ffmpeg_args(&tracks, &mixed, Path::new("out.mp4")).join(" ");
         assert!(joined.contains("[0:a:0][0:a:1]amix=inputs=2"));
         assert!(joined.ends_with("-y out.mp4"));
+    }
+
+    #[test]
+    fn a_silent_conversation_leaves_no_track() {
+        let clip = |voice: &[usize]| {
+            let mut packets = vec![
+                pkt(0, Codec::H264, 0, true, SPS_PPS_IDR),
+                pkt(1, Codec::Aac, 0, true, &[0; 13]),
+                pkt(2, Codec::Aac, 0, true, &[0; 13]),
+            ];
+            let voice = voice
+                .iter()
+                .map(|n| pkt(3, Codec::Aac, 5, true, &vec![1; *n]));
+            packets.extend(voice);
+            let left = without_silent_voice(packets);
+            plan(&left)
+                .unwrap()
+                .tracks
+                .iter()
+                .map(|t| t.0.0)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(clip(&[28, 13, 13]), [0, 1, 2]);
+        // The conversation goes between the game and the microphone.
+        assert_eq!(clip(&[28, 13, 33]), [0, 1, 3, 2]);
     }
 
     #[test]

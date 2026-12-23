@@ -9,7 +9,7 @@ use medalcraft_core::{
     Error, Result,
     edit::ClipEdit,
     library::{ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord, DiskSpace},
-    media::Clip,
+    media::{Clip, Sound},
 };
 use serde::{Deserialize, Serialize};
 use std::{
@@ -38,6 +38,7 @@ struct Sidecar {
     created_unix_ms: u64,
     duration_ms: u64,
     audio_tracks: u32,
+    sounds: Vec<Sound>,
     remote_id: Option<String>,
     link: Option<String>,
     favorite: bool,
@@ -417,6 +418,11 @@ impl FsClipLibrary {
         sidecar: Sidecar,
         thumbnail: Option<PathBuf>,
     ) -> ClipRecord {
+        let mut sounds = sidecar.sounds.clone();
+        // Older versions stored only the number of tracks of their recordings.
+        if sounds.is_empty() && sidecar.audio_tracks == 2 && !id.starts_with(IMPORT_FOLDER) {
+            sounds = Sound::unnamed(2);
+        }
         ClipRecord {
             foreign: Self::is_foreign(&sidecar),
             trashed_unix_ms: sidecar.trashed_unix_ms,
@@ -430,6 +436,7 @@ impl FsClipLibrary {
             duration_ms: sidecar.duration_ms,
             size_bytes,
             audio_tracks: sidecar.audio_tracks,
+            sounds,
             remote_id: sidecar.remote_id,
             link: sidecar.link,
             favorite: sidecar.favorite,
@@ -635,6 +642,7 @@ impl ClipLibrary for FsClipLibrary {
             },
             duration_ms: clip.duration.as_millis() as u64,
             audio_tracks: clip.tracks.len().saturating_sub(1) as u32,
+            sounds: clip.tracks.iter().filter_map(|t| Sound::of(*t)).collect(),
             ..Sidecar::default()
         };
         if let Err(e) = self.write_sidecar(&id, &sidecar) {
@@ -790,9 +798,7 @@ impl ClipLibrary for FsClipLibrary {
         let clip = Clip {
             path: destination,
             duration: Duration::from_millis(info.duration_ms),
-            tracks: (0..=info.audio_tracks)
-                .map(medalcraft_core::media::TrackId)
-                .collect(),
+            tracks: info.tracks(),
         };
         self.add(&clip, ClipMetadata::default()).await
     }

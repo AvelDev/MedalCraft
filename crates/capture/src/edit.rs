@@ -10,8 +10,8 @@ use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
     config::EncoderChoice,
-    edit::{ClipEdit, ClipEditor, RenderProgress, TextStyle},
-    media::{Clip, Codec, TrackId},
+    edit::{ClipEdit, ClipEditor, FADE_MS, RenderProgress, TextStyle},
+    media::{Clip, Codec, Sound, TrackId},
     video::{EncoderBackend, HardwareEncoder, select_encoder},
 };
 use std::{
@@ -19,7 +19,7 @@ use std::{
     io::{BufRead, BufReader},
     path::{Path, PathBuf},
     process::Stdio,
-    sync::OnceLock,
+    sync::{Arc, OnceLock},
     time::Duration,
 };
 use tokio_util::sync::CancellationToken;
@@ -33,7 +33,23 @@ pub struct MediaInfo {
     pub height: u32,
     pub fps: f32,
     pub audio_tracks: u32,
+    /// What the tracks of sound hold, in the order of the file. Tracks that nobody can tell
+    /// apart are left out at the end.
+    pub sounds: Vec<Sound>,
+    /// `sounds` comes from the names in the file.
+    pub named: bool,
     pub codec: String,
+}
+
+impl MediaInfo {
+    pub fn tracks(&self) -> Vec<TrackId> {
+        let sound = if self.named {
+            self.sounds.iter().map(|s| s.track()).collect()
+        } else {
+            vec![TrackId::MIXED; self.audio_tracks as usize]
+        };
+        [vec![TrackId::VIDEO], sound].concat()
+    }
 }
 
 /// Read stream data from `ffmpeg -i` (needs no ffprobe).
@@ -72,6 +88,8 @@ fn measure_duration(ffmpeg: &Ffmpeg, path: &Path) -> Result<u64> {
 fn parse_info(text: &str) -> Option<MediaInfo> {
     let mut info = MediaInfo::default();
     let mut in_video = false;
+    let mut in_audio = false;
+    let mut titles: Vec<String> = Vec::new();
     for line in text.lines().map(str::trim) {
         if let Some(rest) = line.strip_prefix("Duration: ") {
             let mut parts = rest.split([',', ' ']).next()?.split(':');
@@ -85,10 +103,20 @@ fn parse_info(text: &str) -> Option<MediaInfo> {
             if in_video && (degrees.abs() - 90.0).abs() < 1.0 {
                 (info.width, info.height) = (info.height, info.width);
             }
+        } else if let Some((_, name)) = line
+            .split_once(':')
+            .filter(|(key, _)| in_audio && ["title", "handler_name"].contains(&key.trim()))
+        {
+            // The first one that tells something; other programs keep only one of them.
+            if let Some(t) = titles.last_mut().filter(|t| t.is_empty()) {
+                *t = name.trim().to_owned();
+            }
         } else if line.starts_with("Stream #") {
             in_video = false;
-            if line.contains(" Audio: ") {
+            in_audio = line.contains(" Audio: ");
+            if in_audio {
                 info.audio_tracks += 1;
+                titles.push(String::new());
             } else if let Some((_, video)) = line.split_once(" Video: ")
                 && info.width == 0
                 && !line.contains("(attached pic)")
@@ -112,6 +140,7 @@ fn parse_info(text: &str) -> Option<MediaInfo> {
     if info.fps <= 0.0 {
         info.fps = 30.0; // Variable rate without an average.
     }
+    (info.sounds, info.named) = Sound::from_titles(&titles);
     (info.width > 0 && info.height > 0).then_some(info)
 }
 
@@ -132,6 +161,11 @@ pub fn crop_rect(edit: &ClipEdit, info: &MediaInfo) -> (u32, u32, u32, u32) {
     };
     let x = (w - cw.min(w)) * u32::from(edit.pan) / 100;
     (cw, ch, x, (h - ch.min(h)) / 2)
+}
+
+fn crop_size(edit: &ClipEdit, info: &MediaInfo) -> (u32, u32) {
+    let (w, h, _, _) = crop_rect(edit, info);
+    (w, h)
 }
 
 /// Largest even size with this aspect ratio inside the box; never larger than the source.
@@ -213,43 +247,79 @@ pub fn video_filters(
     chain.join(",")
 }
 
-/// Gains of the game and microphone tracks. A clip with one track has only the first.
-pub fn gains(edit: &ClipEdit) -> [f32; 2] {
-    let gain = |muted: bool, volume: u16| {
-        if muted {
-            0.0
-        } else {
-            f32::from(volume) / 100.0
-        }
-    };
-    [
-        gain(edit.game_muted, edit.game_volume),
-        gain(edit.mic_muted, edit.mic_volume),
-    ]
+/// The preview does the same: `Limiter` in the player of the application.
+const LIMITER: &str = "alimiter=limit=0.97:level=0:latency=1";
+
+/// Volumes of the parts of a track, the same as `medalcraft_core::edit::part_gain`.
+/// `start_ms` is the time in the clip at which the file is read.
+fn part_filter(edit: &ClipEdit, sound: Sound, start_ms: u64) -> String {
+    let at = |ms: u64| (ms as f64 - start_ms as f64) / 1000.0;
+    let fade = FADE_MS as f64 / 1000.0;
+    let (mut gain, mut places) = (String::from("st(0,1);"), Vec::new());
+    for p in edit.parts_of(sound) {
+        let (from, to) = (at(p.start_ms), at(p.end_ms));
+        gain.push_str(&format!(
+            "st(0,ld(0)+({:.2}-ld(0))*clip(1+min(t-({from:.3}),{to:.3}-t)/{fade},0,1));",
+            f64::from(p.volume) / 100.0
+        ));
+        // Whole blocks of samples go through the filter: some room on both sides.
+        places.push(format!("between(t,{:.3},{:.3})", from - 0.2, to + 0.2));
+    }
+    if places.is_empty() {
+        return String::new();
+    }
+    format!(
+        ",aeval='{gain}val(0)*ld(0)|{gain}val(1)*ld(0)':c=stereo:enable='{}'",
+        places.join("+")
+    )
 }
 
-/// Mix of all audible tracks labelled `[mix]`; `None` when the result is silent.
-fn audio_filters(edit: &ClipEdit, tracks: u32) -> Option<String> {
-    let gains = gains(edit);
-    let audible: Vec<(u32, f32)> = (0..tracks)
-        .map(|i| (i, gains[(i as usize).min(1)]))
-        .filter(|(_, g)| *g > 0.0)
+/// The sound of a finished file.
+struct SoundGraph {
+    filters: String,
+    /// Label in the graph and what the track holds; `None` for a mix.
+    outputs: Vec<(String, Option<Sound>)>,
+}
+
+/// Audible tracks only: one mix, or one output for each. No outputs = no sound at all.
+fn audio_filters(edit: &ClipEdit, sounds: &[Sound]) -> SoundGraph {
+    let audible: Vec<(usize, Sound)> = sounds
+        .iter()
+        .copied()
+        .enumerate()
+        .filter(|(_, s)| edit.gain(*s) > 0.0)
         .collect();
-    if audible.is_empty() {
-        return None;
+    let mut chains: Vec<String> = Vec::new();
+    let apart = edit.separate_tracks || audible.len() == 1;
+    for (i, sound) in &audible {
+        let end = if apart {
+            format!(",{LIMITER}")
+        } else {
+            String::new()
+        };
+        chains.push(format!(
+            "[0:a:{i}]aformat=channel_layouts=stereo,volume={:.2}{}{end}[a{i}]",
+            edit.gain(*sound),
+            part_filter(edit, *sound, edit.start_ms)
+        ));
     }
-    let mut graph = String::new();
-    for (i, g) in &audible {
-        graph.push_str(&format!("[0:a:{i}]volume={g:.2}[a{i}];"));
+    let labels = audible.iter().map(|(i, _)| format!("[a{i}]"));
+    let outputs = if apart {
+        labels.zip(audible.iter().map(|(_, s)| Some(*s))).collect()
+    } else if audible.is_empty() {
+        Vec::new()
+    } else {
+        chains.push(format!(
+            "{}amix=inputs={}:normalize=0:duration=longest,{LIMITER}[mix]",
+            labels.collect::<String>(),
+            audible.len()
+        ));
+        vec![("[mix]".to_owned(), None)]
+    };
+    SoundGraph {
+        filters: chains.join(";"),
+        outputs,
     }
-    for (i, _) in &audible {
-        graph.push_str(&format!("[a{i}]"));
-    }
-    graph.push_str(&format!(
-        "amix=inputs={}:normalize=0:duration=longest,alimiter=limit=0.97:level=0[mix]",
-        audible.len()
-    ));
-    Some(graph)
 }
 
 fn seconds(ms: u64) -> String {
@@ -402,13 +472,13 @@ pub fn waveform(
 
 pub struct FfmpegClipEditor {
     ffmpeg: Ffmpeg,
-    probe: FfmpegEncoderProbe,
+    probe: Arc<FfmpegEncoderProbe>,
 }
 
 impl FfmpegClipEditor {
     pub fn new(ffmpeg: Ffmpeg) -> Self {
         Self {
-            probe: FfmpegEncoderProbe::new(ffmpeg.clone()),
+            probe: Arc::new(FfmpegEncoderProbe::new(ffmpeg.clone())),
             ffmpeg,
         }
     }
@@ -425,37 +495,64 @@ impl FfmpegClipEditor {
         source: &Path,
         edit: &ClipEdit,
         info: &MediaInfo,
-        encoder: &str,
+        encoder: Option<&str>,
         destination: &Path,
     ) -> Result<Vec<OsString>> {
-        let (cw, ch, _, _) = crop_rect(edit, info);
+        let sound = audio_filters(edit, &info.sounds);
+        let mut args = os(["-loglevel", "error", "-nostdin", "-y"]);
+        let mut graph = Vec::new();
+        if encoder.is_some() {
+            args.extend(os(["-ss", &seconds(edit.start_ms)]));
+            args.extend(os(["-t", &seconds(edit.length_ms())]));
+            graph.push(format!(
+                "[0:v:0]{}[v]",
+                video_filters(edit, info, crop_size(edit, info), edit.start_ms)
+            ));
+        }
+        args.push("-i".into());
+        args.push(source.into());
+        graph.extend(Some(sound.filters).filter(|f| !f.is_empty()));
+        if !graph.is_empty() {
+            args.extend(os(["-filter_complex", &graph.join(";")]));
+        }
+        args.extend(os([
+            "-map",
+            if encoder.is_some() { "[v]" } else { "0:v:0" },
+        ]));
+        for (i, (label, holds)) in sound.outputs.iter().enumerate() {
+            args.extend(os(["-map", label]));
+            if let Some(s) = holds.filter(|_| info.named || edit.separate_tracks) {
+                for key in ["title", "handler_name"] {
+                    args.push(format!("-metadata:s:a:{i}").into());
+                    args.push(format!("{key}={}", s.title()).into());
+                }
+            }
+        }
+        args.extend(os(["-c:a", "aac", "-b:a", "192k"]));
+        if let Some(encoder) = encoder {
+            args.extend(Self::picture_arguments(source, edit, info, encoder)?);
+        } else {
+            args.extend(os(["-c:v", "copy"]));
+        }
+        args.extend(os(["-movflags", "+faststart", "-progress", "pipe:1"]));
+        args.extend(os(["-f", "mp4"]));
+        args.push(destination.into());
+        Ok(args)
+    }
+
+    fn picture_arguments(
+        source: &Path,
+        edit: &ClipEdit,
+        info: &MediaInfo,
+        encoder: &str,
+    ) -> Result<Vec<OsString>> {
+        let (cw, ch) = crop_size(edit, info);
         // Keep the source quality per pixel, with headroom for the second generation.
         let source_rate = std::fs::metadata(source)?.len() * 8000 / info.duration_ms.max(1);
         let area = u64::from(cw) * u64::from(ch) * 100
             / (u64::from(info.width) * u64::from(info.height)).max(1);
         let rate = (source_rate * area / 100 * 6 / 5).clamp(2_000_000, 100_000_000);
-        let mut graph = format!(
-            "[0:v:0]{}[v]",
-            video_filters(edit, info, (cw, ch), edit.start_ms)
-        );
-        let audio = audio_filters(edit, info.audio_tracks);
-        if let Some(a) = &audio {
-            graph.push(';');
-            graph.push_str(a);
-        }
-        let mut args = os(["-loglevel", "error", "-nostdin", "-y", "-ss"]);
-        args.push(seconds(edit.start_ms).into());
-        args.push("-t".into());
-        args.push(seconds(edit.length_ms()).into());
-        args.push("-i".into());
-        args.push(source.into());
-        args.push("-filter_complex".into());
-        args.push(graph.into());
-        args.extend(os(["-map", "[v]"]));
-        if audio.is_some() {
-            args.extend(os(["-map", "[mix]", "-c:a", "aac", "-b:a", "192k"]));
-        }
-        args.extend(os(["-c:v", encoder, "-pix_fmt", "yuv420p"]));
+        let mut args = os(["-c:v", encoder, "-pix_fmt", "yuv420p"]);
         for (flag, value) in [
             ("-b:v", rate),
             ("-maxrate", rate * 3 / 2),
@@ -464,15 +561,6 @@ impl FfmpegClipEditor {
             args.push(flag.into());
             args.push(value.to_string().into());
         }
-        args.extend(os([
-            "-movflags",
-            "+faststart",
-            "-progress",
-            "pipe:1",
-            "-f",
-            "mp4",
-        ]));
-        args.push(destination.into());
         Ok(args)
     }
 
@@ -535,11 +623,17 @@ impl ClipEditor for FfmpegClipEditor {
         cancel: CancellationToken,
     ) -> Result<Clip> {
         let ffmpeg = self.ffmpeg.clone();
-        // The first call probes real encoders, which takes a moment.
-        let encoder = tokio::task::block_in_place(|| Self::encoder(&self.probe))?;
+        let probe = Arc::clone(&self.probe);
         tokio::task::spawn_blocking(move || {
             let info = inspect(&ffmpeg, &source)?;
             let edit = edit.clamped(info.duration_ms);
+            // Without a change of the picture only the sound is made again: fast and lossless.
+            let encoder = if edit.keeps_picture(info.duration_ms) {
+                None
+            } else {
+                // The first call probes real encoders, which takes a moment.
+                Some(Self::encoder(&probe)?)
+            };
             let part = destination.with_extension("part");
             let args = Self::arguments(&source, &edit, &info, encoder, &part)?;
             let result = Self::run(&ffmpeg, args, edit.length_ms(), &progress, &cancel)
@@ -549,9 +643,12 @@ impl ClipEditor for FfmpegClipEditor {
                 return Err(e);
             }
             let mut tracks = vec![TrackId::VIDEO];
-            if audio_filters(&edit, info.audio_tracks).is_some() {
-                tracks.push(TrackId::GAME_AUDIO);
-            }
+            let known = info.named || edit.separate_tracks;
+            let sound = audio_filters(&edit, &info.sounds).outputs.into_iter();
+            tracks
+                .extend(sound.map(|(_, holds)| {
+                    holds.filter(|_| known).map_or(TrackId::MIXED, Sound::track)
+                }));
             Ok(Clip {
                 path: destination,
                 duration: Duration::from_millis(edit.length_ms()),
@@ -567,7 +664,6 @@ impl ClipEditor for FfmpegClipEditor {
 mod tests {
     use super::*;
     use medalcraft_core::edit::{Ratio, TextOverlay};
-    use std::sync::Arc;
 
     fn hd() -> MediaInfo {
         MediaInfo {
@@ -576,6 +672,8 @@ mod tests {
             height: 1080,
             fps: 60.0,
             audio_tracks: 2,
+            sounds: Sound::unnamed(2),
+            named: false,
             codec: "h264".into(),
         }
     }
@@ -600,6 +698,23 @@ mod tests {
 ";
         let i = parse_info(phone).unwrap();
         assert_eq!((i.width, i.height, i.audio_tracks), (1080, 1920, 1));
+        let named = "Stream #0:0: Video: h264, yuv420p, 1920x1080, 60 fps
+      Metadata:
+        handler_name    : VideoHandler
+  Stream #0:1: Audio: aac (LC), 48000 Hz, stereo
+      Metadata:
+        title           : Rozmowa
+        handler_name    : SoundHandler
+  Stream #0:2: Audio: aac (LC), 48000 Hz, stereo
+      Metadata:
+        handler_name    : Gra
+";
+        let i = parse_info(named).unwrap();
+        assert_eq!(i.sounds, [Sound::Voice, Sound::Game]);
+        assert_eq!(
+            i.tracks(),
+            [TrackId::VIDEO, TrackId::VOICE, TrackId::GAME_AUDIO]
+        );
     }
 
     #[test]
@@ -616,12 +731,142 @@ mod tests {
     #[test]
     fn silent_mix_has_no_audio() {
         let mut e = ClipEdit::whole(1);
-        assert!(audio_filters(&e, 2).unwrap().contains("inputs=2"));
+        let outputs = |e: &ClipEdit| -> Vec<Option<Sound>> {
+            let made = audio_filters(e, &Sound::ALL).outputs.into_iter();
+            made.map(|(_, holds)| holds).collect()
+        };
+        assert_eq!(outputs(&e), [None]);
+        e.separate_tracks = true;
+        assert_eq!(outputs(&e), Sound::ALL.map(Some));
         e.mic_muted = true;
-        assert!(audio_filters(&e, 2).unwrap().contains("inputs=1"));
+        e.voice_volume = 0;
+        assert_eq!(outputs(&e), [Some(Sound::Game)]);
+        e.separate_tracks = false;
+        assert_eq!(outputs(&e), [Some(Sound::Game)]);
         e.game_volume = 0;
-        assert!(audio_filters(&e, 2).is_none());
-        assert!(audio_filters(&ClipEdit::whole(1), 0).is_none());
+        assert!(outputs(&e).is_empty());
+        assert!(audio_filters(&ClipEdit::whole(1), &[]).outputs.is_empty());
+    }
+
+    async fn rendered(editor: &FfmpegClipEditor, from: &Path, edit: &ClipEdit, to: &Path) -> Clip {
+        let (from, to, edit) = (from.into(), to.into(), edit.clone());
+        let progress: RenderProgress = Arc::new(|_| {});
+        let made = editor.render(from, edit, to, progress, CancellationToken::new());
+        made.await.unwrap()
+    }
+
+    /// Left channel of a track.
+    fn pcm(ffmpeg: &Ffmpeg, path: &Path, track: usize) -> Vec<f32> {
+        let mut args = os(["-loglevel", "error", "-nostdin", "-i"]);
+        args.push(path.into());
+        args.extend(os([
+            "-map",
+            &format!("0:a:{track}"),
+            "-ac",
+            "1",
+            "-ar",
+            "48000",
+        ]));
+        args.extend(os(["-f", "f32le", "-"]));
+        let bytes = ffmpeg.run(args).unwrap();
+        let samples = bytes.as_chunks::<4>().0.iter();
+        samples.map(|b| f32::from_le_bytes(*b)).collect()
+    }
+
+    fn tone(samples: &[f32], hz: f32) -> f32 {
+        let (mut re, mut im) = (0.0, 0.0);
+        for (i, s) in samples.iter().enumerate() {
+            let a = std::f32::consts::TAU * hz * i as f32 / 48_000.0;
+            re += s * a.cos();
+            im += s * a.sin();
+        }
+        2.0 * re.hypot(im) / samples.len() as f32
+    }
+
+    /// Three named tracks: louder, quieter and silent parts, apart and in one mix.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn renders_parts_of_tracks() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("source.mp4");
+        let command = "-loglevel error -y -f lavfi -i testsrc2=s=320x180:r=30:d=6 \
+            -f lavfi -i sine=440:r=48000:d=6 -f lavfi -i sine=1000:r=48000:d=6 \
+            -f lavfi -i sine=2500:r=48000:d=6 -map 0 -map 1 -map 2 -map 3 \
+            -metadata:s:a:0 handler_name=Gra -metadata:s:a:1 handler_name=Rozmowa \
+            -metadata:s:a:2 handler_name=Mikrofon -pix_fmt yuv420p -c:v mpeg4 -c:a aac -b:a 192k";
+        let mut args: Vec<OsString> = command.split_whitespace().map(Into::into).collect();
+        args.push(source.clone().into());
+        ffmpeg.run(args).unwrap();
+        let info = inspect(&ffmpeg, &source).unwrap();
+        assert_eq!((&info.sounds[..], info.named), (&Sound::ALL[..], true));
+
+        let part = |start_ms, end_ms, volume| medalcraft_core::edit::VolumePart {
+            sound: Sound::Voice,
+            start_ms,
+            end_ms,
+            volume,
+        };
+        let mut edit = ClipEdit::whole(info.duration_ms);
+        edit.volume_parts = vec![part(2_000, 3_000, 0), part(4_000, 5_000, 150)];
+        edit.separate_tracks = true;
+        let editor = FfmpegClipEditor::new(ffmpeg.clone());
+        let apart = dir.path().join("apart.mp4");
+        let clip = rendered(&editor, &source, &edit, &apart).await;
+        assert_eq!(clip.tracks, info.tracks());
+        let made = inspect(&ffmpeg, &apart).unwrap();
+        // The picture is the same, not a new one.
+        assert_eq!((&made.sounds, made.codec.as_str()), (&info.sounds, "mpeg4"));
+        let voice = pcm(&ffmpeg, &apart, 1);
+        let at = |ms: usize| tone(&voice[ms * 48..ms * 48 + 4_800], 1_000.0);
+        for (ms, level) in [
+            (1_000, 0.125),
+            (2_100, 0.0),
+            (2_850, 0.0),
+            (3_200, 0.125),
+            (4_400, 0.1875),
+        ] {
+            assert!((at(ms) - level).abs() < 0.004, "{ms}: {}", at(ms));
+        }
+        // No click at the edges: nothing but the tone, also in the 40 ms around them.
+        for ms in [1_975, 2_995, 3_975, 4_995] {
+            let around = &voice[ms * 48..(ms + 30) * 48];
+            let steepest = around
+                .windows(2)
+                .map(|w| (w[1] - w[0]).abs())
+                .fold(0.0, f32::max);
+            assert!(
+                steepest < 0.19 * std::f32::consts::TAU / 48.0 * 1.15,
+                "{ms}: {steepest}"
+            );
+        }
+        assert!((tone(&pcm(&ffmpeg, &apart, 0)[110_000..120_000], 440.0) - 0.125).abs() < 0.004);
+
+        // The same edit as one mix, cut and with a new picture.
+        edit.separate_tracks = false;
+        edit.start_ms = 1_500;
+        edit.mic_muted = true;
+        let mix = dir.path().join("mix.mp4");
+        assert_eq!(
+            rendered(&editor, &source, &edit, &mix).await.tracks,
+            [TrackId::VIDEO, TrackId::MIXED]
+        );
+        assert_eq!(inspect(&ffmpeg, &mix).unwrap().audio_tracks, 1);
+        let mix = pcm(&ffmpeg, &mix, 0);
+        let at = |ms: usize, hz| tone(&mix[(ms - 1_500) * 48..(ms - 1_500) * 48 + 4_800], hz);
+        assert!((at(1_700, 1_000.0) - 0.125).abs() < 0.004);
+        assert!(at(2_050, 1_000.0) < 0.002 && at(2_900, 1_000.0) < 0.002);
+        assert!((at(3_050, 1_000.0) - 0.125).abs() < 0.004);
+        assert!((at(2_500, 440.0) - 0.125).abs() < 0.004 && at(2_500, 2_500.0) < 0.002);
+
+        // Without any change several tracks still become one, for programs that play the first.
+        let all = dir.path().join("all.mp4");
+        rendered(&editor, &source, &ClipEdit::whole(info.duration_ms), &all).await;
+        let all = pcm(&ffmpeg, &all, 0);
+        for hz in [440.0, 1_000.0, 2_500.0] {
+            assert!((tone(&all[48_000..96_000], hz) - 0.125).abs() < 0.004);
+        }
     }
 
     /// Runs only where FFmpeg is installed.
@@ -701,30 +946,14 @@ mod tests {
             )
             .await
             .unwrap();
-        let mut args = os(["-loglevel", "error", "-nostdin", "-i"]);
-        args.push(mixed.into());
-        args.extend(os(["-ac", "1", "-ar", "48000", "-f", "f32le", "-"]));
-        let pcm = ffmpeg.run(args).unwrap();
-        let samples: Vec<f32> = pcm
-            .as_chunks::<4>()
-            .0
-            .iter()
-            .skip(12_000)
-            .take(48_000)
-            .map(|b| f32::from_le_bytes(*b))
-            .collect();
-        let tone = |hz: f32| {
-            let (mut re, mut im) = (0.0, 0.0);
-            for (i, s) in samples.iter().enumerate() {
-                let a = std::f32::consts::TAU * hz * i as f32 / 48_000.0;
-                re += s * a.cos();
-                im += s * a.sin();
-            }
-            2.0 * re.hypot(im) / samples.len() as f32
-        };
+        let samples = &pcm(&ffmpeg, &mixed, 0)[12_000..60_000];
         // lavfi's sine has an amplitude of 1/8.
-        assert!((tone(440.0) - 0.0625).abs() < 0.01, "{}", tone(440.0));
-        assert!(tone(880.0) < 0.002, "{}", tone(880.0));
+        assert!(
+            (tone(samples, 440.0) - 0.0625).abs() < 0.01,
+            "{}",
+            tone(samples, 440.0)
+        );
+        assert!(tone(samples, 880.0) < 0.002, "{}", tone(samples, 880.0));
 
         let cancelled = CancellationToken::new();
         cancelled.cancel();

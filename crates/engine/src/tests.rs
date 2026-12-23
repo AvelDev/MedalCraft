@@ -137,6 +137,7 @@ impl AudioCapturer for FakeAudio {
         Ok(AudioCapabilities {
             per_application: true,
             process_tree: true,
+            system_without: false,
             separate_tracks: true,
         })
     }

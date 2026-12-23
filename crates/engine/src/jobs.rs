@@ -59,11 +59,16 @@ pub(crate) enum Job {
     },
 }
 
-/// Edit applied to files that leave the library; `None` = the original is fine.
+/// Edit applied to files that leave the library; `None` = the original is fine. Players and
+/// Discord play only the first track, so several tracks leave as one mix.
 fn pending_edit(clip: &ClipRecord) -> Option<ClipEdit> {
-    clip.edit
+    let mut edit = clip
+        .edit
         .clone()
-        .filter(|e| clip.duration_ms == 0 || !e.is_noop(clip.duration_ms))
+        .unwrap_or_else(|| ClipEdit::whole(clip.duration_ms));
+    edit.separate_tracks = false;
+    let changed = clip.edit.is_some() && (clip.duration_ms == 0 || !edit.is_noop(clip.duration_ms));
+    (changed || clip.sounds.len() > 1).then_some(edit)
 }
 
 impl Engine {
@@ -180,7 +185,8 @@ impl Engine {
             return;
         }
         let tx = self.jobs_tx.clone();
-        let ready = match pending_edit(&clip) {
+        let edit = pending_edit(&clip);
+        let ready = match edit {
             None => Some(clip.path.clone()),
             Some(_) => Some(self.library.render_path(id)).filter(|p| p.is_file()),
         };
@@ -207,7 +213,7 @@ impl Engine {
             return;
         }
         tokio::spawn(async move {
-            let edit = clip.edit.unwrap_or_default();
+            let edit = edit.unwrap_or_default();
             let result = editor
                 .render(clip.path, edit, destination, progress, cancel)
                 .await

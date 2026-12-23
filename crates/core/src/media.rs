@@ -22,6 +22,65 @@ impl TrackId {
     pub const VIDEO: TrackId = TrackId(0);
     pub const GAME_AUDIO: TrackId = TrackId(1);
     pub const MICROPHONE: TrackId = TrackId(2);
+    pub const VOICE: TrackId = TrackId(3);
+    /// One track made of several, or a track of an unknown file.
+    pub const MIXED: TrackId = TrackId(9);
+}
+
+/// What a track of sound holds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Sound {
+    Game,
+    /// Programs for talking, Discord for example.
+    Voice,
+    Microphone,
+}
+
+impl Sound {
+    /// In the order of the tracks in a file.
+    pub const ALL: [Sound; 3] = [Self::Game, Self::Voice, Self::Microphone];
+
+    pub fn track(self) -> TrackId {
+        match self {
+            Self::Game => TrackId::GAME_AUDIO,
+            Self::Voice => TrackId::VOICE,
+            Self::Microphone => TrackId::MICROPHONE,
+        }
+    }
+
+    pub fn of(track: TrackId) -> Option<Self> {
+        Self::ALL.into_iter().find(|s| s.track() == track)
+    }
+
+    /// Name of the track in the file. Players show it, and it tells the tracks apart later.
+    pub fn title(self) -> &'static str {
+        match self {
+            Self::Game => "Gra",
+            Self::Voice => "Rozmowa",
+            Self::Microphone => "Mikrofon",
+        }
+    }
+
+    /// Tracks of a file from their names, and whether the names say what they are. Without
+    /// such names it is the game first and the microphone second, as in the older versions.
+    pub fn from_titles(titles: &[String]) -> (Vec<Self>, bool) {
+        let named: Option<Vec<Self>> = titles
+            .iter()
+            .map(|t| Self::ALL.into_iter().find(|s| s.title() == t))
+            .collect();
+        if let Some(found) = named
+            .filter(|f| !f.is_empty() && f.iter().enumerate().all(|(i, s)| !f[..i].contains(s)))
+        {
+            return (found, true);
+        }
+        let old = !titles.is_empty() && titles.iter().all(|t| t == "Game" || t == "Microphone");
+        (Self::unnamed(titles.len()), old)
+    }
+
+    pub fn unnamed(count: usize) -> Vec<Self> {
+        [Self::Game, Self::Microphone][..count.min(2)].to_vec()
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -110,4 +169,37 @@ pub trait StreamRecorder: Send + Sync {
     ) -> Result<()>;
     /// Finish a file whose writer was killed.
     fn repair(&self, path: &Path) -> Result<Clip>;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tells_tracks_apart_by_their_names() {
+        use Sound::*;
+        let read =
+            |t: &[&str]| Sound::from_titles(&t.iter().map(|t| t.to_string()).collect::<Vec<_>>());
+        assert_eq!(
+            read(&["Mikrofon", "Gra", "Rozmowa"]),
+            (vec![Microphone, Game, Voice], true)
+        );
+        assert_eq!(read(&["Rozmowa"]), (vec![Voice], true));
+        assert_eq!(
+            read(&["Game", "Microphone"]),
+            (vec![Game, Microphone], true)
+        );
+        // Somebody else's file, or names that do not tell the tracks apart.
+        for other in [
+            ["SoundHandler", "x", "y"],
+            ["Gra", "Gra", "Mikrofon"],
+            ["Gra", "", ""],
+        ] {
+            assert_eq!(read(&other), (vec![Game, Microphone], false), "{other:?}");
+        }
+        assert_eq!(read(&[]), (vec![], false));
+        for s in Sound::ALL {
+            assert_eq!(Sound::of(s.track()), Some(s));
+        }
+    }
 }

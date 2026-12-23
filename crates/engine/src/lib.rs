@@ -15,7 +15,7 @@ pub use jobs::RenderStatus;
 use jobs::{Job, Purpose, Render};
 use medalcraft_core::{
     Error, Result,
-    audio::{AudioCapabilities, AudioCapturer, AudioEncoder, TrackRoute},
+    audio::{AudioCapabilities, AudioCapturer, AudioEncoder, NO_VOICE_TRACK, TrackRoute},
     clock::SessionClock,
     config::Settings,
     detection::{GameDetector, GameEvent, ProcessInfo},
@@ -354,6 +354,8 @@ pub struct Engine {
     manual: Option<bool>,
     restart_at: Option<Instant>,
     backoff: Duration,
+    /// The user knows that there is no track with the conversation.
+    voice_warned: bool,
     encoder_caps: Option<Vec<EncoderCapability>>,
     audio_caps: Option<AudioCapabilities>,
     save_tx: mpsc::Sender<Saved>,
@@ -459,6 +461,7 @@ impl Engine {
             manual: None,
             restart_at: None,
             backoff: Duration::from_secs(2),
+            voice_warned: false,
             encoder_caps: None,
             audio_caps: None,
             save_tx,
@@ -998,6 +1001,11 @@ impl Engine {
                 "it is not supported here"
             };
             self.warn(format!("recording the sound of the whole system: {why}"));
+        }
+        if policy::voice_is_missing(&self.settings, &routes)
+            && !std::mem::replace(&mut self.voice_warned, true)
+        {
+            self.warn(NO_VOICE_TRACK.into());
         }
         if !routes.is_empty() {
             let count = routes.len();

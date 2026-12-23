@@ -25,6 +25,14 @@ pub fn no_test_output(id: &str) -> String {
 /// interface knows this text.
 pub const NO_GAME_SOUND: &str = "no sound of the game was found; playing now: ";
 
+/// The system gives no track with the conversation. The user interface knows this text.
+pub const NO_VOICE_TRACK: &str =
+    "the conversation is recorded together with the game: it cannot be separated here";
+
+/// Several programs for talking play at once and the system can leave out only one; the
+/// names of those that got into the track of the game follow. The user interface knows this.
+pub const VOICE_IN_GAME: &str = "only one voice program can be left out; also in the game track: ";
+
 #[derive(Clone, Debug)]
 pub struct AudioStream {
     pub id: String,
@@ -40,6 +48,10 @@ pub enum AudioSource {
     },
     /// Loopback of the default output device (everything the user hears).
     SystemOutput,
+    /// Everything the user hears except the programs with these file names.
+    SystemWithout(Vec<String>),
+    /// All running programs with these file names, now or later. Silence while there are none.
+    Programs(Vec<String>),
     /// "default" or a backend device identifier.
     Microphone(String),
     /// Synthetic sine; diagnostics and headless tests.
@@ -75,6 +87,8 @@ impl AudioPacket {
 pub struct AudioCapabilities {
     pub per_application: bool,
     pub process_tree: bool,
+    /// `AudioSource::SystemWithout` works.
+    pub system_without: bool,
     pub separate_tracks: bool,
 }
 

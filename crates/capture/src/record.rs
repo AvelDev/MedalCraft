@@ -6,7 +6,7 @@ use crate::{
     bitstream,
     edit::inspect,
     ffmpeg::{Ffmpeg, StderrTail},
-    mux::stream_args,
+    mux::{sound_order, stream_args, written_tracks},
     ts::{
         self,
         mux::{EsConfig, MuxPacket, TsMuxer},
@@ -82,6 +82,7 @@ struct Part {
     stderr: Option<JoinHandle<()>>,
     path: PathBuf,
     tracks: Vec<(TrackId, Codec)>,
+    written: Vec<TrackId>,
     muxer: TsMuxer,
     parameter_sets: Vec<u8>,
     start: Duration,
@@ -149,6 +150,7 @@ impl Part {
             sound: BTreeMap::new(),
             unknown_track: false,
             buffer: Vec::new(),
+            written: written_tracks(&tracks, options),
             tracks,
         })
     }
@@ -245,7 +247,7 @@ impl Part {
         let mut clip = Clip {
             path: self.path,
             duration: self.end.saturating_sub(self.start),
-            tracks: self.tracks.iter().map(|(id, _)| *id).collect(),
+            tracks: self.written,
         };
         if status.is_ok_and(|s| s.success()) {
             return (Some(clip), Ok(()));
@@ -317,6 +319,7 @@ impl Waiting {
             .collect();
         let mut tracks = vec![(key.track, key.codec)];
         tracks.extend(sound);
+        tracks[1..].sort_by_key(|(id, _)| sound_order(*id));
         tracks
     }
 }
@@ -427,7 +430,7 @@ impl StreamRecorder for FfmpegRecorder {
         Ok(Clip {
             path: path.to_path_buf(),
             duration: Duration::from_millis(info.duration_ms),
-            tracks: (0..=info.audio_tracks).map(TrackId).collect(),
+            tracks: info.tracks(),
         })
     }
 }

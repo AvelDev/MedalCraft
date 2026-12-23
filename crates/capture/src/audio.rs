@@ -401,6 +401,7 @@ impl AudioCapturer for TestToneAudioCapturer {
         Ok(AudioCapabilities {
             per_application: false,
             process_tree: false,
+            system_without: false,
             separate_tracks: true,
         })
     }
@@ -499,7 +500,9 @@ pub fn pulse_inputs(source: &AudioSource) -> Result<Vec<String>> {
         AudioSource::SystemOutput => "@DEFAULT_MONITOR@".to_owned(),
         AudioSource::Microphone(name) if name == "default" => "default".to_owned(),
         AudioSource::Microphone(name) => name.clone(),
-        AudioSource::Application { .. } => {
+        AudioSource::Application { .. }
+        | AudioSource::Programs(_)
+        | AudioSource::SystemWithout(_) => {
             return Err(Error::unsupported(
                 "PulseAudio has no sound of one application",
             ));
@@ -639,6 +642,7 @@ impl AudioCapturer for FfmpegAudioCapturer {
         Ok(AudioCapabilities {
             per_application: false,
             process_tree: false,
+            system_without: false,
             separate_tracks: true,
         })
     }

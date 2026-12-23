@@ -1,6 +1,9 @@
 //! Non-destructive clip edits. The source file never changes; an edit is stored next to the
 //! clip and applied when a finished file is rendered.
-use crate::{Result, media::Clip};
+use crate::{
+    Result,
+    media::{Clip, Sound},
+};
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use std::{path::PathBuf, sync::Arc};
@@ -73,6 +76,20 @@ impl Default for TextOverlay {
     }
 }
 
+/// Another volume in a part of one track.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VolumePart {
+    pub sound: Sound,
+    pub start_ms: u64,
+    pub end_ms: u64,
+    /// Percent of the volume of the track.
+    pub volume: u16,
+}
+
+/// The volume changes this long before and after a part: a sudden change clicks.
+pub const FADE_MS: u64 = 20;
+pub const MAX_VOLUME: u16 = 150;
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ClipEdit {
@@ -90,6 +107,14 @@ pub struct ClipEdit {
     pub mic_volume: u16,
     pub game_muted: bool,
     pub mic_muted: bool,
+    pub voice_volume: u16,
+    pub voice_muted: bool,
+    /// Only this track is heard, whatever is muted.
+    pub solo: Option<Sound>,
+    /// A later part wins where two of one track overlap.
+    pub volume_parts: Vec<VolumePart>,
+    /// The new file keeps the tracks apart instead of one mix.
+    pub separate_tracks: bool,
 }
 
 impl Default for ClipEdit {
@@ -107,6 +132,11 @@ impl Default for ClipEdit {
             mic_volume: 100,
             game_muted: false,
             mic_muted: false,
+            voice_volume: 100,
+            voice_muted: false,
+            solo: None,
+            volume_parts: Vec::new(),
+            separate_tracks: false,
         }
     }
 }
@@ -122,6 +152,73 @@ impl ClipEdit {
     /// Does nothing to a clip of this length.
     pub fn is_noop(&self, duration_ms: u64) -> bool {
         *self == Self::whole(duration_ms)
+    }
+
+    /// The picture stays as it is in a clip of this length.
+    pub fn keeps_picture(&self, duration_ms: u64) -> bool {
+        let sound_only = Self {
+            start_ms: self.start_ms,
+            end_ms: self.end_ms,
+            ratio: self.ratio,
+            // The position means nothing without a crop.
+            pan: if self.ratio == Ratio::Original {
+                50
+            } else {
+                self.pan
+            },
+            brightness: self.brightness,
+            contrast: self.contrast,
+            saturation: self.saturation,
+            texts: self.texts.clone(),
+            ..Self::default()
+        };
+        sound_only.is_noop(duration_ms)
+    }
+
+    pub fn volume(&self, sound: Sound) -> u16 {
+        match sound {
+            Sound::Game => self.game_volume,
+            Sound::Voice => self.voice_volume,
+            Sound::Microphone => self.mic_volume,
+        }
+    }
+
+    pub fn set_volume(&mut self, sound: Sound, volume: u16) {
+        *match sound {
+            Sound::Game => &mut self.game_volume,
+            Sound::Voice => &mut self.voice_volume,
+            Sound::Microphone => &mut self.mic_volume,
+        } = volume;
+    }
+
+    pub fn muted(&self, sound: Sound) -> bool {
+        match sound {
+            Sound::Game => self.game_muted,
+            Sound::Voice => self.voice_muted,
+            Sound::Microphone => self.mic_muted,
+        }
+    }
+
+    pub fn set_muted(&mut self, sound: Sound, muted: bool) {
+        *match sound {
+            Sound::Game => &mut self.game_muted,
+            Sound::Voice => &mut self.voice_muted,
+            Sound::Microphone => &mut self.mic_muted,
+        } = muted;
+    }
+
+    /// Volume of a whole track, 1.0 = unchanged; 0.0 when it is not heard.
+    pub fn gain(&self, sound: Sound) -> f32 {
+        let heard = self.solo.map_or(!self.muted(sound), |only| only == sound);
+        if heard {
+            f32::from(self.volume(sound)) / 100.0
+        } else {
+            0.0
+        }
+    }
+
+    pub fn parts_of(&self, sound: Sound) -> impl Iterator<Item = &VolumePart> {
+        self.volume_parts.iter().filter(move |p| p.sound == sound)
     }
 
     pub fn length_ms(&self) -> u64 {
@@ -140,8 +237,14 @@ impl ClipEdit {
         self.brightness = self.brightness.clamp(50, 150);
         self.contrast = self.contrast.clamp(50, 150);
         self.saturation = self.saturation.min(200);
-        self.game_volume = self.game_volume.min(150);
-        self.mic_volume = self.mic_volume.min(150);
+        for sound in Sound::ALL {
+            self.set_volume(sound, self.volume(sound).min(MAX_VOLUME));
+        }
+        self.volume_parts.retain_mut(|p| {
+            p.end_ms = p.end_ms.min(duration_ms);
+            p.volume = p.volume.min(MAX_VOLUME);
+            p.start_ms < p.end_ms
+        });
         for t in &mut self.texts {
             t.x = t.x.min(100);
             t.y = t.y.min(100);
@@ -154,6 +257,17 @@ impl ClipEdit {
         }
         self
     }
+}
+
+/// Volume of a track at `ms` of the clip because of its parts; 1.0 = unchanged.
+/// The exported file uses the same formula, see `medalcraft_capture::edit`.
+pub fn part_gain<'a>(parts: impl Iterator<Item = &'a VolumePart>, ms: f64) -> f64 {
+    let fade = FADE_MS as f64;
+    parts.fold(1.0, |gain, p| {
+        let inside = (ms - p.start_ms as f64).min(p.end_ms as f64 - ms);
+        let weight = (1.0 + inside / fade).clamp(0.0, 1.0);
+        gain + (f64::from(p.volume) / 100.0 - gain) * weight
+    })
 }
 
 /// Fraction in 0.0..=1.0.
@@ -197,6 +311,54 @@ mod tests {
         assert!(ClipEdit::whole(5_000).is_noop(5_000));
         let mut e = ClipEdit::whole(5_000);
         e.mic_muted = true;
-        assert!(!e.is_noop(5_000));
+        assert!(!e.is_noop(5_000) && e.keeps_picture(5_000));
+        e.start_ms = 10;
+        assert!(!e.keeps_picture(5_000));
+    }
+
+    #[test]
+    fn an_edit_of_an_older_version_still_works() {
+        let old = r#"{"start_ms":100,"end_ms":900,"game_volume":40,"mic_muted":true}"#;
+        let e: ClipEdit = serde_json::from_str(old).unwrap();
+        assert_eq!(Sound::ALL.map(|s| e.gain(s)), [0.4, 1.0, 0.0]);
+        assert!(e.volume_parts.is_empty() && !e.separate_tracks);
+    }
+
+    #[test]
+    fn one_track_alone() {
+        let mut e = ClipEdit::whole(5_000);
+        e.solo = Some(Sound::Voice);
+        e.voice_muted = true;
+        assert_eq!(Sound::ALL.map(|s| e.gain(s)), [0.0, 1.0, 0.0]);
+    }
+
+    #[test]
+    fn a_part_changes_the_volume_without_a_jump() {
+        let part = |start_ms, end_ms, volume| VolumePart {
+            sound: Sound::Game,
+            start_ms,
+            end_ms,
+            volume,
+        };
+        let parts = [part(1_000, 2_000, 0), part(2_000, 3_000, 50)];
+        let at = |ms: f64| part_gain(parts.iter(), ms);
+        for (ms, gain) in [
+            (900.0, 1.0),
+            (990.0, 0.5),
+            (1_000.0, 0.0),
+            (1_970.0, 0.0),
+            (2_000.0, 0.5),
+        ] {
+            assert!((at(ms) - gain).abs() < 1e-9, "{ms}: {}", at(ms));
+        }
+        assert_eq!((at(3_000.0), at(3_020.0)), (0.5, 1.0));
+        let jump =
+            (9_000..31_000).map(|i| (at(f64::from(i) / 10.0) - at(f64::from(i + 1) / 10.0)).abs());
+        assert!(jump.fold(0.0, f64::max) < 0.006);
+
+        let mut e = ClipEdit::whole(2_500);
+        e.volume_parts = vec![part(2_400, 9_000, 900), part(3_000, 9_000, 0)];
+        let e = e.clamped(2_500);
+        assert_eq!(e.volume_parts, [part(2_400, 2_500, 150)]);
     }
 }

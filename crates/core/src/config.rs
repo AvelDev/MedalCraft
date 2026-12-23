@@ -195,12 +195,27 @@ pub enum GameAudio {
     Off,
 }
 
+/// What happens to the sound of the programs for talking.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum VoiceAudio {
+    /// Separate where they were always recorded, with the whole system. "Only the game" has
+    /// never recorded a conversation, so it does not start to by itself.
+    #[default]
+    Auto,
+    Separate,
+    Off,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct AudioSettings {
     pub separate_tracks: bool,
     pub include_process_children: bool,
     pub game_audio: GameAudio,
+    pub voice_audio: VoiceAudio,
+    /// File names of the programs for talking; the case and ".exe" do not matter.
+    pub voice_programs: Vec<String>,
     /// "off", "default" or a device identifier reported by the backend.
     pub microphone: String,
     /// Only for the microphone.
@@ -214,6 +229,10 @@ impl Default for AudioSettings {
             separate_tracks: true,
             include_process_children: true,
             game_audio: GameAudio::System,
+            voice_audio: VoiceAudio::Auto,
+            voice_programs: ["Discord.exe", "DiscordPTB.exe", "DiscordCanary.exe"]
+                .map(Into::into)
+                .into(),
             microphone: "off".into(),
             noise_reduction: false,
             bitrate: 160_000,
@@ -222,6 +241,16 @@ impl Default for AudioSettings {
 }
 
 impl AudioSettings {
+    /// The conversation gets its own track.
+    pub fn voice_enabled(&self) -> bool {
+        let wanted = match self.voice_audio {
+            VoiceAudio::Auto => self.game_audio == GameAudio::System,
+            VoiceAudio::Separate => true,
+            VoiceAudio::Off => false,
+        };
+        wanted && self.voice_programs.iter().any(|p| !p.trim().is_empty())
+    }
+
     pub fn microphone_enabled(&self) -> bool {
         !self.microphone.trim().is_empty() && !self.microphone.eq_ignore_ascii_case("off")
     }
@@ -271,6 +300,12 @@ impl DetectionSettings {
     pub fn ignores(&self, file: &str) -> bool {
         self.ignored.iter().any(|f| same_program(f, file))
     }
+}
+
+/// Name of a program for comparisons: "Discord.exe" and "discord" are the same.
+pub fn plain_name(file: &str) -> String {
+    let name = file.trim().to_lowercase();
+    name.strip_suffix(".exe").map(Into::into).unwrap_or(name)
 }
 
 fn same_program(a: &str, b: &str) -> bool {
@@ -656,5 +691,20 @@ mod tests {
         assert!(!a.microphone_enabled());
         a.microphone = "default".into();
         assert!(a.microphone_enabled());
+    }
+
+    #[test]
+    fn a_conversation_is_recorded_only_where_it_already_was() {
+        let old = |text: &str| toml::from_str::<Settings>(text).unwrap().audio;
+        assert!(old("").voice_enabled());
+        assert!(!old("[audio]\ngame_audio = \"application\"").voice_enabled());
+        assert!(!old("[audio]\ngame_audio = \"off\"").voice_enabled());
+        assert!(old("[audio]\ngame_audio = \"off\"\nvoice_audio = \"separate\"").voice_enabled());
+        assert!(!old("[audio]\nvoice_programs = []").voice_enabled());
+        assert!(
+            old("")
+                .voice_programs
+                .contains(&"DiscordPTB.exe".to_owned())
+        );
     }
 }
