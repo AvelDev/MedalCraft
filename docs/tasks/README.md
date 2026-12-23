@@ -62,10 +62,12 @@ Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
 
 ## Decyzje do podjęcia
 
-1. **Adres repozytorium.** W `Cargo.toml` jest `REPLACE-ME`. Potrzebny przed 4.2.
-2. **Podpis instalatora.** Bez certyfikatu Windows pokaże ostrzeżenie SmartScreen. Potrzebne przed 4.3.
-3. **Serwer społeczności.** Kto go utrzymuje i płaci za transfer wideo, skoro aplikacja jest darmowa
-   i bez reklam? Alternatywa: bez własnego serwera, tylko linki z Google Drive. Potrzebne przed 6.1.
+Wszystkie trzy rozstrzygnął użytkownik 22.12.2026.
+
+1. [x] **Adres repozytorium.** https://github.com/AvelDev/MedalCraft
+2. [x] **Podpis instalatora.** Bez podpisu, bo certyfikat jest płatny. Ostrzeżenie SmartScreen i sprawdzanie sumy
+   SHA-256 opisuje `docs/instalacja.md`.
+3. [x] **Serwer społeczności.** Docelowo darmowy plan Appwrite, na razie testy na wersji self-hosted. Szczegóły w etapie 6.
 
 ## Zasady dla każdego taska
 

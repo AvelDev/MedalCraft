@@ -806,7 +806,7 @@ export component SettingsView inherits Rectangle {
                 }
                 Row {
                     title: "FFmpeg";
-                    text: (Form.ffmpeg == "" ? "Nagrywa i odtwarza wideo. MedalCraft wybiera go sam." : Form.ffmpeg) + (App.engine-ready ? " Zmiana zacznie działać po ponownym uruchomieniu aplikacji." : "");
+                    text: (Form.ffmpeg == "" ? "Nagrywa i odtwarza wideo. MedalCraft wybiera go sam." : "Wybrany plik:\n" + Form.ffmpeg) + (App.engine-ready ? "\nZmiana zacznie działać po ponownym uruchomieniu aplikacji." : "");
                     HorizontalLayout {
                         spacing: 8px;
                         Btn {

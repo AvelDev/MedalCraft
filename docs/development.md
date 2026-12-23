@@ -52,13 +52,15 @@ cargo run -p medalcraft-desktop --features gui --locked
 pwsh scripts/check.ps1
 ```
 
-FFmpeg jest oddzielnym krokiem: dostarcz zgodny shared SDK z nagłówkami, bibliotekami
+Aplikacja używa programu `ffmpeg.exe`. Wersję z paczki, z przypiętą sumą, pobiera
+`pwsh scripts/fetch-ffmpeg.ps1 -To <folder>`; z `-WithProbe` dokłada `ffprobe.exe` dla testów. Wskaż ją w `MEDALCRAFT_FFMPEG`.
+Kompilacja dla MSVC wbudowuje bibliotekę C (`.cargo/config.toml`), żeby program działał bez pakietu Visual C++.
+
+Eksperymentalna flaga `ffmpeg` (libav w procesie) jest osobna: dostarcz zgodny shared SDK z nagłówkami, bibliotekami
 importowymi MSVC i DLL oraz libclang dla bindgen. Ustaw FFMPEG_DIR na katalog SDK
 z include i lib, a PATH rozszerz o jego bin i lokalizację libclang (lub LIBCLANG_PATH).
 Następnie uruchom `cargo check -p medalcraft-cli --features windows-native,cloud,ffmpeg`.
-CI Windows celowo nie pobiera nieprzypiętych binariów FFmpeg; feature ffmpeg jest
-kompilowany na Linux. Przed wydaniem Windows dodaj zweryfikowane źródło SDK,
-wersję, checksumy, licencje i packaging DLL do osobnego zadania CI.
+CI kompiluje ją tylko na Linuksie, a paczka jej nie używa.
 
 ## Google Drive
 

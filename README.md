@@ -35,8 +35,9 @@ prawdziwego konta.
 
 ## Szybki start
 
-Potrzebny jest Rust (rustup) oraz `ffmpeg` w PATH, w `MEDALCRAFT_FFMPEG` albo
-wskazany w konfiguracji.
+Potrzebny jest Rust (rustup) oraz FFmpeg 8.1 lub nowszy. MedalCraft szuka go kolejno:
+w ustawieniach, w `MEDALCRAFT_FFMPEG`, w folderze programu i w PATH.
+Wersję używaną w paczce pobiera `pwsh scripts/fetch-ffmpeg.ps1 -To <folder>`.
 
 ```sh
 cargo run --release -p medalcraft-desktop --features gui,cloud --locked   # aplikacja
@@ -71,8 +72,8 @@ obsługuje operacje sterujące i I/O, a natywne pętle capture mają własne wą
 | Orkiestracja | Tokio, bounded channels, CancellationToken, tracing |
 
 Licencja projektu: GPL-3.0-or-later. Pełny tekst: [LICENSE](LICENSE).
-Dobór dystrybuowanego FFmpeg i zależności wymaga zachowania ich licencji;
-sterowniki i SDK producentów GPU nie są częścią repozytorium.
+Paczka zawiera niezmieniony FFmpeg 9.0.2 (GPL v3) jako osobny program:
+[assets/licenses/ffmpeg.txt](assets/licenses/ffmpeg.txt). Sterowniki i SDK producentów GPU nie są częścią repozytorium.
 Redukcja szumów używa nnnoiseless (RNNoise, BSD-3-Clause): [assets/licenses/nnnoiseless.txt](assets/licenses/nnnoiseless.txt).
 
 ## 2. Struktura repozytorium

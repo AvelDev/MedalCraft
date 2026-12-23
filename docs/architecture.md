@@ -56,6 +56,10 @@ sesja przechwytywania. Przerwę widać jako stojący obraz i ciszę, a inny form
 Kończy je użytkownik, koniec gry, mniej niż 1 GB wolnego miejsca albo minuta bez obrazu. Pliki po zabitym
 programie naprawia i dodaje do biblioteki następny start.
 
+FFmpeg jest szukany kolejno w ustawieniach, `MEDALCRAFT_FFMPEG`, folderze programu i PATH. Plik wskazany w dwóch pierwszych
+miejscach musi istnieć; nic go nie zastępuje. Bez FFmpeg GUI działa bez silnika i pokazuje ekran, z którego można go wskazać;
+`Gui::start_engine` uruchamia wtedy silnik bez restartu programu.
+
 Zrzut ekranu robi osobny, krótki proces FFmpeg z tym samym źródłem co nagranie, ale w pełnej rozdzielczości.
 Działa więc bez sesji i jej nie przerywa. PNG pojawia się w folderze gry dopiero jako cały plik. W bibliotece
 rekord ma typ (klip, nagranie, zrzut); brak typu w starych metadanych oznacza klip. Obcych plików PNG biblioteka nie pokazuje.

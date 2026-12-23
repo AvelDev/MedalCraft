@@ -1,4 +1,6 @@
 MedalCraft/
+├── .cargo/
+│   └── config.toml
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
@@ -13,6 +15,7 @@ MedalCraft/
 │   └── desktop/
 │       ├── src/
 │       │   ├── gui/
+│       │   │   ├── broken.rs
 │       │   │   ├── demo.rs
 │       │   │   ├── editor.rs
 │       │   │   ├── mod.rs
@@ -22,7 +25,8 @@ MedalCraft/
 │       │   │   ├── shelf.rs
 │       │   │   ├── sound.rs
 │       │   │   ├── text.rs
-│       │   │   └── tray.rs
+│       │   │   ├── tray.rs
+│       │   │   └── welcome.rs
 │       │   ├── form.rs
 │       │   └── main.rs
 │       ├── ui/
@@ -30,6 +34,7 @@ MedalCraft/
 │       │   ├── icons/
 │       │   ├── tray/
 │       │   ├── app.slint
+│       │   ├── broken.slint
 │       │   ├── community.slint
 │       │   ├── editor.slint
 │       │   ├── icons.slint
@@ -40,6 +45,7 @@ MedalCraft/
 │       │   ├── state.slint
 │       │   ├── theme.slint
 │       │   ├── tray.slint
+│       │   ├── welcome.slint
 │       │   └── widgets.slint
 │       ├── Cargo.toml
 │       └── build.rs
@@ -51,6 +57,7 @@ MedalCraft/
 │   │   ├── Inter-Regular.ttf
 │   │   └── Inter-SemiBold.ttf
 │   ├── licenses/
+│   │   ├── ffmpeg.txt
 │   │   └── nnnoiseless.txt
 │   └── sounds/
 │       ├── failed.wav
@@ -152,6 +159,7 @@ MedalCraft/
 │   │   └── Cargo.toml
 │   └── runtime/
 │       ├── src/
+│       │   ├── broken.rs
 │       │   └── lib.rs
 │       ├── tests/
 │       │   └── engine_e2e.rs
@@ -299,7 +307,8 @@ MedalCraft/
 │   └── ui-design.md
 ├── scripts/
 │   ├── check.ps1
-│   └── check.sh
+│   ├── check.sh
+│   └── fetch-ffmpeg.ps1
 ├── .editorconfig
 ├── .env.example
 ├── .gitattributes

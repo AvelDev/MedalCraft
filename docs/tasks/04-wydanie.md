@@ -16,6 +16,18 @@ Dziś aplikację trzeba zbudować samodzielnie i mieć FFmpeg. Publikacja czegok
 
 **Gotowe, gdy**
 - [ ] Na czystym Windows bez FFmpeg w PATH nagrywanie, odtwarzacz i edytor działają.
+  Sprawdzone w przybliżeniu (niżej). Czysty system: kroki 1–5 z listy przy 4.3.
+
+**Wyniki (23.12.2026).** FFmpeg 9.0.2 „essentials” od gyan.dev, GPL v3, z GitHuba, ze stałego adresu. Pobiera go i sprawdza `scripts/fetch-ffmpeg.ps1`.
+Wersja 9.0.2, a nie nowsza 9.1, bo na 9.0.2 szły próby przechwytywania z etapu 1. W paczce jest sam `ffmpeg.exe`; `ffprobe` służy tylko testom.
+
+- Przybliżenie czystego systemu: proces z `PATH` tylko z folderami Windows i czystą konfiguracją, `ffmpeg.exe` obok programu, obraz testowy
+  bez dźwięku, niewidoczny pulpit. Klip 6,5 s zapisał się, odtworzył i otworzył w edytorze, a edytor zapisał nowy plik.
+- Diagnostyka z tym FFmpeg pokazała działające NVENC (H.264, HEVC, bez kopiowania przez procesor) i Media Foundation.
+- Bez FFmpeg okno pokazuje, co zrobić. „Sprawdź ponownie” po dołożeniu pliku i „Wskaż plik” uruchamiają nagrywanie od razu.
+  Inny program jest odrzucany i nie jest uruchamiany. Przy `--background` przychodzi powiadomienie.
+- Biblioteka C jest w pliku exe (`.cargo/config.toml`), bo czysty Windows nie ma `vcruntime140.dll`.
+- Przy okazji: tłumaczenia błędów mikrofonu i zrzutu ekranu nie działały przez inny początek angielskiego tekstu. Pilnuje tego test.
 
 ## 4.2 Ikona, wersja i adres repozytorium
 
