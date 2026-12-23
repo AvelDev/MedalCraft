@@ -48,7 +48,7 @@ z awaryjną kopią przez CPU, odmowa i cofnięcie zgody, zmiana rozmiaru okna.
 makieta logind) z portalem GNOME 51.0; xdg-desktop-portal 1.22.2, PipeWire 1.6.12, gnome-keyring, NVENC na RTX 4070.
 
 - KDE: zgoda w oknie systemu na okno i na monitor, klipy H.264 1080p 60 kl./s z dwiema ścieżkami dźwięku, zrzut ekranu i długie nagranie.
-- GNOME: zgoda na okno i klipy z niego. Strumień ma tam rozmiar monitora, a okno wycina się z metadanych. Monitora nie próbowano.
+- GNOME: zgoda na okno i na monitor, klipy z obu. Strumień ma tam rozmiar monitora, a okno wycina się z metadanych.
 - Zmiana rozmiaru okna wznawia źródło na obu pulpitach; klip obejmuje obraz sprzed zmiany i po niej.
 - Token jest w Secret Service. Po restarcie aplikacji żaden pulpit nie pyta. Nowe okno gry: KDE nie pyta, GNOME nie pyta tylko wtedy, gdy gra ma plik `.desktop`.
 - Odmowa (KDE) i zakończenie udostępniania (KDE przez D-Bus, GNOME ikoną w pasku) dają „Nie nagrywam” z wyjaśnieniem i sposobem powrotu.
@@ -56,7 +56,7 @@ makieta logind) z portalem GNOME 51.0; xdg-desktop-portal 1.22.2, PipeWire 1.6.1
 - **Nie zrobiono:** DMA-BUF do VAAPI/NVENC. Osobny proces FFmpeg nie przyjmie takich buforów, więc obraz zawsze idzie przez pamięć CPU.
 
 **Do sprawdzenia przez człowieka:** prawdziwa gra na GNOME i KDE (także pełny ekran i Proton przez XWayland), narzut kopii przez CPU
-w 1440p i 4K, monitor na GNOME, karty AMD i Intel.
+w 1440p i 4K, karty AMD i Intel.
 
 ## 5.3 Skróty globalne
 
@@ -132,7 +132,7 @@ i „Tylko gra”. Wynika to z dokumentacji Flatpaka; paczki Flatpak nie zbudowa
 | Skróty | brak portalu: ustawienia podają polecenia ze ścieżką AppImage; zapis klipu i zrzut zadziałały | klawisze od GNOME, F8 zapisuje klip, po restarcie bez pytania |
 | Wpis w menu z ikoną, `--remove-data` | tak, klipy zostają | tak, klipy zostają |
 
-- Bibliotek nie sprawdzano z dodatkami: `ldd` i start przez FUSE poszły przed doinstalowaniem narzędzi do prób.
+- `ldd` i start przez FUSE sprawdzono, zanim w kontenerach pojawiły się narzędzia do prób (Python, pygame, dbusmock).
 - Sterownik NVIDIA pochodził z kontenera, a logind był makietą.
 - `desktop-file-validate` i `appstreamcli validate` nie zgłaszają błędów.
 - Wymaga glibc 2.39, więc nie ruszy na Ubuntu 22.04 ani Debianie 12.
