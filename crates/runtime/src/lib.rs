@@ -67,6 +67,16 @@ pub fn check_ffmpeg(path: &Path) -> Result<()> {
     Ffmpeg::locate(Some(path))?.check()
 }
 
+/// Everything the application keeps outside the clip folder: settings, the upload queue and
+/// the sign-in. Not for a running application.
+pub fn forget(config: &Path) -> Result<()> {
+    #[cfg(feature = "cloud")]
+    let signed_out = cloud::sign_out(config);
+    #[cfg(not(feature = "cloud"))]
+    let signed_out = Ok(());
+    medalcraft_engine::config::forget(config).and(signed_out)
+}
+
 /// Build every adapter, including cloud uploads when compiled with the `cloud` feature.
 /// `config` is the settings file in use: another file has another upload queue and account.
 pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
@@ -208,8 +218,8 @@ pub fn test_microphone(settings: &Settings, length: Duration) -> Result<Micropho
 mod cloud {
     use async_trait::async_trait;
     use medalcraft_cloud::{
-        credentials::KeyringCredentialStore,
-        google_drive::{GoogleDriveConfig, GoogleDriveUploader},
+        credentials::{CredentialStore, KeyringCredentialStore},
+        google_drive::{GoogleDriveConfig, GoogleDriveUploader, TOKEN_KEY},
         queue::SqliteUploadQueue,
     };
     use medalcraft_core::{Error, Result, config::Settings, library::ClipLibrary};
@@ -217,7 +227,14 @@ mod cloud {
         config::{ENV_GOOGLE_CLIENT_SECRET, profile, uploads_path},
         uploads::{UploadManager, UploadSink, UploadSinkFactory},
     };
-    use std::{path::PathBuf, sync::Arc};
+    use std::{
+        path::{Path, PathBuf},
+        sync::Arc,
+    };
+
+    pub fn sign_out(config: &Path) -> Result<()> {
+        KeyringCredentialStore::new(profile(config).as_deref()).remove(TOKEN_KEY)
+    }
 
     pub struct GoogleDriveUploads(pub PathBuf);
 

@@ -229,6 +229,51 @@ pub fn start_over(path: &Path) -> Result<PathBuf> {
     Ok(copy)
 }
 
+/// Remove the settings with their old copies and the upload queue. The folders go too when
+/// nothing else is in them. Clips and what the library knows about them are not here.
+pub fn forget(path: &Path) -> Result<()> {
+    let queue = uploads_path(path);
+    let mut files = vec![path.to_owned(), path.with_extension("toml.tmp")];
+    files.extend(["", "-wal", "-shm", "-journal"].map(|end| {
+        let mut name = queue.clone().into_os_string();
+        name.push(end);
+        name.into()
+    }));
+    let old = format!(
+        "{}.old",
+        path.file_name().unwrap_or_default().to_string_lossy()
+    );
+    let folder = path.parent().filter(|p| !p.as_os_str().is_empty());
+    let copies = std::fs::read_dir(folder.unwrap_or(Path::new(".")));
+    files.extend(copies.into_iter().flatten().flatten().filter_map(|f| {
+        let name = f.file_name().into_string().ok()?;
+        let number = name.strip_prefix(&old)?;
+        let ours = !number.is_empty() && number.bytes().all(|b| b.is_ascii_digit());
+        ours.then(|| f.path())
+    }));
+    let mut result = Ok(());
+    for file in files {
+        match std::fs::remove_file(&file) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                tracing::warn!(file = %file.display(), error = %e, "not removed");
+                result = Err(e.into());
+            }
+            _ => {}
+        }
+    }
+    if profile(path).is_none() {
+        // `config` or `data`, then the two folders with the name of the application.
+        for file in [path, &queue] {
+            for folder in file.ancestors().skip(1).take(3) {
+                if std::fs::remove_dir(folder).is_err() {
+                    break;
+                }
+            }
+        }
+    }
+    result
+}
+
 /// Validate and atomically write settings (temporary file + rename).
 pub fn save(path: &Path, settings: &Settings) -> Result<()> {
     settings.validate()?;
@@ -277,6 +322,31 @@ mod tests {
         assert!(parse("[capture]\nfsp = 30\n").is_err());
         assert!(parse("[capture]\nfps = 0\n").is_err());
         assert!(parse("[capture]\nencoder = \"magic\"\n").is_err());
+    }
+
+    #[test]
+    fn forgetting_removes_only_own_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let config = dir.path().join("a.toml");
+        let own = [
+            "a.toml",
+            "a.toml.old1",
+            "a.toml.old12",
+            "a.uploads.sqlite",
+            "a.uploads.sqlite-wal",
+        ];
+        let others = ["b.toml", "a.toml.old", "a.toml.oldest", "a.mp4"];
+        for name in own.iter().chain(&others) {
+            std::fs::write(dir.path().join(name), "x").unwrap();
+        }
+        forget(&config).unwrap();
+        for name in own {
+            assert!(!dir.path().join(name).exists(), "{name}");
+        }
+        for name in others {
+            assert!(dir.path().join(name).exists(), "{name}");
+        }
+        forget(&config).unwrap();
     }
 
     fn refused(text: &str) -> (Option<usize>, Option<String>, Problem) {

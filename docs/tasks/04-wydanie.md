@@ -58,7 +58,45 @@ a do 20 nie ma kropki, bo zlewałaby się z literą. Ikonę, nazwę i wersję wk
 
 **Gotowe, gdy**
 - [ ] Instalacja, aktualizacja i odinstalowanie przechodzą na czystej maszynie wirtualnej.
+  Przeszły na zwykłym komputerze, testową wersją instalatora (niżej). Czysta maszyna: kroki niżej.
 - [ ] Aktualizacja zachowuje ustawienia, bibliotekę i logowanie do Google Drive.
+  Ustawienia i biblioteka sprawdzone. Logowanie wymaga prawdziwego konta: krok 8.
+
+**Wybór: Inno Setup.**
+
+| | Inno Setup 7 | WiX 7 (MSI) | MSIX |
+| --- | --- | --- | --- |
+| Bez podpisu | Działa, z ostrzeżeniem SmartScreen | Działa, z ostrzeżeniem | Nie zainstaluje się zwykłym kliknięciem |
+| Bez administratora | Tak | Możliwe, ale z ograniczeniami MSI | Tak |
+| Zamknięcie programu po zapisie klipu | Własny krok w skrypcie | Osobna akcja (DLL lub exe) | Decyduje Windows |
+| Pytanie o ustawienia przy usuwaniu | Tak | Własne okno | Nie; dane w kontenerze znikają same |
+| Licencja narzędzia | Darmowa, także komercyjnie | Kod otwarty; pliki binarne objęte opłatą dla firm | Narzędzia Microsoftu |
+
+**Wyniki (23.12.2026).** `installer/medalcraft.iss` i `scripts/package.ps1` tworzą instalator, ZIP i `SHA256SUMS.txt`. Opis dla użytkownika: `docs/instalacja.md`.
+
+- `--quit` kończy działające kopie tego samego pliku exe jak „Zakończ” i czeka do 5,5 minuty. Nic nie jest zabijane.
+  Program z innego folderu, np. własna kompilacja, działa dalej.
+- Próby szły przez instalator z osobnym identyfikatorem, nazwą i folderem (`/DTest`), na niewidocznym pulpicie, wersje 0.1.0 → 0.2.0 (kod ten sam, inny numer).
+- Wersja przenośna z PATH bez FFmpeg nagrała, odtworzyła i przycięła klip.
+- Aktualizacja w trakcie długiego nagrania trwała 4,2 s. Nagranie 7,7 s jest w bibliotece i się odczytuje, plik ustawień się nie zmienił,
+  a program wrócił do zasobnika.
+- Przy zawieszonym programie aktualizacja i odinstalowanie przerwały się same i nie ruszyły plików.
+- Odinstalowanie zostawiło klipy; ustawienia usunęło dopiero po „Tak”. Lista programów, autostart i menu Start były potem takie jak przed próbą.
+- Wpis startu z systemem i skrót w menu Start nie były sprawdzane, bo zmieniłyby prawdziwe wpisy użytkownika.
+
+**Do sprawdzenia przez człowieka na czystym Windows 11** (maszyna wirtualna bez FFmpeg, Rusta i pakietu Visual C++, ze zrobioną migawką):
+
+1. Pobierz instalator przez przeglądarkę. Porównaj sumę według `docs/instalacja.md` i przejdź przez okno SmartScreen.
+2. Zainstaluj. Windows nie powinien pytać o administratora. Skrót jest w menu Start, a ikona jest ostra.
+3. Przejdź ekran startowy i zapisz próbny klip (kryteria 4.1 i 4.5).
+4. Odtwórz klip z dźwiękiem, przytnij go w edytorze i zapisz jako nowy.
+5. Zamknij okno, uruchom dowolną grę w oknie, naciśnij F8 i sprawdź klip w bibliotece.
+6. Włącz start z systemem, zaloguj się ponownie do Windows. Program ma być w zasobniku, bez okna.
+7. Zacznij długie nagranie i w trakcie uruchom instalator nowszej wersji. Nagranie, ustawienia i klipy mają zostać.
+8. Z włączonym Google Drive i zalogowanym kontem powtórz aktualizację. Konto ma być nadal zalogowane, a wysłanie klipu działać.
+9. Odinstaluj z odpowiedzią „Nie”: znika program, skrót i start z systemem, zostają klipy i `%APPDATA%\MedalCraft`.
+10. Zainstaluj ponownie i odinstaluj z odpowiedzią „Tak”: zostają tylko klipy.
+11. Rozpakuj ZIP w innym folderze i uruchom program.
 
 ## 4.4 Wydanie z CI
 

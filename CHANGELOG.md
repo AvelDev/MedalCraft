@@ -15,4 +15,5 @@ Pierwsza wersja, 0.1.0.
 - Biblioteka, odtwarzacz i edytor z przycinaniem, kadrem, tekstami i filtrami.
 - Ikona w zasobniku, start z systemem, sygnały zapisu i nakładka w grze.
 - Opcjonalne wysyłanie do Google Drive.
+- Instalator bez uprawnień administratora i wersja przenośna.
 - FFmpeg 9.0.2 w paczce dla Windows; można wskazać własny.

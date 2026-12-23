@@ -25,6 +25,10 @@ struct Options {
     background: bool,
     /// For the uninstaller: remove that entry and end.
     remove_autostart: bool,
+    /// For the uninstaller: remove the settings and the sign-in, never clips, and end.
+    remove_data: bool,
+    /// For the installer: end the running copies of this file, wait for them and end.
+    quit: bool,
 }
 
 /// A GUI has nowhere to complain, so unknown arguments are only logged.
@@ -37,6 +41,8 @@ fn options(args: impl IntoIterator<Item = std::ffi::OsString>) -> Options {
             Some("--config") => o.config = args.next().map(Into::into),
             Some("--background") => o.background = true,
             Some("--remove-autostart") => o.remove_autostart = true,
+            Some("--remove-data") => o.remove_data = true,
+            Some("--quit") => o.quit = true,
             _ => tracing::warn!(?arg, "unknown argument"),
         }
     }
@@ -49,10 +55,16 @@ fn main() {
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::new(filter))
         .init();
-    if let Err(e) = gui::run(options(std::env::args_os().skip(1))) {
+    let options = options(std::env::args_os().skip(1));
+    let done = if options.quit {
+        gui::close_others()
+    } else {
+        gui::run(options).map(|()| 0)
+    };
+    std::process::exit(done.unwrap_or_else(|e| {
         eprintln!("MedalCraft: {e}");
-        std::process::exit(1);
-    }
+        1
+    }));
 }
 
 #[cfg(not(feature = "gui"))]
@@ -72,10 +84,12 @@ mod tests {
             Options {
                 config: Some("C:/a b/c.toml".into()),
                 background: true,
-                remove_autostart: false,
+                ..Options::default()
             }
         );
         assert!(options(["--remove-autostart".into()]).remove_autostart);
+        assert!(options(["--remove-data".into()]).remove_data);
+        assert!(options(["--quit".into()]).quit);
         assert_eq!(options([]), Options::default());
     }
 }

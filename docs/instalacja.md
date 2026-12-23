@@ -1,0 +1,57 @@
+# Instalacja w Windows
+
+Potrzebny jest Windows 10 w wersji 2004 lub nowszej albo Windows 11, 64-bitowy. Nic więcej nie trzeba instalować:
+FFmpeg jest w paczce. Pliki są na stronie [wydań](https://github.com/AvelDev/MedalCraft/releases):
+
+| Plik | Dla kogo |
+| --- | --- |
+| `MedalCraft-<wersja>-setup.exe` | Zwykła instalacja, bez uprawnień administratora |
+| `MedalCraft-<wersja>-portable.zip` | Bez instalacji: rozpakuj i uruchom `medalcraft-desktop.exe` |
+| `SHA256SUMS.txt` | Sumy do sprawdzenia obu plików |
+
+## Ostrzeżenie „System Windows ochronił ten komputer”
+
+MedalCraft jest darmowy i nie ma płatnego podpisu cyfrowego. Windows nie zna więc wydawcy i przy pierwszym
+uruchomieniu pokazuje niebieskie okno SmartScreen. Przeglądarka też może ostrzec, że plik jest rzadko pobierany.
+
+1. Pobierz plik tylko ze strony wydań podanej wyżej.
+2. Sprawdź jego sumę (niżej).
+3. Jeśli się zgadza, wybierz w oknie „Więcej informacji”, a potem „Uruchom mimo to”.
+
+Jeśli suma się nie zgadza, nie uruchamiaj pliku. Usuń go i pobierz jeszcze raz.
+W Windows 11 z włączoną Inteligentną kontrolą aplikacji niepodpisany program może zostać zablokowany bez możliwości
+zgody. Nie wyłączaj jej tylko dla MedalCraft: ponowne włączenie może wymagać resetu systemu.
+
+## Sprawdzanie sumy SHA-256
+
+Suma potwierdza, że plik na dysku jest taki sam jak na stronie wydania. W folderze z pobranym plikiem kliknij
+prawym przyciskiem puste miejsce, wybierz „Otwórz w terminalu” i wpisz (z właściwą nazwą pliku):
+
+```powershell
+Get-FileHash .\MedalCraft-0.1.0-setup.exe
+```
+
+Porównaj wynik z wierszem tego pliku w `SHA256SUMS.txt`. Wielkość liter nie ma znaczenia.
+
+## Aktualizacja
+
+Uruchom nowszy instalator. Sam zamknie działający MedalCraft i poczeka, aż zapisze on trwający klip lub nagranie.
+Jeśli program nie skończy w kilka minut, instalator przerwie pracę i nic nie zmieni. Ustawienia, biblioteka i logowanie
+do Google Drive zostają. Powrót do starszej wersji jest możliwy, ale może ona odrzucić plik ustawień z nowszej i zapytać, co dalej.
+
+W wersji przenośnej zakończ program (ikona obok zegara → „Zakończ”) i podmień cały folder.
+Obie wersje używają tych samych ustawień.
+
+## Odinstalowanie
+
+Ustawienia Windows → Aplikacje → MedalCraft → Odinstaluj. Znika program, skrót w menu Start i start z systemem.
+Deinstalator pyta, czy usunąć też ustawienia, listę wysyłania i logowanie do Google Drive; domyślnie zostają.
+**Klipy, nagrania i zrzuty ekranu nigdy nie są usuwane.** Leżą w folderze z Ustawienia → Magazyn, zwykle `Wideo\MedalCraft`.
+
+Po wersji przenośnej wyłącz start z systemem w ustawieniach i usuń folder. Ustawienia są w `%APPDATA%\MedalCraft`,
+a lista wysyłania w `%LOCALAPPDATA%\MedalCraft`.
+
+## Instalacja bez okien
+
+`MedalCraft-<wersja>-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART` instaluje albo aktualizuje bez pytań.
+Program, który działał, wraca potem do zasobnika. Odinstalowanie: `unins000.exe /VERYSILENT /SUPPRESSMSGBOXES`; ustawienia zostają.

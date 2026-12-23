@@ -56,6 +56,10 @@ sesja przechwytywania. Przerwę widać jako stojący obraz i ciszę, a inny form
 Kończy je użytkownik, koniec gry, mniej niż 1 GB wolnego miejsca albo minuta bez obrazu. Pliki po zabitym
 programie naprawia i dodaje do biblioteki następny start.
 
+Instalator nie zabija programu. Każda kopia trzyma nazwane zdarzenie sesji `Local\MedalCraft-quit-<skrót ścieżki exe>`
+(`crates/platform/src/closing.rs`). `--quit` sygnalizuje je i czeka, aż nazwa zniknie, czyli aż ostatni proces tego pliku się skończy.
+Program robi wtedy to samo co po „Zakończ”: domyka nagranie i czeka na zapisywane klipy. Działa to też w oknie o odrzuconych ustawieniach.
+
 FFmpeg jest szukany kolejno w ustawieniach, `MEDALCRAFT_FFMPEG`, folderze programu i PATH. Plik wskazany w dwóch pierwszych
 miejscach musi istnieć; nic go nie zastępuje. Bez FFmpeg GUI działa bez silnika i pokazuje ekran, z którego można go wskazać;
 `Gui::start_engine` uruchamia wtedy silnik bez restartu programu.

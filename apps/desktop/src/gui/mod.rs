@@ -31,6 +31,7 @@ use medalcraft_engine::{
 };
 use medalcraft_platform::{
     autostart::Autostart,
+    closing::{self, Closed},
     instance::{self, Start},
     overlay::Overlay,
 };
@@ -1998,6 +1999,31 @@ fn listen(instance: &mut instance::Instance) {
     });
 }
 
+/// Longer than the engine waits for clips being saved.
+const CLOSING_PATIENCE: Duration = Duration::from_secs(330);
+
+/// Exit code for the installer: 0 when nothing ran, 10 when something was ended.
+pub fn close_others() -> Result<i32, Box<dyn std::error::Error>> {
+    match closing::close_others(CLOSING_PATIENCE)? {
+        Closed::NothingRan => Ok(0),
+        Closed::Ended => Ok(10),
+        Closed::StillRuns => Err("MedalCraft nadal działa".into()),
+    }
+}
+
+/// The installer replaces the file only after the normal end of the application.
+fn quit_for_installer() {
+    tracing::info!("asked to end");
+    // The event loop may not exist yet.
+    while slint::invoke_from_event_loop(|| {
+        let _ = slint::quit_event_loop();
+    })
+    .is_err()
+    {
+        std::thread::sleep(Duration::from_millis(200));
+    }
+}
+
 pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     let config_path = options
         .config
@@ -2008,6 +2034,12 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         return Ok(autostart.map_or(Ok(()), |a| a.set(false))?);
     }
     let key = profile.unwrap_or_else(|| "main".into());
+    if options.remove_data {
+        return match instance::start_quietly(&key) {
+            Start::First(_lock) => Ok(medalcraft_runtime::forget(&config_path)?),
+            _ => Err("MedalCraft działa".into()),
+        };
+    }
     let start = if options.background {
         instance::start_quietly(&key)
     } else {
@@ -2019,6 +2051,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         Start::NoAnswer if options.background => return Ok(()),
         Start::NoAnswer => return Err("MedalCraft już działa, ale nie odpowiada".into()),
     };
+    closing::listen(quit_for_installer);
     // Also in the background: otherwise nobody would know that nothing is recorded.
     let mut listening = false;
     let mut background = options.background;

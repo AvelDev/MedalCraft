@@ -33,6 +33,11 @@ prawdziwego konta.
 - Strona główna, znajomi i profil to podgląd z przykładowymi danymi; serwera społeczności
   jeszcze nie ma. Wyłącza go Ustawienia → Aplikacja.
 
+## Instalacja w Windows
+
+Instalator i wersja przenośna mają FFmpeg w środku. Jak je sprawdzić, co znaczy ostrzeżenie SmartScreen
+i co zostaje po odinstalowaniu: [docs/instalacja.md](docs/instalacja.md).
+
 ## Szybki start
 
 Potrzebny jest Rust (rustup) oraz FFmpeg 8.1 lub nowszy. MedalCraft szuka go kolejno:
@@ -93,7 +98,8 @@ crates/
   runtime/             composition root wspólny dla CLI i GUI
 design/                klikalny prototyp interfejsu (HTML)
 config/default.toml    przykład konfiguracji
-scripts/               lokalne sprawdzenia Bash / PowerShell
+installer/             instalator Windows (Inno Setup)
+scripts/               sprawdzenia, FFmpeg i paczki
 .github/workflows/     budowanie i testy Linux / Windows
 ```
 
@@ -142,7 +148,7 @@ Zmienne środowiskowe: [.env.example](.env.example).
 
 1. Wayland: ScreenCast portal → PipeWire.
 2. Skróty globalne i dźwięk per-aplikacja na Linuksie.
-3. Testy sprzętowe na GPU różnych producentów, pakiety instalacyjne.
+3. Testy sprzętowe na GPU różnych producentów, paczka dla Linuksa.
 4. Wysyłanie równoległe i anulowanie wysyłki z GUI.
 
 Dokumenty: [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md),

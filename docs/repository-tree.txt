@@ -143,6 +143,7 @@ MedalCraft/
 │   │   │   │   └── x11.rs
 │   │   │   ├── windows/
 │   │   │   │   ├── autostart.rs
+│   │   │   │   ├── closing.rs
 │   │   │   │   ├── displays.rs
 │   │   │   │   ├── game_windows.rs
 │   │   │   │   ├── hotkeys.rs
@@ -154,6 +155,7 @@ MedalCraft/
 │   │   │   │   └── wasapi.rs
 │   │   │   ├── autostart.rs
 │   │   │   ├── catalog.rs
+│   │   │   ├── closing.rs
 │   │   │   ├── detection.rs
 │   │   │   ├── displays.rs
 │   │   │   ├── hotkeys.rs
@@ -307,13 +309,18 @@ MedalCraft/
 ├── docs/
 │   ├── architecture.md
 │   ├── development.md
+│   ├── instalacja.md
 │   ├── references.md
 │   ├── repository-tree.txt
 │   └── ui-design.md
+├── installer/
+│   └── medalcraft.iss
 ├── scripts/
 │   ├── check.ps1
 │   ├── check.sh
-│   └── fetch-ffmpeg.ps1
+│   ├── crate-licenses.ps1
+│   ├── fetch-ffmpeg.ps1
+│   └── package.ps1
 ├── .editorconfig
 ├── .env.example
 ├── .gitattributes

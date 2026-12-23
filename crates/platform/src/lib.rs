@@ -1,6 +1,7 @@
 //! OS integration. Backend loops own native objects; communicate via bounded channels.
 pub mod autostart;
 pub mod catalog;
+pub mod closing;
 pub mod detection;
 pub mod displays;
 pub mod hotkeys;

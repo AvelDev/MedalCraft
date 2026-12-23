@@ -83,7 +83,22 @@ i ustaw w nim `clips.directory` oraz `capture.target = "test-pattern"`.
 Taka aplikacja działa obok normalnej: ma własną blokadę instancji, bazę wysyłek i konto. Skrót ustaw inny.
 
 Argumenty aplikacji okienkowej: `--config <plik>`, `--background` (start w zasobniku, bez okna)
-i `--remove-autostart` (usuwa wpis startu z systemem i kończy).
+i `--remove-autostart` (usuwa wpis startu z systemem i kończy). Dla instalatora są jeszcze
+`--quit` (kończy działające kopie tego samego pliku; kod 0: nic nie działało, 10: zakończono, 1: nadal działa)
+i `--remove-data` (usuwa ustawienia, listę wysyłania i logowanie, nigdy klipy).
+
+## Paczki dla Windows
+
+Potrzebny jest [Inno Setup](https://jrsoftware.org/isinfo.php) 7.1 lub nowszy; może być w wersji przenośnej
+(`innosetup-7.1.1-x64.exe /PORTABLE=1 /CURRENTUSER /DIR=<folder>`).
+
+```powershell
+pwsh scripts/package.ps1 -Out dist -Iscc <folder>/ISCC.exe
+```
+
+Skrypt buduje program, pobiera FFmpeg, zbiera licencje i tworzy instalator, ZIP oraz `SHA256SUMS.txt`.
+`-Test` robi instalator z osobnym identyfikatorem, nazwą i folderem, bez skrótu, więc nie dotyka prawdziwej instalacji.
+Przy próbach ustaw `MEDALCRAFT_CONFIG` na plik testowy: dziedziczy go także program uruchamiany przez instalator.
 
 Ikona Windows (`assets/icon/medalcraft.ico`) powstaje z logo: `python assets/icon/make.py apps/desktop/ui/logo.svg assets/icon/medalcraft.ico`
 (potrzebny Pillow). `apps/desktop/build.rs` wkłada ją do pliku exe razem z nazwą i wersją z `Cargo.toml`.
