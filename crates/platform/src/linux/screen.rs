@@ -383,10 +383,13 @@ fn buffers() -> Result<[Vec<u8>; 2]> {
 /// The part of the buffer with the picture: x, y, width, height.
 type Part = (usize, usize, usize, usize);
 
+/// Windows whose picture is on a subsurface get a crop of one pixel from Mutter.
+const SMALLEST_CROP: u32 = 16;
+
 /// The crop of the compositor, kept inside the buffer.
 fn visible(size: (u32, u32), crop: Option<(i32, i32, u32, u32)>) -> Part {
     let (w, h) = (size.0 as usize, size.1 as usize);
-    let Some((x, y, cw, ch)) = crop.filter(|c| c.2 > 0 && c.3 > 0) else {
+    let Some((x, y, cw, ch)) = crop.filter(|c| c.2.min(c.3) >= SMALLEST_CROP) else {
         return (0, 0, w, h);
     };
     let (x, y) = (x.max(0) as usize, y.max(0) as usize);
@@ -550,10 +553,12 @@ mod tests {
 
     #[test]
     fn keeps_only_the_visible_part() {
-        assert_eq!(visible((8, 6), None), (0, 0, 8, 6));
-        assert_eq!(visible((8, 6), Some((0, 0, 0, 0))), (0, 0, 8, 6));
-        assert_eq!(visible((8, 6), Some((2, 1, 4, 3))), (2, 1, 4, 3));
-        assert_eq!(visible((8, 6), Some((2, 1, 40, 30))), (2, 1, 6, 5));
+        let whole = (0, 0, 80, 60);
+        assert_eq!(visible((80, 60), None), whole);
+        assert_eq!(visible((80, 60), Some((0, 0, 0, 0))), whole);
+        assert_eq!(visible((80, 60), Some((0, 0, 1, 1))), whole);
+        assert_eq!(visible((80, 60), Some((2, 1, 40, 30))), (2, 1, 40, 30));
+        assert_eq!(visible((80, 60), Some((2, 1, 400, 300))), (2, 1, 78, 59));
         // Three pixels in a row and one of padding.
         let from: Vec<u8> = (0..32).collect();
         let mut to = Vec::new();
