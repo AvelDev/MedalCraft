@@ -10,10 +10,15 @@ use medalcraft_core::{
     Error, Result,
     hotkey::{Hotkey, HotkeyAction, HotkeyEvent, HotkeyService},
 };
+use std::time::Duration;
 use tokio::{sync::mpsc, task::JoinHandle};
 
 /// Since this version the desktop can show the window with the keys.
 const CONFIGURE: u32 = 2;
+
+const HEAD_START: Duration = Duration::from_secs(2);
+/// A desktop that asks nobody answers in this time.
+const SOON: Duration = Duration::from_secs(1);
 
 /// Stable: the desktop remembers the keys under this name.
 fn id(action: HotkeyAction) -> &'static str {
@@ -103,15 +108,20 @@ async fn run(
         return Ok(());
     };
     let mut closed = std::pin::pin!(session.receive_closed().await?);
-    let bound = portal
-        .bind_shortcuts(
-            session,
-            &proposal(&bindings),
-            None,
-            BindShortcutsOptions::default(),
-        )
-        .await?
-        .response();
+    // The window of the application comes to the front when it opens and would cover the
+    // question of the desktop.
+    tokio::time::sleep(HEAD_START).await;
+    let shortcuts = proposal(&bindings);
+    let options = BindShortcutsOptions::default();
+    let mut bound = std::pin::pin!(portal.bind_shortcuts(session, &shortcuts, None, options));
+    let bound = match tokio::time::timeout(SOON, &mut bound).await {
+        Ok(bound) => bound,
+        Err(_) => {
+            let _ = events.send(HotkeyEvent::Asking).await;
+            bound.await
+        }
+    };
+    let bound = bound?.response();
     let first = match bound {
         Ok(b) => assigned(configurable, b.shortcuts()),
         // The user closed the question of the desktop.
@@ -177,6 +187,10 @@ impl HotkeyService for PortalHotkeys {
         if let Some(r) = self.0.take() {
             r.task.abort();
         }
+    }
+
+    fn asks_the_desktop(&self) -> bool {
+        true
     }
 
     fn configure(&mut self) {

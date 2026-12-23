@@ -127,6 +127,7 @@ impl Gui {
         let f = self.ui.global::<Form>();
         let (by, configurable) = match s.hotkeys_by {
             HotkeyOwner::Application => ("application", false),
+            HotkeyOwner::Asked => ("asked", false),
             HotkeyOwner::Desktop { configurable } => ("desktop", configurable),
             // Without the commands the fields are still better than nothing.
             HotkeyOwner::Nobody if instance::PRESSES => ("nobody", false),

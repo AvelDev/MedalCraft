@@ -155,7 +155,7 @@ component FolderStep inherits Step {
 component HotkeyStep inherits Step {
     title: "Czym zapisywać klip?";
     text: Form.keys-by == "application" ? "Naciśnij ten skrót w grze zaraz po dobrej akcji. Kliknij pole, żeby go zmienić." + (Form.system == "wayland" ? " System zapyta o zgodę i może przydzielić inne klawisze." : "")
-        : Form.keys-by == "desktop" ? "Naciśnij ten skrót w grze zaraz po dobrej akcji. Klawisze przydzielił system, a zmienisz je w Ustawienia → Skróty i długość."
+        : Form.keys-by != "nobody" ? "Naciśnij ten skrót w grze zaraz po dobrej akcji. Klawisze przydzielił system, a zmienisz je w Ustawienia → Skróty i długość."
         : "Ten pulpit nie daje aplikacjom skrótów. Dodaj własny skrót w jego ustawieniach klawiatury i wklej tam polecenie.";
     Row {
         title: "Skrót zapisu klipu";

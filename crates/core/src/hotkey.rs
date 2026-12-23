@@ -144,6 +144,8 @@ pub enum HotkeyOwner {
     /// The settings of the application.
     #[default]
     Application,
+    /// The desktop shows the user a question about the keys; none works before the answer.
+    Asked,
     /// The desktop, which took the settings only as a proposal (Wayland).
     Desktop {
         /// It can show a window where the user changes them.
@@ -156,6 +158,8 @@ pub enum HotkeyOwner {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum HotkeyEvent {
     Pressed(HotkeyAction),
+    /// The desktop waits for the user.
+    Asking,
     /// The desktop chose the keys, now or later. An action that is missing has none.
     Assigned {
         configurable: bool,
@@ -174,6 +178,10 @@ pub trait HotkeyService: Send {
         events: mpsc::Sender<HotkeyEvent>,
     ) -> Result<Vec<(HotkeyAction, String)>>;
     fn stop(&mut self);
+    /// The keys work only after `HotkeyEvent::Assigned`.
+    fn asks_the_desktop(&self) -> bool {
+        false
+    }
     /// Open the window of the desktop where the user changes the keys.
     fn configure(&mut self) {}
 }

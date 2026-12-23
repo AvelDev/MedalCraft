@@ -174,7 +174,7 @@ export component Keys inherits Rectangle {
         optional: root.optional;
         value <=> root.value;
     }
-    if Form.keys-by == "desktop": Rectangle {
+    if Form.keys-by == "desktop" || Form.keys-by == "asked": Rectangle {
         border-radius: T.r;
         background: T.up;
         accessible-role: text;
@@ -602,13 +602,19 @@ export component SettingsView inherits Rectangle {
                         clicked => { Form.configure-keys(); }
                     }
                 }
+                if Form.keys-by == "asked": Row {
+                    title: "System pyta o skróty";
+                    text: "Zatwierdź je w jego oknie. Może być schowane pod innymi.";
+                }
                 if Form.keys-by == "nobody": Row {
                     title: "Skróty ustawisz w systemie";
                     text: "Ten pulpit nie daje aplikacjom skrótów. W jego ustawieniach klawiatury dodaj własny skrót i wklej polecenie. Działa, gdy MedalCraft jest uruchomiony.";
                 }
                 Row {
                     title: "Zapisz klip";
-                    text: Form.keys-by == "nobody" ? Form.clip-command : "Działa także wtedy, gdy gra jest na pierwszym planie." + (Form.keys-by == "application" ? " Kliknij pole i naciśnij nowy skrót." : "");
+                    text: Form.keys-by == "nobody" ? Form.clip-command
+                        : Form.keys-by == "desktop" && Form.clip-key == "" ? "System nie przydzielił klawiszy, na przykład dlatego, że używa ich coś innego. Wybierz inne."
+                        : "Działa także wtedy, gdy gra jest na pierwszym planie." + (Form.keys-by == "application" ? " Kliknij pole i naciśnij nowy skrót." : "");
                     Keys {
                         label: "Skrót zapisu klipu";
                         assigned: Form.clip-key;

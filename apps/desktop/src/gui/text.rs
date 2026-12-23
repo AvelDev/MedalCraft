@@ -199,6 +199,11 @@ pub fn hotkey_problem(s: &EngineStatus) -> Option<String> {
     let taken = |e: &str| taken(e).or_else(|| missing(e));
     match s.hotkeys_by {
         HotkeyOwner::Application => {}
+        HotkeyOwner::Asked => {
+            return Some(
+                "System pyta o skróty w osobnym oknie. Zadziałają po jego zatwierdzeniu.".into(),
+            );
+        }
         HotkeyOwner::Desktop { .. } if s.hotkey.is_none() => {
             let text =
                 "Skrót zapisu klipu nie ma klawiszy. Zmień to w Ustawienia → Skróty i długość.";

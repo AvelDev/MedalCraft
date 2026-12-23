@@ -759,6 +759,9 @@ impl Engine {
         let mut keys: Vec<_> = bindings.iter().map(|(h, a)| (*a, h.to_string())).collect();
         match self.hotkeys.start(bindings, self.hotkey_tx.clone()) {
             Ok(failed) => {
+                if self.hotkeys.asks_the_desktop() {
+                    keys.clear();
+                }
                 keys.retain(|(a, _)| failed.iter().all(|(f, _)| f != a));
                 for (action, message) in failed {
                     tracing::warn!(?action, %message, "hotkey unavailable");
@@ -794,6 +797,10 @@ impl Engine {
     async fn on_hotkey(&mut self, event: HotkeyEvent) {
         match event {
             HotkeyEvent::Pressed(action) => self.press(action).await,
+            HotkeyEvent::Asking => {
+                self.status.hotkeys_by = HotkeyOwner::Asked;
+                self.publish();
+            }
             HotkeyEvent::Assigned { configurable, keys } => {
                 tracing::info!(?keys, "the desktop assigned the hotkeys");
                 self.status.hotkeys_by = HotkeyOwner::Desktop { configurable };
