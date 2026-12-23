@@ -1,6 +1,7 @@
-//! Sound of one game: PipeWire knows which program plays which stream, so only the streams
-//! of the game are linked to ours. When none belongs to it for sure, nothing is recorded
-//! and `problem` says so; the whole system is never taken instead.
+//! Sound of chosen programs: PipeWire knows which program plays which stream, so only the
+//! streams of the game are linked to ours. When none belongs to it for sure, nothing is
+//! recorded and `problem` says so; the whole system is never taken instead. The conversation
+//! and the system without it are recorded the same way, each with a stream of its own.
 use ::pipewire::{
     self as pw,
     link::Link,
@@ -26,6 +27,7 @@ use medalcraft_core::{
         TrackRoute,
     },
     clock::SessionClock,
+    config::plain_name,
     media::TrackId,
 };
 use std::{
@@ -60,6 +62,8 @@ struct Player {
     /// What a client of PulseAudio says about itself, in the numbers of its own container.
     claimed: Option<u32>,
     binary: Option<String>,
+    /// Part of a filter or a loopback.
+    repeats: bool,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -156,6 +160,63 @@ impl Family {
     }
 }
 
+/// What one of our streams records.
+#[derive(Clone, Debug)]
+enum Wanted {
+    Game(Family),
+    /// Plain names of the programs for talking.
+    Voice(Vec<String>),
+    /// Everything but them.
+    Rest(Vec<String>),
+}
+
+impl Wanted {
+    fn from_source(source: &AudioSource) -> Option<Self> {
+        let plain = |names: &[String]| names.iter().map(|n| plain_name(n)).collect();
+        match source {
+            AudioSource::Application {
+                process,
+                include_children,
+            } => Some(Self::Game(Family {
+                pid: process.pid,
+                children: *include_children,
+            })),
+            AudioSource::Programs(names) => Some(Self::Voice(plain(names))),
+            AudioSource::SystemWithout(names) => Some(Self::Rest(plain(names))),
+            _ => None,
+        }
+    }
+
+    fn node_name(&self) -> &'static str {
+        match self {
+            Self::Voice(_) => "medalcraft-voice",
+            _ => "medalcraft-game",
+        }
+    }
+
+    fn plays(&self, player: &Player) -> bool {
+        match self {
+            Self::Game(family) => family.plays(player),
+            Self::Voice(names) => talks(names, player),
+            // The second end of a filter or a loopback plays what others have played, also
+            // the conversation. Before the news about a stream nothing is known.
+            Self::Rest(names) => {
+                *player != Player::default() && !player.repeats && !talks(names, player)
+            }
+        }
+    }
+}
+
+fn talks(names: &[String], player: &Player) -> bool {
+    let named = |file: &str| names.contains(&plain_name(file));
+    player.binary.as_deref().is_some_and(named)
+        || player.pid.is_some_and(|pid| {
+            let exe = std::fs::read_link(format!("/proc/{pid}/exe"));
+            let file = exe.as_deref().ok().and_then(Path::file_name);
+            file.is_some_and(|f| named(&f.to_string_lossy()))
+        })
+}
+
 // ---------------------------------------------------------------------------------------
 // Links
 // ---------------------------------------------------------------------------------------
@@ -163,7 +224,7 @@ impl Family {
 const LEFT: usize = 0;
 const RIGHT: usize = 1;
 
-/// Which of our two channels an output of the game belongs to.
+/// Which of our two channels an output of a program belongs to.
 fn sides(channel: &str) -> &'static [usize] {
     if let Some(n) = channel.strip_prefix("AUX") {
         let odd = n.parse::<u32>().is_ok_and(|n| n % 2 == 1);
@@ -193,7 +254,7 @@ struct Playing {
 }
 
 struct Graph {
-    family: Family,
+    wanted: Wanted,
     playing: BTreeMap<u32, Playing>,
     /// Checked numbers of the processes behind the clients.
     clients: BTreeMap<u32, u32>,
@@ -223,13 +284,14 @@ fn player(props: &DictRef, clients: &BTreeMap<u32, u32>) -> Player {
         pid: checked.filter(|_| !through_pulse),
         claimed: number(props, "application.process.id"),
         binary: props.get("application.process.binary").map(str::to_owned),
+        repeats: props.get("node.link-group").is_some(),
     }
 }
 
 impl Graph {
-    fn new(family: Family) -> Self {
+    fn new(wanted: Wanted) -> Self {
         Self {
-            family,
+            wanted,
             playing: BTreeMap::new(),
             clients: BTreeMap::new(),
             inputs: [None; 2],
@@ -239,7 +301,7 @@ impl Graph {
         }
     }
 
-    /// The outputs of the game that are not linked yet: node, port, channel of ours.
+    /// The wanted outputs that are not linked yet: node, port, channel of ours.
     fn missing(&mut self, me: u32) -> Vec<(u32, u32, usize)> {
         for (node, port, channel) in std::mem::take(&mut self.unknown) {
             if node == me {
@@ -248,15 +310,19 @@ impl Graph {
                 }
             }
         }
-        let family = self.family;
         let mut missing = Vec::new();
         for (id, p) in &mut self.playing {
-            if !p.ours && p.looked.is_none_or(|t| t.elapsed() > SECOND_LOOK) {
+            let again = |t: Instant| !p.ours && t.elapsed() > SECOND_LOOK;
+            if p.looked.is_none_or(again) {
                 p.looked = Some(Instant::now());
-                p.ours = family.plays(&p.player);
-                if p.ours {
-                    tracing::info!(program = %p.player.name, node = id, "the game plays sound");
+                let ours = self.wanted.plays(&p.player);
+                if ours && !p.ours {
+                    let (track, program) = (self.wanted.node_name(), &p.player.name);
+                    tracing::info!(track, %program, node = id, "recording a program");
+                } else if !ours {
+                    p.links.clear();
                 }
+                p.ours = ours;
             }
             if !p.ours {
                 continue;
@@ -274,7 +340,8 @@ impl Graph {
     }
 
     fn problem(&self) -> Option<String> {
-        if self.heard || self.since.elapsed() < GRACE {
+        // Silence of the others is nothing to complain about.
+        if !matches!(self.wanted, Wanted::Game(_)) || self.heard || self.since.elapsed() < GRACE {
             return None;
         }
         let names = self.playing.values().map(|p| p.player.name.as_str());
@@ -294,7 +361,7 @@ fn link(core: &pw::core::CoreRc, me: u32, node: u32, port: u32, input: u32) -> O
         "link.passive" => "true",
     };
     core.create_object::<Link>("link-factory", &props)
-        .inspect_err(|e| tracing::warn!(error = %e, "cannot link the sound of the game"))
+        .inspect_err(|e| tracing::warn!(error = %e, "cannot link the sound of a program"))
         .ok()
 }
 
@@ -463,7 +530,7 @@ fn on_remove(graph: &RefCell<Graph>, id: u32) {
 
 /// Runs until `stop`, or until PipeWire goes away.
 fn record(
-    family: Family,
+    wanted: &Wanted,
     track: TrackId,
     tx: &mpsc::Sender<AudioPacket>,
     problem: &Problem,
@@ -493,7 +560,7 @@ fn record(
             *pw::keys::MEDIA_TYPE => "Audio",
             *pw::keys::MEDIA_CATEGORY => "Capture",
             *pw::keys::MEDIA_ROLE => "Production",
-            *pw::keys::NODE_NAME => "medalcraft-game",
+            *pw::keys::NODE_NAME => wanted.node_name(),
             // Nobody else may link it: that would be the microphone.
             "node.autoconnect" => "false",
             "node.dont-reconnect" => "true",
@@ -505,7 +572,7 @@ fn record(
     .map_err(broken)?;
     let _stream_listener = stream
         .add_local_listener::<()>()
-        .state_changed(|_, (), old, new| tracing::debug!(?old, ?new, "game sound stream"))
+        .state_changed(|_, (), old, new| tracing::debug!(?old, ?new, "stream of sound"))
         .process({
             let tx = tx.clone();
             move |stream, ()| take(stream, track, &tx)
@@ -520,7 +587,7 @@ fn record(
         .connect(Direction::Input, None, flags, &mut params)
         .map_err(broken)?;
 
-    let graph = Rc::new(RefCell::new(Graph::new(family)));
+    let graph = Rc::new(RefCell::new(Graph::new(wanted.clone())));
     let registry = core.get_registry_rc().map_err(broken)?;
     let _registry_listener = registry
         .add_listener_local()
@@ -572,30 +639,28 @@ const NO_SERVER: &str = "PipeWire does not answer";
 /// `-EPIPE`: PipeWire closed the connection.
 const BROKEN_PIPE: i32 = -32;
 
-/// Takes the sound of a game itself and leaves the other sources to `rest`.
+/// Takes the sound of programs itself and leaves the other sources to `rest`.
 pub struct GameAudioCapturer {
     rest: Box<dyn AudioCapturer>,
-    game: Option<(Family, TrackId)>,
+    own: Vec<(Wanted, TrackId, Problem)>,
     others: bool,
-    problem: Problem,
-    running: Option<(CancellationToken, JoinHandle<()>)>,
+    running: Vec<(CancellationToken, JoinHandle<()>)>,
 }
 
 impl GameAudioCapturer {
     pub fn new(rest: Box<dyn AudioCapturer>) -> Self {
         Self {
             rest,
-            game: None,
+            own: Vec::new(),
             others: false,
-            problem: Problem::default(),
-            running: None,
+            running: Vec::new(),
         }
     }
 }
 
 impl Drop for GameAudioCapturer {
     fn drop(&mut self) {
-        if let Some((stop, _)) = &self.running {
+        for (stop, _) in &self.running {
             stop.cancel();
         }
     }
@@ -609,6 +674,7 @@ impl AudioCapturer for GameAudioCapturer {
         let plays = devices().is_some_and(|d| d.iter().any(|d| d.output));
         capabilities.per_application = plays;
         capabilities.process_tree = plays;
+        capabilities.system_without = plays;
         Ok(capabilities)
     }
 
@@ -617,25 +683,20 @@ impl AudioCapturer for GameAudioCapturer {
     }
 
     fn separate_tracks(&mut self, mut routes: Vec<TrackRoute>) -> Result<()> {
-        self.game = None;
-        for r in &routes {
-            if let AudioSource::Application {
-                process,
-                include_children,
-            } = &r.source
-            {
-                let family = Family {
-                    pid: process.pid,
-                    children: *include_children,
-                };
-                if self.game.replace((family, r.track)).is_some() {
-                    return Err(Error::config("only one game can be recorded"));
-                }
-            }
-        }
-        routes.retain(|r| !matches!(r.source, AudioSource::Application { .. }));
-        let taken = self.game.map(|g| g.1);
-        if routes.iter().any(|r| Some(r.track) == taken) {
+        self.own.clear();
+        routes.retain(|r| {
+            let own = Wanted::from_source(&r.source);
+            let rest = own.is_none();
+            self.own
+                .extend(own.map(|w| (w, r.track, Problem::default())));
+            rest
+        });
+        let mut tracks = BTreeSet::new();
+        let own = self.own.iter().map(|(_, track, _)| *track);
+        if !own
+            .chain(routes.iter().map(|r| r.track))
+            .all(|t| tracks.insert(t))
+        {
             return Err(Error::config("an audio track has more than one source"));
         }
         self.others = !routes.is_empty();
@@ -651,41 +712,46 @@ impl AudioCapturer for GameAudioCapturer {
             let (packets, cancel) = (packets.clone(), cancel.clone());
             self.rest.capture_app_audio(packets, cancel).await?;
         }
-        let Some((family, track)) = self.game else {
-            return Ok(());
-        };
-        let stop = cancel.child_token();
-        let (stopped, problem) = (stop.clone(), Arc::clone(&self.problem));
-        let thread = std::thread::Builder::new()
-            .name("game-audio".into())
-            .spawn(move || {
-                while !stopped.is_cancelled() && !packets.is_closed() {
-                    if let Err(e) = record(family, track, &packets, &problem, &stopped) {
-                        tracing::warn!(error = %e, "no sound of the game");
-                        tell(&problem, Some(NO_SERVER.into()));
+        for (wanted, track, problem) in self.own.iter().cloned() {
+            let stop = cancel.child_token();
+            let (stopped, packets) = (stop.clone(), packets.clone());
+            let thread = std::thread::Builder::new()
+                .name(wanted.node_name().into())
+                .spawn(move || {
+                    while !stopped.is_cancelled() && !packets.is_closed() {
+                        if let Err(e) = record(&wanted, track, &packets, &problem, &stopped) {
+                            tracing::warn!(error = %e, "no sound of the programs");
+                            tell(&problem, Some(NO_SERVER.into()));
+                        }
+                        // PipeWire is starting again.
+                        let since = Instant::now();
+                        while !stopped.is_cancelled() && since.elapsed() < Duration::from_secs(1) {
+                            std::thread::sleep(Duration::from_millis(20));
+                        }
                     }
-                    // PipeWire is starting again.
-                    let since = Instant::now();
-                    while !stopped.is_cancelled() && since.elapsed() < Duration::from_secs(1) {
-                        std::thread::sleep(Duration::from_millis(20));
-                    }
-                }
-            })?;
-        self.running = Some((stop, thread));
+                })?;
+            self.running.push((stop, thread));
+        }
         Ok(())
     }
 
     fn problem(&self) -> Option<String> {
-        let problem = self.problem.lock();
-        problem.unwrap_or_else(PoisonError::into_inner).clone()
+        self.own.iter().find_map(|(_, _, problem)| {
+            let problem = problem.lock();
+            problem.unwrap_or_else(PoisonError::into_inner).clone()
+        })
     }
 
     async fn stop(&mut self) -> Result<()> {
-        if let Some((stop, thread)) = self.running.take() {
+        for (stop, _) in &self.running {
             stop.cancel();
+        }
+        for (_, thread) in std::mem::take(&mut self.running) {
             let _ = tokio::task::spawn_blocking(move || thread.join()).await;
         }
-        tell(&self.problem, None);
+        for (_, _, problem) in &self.own {
+            tell(problem, None);
+        }
         self.rest.stop().await
     }
 }
@@ -863,10 +929,10 @@ mod tests {
 
     #[test]
     fn links_only_the_game_and_says_when_it_is_not_there() {
-        let mut graph = Graph::new(Family {
+        let mut graph = Graph::new(Wanted::Game(Family {
             pid: std::process::id(),
             children: false,
-        });
+        }));
         let input = |node, port, channel: &str| (node, port, channel.to_owned());
         graph.unknown = vec![input(9, 1, "FL"), input(9, 2, "FR"), input(8, 3, "FL")];
         let discord = Player {
@@ -891,6 +957,41 @@ mod tests {
         let channels = ["FL", "FR", "LFE"];
         graph.playing.insert(21, playing(game, &channels));
         assert_eq!(graph.missing(9), [(21, 100, LEFT), (21, 101, RIGHT)]);
+        assert_eq!(graph.problem(), None);
+    }
+    #[test]
+    fn the_conversation_and_the_rest_never_share_a_stream() {
+        let names = vec!["Discord.exe".to_owned()];
+        let voice = Wanted::from_source(&AudioSource::Programs(names.clone())).unwrap();
+        let rest = Wanted::from_source(&AudioSource::SystemWithout(names)).unwrap();
+        let program = |binary: &str| Player {
+            name: binary.into(),
+            binary: Some(binary.into()),
+            ..Player::default()
+        };
+        let filter = Player {
+            repeats: true,
+            ..program("pipewire")
+        };
+        for (player, talks, plays) in [
+            (program("Discord"), true, false),
+            (program("firefox"), false, true),
+            (filter, false, false),
+            (Player::default(), false, false),
+        ] {
+            assert_eq!(voice.plays(&player), talks, "{player:?}");
+            assert_eq!(rest.plays(&player), plays, "{player:?}");
+        }
+        // A stream whose owner turns out to be the conversation leaves the track.
+        let mut graph = Graph::new(rest);
+        graph.unknown = vec![(9, 1, "FL".into())];
+        graph
+            .playing
+            .insert(20, playing(program("firefox"), &["FL"]));
+        assert_eq!(graph.missing(9), [(20, 100, LEFT)]);
+        let p = graph.playing.get_mut(&20).unwrap();
+        (p.player, p.looked) = (program("Discord"), None);
+        assert!(graph.missing(9).is_empty());
         assert_eq!(graph.problem(), None);
     }
 }

@@ -137,7 +137,7 @@ impl AudioCapturer for FakeAudio {
         Ok(AudioCapabilities {
             per_application: true,
             process_tree: true,
-            system_without: false,
+            system_without: true,
             separate_tracks: true,
         })
     }
@@ -570,7 +570,7 @@ async fn games_trigger_records_saves_and_stops() {
     let s = wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
     assert_eq!(s.game.as_deref(), Some("Hades II"));
     assert_eq!(s.encoder, Some(EncoderBackend::Nvenc));
-    assert_eq!(s.audio_tracks, 1);
+    assert_eq!(s.audio_tracks, 2, "the game and the conversation");
     wait_for(&h.handle, "buffer", |s| {
         s.buffered > Duration::from_millis(300)
     })
