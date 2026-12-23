@@ -76,5 +76,5 @@ name=MedalCraft-$version-x86_64.AppImage
 rm -f "$out/$name"
 # Without FUSE, so it works in a container too.
 APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 VERSION=$version \
-    "$work/appimagetool" --runtime-file "$work/runtime" "$app" "$out/$name"
+    "$work/appimagetool" --no-appstream --runtime-file "$work/runtime" "$app" "$out/$name"
 (cd "$out" && sha256sum "$name" >"$name.sha256" && cat "$name.sha256")

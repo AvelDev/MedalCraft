@@ -47,6 +47,7 @@ pub fn ask(
     opened: impl FnOnce(),
 ) -> Result<Option<Chosen>, slint::PlatformError> {
     let ui = BrokenSettings::new()?;
+    super::name_windows()?;
     describe(&ui, rejected);
     let path: Rc<Path> = rejected.path.as_path().into();
     let chosen: Rc<RefCell<Option<Chosen>>> = Rc::default();

@@ -2043,6 +2043,14 @@ fn quit_for_installer() {
     }
 }
 
+/// Wayland takes the icon of a window from the desktop file of this name. Only after the
+/// first window is made.
+fn name_windows() -> Result<(), slint::PlatformError> {
+    #[cfg(target_os = "linux")]
+    slint::set_xdg_app_id("io.github.aveldev.MedalCraft")?;
+    Ok(())
+}
+
 pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     let config_path = options
         .config
@@ -2108,9 +2116,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         .build()?;
 
     let ui = MainWindow::new()?;
-    // Wayland takes the icon of the window from the desktop file of this name.
-    #[cfg(target_os = "linux")]
-    slint::set_xdg_app_id("io.github.aveldev.MedalCraft")?;
+    name_windows()?;
     let app = ui.global::<App>();
     app.set_version(env!("CARGO_PKG_VERSION").into());
     app.set_engine_ready(false);

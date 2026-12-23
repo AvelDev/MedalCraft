@@ -121,6 +121,25 @@ Skrypt buduje program, pobiera FFmpeg, zbiera licencje i tworzy instalator, ZIP 
 `-Test` robi instalator z osobnym identyfikatorem, nazwą i folderem, bez skrótu, więc nie dotyka prawdziwej instalacji.
 Przy próbach ustaw `MEDALCRAFT_CONFIG` na plik testowy: dziedziczy go także program uruchamiany przez instalator.
 
+## Paczka dla Linuksa
+
+```sh
+scripts/package-linux.sh dist
+```
+
+Skrypt buduje program, pobiera FFmpeg, zbiera licencje i tworzy `MedalCraft-<wersja>-x86_64.AppImage` z sumą SHA-256.
+Potrzebuje pakietów z rozdziału „Linux”, `python3` i `curl`; appimagetool i jego runtime pobiera sam, z przypiętą sumą. Nie używa FUSE.
+Program wymaga glibc co najmniej z systemu, w którym powstał, więc buduj na Ubuntu 24.04 (glibc 2.39).
+
+Wybraliśmy AppImage, bo Flatpak zamyka aplikację we własnej przestrzeni procesów: nie widać w niej `/proc` gier,
+od którego zależą wykrywanie gier i dźwięk „Tylko gra”. libpipewire, fontconfig, ALSA i D-Bus paczka bierze z systemu.
+Uruchomiony AppImage dopisuje się do menu (`~/.local/share/applications`), bo bez pliku `.desktop` portale nie dają skrótów
+i nie znają nazwy. Cudzego wpisu o tej nazwie nie zmienia, a `--remove-data` usuwa własny.
+
+Metadane sprawdzisz poleceniami `desktop-file-validate` i `appstreamcli validate --no-net` na plikach z `packaging/linux/`.
+
+## Ikona i licencje
+
 Ikona Windows (`assets/icon/medalcraft.ico`) powstaje z logo: `python assets/icon/make.py apps/desktop/ui/logo.svg assets/icon/medalcraft.ico`
 (potrzebny Pillow). `apps/desktop/build.rs` wkłada ją do pliku exe razem z nazwą i wersją z `Cargo.toml`.
 

@@ -13,7 +13,7 @@ Trzyma w pamięci ostatnie minuty rozgrywki i zapisuje klip po naciśnięciu skr
 | Google Drive | tak (`--features cloud`) | tak (`--features cloud`), wymaga Secret Service |
 
 Rozwój i testy odbywają się na Windows. Linux sprawdzono w kontenerach: Ubuntu 24.04 z X11
-i Fedora 45 z KDE Plasma 6.8 oraz GNOME 51 (Wayland), z NVENC na karcie NVIDIA i programem udającym grę.
+oraz GNOME 46 i Fedora 45 z KDE Plasma 6.8 oraz GNOME 51 (Wayland), z NVENC na karcie NVIDIA i programem udającym grę.
 Prawdziwej gry ani VAAPI nikt tam jeszcze nie sprawdził. Wysyłanie do Google Drive jest testowane na atrapie serwera, bez
 prawdziwego konta.
 
@@ -33,6 +33,10 @@ prawdziwego konta.
 - Dźwięk potwierdza zapis klipu w grze, a inny oznacza błąd. Przy schowanym oknie przychodzi też powiadomienie.
 - Strona główna, znajomi i profil to podgląd z przykładowymi danymi; serwera społeczności
   jeszcze nie ma. Wyłącza go Ustawienia → Aplikacja.
+
+## Instalacja w Linuksie
+
+Jeden plik AppImage z FFmpeg w środku. Wymagania i pierwsze uruchomienie: [docs/instalacja-linux.md](docs/instalacja-linux.md).
 
 ## Instalacja w Windows
 
@@ -100,6 +104,7 @@ crates/
 design/                klikalny prototyp interfejsu (HTML)
 config/default.toml    przykład konfiguracji
 installer/             instalator Windows (Inno Setup)
+packaging/linux/       plik .desktop i metadane AppStream
 scripts/               sprawdzenia, FFmpeg i paczki
 .github/workflows/     budowanie i testy Linux / Windows
 ```
@@ -149,7 +154,7 @@ Zmienne środowiskowe: [.env.example](.env.example).
 ## Dalsze moduły
 
 1. Wayland: obraz bez kopii przez CPU (DMA-BUF do NVENC / VAAPI).
-2. Testy sprzętowe na GPU różnych producentów, paczka dla Linuksa.
+2. Testy sprzętowe na GPU różnych producentów, prawdziwe gry na Linuksie.
 3. Wysyłanie równoległe i anulowanie wysyłki z GUI.
 
 Dokumenty: [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md),

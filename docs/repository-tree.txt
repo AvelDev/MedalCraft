@@ -140,6 +140,7 @@ MedalCraft/
 │   │   ├── src/
 │   │   │   ├── linux/
 │   │   │   │   ├── keys.rs
+│   │   │   │   ├── menu.rs
 │   │   │   │   ├── pipewire.rs
 │   │   │   │   ├── mod.rs
 │   │   │   │   ├── screen.rs
@@ -315,19 +316,26 @@ MedalCraft/
 ├── docs/
 │   ├── architecture.md
 │   ├── development.md
+│   ├── instalacja-linux.md
 │   ├── instalacja.md
 │   ├── references.md
 │   ├── repository-tree.txt
 │   └── ui-design.md
 ├── installer/
 │   └── medalcraft.iss
+├── packaging/
+│   └── linux/
+│       ├── io.github.aveldev.MedalCraft.desktop
+│       └── io.github.aveldev.MedalCraft.metainfo.xml
 ├── scripts/
 │   ├── check.ps1
 │   ├── check.sh
 │   ├── crate-licenses.ps1
+│   ├── crate-licenses.py
 │   ├── fetch-ffmpeg.ps1
 │   ├── fetch-ffmpeg.sh
 │   ├── fetch-inno.ps1
+│   ├── package-linux.sh
 │   ├── package.ps1
 │   ├── release-notes.ps1
 │   └── smoke-test.ps1
