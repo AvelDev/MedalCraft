@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=MedalCraft
+GenericName=Game clip recorder
+GenericName[pl]=Rejestrator klipów z gier
+Comment=Save the last moments of a game with one key
+Comment[pl]=Zapisuj ostatnie chwile gry jednym klawiszem
+Exec=medalcraft-desktop
+Icon=io.github.aveldev.MedalCraft
+Terminal=false
+Categories=AudioVideo;Video;Recorder;
+Keywords=game;clip;record;replay;gra;klip;nagrywanie;
+StartupWMClass=io.github.aveldev.MedalCraft

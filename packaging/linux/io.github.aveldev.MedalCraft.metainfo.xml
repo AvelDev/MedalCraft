@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.aveldev.MedalCraft</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>MedalCraft</name>
+  <summary>Save the last moments of a game with one key</summary>
+  <summary xml:lang="pl">Zapisuj ostatnie chwile gry jednym klawiszem</summary>
+  <developer id="io.github.aveldev">
+    <name>AvelDev</name>
+  </developer>
+  <description>
+    <p>MedalCraft keeps the last minutes of a game in memory. One key saves them as a clip, which can be trimmed and shared. Clips stay on this computer. The interface is in Polish.</p>
+    <p xml:lang="pl">MedalCraft trzyma w pamięci ostatnie minuty gry. Jeden klawisz zapisuje z nich klip, który można przyciąć i udostępnić. Klipy zostają na tym komputerze.</p>
+  </description>
+  <launchable type="desktop-id">io.github.aveldev.MedalCraft.desktop</launchable>
+  <provides>
+    <binary>medalcraft-desktop</binary>
+  </provides>
+  <url type="homepage">https://github.com/AvelDev/MedalCraft</url>
+  <url type="bugtracker">https://github.com/AvelDev/MedalCraft/issues</url>
+  <content_rating type="oars-1.1"/>
+</component>

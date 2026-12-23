@@ -1,5 +1,6 @@
 //! Linux adapters: X11, PipeWire and the services of the desktop on the session bus.
 pub mod keys;
+pub mod menu;
 pub mod pipewire;
 pub mod screen;
 pub mod secrets;

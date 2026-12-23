@@ -2055,7 +2055,11 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     let key = profile.unwrap_or_else(|| "main".into());
     if options.remove_data {
         return match instance::start_quietly(&key) {
-            Start::First(_lock) => Ok(medalcraft_runtime::forget(&config_path)?),
+            Start::First(_lock) => {
+                #[cfg(all(target_os = "linux", feature = "linux-native"))]
+                medalcraft_platform::linux::menu::remove()?;
+                Ok(medalcraft_runtime::forget(&config_path)?)
+            }
             _ => Err("MedalCraft działa".into()),
         };
     }
@@ -2077,6 +2081,8 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         Start::NoAnswer if options.background => return Ok(()),
         Start::NoAnswer => return Err("MedalCraft już działa, ale nie odpowiada".into()),
     };
+    #[cfg(all(target_os = "linux", feature = "linux-native"))]
+    medalcraft_platform::linux::menu::add();
     closing::listen(quit_for_installer);
     // Also in the background: otherwise nobody would know that nothing is recorded.
     let mut listening = false;
