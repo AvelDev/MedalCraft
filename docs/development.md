@@ -76,6 +76,8 @@ CI kompiluje ją tylko na Linuksie, a paczka jej nie używa.
 
 ## Google Drive
 
+Konta społeczności i ich serwer: [server-local.md](server-local.md).
+
 Utwórz własny projekt Google Cloud, włącz Drive API i skonfiguruj consent screen
 oraz klienta OAuth typu Desktop. Użyj drive.file i PKCE, dodaj konta testowe zgodnie
 z trybem projektu. Zbuduj aplikację z `--features cloud`, włącz chmurę w ustawieniach

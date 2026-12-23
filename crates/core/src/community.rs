@@ -38,7 +38,9 @@ pub type CommunityResult<T> = Result<T, CommunityError>;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Account {
     /// Signed in, but without an invitation used.
-    New { suggested_nick: String },
+    New {
+        suggested_nick: String,
+    },
     Active {
         nick: String,
         has_avatar: bool,

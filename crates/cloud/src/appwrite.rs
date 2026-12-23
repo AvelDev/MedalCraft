@@ -132,9 +132,7 @@ impl AppwriteCommunity {
             "path": path, "method": method, "body": body.to_string(), "async": false,
             "headers": { "content-type": "application/json" },
         });
-        let bytes = self
-            .authorized(Method::POST, FUNCTION, Some(call))
-            .await?;
+        let bytes = self.authorized(Method::POST, FUNCTION, Some(call)).await?;
         let e: Execution = parse(&bytes)?;
         let body: Value = serde_json::from_str(&e.response_body).unwrap_or_default();
         match (e.response_status_code, body["error"].as_str()) {
@@ -384,7 +382,12 @@ mod tests {
             )
             .mount(&server)
             .await;
-        function(&server, 200, json!({ "state": "active", "nick": "ala", "avatar": null })).await;
+        function(
+            &server,
+            200,
+            json!({ "state": "active", "nick": "ala", "avatar": null }),
+        )
+        .await;
         let store = Arc::new(MemoryCredentialStore::default());
         let mut c = community(&server.uri(), &store);
         assert!(matches!(c.account().await, Err(Failure::SignedOut)));
@@ -485,7 +488,9 @@ mod tests {
             let c = community(&server.uri(), &store);
             c.remember("se+ja==").unwrap();
             let e = c.rename("ala").await.unwrap_err();
-            assert!(e.to_string().contains(&code.replace('_', " ")) || e.to_string().contains(code));
+            assert!(
+                e.to_string().contains(&code.replace('_', " ")) || e.to_string().contains(code)
+            );
             assert_eq!(c.signed_in().unwrap(), kept, "{code}");
         }
     }

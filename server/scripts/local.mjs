@@ -57,6 +57,8 @@ function prepare() {
     _APP_FUNCTIONS_RUNTIMES: "node-22",
     _APP_SITES_RUNTIMES: "node-22",
     _APP_EXECUTOR_IMAGES: "openruntimes/node:v5-22",
+    // Calls of functions with addresses of people: Appwrite keeps deleted ones twice as long, 20 hours here.
+    _APP_MAINTENANCE_RETENTION_EXECUTION: "36000",
     // The sign-in test double listens on this computer; this is host.docker.internal in Docker Desktop.
     _APP_ALLOWED_INTERNAL_ADDRESSES: "192.168.65.254",
     MEDALCRAFT_URL: URL,
@@ -95,7 +97,7 @@ function collisions() {
 
 function check() {
   const ids = lines(["ps", "-q", "--filter", `label=com.docker.compose.project=${PROJECT}`]);
-  const helpers = existsNetwork() ? lines(["ps", "-q", "--filter", `network=${RUNTIMES}`]) : [];
+  const helpers = functions("-q");
   if (!ids.length) fail("The server is not running.");
   let open = 0;
   for (const c of JSON.parse(run(["inspect", ...new Set([...ids, ...helpers])]))) {
@@ -110,7 +112,8 @@ function check() {
   console.log("Only 127.0.0.1 is published.");
 }
 
-const existsNetwork = () => lines(["network", "ls", "--format", "{{.Name}}"]).includes(RUNTIMES);
+/** Containers in which functions run and are built. Compose does not know them, but their names have the project. */
+const functions = (...args) => lines(["ps", ...args, "--filter", "name=^(exc1|job)-medalcraft-"]);
 
 async function healthy() {
   for (let i = 0; i < 150; i += 1) {
@@ -134,18 +137,22 @@ if (command === "up") {
   console.log(`Appwrite ${await healthy()} at ${URL}`);
   check();
 } else if (command === "stop") {
-  // Containers of functions first: Compose does not know them.
-  if (existsNetwork()) {
-    const known = new Set(lines(["ps", "-q", "--filter", `label=com.docker.compose.project=${PROJECT}`]));
-    const helpers = lines(["ps", "-q", "--filter", `network=${RUNTIMES}`]).filter((id) => !known.has(id));
-    if (helpers.length) run(["stop", ...helpers]);
-  }
   compose("stop");
+  // Afterwards, so that nothing starts them again.
+  const helpers = functions("-q");
+  if (helpers.length) run(["stop", ...helpers]);
 } else if (command === "check") {
   check();
 } else if (command === "remove") {
   if (process.argv[3] !== "--yes") fail("This deletes the server with all its data. Repeat with --yes.");
   compose("down", "-v");
+  const helpers = functions("-aq");
+  if (helpers.length) run(["rm", "-f", "-v", ...helpers]);
+  // Docker refuses when somebody else uses it.
+  if (lines(["network", "ls", "--format", "{{.Name}}"]).includes(RUNTIMES)) run(["network", "rm", RUNTIMES]);
+  rmSync(work, { recursive: true, force: true });
+  rmSync(envFile, { force: true });
+  console.log("Images stay. Their list and the way to delete them: docs/server-local.md.");
 } else {
   fail("Usage: node scripts/local.mjs up | stop | check | remove --yes");
 }

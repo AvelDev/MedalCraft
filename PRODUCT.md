@@ -45,9 +45,9 @@ Działa dziś:
 - wysyłanie do Google Drive i link do pliku w opcjonalnym buildzie.
 
 Zaprojektowane, bez implementacji:
-- cała część społecznościowa: konta, feed, profile, znajomi, komentarze, publikowanie, linki publiczne. Potwierdzona jako projekt na przyszłość. Serwer to osobny, późniejszy etap.
+- cała część społecznościowa: konta, feed, profile, znajomi, komentarze, publikowanie, linki publiczne. Zbudowane są tylko konta, na lokalnym serwerze testowym; reszta to projekt na przyszłość ([docs/server.md](docs/server.md)).
 
-Nierozstrzygnięte: hosting i moderacja serwera społeczności.
+Nierozstrzygnięte: kto co tydzień zagląda do konsoli Appwrite i kto jest kontaktem do zgłoszeń ([docs/server.md](docs/server.md#decyzje)).
 
 ## Brand Commitments
 

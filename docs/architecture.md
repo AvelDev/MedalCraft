@@ -129,6 +129,11 @@ nie zakładamy jej dostępności. AV1 też podlega sprawdzeniu generacji GPU.
 
 ## Chmura i trwałość
 
+Konta społeczności mają osobny port `Community` (`crates/core/src/community.rs`) i adapter `crates/cloud/src/appwrite.rs`. Silnik nagrywania o nich nie wie:
+odpowiedzi trafiają tylko do sekcji „Społeczność” w ustawieniach (`gui/account.rs`). Bez adresu serwera port nie powstaje, a bez sesji aplikacja
+łączy się dopiero po kliknięciu logowania. Sesja jest w magazynie systemowym pod skrótem pary adres + projekt, a klient HTTP nie podąża za przekierowaniami,
+więc nie trafi do innego serwera. Kod serwera jest w `server/`, opis w [server.md](server.md).
+
 CloudUploader jest portem dostawcy; kolejka i harmonogram są niezależne od Google.
 OAuth: aplikacja typu Desktop, systemowa przeglądarka, losowy state, PKCE S256,
 jednorazowy listener 127.0.0.1 z losowym portem, timeout i anulowanie. Nie umieszczamy

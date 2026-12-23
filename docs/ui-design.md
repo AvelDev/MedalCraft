@@ -3,7 +3,7 @@
 Klikalny prototyp: [design/prototype/index.html](../design/prototype/index.html). Otwórz plik w przeglądarce, bez serwera i budowania.
 Ten dokument opisuje układ, komponenty i stany siedmiu widoków. Projekt jest przeniesiony do Slint; stan opisuje ostatnia sekcja.
 
-Gry, osoby, liczby i komentarze w prototypie są zmyślone. Społeczność, konta i linki publiczne nie mają jeszcze serwera.
+Gry, osoby, liczby i komentarze w prototypie są zmyślone. Z części społecznościowej działają tylko konta (Ustawienia → Społeczność); reszta nie ma jeszcze serwera.
 
 ## Jak oglądać
 
@@ -197,6 +197,7 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Sygnał zapisu | Działa: dźwięk po zapisie i inny po błędzie, z głośnością; powiadomienie przy schowanym oknie |
 | Długie nagranie | Działa: przycisk z licznikiem na górnym pasku, osobny skrót, filtr „Długie nagrania” |
 | Zrzuty ekranu | Działa: skrót, menu nagrywania i zasobnika, widok „Zrzuty ekranu”, podgląd, „Kopiuj obraz” |
+| Konto | Ustawienia → Społeczność: logowanie, zaproszenie, nick, zdjęcie, eksport i usunięcie |
 | Główna, znajomi, profil | Podgląd z przykładowymi danymi; potrzebny osobny serwer |
 | Limit dysku i sprzątanie | Działa: Ustawienia → Magazyn, domyślnie bez limitu i bez usuwania |
 | Redukcja szumów | Działa: Ustawienia → Dźwięk, z testem mikrofonu; domyślnie wyłączona |

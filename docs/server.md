@@ -192,7 +192,8 @@ Przeglądarka, Discord ──► strona „www” ────────┘   
 - **Dwie funkcje**, bo tyle daje plan: `api` obsługuje wszystkie zapytania, `jobs` co godzinę sprząta. Obie i strona w TypeScript,
   jednym języku dla całego serwera.
 - **Repo.** Folder `server/` obok aplikacji, poza workspace Cargo. Zmiana API i aplikacji trafia wtedy do jednego commita, a budowanie aplikacji
-  nie wymaga Node.js. Schemat bazy jest w pliku i trafia na serwer poleceniem Appwrite CLI.
+  nie wymaga Node.js. Schemat bazy jest w pliku `server/schema.ts` i trafia na serwer skryptem
+  `npm run deploy`. Nie Appwrite CLI: zapisuje klucz API w globalnych ustawieniach użytkownika i umie usuwać kolumny.
 - **W aplikacji** nowy port w `crates/core` i adapter w `crates/cloud`. Kolejka z `crates/engine/src/uploads.rs` dalej wysyła pliki na Drive;
   po niej dochodzi krok „opublikuj opis”.
 
@@ -224,7 +225,8 @@ nie umieją go odebrać jednej osobie [28], więc blokowanie i ukrywanie musi sp
 
 | Tabela | Pola | Indeksy |
 | --- | --- | --- |
-| `profiles` (id = id konta) | nick, nick_key, opis, awatar, status_enabled, stan, wersja regulaminu, created_at | nick_key (unikalny) |
+| `profiles` (id = id konta) | nick, nick_key, awatar, wersja regulaminu, created_at; opis, status_enabled i stan w 6.4–6.6 | nick_key (unikalny) |
+| `invites` (id = skrót kodu) | uses_left, expires_at | expires_at |
 | `clips` | author_id, nick autora, tytuł, gra, widoczność, link_id, drive_file_id, długość, wymiary, obraz, miniatura, stan, likes, comments, created_at | link_id (unikalny); widoczność+stan+data; gra+widoczność+stan+data; widoczność+stan+likes; autor+data |
 | `reactions` | clip_id, user_id, rodzaj (polubienie, zapisane), created_at | clip+user+rodzaj (unikalny); user+rodzaj+data |
 | `comments` | clip_id, author_id, nick, treść do 500 znaków, moment w klipie, stan, created_at | clip+data; autor+data |
@@ -233,10 +235,13 @@ nie umieją go odebrać jednej osobie [28], więc blokowanie i ukrywanie musi sp
 | `notifications` | user_id, rodzaj, actor_id, clip_id, przeczytane, created_at | user+data |
 | `reports` | cel, zgłaszający lub e-mail, powód, treść, stan, created_at | stan+data; cel |
 | `moderation_log` | zgłoszenie, cel, moderator, działanie, uzasadnienie, created_at | cel+data |
-| `counters` | klucz (kto, co, okres), liczba, expires_at | klucz (unikalny); expires_at |
-| `deletions` | id konta, etap, created_at | created_at |
+| `counters` (id = skrót: co, kto, okres) | liczba, expires_at; wiersz `accounts` liczy konta | expires_at |
+| `deletions` (id = id konta) | done, created_at | done; created_at |
 
-Jeden bucket `images` na obrazy i awatary, także bez uprawnień do zapisu dla klienta. Obrazy klipów publicznych i „z linkiem” są czytelne
+Zbudowane są `profiles`, `invites`, `counters` i `deletions`; resztę dodają taski, które jej potrzebują. Zaproszenie, miejsce w limicie i profil
+zmieniają się w jednej transakcji, więc ostatnie miejsce dostaje jedna osoba, a nieudana próba nie zużywa zaproszenia.
+
+Jeden bucket `images` na obrazy i awatary, także bez uprawnień do zapisu dla klienta. W 6.2 jest całkiem zamknięty, a własny awatar oddaje funkcja `api`. Obrazy klipów publicznych i „z linkiem” są czytelne
 dla każdego, kto zna losowy identyfikator. Obrazy klipów „dla znajomych” otwiera krótko ważny token pliku [29].
 
 ### Operacje
@@ -261,11 +266,15 @@ dla każdego, kto zna losowy identyfikator. Obrazy klipów „dla znajomych” o
 
 1. Aplikacja otwiera przeglądarkę i nasłuchuje na losowym porcie `localhost`, tak jak dziś przy Google.
 2. Appwrite prowadzi logowanie u dostawcy i odsyła jednorazowy sekret, który aplikacja od razu wymienia na sesję.
-3. Aplikacja sprawdza losowy `state`. Sesja trafia do magazynu systemowego.
+3. Aplikacja sprawdza losowy `state`, który Appwrite odsyła bez zmian także przy odmowie. Sesja trafia do magazynu systemowego.
 
 **To nie jest PKCE między aplikacją a Appwrite.** Ten sposób logowania Appwrite go nie ma; chronią nas `state`, `localhost` i jednorazowy sekret [30].
 Pełne PKCE z dowolnym portem `localhost` daje Appwrite jako serwer OAuth2 [31], ale wymaga własnej strony zgody i jej utrzymania.
-Zalecam prostszą drogę. W 6.2 trzeba sprawdzić na lokalnym serwerze zachowanie `localhost` i przekazanie sesji do aplikacji spoza przeglądarki.
+Zalecam prostszą drogę.
+
+**Sprawdzone w 6.2 na Appwrite 2.8.1:** po dodaniu platformy `localhost` powrót działa na dowolny port, także pod `127.0.0.1`, a obcy adres dostaje 400.
+Sekret jest ważny minutę i działa raz. Wymiana zwraca sesję tylko w ciasteczku `a_session_<projekt>`; pole `secret` jest puste. Aplikacja odczytuje je
+i wysyła dalej w nagłówku `X-Appwrite-Session`.
 
 ## 4. Bezpieczeństwo
 
@@ -281,7 +290,7 @@ Zalecam prostszą drogę. W 6.2 trzeba sprawdzić na lokalnym serwerze zachowani
 ani treści zgłoszeń. Serwer nigdy nie dostaje tokenu Google autora.
 
 - **Tożsamość** funkcja bierze z nagłówka dodanego przez Appwrite, nigdy z treści zapytania. Każda operacja sprawdza właściciela.
-- **Limity zapytań.** Własne liczniki w `counters` na konto i adres IP. Jedna reguła zapory ogranicza `api`, druga stronę `www`; więcej plan nie daje.
+- **Limity zapytań.** Własne liczniki w `counters` na konto. Jedna reguła zapory ogranicza `api`, druga stronę `www`; więcej plan nie daje.
 - **Nadużycia.** Zaproszenia, limit kont, konto Discorda, brak załączników i linków klikalnych w komentarzach. Funkcja przyjmuje tylko
   identyfikator Drive, a nie dowolny adres, i sama tworzy adres odtwarzacza.
 - **Wyczerpanie limitu** przez kogoś złośliwego jest możliwe. Mała powierzchnia ataku (same obrazy) zmniejsza to ryzyko, ale go nie usuwa.
@@ -305,7 +314,7 @@ To opis techniczny, **nie porada prawna**. Znak ⚖ oznacza sprawę dla prawnika
 | Komentarze, polubienia, znajomi, blokady | Funkcje społeczności | Do usunięcia lub końca konta |
 | Status i nazwa gry | Znajomi widzą, że grasz. Domyślnie wyłączony i wtedy nic nie jest wysyłane | Ważny 15 minut, kasowany do godziny później |
 | Powiadomienia | Lista w aplikacji | 30 dni |
-| Adres IP | Limity zapytań; w sesjach zapisuje go też Appwrite | U nas 24 godziny; w Appwrite do końca sesji (*do sprawdzenia w 6.2*) |
+| Adres IP | Zapisuje go Appwrite: w sesjach i w dzienniku wywołań funkcji. Nasze liczniki są na konto, bez IP | W sesjach do wylogowania lub usunięcia konta. Z dziennika `jobs` usuwa wpisy starsze niż godzina ([szczegóły](#adresy-ip-po-usunięciu-konta)) |
 | Zgłoszenia i decyzje moderacji | Odwołania i dowód działania ⚖ | 12 miesięcy ⚖ |
 | Zgoda na regulamin | Dowód akceptacji | Do końca konta ⚖ |
 
@@ -321,6 +330,13 @@ To opis techniczny, **nie porada prawna**. Znak ⚖ oznacza sprawę dla prawnika
   i czy wystarczy pytanie o wiek ⚖.
 - **Regulamin i polityka prywatności** prostym językiem, bo użytkownicy mogą być niepełnoletni ⚖.
 
+### Adresy IP po usunięciu konta
+
+Sprawdzone w 6.2 na lokalnym serwerze. Po usunięciu konta nie ma go w bazie PostgreSQL. Dziennik wywołań (identyfikator konta, adres IP, godzina) Appwrite
+trzyma osobno, w ClickHouse. Wpis usunięty przez API jest niewidoczny od razu, ale z dysku znika dopiero po dwukrotności czasu przechowywania, fabrycznie po 28 dniach.
+Lokalnie ustawiamy 10 godzin, czyli usunięcie po około dobie. **Na Cloud nie mamy na to wpływu**: przed przejściem trzeba sprawdzić, jak długo Appwrite
+trzyma taki dziennik, i wpisać to do polityki prywatności ⚖.
+
 ### Moderacja
 
 Na każdym klipie, komentarzu i profilu jest „Zgłoś”, a na stronie klipu formularz działa bez konta. Zgłoszona treść może zostać ukryta jednym kliknięciem.
@@ -335,15 +351,15 @@ muzyka i obraz z gier; głosy innych osób na nagraniu z mikrofonu; terminy prze
 
 ## 6. Testy na lokalnym Appwrite
 
-**Teraz niczego nie instaluję.** Zaczyna się to w tasku 6.2, po akceptacji.
+Serwer działa od taska 6.2. Instrukcja, także usuwania: [server-local.md](server-local.md).
 
 - **Miejsce:** główne obrazy to około 3 GB pobierania (suma skompresowanych rozmiarów 10 obrazów z Docker Hub). Po rozpakowaniu szacuję 8–10 GB,
   dlatego rezerwujemy **20 GB**. Appwrite nie podaje wymagania dyskowego. Dziś na C: jest 93 GB wolnego, na D: 30 GB; nie sprawdzałem, na którym leżą dane Dockera.
 - **Osobny projekt Compose** `medalcraft-appwrite`, wersja 2.8.1 wpisana na stałe, 16 kontenerów [23], z `DO_NOT_TRACK=1`, bo instalator domyślnie wysyła raport [22].
-- **Tylko ten komputer:** port `127.0.0.1:8090`. Domyślny plik wystawia porty na całą sieć, więc trzeba go zmienić.
+- **Tylko ten komputer:** port `127.0.0.1:8090`. Domyślny plik wystawia na całą sieć porty 80, 443, 8883 i 8084, więc nakładka je zamyka.
 - **Dostęp do Dockera.** Appwrite do uruchamiania funkcji dostaje gniazdo Dockera, czyli może sterować wszystkimi kontenerami na komputerze. Osobny projekt
   Compose tego nie izoluje. Plik używa też stałych nazw (`appwrite`, `gateway`, `runtimes`), więc przed startem sprawdzamy, czy nic ich nie zajmuje.
-- **Usunięcie:** `docker compose -p medalcraft-appwrite down -v`, a potem, po obejrzeniu listy, kontenery funkcji utworzone przez Appwrite. Bez `docker system prune`.
+- **Usunięcie:** `npm run local -- remove --yes`, bez `docker system prune`.
 - **Dane:** wymyślone osoby, klipy syntetyczne, osobne `MEDALCRAFT_CONFIG`. Film podstawia atrapa Drive z istniejących testów.
 
 | Test | Oczekiwany wynik |

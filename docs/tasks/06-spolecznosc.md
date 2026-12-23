@@ -37,11 +37,29 @@ logowanie Discordem, 16+. Otwarte zostają cotygodniowa wizyta w konsoli i konta
 **Pliki:** `server/`, nowy port w `crates/core/`, adapter w `crates/cloud/`, `apps/desktop/ui/{settings,community}.slint`
 
 **Gotowe, gdy**
-- [ ] Brak sieci, wygasła sesja i wyczerpany limit serwera nie wpływają na bibliotekę i nagrywanie.
-- [ ] Bez logowania aplikacja nie wysyła niczego do serwera społeczności.
-- [ ] Zapytanie wprost do tabel i plików, z sesją i bez, kończy się odmową.
-- [ ] Usunięcie konta usuwa dane z serwera najpóźniej w 24 godziny.
-- [ ] Zmiana adresu serwera nie wysyła sesji na nowy adres.
+- [x] Brak sieci, wygasła sesja i wyczerpany limit serwera nie wpływają na bibliotekę i nagrywanie.
+- [x] Bez logowania aplikacja nie wysyła niczego do serwera społeczności.
+- [x] Zapytanie wprost do tabel i plików, z sesją i bez, kończy się odmową.
+- [x] Usunięcie konta usuwa dane z serwera najpóźniej w 24 godziny.
+- [x] Zmiana adresu serwera nie wysyła sesji na nowy adres.
+- [ ] Logowanie działa z prawdziwym Discordem.
+
+**Wyniki (23.12.2026).** Windows 11, Appwrite 2.8.1 w Dockerze ([server-local.md](../server-local.md)), aplikacja na ukrytym pulpicie w oknie 960×620,
+logowanie przez atrapę OpenID Connect.
+
+- Powrót na losowy port i sesja poza przeglądarką działają; szczegóły i zmiany w projekcie są w [server.md](../server.md#logowanie).
+- Zły `state`, odmowa w przeglądarce i anulowanie nie dają sesji i mają własne komunikaty.
+- Przy zatrzymanym serwerze i przy odpowiedzi 402 z atrapy długie nagranie zapisało się, a biblioteka działała. Prawdziwego przekroczenia limitu Cloud nie da się sprawdzić lokalnie.
+- Bez serwera w ustawieniach aplikacja nie miała żadnego połączenia TCP. Z zapisaną sesją łączy się dopiero po otwarciu sekcji „Społeczność”.
+- Tabele i pliki: odmowa dla gościa, właściciela i obcego konta, także po włączeniu usług, które normalnie są wyłączone. Podrobione nagłówki tożsamości Appwrite odrzuca.
+- Sześć osób naraz po ostatnie zaproszenie i sześć po ostatnie miejsce: za każdym razem weszła jedna, pozostałym nie przepadły zaproszenia.
+- Usunięcie konta kasuje profil, zdjęcie, sesje i konto w kilka sekund, a przerwane kończy `jobs` w ciągu godziny. Zostaje sam identyfikator na 35 dni.
+  Dziennik wywołań z adresem IP znika lokalnie po około dobie; [na Cloud trzeba to sprawdzić](../server.md#adresy-ip-po-usunięciu-konta). Tego czasu nie odczekano, sprawdzono ustawienie w bazie.
+- Zmiana projektu pokazuje „Zaloguj”, a po powrocie konto jest dalej zalogowane.
+- Widok profilu i mini-profil w menu to nadal przykładowe dane; zmienia je 6.4.
+
+**Do zrobienia przez użytkownika:** aplikacja w panelu Discorda i jedno prawdziwe logowanie ([instrukcja](../server-local.md#logowanie-discordem)).
+Tekst regulaminu (`apps/desktop/assets/terms.txt`) to projekt dla prawnika.
 
 ## 6.3 Publikowanie i link do klipu
 

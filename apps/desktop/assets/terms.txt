@@ -5,7 +5,7 @@ Czym jest społeczność
 MedalCraft działa bez konta. Konto jest darmowe i opcjonalne. Dostają je osoby z zaproszeniem, od 16 lat.
 
 Co zapisuje serwer
-Identyfikator konta Discord, adres e-mail, nazwę z Discorda, Twój nick, obraz profilu, datę założenia konta i wersję tego tekstu. Przy każdym logowaniu także adres IP oraz nazwę systemu. Adresu e-mail nie pokazujemy innym. Klipów, listy gier i statystyk nie wysyłamy.
+Identyfikator konta Discord, adres e-mail, nazwę z Discorda, Twój nick, obraz profilu, datę założenia konta i wersję tego tekstu. Przy logowaniu także adres IP i nazwę systemu, a przy każdym użyciu konta adres IP i czas w dzienniku serwera. Adresu e-mail nie pokazujemy innym. Klipów, listy gier i statystyk nie wysyłamy.
 
 Jak długo
 Do usunięcia konta. Usuniesz je w ustawieniach: profil znika od razu, reszta w ciągu 24 godzin. Sam numer konta zostaje do 35 dni, żeby kopia zapasowa nie przywróciła usuniętych danych.
