@@ -642,7 +642,7 @@ impl AudioCapturer for FfmpegAudioCapturer {
         Ok(AudioCapabilities {
             per_application: false,
             process_tree: false,
-            system_without: false,
+            system_without: true,
             separate_tracks: true,
         })
     }

@@ -38,6 +38,10 @@ trash_days = 30
 separate_tracks = true
 include_process_children = true
 game_audio = "system"        # "application" (Windows build >= 20348) | "system" | "off"
+# The conversation on a track of its own: "auto" (only with game_audio = "system") |
+# "separate" | "together" (with the sound of the system) | "off"
+voice_audio = "auto"
+voice_programs = ["Discord.exe", "DiscordPTB.exe", "DiscordCanary.exe"]
 microphone = "off"           # "off" | "default" | device id/name
 noise_reduction = false      # RNNoise on the microphone track
 bitrate = 160000

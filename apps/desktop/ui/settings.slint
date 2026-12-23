@@ -471,7 +471,13 @@ export component SettingsView inherits Rectangle {
                         title: "Dźwięk gry";
                         model: ["Cały system", "Tylko gra", "Wyłączony"];
                         index <=> Form.game-audio;
-                        picked => { Form.changed(); }
+                        picked(i) => {
+                            // The whole system comes with the conversation, unless it is switched off.
+                            if (i == 0 && Form.voice == 2) {
+                                Form.voice = 0;
+                            }
+                            Form.changed();
+                        }
                     }
                 }
                 Row {

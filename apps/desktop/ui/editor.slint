@@ -83,7 +83,9 @@ component Picker inherits Rectangle {
 component ToolTab inherits Press {
     in property <image> icon;
     in property <string> text;
-    height: 56px;
+    min-height: 41px;
+    preferred-height: 56px;
+    max-height: 56px;
     label: text;
     Rectangle {
         border-radius: T.r;
@@ -91,7 +93,7 @@ component ToolTab inherits Press {
     }
     VerticalLayout {
         alignment: center;
-        spacing: 4px;
+        spacing: 2px;
         HorizontalLayout {
             alignment: center;
             Icon {

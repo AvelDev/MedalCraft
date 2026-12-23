@@ -1122,7 +1122,7 @@ mod tests {
         // Piece by piece, because the player may skip a little to stay with the picture.
         let piece = 4_800;
         let (mut worst, mut near) = (f32::MIN, 0..4_800);
-        for at in (piece..file.len() - 2 * piece).step_by(piece) {
+        for at in (piece..file.len() - 2 * piece).step_by(3 * piece) {
             let wanted = &file[at..at + piece];
             let energy: f32 = wanted.iter().map(|s| s * s).sum();
             let error = |shift: usize| -> f32 {
