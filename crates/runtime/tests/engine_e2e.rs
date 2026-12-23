@@ -87,6 +87,30 @@ async fn records_test_pattern_and_saves_a_playable_clip() {
     assert_eq!(record.audio_tracks, 2);
     assert!(record.thumbnail.as_ref().is_some_and(|t| t.is_file()));
 
+    // Players and Discord play only the first track: a copy of the file has one mix, although
+    // nobody edited the clip.
+    handle
+        .send(Command::PrepareFile(record.id.clone()))
+        .await
+        .unwrap();
+    let ready = tokio::time::timeout(Duration::from_secs(30), async {
+        loop {
+            match events.recv().await.unwrap() {
+                EngineEvent::FileReady { path, .. } => return path,
+                _ => {}
+            }
+        }
+    })
+    .await
+    .expect("file ready");
+    assert_ne!(ready, record.path);
+    let ffmpeg = medalcraft_capture::ffmpeg::Ffmpeg::locate(None).unwrap();
+    let tracks = |path| {
+        let info = medalcraft_capture::edit::inspect(&ffmpeg, path).unwrap();
+        info.audio_tracks
+    };
+    assert_eq!((tracks(&ready), tracks(&record.path)), (1, 2));
+
     handle.send(Command::Shutdown).await.unwrap();
     task.await.unwrap();
     assert_eq!(handle.status().state(), EngineState::Idle);
