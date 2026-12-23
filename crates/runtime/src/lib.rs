@@ -14,6 +14,8 @@ use medalcraft_capture::{
     screenshot::FfmpegFrameGrabber,
     video::FfmpegVideoCapturer,
 };
+#[cfg(target_os = "linux")]
+use medalcraft_core::audio::{AudioSource, no_test_output, test_output};
 use medalcraft_core::{
     Error, Result,
     audio::AudioCapturer,
@@ -43,7 +45,13 @@ fn audio_capturer(settings: &Settings, ffmpeg: &Ffmpeg) -> Box<dyn AudioCapturer
     {
         Box::new(medalcraft_capture::audio::FfmpegAudioCapturer::new(
             ffmpeg.clone(),
-            Arc::new(medalcraft_capture::audio::pulse_inputs),
+            Arc::new(|source: &AudioSource| match test_output() {
+                // PulseAudio has other device names; at least the speakers stay out of it.
+                Some(id) if *source == AudioSource::SystemOutput => {
+                    Err(Error::unsupported(no_test_output(&id)))
+                }
+                _ => medalcraft_capture::audio::pulse_inputs(source),
+            }),
         ))
     }
     #[cfg(not(any(

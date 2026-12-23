@@ -349,7 +349,11 @@ pub fn translate(message: &str) -> String {
 /// Replace the end of a message from a known cause on; what precedes it, such as a file
 /// name, stays.
 fn translate_cause(message: &str) -> String {
-    const CAUSES: [(&str, &str); 13] = [
+    const CAUSES: [(&str, &str); 14] = [
+        (
+            "backend failure: audio source SystemOutput failed: no audio output \"",
+            "Nie ma urządzenia ze zmiennej MEDALCRAFT_TEST_AUDIO_OUTPUT.",
+        ),
         (
             "unsupported capability: no hardware ",
             "Karta graficzna nie koduje tu wideo. Możesz włączyć Ustawienia → Nagrywanie → Procesor jako zapas.",
@@ -508,6 +512,13 @@ mod tests {
             "Nic nie jest teraz nagrywane."
         );
         assert_eq!(translate("something new"), "something new");
+        let gone = medalcraft_core::audio::no_test_output("x");
+        assert_eq!(
+            translate(&format!(
+                "audio unavailable, recording video only: backend failure: audio source SystemOutput failed: {gone}"
+            )),
+            "Nagrywam bez dźwięku: Nie ma urządzenia ze zmiennej MEDALCRAFT_TEST_AUDIO_OUTPUT."
+        );
         // The texts of the errors themselves, not copies of them.
         let none = medalcraft_core::video::select_encoder(
             medalcraft_core::config::EncoderChoice::AutoHardware,

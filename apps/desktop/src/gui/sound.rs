@@ -1,5 +1,5 @@
 //! Short signals heard in a game, when nobody sees the window.
-use super::player::{DefaultOutput, Output};
+use super::player::{DeviceOutput, Output};
 use std::{
     sync::{
         Arc,
@@ -39,8 +39,8 @@ impl Sound {
 pub fn play(sound: Sound, percent: u8) {
     let thread = std::thread::Builder::new().name("medalcraft-sound".into());
     let _ = thread.spawn(move || {
-        if let Err(e) = play_signal(&DefaultOutput, sound, percent) {
-            tracing::debug!(error = %e, "no signal sound");
+        if let Err(e) = play_signal(&DeviceOutput::new(), sound, percent) {
+            tracing::warn!(error = %e, "no signal sound");
         }
     });
 }
@@ -53,7 +53,7 @@ pub fn play_samples(
 ) {
     let thread = std::thread::Builder::new().name("medalcraft-sample".into());
     let _ = thread.spawn(move || {
-        if let Err(e) = play_on(&DefaultOutput, &samples, 1.0, &stop) {
+        if let Err(e) = play_on(&DeviceOutput::new(), &samples, 1.0, &stop) {
             tracing::warn!(error = %e, "cannot play the sample");
         }
         done();

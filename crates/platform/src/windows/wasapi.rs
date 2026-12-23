@@ -2,11 +2,17 @@
 //! microphones. One thread per route owns its COM objects; packets carry QPC-derived
 //! session timestamps and are handed over with `try_send` (never blocking the device).
 use super::{PROCESS_LOOPBACK_MIN_BUILD, QpcMapper, build_number};
-use ::wasapi::{AudioClient, DeviceEnumerator, Direction, SampleType, StreamMode, WaveFormat};
+use ::wasapi::{
+    AudioClient, Device, DeviceEnumerator, DeviceState, Direction, SampleType, StreamMode,
+    WaveFormat,
+};
 use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
-    audio::{AudioCapabilities, AudioCapturer, AudioPacket, AudioSource, AudioStream, TrackRoute},
+    audio::{
+        AudioCapabilities, AudioCapturer, AudioPacket, AudioSource, AudioStream, TrackRoute,
+        no_test_output, test_output,
+    },
     clock::SessionClock,
     media::TrackId,
 };
@@ -25,14 +31,29 @@ use tokio_util::sync::CancellationToken;
 const RATE: usize = 48_000;
 const CHANNELS: usize = 2;
 
+/// The default output device, or only the one named by a test.
+fn output_device(test: Option<&str>) -> std::result::Result<Device, String> {
+    let e = |err: ::wasapi::WasapiError| err.to_string();
+    let enumerator = DeviceEnumerator::new().map_err(e)?;
+    let Some(id) = test else {
+        return enumerator.get_default_device(Direction::Render).map_err(e);
+    };
+    // An id of a microphone would record the microphone.
+    enumerator
+        .get_device(id)
+        .ok()
+        .filter(|d| {
+            d.get_direction() == Direction::Render
+                && d.get_state().is_ok_and(|s| s == DeviceState::Active)
+        })
+        .ok_or_else(|| no_test_output(id))
+}
+
 fn open_client(source: &AudioSource) -> std::result::Result<AudioClient, String> {
     let e = |err: ::wasapi::WasapiError| err.to_string();
     match source {
         AudioSource::SystemOutput => {
-            let device = DeviceEnumerator::new()
-                .map_err(e)?
-                .get_default_device(Direction::Render)
-                .map_err(e)?;
+            let device = output_device(test_output().as_deref())?;
             device.get_iaudioclient().map_err(e)
         }
         AudioSource::Microphone(id) => {
@@ -66,7 +87,7 @@ const DEVICE_CHECK: Duration = Duration::from_secs(1);
 /// Id of the default device that a route follows; `None` for a chosen device or process.
 fn followed_device(source: &AudioSource) -> Option<String> {
     let direction = match source {
-        AudioSource::SystemOutput => Direction::Render,
+        AudioSource::SystemOutput if test_output().is_none() => Direction::Render,
         AudioSource::Microphone(id) if id == "default" => Direction::Capture,
         _ => return None,
     };
@@ -347,6 +368,25 @@ impl AudioCapturer for WasapiAudioCapturer {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_missing_test_output_is_never_replaced() {
+        let _ = ::wasapi::initialize_mta();
+        let gone = "{0.0.0.00000000}.{00000000-0000-0000-0000-000000000000}";
+        for id in ["", "default", gone] {
+            let error = output_device(Some(id)).unwrap_err();
+            assert!(error.contains("MEDALCRAFT_TEST_AUDIO_OUTPUT"), "{error}");
+        }
+        for (id, _) in WasapiAudioCapturer::microphones() {
+            assert!(output_device(Some(&id)).is_err(), "a microphone");
+        }
+        let Ok(device) = output_device(None) else {
+            return;
+        };
+        let id = device.get_id().unwrap();
+        let same = output_device(Some(&id)).unwrap();
+        assert_eq!(same.get_id().unwrap(), id);
+    }
+
     /// Needs an audio output device; loopback works even when nothing is playing.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn system_loopback_starts_and_stops() {
@@ -360,6 +400,7 @@ mod tests {
         match cap.capture_app_audio(tx, CancellationToken::new()).await {
             Ok(()) => {}
             Err(e) => {
+                assert!(test_output().is_none(), "{e}");
                 eprintln!("skipping: no usable output device ({e})");
                 return;
             }

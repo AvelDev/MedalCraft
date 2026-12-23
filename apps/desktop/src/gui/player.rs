@@ -7,7 +7,10 @@ use medalcraft_capture::{
     edit::{self, MediaInfo},
     ffmpeg::Ffmpeg,
 };
-use medalcraft_core::edit::{ClipEdit, Ratio};
+use medalcraft_core::{
+    audio::{no_test_output, test_output},
+    edit::{ClipEdit, Ratio},
+};
 use slint::{Rgb8Pixel, SharedPixelBuffer};
 use std::{
     any::Any,
@@ -158,7 +161,7 @@ impl Viewer {
             playback: None,
             epoch: 0,
             levels: Arc::default(),
-            output: Arc::new(DefaultOutput),
+            output: Arc::new(DeviceOutput::new()),
             stills,
             busy: Arc::default(),
             workers: Arc::default(),
@@ -688,28 +691,42 @@ pub(super) trait Output: Send + Sync {
     fn start(&self, fill: Fill, lost: Arc<AtomicBool>) -> Result<Box<dyn Any>, BoxError>;
 }
 
-/// The default output device at the moment of each start.
-pub(super) struct DefaultOutput;
+/// The default output device at the moment of each start, or only the one named by a test.
+pub(super) struct DeviceOutput {
+    test: Option<String>,
+}
 
-impl DefaultOutput {
-    fn device() -> Result<cpal::Device, BoxError> {
-        use cpal::traits::HostTrait;
-        Ok(cpal::default_host()
-            .default_output_device()
-            .ok_or("no audio output")?)
+impl DeviceOutput {
+    pub(super) fn new() -> Self {
+        Self {
+            test: test_output(),
+        }
+    }
+
+    fn device(&self) -> Result<cpal::Device, BoxError> {
+        use cpal::traits::{DeviceTrait, HostTrait};
+        let host = cpal::default_host();
+        let Some(id) = &self.test else {
+            return Ok(host.default_output_device().ok_or("no audio output")?);
+        };
+        // Windows shows the same id in capitals in some places and not in others.
+        let wanted = |d: &cpal::Device| d.id().is_ok_and(|d| d.id().eq_ignore_ascii_case(id));
+        host.output_devices()?
+            .find(wanted)
+            .ok_or_else(|| no_test_output(id).into())
     }
 }
 
-impl Output for DefaultOutput {
+impl Output for DeviceOutput {
     fn format(&self) -> Result<(u32, usize), BoxError> {
         use cpal::traits::DeviceTrait;
-        let config = Self::device()?.default_output_config()?.config();
+        let config = self.device()?.default_output_config()?.config();
         Ok((config.sample_rate, usize::from(config.channels)))
     }
 
     fn start(&self, mut fill: Fill, lost: Arc<AtomicBool>) -> Result<Box<dyn Any>, BoxError> {
         use cpal::traits::{DeviceTrait, StreamTrait};
-        let device = Self::device()?;
+        let device = self.device()?;
         let config = device.default_output_config()?.config();
         let stream = device.build_output_stream(
             config,
@@ -847,9 +864,14 @@ mod tests {
     /// Plays silence on the real device, where there is one.
     #[test]
     fn default_output_asks_for_samples() {
-        let Ok((rate, channels)) = DefaultOutput.format() else {
-            eprintln!("skipped: no audio output");
-            return;
+        let output = DeviceOutput::new();
+        let (rate, channels) = match output.format() {
+            Ok(format) => format,
+            Err(e) => {
+                assert!(output.test.is_none(), "{e}");
+                eprintln!("skipped: no audio output");
+                return;
+            }
         };
         assert!(rate > 0 && channels > 0);
         let asked = Arc::new(AtomicU32::new(0));
@@ -858,13 +880,35 @@ mod tests {
             data.fill(0.0);
             count.fetch_add(1, Ordering::AcqRel);
         };
-        let Ok(_stream) = DefaultOutput.start(Box::new(fill), Arc::clone(&lost)) else {
+        let Ok(_stream) = output.start(Box::new(fill), Arc::clone(&lost)) else {
             eprintln!("skipped: the audio output is busy");
             return;
         };
         std::thread::sleep(Duration::from_millis(400));
         assert!(asked.load(Ordering::Acquire) > 5);
         assert!(!lost.load(Ordering::Acquire));
+    }
+
+    #[test]
+    fn a_missing_test_output_is_never_replaced() {
+        for id in ["", "default", "{0.0.0.00000000}.{0}"] {
+            let output = DeviceOutput {
+                test: Some(id.into()),
+            };
+            let error = output.format().unwrap_err().to_string();
+            assert!(error.contains("MEDALCRAFT_TEST_AUDIO_OUTPUT"), "{error}");
+            let started = output.start(Box::new(|_| ()), Arc::default());
+            assert!(started.is_err(), "{id}");
+        }
+        use cpal::traits::{DeviceTrait, HostTrait};
+        let devices = cpal::default_host().output_devices();
+        for device in devices.into_iter().flatten() {
+            let id = device.id().unwrap().id().to_owned();
+            let output = DeviceOutput {
+                test: Some(id.to_uppercase()),
+            };
+            assert_eq!(output.device().unwrap().id().unwrap().id(), id);
+        }
     }
 
     /// A 3 s clip with 440 Hz on the game track and 880 Hz on the microphone track.

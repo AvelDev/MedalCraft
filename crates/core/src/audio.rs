@@ -7,6 +7,20 @@ use std::{sync::Arc, time::Duration};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
+/// Tests only: id of the output device that is played to and recorded instead of the
+/// default one. A device that is missing means an error and silence, never the default.
+pub const ENV_TEST_OUTPUT: &str = "MEDALCRAFT_TEST_AUDIO_OUTPUT";
+
+/// `Some` whenever the variable is there: a mistake in it must not reach the speakers.
+pub fn test_output() -> Option<String> {
+    std::env::var_os(ENV_TEST_OUTPUT).map(|id| id.to_string_lossy().trim().to_owned())
+}
+
+/// Why nothing is played or recorded; the user interface knows this text.
+pub fn no_test_output(id: &str) -> String {
+    format!("no audio output {id:?} from {ENV_TEST_OUTPUT}")
+}
+
 #[derive(Clone, Debug)]
 pub struct AudioStream {
     pub id: String,
