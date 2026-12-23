@@ -891,6 +891,7 @@ impl Engine {
                 if self.may_see_the_screen()
                     && let Err(e) = self.start_capture().await
                 {
+                    self.screen.reopen_next_time();
                     self.fault(e.to_string()).await;
                 }
             }

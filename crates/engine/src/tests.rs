@@ -63,7 +63,7 @@ impl VideoCapturer for FakeVideo {
         {
             return Err(Error::backend("window not found"));
         }
-        if matches!(config.target, CaptureTarget::Display(_))
+        if !matches!(config.target, CaptureTarget::Window(_))
             && self.control.fail_displays.load(Ordering::SeqCst)
         {
             return Err(Error::backend("no display"));
@@ -1642,6 +1642,25 @@ async fn capture_waits_for_the_consent_and_a_refusal_ends_it() {
     h.games.send(GameEvent::GameExited(id)).await.unwrap();
     wait_for(&h.handle, "idle", |s| s.state() == EngineState::Idle).await;
     assert!(!screen.shared.load(Ordering::SeqCst));
+    h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_silent_sharing_is_opened_once_again() {
+    let (h, screen, answer) = asking_harness(Settings::default());
+    h.video.fail_displays.store(true, Ordering::SeqCst);
+    answer.send(true).await.unwrap();
+    answer.send(true).await.unwrap();
+    let mut events = h.handle.events();
+    h.handle.send(Command::StartCapture).await.unwrap();
+    for _ in 0..3 {
+        next_event(&mut events, |e| matches!(e, EngineEvent::CaptureFailed(_))).await;
+    }
+    assert_eq!(screen.asked.lock().unwrap().len(), 2);
+    h.video.fail_displays.store(false, Ordering::SeqCst);
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    assert_eq!(screen.asked.lock().unwrap().len(), 2);
     h.handle.send(Command::Shutdown).await.unwrap();
     h.task.await.unwrap();
 }

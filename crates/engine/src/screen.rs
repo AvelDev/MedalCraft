@@ -32,6 +32,8 @@ pub(crate) struct Screen {
     /// bring back after it.
     recording: Option<Option<bool>>,
     closing: CancellationToken,
+    /// The sharing without pictures was already opened again.
+    reopened: bool,
 }
 
 fn request(settings: &Settings, target: &CaptureTarget) -> Option<ScreenRequest> {
@@ -53,6 +55,7 @@ impl Screen {
             asking: None,
             recording: None,
             closing: CancellationToken::new(),
+            reopened: false,
         }
     }
 
@@ -101,7 +104,18 @@ impl Screen {
         }
     }
 
+    /// No pictures came: now and then a desktop shares a source that stays silent. Another
+    /// session helps; only once, because it may ask the user again.
+    pub fn reopen_next_time(&mut self) {
+        if self.is_shared() && !self.reopened {
+            tracing::info!("sharing the screen again");
+            self.permit = None;
+            self.reopened = true;
+        }
+    }
+
     pub fn close(&mut self) {
+        self.reopened = false;
         self.permit = None;
         self.recording = None;
         if let Some((_, task)) = self.asking.take() {
