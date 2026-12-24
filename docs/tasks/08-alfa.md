@@ -65,6 +65,46 @@ Różnice mieszczą się w rozrzucie między pomiarami.
 - [ ] Próby awarii (brak miejsca, zabity proces, znikający folder) kończą się zrozumiałym komunikatem i działającą aplikacją.
 - [ ] Kilka godzin buforowania nie zwiększa stale pamięci, uchwytów ani plików tymczasowych.
 
+**Znalezione i naprawione (24.12.2026)**
+
+Utrata klipu lub danych:
+- Dwa klipy z tej samej sekundy dostawały tę samą nazwę. Nazwa jest teraz rezerwowana, zanim powstanie plik.
+- Klip w koszu dzielił opis i miniaturę z żywym klipem o tej samej nazwie. Kosz ma własne klucze.
+- Zmiana nazwy najpierw ruszała plik, a potem opis; błąd w połowie gubił opis, szkic i album.
+- Opis, którego chwilowo nie dało się odczytać, był nadpisywany pustym. Uszkodzony zostaje teraz obok jako `.bad`.
+- Klip i opis nie były utrwalane na dysku, a brak podfolderu `.medalcraft` blokował zapis.
+- Nieudany zapis przepadał. Teraz można go ponowić przez 10 minut.
+- Ostatnie sekundy bez dźwięku przy zajętym procesorze (wada z 7.1), koniec kodera dźwięku wyłączał dźwięk do końca sesji.
+- Dźwięk spóźniony o ponad 3 s ciął długie nagranie na dwusekundowe pliki bez dźwięku.
+- Szkic ginął po zabiciu programu. Zapisuje się teraz sekundę po zmianie.
+- Po uśpieniu komputera długie nagranie wypełniało całą przerwę ciszą.
+- Zbyt długie nazwy gier i ścieżek, folder gry różniący się wielkością liter.
+- Opróżnianie kosza stawało na pierwszym zajętym pliku. Zamknięcie programu przerywało zapis nowego klipu i import.
+
+Zacięcia i awarie:
+- FFmpeg, który zawisł przy zapisie lub edycji, blokował program bez końca.
+- Działanie na wielu klipach gubiło polecenia, gdy było ich więcej niż miejsc w kolejce.
+- Błąd kodera zostawał zapamiętany do końca pracy, a koder sprzętowy, który przy zajętym komputerze nie odpowiedział w 15 s, był pomijany.
+- Program uruchomiony przed podłączeniem dysku z klipami nie nagrywał aż do ponownego startu.
+- Nagrywanie czekało przy starcie na odczyt całej biblioteki (4000 klipów na obciążonym komputerze: 15–23 s).
+- Operacje na dysku w wątku okna, powtarzany komunikat o tym samym błędzie, wolne anulowanie edycji.
+
+Błędna informacja:
+- „Klip przeniesiony do kosza.” obok błędu, „skrót zajęty” przy innych przyczynach, „brak wideo” dla pliku, którego nie ma.
+- Brak folderu klipów wyglądał jak pusta biblioteka. Zmiany spoza programu były widoczne dopiero po innym działaniu.
+- Widok miejsca nie pokazywał zrzutów, nagrań, plików pomocniczych, największych plików, gier ani czasu, na jaki wystarczy miejsca.
+- Sprawdzanie koderów zalewało log, a zmiana okna zapisywała się dwa razy.
+
+**Zostawione świadomie**
+- Filmy dodane do folderu poza programem nie mają miniatury, tylko ikonę.
+- Import i nowy klip z edytora mają przy zamykaniu 5 minut, potem są przerywane. Oryginał i szkic zostają.
+- Zapis opisu, kosz i zmiana nazwy działają w zadaniu silnika. Bardzo wolny dysk może je opóźnić, ale nagrywany obraz czeka wtedy w kolejce.
+- FFmpeg edycji po zabiciu programu kończy pracę sam, a jego plik znika przy następnym starcie.
+- Nagranie, którego nie da się naprawić, zostaje w `.medalcraft/recordings` i liczy się do plików pomocniczych.
+- W koszu nie ma zaznaczania wielu klipów.
+- Zmiana folderu klipów działa po ponownym uruchomieniu.
+
+@@WYNIKI@@
 ## 8.3 Wydanie alfa
 
 **Zakres**

@@ -177,10 +177,16 @@ component DiskUse inherits VerticalLayout {
             }
         }
     }
-    HorizontalLayout {
-        spacing: 18px;
-        alignment: start;
+    // Two rows in a narrow window, so that no number is cut.
+    legend := Rectangle {
+        property <int> columns: self.width < 680px ? 3 : 5;
+        property <length> column: self.width / self.columns;
+        height: self.columns == 3 ? 42px : 18px;
         for s[i] in Form.shares: HorizontalLayout {
+            x: Math.mod(i, legend.columns) * legend.column;
+            y: floor(i / legend.columns) * 24px;
+            width: legend.column;
+            height: 18px;
             spacing: 7px;
             VerticalLayout {
                 alignment: center;

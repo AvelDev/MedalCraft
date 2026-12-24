@@ -28,7 +28,7 @@ use std::{
 use tokio::sync::mpsc;
 
 /// How long to wait for a track that has not delivered anything yet.
-const TRACK_PATIENCE: Duration = Duration::from_secs(3);
+const TRACK_PATIENCE: Duration = Duration::from_secs(10);
 /// The same for a track that came too late for the file before: it does exist.
 const LATE_PATIENCE: Duration = Duration::from_secs(30);
 /// Shorter pieces between two format changes are dropped.
@@ -304,6 +304,14 @@ impl Waiting {
             .find(|p| p.codec.is_video() && p.keyframe)
     }
 
+    /// Sound for a file that starts with `key`. Older sound is left out, and FFmpeg gives up on
+    /// a track that has nothing at the beginning.
+    fn sound<'a>(&'a self, key: &EncodedPacket) -> impl Iterator<Item = &'a EncodedPacket> {
+        let start = key.dts.min(key.pts);
+        let fits = move |p: &&EncodedPacket| !p.codec.is_video() && p.pts >= start;
+        self.packets.iter().filter(fits)
+    }
+
     fn push(&mut self, p: EncodedPacket) {
         self.packets.push(p);
         if self.packets.len() > WAITING && self.key().is_none() {
@@ -320,19 +328,14 @@ impl Waiting {
             || self
                 .tracks
                 .iter()
-                .all(|t| self.packets.iter().any(|p| p.track == *t))
+                .all(|t| self.sound(key).any(|p| p.track == *t))
     }
 
     fn layout(&self) -> Vec<(TrackId, Codec)> {
         let Some(key) = self.key() else {
             return Vec::new();
         };
-        let sound: BTreeMap<TrackId, Codec> = self
-            .packets
-            .iter()
-            .filter(|p| !p.codec.is_video())
-            .map(|p| (p.track, p.codec))
-            .collect();
+        let sound: BTreeMap<TrackId, Codec> = self.sound(key).map(|p| (p.track, p.codec)).collect();
         let mut tracks = vec![(key.track, key.codec)];
         tracks.extend(sound);
         tracks[1..].sort_by_key(|(id, _)| sound_order(*id));
@@ -363,6 +366,8 @@ impl StreamRecorder for FfmpegRecorder {
                     waiting.tracks = old.tracks.iter().skip(1).map(|t| t.0).collect();
                     waiting.patience = TRACK_PATIENCE;
                     if !old.unknown.is_empty() {
+                        // The others may be late as well.
+                        waiting.tracks = request.tracks.clone();
                         waiting.tracks.extend(&old.unknown);
                         waiting.patience = LATE_PATIENCE;
                     }
@@ -611,15 +616,37 @@ mod tests {
     #[test]
     fn sound_that_comes_late_starts_one_new_file_not_many() {
         let Some(ffmpeg) = ffmpeg() else { return };
-        // The processor is busy: every sound comes 5 seconds after its picture.
-        let mut all = packets(&ffmpeg, "320x180", 20, Duration::from_secs(5));
+        // The processor is busy: every sound comes 12 seconds after its picture.
+        let mut all = packets(&ffmpeg, "320x180", 25, Duration::from_secs(5));
         let late =
-            |p: &EncodedPacket| p.pts + Duration::from_secs(5) * u32::from(!p.codec.is_video());
+            |p: &EncodedPacket| p.pts + Duration::from_secs(12) * u32::from(!p.codec.is_video());
         all.sort_by_key(late);
         let made = record(&ffmpeg, vec![TrackId::GAME_AUDIO], all);
         made.result.unwrap();
         let sound = |c: &Clip| inspect(&ffmpeg, &c.path).unwrap().audio_tracks;
         assert_eq!(made.clips.iter().map(sound).collect::<Vec<_>>(), [0, 1]);
+
+        // Two tracks, one later than the other: still one new file.
+        let mut all = packets(&ffmpeg, "320x180", 30, Duration::from_secs(5));
+        let mut second: Vec<_> = all
+            .iter()
+            .filter(|p| !p.codec.is_video())
+            .cloned()
+            .collect();
+        second
+            .iter_mut()
+            .for_each(|p| p.track = TrackId::MICROPHONE);
+        all.extend(second);
+        let late = |p: &EncodedPacket| match p.track {
+            TrackId::VIDEO => p.pts,
+            TrackId::GAME_AUDIO => p.pts + Duration::from_secs(12),
+            _ => p.pts + Duration::from_secs(16),
+        };
+        all.sort_by_key(late);
+        let tracks = vec![TrackId::GAME_AUDIO, TrackId::MICROPHONE];
+        let made = record(&ffmpeg, tracks, all);
+        made.result.unwrap();
+        assert_eq!(made.clips.iter().map(sound).collect::<Vec<_>>(), [0, 2]);
     }
 
     #[test]
