@@ -202,6 +202,9 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Zgłoś problem | Działa: Ustawienia → Zgłoś problem, przycisk w komunikacie o błędzie i jedna propozycja po awarii. Opis, lista plików, podgląd całej treści, zapis, „Pokaż w folderze”, „Kopiuj plik” |
 | Główna, profil | Podgląd z przykładowymi danymi; potrzebny osobny serwer |
 | Limit dysku i sprzątanie | Działa: Ustawienia → Magazyn, domyślnie bez limitu i bez usuwania |
+| Miejsce na dysku | Działa: Ustawienia → Magazyn. Klipy, długie nagrania, zrzuty, kosz i pliki pomocnicze na jednym pasku, wolne miejsce i czas nagrywania, na jaki wystarczy, 5 największych plików i 5 gier |
+| Nieudany zapis klipu | Komunikat z przyczyną i „Spróbuj ponownie” (przez 10 minut); po schowanym oknie czeka na jego powrót |
+| Brak folderu klipów | Biblioteka mówi, że folder jest niedostępny, i wraca sama razem z nim |
 | Redukcja szumów | Działa: Ustawienia → Dźwięk, z testem mikrofonu; domyślnie wyłączona |
 | Nakładka | Działa w Windows: Ustawienia → Aplikacja; komunikat na 3 s, poza nagraniem |
 | Ścieżki dźwięku | Działa: Ustawienia → Dźwięk → Rozmowa („Osobno”, „Razem z grą”, „Wyłączona”) i „Programy do rozmów”; w edytorze paski i narzędzie „Dźwięk”. „Kopiuj plik” i wysyłanie dają jedną ścieżkę z tym, co słychać w edytorze; „Zapisz jako nowy klip” pyta o ścieżki |

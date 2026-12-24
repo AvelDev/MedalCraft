@@ -42,7 +42,7 @@ Zlecenie użytkownika z 23.12.2026: oddzielić w filmie głos z Discorda, dźwi�
 - Linux (PipeWire w kontenerze, dwa programy do rozmów i muzyka): rozmowa w grze poniżej −80 dB, gra w rozmowie poniżej −75 dB przy tonach −15…−18 dB, w obu trybach.
 - Podgląd i plik różnią się o −23…−28 dB, czyli o szum ponownego kodowania AAC. Głośność fragmentów zgadza się co do 0,004 pełnej skali.
 - Pierwsza próba 10 minut wypadła przy procesorze zajętym w 100% przez inną kompilację: obraz spadał do 6 kl./s, w dźwięku były luki do 0,4 s,
-  a ostatnich 7 s nagrania było bez dźwięku. Synchronizacja została. Koniec nagrania nie czeka na spóźniony koder dźwięku; tak było też wcześniej.
+  a ostatnich 7 s nagrania było bez dźwięku. Synchronizacja została. Koniec nagrania nie czekał na spóźniony koder dźwięku; naprawione w 8.2.
 - Windows umie pominąć tylko jeden program naraz. Gdy rozmawiają dwa, drugi zostaje w ścieżce gry i program o tym mówi. „Tylko gra” nie ma tego ograniczenia.
 
 ## 7.2 Wykrywanie gier

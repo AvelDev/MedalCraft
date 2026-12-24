@@ -45,7 +45,14 @@ czasu i bajtów. Zapis zaczyna się od klatki kluczowej, zachowuje extradata kod
 oraz poprawne PTS/DTS, rebazuje znaczniki do nowego kontenera i wyrównuje audio.
 Snapshot przypina segmenty; limit obejmuje też przypięte dane. Gdy nie ma budżetu,
 zapis należy odrzucić lub ograniczyć liczbę równoległych snapshotów. Muxer pisze
-plik tymczasowy obok docelowego i wykonuje atomic rename po poprawnym zamknięciu.
+plik tymczasowy obok docelowego (`.nazwa.partial`), utrwala go na dysku i dopiero wtedy zmienia mu nazwę.
+Nazwy rozdaje biblioteka; nazwa obiecana jednemu klipowi nie trafi do drugiego, nawet gdy pliku jeszcze nie ma.
+FFmpeg, który zawisł przy zapisie klipu (4 min) albo edycji (10 min bez znaku życia), jest kończony.
+
+Dźwięk przychodzi z kodera później niż obraz. Klip i kończące się nagranie czekają więc na dźwięk do końca swojego
+obrazu, najwyżej 10 s (`saving.rs`). Klip, którego nie udało się zapisać, silnik trzyma w pamięci 10 minut:
+`Command::RetryClip` zapisuje go jeszcze raz. Koder dźwięku, który umarł, wraca po 5 s, a przerwa po uśpieniu
+komputera nie jest wypełniana ciszą. Nagranie z przerwą dłuższą niż minuta dzieli się na dwa pliki.
 
 Długie nagranie bierze te same zakodowane pakiety co bufor, więc drugi enkoder nie jest potrzebny. Wątek
 zapisu składa z nich MPEG-TS i podaje procesowi FFmpeg, który pisze pofragmentowany MP4 w
@@ -220,14 +227,24 @@ GUI działa w wątku głównym, a engine w Tokio; łączą je komendy i zdarzeni
 i miniatury dekoduje proces FFmpeg: klatki trafiają potokiem do `slint::Image`, dźwięk przez cpal.
 Edycja jest zapisem parametrów obok klipu i nie zmienia oryginału. Gotowy plik powstaje
 w kolejce zadań engine przy kopiowaniu, wysyłaniu albo zapisie nowego klipu; wynik leży
-w `.medalcraft/renders` w folderze klipów. Kosz to przeniesienie w obrębie tego folderu.
+w `.medalcraft/renders` w folderze klipów. Zmiana w edytorze, po której sekundę nic się nie dzieje, zapisuje się jako szkic,
+więc przeżywa też nagły koniec programu.
+
+Kosz to przeniesienie w obrębie folderu klipów. Klip w koszu ma własny klucz `<czas w ms>~<gra>~<plik>` z własnym opisem
+i miniaturą, bo jego dawną nazwę może w tym czasie dostać inny klip. Pliki `.json` są zapisywane przez plik tymczasowy.
+Uszkodzony zostaje obok jako `.bad`, a opis, którego nie da się odczytać z powodu błędu dysku, nigdy nie jest nadpisywany pustym.
+
+Polecenia do silnika nie mają limitu kolejki. Działanie na wielu klipach to jedno polecenie z listą: błąd jednego klipu nie
+zatrzymuje reszty, a biblioteka jest czytana ponownie raz. Zmiany z zewnątrz silnik zauważa w ciągu 20 s (`engine/src/library.rs`),
+czytając folder poza swoim zadaniem. Gdy folder zniknie, zostaje ostatnia lista i jeden komunikat. Gdy brakuje go już przy starcie,
+GUI próbuje uruchomić silnik co 10 s.
 Odrzucony plik ustawień (nieznany klucz, zła wartość, błąd odczytu) wstrzymuje start: engine nie powstaje,
 więc nic się nie nagrywa i nie tworzy w folderze klipów. GUI pyta, co dalej, a CLI kończy się błędem.
 Tylko brak pliku oznacza ustawienia domyślne.
 Na jeden plik ustawień działa jedna aplikacja okienkowa; kolejne uruchomienie pokazuje okno pierwszej i się kończy.
 Zamknięte okno znika, a w zasobniku zostaje ikona. Schowane okno nie ma odtwarzacza ani tickera
 i nie odświeża widoków; ostatni status engine czeka na jego powrót. Bez zasobnika zamknięcie okna kończy program.
-Przy końcu pracy engine czeka na zapisywane klipy. Bufor po nagrywaniu żyje jeszcze minutę, potem jest czyszczony.
+Przy końcu pracy engine czeka na zapisywane klipy, nowe klipy z edytora i importy, najwyżej 5 minut. Bufor po nagrywaniu żyje jeszcze minutę, potem jest czyszczony.
 Link do pliku w Google Drive powstaje tylko na wyraźne polecenie „Prześlij i kopiuj link”.
 
 ## Logi i raport

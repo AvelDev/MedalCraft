@@ -26,4 +26,7 @@ Pierwsza wersja, 0.1.0.
 - FFmpeg 9.0.2 w paczce dla Windows; można wskazać własny.
 - Dzienniki pracy programu na dysku (do 50 MB) i raport o problemie do samodzielnego wysłania, bez nazw klipów, gier, folderów i kont.
 - Po awarii program raz proponuje przygotowanie raportu.
+- Widok miejsca na dysku: klipy, nagrania, zrzuty, kosz i pliki pomocnicze, największe pliki, podział na gry i czas nagrywania, na jaki wystarczy.
+- Klip, którego nie udało się zapisać, można zapisać jeszcze raz.
+- Szkic w edytorze zapisuje się sam, więc nie ginie po zamknięciu ani awarii programu.
 - Kroki przy pierwszym uruchomieniu: folder klipów, skrót, mikrofon, koder i próbny klip.
