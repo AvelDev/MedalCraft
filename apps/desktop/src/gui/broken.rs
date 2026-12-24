@@ -2,7 +2,7 @@
 //! engine: the defaults could record into a library the file was meant to keep away from.
 use super::{BrokenSettings, reveal_path};
 use medalcraft_core::{Error, config::Settings};
-use medalcraft_engine::config::{self as settings_io, Rejected};
+use medalcraft_engine::config::{self as settings_io, Problem, Rejected};
 use medalcraft_runtime::broken;
 use slint::{ComponentHandle, Weak};
 use std::{
@@ -29,7 +29,18 @@ pub fn show_again() -> bool {
 }
 
 fn describe(ui: &BrokenSettings, r: &Rejected) {
-    tracing::error!(error = %r, "settings refused, nothing was started");
+    // The text of the error may quote the file.
+    let problem = match r.problem {
+        Problem::Unreadable(_) => "unreadable",
+        Problem::Syntax(_) => "syntax",
+        Problem::UnknownKey => "unknown key",
+        Problem::Value(_) => "value",
+    };
+    tracing::error!(
+        problem,
+        line = r.line,
+        "settings refused, nothing was started"
+    );
     ui.set_file(r.path.display().to_string().into());
     ui.set_place(broken::place(r).into());
     ui.set_reason(broken::reason(r).into());

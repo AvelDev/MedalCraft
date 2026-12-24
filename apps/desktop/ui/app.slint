@@ -4,7 +4,7 @@ import "../../../assets/fonts/Inter-SemiBold.ttf";
 import "../../../assets/fonts/Inter-Bold.ttf";
 import { T, Tip } from "theme.slint";
 import { Icons } from "icons.slint";
-import { App, Lib, Player, Edit, Form, Demo, Welcome, Account, Friends } from "state.slint";
+import { App, Lib, Player, Edit, Form, Demo, Welcome, Account, Friends, Report } from "state.slint";
 import { Txt, Icon, Press, Btn, IconBtn, Field, Seg, Switch } from "widgets.slint";
 import { LibraryPanel, LibraryView } from "library.slint";
 import { ClipView } from "player.slint";
@@ -15,7 +15,7 @@ import { FriendsView } from "friends.slint";
 import { Tray } from "tray.slint";
 import { BrokenSettings } from "broken.slint";
 import { WelcomeView } from "welcome.slint";
-export { BrokenSettings, Welcome, App, Lib, Player, Edit, Form, Demo, Account, Friends, Icons, Tray }
+export { BrokenSettings, Welcome, App, Lib, Player, Edit, Form, Demo, Account, Friends, Report, Icons, Tray }
 
 component RailItem inherits Press {
     in property <image> icon;
@@ -833,6 +833,17 @@ export component MainWindow inherits Window {
                         Txt {
                             text: t.text;
                             wrap: word-wrap;
+                        }
+                        if t.report: HorizontalLayout {
+                            alignment: start;
+                            Btn {
+                                small: true;
+                                text: "Zgłoś problem";
+                                clicked => {
+                                    Report.open();
+                                    App.dismiss(t.id);
+                                }
+                            }
                         }
                         if t.clip != "": HorizontalLayout {
                             spacing: 8px;

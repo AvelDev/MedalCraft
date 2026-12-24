@@ -1,0 +1,155 @@
+import { ListView, TextEdit } from "std-widgets.slint";
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Report } from "state.slint";
+import { Txt, Btn, IconBtn, Head, Note } from "widgets.slint";
+
+export component ReportSection inherits VerticalLayout {
+    spacing: 14px;
+    padding-top: 12px;
+    Txt {
+        text: "Przygotuj plik z informacjami o działaniu programu i o sprzęcie. Nie ma w nim nazw klipów, gier i kont ani folderów. Nic nie wysyła się samo.";
+        color: T.tx2;
+        wrap: word-wrap;
+    }
+    VerticalLayout {
+        spacing: 8px;
+        Txt {
+            text: "Co się stało? (opcjonalnie)";
+            font-weight: 600;
+        }
+        TextEdit {
+            height: 110px;
+            text <=> Report.said;
+            placeholder-text: "Na przykład: po wyjściu z gry klip nie miał dźwięku";
+            accessible-label: "Co się stało?";
+            edited => { Report.edited(); }
+        }
+        Note { text: "Ten opis trafi do raportu, więc nie wpisuj nic prywatnego."; }
+    }
+    if Report.state == "idle" || Report.state == "working": HorizontalLayout {
+        alignment: start;
+        spacing: 12px;
+        Btn {
+            kind: "pri";
+            text: Report.state == "working" ? "Przygotowuję…" : "Przygotuj raport";
+            enabled: Report.state == "idle";
+            clicked => { Report.prepare(); }
+        }
+        if Report.state == "working": Note {
+            text: "Sprawdzam sprzęt i kodery. To potrwa kilka sekund.";
+            vertical-alignment: center;
+        }
+    }
+    if Report.files.length > 0: VerticalLayout {
+        spacing: 12px;
+        Head { text: "Co jest w raporcie"; }
+        Rectangle {
+            background: T.card;
+            border-radius: T.r2;
+            border-width: 1px;
+            border-color: T.line;
+            VerticalLayout {
+                padding: 8px;
+                padding-left: 16px;
+                for f in Report.files: HorizontalLayout {
+                    height: 48px;
+                    spacing: 12px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        Txt {
+                            text: f.about;
+                            overflow: elide;
+                        }
+                        Txt {
+                            text: f.name;
+                            font-size: 12px;
+                            color: T.tx3;
+                            overflow: elide;
+                        }
+                    }
+                    Txt {
+                        text: f.size;
+                        font-size: 13px;
+                        color: T.tx2;
+                        vertical-alignment: center;
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Btn {
+                            small: true;
+                            text: "Przejrzyj";
+                            label: "Przejrzyj " + f.name;
+                            clicked => { Report.show(f.name); }
+                        }
+                    }
+                }
+            }
+        }
+        if Report.state == "ready": HorizontalLayout {
+            alignment: start;
+            Btn {
+                kind: "pri";
+                text: "Zapisz raport";
+                clicked => { Report.save(); }
+            }
+        }
+        if Report.state == "saved": VerticalLayout {
+            spacing: 10px;
+            Txt {
+                text: "Zapisano " + Report.file + ". Wyślij ten plik osobie, od której masz program.";
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                alignment: start;
+                spacing: 8px;
+                Btn {
+                    kind: "pri";
+                    text: "Kopiuj plik";
+                    clicked => { Report.copy(); }
+                }
+                Btn {
+                    text: "Pokaż w folderze";
+                    clicked => { Report.reveal(); }
+                }
+            }
+        }
+    }
+}
+
+// The whole text of one file.
+export component ReportPreview inherits Rectangle {
+    VerticalLayout {
+        padding-left: 28px;
+        padding-top: 18px;
+        spacing: 12px;
+        HorizontalLayout {
+            height: 36px;
+            spacing: 10px;
+            IconBtn {
+                icon: Icons.arrow-left;
+                tip: "Wróć do raportu";
+                clicked => { Report.shown = ""; }
+            }
+            Txt {
+                text: Report.shown;
+                font-size: 17px;
+                font-weight: 600;
+                vertical-alignment: center;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+        }
+        list := ListView {
+            vertical-stretch: 1;
+            for line in Report.lines: Txt {
+                width: list.visible-width;
+                text: line == "" ? " " : line;
+                font-size: 12px;
+                color: T.tx2;
+                wrap: word-wrap;
+            }
+        }
+    }
+}

@@ -1,10 +1,11 @@
 import { ScrollView } from "std-widgets.slint";
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
-import { App, Form } from "state.slint";
+import { App, Form, Report } from "state.slint";
 import { Txt, Icon, Press, Btn, Slide, Seg, Select, PlacePicker, IconBtn, Switch, Field, Row, Head, Note } from "widgets.slint";
 import { SideItem } from "library.slint";
 import { AccountSection } from "account.slint";
+import { ReportSection, ReportPreview } from "report.slint";
 
 component Amount inherits Rectangle {
     in property <float> minimum;
@@ -329,6 +330,7 @@ export component SettingsPanel inherits Rectangle {
             { id: "account", text: "Społeczność", icon: Icons.users },
             { id: "look", text: "Aplikacja", icon: Icons.palette },
             { id: "probe", text: "Diagnostyka", icon: Icons.gauge },
+            { id: "help", text: "Zgłoś problem", icon: Icons.message-circle },
         ]: SideItem {
             text: s.text;
             icon: s.icon;
@@ -347,7 +349,14 @@ export component SettingsPanel inherits Rectangle {
 }
 
 export component SettingsView inherits Rectangle {
+    property <bool> preview: Form.section == "help" && Report.shown != "";
+    if root.preview: ReportPreview {
+        width: 100%;
+        height: parent.height - (Form.dirty || Form.error != "" ? 68px : 0px);
+        y: 0;
+    }
     ScrollView {
+        visible: !root.preview;
         x: 0;
         y: 0;
         width: 100%;
@@ -363,7 +372,7 @@ export component SettingsView inherits Rectangle {
             padding-bottom: 36px;
             alignment: start;
             Txt {
-                text: Form.section == "record" ? "Nagrywanie" : Form.section == "games" ? "Gry" : Form.section == "audio" ? "Dźwięk" : Form.section == "keys" ? "Skróty i długość" : Form.section == "storage" ? "Magazyn" : Form.section == "drive" ? "Google Drive" : Form.section == "account" ? "Społeczność" : Form.section == "look" ? "Aplikacja" : "Diagnostyka";
+                text: Form.section == "record" ? "Nagrywanie" : Form.section == "games" ? "Gry" : Form.section == "audio" ? "Dźwięk" : Form.section == "keys" ? "Skróty i długość" : Form.section == "storage" ? "Magazyn" : Form.section == "drive" ? "Google Drive" : Form.section == "account" ? "Społeczność" : Form.section == "look" ? "Aplikacja" : Form.section == "help" ? "Zgłoś problem" : "Diagnostyka";
                 font-size: 22px;
                 font-weight: 600;
                 height: 36px;
@@ -870,6 +879,7 @@ export component SettingsView inherits Rectangle {
                 }
             }
             if Form.section == "account": AccountSection { }
+            if Form.section == "help": ReportSection { }
             if Form.section == "look": VerticalLayout {
                 if Form.tray-ready: Row {
                     title: "Zamknięcie okna";

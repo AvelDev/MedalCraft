@@ -12,6 +12,19 @@ mod gui;
 #[cfg(any(feature = "gui", test))]
 use medalcraft_core::hotkey::HotkeyAction;
 
+/// The version for logs and reports.
+#[cfg(feature = "gui")]
+const ABOUT: &str = concat!(
+    "MedalCraft ",
+    env!("CARGO_PKG_VERSION"),
+    " (",
+    env!("MEDALCRAFT_COMMIT"),
+    "), ",
+    env!("MEDALCRAFT_TARGET"),
+    ", ",
+    env!("MEDALCRAFT_PROFILE")
+);
+
 #[cfg(feature = "gui")]
 fn compose(
     settings: &medalcraft_core::config::Settings,
@@ -62,7 +75,7 @@ fn options(args: impl IntoIterator<Item = std::ffi::OsString>) -> Options {
             Some("--remove-data") => o.remove_data = true,
             Some("--quit") => o.quit = true,
             Some(other) if command(other).is_some() => o.press = command(other),
-            _ => tracing::warn!(?arg, "unknown argument"),
+            _ => tracing::warn!("unknown argument"),
         }
     }
     o
@@ -70,20 +83,20 @@ fn options(args: impl IntoIterator<Item = std::ffi::OsString>) -> Options {
 
 #[cfg(feature = "gui")]
 fn main() {
-    let filter = std::env::var("RUST_LOG").unwrap_or_else(|_| "warn,medalcraft=info".into());
-    tracing_subscriber::fmt()
-        .with_env_filter(tracing_subscriber::EnvFilter::new(filter))
-        .init();
+    medalcraft_logs::start(medalcraft_logs::Terminal::Output, ABOUT);
     let options = options(std::env::args_os().skip(1));
     let done = if options.quit {
         gui::close_others()
     } else {
         gui::run(options).map(|()| 0)
     };
-    std::process::exit(done.unwrap_or_else(|e| {
+    let code = done.unwrap_or_else(|e| {
+        tracing::error!(error = %e, "ended with an error");
         eprintln!("MedalCraft: {e}");
         1
-    }));
+    });
+    medalcraft_logs::finish();
+    std::process::exit(code);
 }
 
 #[cfg(not(feature = "gui"))]

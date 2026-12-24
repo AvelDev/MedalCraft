@@ -741,6 +741,7 @@ pub fn probe(settings: Settings) {
             "Wymaga PipeWire, który odtwarza dźwięk. W tym systemie go nie ma."
         };
         post(move |g| {
+            g.probe = Some(Arc::new(report.clone()));
             let f = g.ui.global::<Form>();
             f.set_game_audio_needs(needs.into());
             f.set_voice_separable(report.voice_apart);

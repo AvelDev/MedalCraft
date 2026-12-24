@@ -3275,11 +3275,11 @@ dependencies = [
  "medalcraft-cloud",
  "medalcraft-core",
  "medalcraft-engine",
+ "medalcraft-logs",
  "medalcraft-platform",
  "medalcraft-runtime",
  "tokio",
  "tracing",
- "tracing-subscriber",
 ]
 
 [[package]]
@@ -3329,6 +3329,7 @@ dependencies = [
  "medalcraft-capture",
  "medalcraft-core",
  "medalcraft-engine",
+ "medalcraft-logs",
  "medalcraft-platform",
  "medalcraft-runtime",
  "raw-window-handle",
@@ -3339,7 +3340,6 @@ dependencies = [
  "tokio",
  "tokio-util",
  "tracing",
- "tracing-subscriber",
  "winresource",
 ]
 
@@ -3402,7 +3402,6 @@ name = "medalcraft-runtime"
 version = "0.1.0"
 dependencies = [
  "async-trait",
- "flate2",
  "medalcraft-capture",
  "medalcraft-cloud",
  "medalcraft-core",

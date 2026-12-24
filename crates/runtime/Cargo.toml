@@ -22,7 +22,7 @@ tracing.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
-flate2.workspace = true
+async-trait.workspace = true
 
 [features]
 default = []

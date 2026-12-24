@@ -431,12 +431,12 @@ fn toml_string(settings: &Settings) -> Result<String> {
 }
 
 fn main() {
-    let filter = std::env::var("RUST_LOG").unwrap_or_else(|_| "warn,medalcraft=info".into());
-    tracing_subscriber::fmt()
-        .with_env_filter(tracing_subscriber::EnvFilter::new(filter))
-        .with_writer(std::io::stderr)
-        .init();
-    if let Err(e) = real_main() {
+    // Only on the terminal; files are for the desktop application.
+    let about = concat!("medalcraft-cli ", env!("CARGO_PKG_VERSION"));
+    medalcraft_logs::start(medalcraft_logs::Terminal::Errors, about);
+    let done = real_main();
+    medalcraft_logs::finish();
+    if let Err(e) = done {
         eprintln!("Błąd: {e}");
         std::process::exit(1);
     }

@@ -46,6 +46,34 @@ export struct Toast {
     // A screenshot instead of a video
     picture: bool,
     primary: string,
+    // Leads to the report about a problem
+    report: bool,
+}
+
+export struct ReportFile {
+    name: string,
+    about: string,
+    size: string,
+}
+
+// The file about a problem; the user gives it away by hand.
+export global Report {
+    in-out property <string> said;
+    // idle | working | ready | saved
+    in property <string> state: "idle";
+    in property <[ReportFile]> files;
+    // File with its text on the screen; empty = none
+    in-out property <string> shown;
+    in property <[string]> lines;
+    // Name of the saved file
+    in property <string> file;
+    callback open();
+    callback edited();
+    callback prepare();
+    callback show(string);
+    callback save();
+    callback reveal();
+    callback copy();
 }
 
 export struct Notice {

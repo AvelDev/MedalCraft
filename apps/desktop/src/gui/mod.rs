@@ -12,11 +12,13 @@ mod limiter;
 mod overlay;
 mod player;
 mod presence;
+mod report;
 mod settings;
 mod shelf;
 mod sound;
 mod text;
 mod tray;
+mod vitals;
 mod welcome;
 
 #[cfg(test)]
@@ -29,6 +31,7 @@ use medalcraft_core::{
     config::Settings,
     edit::ClipEdit,
     hotkey::HotkeyAction,
+    label,
     library::{ClipKind, ClipPatch, ClipRecord},
 };
 use medalcraft_engine::{
@@ -286,6 +289,11 @@ struct Gui {
     microphones: Vec<(String, String)>,
     /// The hardware check has started.
     probed: bool,
+    /// Its result.
+    probe: Option<Arc<medalcraft_runtime::ProbeReport>>,
+    reporting: report::Reporting,
+    /// The previous run crashed and the user has not heard about it.
+    crashed: bool,
     /// The steps of the first start are still ahead.
     first_run: bool,
     displays: usize,
@@ -644,6 +652,7 @@ impl Gui {
                 }
             }
         }
+        self.offer_report();
     }
 
     fn refresh_library(&mut self) {
@@ -988,6 +997,7 @@ impl Gui {
 
     fn enter(&mut self) {
         let place = self.place();
+        tracing::debug!(view = %place.view, "view");
         let app = self.ui.global::<App>();
         app.set_can_back(self.at > 0);
         app.set_can_forward(self.at + 1 < self.history.len());
@@ -1135,12 +1145,25 @@ impl Gui {
     // ---- messages ---------------------------------------------------------------------
 
     fn toast(&mut self, kind: &str, text: &str, clip: Option<&ClipRecord>) {
+        if let Some(id) = self.push_toast(kind, text, clip, false) {
+            slint::Timer::single_shot(TOAST_TIME, move || with(|g| g.dismiss(id)));
+        }
+    }
+
+    /// Stays until dismissed. `None` when it went to the notifications of the system.
+    fn push_toast(
+        &mut self,
+        kind: &str,
+        text: &str,
+        clip: Option<&ClipRecord>,
+        report: bool,
+    ) -> Option<i32> {
         if self.hidden {
             // An error also stays in the notification centre.
             if !self.told || kind != "ok" {
                 self.notify(kind, text, clip);
             }
-            return;
+            return None;
         }
         // The same message again replaces the old one.
         if let Some(i) = self.toasts.iter().position(|t| t.text == text) {
@@ -1158,8 +1181,9 @@ impl Gui {
             clip: clip.map(|c| c.id.clone()).unwrap_or_default().into(),
             picture: clip.is_some_and(|c| c.kind == ClipKind::Screenshot),
             primary: clip.map_or("", |c| self.primary_text(c)).into(),
+            report,
         });
-        slint::Timer::single_shot(TOAST_TIME, move || with(|g| g.dismiss(id)));
+        Some(id)
     }
 
     fn dismiss(&mut self, id: i32) {
@@ -1299,7 +1323,9 @@ impl Gui {
     }
 
     fn problem(&mut self, text: &str) {
-        self.toast("error", text, None);
+        if let Some(id) = self.push_toast("error", text, None, true) {
+            slint::Timer::single_shot(TOAST_TIME, move || with(|g| g.dismiss(id)));
+        }
         self.notice("error", text, "");
     }
 
@@ -1342,6 +1368,11 @@ impl Gui {
 
     fn act(&mut self, action: &str, id: &str) {
         let clip = self.clip(id);
+        if clip.is_some() {
+            tracing::debug!(action, clip = %label::clip(id), "action");
+        } else {
+            tracing::debug!(action, "action");
+        }
         match action {
             "open" if clip.is_some() => self.go(Place::new("clip", id)),
             "edit"
@@ -1430,7 +1461,7 @@ impl Gui {
                 );
                 self.dialog("empty-trash", Vec::new(), "", &text);
             }
-            _ => tracing::debug!(action, id, "ignored"),
+            _ => tracing::debug!(action, "nothing to do"),
         }
     }
 
@@ -1480,6 +1511,7 @@ impl Gui {
             .map(|c| c.id.clone())
             .filter(|id| self.selected.contains(id))
             .collect();
+        tracing::debug!(action, clips = ids.len(), "action for many");
         match action {
             "trash" => self.trash(ids),
             "favorite" => {
@@ -1558,6 +1590,7 @@ impl Gui {
         let kind = app.get_dialog();
         let value = app.get_dialog_text().trim().to_owned();
         app.set_dialog(SharedString::default());
+        tracing::debug!(dialog = %kind, "accepted");
         let subject = std::mem::take(&mut self.subject);
         match kind.as_str() {
             "rename" if !value.is_empty() => {
@@ -1615,6 +1648,7 @@ impl Gui {
 
     fn pick(&mut self, filter: &str, value: &str) {
         let some = (!value.is_empty()).then(|| value.to_owned());
+        tracing::debug!(filter, on = some.is_some(), "library filter");
         match filter {
             "game" => self.query.game = some,
             "date" => self.query.days = value.parse().ok(),
@@ -1850,7 +1884,7 @@ fn open_path(path: &Path) {
         "xdg-open"
     };
     if let Err(e) = std::process::Command::new(program).arg(path).spawn() {
-        tracing::warn!(error = %e, path = %path.display(), "cannot open");
+        tracing::warn!(error = %e, "cannot open a file or a folder");
     }
 }
 
@@ -2012,6 +2046,7 @@ fn connect(ui: &MainWindow) {
     account::connect(ui);
     friends::connect(ui);
     welcome::connect(ui);
+    report::connect(ui);
     tray::connect(ui);
 }
 
@@ -2115,6 +2150,14 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         Start::NoAnswer if options.background => return Ok(()),
         Start::NoAnswer => return Err("MedalCraft już działa, ale nie odpowiada".into()),
     };
+    // Only the copy that stays writes to the folder.
+    let ended = medalcraft_logs::open(&settings_io::logs_path(&config_path));
+    let own_settings = key != "main";
+    tracing::info!(own_settings, background = options.background, "started");
+    vitals::watch();
+    if own_settings {
+        vitals::crash_for_tests();
+    }
     #[cfg(all(target_os = "linux", feature = "linux-native"))]
     medalcraft_platform::linux::menu::add();
     closing::listen(quit_for_installer);
@@ -2180,6 +2223,9 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         config_path,
         microphones: Vec::new(),
         probed: false,
+        probe: None,
+        reporting: report::Reporting::default(),
+        crashed: ended.is_some_and(|e| e.is_crash()),
         first_run: false,
         displays: 1,
         status: EngineStatus {
@@ -2251,8 +2297,11 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     } else {
         ui.show()?;
     }
+    with(Gui::offer_report);
+    tracing::info!(background, "ready");
     // Goes on while the window or the tray icon exists.
     slint::run_event_loop()?;
+    tracing::info!("closing");
     ui.hide()?;
 
     with(Gui::leave);
@@ -2276,5 +2325,6 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         });
     }
     runtime.shutdown_timeout(Duration::from_secs(2));
+    tracing::info!("closed");
     Ok(())
 }

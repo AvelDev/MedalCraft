@@ -13,12 +13,12 @@ workspace = true
 [dependencies]
 medalcraft-core.workspace = true
 medalcraft-engine.workspace = true
+medalcraft-logs.workspace = true
 medalcraft-runtime.workspace = true
 medalcraft-platform.workspace = true
 chrono.workspace = true
 tokio.workspace = true
 tracing.workspace = true
-tracing-subscriber.workspace = true
 tokio-util = { workspace = true, optional = true }
 slint = { workspace = true, optional = true }
 image = { workspace = true, optional = true }

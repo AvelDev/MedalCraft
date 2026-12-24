@@ -222,6 +222,7 @@ impl Gui {
             }
             self.refresh_status();
             tracing::debug!("window shown");
+            self.offer_report();
         }
         self.ui.window().set_minimized(false);
         to_front(self.ui.window());
