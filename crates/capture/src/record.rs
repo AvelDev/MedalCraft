@@ -6,7 +6,7 @@ use crate::{
     bitstream,
     edit::inspect,
     ffmpeg::{Ffmpeg, StderrTail},
-    mux::{sound_order, stream_args, written_tracks},
+    mux::{late_starts, sound_order, stream_args, written_tracks},
     ts::{
         self,
         mux::{EsConfig, MuxPacket, TsMuxer},
@@ -42,14 +42,6 @@ const LONGEST_BREAK: Duration = Duration::from_secs(60);
 /// Packets kept while there is no keyframe to start with.
 const WAITING: usize = 4096;
 const START_OFFSET_TICKS: u64 = ts::CLOCK_HZ;
-const AAC_FRAME: Duration = Duration::from_nanos(1024 * 1_000_000_000 / 48_000);
-/// One silent AAC-LC frame, 48 kHz, for one and for two channels.
-const SILENT_MONO: [u8; 11] = [
-    0xff, 0xf1, 0x4c, 0x40, 0x01, 0x7f, 0xfc, 0x01, 0x18, 0x20, 0x07,
-];
-const SILENT_STEREO: [u8; 13] = [
-    0xff, 0xf1, 0x4c, 0x80, 0x01, 0xbf, 0xfc, 0x21, 0x10, 0x04, 0x60, 0x8c, 0x1c,
-];
 
 pub struct FfmpegRecorder {
     ffmpeg: Ffmpeg,
@@ -100,15 +92,6 @@ struct Part {
 
 fn sets_of(p: &EncodedPacket) -> Vec<u8> {
     bitstream::parameter_sets(p.codec, &p.data)
-}
-
-fn silence(like: &[u8]) -> Option<&'static [u8]> {
-    let (header, _) = bitstream::adts_summary(like)?;
-    match (header.sample_rate, header.channels) {
-        (48_000, 1) => Some(&SILENT_MONO),
-        (48_000, 2) => Some(&SILENT_STEREO),
-        _ => None,
-    }
 }
 
 impl Part {
@@ -222,11 +205,11 @@ impl Part {
                 return Ok(()); // already written
             }
             if p.pts > end + AUDIO_HOLE
-                && let Some(frame) = silence(&p.data)
+                && let Some(frame) = bitstream::silence(&p.data)
             {
-                while end + AAC_FRAME <= p.pts {
+                while end + bitstream::AAC_FRAME <= p.pts {
                     self.put(p, end, frame);
-                    end += AAC_FRAME;
+                    end += bitstream::AAC_FRAME;
                     if self.buffer.len() > 1 << 20 {
                         self.flush()?;
                     }
@@ -407,6 +390,10 @@ impl StreamRecorder for FfmpegRecorder {
                     Ok(mut new) => {
                         let mut packets = std::mem::take(&mut waiting.packets);
                         packets.sort_by_key(|p| p.dts);
+                        let fits: Vec<_> = packets.iter().filter(|p| p.pts >= new.start).collect();
+                        let silence = late_starts(&fits, new.start);
+                        packets.extend(silence);
+                        packets.sort_by_key(|p| p.dts);
                         result = packets.iter().try_for_each(|p| new.write(p));
                         part = Some(new);
                     }
@@ -463,12 +450,25 @@ impl StreamRecorder for FfmpegRecorder {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use std::sync::{Mutex, atomic::AtomicU64};
 
     /// Video and one track of sound made by FFmpeg, as packets on the session clock.
-    fn packets(ffmpeg: &Ffmpeg, size: &str, seconds: u32, at: Duration) -> Vec<EncodedPacket> {
+    /// Makes the pictures as big as those of a real game.
+    pub(crate) fn enlarge(packets: &mut [EncodedPacket]) {
+        for p in packets.iter_mut().filter(|p| p.codec.is_video()) {
+            let filler = [&[0, 0, 1, 12][..], &[0xff; 60_000], &[0x80]].concat();
+            p.data = [&p.data[..], &filler].concat().into();
+        }
+    }
+
+    pub(crate) fn packets(
+        ffmpeg: &Ffmpeg,
+        size: &str,
+        seconds: u32,
+        at: Duration,
+    ) -> Vec<EncodedPacket> {
         let args = format!(
             "-loglevel error -f lavfi -i testsrc2=s={size}:r=30:d={seconds} \
              -f lavfi -i sine=440:r=48000:d={seconds} -c:v libx264 -preset ultrafast \
@@ -501,14 +501,14 @@ mod tests {
             split.push(&u.data);
             let mut n = 0;
             while let Some((_, frame)) = split.next_frame() {
-                let pts = time + AAC_FRAME * n;
+                let pts = time + bitstream::AAC_FRAME * n;
                 n += 1;
                 out.push(EncodedPacket {
                     track: TrackId::GAME_AUDIO,
                     codec,
                     pts,
                     dts: pts,
-                    duration: AAC_FRAME,
+                    duration: bitstream::AAC_FRAME,
                     keyframe: true,
                     data: frame.into(),
                 });
@@ -647,6 +647,19 @@ mod tests {
         let made = record(&ffmpeg, tracks, all);
         made.result.unwrap();
         assert_eq!(made.clips.iter().map(sound).collect::<Vec<_>>(), [0, 2]);
+    }
+
+    #[test]
+    fn sound_that_begins_late_does_not_cost_the_recording() {
+        let Some(ffmpeg) = ffmpeg() else { return };
+        let mut all = packets(&ffmpeg, "320x180", 9, Duration::from_secs(5));
+        all.retain(|p| p.codec.is_video() || p.pts > Duration::from_secs(11));
+        enlarge(&mut all);
+        let made = record(&ffmpeg, vec![TrackId::GAME_AUDIO], all);
+        made.result.unwrap();
+        assert_eq!(made.clips.len(), 1);
+        let info = inspect(&ffmpeg, &made.clips[0].path).unwrap();
+        assert_eq!((info.audio_tracks, info.duration_ms / 1000), (1, 9));
     }
 
     #[test]

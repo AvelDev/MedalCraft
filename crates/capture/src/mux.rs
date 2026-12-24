@@ -16,10 +16,11 @@ use medalcraft_core::{
     media::{Clip, Codec, EncodedPacket, MuxOptions, Sound, TrackId},
 };
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     io::Write,
     path::{Path, PathBuf},
     process::Stdio,
+    sync::Arc,
     time::{Duration, Instant},
 };
 
@@ -119,6 +120,34 @@ fn plan(packets: &[EncodedPacket]) -> Result<Plan> {
     })
 }
 
+/// Silence from the start of the clip to the first sound of a track that began later, for example
+/// after the microphone was turned on. FFmpeg gives up on a track it does not meet at once, and
+/// players lose the sync.
+pub(crate) fn late_starts(packets: &[&EncodedPacket], start: Duration) -> Vec<EncodedPacket> {
+    let mut seen = BTreeSet::new();
+    let mut made = Vec::new();
+    for first in packets.iter().filter(|p| !p.codec.is_video()) {
+        if !seen.insert(first.track) {
+            continue;
+        }
+        let Some(frame) = bitstream::silence(&first.data) else {
+            continue;
+        };
+        let frame: Arc<[u8]> = frame.into();
+        let mut at = start;
+        while at + bitstream::AAC_FRAME <= first.pts {
+            made.push(EncodedPacket {
+                pts: at,
+                dts: at,
+                data: Arc::clone(&frame),
+                ..(*first).clone()
+            });
+            at += bitstream::AAC_FRAME;
+        }
+    }
+    made
+}
+
 /// Serialize packets into a transport stream. Packets before the first video keyframe
 /// are skipped and parameter sets are re-inserted into keyframes that lack them.
 pub fn write_transport_stream(
@@ -142,6 +171,11 @@ pub fn write_transport_stream(
         .find(|p| p.codec.is_video() && p.keyframe)
         .map(|p| p.dts)
         .unwrap_or(plan.start);
+    let silence = late_starts(&sorted, first_key_dts);
+    if !silence.is_empty() {
+        sorted.extend(&silence);
+        sorted.sort_by_key(|p| p.dts);
+    }
     let to_ticks =
         |d: Duration| ts::duration_to_ticks(d.saturating_sub(plan.start)) + START_OFFSET_TICKS;
     let mut parameter_sets: Option<Vec<u8>> = None;
@@ -490,6 +524,51 @@ mod tests {
         assert_eq!(clip(&[28, 13, 13]), [0, 1, 2]);
         // The conversation goes between the game and the microphone.
         assert_eq!(clip(&[28, 13, 33]), [0, 1, 3, 2]);
+    }
+
+    #[test]
+    fn a_microphone_turned_on_late_does_not_cost_the_clip() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            eprintln!("skipped: no ffmpeg");
+            return;
+        };
+        let begin = Duration::from_secs(5);
+        let mut packets = crate::record::tests::packets(&ffmpeg, "320x180", 8, begin);
+        let mut voice: Vec<_> = packets
+            .iter()
+            .filter(|p| !p.codec.is_video())
+            .cloned()
+            .collect();
+        voice.retain(|p| p.pts > begin + Duration::from_secs(6));
+        voice.iter_mut().for_each(|p| p.track = TrackId::MICROPHONE);
+        packets.extend(voice);
+        crate::record::tests::enlarge(&mut packets);
+        let dir = tempfile::tempdir().unwrap();
+        let to = dir.path().join("Gra 1.mp4");
+        mux_blocking(&ffmpeg, &packets, &to, &MuxOptions::default()).unwrap();
+        let info = crate::edit::inspect(&ffmpeg, &to).unwrap();
+        assert_eq!(info.audio_tracks, 2);
+        // Seconds of samples in the track that began late, together with its silence.
+        let args = format!(
+            "-loglevel error -i {} -map 0:a:1 -f f32le -ac 1 -ar 8000 -",
+            to.display()
+        );
+        let heard = ffmpeg
+            .run(
+                args.replace("Gra 1", "Gra_1")
+                    .split(' ')
+                    .map(|a| a.replace("Gra_1", "Gra 1")),
+            )
+            .unwrap();
+        let samples: Vec<f32> = heard
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|b| f32::from_le_bytes(*b))
+            .collect();
+        let first = samples.iter().position(|s| s.abs() > 0.01).unwrap() as f32 / 8000.0;
+        assert!((first - 6.0).abs() < 0.1, "{first}");
+        assert!((samples.len() as f32 / 8000.0 - 8.0).abs() < 0.2);
     }
 
     #[test]

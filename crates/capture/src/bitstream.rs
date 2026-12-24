@@ -163,6 +163,26 @@ impl AdtsSplitter {
     }
 }
 
+pub const AAC_FRAME: std::time::Duration =
+    std::time::Duration::from_nanos(1024 * 1_000_000_000 / 48_000);
+/// One silent AAC-LC frame, 48 kHz, for one and for two channels.
+const SILENT_MONO: [u8; 11] = [
+    0xff, 0xf1, 0x4c, 0x40, 0x01, 0x7f, 0xfc, 0x01, 0x18, 0x20, 0x07,
+];
+const SILENT_STEREO: [u8; 13] = [
+    0xff, 0xf1, 0x4c, 0x80, 0x01, 0xbf, 0xfc, 0x21, 0x10, 0x04, 0x60, 0x8c, 0x1c,
+];
+
+/// A silent frame of the same kind as this one.
+pub fn silence(like: &[u8]) -> Option<&'static [u8]> {
+    let (header, _) = adts_summary(like)?;
+    match (header.sample_rate, header.channels) {
+        (48_000, 1) => Some(&SILENT_MONO),
+        (48_000, 2) => Some(&SILENT_STEREO),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
