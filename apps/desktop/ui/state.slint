@@ -405,6 +405,7 @@ export global Form {
     in-out property <string> hotkey: "F8";
     in-out property <string> recording-hotkey;
     in-out property <string> screenshot-hotkey;
+    in-out property <string> mark-hotkey;
     // Who decides about the keys: application | asked | desktop | nobody
     in property <string> keys-by: "application";
     // Why some of them do not work, for keys of the application
@@ -416,10 +417,12 @@ export global Form {
     in property <string> clip-key;
     in property <string> recording-key;
     in property <string> screenshot-key;
-    // For keys of the desktop: clip | recording | screenshot
+    in property <string> mark-key;
+    // For keys of the desktop: clip | recording | screenshot | mark
     in property <string> clip-command;
     in property <string> recording-command;
     in property <string> screenshot-command;
+    in property <string> mark-command;
     callback copy-text(string);
     in-out property <int> game-audio;
     // What the system needs for the sound of the game alone

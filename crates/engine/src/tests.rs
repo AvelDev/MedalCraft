@@ -1206,6 +1206,47 @@ async fn a_hotkey_records_while_clips_are_saved() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn moments_of_a_recording_are_marked() {
+    let h = harness(always());
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "buffer", |s| {
+        s.buffered > Duration::from_millis(300)
+    })
+    .await;
+    press(&h, HotkeyAction::AddMark).await;
+    next_event(&mut events, |e| matches!(e, EngineEvent::NothingToMark)).await;
+    press(&h, HotkeyAction::ToggleRecording).await;
+    wait_for(&h.handle, "recording", |s| {
+        s.recording.as_ref().is_some_and(|r| r.bytes > 5000)
+    })
+    .await;
+    for _ in 0..2 {
+        press(&h, HotkeyAction::AddMark).await;
+        next_event(&mut events, |e| matches!(e, EngineEvent::MarkAdded { .. })).await;
+        tokio::time::sleep(Duration::from_millis(300)).await;
+    }
+    let marks = h.handle.status().recording.map(|r| r.marks);
+    assert_eq!(marks, Some(2));
+    // A crash now would keep them.
+    let work = h.dir.path().join(".medalcraft/recordings");
+    let note = std::fs::read_dir(work).unwrap().flatten().map(|e| e.path());
+    let note = note.filter(|p| p.extension().is_some_and(|e| e == "json"));
+    let note = std::fs::read_to_string(note.last().unwrap()).unwrap();
+    let note: ClipMetadata = serde_json::from_str(&note).unwrap();
+    assert_eq!(note.marks.len(), 2);
+
+    press(&h, HotkeyAction::ToggleRecording).await;
+    let record = recorded(&mut events).await;
+    assert_eq!(record.marks, note.marks);
+    let [first, second] = record.marks[..] else {
+        panic!("two marks")
+    };
+    assert!((250..2000).contains(&(second - first)), "{first} {second}");
+    assert!(second <= record.duration_ms);
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_recording_ends_with_its_game() {
     let h = harness(Settings::default());
     let mut events = h.handle.events();
@@ -1474,6 +1515,7 @@ async fn recordings_of_a_killed_application_are_recovered() {
             game: Some(name.into()),
             created_unix_ms: 1_700_000_000_000,
             kind: ClipKind::Recording,
+            marks: vec![700],
         };
         let path = library.recording_path(&metadata).unwrap();
         std::fs::write(&path, data).unwrap();

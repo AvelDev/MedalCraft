@@ -44,6 +44,38 @@ pub enum StopReason {
 pub struct RecordingStatus {
     pub seconds: u64,
     pub bytes: u64,
+    /// Moments marked so far.
+    pub marks: usize,
+}
+
+/// A file of a recording: one, or more when the format of the picture changes on the way.
+struct Part {
+    path: std::path::PathBuf,
+    created_unix_ms: u64,
+    /// Its beginning in the time of the session, like that of the marks.
+    at: Duration,
+}
+
+#[derive(Default)]
+struct Moments {
+    parts: Vec<Part>,
+    marks: Vec<Duration>,
+}
+
+impl Moments {
+    /// Marks of one file, in milliseconds from its beginning. A mark belongs to the file
+    /// that was being written then.
+    fn of(&self, part: usize) -> Vec<u64> {
+        let Some(at) = self.parts.get(part).map(|p| p.at) else {
+            return Vec::new();
+        };
+        let next = self.parts.get(part + 1).map_or(Duration::MAX, |p| p.at);
+        self.marks
+            .iter()
+            .filter(|m| (at..next).contains(*m))
+            .map(|m| (*m - at).as_millis() as u64)
+            .collect()
+    }
 }
 
 pub(crate) struct Recording {
@@ -53,6 +85,7 @@ pub(crate) struct Recording {
     bytes: Arc<AtomicU64>,
     /// Name for the finished file; a game may start after the recording.
     label: Arc<Mutex<Option<String>>>,
+    moments: Arc<Mutex<Moments>>,
     /// The recording ends with this game.
     game: Option<medalcraft_core::media::ProcessIdentity>,
     /// Capturing was off before; holds the manual switch to bring back.
@@ -93,6 +126,7 @@ fn metadata(label: &Mutex<Option<String>>, created_unix_ms: u64) -> ClipMetadata
         game,
         created_unix_ms,
         kind: ClipKind::Recording,
+        marks: Vec::new(),
     }
 }
 
@@ -158,6 +192,7 @@ impl Engine {
             started: Instant::now(),
             bytes: Arc::default(),
             label: Arc::new(Mutex::new(game.as_ref().map(|g| g.name.clone()))),
+            moments: Arc::default(),
             game: game.map(|g| g.identity),
             borrowed,
             lost: None,
@@ -190,7 +225,7 @@ impl Engine {
         let calendar = |at: Duration| {
             now_unix_ms().saturating_sub(SessionClock::now().saturating_sub(at).as_millis() as u64)
         };
-        let starts: Arc<Mutex<Vec<(std::path::PathBuf, u64)>>> = Arc::default();
+        let moments = Arc::clone(&recording.moments);
         let request = RecordingRequest {
             tracks: self
                 .session
@@ -199,14 +234,16 @@ impl Engine {
             options: policy::mux_options(&self.settings),
             next_file: {
                 let (library, label) = (Arc::clone(&library), Arc::clone(&recording.label));
-                let starts = Arc::clone(&starts);
+                let moments = Arc::clone(&moments);
                 Box::new(move |at| {
                     let created = calendar(at);
                     let path = library.recording_path(&metadata(&label, created))?;
-                    starts
-                        .lock()
-                        .unwrap_or_else(PoisonError::into_inner)
-                        .push((path.clone(), created));
+                    let mut moments = moments.lock().unwrap_or_else(PoisonError::into_inner);
+                    moments.parts.push(Part {
+                        path: path.clone(),
+                        created_unix_ms: created,
+                        at,
+                    });
                     Ok(path)
                 })
             },
@@ -224,14 +261,17 @@ impl Engine {
         tokio::spawn(async move {
             let mut files = 0;
             while let Some(clip) = parts.recv().await {
-                let created = starts
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner)
-                    .iter()
-                    .find(|(path, _)| *path == clip.path)
-                    .map_or_else(now_unix_ms, |(_, at)| *at);
+                let (created, marks) = {
+                    let m = moments.lock().unwrap_or_else(PoisonError::into_inner);
+                    match m.parts.iter().position(|p| p.path == clip.path) {
+                        Some(i) => (m.parts[i].created_unix_ms, m.of(i)),
+                        None => (now_unix_ms(), Vec::new()),
+                    }
+                };
                 files += 1;
-                let result = library.adopt(clip, metadata(&label, created)).await;
+                let mut metadata = metadata(&label, created);
+                metadata.marks = marks;
+                let result = library.adopt(clip, metadata).await;
                 let _ = tx.send(Saved::Recording(result)).await;
             }
             let result = match writer.await {
@@ -318,7 +358,46 @@ impl Engine {
         self.status.recording = self.recording.as_ref().map(|r| RecordingStatus {
             seconds: r.started.elapsed().as_secs(),
             bytes: r.bytes.load(Ordering::Relaxed),
+            marks: r
+                .moments
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .marks
+                .len(),
         });
+    }
+
+    /// Mark this moment of the recording, also in the note that a crash leaves behind.
+    pub(crate) fn add_mark(&mut self) {
+        let Some(r) = &self.recording else {
+            self.emit(EngineEvent::NothingToMark);
+            return;
+        };
+        let seconds = r.started.elapsed().as_secs();
+        let now = SessionClock::now();
+        let (moments, label) = (Arc::clone(&r.moments), Arc::clone(&r.label));
+        moments
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .marks
+            .push(now);
+        let library = Arc::clone(&self.library);
+        tokio::task::spawn_blocking(move || {
+            // Held to the end: a later mark must not be overwritten by an earlier note.
+            let m = moments.lock().unwrap_or_else(PoisonError::into_inner);
+            let Some(part) = m.parts.last() else {
+                return;
+            };
+            let mut metadata = metadata(&label, part.created_unix_ms);
+            metadata.marks = m.of(m.parts.len() - 1);
+            if let Err(e) = library.note_recording(&part.path, &metadata) {
+                tracing::warn!(error = %e, "marks not kept for a crash");
+            }
+        });
+        tracing::info!(seconds, "moment marked");
+        self.show_recording();
+        self.emit(EngineEvent::MarkAdded { seconds });
+        self.publish();
     }
 
     pub(crate) async fn watch_recording(&mut self) {
@@ -411,5 +490,26 @@ impl Engine {
                 }
             }
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_mark_belongs_to_one_file() {
+        let part = |name: &str, seconds| Part {
+            path: name.into(),
+            created_unix_ms: 0,
+            at: Duration::from_secs(seconds),
+        };
+        let moments = Moments {
+            parts: vec![part("a", 100), part("b", 160)],
+            marks: [110, 159, 160, 200].map(Duration::from_secs).to_vec(),
+        };
+        assert_eq!(moments.of(0), [10_000, 59_000]);
+        assert_eq!(moments.of(1), [0, 40_000]);
+        assert!(moments.of(2).is_empty());
     }
 }

@@ -2,6 +2,7 @@ import { T } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Player } from "state.slint";
 import { Txt, Icon, Press, Btn, IconBtn, Slide, Empty } from "widgets.slint";
+import { Marks, MarkFlags, MarkJumps, MarkClip } from "marks.slint";
 
 // Picture area shared by the player and the editor.
 export component Stage inherits Rectangle {
@@ -81,6 +82,12 @@ component Controls inherits Rectangle {
             step: 0.05;
             value: Player.position;
             moved(v) => { Player.seek(v); }
+            MarkFlags {
+                y: -3px;
+                height: 12px;
+                length: Player.duration;
+                margin: 7px;
+            }
         }
         HorizontalLayout {
             height: 40px;
@@ -98,6 +105,7 @@ component Controls inherits Rectangle {
                 color: T.tx2;
                 horizontal-stretch: 1;
             }
+            if Marks.at.length > 0: MarkJumps { }
             IconBtn {
                 icon: Icons.step-back;
                 tip: "Klatka wstecz, ←";
@@ -209,6 +217,10 @@ export component ClipView inherits Rectangle {
                         text: "Edytuj";
                         icon: Icons.scissors;
                         clicked => { App.act("edit", Player.clip.id); }
+                    }
+                    if !root.picture && Marks.at.length > 0: MarkClip {
+                        text: "Klip ze znacznika";
+                        enabled: Player.clip.progress < 0;
                     }
                     if root.picture: Btn {
                         text: "Pełny ekran";

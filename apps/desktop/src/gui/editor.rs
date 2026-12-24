@@ -498,6 +498,19 @@ impl Gui {
         });
     }
 
+    /// Trim to a place that depends on the length of the clip.
+    pub(super) fn trim_around(&mut self, place: impl FnOnce(u64) -> (u64, u64)) {
+        let Some(duration_ms) = self.editing.as_ref().map(|e| e.duration_ms) else {
+            return;
+        };
+        let (start, end) = place(duration_ms);
+        self.set_live(|e| {
+            e.set_start(seconds(start));
+            e.set_end(seconds(end));
+        });
+        self.seek(start as f64 / 1000.0);
+    }
+
     fn add_text(&mut self) {
         let at = self.viewer.position as f32;
         self.viewer.pause();

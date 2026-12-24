@@ -26,6 +26,7 @@ fn id(action: HotkeyAction) -> &'static str {
         HotkeyAction::SaveClip => "save-clip",
         HotkeyAction::ToggleRecording => "toggle-recording",
         HotkeyAction::TakeScreenshot => "take-screenshot",
+        HotkeyAction::AddMark => "add-mark",
     }
 }
 
@@ -35,6 +36,7 @@ fn description(action: HotkeyAction) -> &'static str {
         HotkeyAction::SaveClip => "Zapisz klip",
         HotkeyAction::ToggleRecording => "Zacznij lub zakończ długie nagranie",
         HotkeyAction::TakeScreenshot => "Zrób zrzut ekranu",
+        HotkeyAction::AddMark => "Dodaj znacznik w długim nagraniu",
     }
 }
 

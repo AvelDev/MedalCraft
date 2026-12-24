@@ -305,6 +305,7 @@ pub fn hotkey_problems(s: &EngineStatus) -> Vec<String> {
         let name = match action {
             HotkeyAction::ToggleRecording => " długiego nagrania",
             HotkeyAction::TakeScreenshot => " zrzutu ekranu",
+            HotkeyAction::AddMark => " znacznika",
             HotkeyAction::SaveClip => " zapisu klipu",
         };
         (name, e)

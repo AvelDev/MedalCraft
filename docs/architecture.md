@@ -230,6 +230,9 @@ w kolejce zadań engine przy kopiowaniu, wysyłaniu albo zapisie nowego klipu; w
 w `.medalcraft/renders` w folderze klipów. Zmiana w edytorze, po której sekundę nic się nie dzieje, zapisuje się jako szkic,
 więc przeżywa też nagły koniec programu.
 
+Znaczniki długiego nagrania to milisekundy od początku pliku w metadanych (`marks`; brak pola oznacza brak znaczników). W trakcie nagrania trafiają też
+do notatki obok pliku roboczego, więc przeżywają awarię. Gdy nagranie dzieli się na pliki, znacznik należy do tego, który wtedy powstawał.
+
 Plik z limitem rozmiaru robi `capture/src/edit/fit.rs`: z długości wychodzi bitrate, z bitrate’u rozmiar obrazu i liczba klatek. x264 koduje w dwóch
 przebiegach, a za duży wynik powstaje jeszcze raz z mniejszym bitrate’em. MB to milion bajtów, bo część serwisów tak liczy. Poniżej 640×360 plik nie powstaje.
 

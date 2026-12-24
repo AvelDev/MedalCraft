@@ -20,7 +20,7 @@ Pierwsza wersja, 0.1.0.
 - Instalator bez uprawnień administratora i wersja przenośna.
 - Linux z X11: nagrywanie okna gry lub monitora, biblioteka, odtwarzacz i edytor.
 - Linux z Waylandem: nagrywanie okna lub monitora za zgodą udzieloną w oknie systemu.
-- Skróty globalne na Linuksie (X11, KDE, GNOME) oraz polecenia `--save-clip`, `--toggle-recording` i `--screenshot`.
+- Skróty globalne na Linuksie (X11, KDE, GNOME) oraz polecenia `--save-clip`, `--toggle-recording`, `--screenshot` i `--add-mark`.
 - Dźwięk samej gry na Linuksie z PipeWire. Gdy gry nie słychać, aplikacja to mówi i podaje, co teraz gra.
 - Paczka AppImage dla Linuksa, z FFmpeg w środku.
 - FFmpeg 9.0.2 w paczce dla Windows; można wskazać własny.
@@ -30,4 +30,5 @@ Pierwsza wersja, 0.1.0.
 - Klip, którego nie udało się zapisać, można zapisać jeszcze raz.
 - Szkic w edytorze zapisuje się sam, więc nie ginie po zamknięciu ani awarii programu.
 - Kopiowanie i nowy klip z limitem rozmiaru 10, 25 lub 50 MB. Program sam dobiera jakość, a gdy klip jest za długi, mówi, do ilu go przyciąć.
+- Znaczniki w długim nagraniu: przycisk na górnym pasku lub skrót (domyślnie nieustawiony). Widać je na osi czasu, można do nich przechodzić (klawisze N i P) i zrobić z nich klip.
 - Kroki przy pierwszym uruchomieniu: folder klipów, skrót, mikrofon, koder i próbny klip.

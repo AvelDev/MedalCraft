@@ -144,17 +144,19 @@ impl Gui {
         f.set_clip_key(key(HotkeyAction::SaveClip).into());
         f.set_recording_key(key(HotkeyAction::ToggleRecording).into());
         f.set_screenshot_key(key(HotkeyAction::TakeScreenshot).into());
+        f.set_mark_key(key(HotkeyAction::AddMark).into());
     }
 
     fn show_commands(&self) {
         let f = self.ui.global::<Form>();
         let own = settings_io::profile(&self.config_path).is_some();
         let config = own.then_some(self.config_path.as_path());
-        let [clip, recording, screenshot] =
+        let [clip, recording, screenshot, mark] =
             crate::COMMANDS.map(|(_, name)| command(&program(), config, name).into());
         f.set_clip_command(clip);
         f.set_recording_command(recording);
         f.set_screenshot_command(screenshot);
+        f.set_mark_command(mark);
     }
 
     fn copy_command(&mut self, text: &str) {
@@ -185,6 +187,7 @@ impl Gui {
         f.set_hotkey(v.hotkey.into());
         f.set_recording_hotkey(v.recording_hotkey.into());
         f.set_screenshot_hotkey(v.screenshot_hotkey.into());
+        f.set_mark_hotkey(v.mark_hotkey.into());
         let s = &self.settings.storage;
         let limits = form::LIMITS.iter().map(|gb| text::limit(*gb));
         let own = (v.limit as usize == form::LIMITS.len()).then(|| text::limit(s.limit_gb));
@@ -247,6 +250,7 @@ impl Gui {
             hotkey: f.get_hotkey().to_string(),
             recording_hotkey: f.get_recording_hotkey().to_string(),
             screenshot_hotkey: f.get_screenshot_hotkey().to_string(),
+            mark_hotkey: f.get_mark_hotkey().to_string(),
             limit: f.get_limit(),
             auto_delete: f.get_auto_delete(),
             trash_days: f.get_trash_days(),

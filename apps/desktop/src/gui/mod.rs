@@ -10,6 +10,7 @@ mod editor;
 mod fit;
 mod friends;
 mod limiter;
+mod marks;
 mod overlay;
 mod player;
 mod presence;
@@ -649,6 +650,7 @@ impl Gui {
         app.set_message(problem.into());
         self.follow_test(&s);
         self.follow_keys(&s);
+        self.follow_marks(&s);
 
         let old = std::mem::replace(&mut self.status, s);
         self.refresh_status();
@@ -946,6 +948,7 @@ impl Gui {
             return;
         };
         let (item, _) = self.item(c, false);
+        self.show_marks();
         let edit = self.ui.global::<Edit>();
         edit.set_title(item.title.clone());
         edit.set_share_text(item.primary.clone());
@@ -1328,6 +1331,17 @@ impl Gui {
             }
             EngineEvent::RecordingStarted => {
                 self.toast("info", "Zaczęto długie nagranie.", None);
+            }
+            EngineEvent::MarkAdded { seconds } => {
+                let text = format!("Znacznik dodany: {}.", text::minutes(seconds));
+                self.toast("ok", &text, None);
+            }
+            EngineEvent::NothingToMark => {
+                self.toast(
+                    "info",
+                    "Znaczniki działają w długim nagraniu. Teraz go nie ma.",
+                    None,
+                );
             }
             EngineEvent::RecordingStopped(StopReason::LowSpace) => {
                 self.problem("Nagranie zakończone, bo na dysku kończy się miejsce.");
@@ -1940,6 +1954,8 @@ impl Gui {
                 }
                 "f" if !editing => app.set_fullscreen(!app.get_fullscreen()),
                 "e" if !editing => self.act("edit", &place.clip),
+                "n" => return self.jump_to_mark(1),
+                "p" => return self.jump_to_mark(-1),
                 "i" if editing => self.mark(true),
                 "o" if editing => self.mark(false),
                 _ => return false,
@@ -2125,6 +2141,7 @@ fn connect(ui: &MainWindow) {
 
     editor::connect(ui);
     fit::connect(ui);
+    marks::connect(ui);
     settings::connect(ui);
     account::connect(ui);
     friends::connect(ui);

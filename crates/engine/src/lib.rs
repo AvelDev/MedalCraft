@@ -169,6 +169,12 @@ pub enum EngineEvent {
         purged: usize,
     },
     RecordingStarted,
+    /// A moment of the recording was marked, this long after its start.
+    MarkAdded {
+        seconds: u64,
+    },
+    /// Only a long recording can have marks and none is being made.
+    NothingToMark,
     /// The file is being finished.
     RecordingStopped(StopReason),
     /// A change of the picture format on the way makes more than one file.
@@ -804,6 +810,7 @@ impl Engine {
         let more = [
             (&keys.recording, HotkeyAction::ToggleRecording),
             (&keys.screenshot, HotkeyAction::TakeScreenshot),
+            (&keys.mark, HotkeyAction::AddMark),
         ];
         // An unreadable one was already rejected by the validation.
         bindings.extend(
@@ -881,6 +888,7 @@ impl Engine {
         match action {
             HotkeyAction::SaveClip => self.save_clip(None),
             HotkeyAction::TakeScreenshot => self.take_screenshot(),
+            HotkeyAction::AddMark => self.add_mark(),
             HotkeyAction::ToggleRecording => {
                 self.toggle_recording().await;
                 self.publish();
@@ -1546,6 +1554,7 @@ impl Engine {
             game: game.map(|g| g.name.clone()),
             created_unix_ms: now_unix_ms(),
             kind: ClipKind::Screenshot,
+            ..ClipMetadata::default()
         };
         let cursor = self.settings.capture.draw_cursor;
         let consent = self.screen.for_a_moment(&self.settings, &target);

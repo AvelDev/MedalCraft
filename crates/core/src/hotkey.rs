@@ -132,10 +132,17 @@ pub enum HotkeyAction {
     /// Start or finish a long recording.
     ToggleRecording,
     TakeScreenshot,
+    /// Mark this moment of the long recording.
+    AddMark,
 }
 
 impl HotkeyAction {
-    pub const ALL: [Self; 3] = [Self::SaveClip, Self::ToggleRecording, Self::TakeScreenshot];
+    pub const ALL: [Self; 4] = [
+        Self::SaveClip,
+        Self::ToggleRecording,
+        Self::TakeScreenshot,
+        Self::AddMark,
+    ];
 }
 
 /// Who decides which keys do what.

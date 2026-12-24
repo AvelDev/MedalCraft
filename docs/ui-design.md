@@ -192,6 +192,7 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Kosz, albumy, ulubione, szkice, import | Działa |
 | Odtwarzacz | Działa: klatki z FFmpeg w `slint::Image`, dźwięk przez cpal |
 | Edytor | Działa: przycinanie, kadr, teksty, filtry, głośność, zapis nowego klipu |
+| Znaczniki | Działa: przycisk przy liczniku długiego nagrania i skrót, chorągiewki na osi czasu odtwarzacza i edytora, „Klip ze znacznika”, „Wokół znacznika” |
 | Limit rozmiaru | Działa: „Kopiuj z limitem” przy klipie, w menu karty i w edytorze oraz wybór w oknie „Nowy klip”: 10, 25, 50 MB |
 | Link do klipu | Przez Google Drive, na polecenie użytkownika |
 | Zasobnik | Działa: ikona ze stanem (nagrywa, czeka, błąd) i menu. Zamknięcie okna chowa je tam albo kończy program. Start z systemem od razu do zasobnika |

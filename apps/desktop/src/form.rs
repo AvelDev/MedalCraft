@@ -23,6 +23,7 @@ pub struct FormValues {
     pub hotkey: String,
     pub recording_hotkey: String,
     pub screenshot_hotkey: String,
+    pub mark_hotkey: String,
     pub limit: i32,
     pub auto_delete: bool,
     pub trash_days: i32,
@@ -165,6 +166,7 @@ pub fn from_settings(
         hotkey: s.clips.hotkey.clone(),
         recording_hotkey: s.hotkeys.recording.clone(),
         screenshot_hotkey: s.hotkeys.screenshot.clone(),
+        mark_hotkey: s.hotkeys.mark.clone(),
         limit: offered(&LIMITS, s.storage.limit_gb),
         auto_delete: s.storage.auto_delete,
         trash_days: offered(&TRASH_DAYS, s.storage.trash_days),
@@ -242,6 +244,7 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.clips.hotkey = f.hotkey.trim().to_owned();
     s.hotkeys.recording = f.recording_hotkey.trim().to_owned();
     s.hotkeys.screenshot = f.screenshot_hotkey.trim().to_owned();
+    s.hotkeys.mark = f.mark_hotkey.trim().to_owned();
     s.storage.limit_gb = pick(&LIMITS, f.limit, s.storage.limit_gb);
     s.storage.auto_delete = f.auto_delete;
     s.storage.trash_days = pick(&TRASH_DAYS, f.trash_days, s.storage.trash_days);
@@ -327,6 +330,7 @@ mod tests {
         s.ui.overlay_place = OverlayPlace::Bottom;
         s.hotkeys.recording = String::new();
         s.hotkeys.screenshot = "Alt+F2".into();
+        s.hotkeys.mark = "Alt+F3".into();
         s.storage.limit_gb = 50;
         s.storage.auto_delete = true;
         s.storage.trash_days = 7;

@@ -54,6 +54,7 @@ struct Sidecar {
     /// Set only for clips in the trash.
     trashed_unix_ms: u64,
     trashed_id: String,
+    marks: Vec<u64>,
 }
 
 pub struct FsClipLibrary {
@@ -663,6 +664,7 @@ impl FsClipLibrary {
             albums: sidecar.albums,
             edit: sidecar.edit,
             draft: sidecar.draft,
+            marks: sidecar.marks,
         }
     }
 
@@ -811,10 +813,15 @@ impl ClipLibrary for FsClipLibrary {
             metadata,
             &mut self.promised(),
         )?;
+        self.note_recording(&path, metadata)?;
+        Ok(path)
+    }
+
+    fn note_recording(&self, recording: &Path, metadata: &ClipMetadata) -> Result<()> {
         let json = serde_json::to_vec(metadata)
             .map_err(|e| Error::Storage(format!("serialize metadata: {e}")))?;
-        write_whole(&path.with_extension("json"), &json)?;
-        Ok(path)
+        write_whole(&recording.with_extension("json"), &json)?;
+        Ok(())
     }
 
     async fn adopt(&self, recording: Clip, metadata: ClipMetadata) -> Result<ClipRecord> {
@@ -871,6 +878,7 @@ impl ClipLibrary for FsClipLibrary {
             .id_for(&clip.path)
             .ok_or_else(|| Error::Storage("clip is outside the library root".into()))?;
         self.promised().remove(&clip.path);
+        let duration_ms = clip.duration.as_millis() as u64;
         let sidecar = Sidecar {
             title: stem(&clip.path),
             kind: metadata.kind,
@@ -880,9 +888,15 @@ impl ClipLibrary for FsClipLibrary {
             } else {
                 metadata.created_unix_ms
             },
-            duration_ms: clip.duration.as_millis() as u64,
+            duration_ms,
             audio_tracks: clip.tracks.len().saturating_sub(1) as u32,
             sounds: clip.tracks.iter().filter_map(|t| Sound::of(*t)).collect(),
+            // The last pictures of a recording may be missing.
+            marks: metadata
+                .marks
+                .iter()
+                .map(|m| *m.min(&duration_ms))
+                .collect(),
             ..Sidecar::default()
         };
         if let Err(e) = self.write_sidecar(&id, &sidecar) {
@@ -1601,6 +1615,43 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn marks_survive_a_crash_a_rename_and_old_metadata() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = FsClipLibrary::new(dir.path(), None).unwrap();
+        let mut meta = ClipMetadata {
+            kind: ClipKind::Recording,
+            created_unix_ms: 1_700_000_000_000,
+            ..ClipMetadata::default()
+        };
+        let path = lib.recording_path(&meta).unwrap();
+        std::fs::write(&path, b"fake mp4").unwrap();
+        meta.marks = vec![1200, 9000];
+        lib.note_recording(&path, &meta).unwrap();
+        assert_eq!(lib.unfinished(), [(path.clone(), meta.clone())]);
+
+        let clip = Clip {
+            path,
+            duration: Duration::from_secs(8),
+            tracks: vec![medalcraft_core::media::TrackId::VIDEO],
+        };
+        let rec = lib.adopt(clip, meta).await.unwrap();
+        assert_eq!(rec.marks, [1200, 8000]);
+        let rec = lib.rename(&rec.id, "Finał").await.unwrap();
+        assert_eq!(rec.marks, [1200, 8000]);
+
+        let meta = lib.meta_path(&rec.id);
+        let text = std::fs::read_to_string(&meta).unwrap();
+        let mut old: serde_json::Value = serde_json::from_str(&text).unwrap();
+        old.as_object_mut().unwrap().remove("marks").unwrap();
+        std::fs::write(&meta, old.to_string()).unwrap();
+        let listed = lib.list().await.unwrap();
+        assert_eq!(
+            (listed[0].title.as_str(), listed[0].marks.len()),
+            ("Finał", 0)
+        );
+    }
+
+    #[tokio::test]
     async fn allocate_add_list_rename_delete() {
         let dir = tempfile::tempdir().unwrap();
         let lib = FsClipLibrary::new(dir.path(), None).unwrap();
@@ -1725,6 +1776,7 @@ mod tests {
             game: Some("Gra".into()),
             created_unix_ms: 1_700_000_000_000,
             kind: ClipKind::Screenshot,
+            ..ClipMetadata::default()
         };
         let path = lib.allocate(&metadata).unwrap();
         assert_eq!(path.extension().unwrap(), "png");

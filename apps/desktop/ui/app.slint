@@ -16,7 +16,8 @@ import { Tray } from "tray.slint";
 import { BrokenSettings } from "broken.slint";
 import { WelcomeView } from "welcome.slint";
 import { Fit, SizeChoice } from "fit.slint";
-export { BrokenSettings, Welcome, App, Lib, Player, Edit, Form, Demo, Account, Friends, Report, Icons, Tray, Fit }
+import { Marks, AddMark } from "marks.slint";
+export { BrokenSettings, Welcome, App, Lib, Player, Edit, Form, Demo, Account, Friends, Report, Icons, Tray, Fit, Marks }
 
 component RailItem inherits Press {
     in property <image> icon;
@@ -442,6 +443,7 @@ component TopBar inherits Rectangle {
                 }
             }
         }
+        if App.recording: AddMark { }
         Rectangle { horizontal-stretch: 1; }
         search := Field {
             width: root.width > 1000px ? 316px : 210px;

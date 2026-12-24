@@ -165,11 +165,13 @@ pub struct HotkeySettings {
     pub recording: String,
     /// Saves a picture of the game.
     pub screenshot: String,
+    /// Marks a moment of a long recording.
+    pub mark: String,
 }
 
 impl HotkeySettings {
     fn all(&self) -> impl Iterator<Item = &str> {
-        [&self.recording, &self.screenshot]
+        [&self.recording, &self.screenshot, &self.mark]
             .into_iter()
             .map(|h| h.trim())
             .filter(|h| !h.is_empty())
@@ -181,6 +183,7 @@ impl Default for HotkeySettings {
         Self {
             recording: "Shift+F8".into(),
             screenshot: "Ctrl+F8".into(),
+            mark: String::new(),
         }
     }
 }
@@ -556,6 +559,7 @@ impl Settings {
             ("clips.hotkey", &k.hotkey, false),
             ("hotkeys.recording", &h.recording, true),
             ("hotkeys.screenshot", &h.screenshot, true),
+            ("hotkeys.mark", &h.mark, true),
         ] {
             if !(optional && text.trim().is_empty()) {
                 Hotkey::parse(text).map_err(|e| match e {
@@ -654,6 +658,9 @@ mod tests {
         assert_eq!(s.repeated_hotkey(), None);
         s.hotkeys.recording = "f8".into();
         s.validate().unwrap();
+        assert_eq!(s.repeated_hotkey(), Some(Hotkey::parse("F8").unwrap()));
+        s.hotkeys.recording = String::new();
+        s.hotkeys.mark = "F8".into();
         assert_eq!(s.repeated_hotkey(), Some(Hotkey::parse("F8").unwrap()));
         s.hotkeys.recording = "F".into();
         assert!(s.validate().is_err());

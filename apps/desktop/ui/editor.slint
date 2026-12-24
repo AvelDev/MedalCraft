@@ -4,6 +4,7 @@ import { Icons } from "icons.slint";
 import { App, Lib, Player, Edit, TextItem, VolumeItem, AudioLane } from "state.slint";
 import { Txt, Icon, Press, Btn, IconBtn, Slide, Seg, Field, Empty } from "widgets.slint";
 import { Stage, Volume } from "player.slint";
+import { Marks, MarkFlags, MarkJumps, MarkClip } from "marks.slint";
 import { ClipCard } from "library.slint";
 
 component Picker inherits Rectangle {
@@ -974,6 +975,11 @@ component Timeline inherits Rectangle {
             color: T.tx2;
             horizontal-stretch: 1;
         }
+        if Marks.at.length > 0: MarkClip {
+            small: true;
+            text: "Wokół znacznika";
+        }
+        if Marks.at.length > 0: MarkJumps { size: 30px; }
         IconBtn {
             size: 30px;
             icon: Icons.zoom-out;
@@ -1160,6 +1166,11 @@ component Timeline inherits Rectangle {
                 border-width: 2px;
                 border-color: T.pri-h;
                 border-radius: 4px;
+            }
+            MarkFlags {
+                y: 10px;
+                height: 12px;
+                length: Edit.duration;
             }
             Handle {
                 label: "Początek przycięcia";
