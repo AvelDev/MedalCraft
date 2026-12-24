@@ -48,6 +48,8 @@ export struct Toast {
     primary: string,
     // Leads to the report about a problem
     report: bool,
+    // The clip that was not saved can be written again
+    retry: bool,
 }
 
 export struct ReportFile {
@@ -230,6 +232,8 @@ export global Welcome {
 
 export global Lib {
     in property <bool> loading: true;
+    // The folder with the clips cannot be read
+    in property <bool> unavailable;
     in property <bool> empty;
     in property <[ClipRow]> rows;
     in property <int> found;
@@ -364,6 +368,13 @@ export global Edit {
 }
 
 // A part of the disk
+export struct SpaceRow {
+    id: string,
+    name: string,
+    detail: string,
+    size: string,
+}
+
 export struct Share {
     name: string,
     size: string,
@@ -479,7 +490,13 @@ export global Form {
     in property <[Share]> shares;
     in property <string> disk-text;
     in property <bool> disk-low;
-    in property <bool> can-clear;
+    // Size of the files prepared for sharing, "" when there are none
+    in property <string> renders;
+    in property <string> logs;
+    in property <[SpaceRow]> largest;
+    in property <[SpaceRow]> by-game;
+    // Shows the clips of a game, the largest first
+    callback show-game(string);
     callback clear-renders();
     in property <string> probe: "Sprawdzam FFmpeg i enkodery…";
     in property <string> cloud-text;

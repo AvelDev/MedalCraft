@@ -1,7 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
-import { App, Form, Report } from "state.slint";
+import { App, Form, Report, SpaceRow } from "state.slint";
 import { Txt, Icon, Press, Btn, Slide, Seg, Select, PlacePicker, IconBtn, Switch, Field, Row, Head, Note } from "widgets.slint";
 import { SideItem } from "library.slint";
 import { AccountSection } from "account.slint";
@@ -158,7 +158,7 @@ export component Keys inherits Rectangle {
 }
 
 component DiskUse inherits VerticalLayout {
-    property <[color]> colors: [T.pri, T.warn, T.tx3];
+    property <[color]> colors: [T.pri, T.pri-tx, T.ok, T.warn, T.tx3];
     padding-top: 10px;
     padding-bottom: 14px;
     spacing: 10px;
@@ -202,6 +202,45 @@ component DiskUse inherits VerticalLayout {
         font-size: 13px;
         color: Form.disk-low ? T.warn : T.tx2;
         wrap: word-wrap;
+    }
+}
+
+component SpaceLine inherits Rectangle {
+    in property <SpaceRow> entry;
+    callback clicked();
+    height: 44px;
+    HorizontalLayout {
+        spacing: 16px;
+        Txt {
+            text: root.entry.name;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+        Txt {
+            text: root.entry.detail;
+            color: T.tx3;
+            font-size: 13px;
+            overflow: elide;
+        }
+        Txt {
+            width: 70px;
+            text: root.entry.size;
+            horizontal-alignment: right;
+        }
+        VerticalLayout {
+            alignment: center;
+            Btn {
+                small: true;
+                text: "Pokaż";
+                label: "Pokaż: " + root.entry.name;
+                clicked => { root.clicked(); }
+            }
+        }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: T.line;
     }
 }
 
@@ -796,7 +835,7 @@ export component SettingsView inherits Rectangle {
                 Head { text: "Limit i sprzątanie"; }
                 Row {
                     title: "Limit miejsca na klipy";
-                    text: Form.auto-delete ? "Liczy klipy w bibliotece, bez kosza i plików roboczych." : "Po przekroczeniu zobaczysz ostrzeżenie. Klipy nie znikną same.";
+                    text: Form.auto-delete ? "Liczy wszystko w bibliotece, bez kosza i plików pomocniczych." : "Po przekroczeniu zobaczysz ostrzeżenie. Klipy nie znikną same.";
                     Select {
                         title: "Limit miejsca na klipy";
                         model: Form.limits;
@@ -823,14 +862,32 @@ export component SettingsView inherits Rectangle {
                         picked => { Form.changed(); }
                     }
                 }
+                if Form.largest.length > 0: Head { text: "Największe pliki"; }
+                for row in Form.largest: SpaceLine {
+                    entry: row;
+                    clicked => { App.act("open", row.id); }
+                }
+                if Form.by-game.length > 0: Head { text: "Według gier"; }
+                for row in Form.by-game: SpaceLine {
+                    entry: row;
+                    clicked => { Form.show-game(row.id); }
+                }
+                Head { text: "Pliki pomocnicze"; }
                 Row {
-                    title: "Pliki robocze";
-                    text: "Klipy przygotowane do skopiowania lub wysłania. Usunięte powstaną znowu, gdy będą potrzebne.";
+                    title: "Klipy przygotowane do wysłania";
+                    text: Form.renders == "" ? "Teraz ich nie ma. Powstają, gdy kopiujesz lub wysyłasz klip po edycji." : "Zajmują " + Form.renders + ". Usunięte powstaną znowu, gdy będą potrzebne.";
                     Btn {
                         text: "Usuń";
-                        enabled: Form.can-clear;
+                        enabled: Form.renders != "";
                         clicked => { Form.clear-renders(); }
                     }
+                }
+                Txt {
+                    text: "Pliki pomocnicze to także miniatury, opisy klipów, szkice i trwające nagranie. Logi programu są w osobnym folderze i zajmują " + Form.logs + ".";
+                    font-size: 13px;
+                    color: T.tx3;
+                    wrap: word-wrap;
+                    height: 56px;
                 }
             }
             if Form.section == "drive": VerticalLayout {

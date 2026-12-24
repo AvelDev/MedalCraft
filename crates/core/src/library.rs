@@ -110,8 +110,11 @@ pub trait ClipLibrary: Send + Sync {
     /// Where the rendered version of an edited clip is cached until the edit changes.
     fn render_path(&self, id: &str) -> PathBuf;
 
-    /// Space taken by prepared files, thumbnails and recordings in progress.
+    /// Space taken by everything but the clips and the trash: prepared files, thumbnails,
+    /// metadata and recordings in progress.
     fn work_bytes(&self) -> u64;
+    /// The part of it that `clear_renders` can free.
+    fn render_bytes(&self) -> u64;
     /// Delete the prepared files of all clips but these.
     fn clear_renders(&self, keep: &[String]) -> Result<()>;
 

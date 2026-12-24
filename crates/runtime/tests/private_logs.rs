@@ -231,8 +231,8 @@ async fn nothing_private_reaches_the_logs_and_the_report() {
     let id = id.id.clone();
     let album = format!("Album {MARK}");
     app.send(Command::CreateAlbum(album.clone())).await;
-    app.send(Command::PatchClip {
-        id: id.clone(),
+    app.send(Command::PatchClips {
+        ids: vec![id.clone()],
         patch: ClipPatch::Album {
             name: album.clone(),
             member: true,
@@ -258,8 +258,8 @@ async fn nothing_private_reaches_the_logs_and_the_report() {
         _ => None,
     })
     .await;
-    app.send(Command::PatchClip {
-        id: id.clone(),
+    app.send(Command::PatchClips {
+        ids: vec![id.clone()],
         patch: ClipPatch::Edit(Some(edit)),
     })
     .await;
@@ -273,7 +273,7 @@ async fn nothing_private_reaches_the_logs_and_the_report() {
     let video = home.join(format!("film {MARK}.mp4"));
     fs::write(&video, format!("{MARK} to nie jest film")).unwrap();
     for path in [&video, &home.join("Nie ma mnie tu.mp4")] {
-        app.send(Command::ImportClip(path.clone())).await;
+        app.send(Command::ImportClips(vec![path.clone()])).await;
         app.trouble("import").await;
     }
     let copy = app
@@ -295,7 +295,7 @@ async fn nothing_private_reaches_the_logs_and_the_report() {
     app.trouble("a damaged clip").await;
 
     app.send(Command::DeleteAlbum(album)).await;
-    app.send(Command::TrashClip(id)).await;
+    app.send(Command::TrashClips(vec![id])).await;
     app.until("trash", |s| !s.trash.is_empty()).await;
     app.send(Command::EmptyTrash).await;
     app.until("empty trash", |s| s.trash.is_empty()).await;

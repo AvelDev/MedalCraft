@@ -1,6 +1,6 @@
 use crate::hotkeys::virtual_key;
 use ::windows::Win32::{
-    Foundation::{LPARAM, WPARAM},
+    Foundation::{ERROR_HOTKEY_ALREADY_REGISTERED, LPARAM, WPARAM},
     System::Threading::GetCurrentThreadId,
     UI::{
         Input::KeyboardAndMouse::{
@@ -68,10 +68,11 @@ impl HotkeyService for WindowsHotkeys {
                     };
                     match result {
                         Ok(()) => registered.push(id),
-                        Err(e) => failed.push((
-                            *action,
-                            format!("hotkey {hotkey} is unavailable (used by another app?): {e}"),
-                        )),
+                        Err(e) => {
+                            let taken = e.code() == ERROR_HOTKEY_ALREADY_REGISTERED.to_hresult();
+                            let why = if taken { "is taken" } else { "is unavailable" };
+                            failed.push((*action, format!("hotkey {hotkey} {why}: {e}")));
+                        }
                     }
                 }
                 // SAFETY: no preconditions.

@@ -158,15 +158,6 @@ impl Thumbnails {
         ready.push_back((path, image));
     }
 
-    /// One picture at once, for the page of a clip.
-    fn load(&self, path: &Path) -> Option<Image> {
-        self.find(path).or_else(|| {
-            let image = Image::load_from_path(path).ok()?;
-            self.keep(path.to_path_buf(), image.clone());
-            Some(image)
-        })
-    }
-
     /// A picture that is not ready yet arrives later as a change of the row.
     fn get(&self, path: &Path, cells: &Weak<Cells>) -> Option<Image> {
         if let Some(image) = self.find(path) {
@@ -343,6 +334,12 @@ struct Gui {
     next_toast: i32,
     notices: Rc<VecModel<Notice>>,
     unread: i32,
+    /// A clip that was not saved while there was no window.
+    unsaved: Option<String>,
+    /// Bytes of the logs, read when the settings open.
+    logs: u64,
+    /// Size, position, full screen and maximized, as last written to the logs.
+    window_look: Option<(slint::PhysicalSize, slint::PhysicalPosition, bool, bool)>,
     /// Clips the open dialog is about.
     subject: Vec<String>,
     clipboard: Option<arboard::Clipboard>,
@@ -604,6 +601,7 @@ impl Gui {
             .last_error
             .as_deref()
             .map(text::translate)
+            .or_else(|| s.library_problem.as_deref().map(text::translate))
             .or_else(|| text::hotkey_problem(&s))
             .or_else(|| s.audio_problem.as_deref().map(text::translate))
             .or_else(|| text::space_problem(&s.usage))
@@ -622,6 +620,7 @@ impl Gui {
             self.show_questions();
         }
         let changed = old.library_ready != new.library_ready
+            || old.library_problem != new.library_problem
             || old.clips != new.clips
             || old.trash != new.trash
             || old.albums != new.albums
@@ -670,6 +669,7 @@ impl Gui {
         }
         let count = |f: &dyn Fn(&ClipRecord) -> bool| s.clips.iter().filter(|c| f(c)).count();
         lib.set_loading(!s.library_ready && self.engine.is_some());
+        lib.set_unavailable(s.library_problem.is_some());
         lib.set_count_all(s.clips.len() as i32);
         lib.set_count_recordings(count(&|c| c.kind == ClipKind::Recording) as i32);
         lib.set_count_screenshots(count(&|c| c.kind == ClipKind::Screenshot) as i32);
@@ -905,10 +905,7 @@ impl Gui {
             }
             return;
         };
-        let (mut item, thumbnail) = self.item(c, false);
-        if let Some(image) = thumbnail.and_then(|p| self.thumbnails.load(&p)) {
-            (item.thumbnail, item.has_thumbnail) = (image, true);
-        }
+        let (item, _) = self.item(c, false);
         let edit = self.ui.global::<Edit>();
         edit.set_title(item.title.clone());
         edit.set_share_text(item.primary.clone());
@@ -1007,9 +1004,12 @@ impl Gui {
             "clip" => self.open_player(&place.clip),
             "friends" => self.load_friends(),
             "editor" if !place.clip.is_empty() => self.open_editor(&place.clip),
-            // Trial encodings wake the graphics card, so not at every start.
-            "settings" if !std::mem::replace(&mut self.probed, true) => {
-                settings::probe(self.settings.clone());
+            "settings" => {
+                settings::measure_logs(settings_io::logs_path(&self.config_path));
+                // Trial encodings wake the graphics card, so not at every start.
+                if !std::mem::replace(&mut self.probed, true) {
+                    settings::probe(self.settings.clone());
+                }
             }
             _ => {}
         }
@@ -1182,6 +1182,7 @@ impl Gui {
             picture: clip.is_some_and(|c| c.kind == ClipKind::Screenshot),
             primary: clip.map_or("", |c| self.primary_text(c)).into(),
             report,
+            retry: false,
         });
         Some(id)
     }
@@ -1253,7 +1254,20 @@ impl Gui {
             }
             EngineEvent::SaveFailed(m) => {
                 self.signal_sound(Sound::Failed);
-                self.problem(&format!("Nie zapisano klipu: {}", text::translate(&m)));
+                let text = format!("Nie zapisano klipu: {}", text::translate(&m));
+                if m.starts_with("nothing to save") {
+                    self.problem(&text);
+                } else {
+                    self.unsaved(text);
+                }
+            }
+            EngineEvent::Trashed(clips) => {
+                let text = match &clips[..] {
+                    [c] if c.kind == ClipKind::Screenshot => "Zrzut przeniesiony do kosza.".into(),
+                    [_] => "Klip przeniesiony do kosza.".into(),
+                    many => format!("Do kosza przeniesiono {}.", text::items_label(many)),
+                };
+                self.toast("info", &text, None);
             }
             EngineEvent::CaptureFailed(m) => self.problem(&format!(
                 "Nagrywanie zatrzymało się: {}",
@@ -1329,6 +1343,27 @@ impl Gui {
         self.notice("error", text, "");
     }
 
+    /// The engine keeps the clip for some time, so it can be written again.
+    fn unsaved(&mut self, text: String) {
+        self.push_toast("error", &text, None, true);
+        self.notice("error", &text, "");
+        self.offer_retry(text);
+    }
+
+    /// Without a window the offer waits until it is shown.
+    fn offer_retry(&mut self, text: String) {
+        if self.hidden {
+            self.unsaved = Some(text);
+            return;
+        }
+        if let Some(i) = self.toasts.iter().position(|t| t.text == text)
+            && let Some(mut toast) = self.toasts.row_data(i)
+        {
+            toast.retry = true;
+            self.toasts.set_row_data(i, toast);
+        }
+    }
+
     /// The clipboard object stays alive: on Linux it serves the copied data.
     fn clipboard(
         &mut self,
@@ -1360,8 +1395,8 @@ impl Gui {
     // ---- actions ----------------------------------------------------------------------
 
     fn patch(&self, id: &str, patch: ClipPatch) {
-        self.send(Command::PatchClip {
-            id: id.into(),
+        self.send(Command::PatchClips {
+            ids: vec![id.into()],
             patch,
         });
     }
@@ -1398,7 +1433,8 @@ impl Gui {
             "trash" => {
                 self.trash(vec![id.into()]);
             }
-            "restore" => self.send(Command::RestoreClip(id.into())),
+            "restore" => self.send(Command::RestoreClips(vec![id.into()])),
+            "retry" => self.send(Command::RetryClip),
             "reveal" => {
                 if let Some(c) = clip {
                     reveal_path(&c.path);
@@ -1488,20 +1524,12 @@ impl Gui {
         if ids.is_empty() {
             return;
         }
-        let text = if ids.len() == 1 {
-            "Klip przeniesiony do kosza.".to_owned()
-        } else {
-            format!("W koszu: {}.", text::items_label(self.picked(&ids)))
-        };
         if self.place().view == "clip" && self.place().clip == ids[0] {
             // Windows does not move a file that a decoder still reads.
             self.viewer.close();
         }
-        for id in ids {
-            self.send(Command::TrashClip(id));
-        }
+        self.send(Command::TrashClips(ids));
         self.selected.clear();
-        self.toast("info", &text, None);
     }
 
     fn bulk(&mut self, action: &str) {
@@ -1515,9 +1543,8 @@ impl Gui {
         match action {
             "trash" => self.trash(ids),
             "favorite" => {
-                for id in &ids {
-                    self.patch(id, ClipPatch::Favorite(true));
-                }
+                let patch = ClipPatch::Favorite(true);
+                self.send(Command::PatchClips { ids, patch });
                 self.selected.clear();
             }
             "albums" => return self.album_dialog(ids),
@@ -1573,15 +1600,13 @@ impl Gui {
             return;
         };
         choice.on = !choice.on;
-        for id in &self.subject {
-            self.patch(
-                id,
-                ClipPatch::Album {
-                    name: name.into(),
-                    member: choice.on,
-                },
-            );
-        }
+        self.send(Command::PatchClips {
+            ids: self.subject.clone(),
+            patch: ClipPatch::Album {
+                name: name.into(),
+                member: choice.on,
+            },
+        });
         choices.set_row_data(i, choice);
     }
 
@@ -1600,16 +1625,14 @@ impl Gui {
             }
             "new-album" if !value.is_empty() => {
                 self.send(Command::CreateAlbum(value.clone()));
-                for id in &subject {
-                    self.patch(
-                        id,
-                        ClipPatch::Album {
+                if !subject.is_empty() {
+                    self.send(Command::PatchClips {
+                        ids: subject,
+                        patch: ClipPatch::Album {
                             name: value.clone(),
                             member: true,
                         },
-                    );
-                }
-                if !subject.is_empty() {
+                    });
                     self.toast("ok", &format!("Dodano do albumu: {value}"), None);
                 }
                 self.selected.clear();
@@ -1699,6 +1722,12 @@ impl Gui {
         self.keep_full_screen();
         let window = self.ui.window();
         let (size, at) = (window.size(), window.position());
+        tray::sharpen_icon(window);
+        // The width and the height are told one after the other.
+        let look = (size, at, window.is_fullscreen(), window.is_maximized());
+        if self.window_look.replace(look) == Some(look) {
+            return;
+        }
         tracing::debug!(
             width = size.width,
             height = size.height,
@@ -1710,7 +1739,6 @@ impl Gui {
             maximized = window.is_maximized(),
             "window changed"
         );
-        tray::sharpen_icon(window);
     }
 
     // ---- clip grid --------------------------------------------------------------------
@@ -1912,10 +1940,9 @@ fn import_dialog() {
             .pick_files()
             .await;
         with(|g| {
-            for f in files.iter().flatten() {
-                g.send(Command::ImportClip(f.path().to_path_buf()));
-            }
-            if files.is_some() {
+            if let Some(files) = files {
+                let paths = files.iter().map(|f| f.path().to_path_buf()).collect();
+                g.send(Command::ImportClips(paths));
                 g.toast("info", "Importuję wideo.", None);
             }
         });
@@ -1952,8 +1979,11 @@ fn connect(ui: &MainWindow) {
     app.on_open_folder(|| {
         with(|g| {
             let dir = settings_io::clip_directory(&g.status.settings);
-            let _ = std::fs::create_dir_all(&dir);
-            open_path(&dir);
+            // A disk that is asleep or gone takes seconds to answer.
+            std::thread::spawn(move || match std::fs::create_dir_all(&dir) {
+                Ok(()) => open_path(&dir),
+                Err(_) => post(|g| g.problem(text::NO_FOLDER)),
+            });
         });
     });
     ui.on_key(|text, ctrl, shift| {
@@ -2206,6 +2236,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         || {
             with(|g| {
                 g.follow_edit();
+                g.save_draft_soon();
                 g.keep_full_screen();
                 g.follow_autostart();
             });
@@ -2261,6 +2292,9 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         next_toast: 0,
         notices,
         unread: 0,
+        unsaved: None,
+        logs: 0,
+        window_look: None,
         subject: Vec::new(),
         clipboard: None,
     };
@@ -2320,7 +2354,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
             while tokio::time::timeout(Duration::from_secs(10), &mut task)
                 .await
                 .is_err()
-                && h.status().saving > 0
+                && h.status().saving + h.status().making > 0
             {}
         });
     }

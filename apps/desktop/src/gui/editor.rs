@@ -11,8 +11,13 @@ use medalcraft_core::{
 };
 use medalcraft_engine::Command;
 use slint::{Color, ComponentHandle, Image, Model, Rgba8Pixel, SharedPixelBuffer};
-use std::sync::Arc;
+use std::{
+    sync::Arc,
+    time::{Duration, Instant},
+};
 
+/// A change that nothing follows for this long is kept as the draft.
+const SETTLE: Duration = Duration::from_secs(1);
 const MAX_HISTORY: usize = 100;
 /// Pictures on the timeline and their height in pixels.
 const STRIP: (u32, u32) = (20, 72);
@@ -26,7 +31,12 @@ pub struct Editing {
     duration_ms: u64,
     /// Last saved state; leaving with anything else keeps a draft.
     saved: ClipEdit,
-    had_draft: bool,
+    /// What the library keeps as the draft.
+    draft: Option<ClipEdit>,
+    /// The latest change and when it was made.
+    fresh: Option<(ClipEdit, Instant)>,
+    /// The draft was changed since the editor opened.
+    drafted: bool,
     history: Vec<ClipEdit>,
     at: usize,
     tool: String,
@@ -48,7 +58,9 @@ impl Editing {
             id: c.id.clone(),
             duration_ms: c.duration_ms,
             saved,
-            had_draft: c.draft.is_some(),
+            draft: c.draft.clone(),
+            fresh: None,
+            drafted: false,
             history: vec![current],
             at: 0,
             tool: "trim".into(),
@@ -72,6 +84,24 @@ impl Editing {
         }
         self.at = self.history.len() - 1;
         true
+    }
+
+    /// What has to become the draft.
+    fn unsaved(&self, live: ClipEdit) -> Option<ClipEdit> {
+        (live != self.saved).then_some(live)
+    }
+
+    /// Whether the draft is out of date and the changes have stopped for a moment.
+    fn settled(&mut self, live: ClipEdit) -> bool {
+        match &self.fresh {
+            Some((last, since)) if *last == live => {
+                since.elapsed() >= SETTLE && self.unsaved(live) != self.draft
+            }
+            _ => {
+                self.fresh = Some((live, Instant::now()));
+                false
+            }
+        }
     }
 
     fn travel(&mut self, by: isize) -> bool {
@@ -617,7 +647,7 @@ impl Gui {
             self.patch(&id, ClipPatch::Edit(edit.clone()));
             if let Some(editing) = &mut self.editing {
                 editing.saved = live;
-                editing.had_draft = false;
+                (editing.draft, editing.drafted) = (None, false);
             }
             // `share` below must already see the edit.
             if let Some(c) = self.status.clips.iter_mut().find(|c| c.id == id) {
@@ -632,29 +662,39 @@ impl Gui {
         }
     }
 
+    /// Timer: the end of the program or of the system must not take the work with it.
+    pub(super) fn save_draft_soon(&mut self) {
+        let Some(live) = self.live() else { return };
+        if self.editing.as_mut().is_some_and(|e| e.settled(live)) {
+            self.save_draft();
+        }
+    }
+
     pub(super) fn keep_draft(&mut self) {
-        let (Some(live), Some(editing)) = (self.live(), &self.editing) else {
-            return;
-        };
-        let draft = (live != editing.saved).then_some(live);
-        if draft.is_none() && !editing.had_draft {
-            return;
-        }
-        let id = editing.id.clone();
-        let kept = draft.is_some();
-        // Reopening before the engine answers must find the same state.
-        if let Some(c) = self.status.clips.iter_mut().find(|c| c.id == id) {
-            if c.draft == draft {
-                return;
-            }
-            c.draft.clone_from(&draft);
-        } else {
-            return;
-        }
-        self.patch(&id, ClipPatch::Draft(draft));
-        if kept {
+        self.save_draft();
+        let kept = |e: &Editing| e.drafted && e.draft.is_some();
+        if self.editing.as_ref().is_some_and(kept) {
             self.toast("info", "Zmiany czekają w szkicach.", None);
         }
+    }
+
+    fn save_draft(&mut self) {
+        let Some(live) = self.live() else { return };
+        let Some(editing) = &mut self.editing else {
+            return;
+        };
+        let draft = editing.unsaved(live);
+        if draft == editing.draft {
+            return;
+        }
+        editing.draft.clone_from(&draft);
+        editing.drafted = true;
+        let id = editing.id.clone();
+        // Reopening before the engine answers must find the same state.
+        if let Some(c) = self.status.clips.iter_mut().find(|c| c.id == id) {
+            c.draft.clone_from(&draft);
+        }
+        self.patch(&id, ClipPatch::Draft(draft));
     }
 }
 
@@ -752,6 +792,33 @@ mod tests {
         let e = Editing::new(&c);
         assert_eq!(e.saved, ClipEdit::whole(10_000));
         assert_eq!(e.current().start_ms, 2000);
+    }
+
+    #[test]
+    fn a_change_becomes_a_draft_after_a_moment() {
+        let mut e = Editing::new(&record());
+        let (whole, change) = (
+            e.saved.clone(),
+            ClipEdit {
+                start_ms: 1000,
+                ..ClipEdit::whole(10_000)
+            },
+        );
+        let wait = |e: &mut Editing| {
+            let at = &mut e.fresh.as_mut().unwrap().1;
+            *at = at.checked_sub(SETTLE).unwrap();
+        };
+        assert!(!e.settled(whole.clone()));
+        wait(&mut e);
+        assert!(!e.settled(whole.clone()), "nothing to keep");
+        assert!(!e.settled(change.clone()), "still being made");
+        wait(&mut e);
+        assert!(e.settled(change.clone()));
+        e.draft = Some(change.clone());
+        assert!(!e.settled(change), "kept already");
+        assert!(!e.settled(whole.clone()));
+        wait(&mut e);
+        assert!(e.settled(whole), "undone: no draft any more");
     }
 
     #[test]

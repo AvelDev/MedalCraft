@@ -376,6 +376,7 @@ impl ClipEditor for CopyEditor {
         _: CancellationToken,
     ) -> Result<Clip> {
         progress(0.5);
+        tokio::time::sleep(Duration::from_millis(100)).await;
         std::fs::write(&destination, format!("{}-{}", edit.start_ms, edit.end_ms))?;
         Ok(Clip {
             path: destination,
@@ -1086,8 +1087,8 @@ async fn edits_are_rendered_for_files_copies_and_links() {
         ..ClipEdit::default()
     };
     let patch = ClipPatch::Edit(Some(edit.clone()));
-    let id = clip.id.clone();
-    send(Command::PatchClip { id, patch }).await;
+    let ids = vec![clip.id.clone()];
+    send(Command::PatchClips { ids, patch }).await;
     send(Command::PrepareFile(clip.id.clone())).await;
     let e = next_event(&mut events, |e| matches!(e, EngineEvent::FileReady { .. })).await;
     let EngineEvent::FileReady { path, .. } = e else {
@@ -1113,12 +1114,12 @@ async fn edits_are_rendered_for_files_copies_and_links() {
     })
     .await;
 
-    send(Command::TrashClip(clip.id.clone())).await;
+    send(Command::TrashClips(vec![clip.id.clone()])).await;
     wait_for(&h.handle, "trashed", |s| {
         s.clips.len() == 1 && s.trash.len() == 1
     })
     .await;
-    send(Command::RestoreClip(clip.id.clone())).await;
+    send(Command::RestoreClips(vec![clip.id.clone()])).await;
     wait_for(&h.handle, "restored", |s| {
         s.clips.len() == 2 && s.trash.is_empty()
     })
@@ -1865,4 +1866,98 @@ async fn a_recording_starts_after_the_consent() {
         .await
         .expect("waits for the user")
         .unwrap();
+}
+
+/// The settings of a library without any recording.
+fn quiet() -> Settings {
+    let mut settings = Settings::default();
+    settings.detection.trigger = Trigger::Manual;
+    settings
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn many_clips_change_at_once_and_a_failure_does_not_stop_the_rest() {
+    let dir = tempfile::tempdir().unwrap();
+    for n in 0..100 {
+        old_clip(dir.path(), &format!("K{n}"), 0, "");
+    }
+    let h = harness_in(dir, quiet(), FileMuxer::default());
+    let mut events = h.handle.events();
+    let s = wait_for(&h.handle, "library", |s| s.clips.len() == 100).await;
+    let mut ids: Vec<String> = s.clips.iter().map(|c| c.id.clone()).collect();
+    ids.insert(50, "Gra/nie ma.mp4".into());
+    // Each on its own used to fill the queue, and the rest was lost.
+    for id in &ids {
+        let patch = ClipPatch::Favorite(true);
+        let ids = vec![id.clone()];
+        h.handle
+            .try_send(Command::PatchClips { ids, patch })
+            .unwrap();
+    }
+    wait_for(&h.handle, "favorites", |s| {
+        s.clips.iter().filter(|c| c.favorite).count() == 100
+    })
+    .await;
+    h.handle.try_send(Command::TrashClips(ids)).unwrap();
+    let failed = |e: &EngineEvent| matches!(e, EngineEvent::Warning(m) if m.starts_with("1 of 101: cannot delete clip: not found: "));
+    next_event(&mut events, failed).await;
+    let e = next_event(&mut events, |e| matches!(e, EngineEvent::Trashed(_))).await;
+    assert!(matches!(e, EngineEvent::Trashed(clips) if clips.len() == 100));
+    // Nothing was moved, so nothing says that it was.
+    let gone = vec!["Gra/nie ma.mp4".to_owned()];
+    h.handle.try_send(Command::TrashClips(gone)).unwrap();
+    let e = next_event(&mut events, |e| {
+        matches!(e, EngineEvent::Trashed(_) | EngineEvent::Warning(_))
+    })
+    .await;
+    assert!(matches!(e, EngineEvent::Warning(_)));
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn changes_from_outside_show_up_and_a_missing_folder_is_told_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().to_path_buf();
+    let away = root.with_extension("away");
+    old_clip(&root, "K1", 1, "");
+    let h = harness_in(dir, quiet(), FileMuxer::default());
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "library", |s| s.clips.len() == 1).await;
+    old_clip(&root, "K2", 2, "");
+    let s = wait_for(&h.handle, "a new file", |s| s.clips.len() == 2).await;
+    assert_eq!(s.usage.clips, 3 << 20);
+
+    std::fs::rename(&root, &away).unwrap();
+    let s = wait_for(&h.handle, "problem", |s| s.library_problem.is_some()).await;
+    assert_eq!(
+        s.clips.len(),
+        2,
+        "the clips are not gone, only their folder"
+    );
+    tokio::time::sleep(Duration::from_millis(2500)).await;
+    let mut told = 0;
+    while let Ok(e) = events.try_recv() {
+        told += usize::from(matches!(e, EngineEvent::Warning(_)));
+    }
+    assert_eq!(told, 1);
+    std::fs::rename(&away, &root).unwrap();
+    wait_for(&h.handle, "folder", |s| s.library_problem.is_none()).await;
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_new_clip_from_the_editor_is_finished_before_the_end() {
+    let dir = tempfile::tempdir().unwrap();
+    old_clip(dir.path(), "K1", 1, "");
+    let h = harness_in(dir, quiet(), FileMuxer::default());
+    let mut events = h.handle.events();
+    let s = wait_for(&h.handle, "library", |s| s.clips.len() == 1).await;
+    let id = s.clips[0].id.clone();
+    let edit = Box::new(ClipEdit {
+        end_ms: 5,
+        ..ClipEdit::default()
+    });
+    h.handle.send(Command::SaveCopy { id, edit }).await.unwrap();
+    finish(h).await;
+    next_event(&mut events, |e| matches!(e, EngineEvent::CopySaved(_))).await;
 }

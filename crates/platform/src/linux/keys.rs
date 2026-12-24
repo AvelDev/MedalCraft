@@ -172,7 +172,7 @@ fn grab(
             keys.retain(|k| k.2 != *action);
             failed.push((
                 *action,
-                format!("hotkey {hotkey} is unavailable (used by another app?)"),
+                format!("hotkey {hotkey} is taken by another program"),
             ));
         }
     }

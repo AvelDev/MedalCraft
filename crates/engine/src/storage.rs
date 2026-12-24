@@ -2,7 +2,11 @@
 //! clean-up may remove. The choice is a pure function, so the settings screen can show
 //! it before anything happens.
 use crate::{Engine, EngineEvent, now_unix_ms};
-use medalcraft_core::{config::StorageSettings, label, library::ClipRecord};
+use medalcraft_core::{
+    config::{GameAudio, Settings, StorageSettings},
+    label,
+    library::ClipRecord,
+};
 use std::time::{Duration, Instant};
 
 /// Free space below which the user is warned.
@@ -19,8 +23,10 @@ const DAY_MS: u64 = 24 * 3600 * 1000;
 pub struct Usage {
     pub clips: u64,
     pub trash: u64,
-    /// Files prepared for sharing, thumbnails and recordings in progress.
+    /// Files prepared for sharing, thumbnails, metadata and recordings in progress.
     pub work: u64,
+    /// The part of `work` that is made again when needed.
+    pub renders: u64,
     pub free: u64,
     /// 0 = unknown.
     pub total: u64,
@@ -34,6 +40,18 @@ impl Usage {
 
 pub fn limit_bytes(s: &StorageSettings) -> Option<u64> {
     (s.limit_gb > 0).then(|| u64::from(s.limit_gb) << 30)
+}
+
+/// How long a recording with these settings can get before it stops for lack of space.
+pub fn time_left(free: u64, s: &Settings) -> Duration {
+    let tracks = [
+        s.audio.game_audio != GameAudio::Off,
+        s.audio.microphone != "off",
+        s.audio.voice_enabled(),
+    ];
+    let tracks = tracks.iter().filter(|on| **on).count() as u64;
+    let bits = u64::from(s.capture.bitrate) + tracks * u64::from(s.audio.bitrate);
+    Duration::from_secs(free.saturating_sub(crate::recording::RESERVE) * 8 / bits.max(1))
 }
 
 /// Space needed to save this much video: the container and metadata add a little.
@@ -132,7 +150,6 @@ impl Engine {
         let sum = |clips: &[ClipRecord]| clips.iter().map(|c| c.size_bytes).sum();
         self.status.usage.clips = sum(&self.status.clips);
         self.status.usage.trash = sum(&self.status.trash);
-        self.status.usage.work = self.library.work_bytes();
         self.refresh_space();
     }
 
@@ -291,6 +308,18 @@ mod tests {
             },
             _ => ClipRecord { foreign: true, ..c },
         }
+    }
+
+    #[test]
+    fn free_space_tells_how_long_a_recording_can_get() {
+        let mut s = Settings::default();
+        s.capture.bitrate = 8_000_000;
+        s.audio.game_audio = GameAudio::Off;
+        assert_eq!(time_left(1 << 30, &s), Duration::ZERO, "the reserve stays");
+        assert_eq!(time_left((1 << 30) + 60_000_000, &s).as_secs(), 60);
+        s.audio.microphone = "default".into();
+        s.audio.bitrate = 8_000_000;
+        assert_eq!(time_left((1 << 30) + 60_000_000, &s).as_secs(), 30);
     }
 
     #[test]

@@ -1052,10 +1052,11 @@ impl ClipLibrary for FsClipLibrary {
 
     fn work_bytes(&self) -> u64 {
         let own = self.root.join(META_DIR);
-        ["renders", "thumbs", RECORDINGS]
-            .iter()
-            .map(|d| folder_bytes(&own.join(d)))
-            .sum()
+        folder_bytes(&own).saturating_sub(folder_bytes(&own.join("trash")))
+    }
+
+    fn render_bytes(&self) -> u64 {
+        folder_bytes(&self.root.join(META_DIR).join("renders"))
     }
 
     fn clear_renders(&self, keep: &[String]) -> Result<()> {

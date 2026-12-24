@@ -1,6 +1,7 @@
 //! Settings screen: form values, hotkey capture, device probe and the Google account.
 use super::{
-    App, Form, Gui, MainWindow, Place, Question, Share, model, post,
+    App, Form, Gui, Lib, MainWindow, Place, Question, Share, SpaceRow, model, post,
+    shelf::{self, Sort},
     sound::{self, Sound},
     text, welcome, with,
 };
@@ -10,7 +11,7 @@ use medalcraft_core::{
     config::{Settings, StorageSettings},
     detection::Unsure,
     hotkey::{Hotkey, HotkeyAction, HotkeyOwner},
-    library::ClipRecord,
+    library::{ClipKind, ClipRecord},
 };
 use medalcraft_engine::{
     Command, EngineStatus, config as settings_io,
@@ -27,6 +28,8 @@ use std::{
     time::{Duration, Instant},
 };
 
+/// Rows in the lists of what takes the space.
+const TOP: usize = 5;
 const MIC_TEST: Duration = Duration::from_secs(5);
 /// Loudest sample of a microphone that hears nothing.
 const SILENT: f32 = 0.003;
@@ -311,7 +314,8 @@ impl Gui {
     }
 
     pub(super) fn refresh_storage(&self) {
-        let u = &self.status.usage;
+        let s = &self.status;
+        let u = &s.usage;
         let f = self.ui.global::<Form>();
         let share = |name: &str, bytes: u64| Share {
             name: name.into(),
@@ -322,14 +326,50 @@ impl Gui {
                 0.0
             },
         };
+        let of = |kind| {
+            let same = s.clips.iter().filter(|c| c.kind == kind);
+            same.map(|c| c.size_bytes).sum()
+        };
         f.set_shares(model(vec![
-            share("Klipy", u.clips),
+            share("Klipy", of(ClipKind::Clip)),
+            share("Długie nagrania", of(ClipKind::Recording)),
+            share("Zrzuty ekranu", of(ClipKind::Screenshot)),
             share("Kosz", u.trash),
-            share("Pliki robocze", u.work),
+            share("Pliki pomocnicze", u.work),
         ]));
-        f.set_disk_text(text::disk(u).into());
+        let all = text::human_size(u.clips + u.trash + u.work);
+        let (free, left) = (text::disk(u), text::time_left(u, &self.settings));
+        f.set_disk_text(format!("Folder klipów zajmuje {all}. {free} {left}").into());
         f.set_disk_low(u.is_low());
-        f.set_can_clear(u.work > 0);
+        f.set_renders(if u.renders > 0 {
+            text::human_size(u.renders).into()
+        } else {
+            SharedString::default()
+        });
+        f.set_logs(text::human_size(self.logs).into());
+        f.set_largest(model(
+            shelf::largest(&s.clips, TOP)
+                .into_iter()
+                .map(|c| SpaceRow {
+                    id: c.id.as_str().into(),
+                    name: c.title.as_str().into(),
+                    detail: shelf::game(c).into(),
+                    size: text::human_size(c.size_bytes).into(),
+                })
+                .collect(),
+        ));
+        f.set_by_game(model(
+            shelf::by_game(&s.clips, TOP)
+                .into_iter()
+                .map(|(game, bytes)| SpaceRow {
+                    id: game.into(),
+                    name: game.into(),
+                    detail: text::items_label(s.clips.iter().filter(|c| shelf::game(c) == game))
+                        .into(),
+                    size: text::human_size(bytes).into(),
+                })
+                .collect(),
+        ));
         let wanted = self.read_form().storage;
         let mut cleanup = String::new();
         if wanted.auto_delete {
@@ -684,6 +724,17 @@ pub fn connect(ui: &MainWindow) {
     f.on_pick_folder(pick_folder);
     f.on_pick_ffmpeg(pick_ffmpeg);
     f.on_clear_renders(|| with(|g| g.send(Command::ClearRenders)));
+    f.on_show_game(|game| {
+        with(|g| {
+            g.query.clear();
+            g.query.section = "all".into();
+            (g.query.game, g.query.sort) = (Some(game.into()), Sort::Largest);
+            g.ui.global::<Lib>().set_query(SharedString::default());
+            g.selected.clear();
+            g.refresh_library();
+            g.go(Place::new("library", ""));
+        });
+    });
     f.on_test_microphone(|| with(Gui::test_microphone));
     f.on_configure_keys(|| with(|g| g.send(Command::ConfigureHotkeys)));
     f.on_copy_text(|text| with(|g| g.copy_command(&text)));
@@ -704,6 +755,17 @@ pub fn connect(ui: &MainWindow) {
     f.on_sign_in(|| with(|g| g.send(Command::CloudSignIn)));
     f.on_sign_out(|| with(|g| g.send(Command::CloudSignOut)));
     f.on_chord(|key, ctrl, alt, shift, meta| chord(&key, ctrl, alt, shift, meta).into());
+}
+
+pub fn measure_logs(folder: std::path::PathBuf) {
+    std::thread::spawn(move || {
+        let files = std::fs::read_dir(folder).into_iter().flatten().flatten();
+        let bytes = files.filter_map(|f| Some(f.metadata().ok()?.len())).sum();
+        post(move |g| {
+            g.logs = bytes;
+            g.refresh_storage();
+        });
+    });
 }
 
 /// FFmpeg, encoders, displays and microphones; takes seconds, so it runs in its own thread.

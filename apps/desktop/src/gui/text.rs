@@ -9,7 +9,10 @@ use medalcraft_core::{
     library::{ClipKind, ClipRecord},
     video::EncoderBackend,
 };
-use medalcraft_engine::{Consent, EngineState, EngineStatus, storage::Usage};
+use medalcraft_engine::{
+    Consent, EngineState, EngineStatus,
+    storage::{self, Usage},
+};
 
 pub fn human_size(bytes: u64) -> String {
     const UNITS: [&str; 4] = ["B", "KB", "MB", "GB"];
@@ -76,6 +79,19 @@ pub fn disk(u: &Usage) -> String {
 pub fn space_problem(u: &Usage) -> Option<String> {
     u.is_low()
         .then(|| format!("Na dysku zostało tylko {}.", human_size(u.free)))
+}
+
+/// How much can still be recorded; empty when nobody knows.
+pub fn time_left(u: &Usage, s: &Settings) -> String {
+    if u.total == 0 {
+        return String::new();
+    }
+    let time = match storage::time_left(u.free, s).as_secs() / 60 {
+        0..=1 => return "Na długie nagranie nie ma już miejsca.".into(),
+        m @ 2..=119 => format!("{m} min"),
+        m => format!("{} godz.", m / 60),
+    };
+    format!("Przy obecnych ustawieniach wystarczy to na około {time} nagrywania.")
 }
 
 pub fn trash_note(s: &StorageSettings) -> String {
@@ -277,8 +293,12 @@ pub fn hotkey_problems(s: &EngineStatus) -> Vec<String> {
         if let Some((_, hotkey)) = e.split_once("has no key for the hotkey ") {
             return Some(format!("Ta klawiatura nie ma klawisza {hotkey}."));
         }
-        let (hotkey, _) = e.split_once("hotkey ")?.1.split_once(" is unavailable")?;
-        Some(format!("Skrót {hotkey} jest zajęty przez inny program."))
+        let e = e.split_once("hotkey ")?.1;
+        if let Some((hotkey, _)) = e.split_once(" is taken") {
+            return Some(format!("Skrót {hotkey} jest zajęty przez inny program."));
+        }
+        let (hotkey, why) = e.split_once(" is unavailable: ")?;
+        Some(format!("Skrót {hotkey} nie działa: {why}"))
     };
     let clip = s.hotkey_error.iter().map(|e| ("", e));
     let others = s.hotkey_problems.iter().map(|(action, e)| {
@@ -339,8 +359,17 @@ pub fn when(unix_ms: u64, now: DateTime<Local>) -> String {
     }
 }
 
+pub const NO_FOLDER: &str = "Folder klipów jest niedostępny. Sprawdź, czy dysk jest podłączony.";
+
 /// Warnings of the engine are English log texts with stable beginnings.
 pub fn translate(message: &str) -> String {
+    // „2 of 10: ” before the first of the errors.
+    if let Some((counts, rest)) = message.split_once(": ")
+        && let Some((failed, all)) = counts.split_once(" of ")
+        && failed.parse::<usize>().and(all.parse::<usize>()).is_ok()
+    {
+        return format!("Nie udało się {failed} z {all}. {}", translate(rest));
+    }
     if let Some(playing) = message.strip_prefix(NO_GAME_SOUND) {
         let start = "Nie znajduję dźwięku gry, więc go nie nagrywam.";
         let end = "Możesz wybrać „Cały system” w Ustawienia → Dźwięk.";
@@ -379,6 +408,7 @@ pub fn translate(message: &str) -> String {
         ),
         ("cannot import ", "Nie zaimportowano pliku "),
         ("cannot delete clip: ", "Nie usunięto klipu: "),
+        ("nothing to save again", "Tego klipu nie ma już w pamięci."),
         ("cannot create clip file: ", "Nie utworzono pliku klipu: "),
         ("cannot save the copy: ", "Nie zapisano nowego klipu: "),
         ("cannot prepare the clip: ", "Nie przygotowano klipu: "),
@@ -390,16 +420,16 @@ pub fn translate(message: &str) -> String {
         ("cannot upload ", "Nie przesłano klipu "),
         ("cannot cancel the upload: ", "Nie anulowano wysyłania: "),
         (
+            "cannot read clip library: not found: the clip folder",
+            NO_FOLDER,
+        ),
+        (
             "cannot read clip library: ",
             "Nie można odczytać folderu klipów: ",
         ),
         (
             "the clip is already being prepared",
             "Ten klip jest już przygotowywany.",
-        ),
-        (
-            "the clip is being uploaded; cancel the upload first",
-            "Ten klip jest właśnie wysyłany. Najpierw anuluj wysyłanie.",
         ),
         (
             "the clip is being uploaded; rename it afterwards",
@@ -451,12 +481,16 @@ pub fn translate(message: &str) -> String {
         ("cannot change clip: ", "Nie zapisano zmiany klipu: "),
         ("cannot create album: ", "Nie utworzono albumu: "),
         ("cannot delete album: ", "Nie usunięto albumu: "),
-        ("clip export failed: ", "Nie zapisano pliku: "),
+        ("clip export failed: ", ""),
     ];
     PREFIXES
         .iter()
         .find_map(|(en, pl)| {
             let rest = message.strip_prefix(en)?;
+            // A whole sentence does not need the details.
+            if pl.ends_with('.') {
+                return Some((*pl).to_owned());
+            }
             Some(format!("{pl}{}", translate_cause(rest)))
         })
         .unwrap_or_else(|| translate_cause(message))
@@ -465,6 +499,8 @@ pub fn translate(message: &str) -> String {
 /// Replace the end of a message from a known cause on; what precedes it, such as a file
 /// name, stays.
 fn translate_cause(message: &str) -> String {
+    const BAD_DISK: &str = "Dysk lub folder jest niedostępny.";
+    const LONG_PATH: &str = "Ścieżka do pliku jest za długa. Wybierz folder bliżej początku dysku.";
     const CAUSES: &[(&str, &str)] = &[
         (
             "invalid configuration: community.server and community.project",
@@ -524,6 +560,14 @@ fn translate_cause(message: &str) -> String {
             "Możesz zaimportować pliki MP4, MKV, WebM i MOV.",
         ),
         (
+            "invalid state: the clip is being prepared or uploaded",
+            "Ten klip jest właśnie przygotowywany albo wysyłany. Poczekaj na koniec albo to anuluj.",
+        ),
+        ("not found: clip ", "Nie ma już tego klipu na dysku."),
+        ("storage: a clip named ", "Inny klip ma już taką nazwę."),
+        ("storage: album name is empty", "Wpisz nazwę albumu."),
+        ("storage: album ", "Taki album już jest."),
+        (
             "not found: ffmpeg",
             "Brakuje programu FFmpeg. Wskażesz go w Ustawienia → Diagnostyka.",
         ),
@@ -565,6 +609,8 @@ fn translate_cause(message: &str) -> String {
             ("(os error 13)", "Brak dostępu do pliku lub folderu."),
             ("(os error 30)", "Brak dostępu do pliku lub folderu."),
             ("(os error 2)", "Pliku nie ma już na dysku."),
+            ("(os error 5)", BAD_DISK),
+            ("(os error 36)", LONG_PATH),
         ];
         #[cfg(windows)]
         let known = [
@@ -573,6 +619,17 @@ fn translate_cause(message: &str) -> String {
             ("(os error 32)", "Plik jest używany przez inny program."),
             ("(os error 5)", "Brak dostępu do pliku lub folderu."),
             ("(os error 2)", "Pliku nie ma już na dysku."),
+            ("(os error 33)", "Plik jest używany przez inny program."),
+            ("(os error 19)", "Dysk jest tylko do odczytu."),
+            ("(os error 206)", LONG_PATH),
+            ("(os error 3)", BAD_DISK),
+            ("(os error 21)", BAD_DISK),
+            ("(os error 53)", BAD_DISK),
+            ("(os error 59)", BAD_DISK),
+            ("(os error 64)", BAD_DISK),
+            ("(os error 433)", BAD_DISK),
+            ("(os error 1117)", BAD_DISK),
+            ("(os error 1167)", BAD_DISK),
         ];
         if let Some((_, pl)) = known.iter().find(|(code, _)| message.contains(code)) {
             return format!("{}{pl}", &message[..at]);
@@ -671,10 +728,7 @@ mod tests {
         );
         assert!(cleanup(&[], &[]).contains("nic"));
         let full = "clip export failed: backend failure: ffmpeg stdin: pipe; ffmpeg: x: No space left on device";
-        assert_eq!(
-            translate(full),
-            "Nie zapisano pliku: Na dysku brakuje miejsca."
-        );
+        assert_eq!(translate(full), "Na dysku brakuje miejsca.");
     }
 
     #[test]
@@ -704,6 +758,28 @@ mod tests {
             "Nic nie jest teraz nagrywane."
         );
         assert_eq!(translate("something new"), "something new");
+        assert_eq!(
+            translate("2 of 10: cannot delete clip: not found: clip \"a\""),
+            "Nie udało się 2 z 10. Nie usunięto klipu: Nie ma już tego klipu na dysku."
+        );
+        assert_eq!(
+            translate("cannot read clip library: not found: the clip folder: x (os error 3)"),
+            NO_FOLDER
+        );
+        assert_eq!(
+            translate("cannot rename clip: storage: a clip named \"Ą\" already exists"),
+            "Nie zmieniono nazwy: Inny klip ma już taką nazwę."
+        );
+        let mut s = EngineStatus {
+            hotkey_error: Some("hotkey F8 is taken: x".into()),
+            ..EngineStatus::default()
+        };
+        assert_eq!(
+            hotkey_problems(&s),
+            ["Skrót F8 jest zajęty przez inny program."]
+        );
+        s.hotkey_error = Some("hotkey F8 is unavailable: no access".into());
+        assert_eq!(hotkey_problems(&s), ["Skrót F8 nie działa: no access"]);
         let gone = medalcraft_core::audio::no_test_output("x");
         assert_eq!(
             translate(&format!(

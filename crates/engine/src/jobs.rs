@@ -1,6 +1,6 @@
 //! Library work that outlives one command: rendering edits, imports and share links.
 //! Everything slow runs in its own task and reports back through `Wake::Job`.
-use crate::{Engine, EngineEvent, uploads::UploadPhase};
+use crate::{Engine, EngineEvent, library::Listed, uploads::UploadPhase};
 use medalcraft_core::{
     Error, Result,
     edit::{ClipEdit, RenderProgress},
@@ -57,6 +57,8 @@ pub(crate) enum Job {
         clip_id: String,
         result: Result<String>,
     },
+    /// The library as it was at this number of changes.
+    Listed(u64, Result<Listed>),
 }
 
 /// Edit applied to files that leave the library; `None` = the original is fine. Players and
@@ -125,15 +127,19 @@ impl Engine {
         }
     }
 
-    pub(crate) fn import(&self, path: PathBuf) {
+    /// One after another: each of them reads the whole file.
+    pub(crate) fn import(&mut self, paths: Vec<PathBuf>) {
         let (library, tx) = (Arc::clone(&self.library), self.jobs_tx.clone());
+        self.status.making += paths.len();
         tokio::spawn(async move {
-            let file = path
-                .file_name()
-                .map(|n| n.to_string_lossy().into_owned())
-                .unwrap_or_default();
-            let result = library.import(&path).await;
-            let _ = tx.send(Job::Imported { file, result }).await;
+            for path in paths {
+                let file = path
+                    .file_name()
+                    .map(|n| n.to_string_lossy().into_owned())
+                    .unwrap_or_default();
+                let result = library.import(&path).await;
+                let _ = tx.send(Job::Imported { file, result }).await;
+            }
         });
     }
 
@@ -156,6 +162,7 @@ impl Engine {
             }
         };
         let (progress, cancel) = self.track_render(&clip);
+        self.status.making += 1;
         let (editor, library, tx) = (
             Arc::clone(&self.editor),
             Arc::clone(&self.library),
@@ -297,6 +304,9 @@ impl Engine {
     }
 
     pub(crate) async fn on_job(&mut self, job: Job) {
+        if matches!(job, Job::Imported { .. } | Job::Copied { .. }) {
+            self.status.making = self.status.making.saturating_sub(1);
+        }
         match job {
             Job::Imported {
                 result: Ok(record), ..
@@ -351,6 +361,7 @@ impl Engine {
                 }
                 Err(e) => self.warn(format!("cannot create the link: {e}")),
             },
+            Job::Listed(at, listed) => self.on_listed(at, listed),
         }
         self.publish();
     }
@@ -377,17 +388,6 @@ impl Engine {
             && let Err(e) = u.cancel(id).await
         {
             self.warn(format!("cannot cancel the upload: {e}"));
-        }
-    }
-
-    pub(crate) async fn refresh_extras(&mut self) {
-        match self.library.trashed().await {
-            Ok(t) => self.status.trash = t,
-            Err(e) => tracing::warn!(error = %e, "trash unavailable"),
-        }
-        match self.library.albums().await {
-            Ok(a) => self.status.albums = a,
-            Err(e) => tracing::warn!(error = %e, "albums unavailable"),
         }
     }
 }

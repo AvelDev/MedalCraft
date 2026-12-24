@@ -2,6 +2,7 @@
 use super::text;
 use chrono::{DateTime, Local, NaiveDate};
 use medalcraft_core::library::{ClipKind, ClipRecord};
+use std::collections::HashMap;
 
 /// Label of clips recorded without a detected game.
 pub const NO_GAME: &str = "Pulpit";
@@ -221,6 +222,26 @@ pub fn step(rows: &[usize], (row, column): (usize, usize), step: Step) -> Option
     })
 }
 
+/// The biggest files first.
+pub fn largest(clips: &[ClipRecord], count: usize) -> Vec<&ClipRecord> {
+    let mut all: Vec<&ClipRecord> = clips.iter().collect();
+    all.sort_by_key(|c| std::cmp::Reverse(c.size_bytes));
+    all.truncate(count);
+    all
+}
+
+/// Games that take the most space, with the bytes.
+pub fn by_game(clips: &[ClipRecord], count: usize) -> Vec<(&str, u64)> {
+    let mut games: HashMap<&str, u64> = HashMap::new();
+    for c in clips {
+        *games.entry(game(c)).or_default() += c.size_bytes;
+    }
+    let mut games: Vec<_> = games.into_iter().collect();
+    games.sort_by_key(|(name, bytes)| (std::cmp::Reverse(*bytes), *name));
+    games.truncate(count);
+    games
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -245,6 +266,24 @@ mod tests {
         // Noon of the same local day keeps every clip on the intended date.
         let noon = now().date_naive().and_hms_opt(12, 0, 0).unwrap();
         noon.and_local_timezone(Local).unwrap().timestamp_millis() as u64
+    }
+
+    #[test]
+    fn finds_what_takes_the_space() {
+        let of = |id, game, size_bytes| ClipRecord {
+            size_bytes,
+            ..clip(id, game, 0)
+        };
+        let clips = [
+            of("a", Some("X"), 5),
+            of("b", Some("Y"), 7),
+            of("c", Some("X"), 4),
+            of("d", None, 1),
+        ];
+        let ids: Vec<&str> = largest(&clips, 2).iter().map(|c| c.id.as_str()).collect();
+        assert_eq!(ids, ["b", "a"]);
+        assert_eq!(by_game(&clips, 9), [("X", 9), ("Y", 7), (NO_GAME, 1)]);
+        assert_eq!(by_game(&clips, 1).len(), 1);
     }
 
     #[test]

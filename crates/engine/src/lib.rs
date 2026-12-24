@@ -7,6 +7,7 @@ pub mod config;
 pub mod disclosure;
 mod jobs;
 mod journal;
+mod library;
 pub mod policy;
 mod recording;
 mod saving;
@@ -16,6 +17,7 @@ pub mod uploads;
 
 pub use jobs::RenderStatus;
 use jobs::{Job, Purpose, Render};
+use library::Change;
 use medalcraft_core::{
     Error, Result,
     audio::{AudioCapabilities, AudioCapturer, AudioEncoder, NO_VOICE_TRACK, TrackRoute},
@@ -97,18 +99,18 @@ pub enum Command {
     ConfigureHotkeys,
     ReloadSettings(Box<Settings>),
     /// Move to the trash.
-    TrashClip(String),
-    RestoreClip(String),
+    TrashClips(Vec<String>),
+    RestoreClips(Vec<String>),
     /// Delete one trashed clip permanently.
     PurgeClip(String),
     EmptyTrash,
-    PatchClip {
-        id: String,
+    PatchClips {
+        ids: Vec<String>,
         patch: ClipPatch,
     },
     CreateAlbum(String),
     DeleteAlbum(String),
-    ImportClip(PathBuf),
+    ImportClips(Vec<PathBuf>),
     /// Render an edit into a separate clip.
     SaveCopy {
         id: String,
@@ -154,6 +156,8 @@ pub enum EngineEvent {
         used: u64,
         limit: u64,
     },
+    /// The user moved them to the trash; those that failed are in a `Warning`.
+    Trashed(Vec<ClipRecord>),
     /// Clips moved to the trash and deleted from it.
     CleanedUp {
         trashed: usize,
@@ -203,6 +207,8 @@ pub struct EngineStatus {
     pub dropped_packets: u64,
     /// Clips and recordings being finished.
     pub saving: usize,
+    /// New clips from the editor and imports in progress.
+    pub making: usize,
     pub recording: Option<RecordingStatus>,
     pub last_clip: Option<ClipRecord>,
     pub last_error: Option<String>,
@@ -218,6 +224,8 @@ pub struct EngineStatus {
     pub clips: Vec<ClipRecord>,
     /// False until the first scan of the clip folder ends.
     pub library_ready: bool,
+    /// The clip folder cannot be read; the lists are what it had before.
+    pub library_problem: Option<String>,
     pub trash: Vec<ClipRecord>,
     pub usage: storage::Usage,
     pub albums: Vec<String>,
@@ -242,23 +250,21 @@ impl EngineStatus {
 /// Cloneable front-end handle.
 #[derive(Clone)]
 pub struct EngineHandle {
-    commands: mpsc::Sender<Command>,
+    /// Without a limit: what the user asked for must not get lost in a busy moment.
+    commands: mpsc::UnboundedSender<Command>,
     status: watch::Receiver<EngineStatus>,
     events: broadcast::Sender<EngineEvent>,
 }
 
 impl EngineHandle {
     pub async fn send(&self, command: Command) -> Result<()> {
-        self.commands
-            .send(command)
-            .await
-            .map_err(|_| Error::InvalidState("engine stopped"))
+        self.try_send(command)
     }
-    /// Non-async variant for UI callbacks; fails when the queue is full.
+    /// Non-async variant for UI callbacks.
     pub fn try_send(&self, command: Command) -> Result<()> {
         self.commands
-            .try_send(command)
-            .map_err(|_| Error::InvalidState("engine busy or stopped"))
+            .send(command)
+            .map_err(|_| Error::InvalidState("engine stopped"))
     }
     pub fn status(&self) -> EngineStatus {
         self.status.borrow().clone()
@@ -341,6 +347,7 @@ pub struct Engine {
     waiting: saving::Waiting,
     counters: journal::Counters,
     storage: storage::Watch,
+    library_watch: library::Watch,
     /// Recordings started so far; the number is their id.
     recordings: u64,
     /// Stopped recordings whose files are not finished yet.
@@ -414,7 +421,7 @@ pub fn spawn(
     services: EngineServices,
     settings: Settings,
 ) -> (EngineHandle, tokio::task::JoinHandle<()>) {
-    let (commands_tx, commands_rx) = mpsc::channel(64);
+    let (commands_tx, commands_rx) = mpsc::unbounded_channel();
     let (engine, status_rx, events_tx) = Engine::new(services, settings);
     let task = tokio::spawn(engine.run(commands_rx));
     (
@@ -466,6 +473,7 @@ impl Engine {
             waiting: saving::Waiting::default(),
             counters: journal::Counters::default(),
             storage: storage::Watch::default(),
+            library_watch: library::Watch::default(),
             recordings: 0,
             finishing: HashSet::new(),
             library: services.library,
@@ -537,7 +545,7 @@ impl Engine {
         self.status.state = Some(state);
     }
 
-    pub async fn run(mut self, mut commands: mpsc::Receiver<Command>) {
+    pub async fn run(mut self, mut commands: mpsc::UnboundedReceiver<Command>) {
         self.register_hotkeys();
         self.start_detector();
         self.open_uploads();
@@ -628,19 +636,14 @@ impl Engine {
                 self.end_recording(StopReason::User).await;
             }
             Command::ReloadSettings(settings) => self.reload(*settings).await,
-            Command::TrashClip(id) => {
-                if self.is_busy(&id) {
-                    self.warn("the clip is being uploaded; cancel the upload first".into());
-                } else {
-                    let r = self.library.trash(&id).await;
-                    self.report(r, "cannot delete clip");
+            Command::TrashClips(ids) => {
+                let done = self.change(&ids, Change::Trash).await;
+                if !done.is_empty() {
+                    self.emit(EngineEvent::Trashed(done));
                 }
-                self.refresh_library().await;
             }
-            Command::RestoreClip(id) => {
-                let r = self.library.restore(&id).await;
-                self.report(r, "cannot restore clip");
-                self.refresh_library().await;
+            Command::RestoreClips(ids) => {
+                self.change(&ids, Change::Restore).await;
             }
             Command::PurgeClip(id) => {
                 let r = self.library.purge(Some(&id)).await;
@@ -653,14 +656,8 @@ impl Engine {
                 self.refresh_library().await;
             }
             Command::ClearRenders => self.clear_renders().await,
-            Command::PatchClip { id, patch } => {
-                if matches!(patch, ClipPatch::Edit(_)) && self.is_busy(&id) {
-                    self.warn("the clip is being uploaded; cancel the upload first".into());
-                } else {
-                    let r = self.library.patch(&id, patch).await;
-                    self.report(r, "cannot change clip");
-                }
-                self.refresh_library().await;
+            Command::PatchClips { ids, patch } => {
+                self.change(&ids, Change::Patch(patch)).await;
             }
             Command::CreateAlbum(name) => {
                 let r = self.library.create_album(&name).await;
@@ -672,7 +669,7 @@ impl Engine {
                 self.report(r, "cannot delete album");
                 self.refresh_library().await;
             }
-            Command::ImportClip(path) => self.import(path),
+            Command::ImportClips(paths) => self.import(paths),
             Command::SaveCopy { id, edit } => self.save_copy(&id, *edit),
             Command::PrepareFile(id) => self.prepare(&id, Purpose::File),
             Command::ShareClip(id) => self.share(&id),
@@ -909,13 +906,8 @@ impl Engine {
 
     async fn refresh_library(&mut self) {
         let started = Instant::now();
-        match self.library.list().await {
-            Ok(clips) => self.status.clips = clips,
-            Err(e) => self.warn(format!("cannot read clip library: {e}")),
-        }
-        self.status.library_ready = true;
-        self.refresh_extras().await;
-        self.refresh_usage();
+        let listed = library::read(&*self.library).await;
+        self.show_library(listed);
         tracing::debug!(
             clips = self.status.clips.len(),
             trash = self.status.trash.len(),
@@ -1319,6 +1311,7 @@ impl Engine {
 
     async fn on_tick(&mut self) {
         self.finish_tails(false);
+        self.watch_library();
         self.watch_recording().await;
         self.watch_storage().await;
         self.summary();
@@ -1571,11 +1564,13 @@ impl Engine {
     /// A clip asked for just before the end must not be lost.
     async fn finish_saves(&mut self) {
         let end = tokio::time::Instant::now() + SAVE_PATIENCE;
-        while self.status.saving > 0 || self.grabbing > 0 {
-            match tokio::time::timeout_at(end, self.save_rx.recv()).await {
-                Ok(Some(result)) => self.on_saved(result).await,
-                _ => {
-                    tracing::error!(left = self.status.saving, "clips were not finished");
+        while self.status.saving > 0 || self.grabbing > 0 || self.status.making > 0 {
+            tokio::select! {
+                Some(result) = self.save_rx.recv() => self.on_saved(result).await,
+                Some(job) = self.jobs_rx.recv() => self.on_job(job).await,
+                () = tokio::time::sleep_until(end) => {
+                    let (saving, making) = (self.status.saving, self.status.making);
+                    tracing::error!(saving, making, "clips were not finished");
                     break;
                 }
             }

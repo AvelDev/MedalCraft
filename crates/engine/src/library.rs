@@ -1,0 +1,148 @@
+//! What the front end knows about the clip folder, and the same change of many clips.
+use crate::{Engine, jobs::Job};
+use medalcraft_core::{
+    Error, Result, label,
+    library::{ClipLibrary, ClipPatch, ClipRecord},
+};
+use std::{
+    sync::Arc,
+    time::{Duration, Instant},
+};
+
+/// Files that others add, change and delete show up after this time at the latest.
+const LOOK_EVERY: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 20 });
+
+#[derive(Debug)]
+pub(crate) struct Listed {
+    clips: Vec<ClipRecord>,
+    trash: Vec<ClipRecord>,
+    albums: Vec<String>,
+    work: u64,
+    renders: u64,
+}
+
+pub(crate) async fn read(library: &dyn ClipLibrary) -> Result<Listed> {
+    Ok(Listed {
+        clips: library.list().await?,
+        trash: library.trashed().await?,
+        albums: library.albums().await?,
+        work: library.work_bytes(),
+        renders: library.render_bytes(),
+    })
+}
+
+/// Looks for changes made outside of this program.
+pub(crate) struct Watch {
+    /// Listings shown so far. One that began before the latest of them is out of date.
+    shown: u64,
+    looking: bool,
+    last: Instant,
+}
+
+impl Default for Watch {
+    fn default() -> Self {
+        Self {
+            shown: 0,
+            looking: false,
+            last: Instant::now(),
+        }
+    }
+}
+
+pub(crate) enum Change {
+    Trash,
+    Restore,
+    Patch(ClipPatch),
+}
+
+impl Engine {
+    pub(crate) fn show_library(&mut self, listed: Result<Listed>) {
+        self.library_watch.shown += 1;
+        self.library_watch.last = Instant::now();
+        self.status.library_ready = true;
+        match listed {
+            Ok(listed) => {
+                if self.status.library_problem.take().is_some() {
+                    tracing::info!("the clip folder is back");
+                }
+                self.status.clips = listed.clips;
+                self.status.trash = listed.trash;
+                self.status.albums = listed.albums;
+                self.status.usage.work = listed.work;
+                self.status.usage.renders = listed.renders;
+            }
+            Err(e) => {
+                let message = format!("cannot read clip library: {e}");
+                // Told once; the status shows it all the time.
+                if self
+                    .status
+                    .library_problem
+                    .replace(message.clone())
+                    .is_none()
+                {
+                    self.warn(message);
+                }
+            }
+        }
+        self.refresh_usage();
+    }
+
+    /// Reading a big folder takes a while, so the recording does not wait for it.
+    pub(crate) fn watch_library(&mut self) {
+        let watch = &mut self.library_watch;
+        if watch.looking || watch.last.elapsed() < LOOK_EVERY {
+            return;
+        }
+        watch.looking = true;
+        let (at, library, tx) = (watch.shown, Arc::clone(&self.library), self.jobs_tx.clone());
+        tokio::spawn(async move {
+            let listed = read(&*library).await;
+            let _ = tx.send(Job::Listed(at, listed)).await;
+        });
+    }
+
+    pub(crate) fn on_listed(&mut self, at: u64, listed: Result<Listed>) {
+        self.library_watch.looking = false;
+        self.library_watch.last = Instant::now();
+        if at == self.library_watch.shown {
+            self.show_library(listed);
+        }
+    }
+
+    /// A clip that fails does not stop the others. Returns those that were changed.
+    pub(crate) async fn change(&mut self, ids: &[String], change: Change) -> Vec<ClipRecord> {
+        let (mut done, mut failed) = (Vec::new(), Vec::new());
+        for id in ids {
+            let library = &self.library;
+            let result = match &change {
+                Change::Trash | Change::Patch(ClipPatch::Edit(_)) if self.is_busy(id) => Err(
+                    Error::InvalidState("the clip is being prepared or uploaded"),
+                ),
+                Change::Trash => library.trash(id).await,
+                Change::Restore => library.restore(id).await,
+                Change::Patch(patch) => library.patch(id, patch.clone()).await,
+            };
+            match result {
+                Ok(()) => done.extend(self.clip(id)),
+                Err(e) => {
+                    tracing::debug!(clip = %label::clip(id), "not changed");
+                    failed.push(e);
+                }
+            }
+        }
+        if let Some(e) = failed.first() {
+            let what = match change {
+                Change::Trash => "cannot delete clip",
+                Change::Restore => "cannot restore clip",
+                Change::Patch(_) => "cannot change clip",
+            };
+            let many = match ids.len() {
+                1 => String::new(),
+                all => format!("{} of {all}: ", failed.len()),
+            };
+            self.warn(format!("{many}{what}: {e}"));
+        }
+        self.refresh_library().await;
+        done
+    }
+}

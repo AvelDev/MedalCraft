@@ -835,7 +835,17 @@ export component MainWindow inherits Window {
                             wrap: word-wrap;
                         }
                         if t.report: HorizontalLayout {
+                            spacing: 8px;
                             alignment: start;
+                            if t.retry: Btn {
+                                small: true;
+                                kind: "pri";
+                                text: "Spróbuj ponownie";
+                                clicked => {
+                                    App.act("retry", "");
+                                    App.dismiss(t.id);
+                                }
+                            }
                             Btn {
                                 small: true;
                                 text: "Zgłoś problem";

@@ -222,6 +222,10 @@ impl Gui {
             }
             self.refresh_status();
             tracing::debug!("window shown");
+            if let Some(text) = self.unsaved.take() {
+                self.push_toast("error", &text, None, true);
+                self.offer_retry(text);
+            }
             self.offer_report();
         }
         self.ui.window().set_minimized(false);
@@ -257,7 +261,7 @@ mod tests {
         assert_eq!((kind, text.chars().count()), ("error", MAX_TIP));
         assert!(text.ends_with('…'));
         s.state = None;
-        let e = "backend failure: hotkey Shift+F8 is unavailable (used by another app?): x";
+        let e = "backend failure: hotkey Shift+F8 is taken: x";
         s.hotkey_problems = vec![(HotkeyAction::ToggleRecording, e.into())];
         let text = "MedalCraft: Skrót Shift+F8 jest zajęty przez inny program.";
         assert_eq!(describe(&s), ("error", text.into()));

@@ -18,6 +18,10 @@ const EVERY: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 30 });
 
 pub(crate) fn command(c: &Command) -> String {
     let clip = |what: &str, id: &str| format!("{what} {}", label::clip(id));
+    let clips = |ids: &[String]| match ids {
+        [id] => label::clip(id).to_string(),
+        many => format!("{} clips", many.len()),
+    };
     match c {
         Command::StartCapture => "start capture".into(),
         Command::StopCapture => "stop capture".into(),
@@ -30,11 +34,11 @@ pub(crate) fn command(c: &Command) -> String {
         Command::Press(action) => format!("press {action:?}"),
         Command::ConfigureHotkeys => "configure hotkeys".into(),
         Command::ReloadSettings(_) => "reload settings".into(),
-        Command::TrashClip(id) => clip("trash", id),
-        Command::RestoreClip(id) => clip("restore", id),
+        Command::TrashClips(ids) => format!("trash {}", clips(ids)),
+        Command::RestoreClips(ids) => format!("restore {}", clips(ids)),
         Command::PurgeClip(id) => clip("purge", id),
         Command::EmptyTrash => "empty trash".into(),
-        Command::PatchClip { id, patch } => {
+        Command::PatchClips { ids, patch } => {
             let what = match patch {
                 ClipPatch::Favorite(on) => format!("favorite={on}"),
                 ClipPatch::Album { member, .. } => format!("album member={member}"),
@@ -42,11 +46,11 @@ pub(crate) fn command(c: &Command) -> String {
                 ClipPatch::Draft(e) => format!("draft={}", e.is_some()),
                 ClipPatch::Link(l) => format!("link={}", l.is_some()),
             };
-            format!("change {}: {what}", label::clip(id))
+            format!("change {}: {what}", clips(ids))
         }
         Command::CreateAlbum(_) => "create album".into(),
         Command::DeleteAlbum(_) => "delete album".into(),
-        Command::ImportClip(_) => "import clip".into(),
+        Command::ImportClips(files) => format!("import {} files", files.len()),
         Command::SaveCopy { id, .. } => clip("save copy of", id),
         Command::PrepareFile(id) => clip("prepare file of", id),
         Command::ShareClip(id) => clip("share", id),

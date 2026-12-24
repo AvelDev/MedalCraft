@@ -1,7 +1,7 @@
 import { ListView } from "std-widgets.slint";
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
-import { App, Lib, ClipItem } from "state.slint";
+import { App, Lib, Form, ClipItem } from "state.slint";
 import { Txt, Icon, Press, Btn, IconBtn, Menu, Dropdown, Empty, Corners, Badge } from "widgets.slint";
 
 component Thumb inherits Rectangle {
@@ -741,7 +741,19 @@ export component LibraryView inherits Rectangle {
                     }
                 }
             }
-            if !Lib.loading && Lib.found == 0: Empty {
+            if Lib.unavailable && Lib.found == 0: Empty {
+                icon: Icons.triangle-alert;
+                title: "Folder klipów jest niedostępny";
+                text: "Sprawdź, czy dysk jest podłączony. Klipy pojawią się same, gdy folder wróci.";
+                Btn {
+                    text: "Ustawienia magazynu";
+                    clicked => {
+                        Form.section = "storage";
+                        App.go("settings");
+                    }
+                }
+            }
+            if !Lib.loading && !Lib.unavailable && Lib.found == 0: Empty {
                 icon: Lib.section == "trash" ? Icons.trash-2 : Lib.filtered || Lib.query != "" ? Icons.search : Icons.clapperboard;
                 title: Lib.filtered || Lib.query != "" ? "Nic nie pasuje" : Lib.section == "trash" ? "Kosz jest pusty" : Lib.section == "all" ? "Nie ma jeszcze klipów" : "Pusto";
                 text: Lib.filtered || Lib.query != "" ? "Zmień filtry albo wyszukiwane słowo."
