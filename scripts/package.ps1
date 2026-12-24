@@ -19,12 +19,31 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "cargo metadata failed" }
     $version = ($metadata.packages | Where-Object name -EQ "medalcraft-desktop").version
     if (-not $Exe) {
-        cargo build --release -p medalcraft-desktop --features gui,cloud --locked
+        # Texts of errors keep the places in the sources. They must not name the folders, and
+        # with them the user, of this computer. Lists add up with .cargo/config.toml.
+        $cargo = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $HOME ".cargo" }
+        $flags = "--remap-path-prefix=$cargo=cargo", "--remap-path-prefix=$root=medalcraft", "-Clink-arg=/PDBALTPATH:%_PDB%"
+        $list = ($flags | ForEach-Object { "'$_'" }) -join ","
+        # Only for reading the offsets in the logs of crashes: the program stays the same.
+        $env:CARGO_PROFILE_RELEASE_DEBUG = "line-tables-only"
+        $env:CARGO_PROFILE_RELEASE_STRIP = "none"
+        cargo build --release -p medalcraft-desktop --features gui,cloud --locked `
+            --config "target.x86_64-pc-windows-msvc.rustflags=[$list]"
         if ($LASTEXITCODE -ne 0) { throw "build failed" }
         $Exe = Join-Path $metadata.target_directory "release/medalcraft-desktop.exe"
     }
     $info = (Get-Item $Exe).VersionInfo
     if ($info.FileVersion -ne $version) { throw "the program is $($info.FileVersion), Cargo.toml says $version" }
+
+    $bytes = [IO.File]::ReadAllBytes($Exe)
+    foreach ($encoding in [Text.Encoding]::Latin1, [Text.Encoding]::Unicode) {
+        $text = $encoding.GetString($bytes)
+        foreach ($folder in $HOME, $root) {
+            foreach ($way in $folder, $folder.Replace("\", "/")) {
+                if ($text.Contains($way, "OrdinalIgnoreCase")) { throw "the program names a folder of this computer" }
+            }
+        }
+    }
 
     New-Item -ItemType Directory -Force $Out | Out-Null
     $Out = (Resolve-Path $Out).Path
@@ -54,6 +73,13 @@ try {
     & $Iscc /Qp @defines installer/medalcraft.iss
     if ($LASTEXITCODE -ne 0) { throw "installer failed" }
     Remove-Item -Recurse -Force $files
+
+    # Next to the packages, never inside: without it nobody can read the offsets.
+    $symbols = Join-Path (Split-Path $Exe) "medalcraft_desktop.pdb"
+    if (Test-Path $symbols) {
+        New-Item -ItemType Directory -Force "$Out/symbols" | Out-Null
+        Copy-Item $symbols "$Out/symbols/$name.pdb"
+    }
 
     # The format of sha256sum, with bare names.
     $sums = Get-ChildItem $Out -File | Where-Object Name -Like "$name-*" | Sort-Object Name | ForEach-Object {

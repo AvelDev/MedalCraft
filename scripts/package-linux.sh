@@ -43,8 +43,16 @@ m = json.load(open(sys.argv[1]))
 print(next(p["version"] for p in m["packages"] if p["name"] == "medalcraft-desktop"), m["target_directory"])
 ' "$work/metadata.json")
 if [ -z "$exe" ]; then
-    cargo build --release -p medalcraft-desktop --features gui,cloud --locked
+    # Texts of errors keep the places in the sources; they must not name folders of this computer.
+    cargo=${CARGO_HOME:-$HOME/.cargo}
+    cargo build --release -p medalcraft-desktop --features gui,cloud --locked \
+        --config "target.x86_64-unknown-linux-gnu.rustflags=['--remap-path-prefix=$cargo=cargo','--remap-path-prefix=$PWD=medalcraft']"
     exe=$target/release/medalcraft-desktop
+fi
+
+if grep -aqF -e "${CARGO_HOME:-$HOME/.cargo}" -e "$PWD/" "$exe"; then
+    echo "the program names a folder of this computer" >&2
+    exit 1
 fi
 
 app=$work/AppDir

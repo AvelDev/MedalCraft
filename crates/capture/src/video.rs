@@ -391,8 +391,9 @@ pub fn build_args(
     )?;
     let mut args: Vec<String> = ["-loglevel", "warning", "-nostats"]
         .into_iter()
-        // Counts repeated and lost pictures.
-        .chain(["-progress", "pipe:2", "-stats_period", "10"])
+        // Counts repeated and lost pictures. Not with a longer `-stats_period`: FFmpeg reads
+        // the "q" that ends it equally rarely.
+        .chain(["-progress", "pipe:2"])
         .map(String::from)
         .collect();
     if config.encoder.backend == EncoderBackend::Vaapi {

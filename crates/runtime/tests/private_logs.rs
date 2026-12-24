@@ -370,6 +370,8 @@ async fn nothing_private_reaches_the_logs_and_the_report() {
     for sign in ["clip #1", "game #1", "(os error 5)", "panic", "report"] {
         assert!(all.contains(sign), "no {sign:?} in:\n{all}");
     }
+    // FFmpeg ends by itself when asked, so nothing has to be killed.
+    assert!(!all.contains("code=1 asked=true"), "{all}");
     if let Ok(to) = std::env::var("MEDALCRAFT_TEST_KEEP_LOG") {
         fs::write(to, all).unwrap();
     }
