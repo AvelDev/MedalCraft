@@ -105,7 +105,7 @@ impl FfmpegEncoderProbe {
             .stdout(Stdio::null())
             .stderr(Stdio::piped())
             .spawn()?;
-        let tail = StderrTail::default();
+        let tail = StderrTail::quiet();
         let errors = child.stderr.take().map(|e| tail.spawn_reader(e));
         let deadline = Instant::now() + Duration::from_secs(15);
         loop {
@@ -181,6 +181,12 @@ impl HardwareEncoder for FfmpegEncoderProbe {
         let caps = self.probe()?;
         *cache = Some(caps.clone());
         Ok(caps)
+    }
+
+    fn forget(&self) {
+        if let Ok(mut cache) = self.cache.lock() {
+            *cache = None;
+        }
     }
 }
 

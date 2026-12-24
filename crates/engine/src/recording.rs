@@ -393,7 +393,10 @@ impl Engine {
                 let result = match repaired {
                     Ok(clip) => library.adopt(clip, metadata).await,
                     Err(e) => {
-                        library.give_up(&path);
+                        // Only when there is really nothing in it. FFmpeg may be missing now.
+                        if matches!(e, Error::Format(_)) {
+                            library.give_up(&path);
+                        }
                         Err(e)
                     }
                 };

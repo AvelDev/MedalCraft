@@ -184,6 +184,8 @@ pub trait VideoCapturer: Send {
 pub trait HardwareEncoder: Send + Sync {
     /// Probe runtime drivers, device and codec support. No silent software fallback.
     fn capabilities(&self) -> Result<Vec<EncoderCapability>>;
+    /// Probe again next time: a driver may be updated or start again meanwhile.
+    fn forget(&self) {}
 }
 
 #[async_trait]

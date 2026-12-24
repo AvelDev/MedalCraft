@@ -56,6 +56,8 @@ impl MediaInfo {
 
 /// Read stream data from `ffmpeg -i` (needs no ffprobe).
 pub fn inspect(ffmpeg: &Ffmpeg, path: &Path) -> Result<MediaInfo> {
+    // FFmpeg would only say that there is no video in a file that it cannot open.
+    std::fs::File::open(path)?;
     let out = ffmpeg
         .command()
         .args(["-nostdin", "-i"])

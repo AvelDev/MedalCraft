@@ -35,6 +35,8 @@ const SHORTEST: Duration = Duration::from_secs(1);
 const LONGEST: Duration = Duration::from_secs(20 * 3600);
 /// A longer hole in the sound is filled, because players ignore holes and lose the sync.
 const AUDIO_HOLE: Duration = Duration::from_millis(60);
+/// After a longer break, when the computer slept, the recording goes on in a new file.
+const LONGEST_BREAK: Duration = Duration::from_secs(60);
 /// Packets kept while there is no keyframe to start with.
 const WAITING: usize = 4096;
 const START_OFFSET_TICKS: u64 = ts::CLOCK_HZ;
@@ -165,6 +167,11 @@ impl Part {
             || self.tracks.iter().all(|t| *t != (p.track, p.codec))
             || (!sets.is_empty() && sets != self.parameter_sets)
             || p.dts.saturating_sub(self.start) > LONGEST
+            || self.is_after_break(p)
+    }
+
+    fn is_after_break(&self, p: &EncodedPacket) -> bool {
+        p.pts > self.end + LONGEST_BREAK
     }
 
     fn put(&mut self, p: &EncodedPacket, at: Duration, data: &[u8]) {
@@ -192,7 +199,8 @@ impl Part {
     }
 
     fn write(&mut self, p: &EncodedPacket) -> Result<()> {
-        if p.pts.max(p.dts) < self.start {
+        // The new file begins with the next keyframe.
+        if p.pts.max(p.dts) < self.start || self.is_after_break(p) {
             return Ok(());
         }
         if p.codec.is_video() {
@@ -261,10 +269,12 @@ impl Part {
                 clip.duration = Duration::from_millis(info.duration_ms);
                 Some(clip)
             }
-            Err(_) => {
+            Err(Error::Format(_)) => {
                 let _ = std::fs::remove_file(&clip.path);
                 None
             }
+            // Nobody knows what is in it; the next start of the application looks again.
+            Err(_) => None,
         };
         (kept, Err(Error::backend(reason)))
     }
@@ -585,6 +595,33 @@ mod tests {
             "{s:?}"
         );
         assert_eq!(s[0].1, 180);
+    }
+
+    #[test]
+    fn a_night_of_sleep_starts_a_new_file() {
+        let Some(ffmpeg) = ffmpeg() else { return };
+        let morning = Duration::from_secs(8 * 3600);
+        let mut all = packets(&ffmpeg, "320x180", 2, Duration::from_secs(5));
+        let after = packets(&ffmpeg, "320x180", 3, morning);
+        // Sound and pictures that need an older one come first.
+        let sound = after.iter().find(|p| !p.codec.is_video()).unwrap();
+        all.push(sound.clone());
+        let second = morning + Duration::from_millis(900);
+        all.extend(after.into_iter().filter(|p| p.pts > second));
+        let made = record(&ffmpeg, vec![TrackId::GAME_AUDIO], all);
+        made.result.unwrap();
+        let lengths: Vec<u64> = made
+            .clips
+            .iter()
+            .map(|c| c.duration.as_millis() as u64 + 1)
+            .collect();
+        assert_eq!(
+            lengths.iter().map(|ms| ms / 1000).collect::<Vec<_>>(),
+            [2, 2],
+            "{:?}",
+            made.clips
+        );
+        made.clips.iter().for_each(|c| decodes(&ffmpeg, &c.path));
     }
 
     #[test]

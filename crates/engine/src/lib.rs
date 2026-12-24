@@ -607,6 +607,8 @@ impl Engine {
             Command::StartCapture => {
                 self.manual = Some(true);
                 self.restart_at = None;
+                // Asked by the user, so the answer has to come even if it is the same.
+                self.status.last_error = None;
                 self.reconcile().await;
             }
             Command::StopCapture => {
@@ -1000,7 +1002,11 @@ impl Engine {
             codec,
             self.settings.capture.allow_software_fallback,
             &caps,
-        )?;
+        )
+        .inspect_err(|_| {
+            self.encoder_caps = None;
+            self.video.hardware_encoder().forget();
+        })?;
         let game = self.current_game().cloned();
         let s = &self.settings;
         tracing::info!(
@@ -1297,13 +1303,17 @@ impl Engine {
 
     async fn fault(&mut self, message: String) {
         tracing::error!(%message, "capture fault");
+        // The same problem again and again is told once; the status shows it all the time.
+        let known = self.status.last_error.as_ref() == Some(&message);
         self.stop_capture("fault").await;
         self.restart_at = Some(Instant::now() + self.backoff);
         tracing::info!(seconds = self.backoff.as_secs(), "trying again later");
         self.backoff = (self.backoff * 2).min(MAX_BACKOFF);
         self.status.last_error = Some(message.clone());
         self.status.state = Some(EngineState::Faulted(message.clone()));
-        self.emit(EngineEvent::CaptureFailed(message));
+        if !known {
+            self.emit(EngineEvent::CaptureFailed(message));
+        }
         self.publish();
     }
 

@@ -18,9 +18,17 @@ use std::{
     },
 };
 
-struct Probe;
+/// Finds nothing until somebody asks to look again so many times.
+#[derive(Clone, Default)]
+struct Probe(Arc<AtomicUsize>);
 impl HardwareEncoder for Probe {
+    fn forget(&self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
+    }
     fn capabilities(&self) -> Result<Vec<EncoderCapability>> {
+        if self.0.load(Ordering::SeqCst) > 0 {
+            return Ok(Vec::new());
+        }
         Ok(vec![EncoderCapability {
             backend: EncoderBackend::Nvenc,
             codecs: vec![Codec::H264, Codec::Hevc],
@@ -36,6 +44,7 @@ struct VideoControl {
     targets: Arc<Mutex<Vec<CaptureTarget>>>,
     fail_windows: Arc<AtomicBool>,
     fail_displays: Arc<AtomicBool>,
+    probe: Probe,
 }
 
 struct FakeVideo {
@@ -477,7 +486,7 @@ fn harness_on(
         video: Box::new(FakeVideo {
             control: video.clone(),
             replay: GopReplayBuffer::default(),
-            probe: Probe,
+            probe: video.probe.clone(),
             task: None,
         }),
         audio: Box::new(FakeAudio(audio.clone())),
@@ -726,6 +735,22 @@ async fn capture_fault_restarts_with_backoff() {
     assert_eq!(h.video.starts.load(Ordering::SeqCst), 2);
     h.handle.send(Command::Shutdown).await.unwrap();
     h.task.await.unwrap();
+}
+
+/// A driver that is just being updated must not stop recording until the next start.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_missing_encoder_is_looked_for_again_and_reported_once() {
+    let h = harness(Settings::default());
+    let mut events = h.handle.events();
+    h.video.probe.0.store(2, Ordering::SeqCst);
+    h.handle.send(Command::StartCapture).await.unwrap();
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    let mut failures = 0;
+    while let Ok(e) = events.try_recv() {
+        failures += usize::from(matches!(e, EngineEvent::CaptureFailed(_)));
+    }
+    assert_eq!(failures, 1);
+    finish(h).await;
 }
 
 /// Entering or leaving full screen ends the display source for a moment.
@@ -1802,11 +1827,8 @@ async fn a_silent_sharing_is_opened_once_again() {
     h.video.fail_displays.store(true, Ordering::SeqCst);
     answer.send(true).await.unwrap();
     answer.send(true).await.unwrap();
-    let mut events = h.handle.events();
     h.handle.send(Command::StartCapture).await.unwrap();
-    for _ in 0..3 {
-        next_event(&mut events, |e| matches!(e, EngineEvent::CaptureFailed(_))).await;
-    }
+    eventually("three tries", || h.video.targets.lock().unwrap().len() == 3).await;
     assert_eq!(screen.asked.lock().unwrap().len(), 2);
     h.video.fail_displays.store(false, Ordering::SeqCst);
     wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;

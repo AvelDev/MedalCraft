@@ -37,6 +37,10 @@ const PATIENCE: Duration = Duration::from_secs(1);
 /// Blocks of 10 ms waiting for the encoder process. A game that takes the whole CPU can
 /// hold it up for seconds; what does not fit becomes silence.
 const PCM_QUEUE: usize = 1000;
+/// Longest wait for an encoder that is told to end. Its last sound belongs to a clip.
+const FINISH_PATIENCE: Duration = Duration::from_secs(10);
+/// Pause before an encoder that ended on its own or did not start is started again.
+const ENCODER_RETRY: Duration = Duration::from_secs(5);
 const AAC_FRAME: u32 = 1024;
 
 pub fn reject_duplicate_tracks(routes: &[TrackRoute]) -> Result<()> {
@@ -231,19 +235,25 @@ impl TrackEncoder {
         }
     }
 
+    /// The encoder ended although nobody told it to.
+    fn is_dead(&mut self) -> bool {
+        matches!(self.child.try_wait(), Ok(Some(_)))
+    }
+
     fn finish(mut self) {
         self.pcm.take();
-        if let Some(w) = self.writer.take() {
-            let _ = w.join();
-        }
-        let deadline = Instant::now() + Duration::from_secs(3);
+        let deadline = Instant::now() + FINISH_PATIENCE;
         while matches!(self.child.try_wait(), Ok(None)) && Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(10));
         }
+        // A process that hangs also holds the thread that writes to it.
         let _ = self.child.kill();
         let _ = self.child.wait();
-        if let Some(r) = self.reader.take() {
-            let _ = r.join();
+        for thread in [self.writer.take(), self.reader.take()]
+            .into_iter()
+            .flatten()
+        {
+            let _ = thread.join();
         }
         if self.dropped_chunks > 0 {
             tracing::warn!(
@@ -251,6 +261,107 @@ impl TrackEncoder {
                 "audio chunks dropped before encoding"
             );
         }
+    }
+}
+
+/// The encoders of a session, one for every track.
+struct Encoders {
+    ffmpeg: Ffmpeg,
+    bitrate: u32,
+    denoise: bool,
+    output: mpsc::Sender<EncodedPacket>,
+    open: HashMap<TrackId, TrackEncoder>,
+    /// Tracks whose encoder failed, with the time of the next try.
+    failed: HashMap<TrackId, Instant>,
+}
+
+impl Encoders {
+    async fn push(&mut self, packet: AudioPacket) {
+        let track = packet.track;
+        let restart = self.open.get(&track).is_some_and(|t| {
+            t.sample_rate != packet.sample_rate
+                || t.channels != packet.channels
+                || packet.pts > t.expected() + RESTART_GAP
+        });
+        if restart && let Some(old) = self.open.remove(&track) {
+            let _ = tokio::task::spawn_blocking(move || old.finish()).await;
+        }
+        if !self.open.contains_key(&track) {
+            if self.failed.get(&track).is_some_and(|t| Instant::now() < *t) {
+                return;
+            }
+            let denoise = self.denoise && track == TrackId::MICROPHONE;
+            let output = self.output.clone();
+            match TrackEncoder::spawn(&self.ffmpeg, &packet, self.bitrate, denoise, output) {
+                Ok(t) => {
+                    let (rate, channels) = (packet.sample_rate, packet.channels);
+                    tracing::debug!(track = track.0, rate, channels, "audio encoder started");
+                    self.open.insert(track, t);
+                }
+                Err(e) => {
+                    tracing::error!(track = track.0, error = %e, "audio encoder failed to start");
+                    self.failed.insert(track, Instant::now() + ENCODER_RETRY);
+                    return;
+                }
+            }
+        }
+        if let Some(t) = self.open.get_mut(&track) {
+            t.push(&packet);
+        }
+    }
+
+    async fn tick(&mut self, now: Duration) {
+        let mut dead = Vec::new();
+        for (track, t) in &mut self.open {
+            if t.is_dead() {
+                tracing::error!(
+                    track = track.0,
+                    "the audio encoder ended; starting another one"
+                );
+                dead.push(*track);
+            }
+        }
+        for track in dead {
+            self.failed.insert(track, Instant::now() + ENCODER_RETRY);
+            if let Some(old) = self.open.remove(&track) {
+                let _ = tokio::task::spawn_blocking(move || old.finish()).await;
+            }
+        }
+        let horizon = now.saturating_sub(HEARTBEAT_LAG);
+        let mut slept = Vec::new();
+        for (track, t) in &mut self.open {
+            let expected = t.expected();
+            if t.heard.elapsed() <= PATIENCE || horizon <= expected + HEARTBEAT_LAG {
+                continue;
+            }
+            if horizon > expected + RESTART_GAP {
+                // The computer slept: hours of silence would have to be encoded.
+                let frames = t.sample_rate as usize / 100 * usize::from(t.channels);
+                slept.push(AudioPacket {
+                    track: *track,
+                    pts: horizon,
+                    sample_rate: t.sample_rate,
+                    channels: t.channels,
+                    samples: vec![0.0; frames].into(),
+                });
+            } else {
+                let frames = t.frames_for(horizon - expected);
+                t.write_silence(frames);
+            }
+        }
+        for silence in slept {
+            self.push(silence).await;
+        }
+    }
+
+    async fn finish(&mut self) {
+        let mut all: Vec<TrackEncoder> = self.open.drain().map(|(_, t)| t).collect();
+        // All of them begin to end now, so the slowest one sets the time.
+        all.iter_mut().for_each(|t| drop(t.pcm.take()));
+        let _ = tokio::task::spawn_blocking(move || {
+            all.into_iter().for_each(TrackEncoder::finish);
+        })
+        .await;
     }
 }
 
@@ -278,21 +389,11 @@ impl FfmpegAudioEncoder {
     }
 }
 
-async fn finish_all(tracks: &mut HashMap<TrackId, TrackEncoder>) {
-    let all: Vec<TrackEncoder> = tracks.drain().map(|(_, t)| t).collect();
-    let _ =
-        tokio::task::spawn_blocking(move || all.into_iter().for_each(TrackEncoder::finish)).await;
-}
-
 async fn dispatch(
-    ffmpeg: Ffmpeg,
-    bitrate: u32,
-    denoise: bool,
+    mut encoders: Encoders,
     mut input: mpsc::Receiver<AudioPacket>,
-    output: mpsc::Sender<EncodedPacket>,
     cancel: CancellationToken,
 ) {
-    let mut tracks: HashMap<TrackId, TrackEncoder> = HashMap::new();
     let mut tick = tokio::time::interval(Duration::from_millis(100));
     tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     loop {
@@ -300,53 +401,19 @@ async fn dispatch(
             // Waiting packets go before silence.
             biased;
             _ = cancel.cancelled() => break,
-            packet = input.recv() => {
-                let Some(packet) = packet else { break };
-                let restart = tracks.get(&packet.track).is_some_and(|t| {
-                    t.sample_rate != packet.sample_rate
-                        || t.channels != packet.channels
-                        || packet.pts > t.expected() + RESTART_GAP
-                });
-                if restart && let Some(old) = tracks.remove(&packet.track) {
-                    let _ = tokio::task::spawn_blocking(move || old.finish()).await;
-                }
-                if let std::collections::hash_map::Entry::Vacant(slot) = tracks.entry(packet.track) {
-                    match TrackEncoder::spawn(
-                        &ffmpeg,
-                        &packet,
-                        bitrate,
-                        denoise && packet.track == TrackId::MICROPHONE,
-                        output.clone(),
-                    ) {
-                        Ok(t) => {
-                            let (rate, channels) = (packet.sample_rate, packet.channels);
-                            let track = packet.track.0;
-                            tracing::debug!(track, rate, channels, "audio encoder started");
-                            slot.insert(t);
-                        }
-                        Err(e) => {
-                            tracing::error!(error = %e, "audio encoder failed to start");
-                            continue;
-                        }
-                    }
-                }
-                if let Some(t) = tracks.get_mut(&packet.track) {
-                    t.push(&packet);
-                }
-            }
-            _ = tick.tick() => {
-                let horizon = SessionClock::now().saturating_sub(HEARTBEAT_LAG);
-                for t in tracks.values_mut().filter(|t| t.heard.elapsed() > PATIENCE) {
-                    let expected = t.expected();
-                    if horizon > expected + HEARTBEAT_LAG {
-                        let frames = t.frames_for(horizon - expected);
-                        t.write_silence(frames);
-                    }
-                }
-            }
+            packet = input.recv() => match packet {
+                Some(packet) => encoders.push(packet).await,
+                None => break,
+            },
+            _ = tick.tick() => encoders.tick(SessionClock::now()).await,
         }
     }
-    finish_all(&mut tracks).await;
+    // The last moments may still wait here when the computer is busy.
+    input.close();
+    while let Some(packet) = input.recv().await {
+        encoders.push(packet).await;
+    }
+    encoders.finish().await;
 }
 
 #[async_trait]
@@ -361,14 +428,15 @@ impl AudioEncoder for FfmpegAudioEncoder {
             return Err(Error::InvalidState("audio encoder already running"));
         }
         let stop = cancel.child_token();
-        let task = tokio::spawn(dispatch(
-            self.ffmpeg.clone(),
-            self.bitrate,
-            self.denoise,
-            input,
+        let encoders = Encoders {
+            ffmpeg: self.ffmpeg.clone(),
+            bitrate: self.bitrate,
+            denoise: self.denoise,
             output,
-            stop.clone(),
-        ));
+            open: HashMap::new(),
+            failed: HashMap::new(),
+        };
+        let task = tokio::spawn(dispatch(encoders, input, stop.clone()));
         self.running = Some((stop, task));
         Ok(())
     }
@@ -884,6 +952,81 @@ mod tests {
             .stdout;
         let samples = raw.as_chunks::<4>().0;
         samples.iter().map(|b| f32::from_le_bytes(*b)).collect()
+    }
+
+    fn block(track: TrackId, pts: Duration) -> AudioPacket {
+        AudioPacket {
+            track,
+            pts,
+            sample_rate: TONE_RATE,
+            channels: 1,
+            samples: vec![0.1; CHUNK_FRAMES].into(),
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn sound_that_waits_at_the_end_is_encoded() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            return;
+        };
+        let (tx, rx) = mpsc::channel(4096);
+        let (out_tx, mut out) = mpsc::channel(4096);
+        let start = SessionClock::now();
+        for i in 0..200 {
+            let at = start + Duration::from_millis(10 * i);
+            tx.try_send(block(TrackId::GAME_AUDIO, at)).unwrap();
+        }
+        let mut encoder = FfmpegAudioEncoder::new(ffmpeg, 160_000);
+        let cancel = CancellationToken::new();
+        // The end comes before the encoder has read anything.
+        cancel.cancel();
+        encoder.start(rx, out_tx, cancel).await.unwrap();
+        encoder.stop().await.unwrap();
+        let mut end = start;
+        while let Some(p) = out.recv().await {
+            end = p.end();
+        }
+        assert!(end + Duration::from_millis(25) > start + Duration::from_secs(2));
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_encoder_that_ended_is_replaced_and_sleep_is_not_encoded() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            return;
+        };
+        let (output, mut out) = mpsc::channel(4096);
+        let mut encoders = Encoders {
+            ffmpeg,
+            bitrate: 160_000,
+            denoise: false,
+            output,
+            open: HashMap::new(),
+            failed: HashMap::new(),
+        };
+        let track = TrackId::GAME_AUDIO;
+        encoders.push(block(track, Duration::ZERO)).await;
+        encoders.open.get_mut(&track).unwrap().child.kill().unwrap();
+        while !encoders.failed.contains_key(&track) {
+            encoders.tick(Duration::ZERO).await;
+        }
+        // Not at once: a program that cannot run would be started a hundred times a second.
+        encoders.push(block(track, Duration::ZERO)).await;
+        assert!(encoders.open.is_empty());
+        encoders.failed.insert(track, Instant::now());
+        encoders.push(block(track, Duration::ZERO)).await;
+        assert!(encoders.open.contains_key(&track));
+
+        let morning = Duration::from_secs(8 * 3600);
+        let t = encoders.open.get_mut(&track).unwrap();
+        t.heard = Instant::now().checked_sub(PATIENCE * 2).unwrap();
+        encoders.tick(morning).await;
+        assert!(encoders.open[&track].expected() + PATIENCE > morning);
+        encoders.finish().await;
+        let mut packets = 0;
+        while out.try_recv().is_ok() {
+            packets += 1;
+        }
+        assert!(packets < 20, "{packets}");
     }
 
     /// On a busy computer the sound comes in bursts, long after it was heard.

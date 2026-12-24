@@ -188,6 +188,8 @@ pub fn stderr_excerpt(stderr: &[u8]) -> String {
 #[derive(Clone, Default)]
 pub struct StderrTail {
     lines: Arc<Mutex<VecDeque<String>>>,
+    /// The caller tells the logs about all of it at once.
+    quiet: bool,
     /// From `-progress pipe:2`.
     pub(crate) repeated: Arc<AtomicU64>,
     pub(crate) skipped: Arc<AtomicU64>,
@@ -210,6 +212,13 @@ const PROGRESS: [&str; 11] = [
 
 impl StderrTail {
     const MAX: usize = 12;
+
+    pub fn quiet() -> Self {
+        Self {
+            quiet: true,
+            ..Self::default()
+        }
+    }
 
     /// True for a line about the progress, which is no message.
     fn note_progress(&self, line: &str) -> bool {
@@ -237,7 +246,9 @@ impl StderrTail {
                     if line.is_empty() || tail.note_progress(&line) {
                         continue;
                     }
-                    tracing::debug!(target: "ffmpeg", "{line}");
+                    if !tail.quiet {
+                        tracing::debug!(target: "ffmpeg", "{line}");
+                    }
                     if let Ok(mut l) = tail.lines.lock() {
                         if l.len() == Self::MAX {
                             l.pop_front();
