@@ -167,8 +167,8 @@ Metadane sprawdzisz poleceniami `desktop-file-validate` i `appstreamcli validate
 
 ## Ikona i licencje
 
-Ikona Windows (`assets/icon/medalcraft.ico`) powstaje z logo: `python assets/icon/make.py apps/desktop/ui/logo.svg assets/icon/medalcraft.ico`
-(potrzebny Pillow). `apps/desktop/build.rs` wkłada ją do pliku exe razem z nazwą i wersją z `Cargo.toml`.
+Ikona Windows, ikony zasobnika (`apps/desktop/ui/tray/`) i pozostałe postacie znaku powstają z logo:
+`python assets/icon/make.py apps/desktop/ui/logo.svg` (potrzebny Pillow). `apps/desktop/build.rs` wkłada ją do pliku exe razem z nazwą i wersją z `Cargo.toml`.
 
 ## Wydanie
 

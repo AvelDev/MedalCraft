@@ -26,6 +26,16 @@ Gry, osoby, liczby i komentarze w prototypie są zmyślone. Z części społeczn
 | Ustawienia | Działają dopiero po zapisaniu. Wyjście bez zapisu cofa zmiany i pozwala je jednak zapisać. |
 | Premium | Nie istnieje. Nie ma kłódek, koron, bannerów ani znaku wodnego. |
 
+## Logo
+
+Odznaka z wcięciem u góry, które czyta się jako literę M, a w środku trójkąt odtwarzania: medal za chwilę zapisaną w klipie.
+
+- Źródło to `apps/desktop/ui/logo.svg` (siatka 32 × 32). Resztę w `assets/icon/` robi `make.py`: `medalcraft.ico`, `medalcraft-512.png`, sam symbol (`symbol-violet`, `-white`, `-dark`) i pliki na stronę w `web/`.
+- Kolory: fiolet `#6D28D9`, biały `#FFFFFF`, ciemny `#0F0F12`. Trójkąt jest wycięty, więc widać przez niego tło.
+- Pole ochronne: z każdej strony co najmniej 1/4 szerokości znaku.
+- Najmniejszy rozmiar: 16 px na kafelku, 20 px dla samego symbolu. Do 24 px `make.py` wyrównuje pionowe krawędzie do pikseli.
+- Na zdjęciach i pstrym tle używaj wersji na kafelku. Bez gradientów, cieni, obrysów, obracania i innych kolorów.
+
 ## Powłoka
 
 ```text

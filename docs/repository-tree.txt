@@ -58,8 +58,16 @@ MedalCraft/
 │   │   ├── Inter-Regular.ttf
 │   │   └── Inter-SemiBold.ttf
 │   ├── icon/
+│   │   ├── web/
+│   │   │   ├── apple-touch-icon.png
+│   │   │   ├── favicon.ico
+│   │   │   └── icon.svg
 │   │   ├── make.py
-│   │   └── medalcraft.ico
+│   │   ├── medalcraft-512.png
+│   │   ├── medalcraft.ico
+│   │   ├── symbol-dark.svg
+│   │   ├── symbol-violet.svg
+│   │   └── symbol-white.svg
 │   ├── licenses/
 │   │   ├── ffmpeg-linux.txt
 │   │   ├── ffmpeg.txt
