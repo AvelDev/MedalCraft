@@ -12,6 +12,7 @@ Tu jest to, co zostało. Szczegóły tasków są w plikach etapów.
 | 5. Linux | [05-linux.md](05-linux.md) | Wayland, skróty globalne, dźwięk gry |
 | 6. Społeczność | [06-spolecznosc.md](06-spolecznosc.md) | Serwer, konta, feed, znajomi |
 | 7. Dźwięk i gry | [07-dzwiek-i-gry.md](07-dzwiek-i-gry.md) | Osobne ścieżki dźwięku i pewniejsze wykrywanie gier |
+| 8. Zamknięta alfa | [08-alfa.md](08-alfa.md) | Dopracowane podstawy i pierwsza wersja dla testerów, z logami do wysłania |
 
 ## Kolejność
 
@@ -62,6 +63,9 @@ Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
 | 6.6 Moderacja i usuwanie danych | L | 6.3 | [ ] |
 | 7.1 Osobne ścieżki dźwięku i ich edycja | L | 1.2 | [ ] |
 | 7.2 Wykrywanie gier | M | 3.6 | [ ] |
+| 8.1 Logi i raport | L | – | [ ] |
+| 8.2 Dopracowane podstawy | L | 8.1 | [ ] |
+| 8.3 Wydanie alfa | M | 8.1, 8.2 | [ ] |
 
 ## Decyzje do podjęcia
 
