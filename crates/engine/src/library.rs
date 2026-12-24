@@ -32,21 +32,12 @@ pub(crate) async fn read(library: &dyn ClipLibrary) -> Result<Listed> {
 }
 
 /// Looks for changes made outside of this program.
+#[derive(Default)]
 pub(crate) struct Watch {
     /// Listings shown so far. One that began before the latest of them is out of date.
     shown: u64,
     looking: bool,
-    last: Instant,
-}
-
-impl Default for Watch {
-    fn default() -> Self {
-        Self {
-            shown: 0,
-            looking: false,
-            last: Instant::now(),
-        }
-    }
+    last: Option<Instant>,
 }
 
 pub(crate) enum Change {
@@ -58,7 +49,7 @@ pub(crate) enum Change {
 impl Engine {
     pub(crate) fn show_library(&mut self, listed: Result<Listed>) {
         self.library_watch.shown += 1;
-        self.library_watch.last = Instant::now();
+        self.library_watch.last = Some(Instant::now());
         self.status.library_ready = true;
         match listed {
             Ok(listed) => {
@@ -90,7 +81,7 @@ impl Engine {
     /// Reading a big folder takes a while, so the recording does not wait for it.
     pub(crate) fn watch_library(&mut self) {
         let watch = &mut self.library_watch;
-        if watch.looking || watch.last.elapsed() < LOOK_EVERY {
+        if watch.looking || watch.last.is_some_and(|t| t.elapsed() < LOOK_EVERY) {
             return;
         }
         watch.looking = true;
@@ -103,8 +94,11 @@ impl Engine {
 
     pub(crate) fn on_listed(&mut self, at: u64, listed: Result<Listed>) {
         self.library_watch.looking = false;
-        self.library_watch.last = Instant::now();
+        self.library_watch.last = Some(Instant::now());
         if at == self.library_watch.shown {
+            if let (false, Ok(listed)) = (self.status.library_ready, &listed) {
+                tracing::info!(clips = listed.clips.len(), "library read");
+            }
             self.show_library(listed);
         }
     }

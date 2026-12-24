@@ -550,7 +550,8 @@ impl Engine {
         self.start_detector();
         self.open_uploads();
         self.recover_recordings();
-        self.refresh_library().await;
+        // Thousands of clips take seconds to read for the first time.
+        self.watch_library();
         self.reconcile().await;
         self.publish();
         let mut tick = tokio::time::interval(Duration::from_millis(500));
