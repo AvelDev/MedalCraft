@@ -409,7 +409,7 @@ pub fn translate(message: &str) -> String {
         ("cannot import ", "Nie zaimportowano pliku "),
         ("cannot delete clip: ", "Nie usunięto klipu: "),
         ("nothing to save again", "Tego klipu nie ma już w pamięci."),
-        ("cannot create clip file: ", "Nie utworzono pliku klipu: "),
+        ("cannot create clip file: ", ""),
         ("cannot save the copy: ", "Nie zapisano nowego klipu: "),
         ("cannot prepare the clip: ", "Nie przygotowano klipu: "),
         ("cannot create the link: ", "Nie utworzono linku: "),

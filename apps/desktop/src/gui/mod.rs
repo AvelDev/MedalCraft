@@ -87,6 +87,10 @@ fn with(f: impl FnOnce(&mut Gui)) {
     });
 }
 
+fn look_for_folder_later() {
+    slint::Timer::single_shot(FOLDER_RETRY, || with(Gui::look_for_folder));
+}
+
 /// Run on the UI thread from any thread.
 fn post(f: impl FnOnce(&mut Gui) + Send + 'static) {
     let _ = slint::invoke_from_event_loop(move || with(f));
@@ -366,7 +370,7 @@ impl Gui {
                 self.no_folder = e.contains("the clip folder");
                 if self.no_folder {
                     // A disk may come later than the start of the system.
-                    slint::Timer::single_shot(FOLDER_RETRY, || with(Gui::try_folder_again));
+                    look_for_folder_later();
                 }
                 let e = text::translate(&e);
                 app.set_state_kind("error".into());
@@ -420,10 +424,22 @@ impl Gui {
         true
     }
 
-    fn try_folder_again(&mut self) {
-        if self.engine.is_none() && self.no_folder {
-            self.start_engine();
+    fn look_for_folder(&mut self) {
+        if self.engine.is_some() || !self.no_folder {
+            return;
         }
+        let folder = settings_io::clip_directory(&self.settings);
+        // A disk of another computer can take its time to answer.
+        std::thread::spawn(move || {
+            let there = std::fs::create_dir_all(folder).is_ok();
+            post(move |g| {
+                if there && g.engine.is_none() && g.no_folder {
+                    g.start_engine();
+                } else {
+                    look_for_folder_later();
+                }
+            });
+        });
     }
 
     fn send(&self, command: Command) {
