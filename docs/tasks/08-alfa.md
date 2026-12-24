@@ -75,6 +75,8 @@ Utrata klipu lub danych:
 - Klip i opis nie były utrwalane na dysku, a brak podfolderu `.medalcraft` blokował zapis.
 - Nieudany zapis przepadał. Teraz można go ponowić przez 10 minut.
 - Ostatnie sekundy bez dźwięku przy zajętym procesorze (wada z 7.1), koniec kodera dźwięku wyłączał dźwięk do końca sesji.
+- Klip albo nagranie, w którym jedna ścieżka zaczynała się później niż reszta (np. mikrofon włączony w trakcie gry), nie zapisywało się wcale:
+  FFmpeg nie znajdował jej na początku pliku. Brak jest teraz wypełniony ciszą.
 - Dźwięk spóźniony o ponad 3 s ciął długie nagranie na dwusekundowe pliki bez dźwięku.
 - Szkic ginął po zabiciu programu. Zapisuje się teraz sekundę po zmianie.
 - Po uśpieniu komputera długie nagranie wypełniało całą przerwę ciszą.
@@ -86,7 +88,7 @@ Zacięcia i awarie:
 - Działanie na wielu klipach gubiło polecenia, gdy było ich więcej niż miejsc w kolejce.
 - Błąd kodera zostawał zapamiętany do końca pracy, a koder sprzętowy, który przy zajętym komputerze nie odpowiedział w 15 s, był pomijany.
 - Program uruchomiony przed podłączeniem dysku z klipami nie nagrywał aż do ponownego startu.
-- Nagrywanie czekało przy starcie na odczyt całej biblioteki (4000 klipów na obciążonym komputerze: 15–23 s).
+- Nagrywanie czekało przy starcie na odczyt całej biblioteki (4000 klipów na obciążonym komputerze: 15–24 s).
 - Operacje na dysku w wątku okna, powtarzany komunikat o tym samym błędzie, wolne anulowanie edycji.
 
 Błędna informacja:
@@ -104,7 +106,26 @@ Błędna informacja:
 - W koszu nie ma zaznaczania wielu klipów.
 - Zmiana folderu klipów działa po ponownym uruchomieniu.
 
-@@WYNIKI@@
+**Wyniki (24.12.2026)**, wydana budowa na ukrytym pulpicie, wzorzec testowy z dwoma tonami, w tle gra użytkownika i kompilacje:
+
+| Próba | Wynik |
+| --- | --- |
+| Skrót zaraz po starcie, 5 razy pod rząd, 2 razy tuż przed zamknięciem | Po starcie komunikat, że nie ma jeszcze czego zapisać. Potem 7 z 7 klipów, każdy da się odtworzyć i ma obie ścieżki |
+| Program zabity w trakcie zapisu klipu i nagrania | FFmpeg kończy się sam w ciągu sekundy (przy obciążeniu do 25 s). Nagranie (31 s) wraca do biblioteki, a niedokończony klip nie ma docelowej nazwy i znika przy starcie po 2 minutach |
+| Folder bez prawa zapisu | Powód i „Spróbuj ponownie”; po oddaniu prawa klip zapisuje się z pamięci |
+| Folder znika i wraca | Komunikat, ostatnia lista zostaje, po powrocie nowe klipy się zapisują |
+| Brak folderu przy starcie | Komunikat, a nagrywanie rusza samo, gdy folder się pojawi |
+| Zabite wszystkie procesy FFmpeg, 2 razy | Obraz wraca od razu, dźwięk po 5 s, następny klip ma obie ścieżki |
+| Brak miejsca na dysku | Tylko w testach: podstawiony FFmpeg i podstawiony odczyt wolnego miejsca |
+| Edytor zamknięty zaraz po zmianie i program zabity po 2 s | Szkic jest w obu przypadkach |
+| Klip zajęty przez inny program, uszkodzony film i lista albumów | Jeden zrozumiały komunikat, reszta działa, uszkodzona lista zostaje obok jako `.bad` |
+| 4000 klipów | Nagrywanie rusza po 1,1 s. Podczas przewijania i odświeżania listy okno odpowiada najdłużej po 48 ms |
+| Miejsce: klipy, nagranie, zrzut, kosz, plik dodany i usunięty z zewnątrz | Każda pozycja i suma (9,36 MB) zgodne z plikami na dysku |
+
+@@PROBA@@
+
+**Nie sprawdzono na żywo:** uśpienia, zmiany monitora i rozdzielczości, odłączenia urządzenia dźwięku i resetu sterownika. Zmieniają one ustawienia
+komputera, więc sprawdzają je testy z podstawionymi zdarzeniami.
 ## 8.3 Wydanie alfa
 
 **Zakres**

@@ -49,6 +49,9 @@ plik tymczasowy obok docelowego (`.nazwa.partial`), utrwala go na dysku i dopier
 Nazwy rozdaje biblioteka; nazwa obiecana jednemu klipowi nie trafi do drugiego, nawet gdy pliku jeszcze nie ma.
 FFmpeg, który zawisł przy zapisie klipu (4 min) albo edycji (10 min bez znaku życia), jest kończony.
 
+Ścieżka, która zaczyna się później niż obraz, dostaje na początku ciszę (`mux::late_starts`), bo FFmpeg odrzuca plik ze ścieżką, której
+nie znajdzie na początku. Długie nagranie czeka na wszystkie ścieżki do 10 s; gdy dźwięk przyjdzie później, zaczyna jeden nowy plik.
+
 Dźwięk przychodzi z kodera później niż obraz. Klip i kończące się nagranie czekają więc na dźwięk do końca swojego
 obrazu, najwyżej 10 s (`saving.rs`). Klip, którego nie udało się zapisać, silnik trzyma w pamięci 10 minut:
 `Command::RetryClip` zapisuje go jeszcze raz. Koder dźwięku, który umarł, wraca po 5 s, a przerwa po uśpieniu
@@ -236,7 +239,7 @@ Uszkodzony zostaje obok jako `.bad`, a opis, którego nie da się odczytać z po
 
 Polecenia do silnika nie mają limitu kolejki. Działanie na wielu klipach to jedno polecenie z listą: błąd jednego klipu nie
 zatrzymuje reszty, a biblioteka jest czytana ponownie raz. Zmiany z zewnątrz silnik zauważa w ciągu 20 s (`engine/src/library.rs`),
-czytając folder poza swoim zadaniem. Gdy folder zniknie, zostaje ostatnia lista i jeden komunikat. Gdy brakuje go już przy starcie,
+czytając folder poza swoim zadaniem. Tak samo czyta go pierwszy raz, więc nagrywanie nie czeka na dużą bibliotekę. Gdy folder zniknie, zostaje ostatnia lista i jeden komunikat. Gdy brakuje go już przy starcie,
 GUI próbuje uruchomić silnik co 10 s.
 Odrzucony plik ustawień (nieznany klucz, zła wartość, błąd odczytu) wstrzymuje start: engine nie powstaje,
 więc nic się nie nagrywa i nie tworzy w folderze klipów. GUI pyta, co dalej, a CLI kończy się błędem.
