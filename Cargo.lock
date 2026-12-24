@@ -3363,6 +3363,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "medalcraft-logs"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "flate2",
+ "tempfile",
+ "tracing",
+ "tracing-subscriber",
+ "windows",
+]
+
+[[package]]
 name = "medalcraft-platform"
 version = "0.1.0"
 dependencies = [
