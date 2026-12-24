@@ -9,6 +9,7 @@ mod jobs;
 mod journal;
 pub mod policy;
 mod recording;
+mod saving;
 mod screen;
 pub mod storage;
 pub mod uploads;
@@ -33,6 +34,7 @@ use medalcraft_core::{
 };
 use recording::Recording;
 pub use recording::{RESERVE, RecordingStatus, StopReason};
+use saving::{Tail, Unsaved};
 pub use screen::Consent;
 use std::{
     collections::HashSet,
@@ -82,6 +84,8 @@ pub enum Command {
     SaveClip {
         seconds: Option<u32>,
     },
+    /// Write the clip from the last `EngineEvent::SaveFailed` once again.
+    RetryClip,
     /// Long recording; starts the capture when nothing is being captured.
     StartRecording,
     StopRecording,
@@ -275,6 +279,8 @@ struct Session {
     video: VideoConfig,
     /// Tracks of sound in this session.
     audio: Vec<TrackId>,
+    /// Those of them that have delivered something.
+    heard: HashSet<TrackId>,
     started: Instant,
     /// When the picture was lost; cleared once a new source has been stable.
     lost: Option<Instant>,
@@ -294,7 +300,7 @@ enum Wake {
 }
 
 pub(crate) enum Saved {
-    Clip(Result<ClipRecord>),
+    Clip(std::result::Result<ClipRecord, (Unsaved, Error)>),
     /// One file of a recording.
     Recording(Result<ClipRecord>),
     RecordingEnded(u64, Result<()>),
@@ -330,6 +336,9 @@ pub struct Engine {
     /// Screenshots being taken.
     grabbing: usize,
     recording: Option<Recording>,
+    /// Ended recordings that still wait for their last sound.
+    closing: Vec<(Recording, Tail)>,
+    waiting: saving::Waiting,
     counters: journal::Counters,
     storage: storage::Watch,
     /// Recordings started so far; the number is their id.
@@ -453,6 +462,8 @@ impl Engine {
             screen: screen::Screen::new(services.screen),
             grabbing: 0,
             recording: None,
+            closing: Vec::new(),
+            waiting: saving::Waiting::default(),
             counters: journal::Counters::default(),
             storage: storage::Watch::default(),
             recordings: 0,
@@ -605,6 +616,7 @@ impl Engine {
                 self.end_recording(StopReason::User).await;
             }
             Command::SaveClip { seconds } => self.save_clip(seconds),
+            Command::RetryClip => self.retry_clip(),
             Command::StartRecording => self.start_recording().await,
             Command::TakeScreenshot => self.take_screenshot(),
             Command::Press(action) => self.press(action).await,
@@ -1085,6 +1097,7 @@ impl Engine {
             sender,
             video: config,
             audio: tracks,
+            heard: HashSet::new(),
             started: Instant::now(),
             lost: None,
             resumed: Instant::now(),
@@ -1140,22 +1153,41 @@ impl Engine {
             "capture stops"
         );
         session.cancel.cancel();
-        if let Err(e) = self.audio.stop().await {
-            tracing::warn!(error = %e, "audio stop");
+        // The last moments are still on their way. The workers wait for a place in the queue,
+        // so it is emptied while they end.
+        let mut last = Vec::new();
+        {
+            let (audio, video) = (&mut self.audio, &mut self.video);
+            let mut encoder = self.audio_encoder.take();
+            let stop = async {
+                if let Err(e) = audio.stop().await {
+                    tracing::warn!(error = %e, "audio stop");
+                }
+                if let Some(encoder) = &mut encoder
+                    && let Err(e) = encoder.stop().await
+                {
+                    tracing::warn!(error = %e, "audio encoder stop");
+                }
+                if let Err(e) = video.stop().await {
+                    tracing::warn!(error = %e, "video stop");
+                }
+            };
+            tokio::pin!(stop);
+            loop {
+                tokio::select! {
+                    () = &mut stop => break,
+                    Some(p) = session.packets.recv() => last.push(p),
+                }
+            }
         }
         self.status.audio_problem = None;
-        if let Some(mut encoder) = self.audio_encoder.take()
-            && let Err(e) = encoder.stop().await
-        {
-            tracing::warn!(error = %e, "audio encoder stop");
-        }
-        if let Err(e) = self.video.stop().await {
-            tracing::warn!(error = %e, "video stop");
-        }
-        // The last moments are still on their way.
         while let Ok(p) = session.packets.try_recv() {
+            last.push(p);
+        }
+        for p in last {
             self.on_packet(p);
         }
+        self.finish_tails(true);
         self.status.pipeline.clear();
         self.stale_at = Some(Instant::now() + AFTERGLOW);
         self.refresh_state();
@@ -1276,6 +1308,7 @@ impl Engine {
     }
 
     async fn on_tick(&mut self) {
+        self.finish_tails(false);
         self.watch_recording().await;
         self.watch_storage().await;
         self.summary();
@@ -1432,81 +1465,6 @@ impl Engine {
         }
     }
 
-    fn save_failed(&mut self, message: String) {
-        tracing::warn!("{}", label::without_names(&message));
-        self.status.last_error = Some(message.clone());
-        self.emit(EngineEvent::SaveFailed(message));
-        self.publish();
-    }
-
-    /// Unknown free space does not stop a save.
-    fn has_space(&self, bytes: u64) -> bool {
-        self.library
-            .space()
-            .map_or(true, |s| s.free >= storage::needed(bytes))
-    }
-
-    fn save_clip(&mut self, seconds: Option<u32>) {
-        let seconds = seconds.unwrap_or(self.settings.clips.clip_seconds).max(1);
-        let packets = match self
-            .video
-            .replay_buffer()
-            .snapshot(Duration::from_secs(u64::from(seconds)))
-        {
-            Ok(p) => p,
-            Err(e) => return self.save_failed(format!("nothing to save yet: {e}")),
-        };
-        // Checked first: a disk that fills up on the way costs the whole clip.
-        let bytes = packets.iter().map(|p| p.data.len() as u64).sum();
-        if !self.has_space(bytes) {
-            return self.save_failed("not enough free disk space to save".into());
-        }
-        let metadata = ClipMetadata {
-            game: self
-                .current_game()
-                .or(self.last_game.as_ref())
-                .map(|g| g.name.clone()),
-            created_unix_ms: now_unix_ms(),
-            ..ClipMetadata::default()
-        };
-        let destination = match self.library.allocate(&metadata) {
-            Ok(d) => d,
-            Err(e) => return self.save_failed(format!("cannot create clip file: {e}")),
-        };
-        let (muxer, library, tx) = (
-            Arc::clone(&self.muxer),
-            Arc::clone(&self.library),
-            self.save_tx.clone(),
-        );
-        let options = policy::mux_options(&self.settings);
-        let label = label::clip(&destination);
-        tracing::info!(clip = %label, seconds, bytes, packets = packets.len(), "saving clip");
-        tokio::spawn(async move {
-            let begun = Instant::now();
-            let result = async {
-                let clip = muxer.write(packets, destination, options).await?;
-                let write_ms = begun.elapsed().as_millis() as u64;
-                let length_ms = clip.duration.as_millis() as u64;
-                let record = library.add(&clip, metadata).await?;
-                tracing::info!(
-                    clip = %label,
-                    length_ms,
-                    tracks = record.audio_tracks,
-                    size = record.size_bytes,
-                    write_ms,
-                    library_ms = begun.elapsed().as_millis() as u64 - write_ms,
-                    "clip saved"
-                );
-                Ok(record)
-            }
-            .await;
-            let _ = tx.send(Saved::Clip(result)).await;
-        });
-        self.status.saving += 1;
-        self.refresh_state();
-        self.publish();
-    }
-
     async fn on_saved(&mut self, saved: Saved) {
         let result = match saved {
             Saved::Clip(result) => result,
@@ -1553,11 +1511,8 @@ impl Engine {
                 self.emit(EngineEvent::ClipSaved(record));
                 self.refresh_library().await;
             }
-            Err(e) => {
-                let message = format!("clip export failed: {e}");
-                tracing::error!("{}", label::without_names(&message));
-                self.status.last_error = Some(message.clone());
-                self.emit(EngineEvent::SaveFailed(message));
+            Err((clip, e)) => {
+                self.keep_failed(clip, format!("clip export failed: {e}"));
             }
         }
         self.refresh_state();

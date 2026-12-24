@@ -1,14 +1,18 @@
 //! Long recordings: the engine hands every encoded packet to a writer thread. A recording
 //! outlives the capture session, so a restarted source continues it.
-use crate::{Engine, EngineEvent, Saved, now_unix_ms, policy};
+use crate::{
+    Engine, EngineEvent, Saved, now_unix_ms, policy,
+    saving::{Tail, note},
+};
 use medalcraft_core::{
     Error, Result,
     clock::SessionClock,
     label,
     library::{ClipKind, ClipLibrary, ClipMetadata},
-    media::{Clip, EncodedPacket, RecordingRequest, StreamRecorder},
+    media::{Clip, EncodedPacket, RecordingRequest, StreamRecorder, TrackId},
 };
 use std::{
+    collections::HashMap,
     sync::{
         Arc, Mutex, PoisonError,
         atomic::{AtomicU64, Ordering},
@@ -56,12 +60,16 @@ pub(crate) struct Recording {
     lost: Option<Instant>,
     /// The disk did not keep up: wait for the next keyframe.
     skipping: bool,
+    /// End of the video and of every track of sound so far.
+    video_end: Duration,
+    sound: HashMap<TrackId, Duration>,
     ticks: u32,
 }
 
 impl Recording {
     /// Never waits, because the same task also feeds the replay buffer.
-    fn push(&mut self, packet: &EncodedPacket) {
+    pub(crate) fn push(&mut self, packet: &EncodedPacket) {
+        note(packet, &mut self.video_end, &mut self.sound);
         let key = packet.codec.is_video() && packet.keyframe;
         if self.skipping && !key {
             return;
@@ -91,6 +99,12 @@ fn metadata(label: &Mutex<Option<String>>, created_unix_ms: u64) -> ClipMetadata
 impl Engine {
     pub(crate) fn on_packet(&mut self, packet: EncodedPacket) {
         self.counters.packet(&packet);
+        self.late_sound(&packet);
+        if let Some(session) = &mut self.session
+            && !packet.codec.is_video()
+        {
+            session.heard.insert(packet.track);
+        }
         if let Some(r) = &mut self.recording {
             r.push(&packet);
         }
@@ -148,6 +162,8 @@ impl Engine {
             borrowed,
             lost: None,
             skipping: false,
+            video_end: Duration::ZERO,
+            sound: HashMap::new(),
             ticks: 0,
         };
         // Begin with the last keyframe, not with the next one.
@@ -242,14 +258,20 @@ impl Engine {
         self.status.saving += 1;
         self.finishing.insert(recording.id);
         self.emit(EngineEvent::RecordingStopped(reason));
-        self.give_back_capture(&recording).await;
+        let borrowed = recording.borrowed;
+        if self.session.is_some() {
+            let tail = Tail::new(recording.video_end, recording.sound.clone());
+            self.closing.push((recording, tail));
+            self.finish_tails(false);
+        }
+        self.give_back_capture(borrowed).await;
         self.refresh_state();
         self.publish();
     }
 
     /// Capturing that was started only for a recording ends with it.
-    async fn give_back_capture(&mut self, recording: &Recording) {
-        if let Some(manual) = recording.borrowed {
+    async fn give_back_capture(&mut self, borrowed: Option<Option<bool>>) {
+        if let Some(manual) = borrowed {
             self.manual = manual;
             self.reconcile().await;
         }
@@ -330,7 +352,7 @@ impl Engine {
             // The writer gave up on its own.
             self.status.recording = None;
             if let Some(r) = self.recording.take() {
-                self.give_back_capture(&r).await;
+                self.give_back_capture(r.borrowed).await;
             }
         }
         if let Err(e) = result {

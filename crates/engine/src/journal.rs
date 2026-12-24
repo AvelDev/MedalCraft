@@ -23,6 +23,7 @@ pub(crate) fn command(c: &Command) -> String {
         Command::StopCapture => "stop capture".into(),
         Command::SaveClip { seconds: None } => "save clip".into(),
         Command::SaveClip { seconds: Some(s) } => format!("save clip of {s} s"),
+        Command::RetryClip => "save the failed clip again".into(),
         Command::StartRecording => "start recording".into(),
         Command::StopRecording => "stop recording".into(),
         Command::TakeScreenshot => "take screenshot".into(),

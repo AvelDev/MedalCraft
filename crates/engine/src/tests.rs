@@ -128,6 +128,8 @@ impl VideoCapturer for FakeVideo {
 struct AudioControl {
     problem: Arc<Mutex<Option<String>>>,
     routes: Arc<Mutex<Vec<TrackRoute>>>,
+    /// The sound of the game is encoded so many milliseconds late; 0 = there is none.
+    late: Arc<AtomicU64>,
 }
 
 struct FakeAudio(AudioControl);
@@ -164,15 +166,39 @@ impl AudioCapturer for FakeAudio {
     }
 }
 
-struct NullEncoder;
+struct FakeEncoder(AudioControl);
 #[async_trait]
-impl AudioEncoder for NullEncoder {
+impl AudioEncoder for FakeEncoder {
     async fn start(
         &mut self,
         _: mpsc::Receiver<AudioPacket>,
-        _: mpsc::Sender<EncodedPacket>,
-        _: CancellationToken,
+        packets: mpsc::Sender<EncodedPacket>,
+        cancel: CancellationToken,
     ) -> Result<()> {
+        let late = Duration::from_millis(self.0.late.load(Ordering::SeqCst));
+        if late.is_zero() {
+            return Ok(());
+        }
+        let step = Duration::from_millis(5);
+        let mut at = SessionClock::now();
+        tokio::spawn(async move {
+            while !cancel.is_cancelled() {
+                tokio::time::sleep(step).await;
+                while at + late < SessionClock::now() {
+                    let packet = EncodedPacket {
+                        track: TrackId::GAME_AUDIO,
+                        codec: Codec::Aac,
+                        pts: at,
+                        dts: at,
+                        duration: step,
+                        keyframe: true,
+                        data: vec![0u8; 10].into(),
+                    };
+                    let _ = packets.send(packet).await;
+                    at += step;
+                }
+            }
+        });
         Ok(())
     }
     async fn stop(&mut self) -> Result<()> {
@@ -216,7 +242,7 @@ impl GameDetector for ScriptedDetector {
     }
 }
 
-/// Takes the given time to write a clip.
+/// Takes the given time to write a clip, which says when its video and its sound end.
 #[derive(Default)]
 struct FileMuxer(Duration);
 #[async_trait]
@@ -229,7 +255,11 @@ impl ClipMuxer for FileMuxer {
     ) -> Result<Clip> {
         assert!(packets.first().is_some_and(|p| p.keyframe));
         tokio::time::sleep(self.0).await;
-        std::fs::write(&destination, b"clip")?;
+        let end = |video| {
+            let of_kind = packets.iter().filter(|p| p.codec.is_video() == video);
+            of_kind.map(|p| p.end().as_micros()).max().unwrap_or(0)
+        };
+        std::fs::write(&destination, format!("{} {}", end(true), end(false)))?;
         let start = packets.first().unwrap().pts;
         let end = packets.last().unwrap().end();
         Ok(Clip {
@@ -260,7 +290,8 @@ impl StreamRecorder for LineRecorder {
                 .bytes
                 .fetch_add(p.data.len() as u64, Ordering::Relaxed);
             end = p.end();
-            text.push_str(&format!("{}\n", p.pts.as_micros()));
+            let sound = if p.codec.is_video() { "" } else { "sound" };
+            text.push_str(&format!("{}{sound}\n", p.pts.as_micros()));
         }
         let Some(path) = path else { return Ok(()) };
         std::fs::write(&path, text)?;
@@ -428,6 +459,7 @@ fn harness_on(
 ) -> Harness {
     let video = VideoControl::default();
     let audio = AudioControl::default();
+    let sound = audio.clone();
     let hotkeys = HotkeyControl::default();
     let (games_tx, games_rx) = mpsc::channel(8);
     let slot = Arc::new(Mutex::new(Some(games_rx)));
@@ -449,7 +481,7 @@ fn harness_on(
             task: None,
         }),
         audio: Box::new(FakeAudio(audio.clone())),
-        audio_encoder: Box::new(|_| Box::new(NullEncoder)),
+        audio_encoder: Box::new(move |_| Box::new(FakeEncoder(sound.clone()))),
         detector: Box::new(move |s| {
             Ok(Box::new(ScriptedDetector(
                 Arc::clone(&slot),
@@ -1644,12 +1676,62 @@ async fn a_full_disk_fails_a_save_before_it_starts() {
     }
     let files = std::fs::read_dir(h.dir.path()).unwrap().count();
     assert_eq!(files, 1, "only .medalcraft");
+    // Once there is space again, the same clip can still be written.
+    let asked = now_unix_ms();
+    tokio::time::sleep(Duration::from_millis(20)).await;
     h.free.store(50 << 30, Ordering::SeqCst);
+    h.handle.send(Command::RetryClip).await.unwrap();
+    let saved = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved(_))).await;
+    assert!(matches!(saved, EngineEvent::ClipSaved(c) if c.created_unix_ms <= asked));
+    h.handle.send(Command::RetryClip).await.unwrap();
+    next_event(&mut events, |e| matches!(e, EngineEvent::SaveFailed(_))).await;
     h.handle
         .send(Command::SaveClip { seconds: None })
         .await
         .unwrap();
     next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved(_))).await;
+    finish(h).await;
+}
+
+/// A game that takes the whole processor makes the encoder of the sound late.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_end_waits_for_late_sound() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut settings = always();
+    settings.detection.trigger = Trigger::Manual;
+    let h = harness_in(dir, settings, FileMuxer::default());
+    h.audio.late.store(700, Ordering::SeqCst);
+    let (mut events, mut recordings) = (h.handle.events(), h.handle.events());
+    h.handle.send(Command::StartCapture).await.unwrap();
+    wait_for(&h.handle, "buffer", |s| s.buffered > Duration::from_secs(2)).await;
+    h.handle.send(Command::StartRecording).await.unwrap();
+    wait_for(&h.handle, "recording", |s| {
+        s.recording.as_ref().is_some_and(|r| r.seconds >= 1)
+    })
+    .await;
+    let clip = Command::SaveClip { seconds: None };
+    for command in [clip, Command::StopRecording] {
+        h.handle.send(command).await.unwrap();
+    }
+    let saved = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved(_))).await;
+    let EngineEvent::ClipSaved(clip) = saved else {
+        unreachable!()
+    };
+    let text = std::fs::read_to_string(clip.path).unwrap();
+    let ends: Vec<u64> = text.split(' ').map(|n| n.parse().unwrap()).collect();
+    assert!(
+        ends[1] + 5_000 >= ends[0],
+        "the sound ends earlier: {ends:?}"
+    );
+
+    let text = std::fs::read_to_string(recorded(&mut recordings).await.path).unwrap();
+    let last = |sound: bool| -> u64 {
+        let lines = text.lines().filter(|l| l.ends_with("sound") == sound);
+        let times = lines.map(|l| l.trim_end_matches("sound").parse().unwrap());
+        times.max().unwrap()
+    };
+    assert!(last(true) + 10_000 >= last(false));
+    assert!(h.handle.status().is_capturing());
     finish(h).await;
 }
 
