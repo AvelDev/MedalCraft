@@ -485,7 +485,9 @@ mod tests {
     fn a_missing_microphone_is_neither_named_nor_replaced() {
         let _ = ::wasapi::initialize_mta();
         let gone = AudioSource::Microphone("Tajna Żaba (USB)".into());
-        let error = open_client(&gone).err().expect("no such microphone");
+        let Err(error) = open_client(&gone) else {
+            panic!("another microphone was opened");
+        };
         assert!(!error.contains("Żaba"), "{error}");
     }
 
