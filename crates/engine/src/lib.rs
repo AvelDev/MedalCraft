@@ -906,6 +906,9 @@ impl Engine {
     }
 
     async fn refresh_library(&mut self) {
+        if self.is_reading_first() {
+            return;
+        }
         let started = Instant::now();
         let listed = library::read(&*self.library).await;
         self.show_library(listed);

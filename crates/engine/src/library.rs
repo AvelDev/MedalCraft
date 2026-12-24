@@ -37,6 +37,8 @@ pub(crate) struct Watch {
     /// Listings shown so far. One that began before the latest of them is out of date.
     shown: u64,
     looking: bool,
+    /// Something changed during the first, slow look.
+    again: bool,
     last: Option<Instant>,
 }
 
@@ -92,6 +94,13 @@ impl Engine {
         });
     }
 
+    /// The first look at a big folder takes seconds, and nothing waits for it.
+    pub(crate) fn is_reading_first(&mut self) -> bool {
+        let watch = &mut self.library_watch;
+        watch.again |= watch.looking && !self.status.library_ready;
+        watch.again
+    }
+
     pub(crate) fn on_listed(&mut self, at: u64, listed: Result<Listed>) {
         self.library_watch.looking = false;
         self.library_watch.last = Some(Instant::now());
@@ -100,6 +109,9 @@ impl Engine {
                 tracing::info!(clips = listed.clips.len(), "library read");
             }
             self.show_library(listed);
+        }
+        if std::mem::take(&mut self.library_watch.again) {
+            self.library_watch.last = None;
         }
     }
 
