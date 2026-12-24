@@ -33,6 +33,7 @@ prawdziwego konta.
 - Opcjonalny limit miejsca. Automatyczne sprzątanie jest domyślnie wyłączone, a przed włączeniem pokazuje, co zniknie.
 - Zrzut ekranu (Ctrl+F8) zapisuje PNG w pełnej rozdzielczości, także bez włączonego nagrywania.
 - Dźwięk potwierdza zapis klipu w grze, a inny oznacza błąd. Przy schowanym oknie przychodzi też powiadomienie.
+- Raport o problemie (Ustawienia → Zgłoś problem): plik ZIP z dziennikami pracy i opisem sprzętu, bez nazw i ścieżek. Najpierw widzisz całą jego treść, a program sam nic nie wysyła.
 - Strona główna i profil to podgląd z przykładowymi danymi. Wyłącza go Ustawienia → Aplikacja.
 - Opcjonalne konto społeczności, ze znajomymi i statusem „w grze”, jest w budowie i działa na razie tylko z [lokalnym serwerem](docs/server-local.md).
 
@@ -102,7 +103,8 @@ crates/
   capture/             video, audio, encoder, replay, mux
   cloud/               Google Drive, credential port, kolejka i migracja SQL
   engine/              stany, komendy, konfiguracja, worker uploadów
-  runtime/             composition root wspólny dla CLI i GUI
+  runtime/             composition root wspólny dla CLI i GUI, treść raportu
+  logs/                logi w plikach, filtr prywatności, ślad po awarii, ZIP
 design/                klikalny prototyp interfejsu (HTML)
 config/default.toml    przykład konfiguracji
 installer/             instalator Windows (Inno Setup)

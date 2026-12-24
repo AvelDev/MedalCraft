@@ -137,7 +137,7 @@ begin
     Abort;
   end;
   Run('--remove-autostart');
-  if SuppressibleMsgBox('Usunąć też ustawienia, listę wysyłania i logowanie do Google Drive?' + #13#10#13#10 +
+  if SuppressibleMsgBox('Usunąć też ustawienia, listę wysyłania, logi i logowanie do Google Drive?' + #13#10#13#10 +
     'Klipy, nagrania i zrzuty ekranu zostaną na dysku w każdym przypadku.',
     mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
     if Run('--remove-data') <> 0 then

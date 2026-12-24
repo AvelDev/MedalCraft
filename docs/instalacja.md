@@ -45,11 +45,21 @@ Obie wersje używają tych samych ustawień.
 ## Odinstalowanie
 
 Ustawienia Windows → Aplikacje → MedalCraft → Odinstaluj. Znika program, skrót w menu Start i start z systemem.
-Deinstalator pyta, czy usunąć też ustawienia, listę wysyłania i logowanie do Google Drive; domyślnie zostają.
+Deinstalator pyta, czy usunąć też ustawienia, listę wysyłania, logi i logowanie do Google Drive; domyślnie zostają.
 **Klipy, nagrania i zrzuty ekranu nigdy nie są usuwane.** Leżą w folderze z Ustawienia → Magazyn, zwykle `Wideo\MedalCraft`.
 
 Po wersji przenośnej wyłącz start z systemem w ustawieniach i usuń folder. Ustawienia są w `%APPDATA%\MedalCraft`,
-a lista wysyłania w `%LOCALAPPDATA%\MedalCraft`.
+a lista wysyłania i logi w `%LOCALAPPDATA%\MedalCraft`.
+
+## Gdy coś nie działa
+
+Ustawienia → Zgłoś problem → „Przygotuj raport”. Powstaje plik ZIP, który możesz w całości przejrzeć przed zapisem.
+Wyślij go osobie, od której masz program, na przykład na czacie. MedalCraft sam niczego nie wysyła.
+
+W raporcie są dzienniki ostatnich uruchomień, wersja programu, dane o sprzęcie (Windows, procesor, pamięć, karta graficzna, monitory, rodzaj dysku),
+część ustawień i liczba klipów. Nie ma nazw klipów, gier, programów i urządzeń, folderów, kont ani adresów. Opis problemu trafia do niego tylko, gdy go wpiszesz.
+
+Dzienniki zajmują najwyżej 50 MB, a najstarsze znikają same.
 
 ## Instalacja bez okien
 

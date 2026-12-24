@@ -24,4 +24,6 @@ Pierwsza wersja, 0.1.0.
 - Dźwięk samej gry na Linuksie z PipeWire. Gdy gry nie słychać, aplikacja to mówi i podaje, co teraz gra.
 - Paczka AppImage dla Linuksa, z FFmpeg w środku.
 - FFmpeg 9.0.2 w paczce dla Windows; można wskazać własny.
+- Dzienniki pracy programu na dysku (do 50 MB) i raport o problemie do samodzielnego wysłania, bez nazw klipów, gier, folderów i kont.
+- Po awarii program raz proponuje przygotowanie raportu.
 - Kroki przy pierwszym uruchomieniu: folder klipów, skrót, mikrofon, koder i próbny klip.

@@ -34,7 +34,7 @@ format, sterownik lub koder mogą wymagać konwersji/kopii. Nie wymuszamy Send n
 natywnych uchwytach; Send dotyczy fasady z kanałem poleceń.
 
 Kanały muszą mieć skończoną pojemność. Callbacki używają prealokowanych slotów i
-try_send, bez blokowania, logowania, operacji dyskowych lub HTTP. Zapełnienie
+try_send, bez blokowania, operacji dyskowych lub HTTP. Zapełnienie
 kolejki video: odrzucenie przed encoderem albo reset do kolejnego keyframe;
 nie wolno usuwać losowych pakietów referencyjnych po kodowaniu. Audio zgłasza
 nieciągłość; worker uzupełnia ją zgodnie z zegarem. Worker sterujący zbiera liczniki
@@ -229,6 +229,27 @@ Zamknięte okno znika, a w zasobniku zostaje ikona. Schowane okno nie ma odtwarz
 i nie odświeża widoków; ostatni status engine czeka na jego powrót. Bez zasobnika zamknięcie okna kończy program.
 Przy końcu pracy engine czeka na zapisywane klipy. Bufor po nagrywaniu żyje jeszcze minutę, potem jest czyszczony.
 Link do pliku w Google Drive powstaje tylko na wyraźne polecenie „Prześlij i kopiuj link”.
+
+## Logi i raport
+
+Crate `logs` zbiera wpisy `tracing`. Wołający tylko wkłada wpis do ograniczonej kolejki (4096 miejsc i 256 zapasowych dla błędów);
+filtr, wyciszanie powtórzeń i zapis robi osobny wątek. Wpis, który się nie zmieścił, jest policzony, a liczba trafia do pliku.
+Error i panika są od razu utrwalane na dysku. Gdy folder odmawia zapisu, wpisy czekają w pamięci (do 2000 wierszy), a próba powtarza się co 20 s.
+
+- Każde uruchomienie ma własny plik `medalcraft-<data>-<godzina>-<numer>-<część>.log`: do 4 MiB na część, 50 MiB i 40 plików razem. Najstarsze znikają pierwsze.
+- Folder: `%LOCALAPPDATA%\MedalCraft\MedalCraft\data\logs` albo `~/.local/share/medalcraft/logs`. Przy innym pliku ustawień to folder `<nazwa pliku>.logs` obok niego.
+- Pliki otwiera dopiero kopia, która zostaje: drugie uruchomienie, `--save-clip` i `--quit` nic nie zapisują. CLI pisze tylko na terminal, przez ten sam filtr.
+- Plik `running` obok logów znika przy zwykłym końcu. Gdy został, następne uruchomienie wie, że poprzednie skończyło się paniką, wyjątkiem systemu
+  albo nagle. Inna sesja logowania Windows oznacza wylogowanie lub wyłączenie komputera, a nie awarię.
+- Awaria natywna w Windows zostawia kod wyjątku i moduł z przesunięciem. Program przerwany bez obsługi wyjątku (`abort`, uszkodzona sterta)
+  i sygnały na Linuksie widać tylko jako nagły koniec.
+
+**Prywatność ma dwie warstwy.** Kod nie zapisuje nazw: `medalcraft_core::label` daje klipom, grom i programom numery ważne w jednym uruchomieniu (`clip #3`).
+Filtr (`logs/src/filter.rs`) czyści to, co przyszło w treści błędu: ścieżki, nazwy plików, wszystko w cudzysłowach, adresy, tokeny, konto i komputer.
+Ustawienia przechodzą przez listę dozwolonych pól (`engine/src/disclosure.rs`). Nowe pole nie trafia do raportu, a test wymaga decyzji o nim.
+
+Raport składa `runtime/src/report.rs`: opis użytkownika, `system.txt`, `ustawienia.txt`, `stan.txt` i najnowsze logi, razem do 8 MB.
+Logi przechodzą przez filtr drugi raz, bo mogła je zapisać inna wersja. GUI pokazuje dokładnie to, co zapisze. Program nie ma kodu, który by raport wysyłał.
 
 ## Zakres testów
 

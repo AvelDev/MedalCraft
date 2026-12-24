@@ -110,7 +110,26 @@ Na Linuksie „Cały system” przy ustawionej zmiennej zgłasza błąd, a odtwa
 Argumenty aplikacji okienkowej: `--config <plik>`, `--background` (start w zasobniku, bez okna)
 i `--remove-autostart` (usuwa wpis startu z systemem i kończy). Dla instalatora są jeszcze
 `--quit` (kończy działające kopie tego samego pliku; kod 0: nic nie działało, 10: zakończono, 1: nadal działa)
-i `--remove-data` (usuwa ustawienia, listę wysyłania i logowanie, nigdy klipy).
+i `--remove-data` (usuwa ustawienia, listę wysyłania, logi i logowanie, nigdy klipy).
+
+## Logi
+
+Aplikacja okienkowa pisze na terminal (`RUST_LOG`, domyślnie `warn,medalcraft=info`) i do pliku (`MEDALCRAFT_LOG`, domyślnie
+`warn,medalcraft=debug,ffmpeg=debug`). Oba miejsca dostają przefiltrowany tekst. Gdzie są pliki i jak działa filtr: [architecture.md](architecture.md#logi-i-raport).
+
+Log trafia do obcej osoby, więc:
+
+- Nie loguj nazw plików, ścieżek, tytułów, albumów, gier, programów, urządzeń, kont, adresów ani tokenów. Pisz `label::clip(id)`, `label::game(nazwa)`, `label::program(plik)`.
+- Nazwę w treści błędu stawiaj w cudzysłowie (`cannot open "…"`): filtr usuwa wszystko, co w nim stoi.
+- Wolno: liczby, czasy, rozmiary, stany, kody błędów, kodery, formaty i nazwy własnych poleceń.
+- Bez wpisu na każdą klatkę lub pakiet. Zamiast nich jest podsumowanie co 30 s (nagrywanie) i co minutę (proces).
+- Nowe pole ustawień dopisz w `engine/src/disclosure.rs`: do listy albo do pól prywatnych w teście.
+
+`cargo test -p medalcraft-runtime --test private_logs` przechodzi całą drogę klipu na plikach z charakterystyczną nazwą i szuka jej w logach i raporcie.
+`MEDALCRAFT_TEST_CRASH=panic|thread|native|abort` kończy aplikację po 3 sekundach; działa tylko z osobnym plikiem ustawień.
+
+Stos w logu to przesunięcia (`program+0x1a2b`), bo program nie zawiera nazw funkcji. Odczytasz je z pliku PDB, który `package.ps1` zostawia w `symbols/` obok paczek.
+Zachowaj go dla każdej wydanej wersji: `llvm-symbolizer --relative-address --obj=<plik.pdb lub exe> 0x1a2b`.
 
 ## Paczki dla Windows
 
@@ -122,6 +141,7 @@ pwsh scripts/package.ps1 -Out dist -Iscc <folder>/ISCC.exe
 ```
 
 Skrypt buduje program, pobiera FFmpeg, zbiera licencje i tworzy instalator, ZIP oraz `SHA256SUMS.txt`.
+Ścieżki źródeł w programie zamienia na `cargo` i `medalcraft`, a gdy mimo to zostałby w nim folder użytkownika, kończy się błędem. Zwykłe `cargo build --release` tego nie robi, więc takiego pliku nie rozdawaj.
 `-Test` robi instalator z osobnym identyfikatorem, nazwą i folderem, bez skrótu, więc nie dotyka prawdziwej instalacji.
 Przy próbach ustaw `MEDALCRAFT_CONFIG` na plik testowy: dziedziczy go także program uruchamiany przez instalator.
 
