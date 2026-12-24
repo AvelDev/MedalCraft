@@ -115,6 +115,8 @@ pub struct ClipEdit {
     pub volume_parts: Vec<VolumePart>,
     /// The new file keeps the tracks apart instead of one mix.
     pub separate_tracks: bool,
+    /// Largest size of the finished file; 0 = any.
+    pub max_megabytes: u32,
 }
 
 impl Default for ClipEdit {
@@ -137,6 +139,7 @@ impl Default for ClipEdit {
             solo: None,
             volume_parts: Vec::new(),
             separate_tracks: false,
+            max_megabytes: 0,
         }
     }
 }

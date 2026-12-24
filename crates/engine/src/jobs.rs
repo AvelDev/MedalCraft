@@ -73,6 +73,19 @@ fn pending_edit(clip: &ClipRecord) -> Option<ClipEdit> {
     (changed || clip.sounds.len() > 1).then_some(edit)
 }
 
+/// The same for a file that has to stay below a size. A small file with one track is fine.
+fn limited_edit(clip: &ClipRecord, megabytes: u32) -> Option<ClipEdit> {
+    let edit = pending_edit(clip);
+    if edit.is_none() && clip.size_bytes > 0 && clip.size_bytes <= u64::from(megabytes) * 1_000_000
+    {
+        return None;
+    }
+    Some(ClipEdit {
+        max_megabytes: megabytes,
+        ..edit.unwrap_or_else(|| ClipEdit::whole(clip.duration_ms))
+    })
+}
+
 impl Engine {
     pub(crate) fn clip(&self, id: &str) -> Option<ClipRecord> {
         self.status.clips.iter().find(|c| c.id == id).cloned()
@@ -183,6 +196,11 @@ impl Engine {
 
     /// Produce the file that represents the clip outside the library.
     pub(crate) fn prepare(&mut self, id: &str, purpose: Purpose) {
+        self.prepare_within(id, purpose, 0);
+    }
+
+    /// `megabytes` is the limit of the size; 0 = any.
+    pub(crate) fn prepare_within(&mut self, id: &str, purpose: Purpose, megabytes: u32) {
         let Some(clip) = self.clip(id) else {
             self.warn(format!("clip \"{id}\" not found"));
             return;
@@ -192,10 +210,18 @@ impl Engine {
             return;
         }
         let tx = self.jobs_tx.clone();
-        let edit = pending_edit(&clip);
+        let mut destination = self.library.render_path(id);
+        let edit = if megabytes == 0 {
+            pending_edit(&clip)
+        } else {
+            let stem = destination.file_stem().unwrap_or_default();
+            let name = format!("{} ({megabytes} MB).mp4", stem.to_string_lossy());
+            destination.set_file_name(name);
+            limited_edit(&clip, megabytes)
+        };
         let ready = match edit {
             None => Some(clip.path.clone()),
-            Some(_) => Some(self.library.render_path(id)).filter(|p| p.is_file()),
+            Some(_) => Some(destination.clone()).filter(|p| p.is_file()),
         };
         let clip_id = clip.id.clone();
         if let Some(path) = ready {
@@ -213,7 +239,6 @@ impl Engine {
         }
         let (progress, cancel) = self.track_render(&clip);
         let editor = Arc::clone(&self.editor);
-        let destination = self.library.render_path(id);
         if let Some(Err(e)) = destination.parent().map(std::fs::create_dir_all) {
             self.renders.retain(|r| r.clip_id != id);
             self.warn(format!("cannot prepare the clip: {e}"));

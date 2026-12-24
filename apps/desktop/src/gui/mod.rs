@@ -7,6 +7,7 @@ mod account;
 mod broken;
 mod demo;
 mod editor;
+mod fit;
 mod friends;
 mod limiter;
 mod overlay;
@@ -1457,6 +1458,13 @@ impl Gui {
                 self.go(Place::new("editor", id))
             }
             "primary" => self.share(id),
+            "fit" => self.ask_about_size(id),
+            "trim-subject" => {
+                self.ui.global::<App>().set_dialog(SharedString::default());
+                if let Some(id) = std::mem::take(&mut self.subject).pop() {
+                    self.go(Place::new("editor", &id));
+                }
+            }
             "cancel" => self.send(Command::CancelTransfer(id.into())),
             "select" => {
                 if !self.selected.remove(id) {
@@ -1704,6 +1712,11 @@ impl Gui {
             }
             "tray" => self.close_to_tray(),
             "copy-sound" => self.save_copy(),
+            "fit" => {
+                if let Some(id) = subject.into_iter().next() {
+                    self.copy_limited(id);
+                }
+            }
             _ => {}
         }
     }
@@ -2111,6 +2124,7 @@ fn connect(ui: &MainWindow) {
     demo.on_comment(|t| with(|g| g.community.comment(&g.ui, &t)));
 
     editor::connect(ui);
+    fit::connect(ui);
     settings::connect(ui);
     account::connect(ui);
     friends::connect(ui);

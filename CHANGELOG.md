@@ -29,4 +29,5 @@ Pierwsza wersja, 0.1.0.
 - Widok miejsca na dysku: klipy, nagrania, zrzuty, kosz i pliki pomocnicze, największe pliki, podział na gry i czas nagrywania, na jaki wystarczy.
 - Klip, którego nie udało się zapisać, można zapisać jeszcze raz.
 - Szkic w edytorze zapisuje się sam, więc nie ginie po zamknięciu ani awarii programu.
+- Kopiowanie i nowy klip z limitem rozmiaru 10, 25 lub 50 MB. Program sam dobiera jakość, a gdy klip jest za długi, mówi, do ilu go przyciąć.
 - Kroki przy pierwszym uruchomieniu: folder klipów, skrót, mikrofon, koder i próbny klip.

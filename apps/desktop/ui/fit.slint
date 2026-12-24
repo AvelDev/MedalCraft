@@ -1,0 +1,44 @@
+// The largest size of a file that leaves the application, for chats that refuse larger ones.
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { App } from "state.slint";
+import { Txt, Seg, Btn } from "widgets.slint";
+
+export global Fit {
+    // 0 any, 1 = 10 MB, 2 = 25 MB, 3 = 50 MB
+    in-out property <int> limit;
+    in property <string> note;
+    // The clip would look too bad.
+    in property <bool> too-long;
+    // The limit or the number of tracks of sound in the file has changed.
+    callback changed(int);
+}
+
+export component SizeChoice inherits VerticalLayout {
+    in property <int> tracks: 1;
+    spacing: 8px;
+    changed tracks => { Fit.changed(self.tracks); }
+    init => { Fit.changed(self.tracks); }
+    Txt {
+        text: "Rozmiar pliku";
+        font-size: 13px;
+        color: T.tx2;
+    }
+    Seg {
+        title: "Rozmiar pliku";
+        model: ["Bez limitu", "10 MB", "25 MB", "50 MB"];
+        index <=> Fit.limit;
+        picked => { Fit.changed(root.tracks); }
+    }
+    Txt {
+        text: Fit.note;
+        font-size: 13px;
+        color: Fit.too-long ? T.warn : T.tx2;
+        wrap: word-wrap;
+    }
+    if Fit.too-long && App.view != "editor": Btn {
+        text: "Przytnij klip";
+        icon: Icons.scissors;
+        clicked => { App.act("trim-subject", ""); }
+    }
+}

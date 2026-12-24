@@ -53,6 +53,9 @@ pub(crate) fn command(c: &Command) -> String {
         Command::ImportClips(files) => format!("import {} files", files.len()),
         Command::SaveCopy { id, .. } => clip("save copy of", id),
         Command::PrepareFile(id) => clip("prepare file of", id),
+        Command::PrepareLimited { id, megabytes } => {
+            format!("{} up to {megabytes} MB", clip("prepare file of", id))
+        }
         Command::ShareClip(id) => clip("share", id),
         Command::CancelTransfer(id) => clip("cancel transfer of", id),
         Command::RenameClip { id, .. } => clip("rename", id),

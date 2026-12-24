@@ -1251,6 +1251,11 @@ export component EditorView inherits Rectangle {
                 text: "Zapisz jako nowy klip";
                 clicked => { Edit.finish("copy"); }
             }
+            IconBtn {
+                icon: Icons.gauge;
+                tip: "Zapisz i kopiuj z limitem rozmiaru";
+                clicked => { App.act("fit", Edit.clip-id); }
+            }
             Btn {
                 text: "Zapisz";
                 enabled: Edit.dirty;

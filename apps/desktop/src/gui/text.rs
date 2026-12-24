@@ -527,6 +527,14 @@ fn translate_cause(message: &str) -> String {
             "Karta graficzna nie koduje tu wideo. Możesz włączyć Ustawienia → Nagrywanie → Procesor jako zapas.",
         ),
         (
+            "unsupported capability: the clip is too long for this file size",
+            "Ten klip jest za długi na taki rozmiar pliku. Przytnij go albo wybierz większy limit.",
+        ),
+        (
+            "unsupported capability: the file is still larger than the limit",
+            "Nie udało się zmieścić klipu w limicie. Przytnij go albo wybierz większy limit.",
+        ),
+        (
             "unsupported capability: this program is not FFmpeg",
             if cfg!(windows) {
                 "To nie jest FFmpeg. Wskaż plik ffmpeg.exe."

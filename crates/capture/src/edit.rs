@@ -29,6 +29,8 @@ use std::{
 };
 use tokio_util::sync::CancellationToken;
 
+pub mod fit;
+
 /// Without a sign of life for this long a render has stopped. Moving the index to the start of
 /// a file of many gigabytes is silent work.
 const PATIENCE: Duration = Duration::from_secs(600);
@@ -661,7 +663,8 @@ impl ClipEditor for FfmpegClipEditor {
             let info = inspect(&ffmpeg, &source)?;
             let edit = edit.clamped(info.duration_ms);
             // Without a change of the picture only the sound is made again: fast and lossless.
-            let encoder = if edit.keeps_picture(info.duration_ms) {
+            let limited = edit.max_megabytes > 0;
+            let encoder = if limited || edit.keeps_picture(info.duration_ms) {
                 None
             } else {
                 // The first call probes real encoders, which takes a moment.
@@ -669,9 +672,15 @@ impl ClipEditor for FfmpegClipEditor {
             };
             let begun = Instant::now();
             let part = temp_path(&destination);
-            let args = Self::arguments(&source, &edit, &info, encoder, &part)?;
-            let result = Self::run(&ffmpeg, args, edit.length_ms(), &progress, &cancel)
-                .and_then(|()| put_in_place(&part, &destination));
+            let made = if limited {
+                let encoder = || Self::encoder(&probe);
+                let files = (source.as_path(), part.as_path());
+                fit::render(&ffmpeg, encoder, files, &edit, &info, &progress, &cancel)
+            } else {
+                Self::arguments(&source, &edit, &info, encoder, &part)
+                    .and_then(|args| Self::run(&ffmpeg, args, edit.length_ms(), &progress, &cancel))
+            };
+            let result = made.and_then(|()| put_in_place(&part, &destination));
             tracing::info!(
                 clip = %label::clip(&source),
                 encoder,

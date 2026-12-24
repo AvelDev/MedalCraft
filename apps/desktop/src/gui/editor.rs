@@ -1,7 +1,8 @@
 //! Clip editor: the Slint globals hold the live values, this module turns them into a
 //! `ClipEdit`, keeps the undo history and stores the result.
 use super::{
-    AudioLane, CheckItem, Edit, Gui, MainWindow, TextItem, VolumeItem, model, player, text, with,
+    AudioLane, CheckItem, Edit, Fit, Gui, MainWindow, TextItem, VolumeItem, model, player, text,
+    with,
 };
 use medalcraft_capture::edit as media;
 use medalcraft_core::{
@@ -412,7 +413,11 @@ impl Gui {
         e.set_no_voice(true);
     }
 
-    fn live(&self) -> Option<ClipEdit> {
+    pub(super) fn editing_id(&self) -> Option<String> {
+        self.editing.as_ref().map(|e| e.id.clone())
+    }
+
+    pub(super) fn live(&self) -> Option<ClipEdit> {
         let editing = self.editing.as_ref()?;
         let e = self.ui.global::<Edit>();
         Some(read(&e, editing.current(), editing.duration_ms))
@@ -579,7 +584,7 @@ impl Gui {
         }
     }
 
-    /// A new clip with several tracks: which of them, and whether they stay apart.
+    /// A new clip: which of its tracks, whether they stay apart, and how large it may be.
     fn ask_about_tracks(&mut self) {
         let Some(live) = self.live() else { return };
         let e = self.ui.global::<Edit>();
@@ -588,7 +593,12 @@ impl Gui {
             on: sound(l.sound).is_some_and(|s| live.gain(s) > 0.0),
             name: l.name,
         });
-        e.set_outputs(model(outputs.collect()));
+        let outputs: Vec<CheckItem> = outputs.collect();
+        e.set_outputs(model(if outputs.len() > 1 {
+            outputs
+        } else {
+            Vec::new()
+        }));
         e.set_separate(false);
         self.dialog("copy-sound", Vec::new(), "", "");
     }
@@ -611,6 +621,7 @@ impl Gui {
             }
             edit.separate_tracks = e.get_separate();
         }
+        edit.max_megabytes = self.limit();
         let id = editing.id.clone();
         self.send(Command::SaveCopy {
             id,
@@ -634,11 +645,8 @@ impl Gui {
         if how == "copy" {
             self.viewer.pause();
             self.show_position();
-            if self.ui.global::<Edit>().get_lanes().row_count() > 1 {
-                self.ask_about_tracks();
-            } else {
-                self.save_copy();
-            }
+            self.ui.global::<Fit>().set_limit(0);
+            self.ask_about_tracks();
             return;
         }
         let edit = self.stored(&live);

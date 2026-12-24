@@ -1095,8 +1095,18 @@ async fn edits_are_rendered_for_files_copies_and_links() {
         unreachable!()
     };
     assert_ne!(path, clip.path);
-    assert_eq!(std::fs::read_to_string(path).unwrap(), "7-9");
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "7-9");
     assert!(clip.path.is_file(), "the original stays");
+
+    // With a limit it is another file, so the first one can still be used.
+    let id = clip.id.clone();
+    send(Command::PrepareLimited { id, megabytes: 10 }).await;
+    let e = next_event(&mut events, |e| matches!(e, EngineEvent::FileReady { .. })).await;
+    let EngineEvent::FileReady { path: small, .. } = e else {
+        unreachable!()
+    };
+    assert_ne!(small, path);
+    assert!(small.to_string_lossy().ends_with("(10 MB).mp4"));
 
     let (id, edit) = (clip.id.clone(), Box::new(edit));
     send(Command::SaveCopy { id, edit }).await;

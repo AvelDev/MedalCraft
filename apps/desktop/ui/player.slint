@@ -199,6 +199,13 @@ export component ClipView inherits Rectangle {
                         clicked => { App.act("cancel", Player.clip.id); }
                     }
                     if !root.picture: Btn {
+                        text: "Kopiuj z limitem";
+                        tip: "Na przykład do 10 MB, na czat";
+                        icon: Icons.gauge;
+                        enabled: Player.clip.progress < 0;
+                        clicked => { App.act("fit", Player.clip.id); }
+                    }
+                    if !root.picture: Btn {
                         text: "Edytuj";
                         icon: Icons.scissors;
                         clicked => { App.act("edit", Player.clip.id); }

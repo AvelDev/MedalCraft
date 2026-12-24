@@ -118,6 +118,11 @@ pub enum Command {
     },
     /// Ask for the finished file of a clip; answered with `EngineEvent::FileReady`.
     PrepareFile(String),
+    /// The same with a limit of the size.
+    PrepareLimited {
+        id: String,
+        megabytes: u32,
+    },
     /// Ask for a public link, uploading first if needed (`EngineEvent::LinkReady`).
     ShareClip(String),
     /// Cancel rendering and uploading of a clip.
@@ -673,6 +678,9 @@ impl Engine {
             Command::ImportClips(paths) => self.import(paths),
             Command::SaveCopy { id, edit } => self.save_copy(&id, *edit),
             Command::PrepareFile(id) => self.prepare(&id, Purpose::File),
+            Command::PrepareLimited { id, megabytes } => {
+                self.prepare_within(&id, Purpose::File, megabytes);
+            }
             Command::ShareClip(id) => self.share(&id),
             Command::CancelTransfer(id) => self.cancel_upload(&id).await,
             Command::RenameClip { id, title } => {
