@@ -5,7 +5,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const NAME: &str = "running";
+pub(crate) const NAME: &str = "running";
 const PANIC: &str = "panic";
 const EXCEPTION: &str = "exception ";
 

@@ -5,7 +5,7 @@ use chrono::{Datelike, NaiveDateTime, Timelike};
 use flate2::{Compression, Crc, write::DeflateEncoder};
 use std::{
     io::{self, Write},
-    path::Path,
+    path::{Path, PathBuf},
 };
 
 /// Goes through Discord without a subscription.
@@ -56,6 +56,72 @@ fn pack(part: &Part) -> io::Result<Vec<u8>> {
     let mut packed = DeflateEncoder::new(Vec::new(), Compression::default());
     packed.write_all(part.text.as_bytes())?;
     packed.finish()
+}
+
+const PREFIX: &str = "MedalCraft-raport-";
+/// Older reports go away.
+const KEPT: usize = 5;
+
+fn is_ours(name: &str) -> bool {
+    let time = name
+        .strip_prefix(PREFIX)
+        .and_then(|n| n.strip_suffix(".zip"));
+    time.is_some_and(|t| t.len() == 15 && t.bytes().all(|b| b.is_ascii_digit() || b == b'-'))
+}
+
+/// The oldest first.
+fn list(folder: &Path) -> Vec<PathBuf> {
+    let files = std::fs::read_dir(folder).into_iter().flatten().flatten();
+    let mut found: Vec<_> = files
+        .filter(|f| f.file_name().to_str().is_some_and(is_ours))
+        .filter(|f| f.file_type().is_ok_and(|t| t.is_file()))
+        .map(|f| f.path())
+        .collect();
+    found.sort();
+    found
+}
+
+/// Puts the parts in one file in this folder and returns its path.
+pub fn save(folder: &Path, parts: &[Part]) -> io::Result<PathBuf> {
+    save_at(folder, parts, chrono::Local::now().naive_local())
+}
+
+fn save_at(folder: &Path, parts: &[Part], now: NaiveDateTime) -> io::Result<PathBuf> {
+    let data = zip(parts, now)?;
+    std::fs::create_dir_all(folder)?;
+    let path = folder.join(format!("{PREFIX}{}.zip", now.format("%Y-%m-%d-%H%M")));
+    // Never half of a report under the right name.
+    let unfinished = path.with_extension("tmp");
+    let written = std::fs::write(&unfinished, data)
+        .and_then(|()| std::fs::rename(&unfinished, &path))
+        .inspect_err(|_| {
+            let _ = std::fs::remove_file(&unfinished);
+        });
+    written?;
+    let old = list(folder);
+    for path in &old[..old.len().saturating_sub(KEPT)] {
+        let _ = std::fs::remove_file(path);
+    }
+    tracing::info!(files = parts.len(), "report saved");
+    Ok(path)
+}
+
+/// Removes the logs and reports, and the folder when nothing else is there. Not for a folder
+/// in use.
+pub fn forget(folder: &Path) -> io::Result<()> {
+    let logs = files::list(folder).into_iter().map(|(path, _)| path);
+    let mut result = Ok(());
+    for path in logs
+        .chain(list(folder))
+        .chain([folder.join(crate::run::NAME)])
+    {
+        match std::fs::remove_file(path) {
+            Err(e) if e.kind() != io::ErrorKind::NotFound => result = Err(e),
+            _ => {}
+        }
+    }
+    let _ = std::fs::remove_dir(folder);
+    result
 }
 
 /// A plain ZIP without comments and attributes of the computer.
@@ -116,6 +182,32 @@ mod tests {
             name: name.into(),
             text: text.into(),
         }
+    }
+
+    #[test]
+    fn saves_and_forgets_only_its_own_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join("logs");
+        let day = chrono::NaiveDate::from_ymd_opt(2026, 12, 24).unwrap();
+        for minute in 0..8 {
+            let now = day.and_hms_opt(15, 30 + minute, 0).unwrap();
+            let path = save_at(&folder, &[part("a", "b")], now).unwrap();
+            let name = format!("MedalCraft-raport-2026-12-24-153{minute}.zip");
+            assert_eq!(path, folder.join(name));
+        }
+        assert_eq!(list(&folder).len(), KEPT);
+        assert_eq!(fs::read_dir(&folder).unwrap().count(), KEPT);
+        for name in ["running", "medalcraft-20261224-120000-abcdef-01.log"] {
+            fs::write(folder.join(name), "x").unwrap();
+        }
+        fs::write(folder.join("MedalCraft-raport-moje.zip"), "x").unwrap();
+        forget(&folder).unwrap();
+        let left: Vec<_> = fs::read_dir(&folder).unwrap().flatten().collect();
+        assert_eq!(left.len(), 1);
+        fs::remove_file(left[0].path()).unwrap();
+        forget(&folder).unwrap();
+        assert!(!folder.exists());
+        forget(&folder).unwrap();
     }
 
     #[test]

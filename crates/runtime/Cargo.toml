@@ -14,6 +14,7 @@ medalcraft-platform.workspace = true
 medalcraft-capture.workspace = true
 medalcraft-cloud.workspace = true
 medalcraft-engine.workspace = true
+medalcraft-logs.workspace = true
 async-trait = { workspace = true, optional = true }
 tokio.workspace = true
 tokio-util.workspace = true
@@ -21,6 +22,7 @@ tracing.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
+flate2.workspace = true
 
 [features]
 default = []

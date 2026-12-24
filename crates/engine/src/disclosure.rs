@@ -1,6 +1,7 @@
 //! Which settings may leave the computer in a report. A new field stays out of it until
 //! somebody adds it here.
-use medalcraft_core::config::Settings;
+use crate::EngineStatus;
+use medalcraft_core::{config::Settings, library::ClipKind};
 use std::{collections::BTreeMap, fmt::Debug, path::Path};
 
 type Shown = (&'static str, String);
@@ -72,6 +73,38 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
         ("ui.save_sound_volume", v(u.save_sound_volume)),
         ("ui.overlay", v(u.overlay)),
         ("ui.overlay_place", v(u.overlay_place)),
+    ]
+}
+
+/// What the application is doing and how much it holds. No game, clip, album or message.
+pub fn status(s: &EngineStatus) -> Vec<Shown> {
+    let clips = |kind| s.clips.iter().filter(|c| c.kind == kind).count();
+    let mib = |bytes: u64| format!("{} MiB", bytes >> 20);
+    let yes = |yes: bool| if yes { "yes" } else { "no" }.to_owned();
+    vec![
+        ("state", format!("{:?}", s.state())),
+        ("game", yes(s.game.is_some())),
+        ("evidence", format!("{:?}", s.game_why)),
+        ("encoder", format!("{:?}", s.encoder)),
+        ("audio tracks", s.audio_tracks.to_string()),
+        ("audio problem", yes(s.audio_problem.is_some())),
+        ("buffered", format!("{} s", s.buffered.as_secs())),
+        ("buffer", mib(s.buffer_bytes as u64)),
+        ("dropped packets", s.dropped_packets.to_string()),
+        ("being saved", s.saving.to_string()),
+        ("long recording", yes(s.recording.is_some())),
+        ("hotkeys that work", s.keys.len().to_string()),
+        ("hotkeys that do not", s.hotkey_problems.len().to_string()),
+        ("hotkeys by", format!("{:?}", s.hotkeys_by)),
+        ("library ready", yes(s.library_ready)),
+        ("clips", clips(ClipKind::Clip).to_string()),
+        ("recordings", clips(ClipKind::Recording).to_string()),
+        ("screenshots", clips(ClipKind::Screenshot).to_string()),
+        ("in the trash", s.trash.len().to_string()),
+        ("albums", s.albums.len().to_string()),
+        ("size of the clips", mib(s.usage.clips)),
+        ("size of the trash", mib(s.usage.trash)),
+        ("size of the work files", mib(s.usage.work)),
     ]
 }
 

@@ -3402,10 +3402,12 @@ name = "medalcraft-runtime"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "flate2",
  "medalcraft-capture",
  "medalcraft-cloud",
  "medalcraft-core",
  "medalcraft-engine",
+ "medalcraft-logs",
  "medalcraft-platform",
  "tempfile",
  "tokio",
