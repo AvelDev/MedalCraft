@@ -332,7 +332,13 @@ impl FsClipLibrary {
     pub fn new(root: impl Into<PathBuf>, ffmpeg: Option<Ffmpeg>) -> Result<Self> {
         let root = root.into();
         for dir in ["meta", "thumbs", "trash", "renders", RECORDINGS] {
-            std::fs::create_dir_all(root.join(META_DIR).join(dir))?;
+            std::fs::create_dir_all(root.join(META_DIR).join(dir)).map_err(|e| {
+                let message = format!("the clip folder: {e}");
+                match e.kind() {
+                    std::io::ErrorKind::PermissionDenied => Error::PermissionDenied(message),
+                    _ => Error::NotFound(message),
+                }
+            })?;
         }
         let library = Self {
             root,
@@ -1207,6 +1213,15 @@ impl ClipLibrary for FsClipLibrary {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_folder_that_cannot_be_used_is_named_as_the_reason() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("plik");
+        std::fs::write(&file, "").unwrap();
+        let error = FsClipLibrary::new(file.join("Klipy"), None).err().unwrap();
+        assert!(error.to_string().contains("the clip folder: "), "{error}");
+    }
 
     #[test]
     fn sanitizes_names() {

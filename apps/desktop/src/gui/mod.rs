@@ -63,6 +63,8 @@ use std::{
 slint::include_modules!();
 
 const TOAST_TIME: Duration = Duration::from_secs(7);
+/// How often a missing clip folder is looked for.
+const FOLDER_RETRY: Duration = Duration::from_secs(10);
 const MAX_NOTICES: usize = 30;
 const RECENT: usize = 12;
 
@@ -334,6 +336,10 @@ struct Gui {
     next_toast: i32,
     notices: Rc<VecModel<Notice>>,
     unread: i32,
+    /// The engine did not start, because the clip folder is missing.
+    no_folder: bool,
+    /// Why it did not start, as last told.
+    start_problem: Option<String>,
     /// A clip that was not saved while there was no window.
     unsaved: Option<String>,
     /// Bytes of the logs, read when the settings open.
@@ -356,11 +362,21 @@ impl Gui {
             Ok(services) => services,
             Err(e) => {
                 drop(guard);
-                let e = text::translate(&e.to_string());
+                let e = e.to_string();
+                self.no_folder = e.contains("the clip folder");
+                if self.no_folder {
+                    // A disk may come later than the start of the system.
+                    slint::Timer::single_shot(FOLDER_RETRY, || with(Gui::try_folder_again));
+                }
+                let e = text::translate(&e);
                 app.set_state_kind("error".into());
                 app.set_state_text("Nagrywanie niedostępne".into());
                 app.set_message(e.as_str().into());
                 self.tray_problem("Nagrywanie niedostępne");
+                self.refresh_library();
+                if self.start_problem.replace(e.clone()).as_ref() == Some(&e) {
+                    return false; // told already
+                }
                 if self.hidden {
                     // Windows takes messages only once the icon is there.
                     slint::Timer::single_shot(Duration::from_secs(3), move || {
@@ -372,6 +388,7 @@ impl Gui {
                 return false;
             }
         };
+        (self.no_folder, self.start_problem) = (false, None);
         let (engine, task) = medalcraft_engine::spawn(services, self.settings.clone());
         let mut status = engine.watch();
         tokio::spawn(async move {
@@ -401,6 +418,12 @@ impl Gui {
         self.viewer
             .set_ffmpeg(medalcraft_runtime::locate_ffmpeg(&self.settings).ok());
         true
+    }
+
+    fn try_folder_again(&mut self) {
+        if self.engine.is_none() && self.no_folder {
+            self.start_engine();
+        }
     }
 
     fn send(&self, command: Command) {
@@ -669,7 +692,7 @@ impl Gui {
         }
         let count = |f: &dyn Fn(&ClipRecord) -> bool| s.clips.iter().filter(|c| f(c)).count();
         lib.set_loading(!s.library_ready && self.engine.is_some());
-        lib.set_unavailable(s.library_problem.is_some());
+        lib.set_unavailable(self.no_folder || s.library_problem.is_some());
         lib.set_count_all(s.clips.len() as i32);
         lib.set_count_recordings(count(&|c| c.kind == ClipKind::Recording) as i32);
         lib.set_count_screenshots(count(&|c| c.kind == ClipKind::Screenshot) as i32);
@@ -2292,6 +2315,8 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         next_toast: 0,
         notices,
         unread: 0,
+        no_folder: false,
+        start_problem: None,
         unsaved: None,
         logs: 0,
         window_look: None,

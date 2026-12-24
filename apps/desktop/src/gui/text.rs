@@ -563,6 +563,11 @@ fn translate_cause(message: &str) -> String {
             "invalid state: the clip is being prepared or uploaded",
             "Ten klip jest właśnie przygotowywany albo wysyłany. Poczekaj na koniec albo to anuluj.",
         ),
+        ("not found: the clip folder", NO_FOLDER),
+        (
+            "permission denied: the clip folder",
+            "Brak prawa zapisu w folderze klipów. Wybierz inny w Ustawienia → Magazyn.",
+        ),
         ("not found: clip ", "Nie ma już tego klipu na dysku."),
         ("storage: a clip named ", "Inny klip ma już taką nazwę."),
         ("storage: album name is empty", "Wpisz nazwę albumu."),
