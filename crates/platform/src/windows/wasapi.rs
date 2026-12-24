@@ -50,7 +50,11 @@ fn output_device(test: Option<&str>) -> std::result::Result<Device, String> {
 }
 
 fn open_client(source: &AudioSource) -> std::result::Result<AudioClient, String> {
-    let e = |err: ::wasapi::WasapiError| err.to_string();
+    let e = |err: ::wasapi::WasapiError| match err {
+        // Its text has the name of the device, and this error goes to the logs.
+        ::wasapi::WasapiError::DeviceNotFound(_) => "the chosen device is not connected".into(),
+        err => err.to_string(),
+    };
     match source {
         AudioSource::SystemOutput => {
             let device = output_device(test_output().as_deref())?;
@@ -475,6 +479,14 @@ mod tests {
         let id = device.get_id().unwrap();
         let same = output_device(Some(&id)).unwrap();
         assert_eq!(same.get_id().unwrap(), id);
+    }
+
+    #[test]
+    fn a_missing_microphone_is_neither_named_nor_replaced() {
+        let _ = ::wasapi::initialize_mta();
+        let gone = AudioSource::Microphone("Tajna Żaba (USB)".into());
+        let error = open_client(&gone).err().expect("no such microphone");
+        assert!(!error.contains("Żaba"), "{error}");
     }
 
     /// Needs an audio output device; loopback works even when nothing is playing.

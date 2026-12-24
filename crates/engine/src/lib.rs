@@ -668,7 +668,11 @@ impl Engine {
                 if self.is_busy(&id) {
                     self.warn("the clip is being uploaded; rename it afterwards".into());
                 } else {
-                    let r = self.library.rename(&id, &title).await.map(|_| ());
+                    let r = self.library.rename(&id, &title).await.map(|new| {
+                        // The number of a clip belongs to its file.
+                        let (old, new) = (label::clip(&id), label::clip(&new.id));
+                        tracing::info!(%old, %new, "clip renamed");
+                    });
                     self.report(r, "cannot rename clip");
                 }
                 self.refresh_library().await;
@@ -938,7 +942,7 @@ impl Engine {
             (false, true) => {
                 let reason = match self.manual {
                     Some(false) => "asked by the user",
-                    _ => "no game",
+                    _ => "no game and no recording",
                 };
                 self.stop_capture(reason).await;
                 self.give_back_the_screen();
