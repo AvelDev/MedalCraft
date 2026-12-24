@@ -156,6 +156,9 @@ pub struct CaptureHealth {
     pub last_error: Option<String>,
     /// Concrete encoder/source description for UI (e.g. "ddagrab → h264_nvenc").
     pub pipeline: String,
+    /// Pictures the encoder repeated and left out to keep an even stream.
+    pub repeated: u64,
+    pub skipped: u64,
 }
 
 /// Native frame lifetime, device, fences and thread affinity stay inside the adapter.

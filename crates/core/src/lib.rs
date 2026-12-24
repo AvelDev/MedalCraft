@@ -9,6 +9,7 @@ pub mod detection;
 pub mod edit;
 pub mod error;
 pub mod hotkey;
+pub mod label;
 pub mod library;
 pub mod media;
 pub mod session;

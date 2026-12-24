@@ -1,6 +1,9 @@
 //! Runtime encoder probe. An encoder counts only after a real test encode succeeds:
 //! the name being compiled into FFmpeg does not prove a driver or device exists.
-use crate::{ffmpeg::Ffmpeg, host::HostOs};
+use crate::{
+    ffmpeg::{Ffmpeg, StderrTail},
+    host::HostOs,
+};
 use medalcraft_core::{
     Error, Result,
     media::Codec,
@@ -77,7 +80,7 @@ impl FfmpegEncoderProbe {
         }
     }
 
-    fn test_encode(ffmpeg: &Ffmpeg, backend: EncoderBackend, name: &str) -> bool {
+    fn test_encode(ffmpeg: &Ffmpeg, backend: EncoderBackend, name: &str) -> Result<()> {
         let mut cmd = ffmpeg.command();
         cmd.args(["-loglevel", "error", "-nostdin"]);
         if backend == EncoderBackend::Vaapi {
@@ -97,28 +100,32 @@ impl FfmpegEncoderProbe {
             cmd.args(["-pix_fmt", "yuv420p"]);
         }
         cmd.args(["-c:v", name, "-f", "null", "-"]);
-        let Ok(mut child) = cmd
+        let mut child = cmd
             .stdin(Stdio::null())
             .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-        else {
-            return false;
-        };
+            .stderr(Stdio::piped())
+            .spawn()?;
+        let tail = StderrTail::default();
+        let errors = child.stderr.take().map(|e| tail.spawn_reader(e));
         let deadline = Instant::now() + Duration::from_secs(15);
         loop {
             match child.try_wait() {
-                Ok(Some(status)) => return status.success(),
+                Ok(Some(status)) if status.success() => return Ok(()),
+                Ok(Some(_)) => break,
                 Ok(None) if Instant::now() < deadline => {
                     std::thread::sleep(Duration::from_millis(25));
                 }
                 _ => {
                     let _ = child.kill();
                     let _ = child.wait();
-                    return false;
+                    return Err(Error::backend("no answer"));
                 }
             }
         }
+        if let Some(errors) = errors {
+            let _ = errors.join();
+        }
+        Err(Error::backend(tail.summary().unwrap_or_default()))
     }
 
     fn probe(&self) -> Result<Vec<EncoderCapability>> {
@@ -131,6 +138,7 @@ impl FfmpegEncoderProbe {
                     continue;
                 };
                 if !available.contains(name) {
+                    tracing::debug!(name, "encoder is not in this ffmpeg");
                     continue;
                 }
                 let ffmpeg = self.ffmpeg.clone();
@@ -143,8 +151,9 @@ impl FfmpegEncoderProbe {
         }
         let mut caps: Vec<EncoderCapability> = Vec::new();
         for (backend, codec, job) in jobs {
-            if !job.join().unwrap_or(false) {
-                tracing::debug!(?backend, ?codec, "encoder failed runtime probe");
+            let works = job.join();
+            if let Err(e) = works.unwrap_or_else(|_| Err(Error::backend("probe panicked"))) {
+                tracing::info!(?backend, ?codec, error = %e, "encoder does not work here");
                 continue;
             }
             match caps.iter_mut().find(|c| c.backend == backend) {

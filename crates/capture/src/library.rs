@@ -283,12 +283,12 @@ impl FsClipLibrary {
         let mut path = self.root.clone();
         for part in id.split('/') {
             if part.is_empty() || part == "." || part == ".." || part.contains('\\') {
-                return Err(Error::NotFound(format!("clip {id}")));
+                return Err(Error::NotFound(format!("clip \"{id}\"")));
             }
             path.push(part);
         }
         if id.starts_with(META_DIR) {
-            return Err(Error::NotFound(format!("clip {id}")));
+            return Err(Error::NotFound(format!("clip \"{id}\"")));
         }
         Ok(path)
     }
@@ -347,7 +347,8 @@ impl FsClipLibrary {
     fn modify(&self, id: &str, change: impl FnOnce(&mut Sidecar)) -> Result<()> {
         let _guard = self.lock();
         let path = self.path_for(id)?;
-        let meta = std::fs::metadata(&path).map_err(|_| Error::NotFound(format!("clip {id}")))?;
+        let meta =
+            std::fs::metadata(&path).map_err(|_| Error::NotFound(format!("clip \"{id}\"")))?;
         let mut sidecar = self
             .read_sidecar(id)
             .unwrap_or_else(|| Self::foreign_sidecar(&path, &meta));
@@ -676,7 +677,7 @@ impl ClipLibrary for FsClipLibrary {
     async fn delete(&self, id: &str) -> Result<()> {
         let path = self.path_for(id)?;
         if !path.is_file() {
-            return Err(Error::NotFound(format!("clip {id}")));
+            return Err(Error::NotFound(format!("clip \"{id}\"")));
         }
         std::fs::remove_file(&path)?;
         let _ = std::fs::remove_file(self.meta_path(id));
@@ -697,7 +698,7 @@ impl ClipLibrary for FsClipLibrary {
         let _guard = self.lock();
         let path = self.path_for(id)?;
         if !path.is_file() {
-            return Err(Error::NotFound(format!("clip {id}")));
+            return Err(Error::NotFound(format!("clip \"{id}\"")));
         }
         let ext = path
             .extension()
@@ -832,7 +833,9 @@ impl ClipLibrary for FsClipLibrary {
         let path = self.path_for(id)?;
         if self.trash_path(id).exists() {
             // Never lose an older clip that was deleted under the same name.
-            return Err(Error::Storage(format!("{id} is already in the trash")));
+            return Err(Error::Storage(format!(
+                "clip \"{id}\" is already in the trash"
+            )));
         }
         self.modify(id, |s| {
             s.trashed_unix_ms = now_ms();
@@ -869,10 +872,10 @@ impl ClipLibrary for FsClipLibrary {
         let path = self.path_for(id)?;
         let trashed = self.trash_path(id);
         if !trashed.is_file() {
-            return Err(Error::NotFound(format!("trashed clip {id}")));
+            return Err(Error::NotFound(format!("trashed clip \"{id}\"")));
         }
         if path.exists() {
-            return Err(Error::Storage(format!("{id} already exists")));
+            return Err(Error::Storage(format!("clip \"{id}\" already exists")));
         }
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;

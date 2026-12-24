@@ -311,7 +311,15 @@ fn private(line: &[char], at: usize) -> Option<(String, usize)> {
 /// Our messages have names in quotes, so nothing in quotes stays.
 fn quoted(line: &[char], at: usize) -> Option<(String, usize)> {
     let close = |c: &char| *c == '"' || line[at] != '"' && *c == '”';
-    let length = line[at + 1..].iter().position(close)?;
+    let rest = &line[at + 1..];
+    let first = rest.iter().position(close)?;
+    let clean = first == 0 || placeholder(rest, 0) == Some(first);
+    // A name may have quotes too, so the last one closes it.
+    let length = if clean {
+        first
+    } else {
+        rest.iter().rposition(close)?
+    };
     let (inside, end) = (&line[at + 1..at + 1 + length], at + length + 2);
     let text = if inside.is_empty() {
         String::new()
@@ -611,6 +619,8 @@ mod tests {
                 "path: \"<path>\" (os error 3)",
             ),
             ("a \"\" b", "a \"\" b"),
+            ("clip \"a \"b\" c\" is gone", "clip \"<name>\" is gone"),
+            ("\"<path>\" x \"<name>\"", "\"<path>\" x \"<name>\""),
         ]);
     }
 

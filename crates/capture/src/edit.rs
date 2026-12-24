@@ -11,6 +11,7 @@ use medalcraft_core::{
     Error, Result,
     config::EncoderChoice,
     edit::{ClipEdit, ClipEditor, FADE_MS, RenderProgress, TextStyle},
+    label,
     media::{Clip, Codec, Sound, TrackId},
     video::{EncoderBackend, HardwareEncoder, select_encoder},
 };
@@ -20,7 +21,7 @@ use std::{
     path::{Path, PathBuf},
     process::Stdio,
     sync::{Arc, OnceLock},
-    time::Duration,
+    time::{Duration, Instant},
 };
 use tokio_util::sync::CancellationToken;
 
@@ -647,10 +648,20 @@ impl ClipEditor for FfmpegClipEditor {
                 // The first call probes real encoders, which takes a moment.
                 Some(Self::encoder(&probe)?)
             };
+            let begun = Instant::now();
             let part = destination.with_extension("part");
             let args = Self::arguments(&source, &edit, &info, encoder, &part)?;
             let result = Self::run(&ffmpeg, args, edit.length_ms(), &progress, &cancel)
                 .and_then(|()| Ok(std::fs::rename(&part, &destination)?));
+            tracing::info!(
+                clip = %label::clip(&source),
+                encoder,
+                length_ms = edit.length_ms(),
+                texts = edit.texts.len(),
+                ms = begun.elapsed().as_millis() as u64,
+                done = result.is_ok(),
+                "clip rendered"
+            );
             if let Err(e) = result {
                 let _ = std::fs::remove_file(&part);
                 return Err(e);

@@ -7,7 +7,10 @@ use std::{
     io::{BufRead, BufReader, Read},
     path::{Path, PathBuf},
     process::{Command, Stdio},
-    sync::{Arc, Mutex},
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicU64, Ordering},
+    },
 };
 
 pub const ENV_FFMPEG: &str = "MEDALCRAFT_FFMPEG";
@@ -83,7 +86,10 @@ impl Ffmpeg {
         if path.is_file() {
             Ok(Self { path })
         } else {
-            Err(Error::NotFound(format!("ffmpeg binary {}", path.display())))
+            Err(Error::NotFound(format!(
+                "ffmpeg binary \"{}\"",
+                path.display()
+            )))
         }
     }
 
@@ -129,6 +135,7 @@ impl Ffmpeg {
         if out.status.success() {
             Ok(out.stdout)
         } else {
+            tracing::debug!(code = out.status.code(), "ffmpeg refused");
             Err(Error::backend(stderr_excerpt(&out.stderr)))
         }
     }
@@ -181,13 +188,44 @@ pub fn stderr_excerpt(stderr: &[u8]) -> String {
 #[derive(Clone, Default)]
 pub struct StderrTail {
     lines: Arc<Mutex<VecDeque<String>>>,
+    /// From `-progress pipe:2`.
+    pub(crate) repeated: Arc<AtomicU64>,
+    pub(crate) skipped: Arc<AtomicU64>,
 }
+
+/// Lines that `-progress` writes between the messages.
+const PROGRESS: [&str; 11] = [
+    "frame",
+    "fps",
+    "bitrate",
+    "total_size",
+    "out_time_us",
+    "out_time_ms",
+    "out_time",
+    "dup_frames",
+    "drop_frames",
+    "speed",
+    "progress",
+];
 
 impl StderrTail {
     const MAX: usize = 12;
 
+    /// True for a line about the progress, which is no message.
+    fn note_progress(&self, line: &str) -> bool {
+        let Some((key, value)) = line.split_once('=') else {
+            return false;
+        };
+        match (key, value.trim().parse()) {
+            ("dup_frames", Ok(n)) => self.repeated.store(n, Ordering::Relaxed),
+            ("drop_frames", Ok(n)) => self.skipped.store(n, Ordering::Relaxed),
+            _ => {}
+        }
+        PROGRESS.contains(&key) || key.starts_with("stream_")
+    }
+
     pub fn spawn_reader<R: Read + Send + 'static>(&self, reader: R) -> std::thread::JoinHandle<()> {
-        let lines = Arc::clone(&self.lines);
+        let tail = self.clone();
         std::thread::Builder::new()
             .name("ffmpeg-stderr".into())
             .spawn(move || {
@@ -196,11 +234,11 @@ impl StderrTail {
                     .map_while(std::result::Result::ok)
                 {
                     let line = line.trim().to_owned();
-                    if line.is_empty() {
+                    if line.is_empty() || tail.note_progress(&line) {
                         continue;
                     }
                     tracing::debug!(target: "ffmpeg", "{line}");
-                    if let Ok(mut l) = lines.lock() {
+                    if let Ok(mut l) = tail.lines.lock() {
                         if l.len() == Self::MAX {
                             l.pop_front();
                         }
@@ -313,6 +351,18 @@ mod tests {
         if let Ok(ffmpeg) = Ffmpeg::locate(None) {
             ffmpeg.check().unwrap();
         }
+    }
+
+    #[test]
+    fn progress_is_no_message() {
+        let tail = StderrTail::default();
+        let text = "[nvenc] bad=thing\nframe=12\nstream_0_0_q=20.0\nout_time=N/A\n\
+                    dup_frames=3\ndrop_frames=4\nprogress=continue\n";
+        tail.spawn_reader(text.as_bytes()).join().unwrap();
+        assert_eq!(tail.summary().unwrap(), "[nvenc] bad=thing");
+        let counted = (&tail.repeated, &tail.skipped);
+        assert_eq!(counted.0.load(Ordering::Relaxed), 3);
+        assert_eq!(counted.1.load(Ordering::Relaxed), 4);
     }
 
     #[test]

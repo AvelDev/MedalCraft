@@ -4,6 +4,7 @@ use crate::{Engine, EngineEvent, Saved, now_unix_ms, policy};
 use medalcraft_core::{
     Error, Result,
     clock::SessionClock,
+    label,
     library::{ClipKind, ClipLibrary, ClipMetadata},
     media::{Clip, EncodedPacket, RecordingRequest, StreamRecorder},
 };
@@ -89,6 +90,7 @@ fn metadata(label: &Mutex<Option<String>>, created_unix_ms: u64) -> ClipMetadata
 
 impl Engine {
     pub(crate) fn on_packet(&mut self, packet: EncodedPacket) {
+        self.counters.packet(&packet);
         if let Some(r) = &mut self.recording {
             r.push(&packet);
         }
@@ -230,7 +232,12 @@ impl Engine {
         let Some(recording) = self.recording.take() else {
             return;
         };
-        tracing::info!(?reason, "recording ends");
+        tracing::info!(
+            ?reason,
+            seconds = recording.started.elapsed().as_secs(),
+            bytes = recording.bytes.load(Ordering::Relaxed),
+            "recording ends"
+        );
         self.status.recording = None;
         self.status.saving += 1;
         self.finishing.insert(recording.id);
@@ -311,7 +318,8 @@ impl Engine {
     }
 
     pub(crate) fn recording_failed(&mut self, message: String) {
-        tracing::error!(%message, "recording failed");
+        let message_only = label::without_names(&message);
+        tracing::error!(message = %message_only, "recording failed");
         self.emit(EngineEvent::RecordingFailed(message));
     }
 
@@ -338,6 +346,7 @@ impl Engine {
         if left.is_empty() {
             return;
         }
+        tracing::info!(files = left.len(), "recordings to repair");
         let (recorder, library, tx) = (
             Arc::clone(&self.recorder),
             Arc::clone(&self.library),
@@ -351,7 +360,8 @@ impl Engine {
                 let before = size(&path);
                 tokio::time::sleep(Duration::from_millis(500)).await;
                 if size(&path) != before {
-                    tracing::info!(path = %path.display(), "recording in use; left alone");
+                    let clip = label::clip(&path);
+                    tracing::info!(%clip, "recording in use; left alone");
                     continue;
                 }
                 let (worker, file) = (Arc::clone(&recorder), path.clone());
@@ -370,7 +380,8 @@ impl Engine {
                         let _ = tx.send(Saved::Recovered(record)).await;
                     }
                     Err(e) => {
-                        tracing::warn!(path = %path.display(), error = %e, "recording not recovered");
+                        let clip = label::clip(&path);
+                        tracing::warn!(%clip, error = %e, "recording not recovered");
                     }
                 }
             }

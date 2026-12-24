@@ -319,6 +319,9 @@ async fn dispatch(
                         output.clone(),
                     ) {
                         Ok(t) => {
+                            let (rate, channels) = (packet.sample_rate, packet.channels);
+                            let track = packet.track.0;
+                            tracing::debug!(track, rate, channels, "audio encoder started");
                             slot.insert(t);
                         }
                         Err(e) => {

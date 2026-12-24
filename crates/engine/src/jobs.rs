@@ -140,7 +140,7 @@ impl Engine {
     /// Render `edit` of a clip into a new clip of the library.
     pub(crate) fn save_copy(&mut self, id: &str, edit: ClipEdit) {
         let Some(clip) = self.clip(id) else {
-            self.warn(format!("clip {id} not found"));
+            self.warn(format!("clip \"{id}\" not found"));
             return;
         };
         let metadata = ClipMetadata {
@@ -177,7 +177,7 @@ impl Engine {
     /// Produce the file that represents the clip outside the library.
     pub(crate) fn prepare(&mut self, id: &str, purpose: Purpose) {
         let Some(clip) = self.clip(id) else {
-            self.warn(format!("clip {id} not found"));
+            self.warn(format!("clip \"{id}\" not found"));
             return;
         };
         if self.is_rendering(id) {
@@ -231,7 +231,7 @@ impl Engine {
     /// Public link: reuse it, create it for an uploaded clip, or upload first.
     pub(crate) fn share(&mut self, id: &str) {
         let Some(clip) = self.clip(id) else {
-            self.warn(format!("clip {id} not found"));
+            self.warn(format!("clip \"{id}\" not found"));
             return;
         };
         if let Some(url) = clip.link {
@@ -302,17 +302,19 @@ impl Engine {
                 result: Ok(record), ..
             } => {
                 self.refresh_library().await;
+                crate::note_saved("import", &record);
                 self.emit(EngineEvent::ClipImported(record));
             }
             Job::Imported {
                 file,
                 result: Err(e),
-            } => self.warn(format!("cannot import {file}: {e}")),
+            } => self.warn(format!("cannot import \"{file}\": {e}")),
             Job::Copied { source, result } => {
                 self.renders.retain(|r| r.clip_id != source);
                 match result {
                     Ok(record) => {
                         self.refresh_library().await;
+                        crate::note_saved("copy", &record);
                         self.emit(EngineEvent::CopySaved(record));
                     }
                     Err(Error::Cancelled) => {}

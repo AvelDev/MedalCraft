@@ -4,7 +4,9 @@
 //! saves and a health tick. State is published through a `watch` channel and discrete
 //! notifications through a `broadcast` channel, so any number of front-ends can attach.
 pub mod config;
+pub mod disclosure;
 mod jobs;
+mod journal;
 pub mod policy;
 mod recording;
 mod screen;
@@ -21,6 +23,7 @@ use medalcraft_core::{
     detection::{Evidence, GameDetector, GameEvent, ProcessInfo, Unsure},
     edit::{ClipEdit, ClipEditor},
     hotkey::{Hotkey, HotkeyAction, HotkeyEvent, HotkeyOwner, HotkeyService},
+    label,
     library::{ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord},
     media::{Clip, ClipMuxer, EncodedPacket, ProcessIdentity, StreamRecorder, TrackId},
     video::{
@@ -327,6 +330,7 @@ pub struct Engine {
     /// Screenshots being taken.
     grabbing: usize,
     recording: Option<Recording>,
+    counters: journal::Counters,
     storage: storage::Watch,
     /// Recordings started so far; the number is their id.
     recordings: u64,
@@ -377,6 +381,15 @@ fn now_unix_ms() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| d.as_millis() as u64)
+}
+
+fn note_saved(what: &str, record: &ClipRecord) {
+    tracing::info!(
+        clip = %label::clip(&record.path),
+        size = record.size_bytes,
+        length_ms = record.duration_ms,
+        "{what} saved"
+    );
 }
 
 fn finished(state: &CloudState) -> usize {
@@ -440,6 +453,7 @@ impl Engine {
             screen: screen::Screen::new(services.screen),
             grabbing: 0,
             recording: None,
+            counters: journal::Counters::default(),
             storage: storage::Watch::default(),
             recordings: 0,
             finishing: HashSet::new(),
@@ -558,9 +572,10 @@ impl Engine {
                 Wake::Tick => self.on_tick().await,
             }
         }
+        tracing::info!("the engine stops");
         self.set_state(EngineState::Stopping);
         self.hotkeys.stop();
-        self.stop_capture().await;
+        self.stop_capture("the engine stops").await;
         self.screen.close_for_good();
         self.end_recording_for_good().await;
         self.finish_saves().await;
@@ -572,9 +587,11 @@ impl Engine {
             u.shutdown().await;
         }
         self.set_state(EngineState::Idle);
+        tracing::info!("the engine stopped");
     }
 
     async fn handle(&mut self, command: Command) {
+        tracing::info!("command: {}", journal::command(&command));
         match command {
             Command::StartCapture => {
                 self.manual = Some(true);
@@ -686,7 +703,7 @@ impl Engine {
     }
 
     fn warn(&mut self, message: String) {
-        tracing::warn!("{message}");
+        tracing::warn!("{}", label::without_names(&message));
         self.status.warning = Some(message.clone());
         self.emit(EngineEvent::Warning(message));
     }
@@ -735,6 +752,7 @@ impl Engine {
             }
             _ if generation != self.uploads_generation => {}
             Ok(sink) => {
+                tracing::info!(on = sink.is_some(), "cloud uploads");
                 self.finished_uploads = sink.as_ref().map_or(0, |s| finished(&s.state()));
                 self.uploads = sink;
             }
@@ -775,6 +793,9 @@ impl Engine {
                     keys.clear();
                 }
                 keys.retain(|(a, _)| failed.iter().all(|(f, _)| f != a));
+                for (action, key) in &keys {
+                    tracing::info!(?action, key, "hotkey registered");
+                }
                 for (action, message) in failed {
                     tracing::warn!(?action, %message, "hotkey unavailable");
                     if action == HotkeyAction::SaveClip {
@@ -814,13 +835,17 @@ impl Engine {
                 self.publish();
             }
             HotkeyEvent::Assigned { configurable, keys } => {
-                tracing::info!(?keys, "the desktop assigned the hotkeys");
+                for (action, key) in &keys {
+                    tracing::info!(?action, key, "hotkey assigned by the desktop");
+                }
+                tracing::info!(keys = keys.len(), "the desktop answered about the hotkeys");
                 self.status.hotkeys_by = HotkeyOwner::Desktop { configurable };
                 self.status.hotkey_error = None;
                 self.show_keys(keys);
                 self.publish();
             }
             HotkeyEvent::Unavailable(message) => {
+                tracing::warn!(%message, "no hotkeys");
                 self.no_hotkeys(message, true);
                 self.publish();
             }
@@ -828,6 +853,7 @@ impl Engine {
     }
 
     async fn press(&mut self, action: HotkeyAction) {
+        tracing::info!(?action, "hotkey");
         match action {
             HotkeyAction::SaveClip => self.save_clip(None),
             HotkeyAction::TakeScreenshot => self.take_screenshot(),
@@ -874,6 +900,10 @@ impl Engine {
         self.refresh_usage();
         tracing::debug!(
             clips = self.status.clips.len(),
+            trash = self.status.trash.len(),
+            albums = self.status.albums.len(),
+            clips_mb = self.status.usage.clips / 1_000_000,
+            free_mb = self.status.usage.free / 1_000_000,
             ms = started.elapsed().as_millis() as u64,
             "library refreshed"
         );
@@ -906,7 +936,11 @@ impl Engine {
                 }
             }
             (false, true) => {
-                self.stop_capture().await;
+                let reason = match self.manual {
+                    Some(false) => "asked by the user",
+                    _ => "no game",
+                };
+                self.stop_capture(reason).await;
                 self.give_back_the_screen();
                 self.emit(EngineEvent::CaptureStopped);
             }
@@ -934,7 +968,9 @@ impl Engine {
             }
             _ => encoder.capabilities(),
         }?;
-        tracing::debug!(?caps, "encoder probe finished");
+        for c in &caps {
+            tracing::info!(backend = ?c.backend, codecs = ?c.codecs, "encoder works");
+        }
         self.encoder_caps = Some(caps.clone());
         Ok(caps)
     }
@@ -951,6 +987,14 @@ impl Engine {
         )?;
         let game = self.current_game().cloned();
         let s = &self.settings;
+        tracing::info!(
+            ?backend,
+            ?codec,
+            wanted = ?s.capture.encoder,
+            game = game.as_ref().map(|g| label::game(&g.name).to_string()),
+            "capture starts"
+        );
+        let begun = Instant::now();
         let mut config = VideoConfig {
             target: policy::video_target(s, game.as_ref(), self.screen.is_needed()),
             width: s.capture.width,
@@ -1000,6 +1044,7 @@ impl Engine {
         let audio_caps = self.audio_caps().cloned();
         let routes = policy::audio_routes(&self.settings, game.as_ref(), audio_caps.as_ref());
         self.status.audio_tracks = 0;
+        tracing::info!(tracks = %journal::routes(&routes), "sound");
         let mut tracks: Vec<TrackId> = routes.iter().map(|r| r.track).collect();
         if policy::everything_is_heard(&self.settings, &routes) {
             let why = if game.is_none() {
@@ -1024,6 +1069,12 @@ impl Engine {
                 }
             }
         }
+        tracing::debug!(
+            target = %journal::target(&config.target),
+            size = %format_args!("{}x{}", config.width, config.height),
+            fps = config.fps,
+            "session"
+        );
         self.session = Some(Session {
             cancel,
             packets: rx,
@@ -1035,6 +1086,12 @@ impl Engine {
             resumed: Instant::now(),
         });
         let pipeline = self.video.health().pipeline;
+        self.counters = journal::Counters::default();
+        tracing::info!(
+            %pipeline,
+            ms = begun.elapsed().as_millis() as u64,
+            "capture started"
+        );
         self.status.pipeline = pipeline.clone();
         self.status.encoder = Some(backend);
         self.status.game = game.map(|g| g.name);
@@ -1069,10 +1126,15 @@ impl Engine {
         Ok(())
     }
 
-    async fn stop_capture(&mut self) {
+    async fn stop_capture(&mut self, reason: &str) {
         let Some(mut session) = self.session.take() else {
             return;
         };
+        tracing::info!(
+            reason,
+            seconds = session.started.elapsed().as_secs(),
+            "capture stops"
+        );
         session.cancel.cancel();
         if let Err(e) = self.audio.stop().await {
             tracing::warn!(error = %e, "audio stop");
@@ -1100,6 +1162,7 @@ impl Engine {
         let Some(session) = &mut self.session else {
             return Ok(());
         };
+        tracing::info!(to = %journal::target(&target), "switching the video source");
         session.video.target = target;
         if let Err(e) = self.video.stop().await {
             tracing::warn!(error = %e, "video stop");
@@ -1123,6 +1186,9 @@ impl Engine {
         let Some(session) = &mut self.session else {
             return;
         };
+        if session.lost.is_none() {
+            tracing::info!(%message, "the picture ended");
+        }
         let lost = *session.lost.get_or_insert_with(Instant::now);
         let window = matches!(session.video.target, CaptureTarget::Window(_));
         // What the user chose has no substitute.
@@ -1195,8 +1261,9 @@ impl Engine {
 
     async fn fault(&mut self, message: String) {
         tracing::error!(%message, "capture fault");
-        self.stop_capture().await;
+        self.stop_capture("fault").await;
         self.restart_at = Some(Instant::now() + self.backoff);
+        tracing::info!(seconds = self.backoff.as_secs(), "trying again later");
         self.backoff = (self.backoff * 2).min(MAX_BACKOFF);
         self.status.last_error = Some(message.clone());
         self.status.state = Some(EngineState::Faulted(message.clone()));
@@ -1207,6 +1274,7 @@ impl Engine {
     async fn on_tick(&mut self) {
         self.watch_recording().await;
         self.watch_storage().await;
+        self.summary();
         if let Some(session) = &mut self.session {
             let health = self.video.health();
             if !health.running {
@@ -1271,12 +1339,12 @@ impl Engine {
             return;
         }
         let game = self.games.remove(at);
-        tracing::info!(game = %game.name, "another game is in front");
+        tracing::info!(game = %label::game(&game.name), "another game is in front");
         self.status.game = Some(game.name.clone());
         self.last_game = Some(game.clone());
         self.games.push(game);
         if self.session.is_some() && self.follows_the_game() {
-            self.stop_capture().await;
+            self.stop_capture("another game").await;
         }
         self.reconcile().await;
     }
@@ -1284,7 +1352,15 @@ impl Engine {
     async fn on_game_event(&mut self, event: GameEvent) {
         match event {
             GameEvent::GameStarted(game) => {
-                tracing::info!(game = %game.name, pid = game.identity.pid, "game detected");
+                tracing::info!(
+                    game = %label::game(&game.name),
+                    program = %label::program(&game.file),
+                    why = ?game.why,
+                    runtime = ?game.runtime,
+                    graphics = ?game.graphics,
+                    window = game.window.is_some(),
+                    "game detected"
+                );
                 self.emit(EngineEvent::GameDetected(game.name.clone()));
                 self.games.retain(|g| g.identity != game.identity);
                 self.games.push(game.clone());
@@ -1296,14 +1372,14 @@ impl Engine {
                 }
                 self.status.game = Some(game.name);
                 if self.session.is_some() && self.follows_the_game() {
-                    self.stop_capture().await;
+                    self.stop_capture("another game").await;
                 }
                 self.restart_at = None;
                 self.reconcile().await;
             }
             GameEvent::GameExited(identity) => {
                 if let Some(game) = self.games.iter().find(|g| g.identity == identity) {
-                    tracing::info!(game = %game.name, "game exited");
+                    tracing::info!(game = %label::game(&game.name), "game exited");
                     self.emit(EngineEvent::GameExited(game.name.clone()));
                 }
                 let current = self.current_game().is_some_and(|g| g.identity == identity);
@@ -1313,7 +1389,7 @@ impl Engine {
                 if current && let Some(next) = self.current_game().cloned() {
                     self.last_game = Some(next);
                     if self.session.is_some() && self.follows_the_game() {
-                        self.stop_capture().await;
+                        self.stop_capture("another game").await;
                     }
                 }
                 if self.games.is_empty() && self.status.consent == Consent::Refused {
@@ -1327,6 +1403,8 @@ impl Engine {
                     .await;
             }
             GameEvent::WindowChanged(game) => {
+                let window = game.window.is_some();
+                tracing::debug!(game = %label::game(&game.name), window, "window changed");
                 if let Some(g) = self.games.iter_mut().find(|g| g.identity == game.identity) {
                     *g = game;
                 }
@@ -1339,17 +1417,19 @@ impl Engine {
                 for new in self.status.unsure.iter().filter(|u| !old.contains(u)) {
                     // Asked before and not answered: it waits in the settings.
                     if self.settings.detection.clone().ask(&new.file) {
-                        tracing::info!(program = %new.file, "it may be a game; asking");
+                        tracing::info!(program = %label::program(&new.file), "it may be a game; asking");
                         self.emit(EngineEvent::GameUnsure(new.clone()));
                     }
                 }
             }
             GameEvent::ForegroundChanged(Some(front)) => self.on_foreground(&front).await,
-            GameEvent::ForegroundChanged(None) | GameEvent::RescanRequired => {}
+            GameEvent::ForegroundChanged(None) => {}
+            GameEvent::RescanRequired => tracing::warn!("the list of programs was lost"),
         }
     }
 
     fn save_failed(&mut self, message: String) {
+        tracing::warn!("{}", label::without_names(&message));
         self.status.last_error = Some(message.clone());
         self.emit(EngineEvent::SaveFailed(message));
         self.publish();
@@ -1395,11 +1475,25 @@ impl Engine {
             self.save_tx.clone(),
         );
         let options = policy::mux_options(&self.settings);
-        tracing::info!(path = %destination.display(), seconds, "saving clip");
+        let label = label::clip(&destination);
+        tracing::info!(clip = %label, seconds, bytes, packets = packets.len(), "saving clip");
         tokio::spawn(async move {
+            let begun = Instant::now();
             let result = async {
                 let clip = muxer.write(packets, destination, options).await?;
-                library.add(&clip, metadata).await
+                let write_ms = begun.elapsed().as_millis() as u64;
+                let length_ms = clip.duration.as_millis() as u64;
+                let record = library.add(&clip, metadata).await?;
+                tracing::info!(
+                    clip = %label,
+                    length_ms,
+                    tracks = record.audio_tracks,
+                    size = record.size_bytes,
+                    write_ms,
+                    library_ms = begun.elapsed().as_millis() as u64 - write_ms,
+                    "clip saved"
+                );
+                Ok(record)
             }
             .await;
             let _ = tx.send(Saved::Clip(result)).await;
@@ -1414,7 +1508,7 @@ impl Engine {
             Saved::Clip(result) => result,
             Saved::Recording(Ok(record)) => {
                 self.tidy_soon();
-                tracing::info!(path = %record.path.display(), "recording saved");
+                note_saved("recording", &record);
                 self.status.last_clip = Some(record.clone());
                 self.emit(EngineEvent::RecordingSaved(record));
                 self.refresh_library().await;
@@ -1427,7 +1521,7 @@ impl Engine {
                 self.grabbing = self.grabbing.saturating_sub(1);
                 match result {
                     Ok(record) => {
-                        tracing::info!(path = %record.path.display(), "screenshot saved");
+                        note_saved("screenshot", &record);
                         self.emit(EngineEvent::ScreenshotSaved(record));
                         self.refresh_library().await;
                         self.publish();
@@ -1440,6 +1534,7 @@ impl Engine {
                 return;
             }
             Saved::Recovered(record) => {
+                note_saved("recovered recording", &record);
                 self.emit(EngineEvent::RecordingRecovered(record));
                 self.refresh_library().await;
                 self.publish();
@@ -1450,14 +1545,13 @@ impl Engine {
         self.tidy_soon();
         match result {
             Ok(record) => {
-                tracing::info!(path = %record.path.display(), "clip saved");
                 self.status.last_clip = Some(record.clone());
                 self.emit(EngineEvent::ClipSaved(record));
                 self.refresh_library().await;
             }
             Err(e) => {
                 let message = format!("clip export failed: {e}");
-                tracing::error!(%message);
+                tracing::error!("{}", label::without_names(&message));
                 self.status.last_error = Some(message.clone());
                 self.emit(EngineEvent::SaveFailed(message));
             }
@@ -1524,6 +1618,9 @@ impl Engine {
             self.warn(format!("settings rejected: {e}"));
             return;
         }
+        for change in disclosure::changes(&self.settings, &settings) {
+            tracing::info!("setting {change}");
+        }
         let old = std::mem::replace(&mut self.settings, settings);
         if old.clips.hotkey != self.settings.clips.hotkey || old.hotkeys != self.settings.hotkeys {
             self.register_hotkeys();
@@ -1563,7 +1660,7 @@ impl Engine {
             self.encoder_caps = None;
         }
         if self.session.is_some() && policy::capture_changed(&old, &self.settings) {
-            self.stop_capture().await;
+            self.stop_capture("changed settings").await;
         }
         self.restart_at = None;
         self.reconcile().await;

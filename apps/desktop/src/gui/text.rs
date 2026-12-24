@@ -689,15 +689,15 @@ mod tests {
     #[test]
     fn translates_known_warnings_only() {
         assert_eq!(
-            translate("cannot import a.mp4: format error: no video"),
-            "Nie zaimportowano pliku a.mp4: Plik jest uszkodzony albo nie zawiera obrazu."
+            translate("cannot import \"a.mp4\": format error: no video"),
+            "Nie zaimportowano pliku \"a.mp4\": Plik jest uszkodzony albo nie zawiera obrazu."
         );
         let full = if cfg!(windows) { 112 } else { 28 };
         assert_eq!(
             translate(&format!(
-                "cannot import a.mkv: I/O: There is not enough space (os error {full})"
+                "cannot import \"a.mkv\": I/O: There is not enough space (os error {full})"
             )),
-            "Nie zaimportowano pliku a.mkv: Na dysku brakuje miejsca."
+            "Nie zaimportowano pliku \"a.mkv\": Na dysku brakuje miejsca."
         );
         assert_eq!(
             translate("nothing to save yet: invalid state: replay buffer has no video yet"),

@@ -24,7 +24,7 @@ use medalcraft_core::{
 use std::{
     io::{Read, Write},
     process::{Child, ChildStdin, Stdio},
-    sync::{Arc, Mutex},
+    sync::{Arc, Mutex, atomic::Ordering},
     thread::JoinHandle,
     time::{Duration, Instant},
 };
@@ -390,8 +390,10 @@ pub fn build_args(
         first,
     )?;
     let mut args: Vec<String> = ["-loglevel", "warning", "-nostats"]
-        .iter()
-        .map(|s| s.to_string())
+        .into_iter()
+        // Counts repeated and lost pictures.
+        .chain(["-progress", "pipe:2", "-stats_period", "10"])
+        .map(String::from)
         .collect();
     if config.encoder.backend == EncoderBackend::Vaapi {
         args.extend(["-vaapi_device".into(), VAAPI_DEVICE.into()]);
@@ -442,6 +444,19 @@ pub(crate) fn picture_args(
     args.extend(["-an", "-frames:v", "1", "-vf", filter, "-c:v", "png"].map(String::from));
     args.extend(["-f", "image2pipe", "pipe:1"].map(String::from));
     Ok(args)
+}
+
+/// The arguments without the name of the game.
+fn without_program(args: &[String]) -> String {
+    let args = args.join(" ");
+    let Some((before, after)) = args.split_once("window_exe=") else {
+        return args;
+    };
+    // A colon in the name has a backslash before it.
+    let mut last = ' ';
+    let end = after.find(|c| c == ':' && std::mem::replace(&mut last, c) != '\\');
+    let rest = end.map_or("", |end| &after[end..]);
+    format!("{before}window_exe=<game>{rest}")
 }
 
 /// Converts demuxed PES packets into session-clock `EncodedPacket`s.
@@ -586,6 +601,7 @@ pub struct FfmpegVideoCapturer {
     display: Option<DisplayResolver>,
     pictures: Option<Arc<dyn Pictures>>,
     health: Arc<Mutex<CaptureHealth>>,
+    progress: StderrTail,
     running: Option<Running>,
 }
 
@@ -599,6 +615,7 @@ impl FfmpegVideoCapturer {
             display: None,
             pictures: None,
             health: Arc::new(Mutex::new(CaptureHealth::default())),
+            progress: StderrTail::default(),
             running: None,
         }
     }
@@ -708,6 +725,14 @@ fn reader_loop(
             _ => break None,
         }
     };
+    let frames = health.lock().map_or(0, |h| h.frames);
+    tracing::info!(
+        code = status.and_then(|s| s.code()),
+        asked = stop.is_cancelled(),
+        frames,
+        dropped = forwarder.dropped,
+        "ffmpeg of the picture ended"
+    );
     if let Ok(mut h) = health.lock() {
         h.running = false;
         let failed = status.is_some_and(|s| !s.success());
@@ -763,7 +788,7 @@ impl VideoCapturer for FfmpegVideoCapturer {
         let first = pictures.as_ref().map(|(_, first)| first);
         let (args, pipeline) = build_args(&config, self.os, display, first)?;
         tracing::info!(%pipeline, "starting video capture");
-        tracing::debug!(?args, "ffmpeg video arguments");
+        tracing::debug!("ffmpeg {}", without_program(&args));
         let mut child = self
             .ffmpeg
             .command()
@@ -780,12 +805,12 @@ impl VideoCapturer for FfmpegVideoCapturer {
         tail.spawn_reader(stderr);
         let child = Arc::new(Mutex::new(Some(child)));
         let stop = cancel.child_token();
+        self.progress = tail.clone();
         self.set_health(|h| {
             *h = CaptureHealth {
                 running: true,
-                frames: 0,
-                last_error: None,
                 pipeline: pipeline.clone(),
+                ..CaptureHealth::default()
             };
         });
 
@@ -876,7 +901,11 @@ impl VideoCapturer for FfmpegVideoCapturer {
     }
 
     fn health(&self) -> CaptureHealth {
-        self.health.lock().map(|h| h.clone()).unwrap_or_default()
+        CaptureHealth {
+            repeated: self.progress.repeated.load(Ordering::Relaxed),
+            skipped: self.progress.skipped.load(Ordering::Relaxed),
+            ..self.health.lock().map(|h| h.clone()).unwrap_or_default()
+        }
     }
 }
 
@@ -931,6 +960,22 @@ mod tests {
         assert_eq!(fit_within((1920, 1080), (1920, 1080)), (1920, 1080));
         assert_eq!(fit_within((1280, 720), (1920, 1080)), (1280, 720));
         assert_eq!(fit_within((2560, 1440), (0, 0)), (2560, 1440));
+    }
+
+    #[test]
+    fn the_name_of_the_game_is_not_shown() {
+        for name in ["Tajna gra.exe", "Tajna: gra (x64).exe", "gra' tajna,\\.exe"] {
+            let target = CaptureTarget::Window(name.into());
+            let c = config(target, EncoderBackend::Nvenc, 1920, 1080);
+            let (args, label) = build_args(&c, HostOs::Windows, None, None).unwrap();
+            let shown = without_program(&args);
+            assert!(
+                !shown.contains("ajna") && !label.contains("ajna"),
+                "{shown}"
+            );
+            let rest = "gfxcapture=window_exe=<game>:max_framerate=60";
+            assert!(shown.contains(rest) && shown.ends_with("pipe:1"), "{shown}");
+        }
     }
 
     #[test]

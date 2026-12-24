@@ -13,7 +13,7 @@ use crate::{
     },
 };
 use medalcraft_core::{
-    Error, Result,
+    Error, Result, label,
     media::{Clip, Codec, EncodedPacket, MuxOptions, RecordingRequest, StreamRecorder, TrackId},
 };
 use std::{
@@ -342,7 +342,8 @@ impl StreamRecorder for FfmpegRecorder {
                     .bytes
                     .fetch_add(p.data.len() as u64, Ordering::Relaxed);
                 if let Some(old) = part.take_if(|part| part.ends_before(&p)) {
-                    tracing::info!(path = %old.path.display(), "the recording goes on in a new file");
+                    let file = label::clip(&old.path);
+                    tracing::info!(%file, "the recording goes on in a new file");
                     waiting.tracks = old.tracks.iter().skip(1).map(|t| t.0).collect();
                     // FFmpeg finishes the old file while the new one is written.
                     let (ffmpeg, finished) = (self.ffmpeg.clone(), Arc::clone(&request.finished));

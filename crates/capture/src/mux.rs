@@ -12,7 +12,7 @@ use crate::{
 use async_trait::async_trait;
 pub use medalcraft_core::media::ClipMuxer;
 use medalcraft_core::{
-    Error, Result,
+    Error, Result, label,
     media::{Clip, Codec, EncodedPacket, MuxOptions, Sound, TrackId},
 };
 use std::{
@@ -20,7 +20,7 @@ use std::{
     io::Write,
     path::{Path, PathBuf},
     process::Stdio,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 /// Offset added after rebasing so PCR (which runs ahead of DTS) stays non-negative.
@@ -286,6 +286,7 @@ fn mux_blocking(
     options: &MuxOptions,
 ) -> Result<Clip> {
     let tracks = plan(packets)?.tracks;
+    let begun = Instant::now();
     if let Some(parent) = destination.parent() {
         std::fs::create_dir_all(parent)?;
     }
@@ -306,6 +307,7 @@ fn mux_blocking(
             .map_err(|e| Error::backend(format!("ffmpeg stdin: {e}")))
     });
     drop(stdin);
+    let fed = begun.elapsed();
     let status = child.wait()?;
     if let Some(t) = stderr_thread {
         let _ = t.join();
@@ -328,6 +330,15 @@ fn mux_blocking(
             })))
         }
     };
+    tracing::debug!(
+        clip = %label::clip(destination),
+        packets = packets.len(),
+        tracks = tracks.len(),
+        fed_ms = fed.as_millis() as u64,
+        all_ms = begun.elapsed().as_millis() as u64,
+        code = status.code(),
+        "clip written"
+    );
     if result.is_err() {
         let _ = std::fs::remove_file(&temp);
     }

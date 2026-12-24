@@ -1,0 +1,169 @@
+//! What the engine writes to the logs: commands without the names in them, and now and then
+//! a summary of the capture instead of an entry for every picture.
+use crate::{Command, Engine};
+use medalcraft_core::{
+    audio::{AudioSource, TrackRoute},
+    clock::SessionClock,
+    label,
+    library::ClipPatch,
+    media::EncodedPacket,
+    video::CaptureTarget,
+};
+use std::{
+    collections::BTreeMap,
+    time::{Duration, Instant},
+};
+
+const EVERY: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 30 });
+
+pub(crate) fn command(c: &Command) -> String {
+    let clip = |what: &str, id: &str| format!("{what} {}", label::clip(id));
+    match c {
+        Command::StartCapture => "start capture".into(),
+        Command::StopCapture => "stop capture".into(),
+        Command::SaveClip { seconds: None } => "save clip".into(),
+        Command::SaveClip { seconds: Some(s) } => format!("save clip of {s} s"),
+        Command::StartRecording => "start recording".into(),
+        Command::StopRecording => "stop recording".into(),
+        Command::TakeScreenshot => "take screenshot".into(),
+        Command::Press(action) => format!("press {action:?}"),
+        Command::ConfigureHotkeys => "configure hotkeys".into(),
+        Command::ReloadSettings(_) => "reload settings".into(),
+        Command::TrashClip(id) => clip("trash", id),
+        Command::RestoreClip(id) => clip("restore", id),
+        Command::PurgeClip(id) => clip("purge", id),
+        Command::EmptyTrash => "empty trash".into(),
+        Command::PatchClip { id, patch } => {
+            let what = match patch {
+                ClipPatch::Favorite(on) => format!("favorite={on}"),
+                ClipPatch::Album { member, .. } => format!("album member={member}"),
+                ClipPatch::Edit(e) => format!("edit={}", e.is_some()),
+                ClipPatch::Draft(e) => format!("draft={}", e.is_some()),
+                ClipPatch::Link(l) => format!("link={}", l.is_some()),
+            };
+            format!("change {}: {what}", label::clip(id))
+        }
+        Command::CreateAlbum(_) => "create album".into(),
+        Command::DeleteAlbum(_) => "delete album".into(),
+        Command::ImportClip(_) => "import clip".into(),
+        Command::SaveCopy { id, .. } => clip("save copy of", id),
+        Command::PrepareFile(id) => clip("prepare file of", id),
+        Command::ShareClip(id) => clip("share", id),
+        Command::CancelTransfer(id) => clip("cancel transfer of", id),
+        Command::RenameClip { id, .. } => clip("rename", id),
+        Command::RefreshLibrary => "refresh library".into(),
+        Command::ClearRenders => "clear prepared files".into(),
+        Command::UploadClip(id) => clip("upload", id),
+        Command::CloudSignIn => "cloud sign-in".into(),
+        Command::CloudSignOut => "cloud sign-out".into(),
+        Command::Shutdown => "shutdown".into(),
+    }
+}
+
+pub(crate) fn target(target: &CaptureTarget) -> String {
+    match target {
+        CaptureTarget::Process(_) => "program".into(),
+        CaptureTarget::PortalSelection { window } => format!("portal window={window}"),
+        CaptureTarget::Display(index) => format!("display {index}"),
+        CaptureTarget::Window(_) => "window".into(),
+        CaptureTarget::TestPattern => "test pattern".into(),
+    }
+}
+
+pub(crate) fn routes(routes: &[TrackRoute]) -> String {
+    let one = |r: &TrackRoute| {
+        let source = match &r.source {
+            AudioSource::Application { .. } => "game",
+            AudioSource::SystemOutput => "system",
+            AudioSource::SystemWithout(_) => "system without programs",
+            AudioSource::Programs(_) => "programs",
+            AudioSource::Microphone(m) if m == "default" => "default microphone",
+            AudioSource::Microphone(_) => "chosen microphone",
+            AudioSource::TestTone { .. } => "test tone",
+        };
+        format!("{}={source}", r.track.0)
+    };
+    routes.iter().map(one).collect::<Vec<_>>().join(", ")
+}
+
+/// Counted since the last summary.
+pub(crate) struct Counters {
+    since: Instant,
+    pictures: u64,
+    bytes: u64,
+    delay: Duration,
+    longest_delay: Duration,
+    sound: BTreeMap<u32, u64>,
+    repeated: u64,
+    skipped: u64,
+}
+
+impl Default for Counters {
+    fn default() -> Self {
+        Self {
+            since: Instant::now(),
+            pictures: 0,
+            bytes: 0,
+            delay: Duration::ZERO,
+            longest_delay: Duration::ZERO,
+            sound: BTreeMap::new(),
+            repeated: 0,
+            skipped: 0,
+        }
+    }
+}
+
+impl Counters {
+    pub fn packet(&mut self, packet: &EncodedPacket) {
+        self.bytes += packet.data.len() as u64;
+        if !packet.codec.is_video() {
+            *self.sound.entry(packet.track.0).or_default() += 1;
+            return;
+        }
+        // From the moment the picture was taken until its packet came here.
+        let delay = SessionClock::now().saturating_sub(packet.pts);
+        self.pictures += 1;
+        self.delay += delay;
+        self.longest_delay = self.longest_delay.max(delay);
+    }
+}
+
+impl Engine {
+    pub(crate) fn summary(&mut self) {
+        let Some(session) = &self.session else {
+            return;
+        };
+        let seconds = self.counters.since.elapsed().as_secs_f64();
+        if seconds < EVERY.as_secs_f64() {
+            return;
+        }
+        let health = self.video.health();
+        let stats = self.video.replay_buffer().stats();
+        let counted = std::mem::take(&mut self.counters);
+        // Both start again with every process of FFmpeg.
+        let since = |now: u64, before: u64| now.checked_sub(before).unwrap_or(now);
+        let sound: Vec<String> = counted
+            .sound
+            .iter()
+            .map(|(track, n)| format!("{track}:{:.0}/s", *n as f64 / seconds))
+            .collect();
+        tracing::info!(
+            fps = %format_args!("{:.1}", counted.pictures as f64 / seconds),
+            repeated = since(health.repeated, counted.repeated),
+            skipped = since(health.skipped, counted.skipped),
+            delay_ms = counted.delay.as_millis() as u64 / counted.pictures.max(1),
+            longest_delay_ms = counted.longest_delay.as_millis() as u64,
+            waiting_packets = session.packets.len(),
+            mbps = %format_args!("{:.1}", counted.bytes as f64 * 8e-6 / seconds),
+            buffer_s = stats.buffered.as_secs(),
+            buffer_mb = stats.bytes / 1_000_000,
+            dropped_packets = stats.dropped_packets,
+            sound = sound.join(" "),
+            sound_problem = self.status.audio_problem.is_some(),
+            recording = self.recording.is_some(),
+            "capture"
+        );
+        self.counters.repeated = health.repeated;
+        self.counters.skipped = health.skipped;
+    }
+}

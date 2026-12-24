@@ -229,6 +229,15 @@ pub fn start_over(path: &Path) -> Result<PathBuf> {
     Ok(copy)
 }
 
+/// Folder of the logs and of the reports made from them. Next to settings kept in another
+/// place, so that copies of the program do not mix.
+pub fn logs_path(config: &Path) -> PathBuf {
+    match profile(config) {
+        None => data_dir().join("logs"),
+        Some(_) => config.with_extension("logs"),
+    }
+}
+
 /// Remove the settings with their old copies and the upload queue. The folders go too when
 /// nothing else is in them. Clips and what the library knows about them are not here.
 pub fn forget(path: &Path) -> Result<()> {
@@ -255,7 +264,7 @@ pub fn forget(path: &Path) -> Result<()> {
     for file in files {
         match std::fs::remove_file(&file) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
-                tracing::warn!(file = %file.display(), error = %e, "not removed");
+                tracing::warn!(error = %e, "a file of the settings was not removed");
                 result = Err(e.into());
             }
             _ => {}

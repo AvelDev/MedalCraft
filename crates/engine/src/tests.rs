@@ -119,6 +119,7 @@ impl VideoCapturer for FakeVideo {
             frames: 0,
             last_error: Some("fake device lost".into()),
             pipeline: "fake → nvenc".into(),
+            ..CaptureHealth::default()
         }
     }
 }

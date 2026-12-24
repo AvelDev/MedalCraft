@@ -2,7 +2,7 @@
 //! clean-up may remove. The choice is a pure function, so the settings screen can show
 //! it before anything happens.
 use crate::{Engine, EngineEvent, now_unix_ms};
-use medalcraft_core::{config::StorageSettings, library::ClipRecord};
+use medalcraft_core::{config::StorageSettings, label, library::ClipRecord};
 use std::time::{Duration, Instant};
 
 /// Free space below which the user is warned.
@@ -149,6 +149,7 @@ impl Engine {
         let usage = self.status.usage;
         let low = usage.is_low();
         if low && !self.storage.low {
+            tracing::warn!(free_mb = usage.free / 1_000_000, "low disk space");
             self.emit(EngineEvent::LowSpace(usage.free));
         }
         // A disk that hovers around the threshold warns once.
@@ -211,13 +212,17 @@ impl Engine {
         for id in &plan.to_purge {
             match self.library.purge(Some(id)).await {
                 Ok(()) => purged += 1,
-                Err(e) => tracing::warn!(id, error = %e, "clean-up left a trashed clip"),
+                Err(e) => {
+                    tracing::warn!(clip = %label::clip(id), error = %e, "clean-up left a trashed clip")
+                }
             }
         }
         for id in &plan.to_trash {
             match self.library.trash(id).await {
                 Ok(()) => trashed += 1,
-                Err(e) => tracing::warn!(id, error = %e, "clean-up left a clip"),
+                Err(e) => {
+                    tracing::warn!(clip = %label::clip(id), error = %e, "clean-up left a clip")
+                }
             }
         }
         tracing::info!(trashed, purged, "clean-up");

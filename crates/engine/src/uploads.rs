@@ -8,6 +8,7 @@ use medalcraft_core::{
         UploadJob, UploadQueue, UploadSession,
     },
     config::Settings,
+    label,
     library::{ClipLibrary, ClipRecord},
 };
 use std::{
@@ -288,7 +289,7 @@ impl UploadManager {
                 {
                     let _ = self.uploader.discard_session(&session).await;
                 }
-                tracing::info!(title = %job.title, "upload cancelled");
+                tracing::info!(clip = %label::clip(&job.clip_id), "upload cancelled");
             }
         }
         if let Ok(mut a) = self.active.lock() {
@@ -324,7 +325,7 @@ impl UploadManager {
                     tracing::warn!(error = %e, "uploaded clip could not be marked");
                 }
                 self.set_job(job, job.size, UploadPhase::Done { remote_id });
-                tracing::info!(title = %job.title, "upload completed");
+                tracing::info!(clip = %label::clip(&job.clip_id), "upload completed");
             }
             Err((session, e)) => {
                 // The provider dropped the session: forget it and start over.
@@ -375,7 +376,7 @@ impl UploadManager {
                     );
                     JobState::Failed(e.to_string())
                 };
-                tracing::warn!(title = %job.title, error = %e, "upload interrupted");
+                tracing::warn!(clip = %label::clip(&job.clip_id), error = %e, "upload interrupted");
                 let _ = self.queue.checkpoint(&job.id, &session, state).await;
             }
         }
