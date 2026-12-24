@@ -6,11 +6,12 @@ use std::{
     ffi::OsStr,
     io::{BufRead, BufReader, Read},
     path::{Path, PathBuf},
-    process::{Command, Stdio},
+    process::{Child, Command, ExitStatus, Stdio},
     sync::{
         Arc, Mutex,
         atomic::{AtomicU64, Ordering},
     },
+    time::Duration,
 };
 
 pub const ENV_FFMPEG: &str = "MEDALCRAFT_FFMPEG";
@@ -139,6 +140,30 @@ impl Ffmpeg {
             Err(Error::backend(stderr_excerpt(&out.stderr)))
         }
     }
+}
+
+/// Waits for the end of a process that does not end by itself when something hangs, such as a
+/// driver or a disk that is gone. `give_up` is asked all the time; `Some` kills the process.
+pub(crate) fn wait_unless(
+    child: &mut Child,
+    mut give_up: impl FnMut() -> Option<Error>,
+) -> Result<ExitStatus> {
+    loop {
+        if let Some(status) = child.try_wait()? {
+            return Ok(status);
+        }
+        if let Some(reason) = give_up() {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(reason);
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+pub(crate) fn hangs() -> Error {
+    tracing::warn!("ffmpeg does not go on, so it was ended");
+    Error::backend("ffmpeg stopped responding")
 }
 
 pub fn command_for(program: &Path) -> Command {
@@ -314,6 +339,31 @@ pub fn exact_regex(literal: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_process_that_hangs_is_ended() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            eprintln!("skipping: no ffmpeg");
+            return;
+        };
+        let start = |seconds: &str| {
+            let source = format!("anullsrc=duration={seconds}");
+            ffmpeg
+                .command()
+                .args(["-loglevel", "quiet", "-nostdin", "-re", "-f", "lavfi"])
+                .args(["-i", &source, "-f", "null", "-"])
+                .stdin(Stdio::null())
+                .spawn()
+                .unwrap()
+        };
+        let begun = std::time::Instant::now();
+        let mut child = start("60");
+        let late = || (begun.elapsed() > Duration::from_millis(300)).then(hangs);
+        assert!(wait_unless(&mut child, late).is_err());
+        assert!(begun.elapsed() < Duration::from_secs(10));
+        assert!(child.try_wait().unwrap().is_some(), "it is gone");
+        assert!(wait_unless(&mut start("0.1"), || None).unwrap().success());
+    }
 
     #[test]
     fn searches_from_the_most_to_the_least_explicit_place() {

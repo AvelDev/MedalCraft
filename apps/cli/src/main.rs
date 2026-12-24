@@ -253,7 +253,8 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                 EngineEvent::RecordingFailed(m) => eprintln!("✖ długie nagranie: {m}"),
                 EngineEvent::Warning(m) => eprintln!("⚠ {m}"),
                 // Answers to library commands that the CLI does not send.
-                EngineEvent::ClipImported(_)
+                EngineEvent::Trashed(_)
+                | EngineEvent::ClipImported(_)
                 | EngineEvent::CopySaved(_)
                 | EngineEvent::FileReady { .. }
                 | EngineEvent::LinkReady { .. } => {}

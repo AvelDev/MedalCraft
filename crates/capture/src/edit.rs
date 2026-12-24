@@ -4,7 +4,7 @@
 //! in the finished file.
 use crate::{
     encoder::{FfmpegEncoderProbe, encoder_name},
-    ffmpeg::{Ffmpeg, StderrTail, escape_filter_value},
+    ffmpeg::{Ffmpeg, StderrTail, escape_filter_value, hangs, wait_unless},
     mux::{put_in_place, temp_path},
 };
 use async_trait::async_trait;
@@ -21,11 +21,17 @@ use std::{
     io::{BufRead, BufReader},
     path::{Path, PathBuf},
     process::Stdio,
-    sync::{Arc, OnceLock},
+    sync::{
+        Arc, OnceLock,
+        atomic::{AtomicU64, Ordering},
+    },
     time::{Duration, Instant},
 };
 use tokio_util::sync::CancellationToken;
 
+/// Without a sign of life for this long a render has stopped. Moving the index to the start of
+/// a file of many gigabytes is silent work.
+const PATIENCE: Duration = Duration::from_secs(600);
 const FONT: &[u8] = include_bytes!("../../../assets/fonts/Inter-Bold.ttf");
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -597,28 +603,38 @@ impl FfmpegClipEditor {
             .spawn()?;
         let tail = StderrTail::default();
         let reader = child.stderr.take().map(|e| tail.spawn_reader(e));
-        if let Some(out) = child.stdout.take() {
-            for line in BufReader::new(out)
-                .lines()
-                .map_while(std::result::Result::ok)
-            {
-                if cancel.is_cancelled() {
-                    let _ = child.kill();
-                    let _ = child.wait();
-                    return Err(Error::Cancelled);
-                }
-                if let Some(us) = line
-                    .strip_prefix("out_time_us=")
-                    .and_then(|v| v.trim().parse::<f64>().ok())
+        // Milliseconds from the start to the last sign of life.
+        let begun = Instant::now();
+        let heard = Arc::new(AtomicU64::new(0));
+        let lines = child.stdout.take().map(|out| {
+            let (heard, progress) = (Arc::clone(&heard), Arc::clone(progress));
+            std::thread::spawn(move || {
+                for line in BufReader::new(out)
+                    .lines()
+                    .map_while(std::result::Result::ok)
                 {
-                    progress((us / 1000.0 / length_ms.max(1) as f64).clamp(0.0, 1.0) as f32);
+                    heard.store(begun.elapsed().as_millis() as u64, Ordering::Relaxed);
+                    if let Some(us) = line
+                        .strip_prefix("out_time_us=")
+                        .and_then(|v| v.trim().parse::<f64>().ok())
+                    {
+                        progress((us / 1000.0 / length_ms.max(1) as f64).clamp(0.0, 1.0) as f32);
+                    }
                 }
+            })
+        });
+        let status = wait_unless(&mut child, || {
+            let last = Duration::from_millis(heard.load(Ordering::Relaxed));
+            if cancel.is_cancelled() {
+                Some(Error::Cancelled)
+            } else {
+                (begun.elapsed().saturating_sub(last) > PATIENCE).then(hangs)
             }
+        });
+        for thread in [lines, reader].into_iter().flatten() {
+            let _ = thread.join();
         }
-        let status = child.wait()?;
-        if let Some(r) = reader {
-            let _ = r.join();
-        }
+        let status = status?;
         if status.success() {
             Ok(())
         } else {

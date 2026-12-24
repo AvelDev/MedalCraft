@@ -3,7 +3,7 @@
 use crate::{
     bitstream,
     edit::ALIGNED,
-    ffmpeg::{Ffmpeg, StderrTail},
+    ffmpeg::{Ffmpeg, StderrTail, hangs, wait_unless},
     ts::{
         self,
         mux::{EsConfig, MuxPacket, TsMuxer},
@@ -26,6 +26,8 @@ use std::{
 /// Offset added after rebasing so PCR (which runs ahead of DTS) stays non-negative.
 const START_OFFSET_TICKS: u64 = ts::CLOCK_HZ;
 const WRITE_BATCH: usize = 1 << 20;
+/// The longest time for one clip, also on a slow disk. Less than the engine waits at its end.
+const PATIENCE: Duration = Duration::from_secs(240);
 
 #[derive(Clone)]
 pub struct FfmpegClipMuxer {
@@ -320,17 +322,32 @@ fn mux_blocking(
     let tail = StderrTail::default();
     let stderr_thread = child.stderr.take().map(|s| tail.spawn_reader(s));
     let mut stdin = child.stdin.take().expect("stdin piped");
-    let written = write_transport_stream(packets, |bytes| {
-        stdin
-            .write_all(bytes)
-            .map_err(|e| Error::backend(format!("ffmpeg stdin: {e}")))
+    let (written, fed, ended) = std::thread::scope(|scope| {
+        // The end of the process ends a write that hangs.
+        let writer = scope.spawn(move || {
+            let written = write_transport_stream(packets, |bytes| {
+                stdin
+                    .write_all(bytes)
+                    .map_err(|e| Error::backend(format!("ffmpeg stdin: {e}")))
+            });
+            (written, begun.elapsed())
+        });
+        let ended = wait_unless(&mut child, || (begun.elapsed() > PATIENCE).then(hangs));
+        let (written, fed) = writer
+            .join()
+            .unwrap_or_else(|_| (Err(Error::backend("writer panicked")), Duration::ZERO));
+        (written, fed, ended)
     });
-    drop(stdin);
-    let fed = begun.elapsed();
-    let status = child.wait()?;
     if let Some(t) = stderr_thread {
         let _ = t.join();
     }
+    let status = match ended {
+        Ok(status) => status,
+        Err(e) => {
+            let _ = std::fs::remove_file(&temp);
+            return Err(e);
+        }
+    };
     let result = match (written, status.success()) {
         (Ok((tracks, duration)), true) => put_in_place(&temp, destination).map(|()| Clip {
             path: destination.to_path_buf(),

@@ -571,6 +571,10 @@ fn translate_cause(message: &str) -> String {
             "not found: ffmpeg",
             "Brakuje programu FFmpeg. Wskażesz go w Ustawienia → Diagnostyka.",
         ),
+        (
+            "backend failure: ffmpeg stopped responding",
+            "FFmpeg przestał odpowiadać.",
+        ),
         ("capture source ended", "Obraz do nagrania zniknął."),
         (
             "unsupported capability: this desktop has no screen sharing portal",
