@@ -17,7 +17,7 @@ use medalcraft_core::{
     media::{Clip, Codec, EncodedPacket, MuxOptions, RecordingRequest, StreamRecorder, TrackId},
 };
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     io::Write,
     path::{Path, PathBuf},
     process::{Child, ChildStdin, Stdio},
@@ -29,6 +29,8 @@ use tokio::sync::mpsc;
 
 /// How long to wait for a track that has not delivered anything yet.
 const TRACK_PATIENCE: Duration = Duration::from_secs(3);
+/// The same for a track that came too late for the file before: it does exist.
+const LATE_PATIENCE: Duration = Duration::from_secs(30);
 /// Shorter pieces between two format changes are dropped.
 const SHORTEST: Duration = Duration::from_secs(1);
 /// Far below the 26.5 hours after which transport stream timestamps start again.
@@ -91,8 +93,8 @@ struct Part {
     end: Duration,
     /// End of the sound written so far, per track.
     sound: BTreeMap<TrackId, Duration>,
-    /// A track without a place in this file has appeared.
-    unknown_track: bool,
+    /// Tracks without a place in this file that have appeared.
+    unknown: BTreeSet<TrackId>,
     buffer: Vec<u8>,
 }
 
@@ -150,7 +152,7 @@ impl Part {
             start: first.dts.min(first.pts),
             end: first.end(),
             sound: BTreeMap::new(),
-            unknown_track: false,
+            unknown: BTreeSet::new(),
             buffer: Vec::new(),
             written: written_tracks(&tracks, options),
             tracks,
@@ -163,7 +165,7 @@ impl Part {
             return false;
         }
         let sets = sets_of(p);
-        self.unknown_track
+        !self.unknown.is_empty()
             || self.tracks.iter().all(|t| *t != (p.track, p.codec))
             || (!sets.is_empty() && sets != self.parameter_sets)
             || p.dts.saturating_sub(self.start) > LONGEST
@@ -176,7 +178,7 @@ impl Part {
 
     fn put(&mut self, p: &EncodedPacket, at: Duration, data: &[u8]) {
         let Some(stream) = self.tracks.iter().position(|t| *t == (p.track, p.codec)) else {
-            self.unknown_track = true;
+            self.unknown.insert(p.track);
             return;
         };
         let ticks =
@@ -284,6 +286,7 @@ impl Part {
 struct Waiting {
     packets: Vec<EncodedPacket>,
     tracks: Vec<TrackId>,
+    patience: Duration,
 }
 
 impl Waiting {
@@ -291,6 +294,7 @@ impl Waiting {
         Self {
             packets: Vec::new(),
             tracks,
+            patience: TRACK_PATIENCE,
         }
     }
 
@@ -309,8 +313,10 @@ impl Waiting {
 
     fn ready(&self) -> bool {
         let Some(key) = self.key() else { return false };
-        let last = self.packets.last().map_or(key.pts, |p| p.pts);
-        last.saturating_sub(key.pts) > TRACK_PATIENCE
+        // Sound may be far ahead of a late picture, which says nothing about the other tracks.
+        let mut pictures = self.packets.iter().rev().filter(|p| p.codec.is_video());
+        let last = pictures.next().map_or(key.pts, |p| p.pts);
+        last.saturating_sub(key.pts) > self.patience
             || self
                 .tracks
                 .iter()
@@ -355,6 +361,11 @@ impl StreamRecorder for FfmpegRecorder {
                     let file = label::clip(&old.path);
                     tracing::info!(%file, "the recording goes on in a new file");
                     waiting.tracks = old.tracks.iter().skip(1).map(|t| t.0).collect();
+                    waiting.patience = TRACK_PATIENCE;
+                    if !old.unknown.is_empty() {
+                        waiting.tracks.extend(&old.unknown);
+                        waiting.patience = LATE_PATIENCE;
+                    }
                     // FFmpeg finishes the old file while the new one is written.
                     let (ffmpeg, finished) = (self.ffmpeg.clone(), Arc::clone(&request.finished));
                     closing.push(std::thread::spawn(move || {
@@ -595,6 +606,20 @@ mod tests {
             "{s:?}"
         );
         assert_eq!(s[0].1, 180);
+    }
+
+    #[test]
+    fn sound_that_comes_late_starts_one_new_file_not_many() {
+        let Some(ffmpeg) = ffmpeg() else { return };
+        // The processor is busy: every sound comes 5 seconds after its picture.
+        let mut all = packets(&ffmpeg, "320x180", 20, Duration::from_secs(5));
+        let late =
+            |p: &EncodedPacket| p.pts + Duration::from_secs(5) * u32::from(!p.codec.is_video());
+        all.sort_by_key(late);
+        let made = record(&ffmpeg, vec![TrackId::GAME_AUDIO], all);
+        made.result.unwrap();
+        let sound = |c: &Clip| inspect(&ffmpeg, &c.path).unwrap().audio_tracks;
+        assert_eq!(made.clips.iter().map(sound).collect::<Vec<_>>(), [0, 1]);
     }
 
     #[test]

@@ -65,6 +65,41 @@ pub fn parse_encoder_list(text: &str) -> HashSet<String> {
         .collect()
 }
 
+const NO_ANSWER: &str = "no answer";
+
+/// Try everything at once. What did not answer gets one more try, because a busy computer can
+/// be slow, and a hardware encoder should not be given up for that.
+fn try_all<T: Clone + Send + 'static>(
+    jobs: Vec<T>,
+    test: impl Fn(&T) -> Result<()> + Clone + Send + 'static,
+) -> Vec<(T, Result<()>)> {
+    let run = |jobs: Vec<T>| -> Vec<(T, Result<()>)> {
+        let threads: Vec<_> = jobs
+            .into_iter()
+            .map(|job| {
+                let (test, given) = (test.clone(), job.clone());
+                (job, std::thread::spawn(move || test(&given)))
+            })
+            .collect();
+        let ended = |(job, thread): (T, std::thread::JoinHandle<Result<()>>)| {
+            let result = thread.join();
+            (
+                job,
+                result.unwrap_or_else(|_| Err(Error::backend("probe panicked"))),
+            )
+        };
+        threads.into_iter().map(ended).collect()
+    };
+    let silent = |r: &Result<()>| matches!(r, Err(Error::Backend(e)) if e == NO_ANSWER);
+    let mut all = run(jobs);
+    let again: Vec<usize> = (0..all.len()).filter(|i| silent(&all[*i].1)).collect();
+    let jobs = again.iter().map(|i| all[*i].0.clone()).collect();
+    for (i, second) in again.into_iter().zip(run(jobs)) {
+        all[i] = second;
+    }
+    all
+}
+
 pub struct FfmpegEncoderProbe {
     ffmpeg: Ffmpeg,
     os: HostOs,
@@ -118,7 +153,7 @@ impl FfmpegEncoderProbe {
                 _ => {
                     let _ = child.kill();
                     let _ = child.wait();
-                    return Err(Error::backend("no answer"));
+                    return Err(Error::backend(NO_ANSWER));
                 }
             }
         }
@@ -141,18 +176,16 @@ impl FfmpegEncoderProbe {
                     tracing::debug!(name, "encoder is not in this ffmpeg");
                     continue;
                 }
-                let ffmpeg = self.ffmpeg.clone();
-                jobs.push((
-                    backend,
-                    codec,
-                    std::thread::spawn(move || Self::test_encode(&ffmpeg, backend, name)),
-                ));
+                jobs.push((backend, codec, name));
             }
         }
         let mut caps: Vec<EncoderCapability> = Vec::new();
-        for (backend, codec, job) in jobs {
-            let works = job.join();
-            if let Err(e) = works.unwrap_or_else(|_| Err(Error::backend("probe panicked"))) {
+        let ffmpeg = self.ffmpeg.clone();
+        let tried = try_all(jobs, move |(backend, _, name)| {
+            Self::test_encode(&ffmpeg, *backend, name)
+        });
+        for ((backend, codec, _), works) in tried {
+            if let Err(e) = works {
                 tracing::info!(?backend, ?codec, error = %e, "encoder does not work here");
                 continue;
             }
@@ -193,6 +226,24 @@ impl HardwareEncoder for FfmpegEncoderProbe {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_encoder_that_did_not_answer_is_tried_once_more() {
+        use std::sync::atomic::{AtomicU32, Ordering};
+        let tries = std::sync::Arc::new([const { AtomicU32::new(0) }; 3]);
+        let count = tries.clone();
+        let made = try_all(vec![0usize, 1, 2], move |i| {
+            match (*i, count[*i].fetch_add(1, Ordering::SeqCst)) {
+                (0, _) | (1, 1) => Ok(()),
+                (1, _) => Err(Error::backend(NO_ANSWER)),
+                _ => Err(Error::backend("no such device")),
+            }
+        });
+        let works: Vec<_> = made.iter().map(|(i, r)| (*i, r.is_ok())).collect();
+        assert_eq!(works, [(0, true), (1, true), (2, false)]);
+        let tries: Vec<_> = tries.iter().map(|t| t.load(Ordering::SeqCst)).collect();
+        assert_eq!(tries, [1, 2, 1]);
+    }
 
     #[test]
     fn parses_encoder_listing() {
