@@ -3,6 +3,7 @@
 use crate::{
     ffmpeg::{Ffmpeg, StderrTail},
     host::HostOs,
+    mux::{put_in_place, temp_path},
     video::{DisplayResolver, first_picture, picture_args, raw_input},
 };
 use async_trait::async_trait;
@@ -116,12 +117,14 @@ fn grab(
 
 /// The file appears complete or not at all.
 fn write(data: &[u8], to: &Path) -> Result<()> {
-    let part = to.with_added_extension("part");
-    let result = std::fs::write(&part, data).and_then(|()| std::fs::rename(&part, to));
+    let part = temp_path(to);
+    let result = std::fs::write(&part, data)
+        .map_err(Error::from)
+        .and_then(|()| put_in_place(&part, to));
     if result.is_err() {
         let _ = std::fs::remove_file(&part);
     }
-    Ok(result?)
+    result
 }
 
 #[async_trait]

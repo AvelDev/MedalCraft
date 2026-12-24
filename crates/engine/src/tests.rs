@@ -1595,7 +1595,7 @@ async fn the_clean_up_moves_only_unprotected_clips_to_the_trash() {
         }
     );
     let s = wait_for(&h.handle, "trash", |s| s.trash.len() == 1).await;
-    assert_eq!(s.trash[0].id, "Gra/zwykly.mp4");
+    assert_eq!(s.trash[0].trashed_id, "Gra/zwykly.mp4");
     assert!(s.trash[0].trashed_unix_ms > 0);
     assert_eq!(s.clips.len(), 5);
     assert_eq!(s.usage.trash, 180 << 20);

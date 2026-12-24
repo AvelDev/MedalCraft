@@ -63,6 +63,9 @@ pub struct ClipRecord {
     pub foreign: bool,
     /// When the clip was moved to the trash; 0 = it is not there or the date is unknown.
     pub trashed_unix_ms: u64,
+    /// The id it had before; empty when it is not in the trash, where `id` is another one.
+    #[serde(default)]
+    pub trashed_id: String,
 }
 
 /// One metadata change.
@@ -113,8 +116,9 @@ pub trait ClipLibrary: Send + Sync {
     fn clear_renders(&self, keep: &[String]) -> Result<()>;
 
     async fn trash(&self, id: &str) -> Result<()>;
-    /// Newest deletion first; ids are the ones the clips had in the library.
+    /// Newest deletion first.
     async fn trashed(&self) -> Result<Vec<ClipRecord>>;
+    /// By the id in the trash or before it. When its place is taken, the clip gets a number.
     async fn restore(&self, id: &str) -> Result<()>;
     /// Delete one trashed clip, or all of them, permanently.
     async fn purge(&self, id: Option<&str>) -> Result<()>;

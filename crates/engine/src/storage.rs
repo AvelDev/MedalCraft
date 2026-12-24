@@ -81,9 +81,7 @@ pub fn plan(
                 break;
             }
             let fresh = c.created_unix_ms.saturating_add(FRESH.as_millis() as u64) > now_ms;
-            // A clip deleted earlier under the same name must not be replaced.
-            let taken = trash.iter().any(|t| t.id == c.id);
-            if is_protected(c) || fresh || taken || busy(&c.id) {
+            if is_protected(c) || fresh || busy(&c.id) {
                 continue;
             }
             used -= c.size_bytes;
@@ -95,7 +93,7 @@ pub fn plan(
         .iter()
         // Without a date nobody knows how long the file has been there.
         .filter(|c| c.trashed_unix_ms > 0 && c.trashed_unix_ms.saturating_add(keep) <= now_ms)
-        .filter(|c| !is_protected(c) && !busy(&c.id))
+        .filter(|c| !is_protected(c) && !busy(&c.trashed_id))
         .collect();
     old.sort_by_key(|c| c.trashed_unix_ms);
     plan.to_purge = old.into_iter().map(|c| c.id.clone()).collect();
@@ -264,6 +262,7 @@ mod tests {
     fn trashed(id: &str, days_ago: u64) -> ClipRecord {
         ClipRecord {
             trashed_unix_ms: NOW - days_ago * DAY_MS,
+            trashed_id: id.into(),
             ..clip(id, 500)
         }
     }
@@ -322,7 +321,6 @@ mod tests {
             .collect();
         clips.push(clip("wysylany", 900));
         clips.push(clip("swiezy", 0));
-        clips.push(clip("w koszu", 900));
         clips.push(clip("zwykly", 2));
         let mut trash: Vec<ClipRecord> = (0..4)
             .map(|k| protect(k, trashed(&format!("t{k}"), 900)))

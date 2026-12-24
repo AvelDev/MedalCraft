@@ -184,12 +184,31 @@ pub fn write_transport_stream(
     Ok((plan.tracks, plan.end.saturating_sub(plan.start)))
 }
 
-fn temp_path(destination: &Path) -> PathBuf {
+/// Hidden, so the library does not list it, and next to its destination.
+pub(crate) fn temp_path(destination: &Path) -> PathBuf {
     let name = destination
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_else(|| "clip.mp4".into());
     destination.with_file_name(format!(".{name}.partial"))
+}
+
+/// A finished file gets its name only when it is really on the disk.
+pub(crate) fn put_in_place(temp: &Path, destination: &Path) -> Result<()> {
+    std::fs::OpenOptions::new()
+        .write(true)
+        .open(temp)?
+        .sync_all()?;
+    // A virus scanner may hold a file that has just been closed.
+    let mut tries = 0;
+    while let Err(e) = std::fs::rename(temp, destination) {
+        tries += 1;
+        if tries == 20 {
+            return Err(e.into());
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    Ok(())
 }
 
 fn ffmpeg_args(tracks: &[(TrackId, Codec)], options: &MuxOptions, output: &Path) -> Vec<String> {
@@ -313,13 +332,11 @@ fn mux_blocking(
         let _ = t.join();
     }
     let result = match (written, status.success()) {
-        (Ok((tracks, duration)), true) => std::fs::rename(&temp, destination)
-            .map(|()| Clip {
-                path: destination.to_path_buf(),
-                duration,
-                tracks: written_tracks(&tracks, options),
-            })
-            .map_err(Error::from),
+        (Ok((tracks, duration)), true) => put_in_place(&temp, destination).map(|()| Clip {
+            path: destination.to_path_buf(),
+            duration,
+            tracks: written_tracks(&tracks, options),
+        }),
         (Err(e), _) => Err(match tail.summary() {
             Some(s) => Error::backend(format!("{e}; ffmpeg: {s}")),
             None => e,

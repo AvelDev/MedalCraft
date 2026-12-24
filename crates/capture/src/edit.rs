@@ -5,6 +5,7 @@
 use crate::{
     encoder::{FfmpegEncoderProbe, encoder_name},
     ffmpeg::{Ffmpeg, StderrTail, escape_filter_value},
+    mux::{put_in_place, temp_path},
 };
 use async_trait::async_trait;
 use medalcraft_core::{
@@ -649,10 +650,10 @@ impl ClipEditor for FfmpegClipEditor {
                 Some(Self::encoder(&probe)?)
             };
             let begun = Instant::now();
-            let part = destination.with_extension("part");
+            let part = temp_path(&destination);
             let args = Self::arguments(&source, &edit, &info, encoder, &part)?;
             let result = Self::run(&ffmpeg, args, edit.length_ms(), &progress, &cancel)
-                .and_then(|()| Ok(std::fs::rename(&part, &destination)?));
+                .and_then(|()| put_in_place(&part, &destination));
             tracing::info!(
                 clip = %label::clip(&source),
                 encoder,
@@ -1025,6 +1026,6 @@ mod tests {
             .render(source, edit, other.clone(), Arc::new(|_| {}), cancelled)
             .await;
         assert!(matches!(result, Err(Error::Cancelled)));
-        assert!(!other.exists() && !other.with_extension("part").exists());
+        assert!(!other.exists() && !temp_path(&other).exists());
     }
 }
