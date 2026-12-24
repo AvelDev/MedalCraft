@@ -455,7 +455,7 @@ fn without_program(args: &[String]) -> String {
     };
     // A colon in the name has a backslash before it.
     let mut last = ' ';
-    let end = after.find(|c| c == ':' && std::mem::replace(&mut last, c) != '\\');
+    let end = after.find(|c| std::mem::replace(&mut last, c) != '\\' && c == ':');
     let rest = end.map_or("", |end| &after[end..]);
     format!("{before}window_exe=<game>{rest}")
 }

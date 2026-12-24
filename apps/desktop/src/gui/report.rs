@@ -130,14 +130,22 @@ fn broken_lines<'a>(lines: impl Iterator<Item = &'a str>) -> Vec<SharedString> {
     out
 }
 
-fn about(name: &str) -> &'static str {
-    match name {
+fn about(name: &str) -> String {
+    let text = match name {
         "opis.txt" => "Twój opis",
         "system.txt" => "Wersja programu i sprzęt",
         "ustawienia.txt" => "Ustawienia bez nazw i folderów",
         "stan.txt" => "Co program robi i ile jest klipów",
-        _ => "Dziennik pracy programu",
-    }
+        _ => return log_about(name).unwrap_or_else(|| "Dziennik pracy programu".into()),
+    };
+    text.into()
+}
+
+/// `logs/medalcraft-20261224-153012-…`: when that run started.
+fn log_about(name: &str) -> Option<String> {
+    let time = name.strip_prefix("logs/medalcraft-")?.get(..15)?;
+    let time = chrono::NaiveDateTime::parse_from_str(time, "%Y%m%d-%H%M%S").ok()?;
+    Some(format!("Dziennik pracy z {}", time.format("%d.%m, %H:%M")))
 }
 
 pub fn connect(ui: &MainWindow) {
@@ -180,5 +188,13 @@ mod tests {
         assert_eq!(lines.len(), 5);
         let joined: String = lines[2..].iter().map(SharedString::as_str).collect();
         assert_eq!(joined, long);
+    }
+
+    #[test]
+    fn logs_tell_when_they_begin() {
+        let name = "logs/medalcraft-20261224-153012-abcdef-01.log";
+        assert_eq!(about(name), "Dziennik pracy z 24.12, 15:30");
+        assert_eq!(about("logs/x"), "Dziennik pracy programu");
+        assert_eq!(about("stan.txt"), "Co program robi i ile jest klipów");
     }
 }

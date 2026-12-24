@@ -46,11 +46,11 @@ if [ -z "$exe" ]; then
     # Texts of errors keep the places in the sources; they must not name folders of this computer.
     cargo=${CARGO_HOME:-$HOME/.cargo}
     cargo build --release -p medalcraft-desktop --features gui,cloud --locked \
-        --config "target.x86_64-unknown-linux-gnu.rustflags=['--remap-path-prefix=$cargo=cargo','--remap-path-prefix=$PWD=medalcraft']"
+        --config "target.x86_64-unknown-linux-gnu.rustflags=['--remap-path-prefix=$cargo=cargo','--remap-path-prefix=$PWD=medalcraft','--remap-path-prefix=$target=target']"
     exe=$target/release/medalcraft-desktop
 fi
 
-if grep -aqF -e "${CARGO_HOME:-$HOME/.cargo}" -e "$PWD/" "$exe"; then
+if grep -aqF -e "${CARGO_HOME:-$HOME/.cargo}" -e "$PWD/" -e "$target/" "$exe"; then
     echo "the program names a folder of this computer" >&2
     exit 1
 fi

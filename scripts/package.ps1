@@ -22,7 +22,9 @@ try {
         # Texts of errors keep the places in the sources. They must not name the folders, and
         # with them the user, of this computer. Lists add up with .cargo/config.toml.
         $cargo = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $HOME ".cargo" }
-        $flags = "--remap-path-prefix=$cargo=cargo", "--remap-path-prefix=$root=medalcraft", "-Clink-arg=/PDBALTPATH:%_PDB%"
+        $target = $metadata.target_directory
+        $flags = "--remap-path-prefix=$cargo=cargo", "--remap-path-prefix=$root=medalcraft",
+            "--remap-path-prefix=$target=target", "-Clink-arg=/PDBALTPATH:%_PDB%"
         $list = ($flags | ForEach-Object { "'$_'" }) -join ","
         # Only for reading the offsets in the logs of crashes: the program stays the same.
         $env:CARGO_PROFILE_RELEASE_DEBUG = "line-tables-only"
