@@ -11,6 +11,7 @@ pub mod instance;
 pub mod overlay;
 pub mod processes;
 pub mod stores;
+pub mod system;
 pub mod tray;
 mod voice;
 pub mod wasapi;
@@ -22,7 +23,7 @@ use ::windows::Win32::{
     },
     UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId},
 };
-use ::windows::core::w;
+use ::windows::core::{HSTRING, w};
 use std::time::{Duration, Instant};
 
 /// PID owning the foreground window, if any.
@@ -82,15 +83,21 @@ impl QpcMapper {
 
 /// Windows build number (e.g. 22631). Process loopback needs >= 20348.
 pub fn build_number() -> Option<u32> {
+    registry_text("CurrentBuildNumber")?.parse().ok()
+}
+
+/// A text about this Windows.
+fn registry_text(name: &str) -> Option<String> {
+    let name = HSTRING::from(name);
     let mut buffer = [0u16; 32];
     let mut size = (buffer.len() * 2) as u32;
     // SAFETY: `buffer`/`size` describe a writable buffer of `size` bytes that outlives the
-    // call; the key and value names are static, NUL-terminated wide strings.
+    // call; the key and value names are NUL-terminated wide strings.
     let status = unsafe {
         RegGetValueW(
             HKEY_LOCAL_MACHINE,
             w!(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion"),
-            w!("CurrentBuildNumber"),
+            &name,
             RRF_RT_REG_SZ,
             None,
             Some(buffer.as_mut_ptr().cast()),
@@ -101,7 +108,7 @@ pub fn build_number() -> Option<u32> {
         return None;
     }
     let len = buffer.iter().position(|&c| c == 0).unwrap_or(buffer.len());
-    String::from_utf16_lossy(&buffer[..len]).trim().parse().ok()
+    Some(String::from_utf16_lossy(&buffer[..len]).trim().to_owned())
 }
 
 pub const PROCESS_LOOPBACK_MIN_BUILD: u32 = 20348;

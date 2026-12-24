@@ -11,6 +11,7 @@ pub mod linux;
 pub mod overlay;
 mod processes;
 pub mod stores;
+pub mod system;
 pub mod traces;
 pub mod tray;
 #[cfg(all(target_os = "windows", feature = "windows-native"))]

@@ -250,6 +250,7 @@ fn capture_device(
 ) -> std::result::Result<(), String> {
     let followed = followed_device(source);
     let mut stream = Stream::start(open_client(source)?)?;
+    tracing::info!(track = sink.track.0, "audio device opened");
     opened();
     let mut checked = Instant::now();
     while !stop.is_cancelled() {

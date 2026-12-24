@@ -28,6 +28,7 @@ use medalcraft_core::{
     },
     clock::SessionClock,
     config::plain_name,
+    label,
     media::TrackId,
 };
 use std::{
@@ -317,7 +318,8 @@ impl Graph {
                 p.looked = Some(Instant::now());
                 let ours = self.wanted.plays(&p.player);
                 if ours && !p.ours {
-                    let (track, program) = (self.wanted.node_name(), &p.player.name);
+                    let track = self.wanted.node_name();
+                    let program = label::program(&p.player.name);
                     tracing::info!(track, %program, node = id, "recording a program");
                 } else if !ours {
                     p.links.clear();
@@ -498,7 +500,8 @@ fn on_global(
                     if let (Some(p), Some(props)) = (graph.playing.get_mut(&id), info.props()) {
                         let new = player(props, &graph.clients);
                         if p.player != new {
-                            tracing::debug!(node = id, player = ?new, "a program plays sound");
+                            let program = label::program(&new.name);
+                            tracing::debug!(node = id, %program, "a program plays sound");
                             p.player = new;
                             p.looked = None;
                         }
@@ -835,6 +838,13 @@ fn ask() -> Result<Vec<Device>> {
     main.run();
     let found = std::mem::take(&mut *devices.borrow_mut());
     Ok(found)
+}
+
+/// Devices that play and that record.
+pub fn count_devices() -> Option<(usize, usize)> {
+    let devices = devices()?;
+    let outputs = devices.iter().filter(|d| d.output).count();
+    Some((outputs, devices.len() - outputs))
 }
 
 /// Name for the settings file and name for the user.

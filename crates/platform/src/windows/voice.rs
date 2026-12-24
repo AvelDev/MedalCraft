@@ -11,6 +11,7 @@ use medalcraft_core::{
     audio::{AudioSource, NO_VOICE_TRACK, VOICE_IN_GAME},
     clock::SessionClock,
     config::plain_name,
+    label,
 };
 use std::{
     collections::{HashMap, HashSet},
@@ -306,7 +307,8 @@ pub(super) fn record_programs(watch: &Watch, sink: &Sink, stop: &CancellationTok
                 if let std::collections::hash_map::Entry::Vacant(slot) = streams.entry(t.pid) {
                     match open(t.pid, true) {
                         Ok(stream) => {
-                            tracing::info!(pid = t.pid, file = %t.file, "recording a voice program");
+                            let program = label::program(&t.file);
+                            tracing::info!(pid = t.pid, %program, "recording a voice program");
                             slot.insert(stream);
                         }
                         // It may have just ended; the next check tells.
