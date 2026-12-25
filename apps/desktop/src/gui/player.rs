@@ -9,7 +9,7 @@ use medalcraft_capture::{
     ffmpeg::Ffmpeg,
 };
 use medalcraft_core::{
-    audio::{no_test_output, test_output},
+    audio::{SILENT_OUTPUT, no_test_output, test_output},
     edit::{ClipEdit, Ratio, VolumePart, part_gain},
     media::Sound,
 };
@@ -730,9 +730,15 @@ pub(super) struct DeviceOutput {
 
 impl DeviceOutput {
     pub(super) fn new() -> Self {
-        Self {
-            test: test_output(),
-        }
+        let test = test_output();
+        // Tests are run next to somebody who may wear headphones.
+        #[cfg(test)]
+        let test = test.or_else(|| Some(SILENT_OUTPUT.into()));
+        Self { test }
+    }
+
+    fn silent(&self) -> bool {
+        self.test.as_deref() == Some(SILENT_OUTPUT)
     }
 
     fn device(&self) -> Result<cpal::Device, BoxError> {
@@ -752,12 +758,18 @@ impl DeviceOutput {
 impl Output for DeviceOutput {
     fn format(&self) -> Result<(u32, usize), BoxError> {
         use cpal::traits::DeviceTrait;
+        if self.silent() {
+            return Ok((48_000, 2));
+        }
         let config = self.device()?.default_output_config()?.config();
         Ok((config.sample_rate, usize::from(config.channels)))
     }
 
     fn start(&self, mut fill: Fill, lost: Arc<AtomicBool>) -> Result<Box<dyn Any>, BoxError> {
         use cpal::traits::{DeviceTrait, StreamTrait};
+        if self.silent() {
+            return Ok(Box::new(SilentStream::start(fill)));
+        }
         let device = self.device()?;
         let config = device.default_output_config()?.config();
         let stream = device.build_output_stream(
@@ -775,6 +787,32 @@ impl Output for DeviceOutput {
         )?;
         stream.play()?;
         Ok(Box::new(stream))
+    }
+}
+
+/// Takes samples as fast as a device would and throws them away.
+struct SilentStream(Arc<AtomicBool>);
+
+impl SilentStream {
+    fn start(mut fill: Fill) -> Self {
+        const FRAMES: u32 = 480;
+        let stop = Arc::new(AtomicBool::new(false));
+        let stopped = Arc::clone(&stop);
+        std::thread::spawn(move || {
+            let mut next = Instant::now();
+            while !stopped.load(Ordering::Acquire) {
+                fill(&mut [0.0; FRAMES as usize * 2]);
+                next += Duration::from_secs(1) * FRAMES / 48_000;
+                std::thread::sleep(next.saturating_duration_since(Instant::now()));
+            }
+        });
+        Self(stop)
+    }
+}
+
+impl Drop for SilentStream {
+    fn drop(&mut self) {
+        self.0.store(true, Ordering::Release);
     }
 }
 
@@ -894,7 +932,7 @@ mod tests {
         }
     }
 
-    /// Plays silence on the real device, where there is one.
+    /// Without a device, unless one is named for the tests.
     #[test]
     fn default_output_asks_for_samples() {
         let output = DeviceOutput::new();

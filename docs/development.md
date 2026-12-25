@@ -97,7 +97,10 @@ Do prób bez ruszania własnych ustawień wskaż osobny plik w `MEDALCRAFT_CONFI
 i ustaw w nim `clips.directory` oraz `capture.target = "test-pattern"`.
 Taka aplikacja działa obok normalnej: ma własną blokadę instancji, bazę wysyłek i konto. Skrót ustaw inny.
 
-Do prób z dźwiękiem ustaw `MEDALCRAFT_TEST_AUDIO_OUTPUT` na identyfikator urządzenia wyjściowego Windows, najlepiej wirtualnego
+Każdą próbę uruchamiaj z `MEDALCRAFT_TEST_AUDIO_OUTPUT=silent`: podgląd i sygnały działają jak zwykle, ale dźwięk nie trafia do żadnego urządzenia.
+Testy jednostkowe mają to domyślnie. Dźwięk w pliku sprawdzaj przez FFmpeg, nie słuchem.
+
+Tylko gdy próba musi nagrać dźwięk systemu, ustaw `MEDALCRAFT_TEST_AUDIO_OUTPUT` na identyfikator urządzenia wyjściowego Windows, najlepiej wirtualnego
 (`{0.0.0.00000000}.{…}`, w Menedżerze urządzeń: „Wejścia i wyjścia audio” → Ścieżka wystąpienia urządzenia, bez `SWD\MMDEVAPI\`).
 Odtwarzacz, sygnały zapisu i odsłuch mikrofonu grają wtedy tylko na nim, a „Cały system” nagrywa tylko jego dźwięk.
 Rozmowa zostaje wtedy w ścieżce gry i aplikacja to zgłasza: nagranie systemu bez jednego programu obejmuje wszystkie urządzenia, więc zmienna nic by nie dała.
