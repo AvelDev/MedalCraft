@@ -6,7 +6,8 @@ use crate::{
     bitstream,
     edit::inspect,
     ffmpeg::{Ffmpeg, StderrTail},
-    mux::{late_starts, sound_order, stream_args, written_tracks},
+    mp4,
+    mux::{late_starts, stream_args, written_tracks},
     ts::{
         self,
         mux::{EsConfig, MuxPacket, TsMuxer},
@@ -14,7 +15,11 @@ use crate::{
 };
 use medalcraft_core::{
     Error, Result, label,
-    media::{Clip, Codec, EncodedPacket, MuxOptions, RecordingRequest, StreamRecorder, TrackId},
+    media::{
+        Clip, Codec, EncodedPacket, MuxOptions, RecordingRequest, Sound, StreamRecorder, TrackId,
+        sound_order,
+    },
+    programs::{Program, TrackNames},
 };
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -79,6 +84,8 @@ struct Part {
     path: PathBuf,
     tracks: Vec<(TrackId, Codec)>,
     written: Vec<TrackId>,
+    /// Whose the tracks of the programs are. Known at the end, when the file is tidied up.
+    names: Option<TrackNames>,
     muxer: TsMuxer,
     parameter_sets: Vec<u8>,
     start: Duration,
@@ -114,11 +121,27 @@ impl Part {
                 })
             })
             .collect::<Result<_>>()?;
+        let (written, programs) = written_tracks(&tracks, options);
+        // The program of a track is not known yet, or it was not heard yet.
+        let mut titled = options.clone();
+        let slots = tracks
+            .iter()
+            .filter_map(|(t, _)| Some((*t, t.program_number()?)));
+        titled
+            .track_titles
+            .extend(slots.map(|(t, n)| (t, Program::of_slot(n).title())));
         // Gaps in the timestamps are real: FFmpeg must not close them.
         let input = ["-copyts", "-start_at_zero"];
+        let mut args = stream_args(&tracks, &titled, &path, &input, movflags);
+        if !options.mix_audio && tracks.len() > 1 {
+            // An older FFmpeg writes the header of a file in fragments before it adds this
+            // on its own, and then refuses the sound.
+            let output = args.len() - 1;
+            args.splice(output..output, ["-bsf:a".into(), "aac_adtstoasc".into()]);
+        }
         let mut child = ffmpeg
             .command()
-            .args(stream_args(&tracks, options, &path, &input, movflags))
+            .args(args)
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
             .stderr(Stdio::piped())
@@ -137,7 +160,8 @@ impl Part {
             sound: BTreeMap::new(),
             unknown: BTreeSet::new(),
             buffer: Vec::new(),
-            written: written_tracks(&tracks, options),
+            written,
+            names: (!programs.is_empty()).then(|| options.programs.clone()),
             tracks,
         })
     }
@@ -241,8 +265,12 @@ impl Part {
             path: self.path,
             duration: self.end.saturating_sub(self.start),
             tracks: self.written,
+            programs: Vec::new(),
         };
         if status.is_ok_and(|s| s.success()) {
+            if let Some(names) = &self.names {
+                name_tracks(ffmpeg, &mut clip, names);
+            }
             return (Some(clip), Ok(()));
         }
         let reason = self
@@ -252,6 +280,9 @@ impl Part {
         let kept = match inspect(ffmpeg, &clip.path) {
             Ok(info) => {
                 clip.duration = Duration::from_millis(info.duration_ms);
+                if let Some(names) = &self.names {
+                    name_tracks(ffmpeg, &mut clip, names);
+                }
                 Some(clip)
             }
             Err(Error::Format(_)) => {
@@ -263,6 +294,56 @@ impl Part {
         };
         (kept, Err(Error::backend(reason)))
     }
+}
+
+/// Leaves only the programs that were heard, with their names. The clip is whole without it, so
+/// a failure only means more tracks than needed.
+fn name_tracks(ffmpeg: &Ffmpeg, clip: &mut Clip, names: &TrackNames) {
+    let tidied = mp4::tidy(&clip.path, names).and_then(|done| match done {
+        Some(titles) => Ok(Some(titles)),
+        // An older FFmpeg leaves the file in fragments.
+        None => {
+            rewrite(ffmpeg, &clip.path)?;
+            mp4::tidy(&clip.path, names)
+        }
+    });
+    let titles = match tidied {
+        Ok(Some(titles)) => titles,
+        other => {
+            tracing::warn!(error = ?other.err(), "the tracks of the recording keep their numbers");
+            if let Ok(info) = inspect(ffmpeg, &clip.path) {
+                clip.tracks = info.tracks();
+                clip.programs = info.programs;
+            }
+            return;
+        }
+    };
+    let named = Sound::from_titles(&titles);
+    let video = clip.tracks.iter().copied().take(1);
+    clip.tracks = video
+        .chain(named.sounds.iter().map(|s| s.track()))
+        .collect();
+    clip.programs = named.programs;
+}
+
+/// A regular file in the place of one with fragments.
+fn rewrite(ffmpeg: &Ffmpeg, path: &Path) -> Result<()> {
+    let whole = path.with_extension("repaired");
+    let mut args: Vec<std::ffi::OsString> =
+        ["-loglevel", "error", "-nostdin"].map(Into::into).into();
+    // The last picture may be cut in half.
+    args.extend(["-fflags", "+discardcorrupt", "-i"].map(Into::into));
+    args.push(path.into());
+    args.extend(["-map", "0", "-c", "copy", "-f", "mp4", "-y"].map(Into::into));
+    args.push((&whole).into());
+    let rewritten = ffmpeg
+        .run(args)
+        .and_then(|_| inspect(ffmpeg, &whole))
+        .and_then(|_| Ok(std::fs::rename(&whole, path)?));
+    if rewritten.is_err() {
+        let _ = std::fs::remove_file(&whole);
+    }
+    rewritten
 }
 
 /// Packets before the first file and the tracks it waits for.
@@ -314,14 +395,14 @@ impl Waiting {
                 .all(|t| self.sound(key).any(|p| p.track == *t))
     }
 
-    fn layout(&self) -> Vec<(TrackId, Codec)> {
+    fn layout(&self, names: &TrackNames) -> Vec<(TrackId, Codec)> {
         let Some(key) = self.key() else {
             return Vec::new();
         };
         let sound: BTreeMap<TrackId, Codec> = self.sound(key).map(|p| (p.track, p.codec)).collect();
         let mut tracks = vec![(key.track, key.codec)];
         tracks.extend(sound);
-        tracks[1..].sort_by_key(|(id, _)| sound_order(*id));
+        tracks[1..].sort_by_key(|(id, _)| sound_order(*id, names));
         tracks
     }
 }
@@ -380,7 +461,7 @@ impl StreamRecorder for FfmpegRecorder {
                     Part::open(
                         &self.ffmpeg,
                         self.movflags(),
-                        waiting.layout(),
+                        waiting.layout(&request.options.programs),
                         &first,
                         path,
                         &request.options,
@@ -421,30 +502,23 @@ impl StreamRecorder for FfmpegRecorder {
         result
     }
 
-    fn repair(&self, path: &Path) -> Result<Clip> {
-        let whole = path.with_extension("repaired");
-        let mut args: Vec<std::ffi::OsString> =
-            ["-loglevel", "error", "-nostdin"].map(Into::into).into();
-        // The last picture may be cut in half.
-        args.extend(["-fflags", "+discardcorrupt", "-i"].map(Into::into));
-        args.push(path.into());
-        args.extend(["-map", "0", "-c", "copy", "-f", "mp4", "-y"].map(Into::into));
-        args.push((&whole).into());
-        let rewritten = self
-            .ffmpeg
-            .run(args)
-            .and_then(|_| inspect(&self.ffmpeg, &whole))
-            .and_then(|_| Ok(std::fs::rename(&whole, path)?));
-        if let Err(e) = rewritten {
+    fn repair(&self, path: &Path, names: &TrackNames) -> Result<Clip> {
+        if let Err(e) = rewrite(&self.ffmpeg, path) {
             // Not enough space for a copy, for example. The fragments can be played too.
             tracing::debug!(error = %e, "the recording stays in fragments");
-            let _ = std::fs::remove_file(&whole);
         }
-        let info = inspect(&self.ffmpeg, path)?;
+        let mut info = inspect(&self.ffmpeg, path)?;
+        if info.programs.iter().any(|p| p.slot().is_some()) {
+            match mp4::tidy(path, names) {
+                Ok(_) => info = inspect(&self.ffmpeg, path)?,
+                Err(e) => tracing::warn!(error = %e, "the tracks keep their numbers"),
+            }
+        }
         Ok(Clip {
             path: path.to_path_buf(),
             duration: Duration::from_millis(info.duration_ms),
             tracks: info.tracks(),
+            programs: info.programs,
         })
     }
 }
@@ -452,6 +526,7 @@ impl StreamRecorder for FfmpegRecorder {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+    use medalcraft_core::programs::{Category, Heard};
     use std::sync::{Mutex, atomic::AtomicU64};
 
     /// Video and one track of sound made by FFmpeg, as packets on the session clock.
@@ -762,11 +837,183 @@ pub(crate) mod tests {
         part.child.wait().unwrap();
         let before = inspect(&ffmpeg, &path).unwrap().duration_ms;
         assert!(before > 2000, "{before} ms");
-        let clip = recorder.repair(&path).unwrap();
+        let clip = recorder.repair(&path, &TrackNames::default()).unwrap();
         assert_eq!(clip.tracks.len(), 2);
         assert!(clip.duration.as_millis() as u64 + 200 > before);
         decodes(&ffmpeg, &path);
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
+    }
+
+    /// Twelve tracks as the encoder gives them. Three are heard: Chrome from the start, the game
+    /// from the third second, the microphone all the time.
+    pub(crate) fn with_programs(ffmpeg: &Ffmpeg, seconds: u32) -> (Vec<EncodedPacket>, TrackNames) {
+        let at = Duration::from_secs(5);
+        let mut all = packets(ffmpeg, "320x180", seconds, at);
+        let sound: Vec<_> = all
+            .iter()
+            .filter(|p| !p.codec.is_video())
+            .cloned()
+            .collect();
+        all.retain(|p| p.codec.is_video());
+        for p in sound {
+            let quiet: Arc<[u8]> = bitstream::silence(&p.data).unwrap().into();
+            for n in 0..12 {
+                let heard = n == 0 || (n == 5 && p.pts >= at + Duration::from_secs(3));
+                all.push(EncodedPacket {
+                    track: TrackId::program(n),
+                    data: Arc::clone(if heard { &p.data } else { &quiet }),
+                    ..p.clone()
+                });
+            }
+            all.push(EncodedPacket {
+                track: TrackId::MICROPHONE,
+                ..p
+            });
+        }
+        all.sort_by_key(|p| p.dts);
+        let names = TrackNames::default();
+        for (n, category, name, file) in [
+            (0, Category::Browser, "Google Chrome", "chrome.exe"),
+            (5, Category::Game, "Wiedźmin: Dziki Gon", "witcher3.exe"),
+        ] {
+            let program = Program::new(category, name, file);
+            names.set(
+                n,
+                Heard {
+                    program,
+                    path: None,
+                },
+            );
+        }
+        (all, names)
+    }
+
+    /// As the engine gives them.
+    pub(crate) fn options(programs: TrackNames) -> MuxOptions {
+        MuxOptions {
+            track_titles: vec![(TrackId::MICROPHONE, Sound::Microphone.title().into())],
+            programs,
+            ..Default::default()
+        }
+    }
+
+    fn slots() -> Vec<TrackId> {
+        (0..12)
+            .map(TrackId::program)
+            .chain([TrackId::MICROPHONE])
+            .collect()
+    }
+
+    /// The game goes first and nothing silent stays.
+    fn has_the_right_tracks(ffmpeg: &Ffmpeg, clip: &Clip) {
+        let files: Vec<&str> = clip.programs.iter().map(|p| p.file.as_str()).collect();
+        assert_eq!(files, ["witcher3.exe", "chrome.exe"]);
+        assert_eq!(clip.programs[0].name, "Wiedźmin: Dziki Gon");
+        let (game, chrome) = (TrackId::program(0), TrackId::program(1));
+        assert_eq!(
+            clip.tracks,
+            [TrackId::VIDEO, game, chrome, TrackId::MICROPHONE]
+        );
+        let info = inspect(ffmpeg, &clip.path).unwrap();
+        assert_eq!(
+            (&info.tracks(), &info.programs),
+            (&clip.tracks, &clip.programs)
+        );
+        decodes(ffmpeg, &clip.path);
+        // The game is silent for three seconds, so its sound begins there.
+        for (track, begins) in [(0, 3.0), (1, 0.0), (2, 0.0)] {
+            let args = [
+                "-loglevel",
+                "error",
+                "-i",
+                clip.path.to_str().unwrap(),
+                "-map",
+            ];
+            let map = format!("0:a:{track}");
+            let raw = ffmpeg
+                .run(
+                    args.into_iter()
+                        .chain([map.as_str(), "-f", "f32le", "-ac", "1", "-"]),
+                )
+                .unwrap();
+            let samples = raw
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|b| f32::from_le_bytes(*b));
+            let first = samples.clone().position(|s| s.abs() > 0.03).unwrap() as f32 / 48_000.0;
+            assert!((first - begins).abs() < 0.08, "{track}: {first}");
+        }
+    }
+
+    #[test]
+    fn a_recording_keeps_the_programs_that_were_heard() {
+        let Some(ffmpeg) = ffmpeg() else { return };
+        for hybrid in [true, false] {
+            let (all, names) = with_programs(&ffmpeg, 6);
+            let dir = tempfile::tempdir().unwrap();
+            let made = Arc::new(Mutex::new(Vec::new()));
+            let (tx, rx) = mpsc::channel(all.len());
+            all.into_iter().for_each(|p| tx.try_send(p).unwrap());
+            drop(tx);
+            let recorder = FfmpegRecorder::new(ffmpeg.clone());
+            if !hybrid {
+                recorder.hybrid.set(false).unwrap();
+            }
+            let (list, path) = (Arc::clone(&made), dir.path().join("a.mp4"));
+            let request = RecordingRequest {
+                tracks: slots(),
+                options: options(names),
+                next_file: Box::new(move |_| Ok(path.clone())),
+                finished: Arc::new(move |c| list.lock().unwrap().push(c)),
+                bytes: Arc::default(),
+            };
+            recorder.record(request, rx).unwrap();
+            let made = made.lock().unwrap();
+            let [clip] = made.as_slice() else {
+                panic!("{made:?}")
+            };
+            assert!((clip.duration.as_secs_f32() - 6.0).abs() < 0.1);
+            has_the_right_tracks(&ffmpeg, clip);
+            assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
+            // Once more changes nothing.
+            mp4::tidy(&clip.path, &TrackNames::default())
+                .unwrap()
+                .unwrap();
+            has_the_right_tracks(&ffmpeg, clip);
+        }
+    }
+
+    #[test]
+    fn a_killed_recording_gets_its_programs_back() {
+        let Some(ffmpeg) = ffmpeg() else { return };
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.mp4");
+        let recorder = FfmpegRecorder::new(ffmpeg.clone());
+        let (all, names) = with_programs(&ffmpeg, 12);
+        let mut waiting = Waiting::new(slots());
+        all.iter().cloned().for_each(|p| waiting.push(p));
+        let first = waiting.key().unwrap();
+        let options = options(names.clone());
+        let layout = waiting.layout(&names);
+        let flags = recorder.movflags();
+        let mut part = Part::open(&ffmpeg, flags, layout, first, path.clone(), &options).unwrap();
+        all.iter().for_each(|p| part.write(p).unwrap());
+        for _ in 0..100 {
+            if inspect(&ffmpeg, &path).is_ok_and(|i| i.duration_ms > 6_000) {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        part.child.kill().unwrap();
+        part.child.wait().unwrap();
+        let clip = recorder.repair(&path, &names).unwrap();
+        assert!(
+            clip.duration > Duration::from_secs(5),
+            "{:?}",
+            clip.duration
+        );
+        has_the_right_tracks(&ffmpeg, &clip);
     }
 
     #[test]

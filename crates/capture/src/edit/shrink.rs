@@ -80,7 +80,7 @@ fn compare(
     }
     let same = made.duration_ms.abs_diff(was.duration_ms) <= TOLERANCE_MS
         && made.audio_tracks == was.audio_tracks
-        && (!was.named || made.sounds == was.sounds);
+        && (!was.named || (&made.sounds, &made.programs) == (&was.sounds, &was.programs));
     if same {
         Ok(())
     } else {

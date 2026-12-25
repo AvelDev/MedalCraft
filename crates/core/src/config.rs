@@ -1,7 +1,7 @@
 //! User settings DTO and validation. Loading from disk/environment lives in the engine.
-use crate::{Error, Result, hotkey::Hotkey, media::Codec};
+use crate::{Error, Result, hotkey::Hotkey, media::Codec, programs::Category};
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
+use std::{collections::BTreeMap, path::PathBuf};
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -469,6 +469,107 @@ pub struct AudioSettings {
     /// Only for the microphone.
     pub noise_reduction: bool,
     pub bitrate: u32,
+    /// Out of the file until it is used, because older versions refuse unknown keys.
+    #[serde(skip_serializing_if = "ProgramAudio::is_default")]
+    pub programs: ProgramAudio,
+}
+
+/// What happens with the sound of a program.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ProgramRule {
+    /// Its own track.
+    #[default]
+    Separate,
+    /// One track with all the others that have this rule.
+    Together,
+    /// Not recorded.
+    Off,
+}
+
+/// Tracks for programs. Works only when the sound of the whole computer is recorded, so it
+/// never adds anything that was not recorded before.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct ProgramAudio {
+    pub separate: bool,
+    pub music: ProgramRule,
+    pub browsers: ProgramRule,
+    pub others: ProgramRule,
+    /// Programs with a rule of their own, by file name.
+    pub own: BTreeMap<String, ProgramRule>,
+}
+
+impl Default for ProgramAudio {
+    fn default() -> Self {
+        Self {
+            separate: true,
+            music: ProgramRule::Separate,
+            browsers: ProgramRule::Separate,
+            others: ProgramRule::Separate,
+            own: BTreeMap::new(),
+        }
+    }
+}
+
+impl ProgramAudio {
+    fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+
+    /// `None`: as its kind.
+    pub fn set_own(&mut self, file: &str, rule: Option<ProgramRule>) {
+        self.own.retain(|f, _| plain_name(f) != plain_name(file));
+        if let Some(rule) = rule {
+            self.own.insert(file.trim().to_owned(), rule);
+        }
+    }
+}
+
+/// Where the sound of a program goes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SoundPlace {
+    Own,
+    Shared,
+    Nowhere,
+}
+
+/// Everything that decides about the track of a program.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ProgramSounds {
+    pub voice: VoiceAudio,
+    pub voice_programs: Vec<String>,
+    pub rules: ProgramAudio,
+}
+
+impl ProgramSounds {
+    pub fn is_voice(&self, file: &str) -> bool {
+        let name = plain_name(file);
+        self.voice_programs.iter().any(|p| plain_name(p) == name)
+    }
+
+    pub fn place(&self, category: Category, file: &str) -> SoundPlace {
+        let by_rule = |rule| match rule {
+            ProgramRule::Separate => SoundPlace::Own,
+            ProgramRule::Together => SoundPlace::Shared,
+            ProgramRule::Off => SoundPlace::Nowhere,
+        };
+        let name = plain_name(file);
+        let own = self.rules.own.iter().find(|(f, _)| plain_name(f) == name);
+        if let Some((_, rule)) = own {
+            return by_rule(*rule);
+        }
+        match category {
+            Category::Game => SoundPlace::Own,
+            Category::Voice => match self.voice {
+                VoiceAudio::Off => SoundPlace::Nowhere,
+                _ => SoundPlace::Own,
+            },
+            Category::Music => by_rule(self.rules.music),
+            Category::Browser => by_rule(self.rules.browsers),
+            Category::Other => by_rule(self.rules.others),
+        }
+    }
 }
 
 impl Default for AudioSettings {
@@ -484,11 +585,29 @@ impl Default for AudioSettings {
             microphone: "off".into(),
             noise_reduction: false,
             bitrate: 160_000,
+            programs: ProgramAudio::default(),
         }
     }
 }
 
 impl AudioSettings {
+    /// The programs are to have their own tracks. Whoever chose only the game, or no sound of
+    /// it, never gets the other programs. The conversation together with the game was chosen by
+    /// people with a mixer program, where any separate track would have an echo.
+    pub fn programs_apart(&self) -> bool {
+        self.game_audio == GameAudio::System
+            && self.voice_audio != VoiceAudio::Together
+            && self.programs.separate
+    }
+
+    pub fn program_sounds(&self) -> ProgramSounds {
+        ProgramSounds {
+            voice: self.voice_audio,
+            voice_programs: self.voice_programs.clone(),
+            rules: self.programs.clone(),
+        }
+    }
+
     /// The conversation gets its own track.
     pub fn voice_enabled(&self) -> bool {
         let wanted = match self.voice_audio {
@@ -1121,5 +1240,48 @@ mod tests {
         assert_eq!(read, s);
         read.detection.ignore("C.EXE");
         assert!(read.detection.unsure.is_empty() && !read.detection.ask("c.exe"));
+    }
+
+    #[test]
+    fn programs_get_tracks_only_where_everything_was_recorded() {
+        let old: Settings = toml::from_str("[audio]\ngame_audio = \"system\"").unwrap();
+        assert!(old.audio.programs_apart());
+        let with = |text: &str| {
+            let s: Settings = toml::from_str(&format!("[audio]\n{text}")).unwrap();
+            s.audio.programs_apart()
+        };
+        assert!(!with("game_audio = \"application\""));
+        assert!(!with("game_audio = \"off\""));
+        assert!(!with("voice_audio = \"together\""));
+        assert!(with("voice_audio = \"off\""));
+        assert!(!with("[audio.programs]\nseparate = false"));
+        // An older version refuses keys it does not know.
+        let text = toml::to_string(&Settings::default()).unwrap();
+        assert!(!text.contains("[audio.programs]"), "{text}");
+
+        let mut s = Settings::default();
+        s.audio.programs.music = ProgramRule::Off;
+        s.audio.programs.others = ProgramRule::Together;
+        s.audio
+            .programs
+            .set_own("Spotify.exe", Some(ProgramRule::Separate));
+        s.audio
+            .programs
+            .set_own("spotify", Some(ProgramRule::Together));
+        assert_eq!(s.audio.programs.own.len(), 1);
+        let read: Settings = toml::from_str(&toml::to_string(&s).unwrap()).unwrap();
+        assert_eq!(read, s);
+        let sounds = read.audio.program_sounds();
+        for (category, file, place) in [
+            (Category::Music, "Spotify.EXE", SoundPlace::Shared),
+            (Category::Music, "vlc.exe", SoundPlace::Nowhere),
+            (Category::Browser, "chrome.exe", SoundPlace::Own),
+            (Category::Other, "x.exe", SoundPlace::Shared),
+            (Category::Game, "x.exe", SoundPlace::Own),
+            (Category::Voice, "Discord.exe", SoundPlace::Own),
+        ] {
+            assert_eq!(sounds.place(category, file), place, "{file}");
+        }
+        assert!(sounds.is_voice("discord") && !sounds.is_voice("chrome.exe"));
     }
 }

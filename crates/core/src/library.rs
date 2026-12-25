@@ -3,9 +3,11 @@ use crate::{
     Result,
     edit::ClipEdit,
     media::{Clip, Sound},
+    programs::Program,
 };
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -18,6 +20,39 @@ pub enum ClipKind {
     Recording,
     /// A picture, not a video.
     Screenshot,
+}
+
+/// A small picture of a program or a game.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Icon {
+    pub width: u32,
+    pub height: u32,
+    /// Rows from the top, 4 bytes for a pixel.
+    pub rgba: Vec<u8>,
+}
+
+/// Icons kept with the clips, so they stay when the program is gone. A key says whose the icon
+/// is, for example `program_icon_key`.
+pub trait IconStore: Send + Sync {
+    /// Take the icon from the file of a program unless a fresh one is there. It takes a moment:
+    /// not for the thread of the window.
+    fn keep(&self, key: &str, program: &Path);
+}
+
+pub fn program_icon_key(file: &str) -> String {
+    format!("program:{}", crate::config::plain_name(file))
+}
+
+/// Where the icon with this key is or would be. `library`: the folder with the clips.
+pub fn icon_path(library: &Path, key: &str) -> PathBuf {
+    // Different keys must not meet in one file, whatever characters they have.
+    let number = key.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |n, b| {
+        (n ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+    });
+    let plain = |c: char| if c.is_ascii_alphanumeric() { c } else { '-' };
+    let name: String = key.chars().take(40).map(plain).collect();
+    let folder = library.join(".medalcraft").join("icons");
+    folder.join(format!("{name}-{number:016x}.png"))
 }
 
 /// Two files recorded together: the game and the second picture.
@@ -45,6 +80,9 @@ pub struct ClipMetadata {
     /// See `ClipRecord::shrink`.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub shrink: bool,
+    /// Whose the tracks of a recording are, by their numbers, in case it has to be repaired.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub slots: BTreeMap<u8, Program>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -68,6 +106,9 @@ pub struct ClipRecord {
     pub audio_tracks: u32,
     /// What the tracks hold, in the order of the file; empty when it is not known.
     pub sounds: Vec<Sound>,
+    /// `Sound::Program(n)` is the n-th of them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub programs: Vec<Program>,
     /// Remote file id after a completed upload.
     pub remote_id: Option<String>,
     /// Public link, once the user asked for one.

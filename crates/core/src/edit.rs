@@ -92,6 +92,22 @@ pub const MAX_VOLUME: u16 = 150;
 /// Percent. FFmpeg gets the sound right for these, see `medalcraft_capture::edit`.
 pub const SPEEDS: [u16; 5] = [25, 50, 100, 150, 200];
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ProgramVolume {
+    pub volume: u16,
+    pub muted: bool,
+}
+
+impl Default for ProgramVolume {
+    fn default() -> Self {
+        Self {
+            volume: 100,
+            muted: false,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ClipEdit {
@@ -111,8 +127,14 @@ pub struct ClipEdit {
     pub mic_muted: bool,
     pub voice_volume: u16,
     pub voice_muted: bool,
+    /// Volumes of `Sound::Program(n)`; those that are not here are unchanged.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub programs: Vec<ProgramVolume>,
     /// Only this track is heard, whatever is muted.
     pub solo: Option<Sound>,
+    /// Heard together with `solo`: all browsers, for example.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub solo_too: Vec<Sound>,
     /// A later part wins where two of one track overlap.
     pub volume_parts: Vec<VolumePart>,
     /// The new file keeps the tracks apart instead of one mix.
@@ -140,7 +162,9 @@ impl Default for ClipEdit {
             mic_muted: false,
             voice_volume: 100,
             voice_muted: false,
+            programs: Vec::new(),
             solo: None,
+            solo_too: Vec::new(),
             volume_parts: Vec::new(),
             separate_tracks: false,
             max_megabytes: 0,
@@ -154,6 +178,23 @@ impl ClipEdit {
         Self {
             end_ms: duration_ms,
             ..Self::default()
+        }
+    }
+
+    /// This edit with everything that is heard taken from another one, apart from the changes
+    /// in parts of the clip.
+    pub fn with_sound_of(&self, other: &Self) -> Self {
+        Self {
+            game_volume: other.game_volume,
+            voice_volume: other.voice_volume,
+            mic_volume: other.mic_volume,
+            game_muted: other.game_muted,
+            voice_muted: other.voice_muted,
+            mic_muted: other.mic_muted,
+            programs: other.programs.clone(),
+            solo: other.solo,
+            solo_too: other.solo_too.clone(),
+            ..self.clone()
         }
     }
 
@@ -184,20 +225,41 @@ impl ClipEdit {
         sound_only.is_noop(duration_ms)
     }
 
+    fn program(&self, n: u8) -> ProgramVolume {
+        self.programs
+            .get(usize::from(n))
+            .copied()
+            .unwrap_or_default()
+    }
+
+    /// Without unchanged ones at the end, so that an edit that does nothing is equal to none.
+    fn set_program(&mut self, n: u8, change: impl FnOnce(&mut ProgramVolume)) {
+        let n = usize::from(n);
+        if self.programs.len() <= n {
+            self.programs.resize(n + 1, ProgramVolume::default());
+        }
+        change(&mut self.programs[n]);
+        while self.programs.last() == Some(&ProgramVolume::default()) {
+            self.programs.pop();
+        }
+    }
+
     pub fn volume(&self, sound: Sound) -> u16 {
         match sound {
             Sound::Game => self.game_volume,
             Sound::Voice => self.voice_volume,
             Sound::Microphone => self.mic_volume,
+            Sound::Program(n) => self.program(n).volume,
         }
     }
 
     pub fn set_volume(&mut self, sound: Sound, volume: u16) {
-        *match sound {
-            Sound::Game => &mut self.game_volume,
-            Sound::Voice => &mut self.voice_volume,
-            Sound::Microphone => &mut self.mic_volume,
-        } = volume;
+        match sound {
+            Sound::Game => self.game_volume = volume,
+            Sound::Voice => self.voice_volume = volume,
+            Sound::Microphone => self.mic_volume = volume,
+            Sound::Program(n) => self.set_program(n, |p| p.volume = volume),
+        }
     }
 
     pub fn muted(&self, sound: Sound) -> bool {
@@ -205,20 +267,38 @@ impl ClipEdit {
             Sound::Game => self.game_muted,
             Sound::Voice => self.voice_muted,
             Sound::Microphone => self.mic_muted,
+            Sound::Program(n) => self.program(n).muted,
         }
     }
 
     pub fn set_muted(&mut self, sound: Sound, muted: bool) {
-        *match sound {
-            Sound::Game => &mut self.game_muted,
-            Sound::Voice => &mut self.voice_muted,
-            Sound::Microphone => &mut self.mic_muted,
-        } = muted;
+        match sound {
+            Sound::Game => self.game_muted = muted,
+            Sound::Voice => self.voice_muted = muted,
+            Sound::Microphone => self.mic_muted = muted,
+            Sound::Program(n) => self.set_program(n, |p| p.muted = muted),
+        }
+    }
+
+    /// The tracks that are heard alone; none = no such choice.
+    pub fn alone(&self) -> impl Iterator<Item = Sound> {
+        self.solo
+            .into_iter()
+            .flat_map(|s| std::iter::once(s).chain(self.solo_too.iter().copied()))
+    }
+
+    /// Nothing turns it off.
+    pub fn hear_only(&mut self, sounds: &[Sound]) {
+        self.solo = sounds.first().copied();
+        self.solo_too = sounds.get(1..).unwrap_or_default().to_vec();
     }
 
     /// Volume of a whole track, 1.0 = unchanged; 0.0 when it is not heard.
     pub fn gain(&self, sound: Sound) -> f32 {
-        let heard = self.solo.map_or(!self.muted(sound), |only| only == sound);
+        let heard = match self.solo {
+            Some(_) => self.alone().any(|only| only == sound),
+            None => !self.muted(sound),
+        };
         if heard {
             f32::from(self.volume(sound)) / 100.0
         } else {
@@ -260,6 +340,9 @@ impl ClipEdit {
         self.speed = SPEEDS.into_iter().min_by_key(far).unwrap_or(100);
         for sound in Sound::ALL {
             self.set_volume(sound, self.volume(sound).min(MAX_VOLUME));
+        }
+        for n in 0..self.programs.len().min(255) as u8 {
+            self.set_program(n, |p| p.volume = p.volume.min(MAX_VOLUME));
         }
         self.volume_parts.retain_mut(|p| {
             p.end_ms = p.end_ms.min(duration_ms);
@@ -435,6 +518,29 @@ mod tests {
         e.solo = Some(Sound::Voice);
         e.voice_muted = true;
         assert_eq!(Sound::ALL.map(|s| e.gain(s)), [0.0, 1.0, 0.0]);
+    }
+
+    #[test]
+    fn programs_have_volumes_of_their_own() {
+        let mut e = ClipEdit::whole(5_000);
+        let (edge, chrome) = (Sound::Program(0), Sound::Program(3));
+        e.set_volume(chrome, 900);
+        e.set_muted(edge, true);
+        let mut e = e.clamped(5_000);
+        assert_eq!((e.gain(edge), e.gain(chrome)), (0.0, 1.5));
+        assert_eq!((e.gain(Sound::Program(9)), e.gain(Sound::Game)), (1.0, 1.0));
+        let kept: ClipEdit = serde_json::from_str(&serde_json::to_string(&e).unwrap()).unwrap();
+        assert_eq!(kept, e);
+        e.hear_only(&[edge, chrome]);
+        assert_eq!(
+            (e.gain(edge), e.gain(chrome), e.gain(Sound::Game)),
+            (1.0, 1.5, 0.0)
+        );
+        e.hear_only(&[]);
+        e.set_volume(chrome, 100);
+        assert!(!e.is_noop(5_000));
+        e.set_muted(edge, false);
+        assert!(e.is_noop(5_000), "{e:?}");
     }
 
     #[test]

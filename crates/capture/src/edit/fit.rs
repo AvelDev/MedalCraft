@@ -37,6 +37,10 @@ const STEPS: [(u32, f32); 6] = [
 const BITS_PER_PIXEL: f64 = 0.055;
 const SOUND: u64 = 128_000;
 const LITTLE_SOUND: u64 = 96_000;
+/// All tracks together get as much as this many. With a track for every program the picture
+/// would have nothing left, and most of them are quiet most of the time.
+const FULL_TRACKS: u64 = 3;
+const LEAST_SOUND: u64 = 48_000;
 /// From this rate of the whole file on there is enough for the better sound.
 const ENOUGH: u64 = 1_200_000;
 const ATTEMPTS: u32 = 4;
@@ -68,10 +72,14 @@ fn total_rate(megabytes: u32, length_ms: u64) -> u64 {
     bytes * 8_000 / length_ms.max(1)
 }
 
+fn each_track(rate: u64, tracks: usize) -> u64 {
+    rate.min((rate * FULL_TRACKS / tracks.max(1) as u64).max(LEAST_SOUND))
+}
+
 /// The longest clip that still looks well in a file of this size.
 pub fn longest_ms(megabytes: u32, tracks: usize) -> u64 {
     let (area, fps) = STEPS[STEPS.len() - 1];
-    let least = needed(area, fps) as u64 + LITTLE_SOUND * tracks as u64;
+    let least = needed(area, fps) as u64 + each_track(LITTLE_SOUND, tracks) * tracks as u64;
     total_rate(megabytes, 1_000) * 1_000 / least
 }
 
@@ -97,6 +105,7 @@ pub(super) fn plan_of(
 ) -> Option<Plan> {
     let total = total_rate(megabytes, length_ms);
     let sound = if total >= ENOUGH { SOUND } else { LITTLE_SOUND };
+    let sound = each_track(sound, tracks);
     let video = total.checked_sub(sound * tracks as u64)?;
     let area = source.0 * source.1;
     let fps = fps.max(1.0);
@@ -203,15 +212,10 @@ fn arguments(
         args.extend(os(["-an", "-f", "null", "-"]));
         return args;
     }
-    for (i, (label, holds)) in sound.outputs.iter().enumerate() {
+    for (label, _) in &sound.outputs {
         args.extend(os(["-map", label]));
-        if let Some(s) = holds.filter(|_| info.named || edit.separate_tracks) {
-            for key in ["title", "handler_name"] {
-                args.push(format!("-metadata:s:a:{i}").into());
-                args.push(format!("{key}={}", s.title()).into());
-            }
-        }
     }
+    args.extend(info.titles(edit, &sound.outputs));
     args.extend(os(["-c:a", "aac", "-b:a", &plan.sound.to_string()]));
     args.extend(os(["-movflags", "+faststart", "-f", "mp4"]));
     args.push(destination.into());
@@ -375,6 +379,7 @@ mod tests {
             fps,
             audio_tracks: 1,
             sounds: vec![Sound::Game],
+            programs: Vec::new(),
             named: false,
             held: false,
             codec: "h264".into(),

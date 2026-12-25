@@ -13,6 +13,7 @@ use medalcraft_core::{
         join_pairs,
     },
     media::{Clip, Sound},
+    programs::Program,
 };
 use serde::{Deserialize, Serialize};
 use std::{
@@ -52,6 +53,8 @@ struct Sidecar {
     duration_ms: u64,
     audio_tracks: u32,
     sounds: Vec<Sound>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    programs: Vec<Program>,
     remote_id: Option<String>,
     link: Option<String>,
     favorite: bool,
@@ -672,6 +675,7 @@ impl FsClipLibrary {
             size_bytes,
             audio_tracks: sidecar.audio_tracks,
             sounds,
+            programs: sidecar.programs,
             remote_id: sidecar.remote_id,
             link: sidecar.link,
             favorite: sidecar.favorite,
@@ -1088,6 +1092,7 @@ impl ClipLibrary for FsClipLibrary {
             duration_ms,
             audio_tracks: clip.tracks.len().saturating_sub(1) as u32,
             sounds: clip.tracks.iter().filter_map(|t| Sound::of(*t)).collect(),
+            programs: clip.programs.clone(),
             pair: metadata.pair,
             shrink: metadata.shrink,
             // The last pictures of a recording may be missing.
@@ -1212,6 +1217,7 @@ impl ClipLibrary for FsClipLibrary {
             path: destination,
             duration: Duration::from_millis(info.duration_ms),
             tracks: info.tracks(),
+            programs: info.programs,
         };
         self.add(&clip, ClipMetadata::default()).await
     }
@@ -1448,6 +1454,7 @@ mod tests {
             path,
             duration: Duration::from_secs(5),
             tracks: vec![medalcraft_core::media::TrackId::VIDEO],
+            ..Clip::default()
         };
         lib.add(&clip, metadata).await.unwrap()
     }
@@ -1471,6 +1478,7 @@ mod tests {
                 path,
                 duration: Duration::from_secs(5),
                 tracks: vec![medalcraft_core::media::TrackId::VIDEO],
+                ..Clip::default()
             };
             lib.add(&clip, metadata).await.unwrap();
         }
@@ -2007,6 +2015,7 @@ mod tests {
             path,
             duration: Duration::from_secs(8),
             tracks: vec![medalcraft_core::media::TrackId::VIDEO],
+            ..Clip::default()
         };
         let rec = lib.adopt(clip, meta).await.unwrap();
         assert_eq!(rec.marks, [1200, 8000]);
@@ -2047,6 +2056,7 @@ mod tests {
                 medalcraft_core::media::TrackId(0),
                 medalcraft_core::media::TrackId(1),
             ],
+            ..Clip::default()
         };
         let rec = lib.add(&clip, meta.clone()).await.unwrap();
         assert_eq!(rec.game.as_deref(), Some("Half: Life"));
@@ -2089,6 +2099,7 @@ mod tests {
             path: path.clone(),
             duration: Duration::from_secs(10),
             tracks: vec![medalcraft_core::media::TrackId(0)],
+            ..Clip::default()
         };
         let id = lib.add(&clip, meta).await.unwrap().id;
 
@@ -2159,6 +2170,7 @@ mod tests {
             path: path.clone(),
             duration: Duration::ZERO,
             tracks: vec![medalcraft_core::media::TrackId::VIDEO],
+            ..Clip::default()
         };
         lib.add(&picture, metadata).await.unwrap();
         std::fs::write(path.with_file_name("okładka.png"), b"x").unwrap();

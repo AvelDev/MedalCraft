@@ -3,6 +3,7 @@ use crate::{
     bitstream::AdtsSplitter,
     denoise::{self, Denoiser},
     ffmpeg::{Ffmpeg, StderrTail},
+    ts::demux::TsDemuxer,
 };
 use async_trait::async_trait;
 use medalcraft_core::{
@@ -75,6 +76,62 @@ struct TrackEncoder {
     reader: Option<JoinHandle<()>>,
 }
 
+/// One process encodes all programs. Twelve of them would take twelve times the memory, and
+/// the tracks could drift apart.
+fn program_args(tracks: u16) -> Vec<String> {
+    let mut filter = format!("[0:a]asplit={tracks}");
+    for n in 0..tracks {
+        filter += &format!("[i{n}]");
+    }
+    for n in 0..tracks {
+        let (left, right) = (2 * n, 2 * n + 1);
+        filter += &format!(";[i{n}]pan=stereo|c0=c{left}|c1=c{right}[o{n}]");
+    }
+    let mut args = vec!["-filter_complex".to_owned(), filter];
+    for n in 0..tracks {
+        args.extend(["-map".to_owned(), format!("[o{n}]")]);
+    }
+    args
+}
+
+/// Frames of AAC from what FFmpeg writes: plain ones of a single track, or MPEG-TS with many.
+enum Unpacker {
+    One(AdtsSplitter),
+    Many(TsDemuxer, HashMap<u16, AdtsSplitter>),
+}
+
+/// FFmpeg numbers the streams from here, in the order of the tracks.
+const FIRST_PID: u16 = 0x100;
+
+impl Unpacker {
+    /// Number of the track, samples and the frame.
+    fn push(&mut self, bytes: &[u8]) -> Vec<(usize, u32, Vec<u8>)> {
+        let mut out = Vec::new();
+        let mut read = |n: usize, splitter: &mut AdtsSplitter, bytes: &[u8]| {
+            splitter.push(bytes);
+            while let Some((header, frame)) = splitter.next_frame() {
+                out.push((n, header.samples(), frame));
+            }
+        };
+        match self {
+            Self::One(splitter) => read(0, splitter, bytes),
+            Self::Many(demuxer, splitters) => {
+                for pes in demuxer.push(bytes) {
+                    let Some(n) = pes.pid.checked_sub(FIRST_PID) else {
+                        continue;
+                    };
+                    read(
+                        usize::from(n),
+                        splitters.entry(pes.pid).or_default(),
+                        &pes.data,
+                    );
+                }
+            }
+        }
+        out
+    }
+}
+
 impl TrackEncoder {
     /// The first packet sets the format and the start of the track.
     fn spawn(
@@ -88,15 +145,35 @@ impl TrackEncoder {
         let (sample_rate, channels) = (first.sample_rate, first.channels);
         let mut denoiser = denoise.then(|| Denoiser::new(sample_rate, channels));
         let encoded_rate = if denoise { denoise::RATE } else { sample_rate };
-        let mut child = ffmpeg
-            .command()
+        let many = track == TrackId::PROGRAMS;
+        let tracks: Vec<TrackId> = if many {
+            (0..channels / 2)
+                .map(|n| TrackId::program(n as u8))
+                .collect()
+        } else {
+            vec![track]
+        };
+        let mut command = ffmpeg.command();
+        command
             .args(["-loglevel", "error", "-nostdin", "-f", "f32le", "-ar"])
             .arg(encoded_rate.to_string())
             .arg("-ac")
             .arg(channels.to_string())
-            .args(["-i", "pipe:0", "-c:a", "aac", "-b:a"])
-            .arg(bitrate.to_string())
-            .args(["-f", "adts", "-flush_packets", "1", "pipe:1"])
+            .args(["-i", "pipe:0"]);
+        if many {
+            command.args(program_args(channels / 2));
+        }
+        command
+            .args(["-c:a", "aac", "-b:a"])
+            .arg(bitrate.to_string());
+        if many {
+            // A packet for every frame, so nothing waits.
+            command.args(["-pes_payload_size", "0", "-f", "mpegts"]);
+        } else {
+            command.args(["-f", "adts"]);
+        }
+        let mut child = command
+            .args(["-flush_packets", "1", "pipe:1"])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -131,8 +208,12 @@ impl TrackEncoder {
         let reader = std::thread::Builder::new()
             .name("audio-enc-out".into())
             .spawn(move || {
-                let mut splitter = AdtsSplitter::default();
-                let mut samples_out: u64 = 0;
+                let mut unpacker = if many {
+                    Unpacker::Many(TsDemuxer::without_waiting(), HashMap::new())
+                } else {
+                    Unpacker::One(AdtsSplitter::default())
+                };
+                let mut samples_out = vec![0u64; tracks.len()];
                 let mut buf = vec![0u8; 16 * 1024];
                 let rate = u64::from(encoded_rate.max(1));
                 loop {
@@ -140,13 +221,15 @@ impl TrackEncoder {
                         Ok(0) | Err(_) => break,
                         Ok(n) => n,
                     };
-                    splitter.push(&buf[..n]);
-                    while let Some((header, frame)) = splitter.next_frame() {
+                    for (n, samples, frame) in unpacker.push(&buf[..n]) {
+                        let Some(track) = tracks.get(n).copied() else {
+                            continue;
+                        };
                         // The AAC encoder primes one frame; frame k starts at k*1024 - 1024.
-                        let start = samples_out.saturating_sub(u64::from(AAC_FRAME));
+                        let start = samples_out[n].saturating_sub(u64::from(AAC_FRAME));
                         let pts = base + Duration::from_nanos(start * 1_000_000_000 / rate);
-                        let samples = u64::from(header.samples());
-                        samples_out += samples;
+                        let samples = u64::from(samples);
+                        samples_out[n] += samples;
                         let packet = EncodedPacket {
                             track,
                             codec: Codec::Aac,
@@ -264,7 +347,7 @@ impl TrackEncoder {
     }
 }
 
-/// The encoders of a session, one for every track.
+/// The encoders of a session: one for every track, and one for all programs.
 struct Encoders {
     ffmpeg: Ffmpeg,
     bitrate: u32,
@@ -473,6 +556,7 @@ impl AudioCapturer for TestToneAudioCapturer {
             per_application: false,
             process_tree: false,
             system_without: false,
+            every_program: false,
             separate_tracks: true,
         })
     }
@@ -573,6 +657,7 @@ pub fn pulse_inputs(source: &AudioSource) -> Result<Vec<String>> {
         AudioSource::Microphone(name) => name.clone(),
         AudioSource::Application { .. }
         | AudioSource::Programs(_)
+        | AudioSource::EveryProgram(_)
         | AudioSource::SystemWithout(_) => {
             return Err(Error::unsupported(
                 "PulseAudio has no sound of one application",
@@ -714,6 +799,7 @@ impl AudioCapturer for FfmpegAudioCapturer {
             per_application: false,
             process_tree: false,
             system_without: true,
+            every_program: false,
             separate_tracks: true,
         })
     }
@@ -1027,6 +1113,70 @@ mod tests {
             packets += 1;
         }
         assert!(packets < 20, "{packets}");
+    }
+
+    /// Twelve tracks from one process: every sound is on its own track, at its own moment.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn programs_are_encoded_together_and_stay_apart() {
+        const TRACKS: usize = 12;
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            return;
+        };
+        // Track, first and last block of 10 ms: from the start, in the middle, at the end.
+        let heard = [(0, 0..300), (4, 100..200), (11, 250..300)];
+        let start = SessionClock::now() + Duration::from_secs(60);
+        let (tx, rx) = mpsc::channel(4096);
+        let (out_tx, mut out) = mpsc::channel(8192);
+        for i in 0..300 {
+            let mut samples = vec![0.0f32; CHUNK_FRAMES * TRACKS * 2];
+            for (track, _) in heard.iter().filter(|h| h.1.contains(&i)) {
+                for n in 0..CHUNK_FRAMES {
+                    let t = (i * CHUNK_FRAMES + n) as f32;
+                    let s = 0.4 * (t * (0.05 + 0.01 * *track as f32)).sin();
+                    samples[(n * TRACKS + track) * 2] = s;
+                    samples[(n * TRACKS + track) * 2 + 1] = s;
+                }
+            }
+            tx.try_send(AudioPacket {
+                track: TrackId::PROGRAMS,
+                pts: start + Duration::from_millis(10 * i as u64),
+                sample_rate: TONE_RATE,
+                channels: TRACKS as u16 * 2,
+                samples: samples.into(),
+            })
+            .unwrap();
+        }
+        drop(tx);
+        let mut encoder = FfmpegAudioEncoder::new(ffmpeg.clone(), 160_000);
+        let cancel = CancellationToken::new();
+        encoder.start(rx, out_tx, cancel).await.unwrap();
+        let mut streams: HashMap<TrackId, Vec<EncodedPacket>> = HashMap::new();
+        while let Some(p) = out.recv().await {
+            streams.entry(p.track).or_default().push(p);
+        }
+        encoder.stop().await.unwrap();
+        assert_eq!(streams.len(), TRACKS);
+        for n in 0..TRACKS {
+            let packets = &streams[&TrackId::program(n as u8)];
+            assert_eq!(packets[0].pts, start);
+            let end = packets.last().unwrap().end();
+            assert!(end >= start + Duration::from_millis(2_950), "{n}: {end:?}");
+            let Some((_, blocks)) = heard.iter().find(|h| h.0 == n) else {
+                assert!(packets.iter().all(EncodedPacket::is_silence), "{n}");
+                continue;
+            };
+            let bytes: Vec<u8> = packets.iter().flat_map(|p| p.data.to_vec()).collect();
+            let samples = decode(&ffmpeg, &bytes);
+            let samples = &samples[AAC_FRAME as usize..];
+            let loud = |s: &f32| s.abs() > 0.1;
+            let first = samples.iter().position(loud).unwrap() as f32 / 48.0;
+            let last = samples.iter().rposition(loud).unwrap() as f32 / 48.0;
+            let (from, to) = (blocks.start as f32 * 10.0, blocks.end as f32 * 10.0);
+            assert!(
+                (first - from).abs() < 3.0 && (last - to).abs() < 25.0,
+                "{n}: {first} {last}"
+            );
+        }
     }
 
     /// On a busy computer the sound comes in bursts, long after it was heard.

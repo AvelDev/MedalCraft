@@ -12,6 +12,7 @@ pub mod hotkey;
 pub mod label;
 pub mod library;
 pub mod media;
+pub mod programs;
 pub mod session;
 pub mod video;
 pub use error::{Error, Result};

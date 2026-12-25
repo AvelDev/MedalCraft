@@ -156,12 +156,11 @@ async fn synthetic_capture_to_mp4_clip() {
             packets.clone(),
             destination.clone(),
             MuxOptions {
-                mix_audio: false,
                 track_titles: vec![
                     (TrackId::GAME_AUDIO, "Game".into()),
                     (TrackId::MICROPHONE, "Microphone".into()),
                 ],
-                held_fps: None,
+                ..Default::default()
             },
         )
         .await
@@ -217,8 +216,7 @@ async fn synthetic_capture_to_mp4_clip() {
             mixed.clone(),
             MuxOptions {
                 mix_audio: true,
-                track_titles: vec![],
-                held_fps: None,
+                ..Default::default()
             },
         )
         .await

@@ -1,4 +1,7 @@
-use crate::Result;
+use crate::{
+    Result,
+    programs::{Category, Program, TrackNames},
+};
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -25,6 +28,19 @@ impl TrackId {
     pub const VOICE: TrackId = TrackId(3);
     /// One track made of several, or a track of an unknown file.
     pub const MIXED: TrackId = TrackId(9);
+    /// PCM of all programs in one packet, two channels for each track. The encoder makes
+    /// `TrackId::program` of it, and no file has it.
+    pub const PROGRAMS: TrackId = TrackId(20);
+    const FIRST_PROGRAM: u32 = 21;
+
+    /// The programs are numbered in a session, and then again in the order of a file.
+    pub const fn program(number: u8) -> TrackId {
+        TrackId(Self::FIRST_PROGRAM + number as u32)
+    }
+
+    pub fn program_number(self) -> Option<u8> {
+        u8::try_from(self.0.checked_sub(Self::FIRST_PROGRAM)?).ok()
+    }
 }
 
 /// What a track of sound holds.
@@ -35,10 +51,13 @@ pub enum Sound {
     /// Programs for talking, Discord for example.
     Voice,
     Microphone,
+    /// One program, by its number among the programs of the file. `Program` says which.
+    Program(u8),
 }
 
 impl Sound {
-    /// In the order of the tracks in a file.
+    /// Those with a fixed place, in the order of the tracks in a file. The programs come
+    /// before the microphone.
     pub const ALL: [Sound; 3] = [Self::Game, Self::Voice, Self::Microphone];
 
     pub fn track(self) -> TrackId {
@@ -46,41 +65,86 @@ impl Sound {
             Self::Game => TrackId::GAME_AUDIO,
             Self::Voice => TrackId::VOICE,
             Self::Microphone => TrackId::MICROPHONE,
+            Self::Program(n) => TrackId::program(n),
         }
     }
 
     pub fn of(track: TrackId) -> Option<Self> {
+        if let Some(n) = track.program_number() {
+            return Some(Self::Program(n));
+        }
         Self::ALL.into_iter().find(|s| s.track() == track)
     }
 
     /// Name of the track in the file. Players show it, and it tells the tracks apart later.
+    /// A program has a better one, see `Program::title`.
     pub fn title(self) -> &'static str {
         match self {
             Self::Game => "Gra",
             Self::Voice => "Rozmowa",
             Self::Microphone => "Mikrofon",
+            Self::Program(_) => "Program",
         }
     }
 
-    /// Tracks of a file from their names, and whether the names say what they are. Without
-    /// such names it is the game first and the microphone second, as in the older versions.
-    pub fn from_titles(titles: &[String]) -> (Vec<Self>, bool) {
-        let named: Option<Vec<Self>> = titles
+    /// Tracks of a file from their names. Without names that say what they are it is the game
+    /// first and the microphone second, as in the older versions.
+    pub fn from_titles(titles: &[String]) -> Named {
+        let mut programs = Vec::new();
+        let sounds: Option<Vec<Self>> = titles
             .iter()
-            .map(|t| Self::ALL.into_iter().find(|s| s.title() == t))
+            .map(|t| {
+                if let Some(program) = Program::from_title(t) {
+                    programs.push(program);
+                    return u8::try_from(programs.len() - 1).ok().map(Self::Program);
+                }
+                Self::ALL.into_iter().find(|s| s.title() == t)
+            })
             .collect();
-        if let Some(found) = named
+        if let Some(sounds) = sounds
             .filter(|f| !f.is_empty() && f.iter().enumerate().all(|(i, s)| !f[..i].contains(s)))
         {
-            return (found, true);
+            return Named {
+                sounds,
+                programs,
+                named: true,
+            };
         }
-        let old = !titles.is_empty() && titles.iter().all(|t| t == "Game" || t == "Microphone");
-        (Self::unnamed(titles.len()), old)
+        Named {
+            sounds: Self::unnamed(titles.len()),
+            programs: Vec::new(),
+            named: !titles.is_empty() && titles.iter().all(|t| t == "Game" || t == "Microphone"),
+        }
     }
 
     pub fn unnamed(count: usize) -> Vec<Self> {
         [Self::Game, Self::Microphone][..count.min(2)].to_vec()
     }
+}
+
+/// What the names of the tracks in a file say.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Named {
+    pub sounds: Vec<Sound>,
+    /// `Sound::Program(n)` is the n-th of them.
+    pub programs: Vec<Program>,
+    /// The names say what the tracks are.
+    pub named: bool,
+}
+
+/// Place of a track of sound in a file: the game first, the microphone last.
+pub fn sound_order(track: TrackId, programs: &TrackNames) -> (u8, Category, TrackId) {
+    let category = programs
+        .program(track)
+        .map_or(Category::Other, |p| p.category);
+    let place = match Sound::of(track) {
+        Some(Sound::Game) => 0,
+        Some(Sound::Voice) => 1,
+        Some(Sound::Program(_)) => 2,
+        Some(Sound::Microphone) => 3,
+        None => 4,
+    };
+    (place, category, track)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -114,13 +178,24 @@ impl EncodedPacket {
     pub fn end(&self) -> Duration {
         self.pts + self.duration
     }
+
+    /// A frame of digital silence. One of AAC has 13 bytes with its header, or 28 with the name
+    /// of the encoder; the quietest sound that can be heard needs more.
+    pub fn is_silence(&self) -> bool {
+        self.codec == Codec::Aac && self.data.len() <= SILENT_FRAME
+    }
 }
 
-#[derive(Clone, Debug)]
+/// With the header of 7 bytes that a frame has outside of MP4.
+pub const SILENT_FRAME: usize = 30;
+
+#[derive(Clone, Debug, Default)]
 pub struct Clip {
     pub path: PathBuf,
     pub duration: Duration,
     pub tracks: Vec<TrackId>,
+    /// Those of `TrackId::program(n)` in `tracks`.
+    pub programs: Vec<Program>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -129,6 +204,8 @@ pub struct MuxOptions {
     pub mix_audio: bool,
     /// Human-readable stream titles stored in the container.
     pub track_titles: Vec<(TrackId, String)>,
+    /// Whose the tracks of the programs are, known best at the end.
+    pub programs: TrackNames,
     /// Pictures per second of a source that gives one only when something changes. The file
     /// says so, because a picture in it may stay for long.
     pub held_fps: Option<u32>,
@@ -170,8 +247,8 @@ pub trait StreamRecorder: Send + Sync {
         request: RecordingRequest,
         packets: mpsc::Receiver<EncodedPacket>,
     ) -> Result<()>;
-    /// Finish a file whose writer was killed.
-    fn repair(&self, path: &Path) -> Result<Clip>;
+    /// Finish a file whose writer was killed. `programs`: as in the options it was made with.
+    fn repair(&self, path: &Path, programs: &TrackNames) -> Result<Clip>;
 }
 
 #[cfg(test)]
@@ -181,8 +258,10 @@ mod tests {
     #[test]
     fn tells_tracks_apart_by_their_names() {
         use Sound::*;
-        let read =
-            |t: &[&str]| Sound::from_titles(&t.iter().map(|t| t.to_string()).collect::<Vec<_>>());
+        let read = |t: &[&str]| {
+            let read = Sound::from_titles(&t.iter().map(|t| t.to_string()).collect::<Vec<_>>());
+            (read.sounds, read.named)
+        };
         assert_eq!(
             read(&["Mikrofon", "Gra", "Rozmowa"]),
             (vec![Microphone, Game, Voice], true)
@@ -201,8 +280,19 @@ mod tests {
             assert_eq!(read(&other), (vec![Game, Microphone], false), "{other:?}");
         }
         assert_eq!(read(&[]), (vec![], false));
-        for s in Sound::ALL {
+        for s in Sound::ALL.into_iter().chain([0, 7, 60].map(Program)) {
             assert_eq!(Sound::of(s.track()), Some(s));
         }
+        assert_eq!(Sound::of(TrackId::PROGRAMS), None);
+        // Two browsers and a microphone; the programs count on their own.
+        let titles = [
+            "Przeglądarka: Edge [msedge.exe]",
+            "Przeglądarka: Chrome [chrome.exe]",
+            "Mikrofon",
+        ];
+        let tracks = Sound::from_titles(&titles.map(Into::into));
+        assert_eq!(tracks.sounds, [Program(0), Program(1), Microphone]);
+        assert_eq!(tracks.programs[1].file, "chrome.exe");
+        assert!(tracks.named);
     }
 }

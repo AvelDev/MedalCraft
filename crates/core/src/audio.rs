@@ -1,6 +1,8 @@
 use crate::{
     Result,
+    config::ProgramSounds,
     media::{EncodedPacket, ProcessIdentity, TrackId},
+    programs::TrackNames,
 };
 use async_trait::async_trait;
 use std::{sync::Arc, time::Duration};
@@ -36,6 +38,17 @@ pub const NO_VOICE_TRACK: &str =
 /// names of those that got into the track of the game follow. The user interface knows this.
 pub const VOICE_IN_GAME: &str = "only one voice program can be left out; also in the game track: ";
 
+/// The system gives no tracks for the programs. The user interface knows this text.
+pub const NO_PROGRAM_TRACKS: &str =
+    "all programs are recorded in one track: they cannot be separated here";
+
+/// Programs inside of others whose sound cannot be told apart; the names follow. The user
+/// interface knows this text.
+pub const SHARED_SOUND: &str = "these programs share one track, because one started the other: ";
+
+/// The tracks have less sound than the computer plays. The user interface knows this text.
+pub const SOUND_IS_MISSING: &str = "a part of the sound of the computer is not in any track";
+
 #[derive(Clone, Debug)]
 pub struct AudioStream {
     pub id: String,
@@ -55,6 +68,8 @@ pub enum AudioSource {
     SystemWithout(Vec<String>),
     /// All running programs with these file names, now or later. Silence while there are none.
     Programs(Vec<String>),
+    /// Every program on its own track, all in packets of `TrackId::PROGRAMS`.
+    EveryProgram(ProgramSounds),
     /// "default" or a backend device identifier.
     Microphone(String),
     /// Synthetic sine; diagnostics and headless tests.
@@ -92,6 +107,8 @@ pub struct AudioCapabilities {
     pub process_tree: bool,
     /// `AudioSource::SystemWithout` works.
     pub system_without: bool,
+    /// `AudioSource::EveryProgram` works.
+    pub every_program: bool,
     pub separate_tracks: bool,
 }
 
@@ -111,6 +128,15 @@ pub trait AudioCapturer: Send + Sync {
     fn problem(&self) -> Option<String> {
         None
     }
+    /// Whose the tracks of the programs are; filled while recording.
+    fn programs(&self) -> TrackNames {
+        TrackNames::default()
+    }
+    /// Give out the tracks of the programs from the beginning again. Without it a program has
+    /// the same track in the next session, for a recording that goes on.
+    fn forget_programs(&mut self) {}
+    /// Running games as (file name, name): a program among them counts as a game.
+    fn games(&self, _games: Vec<(String, String)>) {}
     async fn stop(&mut self) -> Result<()>;
 }
 

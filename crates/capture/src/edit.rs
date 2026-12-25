@@ -15,6 +15,7 @@ use medalcraft_core::{
     edit::{ClipEdit, ClipEditor, Composition, FADE_MS, RenderProgress, TextStyle},
     label,
     media::{Clip, Codec, Sound, TrackId},
+    programs::Program,
     video::{EncoderBackend, HardwareEncoder, select_encoder},
 };
 use std::{
@@ -50,6 +51,8 @@ pub struct MediaInfo {
     /// What the tracks of sound hold, in the order of the file. Tracks that nobody can tell
     /// apart are left out at the end.
     pub sounds: Vec<Sound>,
+    /// `Sound::Program(n)` is the n-th of them.
+    pub programs: Vec<Program>,
     /// A picture stays until the next one, which may be long after: the source gives one only
     /// when something changes. See `held_input`.
     pub held: bool,
@@ -66,6 +69,30 @@ impl MediaInfo {
             vec![TrackId::MIXED; self.audio_tracks as usize]
         };
         [vec![TrackId::VIDEO], sound].concat()
+    }
+
+    fn program(&self, sound: Sound) -> Option<&Program> {
+        match sound {
+            Sound::Program(n) => self.programs.get(usize::from(n)),
+            _ => None,
+        }
+    }
+
+    /// Options that name the tracks of a new file as those of this one.
+    fn titles(&self, edit: &ClipEdit, outputs: &[(String, Option<Sound>)]) -> Vec<OsString> {
+        let mut args = Vec::new();
+        for (i, (_, holds)) in outputs.iter().enumerate() {
+            let Some(sound) = holds.filter(|_| self.named || edit.separate_tracks) else {
+                continue;
+            };
+            let program = self.program(sound).map(Program::title);
+            let title = program.unwrap_or_else(|| sound.title().to_owned());
+            for key in ["title", "handler_name"] {
+                args.push(format!("-metadata:s:a:{i}").into());
+                args.push(format!("{key}={title}").into());
+            }
+        }
+        args
     }
 }
 
@@ -162,7 +189,8 @@ fn parse_info(text: &str) -> Option<MediaInfo> {
     if info.fps <= 0.0 {
         info.fps = 30.0; // Variable rate without an average.
     }
-    (info.sounds, info.named) = Sound::from_titles(&titles);
+    let found = Sound::from_titles(&titles);
+    (info.sounds, info.programs, info.named) = (found.sounds, found.programs, found.named);
     (info.width > 0 && info.height > 0).then_some(info)
 }
 
@@ -634,15 +662,10 @@ impl FfmpegClipEditor {
             "-map",
             if encoder.is_some() { "[v]" } else { "0:v:0" },
         ]));
-        for (i, (label, holds)) in sound.outputs.iter().enumerate() {
+        for (label, _) in &sound.outputs {
             args.extend(os(["-map", label]));
-            if let Some(s) = holds.filter(|_| info.named || edit.separate_tracks) {
-                for key in ["title", "handler_name"] {
-                    args.push(format!("-metadata:s:a:{i}").into());
-                    args.push(format!("{key}={}", s.title()).into());
-                }
-            }
         }
+        args.extend(info.titles(edit, &sound.outputs));
         args.extend(os(["-c:a", "aac", "-b:a", "192k"]));
         if let Some(encoder) = encoder {
             args.extend(Self::picture_arguments(source, edit, info, encoder)?);
@@ -786,16 +809,24 @@ impl ClipEditor for FfmpegClipEditor {
                 return Err(e);
             }
             let mut tracks = vec![TrackId::VIDEO];
+            let mut programs = Vec::new();
             let known = info.named || edit.separate_tracks;
-            let sound = audio_filters(&edit, &info.sounds).outputs.into_iter();
-            tracks
-                .extend(sound.map(|(_, holds)| {
-                    holds.filter(|_| known).map_or(TrackId::MIXED, Sound::track)
-                }));
+            for (_, holds) in audio_filters(&edit, &info.sounds).outputs {
+                let holds = holds.filter(|_| known);
+                tracks.push(match holds.and_then(|s| info.program(s)) {
+                    // Numbered again: some may be missing in the new file.
+                    Some(program) => {
+                        programs.push(program.clone());
+                        TrackId::program(programs.len() as u8 - 1)
+                    }
+                    None => holds.map_or(TrackId::MIXED, Sound::track),
+                });
+            }
             Ok(Clip {
                 path: destination,
                 duration: Duration::from_millis(edit.output_ms()),
                 tracks,
+                programs,
             })
         })
         .await
@@ -832,6 +863,7 @@ impl ClipEditor for FfmpegClipEditor {
                 duration: Duration::from_millis(made?),
                 path: destination,
                 tracks: vec![TrackId::VIDEO, TrackId::MIXED],
+                programs: Vec::new(),
             })
         })
         .await
@@ -921,6 +953,119 @@ impl ClipEditor for FfmpegClipEditor {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A clip with three programs through every way of making a file of it.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn programs_keep_their_names_in_every_file() {
+        use medalcraft_core::media::{ClipMuxer, MuxOptions};
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let (packets, names) = crate::record::tests::with_programs(&ffmpeg, 6);
+        let options = crate::record::tests::options(names);
+        let source = dir.path().join("a.mp4");
+        let muxer = crate::mux::FfmpegClipMuxer::new(ffmpeg.clone());
+        let clip = muxer
+            .write(packets.clone(), source.clone(), options.clone())
+            .await
+            .unwrap();
+        let files = |programs: &[Program]| -> Vec<String> {
+            programs.iter().map(|p| p.file.clone()).collect()
+        };
+        assert_eq!(files(&clip.programs), ["witcher3.exe", "chrome.exe"]);
+        let info = inspect(&ffmpeg, &source).unwrap();
+        assert_eq!(
+            (&info.tracks(), &info.programs),
+            (&clip.tracks, &clip.programs)
+        );
+
+        let editor = FfmpegClipEditor::new(ffmpeg.clone());
+        let render = async |name: &str, edit: ClipEdit| {
+            let (to, cancel) = (dir.path().join(name), CancellationToken::new());
+            let made = editor
+                .render(source.clone(), edit, to.clone(), Arc::new(|_| {}), cancel)
+                .await
+                .unwrap();
+            let read = inspect(&ffmpeg, &to).unwrap();
+            assert_eq!(read.audio_tracks as usize, made.tracks.len() - 1);
+            if read.named {
+                assert_eq!(
+                    (&read.tracks(), &read.programs),
+                    (&made.tracks, &made.programs)
+                );
+            }
+            read
+        };
+        let whole = ClipEdit::whole(6_000);
+        // Without the game: Chrome becomes the first program of the new file.
+        let mut edit = ClipEdit {
+            separate_tracks: true,
+            speed: 200,
+            ..whole.clone()
+        };
+        edit.set_muted(Sound::Program(0), true);
+        let read = render("b.mp4", edit.clone()).await;
+        assert_eq!(files(&read.programs), ["chrome.exe"]);
+        assert_eq!(read.sounds, [Sound::Program(0), Sound::Microphone]);
+        // With a limit of the size, and the picture made again.
+        edit.max_megabytes = 1;
+        edit.set_muted(Sound::Program(0), false);
+        let read = render("c.mp4", edit).await;
+        assert_eq!(files(&read.programs), ["witcher3.exe", "chrome.exe"]);
+        // One mix has no names.
+        let read = render("d.mp4", whole.clone()).await;
+        assert_eq!((read.audio_tracks, read.named), (1, false));
+
+        // The mix is exactly the sum of what is heard: the game only from the third second.
+        let mut edit = whole;
+        edit.hear_only(&[Sound::Program(0)]);
+        edit.set_volume(Sound::Program(0), 50);
+        render("e.mp4", edit).await;
+        let args = [
+            "-loglevel",
+            "error",
+            "-i",
+            "e.mp4",
+            "-f",
+            "f32le",
+            "-ac",
+            "1",
+            "-",
+        ];
+        let args = args.map(|a| match a {
+            "e.mp4" => dir.path().join(a).into_os_string(),
+            a => a.into(),
+        });
+        let raw = ffmpeg.run(args).unwrap();
+        let samples: Vec<f32> = raw
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|b| f32::from_le_bytes(*b))
+            .collect();
+        let peak = |from: usize, to: usize| {
+            samples[from * 48_000..to * 48_000]
+                .iter()
+                .fold(0.0f32, |m, s| m.max(s.abs()))
+        };
+        assert!(peak(0, 2) < 0.001, "{}", peak(0, 2));
+        // `sine` has an amplitude of 1/8.
+        assert!((peak(4, 5) - 0.0625).abs() < 0.01, "{}", peak(4, 5));
+
+        // One mix instead of the tracks, straight from the recording.
+        let mixed = MuxOptions {
+            mix_audio: true,
+            ..options
+        };
+        let clip = muxer
+            .write(packets, dir.path().join("f.mp4"), mixed)
+            .await
+            .unwrap();
+        assert_eq!(clip.tracks, [TrackId::VIDEO, TrackId::MIXED]);
+        assert!(clip.programs.is_empty());
+    }
+
     use medalcraft_core::edit::{Ratio, TextOverlay};
 
     /// Red, then nothing new for a second and a half, then blue; the file ends a second after
@@ -995,6 +1140,7 @@ mod tests {
             fps: 60.0,
             audio_tracks: 2,
             sounds: Sound::unnamed(2),
+            programs: Vec::new(),
             named: false,
             held: false,
             codec: "h264".into(),

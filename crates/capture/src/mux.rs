@@ -13,7 +13,8 @@ use async_trait::async_trait;
 pub use medalcraft_core::media::ClipMuxer;
 use medalcraft_core::{
     Error, Result, label,
-    media::{Clip, Codec, EncodedPacket, MuxOptions, Sound, TrackId},
+    media::{Clip, Codec, EncodedPacket, MuxOptions, TrackId, sound_order},
+    programs::{Program, TrackNames},
 };
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -41,45 +42,47 @@ impl FfmpegClipMuxer {
     }
 }
 
-/// Layout of a clip: one video track first, then the sound in the order of `Sound::ALL`.
+/// Layout of a clip: one video track first, then the sound in the order of `sound_order`.
 struct Plan {
     tracks: Vec<(TrackId, Codec)>,
     start: Duration,
     end: Duration,
 }
 
-/// Programs that play only one track play the first one, so the game goes first.
-pub(crate) fn sound_order(track: TrackId) -> (usize, TrackId) {
-    let place = Sound::ALL.iter().position(|s| s.track() == track);
-    (place.unwrap_or(Sound::ALL.len()), track)
-}
-
-/// What the file holds: with one mix there is only one track of sound.
-pub(crate) fn written_tracks(tracks: &[(TrackId, Codec)], options: &MuxOptions) -> Vec<TrackId> {
+/// What the file holds: with one mix there is only one track of sound. The programs get new
+/// numbers, in the order of the file.
+pub(crate) fn written_tracks(
+    tracks: &[(TrackId, Codec)],
+    options: &MuxOptions,
+) -> (Vec<TrackId>, Vec<Program>) {
     if options.mix_audio && tracks.len() > 2 {
-        return vec![tracks[0].0, TrackId::MIXED];
+        return (vec![tracks[0].0, TrackId::MIXED], Vec::new());
     }
-    tracks.iter().map(|(id, _)| *id).collect()
+    let mut programs = Vec::new();
+    let ids = tracks.iter().map(|(id, _)| {
+        if id.program_number().is_none() {
+            return *id;
+        }
+        programs.push(options.programs.program(*id).unwrap_or_default());
+        TrackId::program(programs.len() as u8 - 1)
+    });
+    (ids.collect(), programs)
 }
 
-/// An AAC frame of digital silence has 13 bytes with its header, or 28 with the name of the
-/// encoder. The quietest sound that can be heard needs more.
-const SILENT_FRAME: usize = 30;
-
-/// Nobody talked: a track of silence would only be in the way in the clip.
-fn without_silent_voice(mut packets: Vec<EncodedPacket>) -> Vec<EncodedPacket> {
-    let voice = |p: &EncodedPacket| p.track == TrackId::VOICE;
-    if packets
+/// Nobody talked, or a program was quiet the whole time: a track of silence would only be in
+/// the way in the clip. In a clip without programs the game and the microphone always stay.
+fn without_silence(mut packets: Vec<EncodedPacket>) -> Vec<EncodedPacket> {
+    let programs = packets.iter().any(|p| p.track.program_number().is_some());
+    let may_go = |t: TrackId| programs || t == TrackId::VOICE;
+    let sound = packets
         .iter()
-        .filter(|p| voice(p))
-        .all(|p| p.codec == Codec::Aac && p.data.len() <= SILENT_FRAME)
-    {
-        packets.retain(|p| !voice(p));
-    }
+        .filter(|p| !p.codec.is_video() && !p.is_silence());
+    let heard: BTreeSet<TrackId> = sound.map(|p| p.track).collect();
+    packets.retain(|p| p.codec.is_video() || !may_go(p.track) || heard.contains(&p.track));
     packets
 }
 
-fn plan(packets: &[EncodedPacket]) -> Result<Plan> {
+fn plan(packets: &[EncodedPacket], names: &TrackNames) -> Result<Plan> {
     let first_key = packets
         .iter()
         .find(|p| p.codec.is_video() && p.keyframe)
@@ -101,7 +104,7 @@ fn plan(packets: &[EncodedPacket]) -> Result<Plan> {
         )));
     }
     let mut ordered: Vec<(TrackId, Codec)> = tracks.into_iter().collect();
-    ordered.sort_by_key(|(id, codec)| (!codec.is_video(), sound_order(*id)));
+    ordered.sort_by_key(|(id, codec)| (!codec.is_video(), sound_order(*id, names)));
     let start = packets
         .iter()
         .map(|p| p.dts.min(p.pts))
@@ -152,9 +155,10 @@ pub(crate) fn late_starts(packets: &[&EncodedPacket], start: Duration) -> Vec<En
 /// are skipped and parameter sets are re-inserted into keyframes that lack them.
 pub fn write_transport_stream(
     packets: &[EncodedPacket],
+    names: &TrackNames,
     mut sink: impl FnMut(&[u8]) -> Result<()>,
 ) -> Result<(Vec<(TrackId, Codec)>, Duration)> {
-    let plan = plan(packets)?;
+    let plan = plan(packets, names)?;
     let configs = plan
         .tracks
         .iter()
@@ -275,6 +279,14 @@ fn last_held(packets: &[EncodedPacket], options: &MuxOptions) -> Option<Duration
 /// second.
 pub(crate) const HELD: &str = "MedalCraft second screen, fps: ";
 
+fn title(track: TrackId, options: &MuxOptions) -> Option<String> {
+    let given = options.track_titles.iter().find(|(t, _)| *t == track);
+    given.map(|(_, title)| title.clone()).or_else(|| {
+        track.program_number()?;
+        Some(options.programs.program(track).unwrap_or_default().title())
+    })
+}
+
 /// Transport stream on stdin to MP4; `input` holds more options for the input.
 pub(crate) fn stream_args(
     tracks: &[(TrackId, Codec)],
@@ -319,7 +331,7 @@ pub(crate) fn stream_args(
             if codec.is_video() {
                 continue;
             }
-            if let Some((_, title)) = options.track_titles.iter().find(|(t, _)| t == id) {
+            if let Some(title) = title(*id, options) {
                 // MP4 keeps `title` as a `name` atom; players show the handler name.
                 for key in ["title", "handler_name"] {
                     args.push(format!("-metadata:s:a:{audio_index}"));
@@ -354,7 +366,7 @@ impl ClipMuxer for FfmpegClipMuxer {
     ) -> Result<Clip> {
         let ffmpeg = self.ffmpeg.clone();
         tokio::task::spawn_blocking(move || {
-            let packets = without_silent_voice(packets);
+            let packets = without_silence(packets);
             mux_blocking(&ffmpeg, &packets, &destination, &options)
         })
         .await
@@ -368,7 +380,7 @@ fn mux_blocking(
     destination: &Path,
     options: &MuxOptions,
 ) -> Result<Clip> {
-    let tracks = plan(packets)?.tracks;
+    let tracks = plan(packets, &options.programs)?.tracks;
     let begun = Instant::now();
     if let Some(parent) = destination.parent() {
         std::fs::create_dir_all(parent)?;
@@ -392,7 +404,7 @@ fn mux_blocking(
     let (written, fed, ended) = std::thread::scope(|scope| {
         // The end of the process ends a write that hangs.
         let writer = scope.spawn(move || {
-            let written = write_transport_stream(packets, |bytes| {
+            let written = write_transport_stream(packets, &options.programs, |bytes| {
                 stdin
                     .write_all(bytes)
                     .map_err(|e| Error::backend(format!("ffmpeg stdin: {e}")))
@@ -416,10 +428,14 @@ fn mux_blocking(
         }
     };
     let result = match (written, status.success()) {
-        (Ok((tracks, duration)), true) => put_in_place(&temp, destination).map(|()| Clip {
-            path: destination.to_path_buf(),
-            duration,
-            tracks: written_tracks(&tracks, options),
+        (Ok((tracks, duration)), true) => put_in_place(&temp, destination).map(|()| {
+            let (tracks, programs) = written_tracks(&tracks, options);
+            Clip {
+                path: destination.to_path_buf(),
+                duration,
+                tracks,
+                programs,
+            }
         }),
         (Err(e), _) => Err(match tail.summary() {
             Some(s) => Error::backend(format!("{e}; ffmpeg: {s}")),
@@ -450,6 +466,7 @@ fn mux_blocking(
 mod tests {
     use super::*;
     use crate::ts::demux::TsDemuxer;
+    use medalcraft_core::programs::{Category, Heard};
 
     fn pkt(track: u32, codec: Codec, ms: u64, key: bool, data: &[u8]) -> EncodedPacket {
         EncodedPacket {
@@ -478,7 +495,7 @@ mod tests {
             pkt(0, Codec::H264, 10_040, true, IDR_ONLY),
         ];
         let mut out = Vec::new();
-        let (tracks, duration) = write_transport_stream(&packets, |b| {
+        let (tracks, duration) = write_transport_stream(&packets, &TrackNames::default(), |b| {
             out.extend_from_slice(b);
             Ok(())
         })
@@ -506,7 +523,7 @@ mod tests {
     #[test]
     fn rejects_clip_without_keyframe() {
         let packets = vec![pkt(0, Codec::H264, 0, false, P_FRAME)];
-        assert!(write_transport_stream(&packets, |_| Ok(())).is_err());
+        assert!(write_transport_stream(&packets, &TrackNames::default(), |_| Ok(())).is_err());
     }
 
     #[test]
@@ -517,9 +534,8 @@ mod tests {
             (TrackId(2), Codec::Aac),
         ];
         let titled = MuxOptions {
-            mix_audio: false,
             track_titles: vec![(TrackId(2), "Mikrofon".into())],
-            held_fps: None,
+            ..Default::default()
         };
         let args = ffmpeg_args(&tracks, &titled, None, Path::new("out.mp4"));
         let held = Some(Duration::from_secs(2));
@@ -531,8 +547,8 @@ mod tests {
         ));
         let mixed = MuxOptions {
             mix_audio: true,
-            track_titles: vec![],
             held_fps: Some(30),
+            ..Default::default()
         };
         let joined = ffmpeg_args(&tracks, &mixed, None, Path::new("out.mp4")).join(" ");
         assert!(joined.contains("[a0][a1]amix=inputs=2"));
@@ -551,8 +567,8 @@ mod tests {
                 .iter()
                 .map(|n| pkt(3, Codec::Aac, 5, true, &vec![1; *n]));
             packets.extend(voice);
-            let left = without_silent_voice(packets);
-            plan(&left)
+            let left = without_silence(packets);
+            plan(&left, &TrackNames::default())
                 .unwrap()
                 .tracks
                 .iter()
@@ -562,6 +578,54 @@ mod tests {
         assert_eq!(clip(&[28, 13, 13]), [0, 1, 2]);
         // The conversation goes between the game and the microphone.
         assert_eq!(clip(&[28, 13, 33]), [0, 1, 3, 2]);
+    }
+
+    #[test]
+    fn only_the_programs_that_were_heard_get_tracks() {
+        let names = TrackNames::default();
+        for (n, category, file) in [
+            (0, Category::Browser, "chrome.exe"),
+            (1, Category::Game, "game.exe"),
+            (2, Category::Music, "Spotify.exe"),
+        ] {
+            let program = Program::new(category, "", file);
+            names.set(
+                n,
+                Heard {
+                    program,
+                    path: None,
+                },
+            );
+        }
+        let mut packets = vec![pkt(0, Codec::H264, 0, true, SPS_PPS_IDR)];
+        for (track, size) in [
+            (TrackId::MICROPHONE, 13),
+            (TrackId::program(0), 200),
+            (TrackId::program(1), 200),
+            (TrackId::program(2), 28),
+            (TrackId::program(3), 13),
+        ] {
+            packets.push(pkt(track.0, Codec::Aac, 0, true, &vec![1; size]));
+        }
+        let options = MuxOptions {
+            programs: names.clone(),
+            ..Default::default()
+        };
+        let left = without_silence(packets);
+        let tracks = plan(&left, &names).unwrap().tracks;
+        let (ids, programs) = written_tracks(&tracks, &options);
+        assert_eq!(
+            ids,
+            [TrackId::VIDEO, TrackId::program(0), TrackId::program(1)]
+        );
+        let files: Vec<&str> = programs.iter().map(|p| p.file.as_str()).collect();
+        assert_eq!(files, ["game.exe", "chrome.exe"]);
+        let args = stream_args(&tracks, &options, Path::new("o.mp4"), &[], "").join(" ");
+        assert!(
+            args.contains("-metadata:s:a:0 title=Gra: game [game.exe]"),
+            "{args}"
+        );
+        assert!(args.contains("-metadata:s:a:1 title=Przeglądarka: chrome [chrome.exe]"));
     }
 
     #[test]
