@@ -1,5 +1,5 @@
 ; Installer for the current user, without administrator rights. Built by scripts/package.ps1:
-;   ISCC /DVersion=0.1.0 /DSource=<folder with the files> /O<output folder> medalcraft.iss
+;   ISCC /DVersion=0.1.0-alpha.1 /DSource=<folder with the files> /O<output folder> medalcraft.iss
 ; /DTest makes a copy that shares nothing with the real one: another identity, name and
 ; folder, no shortcut.
 #ifndef Version
@@ -30,7 +30,11 @@ AppPublisher=AvelDev
 AppPublisherURL={#Url}
 AppSupportURL={#Url}/issues
 AppUpdatesURL={#Url}/releases
-VersionInfoVersion={#Version}
+; Windows takes only numbers here, so 0.1.0-alpha.1 is 0.1.0 to it. Nothing compares them:
+; an update replaces every file, whatever its version.
+VersionInfoVersion={#Copy(Version, 1, Pos("-", Version + "-") - 1)}
+VersionInfoTextVersion={#Version}
+VersionInfoProductTextVersion={#Version}
 PrivilegesRequired=lowest
 DefaultDirName={autopf}\{#Name}
 DisableProgramGroupPage=yes
@@ -113,7 +117,7 @@ begin
       Result := Result + NewLine + NewLine;
     Result := Result +
       'Jeśli MedalCraft działa, instalator go zamknie. Trwające nagranie zostanie zapisane.' + NewLine +
-      'Ustawienia, klipy i logowanie do Google Drive zostaną bez zmian.';
+      'Ustawienia i klipy zostaną bez zmian.';
   end;
 end;
 
@@ -137,7 +141,7 @@ begin
     Abort;
   end;
   Run('--remove-autostart');
-  if SuppressibleMsgBox('Usunąć też ustawienia, listę wysyłania, logi i logowanie do Google Drive?' + #13#10#13#10 +
+  if SuppressibleMsgBox('Usunąć też ustawienia i logi?' + #13#10#13#10 +
     'Klipy, nagrania i zrzuty ekranu zostaną na dysku w każdym przypadku.',
     mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
     if Run('--remove-data') <> 0 then

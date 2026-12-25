@@ -8,7 +8,8 @@ tool=https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimageto
 tool_sha256=ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
 runtime=https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
 runtime_sha256=2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
-features=medalcraft-desktop/gui,medalcraft-desktop/cloud
+# Without `cloud`: the community and Google Drive have no public server yet.
+features=medalcraft-desktop/gui
 id=io.github.aveldev.MedalCraft
 
 out= exe= ffmpeg=
@@ -45,7 +46,7 @@ print(next(p["version"] for p in m["packages"] if p["name"] == "medalcraft-deskt
 if [ -z "$exe" ]; then
     # Texts of errors keep the places in the sources; they must not name folders of this computer.
     cargo=${CARGO_HOME:-$HOME/.cargo}
-    cargo build --release -p medalcraft-desktop --features gui,cloud --locked \
+    cargo build --release -p medalcraft-desktop --features gui --locked \
         --config "target.x86_64-unknown-linux-gnu.rustflags=['--remap-path-prefix=$cargo=cargo','--remap-path-prefix=$PWD=medalcraft','--remap-path-prefix=$target=target']"
     exe=$target/release/medalcraft-desktop
 fi
@@ -66,6 +67,7 @@ fi
 install -m 755 "$ffmpeg/ffmpeg" "$app/usr/bin/ffmpeg"
 install -m 644 "$ffmpeg"/licenses/* "$licences"
 install -m 644 LICENSE "$licences/LICENSE.txt"
+install -Dm 644 docs/alfa.md "$app/usr/share/doc/medalcraft/Instrukcja.txt"
 install -m 644 assets/licenses/nnnoiseless.txt assets/fonts/Inter-LICENSE.txt "$licences"
 install -m 644 design/prototype/assets/LUCIDE-LICENSE "$licences/Lucide-LICENSE.txt"
 python3 scripts/crate-licenses.py "$licences/rust-crates.txt" <"$work/metadata.json"

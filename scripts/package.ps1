@@ -15,7 +15,7 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 Push-Location $root
 try {
     $metadata = cargo metadata --format-version 1 --locked --filter-platform x86_64-pc-windows-msvc `
-        --features "medalcraft-desktop/gui,medalcraft-desktop/cloud" | ConvertFrom-Json
+        --features medalcraft-desktop/gui | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0) { throw "cargo metadata failed" }
     $version = ($metadata.packages | Where-Object name -EQ "medalcraft-desktop").version
     if (-not $Exe) {
@@ -29,7 +29,8 @@ try {
         # Only for reading the offsets in the logs of crashes: the program stays the same.
         $env:CARGO_PROFILE_RELEASE_DEBUG = "line-tables-only"
         $env:CARGO_PROFILE_RELEASE_STRIP = "none"
-        cargo build --release -p medalcraft-desktop --features gui,cloud --locked `
+        # Without `cloud`: the community and Google Drive have no public server yet.
+        cargo build --release -p medalcraft-desktop --features gui --locked `
             --config "target.x86_64-pc-windows-msvc.rustflags=[$list]"
         if ($LASTEXITCODE -ne 0) { throw "build failed" }
         $Exe = Join-Path $metadata.target_directory "release/medalcraft-desktop.exe"
@@ -62,6 +63,7 @@ try {
     Copy-Item $Exe "$files/medalcraft-desktop.exe"
     Copy-Item LICENSE "$files/LICENSE.txt"
     Copy-Item CHANGELOG.md, docs/instalacja.md $files
+    Copy-Item docs/alfa.md "$files/Instrukcja.txt"
     Copy-Item assets/licenses/nnnoiseless.txt "$files/licenses"
     Copy-Item assets/fonts/Inter-LICENSE.txt "$files/licenses"
     Copy-Item design/prototype/assets/LUCIDE-LICENSE "$files/licenses/Lucide-LICENSE.txt"
@@ -84,9 +86,10 @@ try {
     }
 
     # The format of sha256sum, with bare names.
-    $sums = Get-ChildItem $Out -File | Where-Object Name -Like "$name-*" | Sort-Object Name | ForEach-Object {
-        "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
-    }
+    $sums = "$name-portable.zip", "$name-setup.exe", "$name-x86_64.AppImage" |
+        Where-Object { Test-Path (Join-Path $Out $_) } | ForEach-Object {
+            "$((Get-FileHash (Join-Path $Out $_) -Algorithm SHA256).Hash.ToLower())  $_"
+        }
     [IO.File]::WriteAllText((Join-Path $Out "SHA256SUMS.txt"), ($sums -join "`n") + "`n")
     $sums
 } finally { Pop-Location }

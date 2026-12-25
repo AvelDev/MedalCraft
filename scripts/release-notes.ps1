@@ -1,5 +1,5 @@
 # Checks that the tag fits Cargo.toml and writes the text of the release.
-#   pwsh scripts/release-notes.ps1 -Tag v0.1.0 -Out <file>
+#   pwsh scripts/release-notes.ps1 -Tag v0.1.0-alpha.1 -Out <file>
 # v<version> is a release and needs its section in CHANGELOG.md. v<version>-<anything> is a
 # try-out of the packages of that version.
 param([Parameter(Mandatory)][string]$Tag, [Parameter(Mandatory)][string]$Out)
