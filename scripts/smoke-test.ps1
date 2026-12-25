@@ -28,6 +28,7 @@ game_audio = "off"
 [detection]
 trigger = "always"
 "@ | Set-Content $env:MEDALCRAFT_CONFIG
+$env:MEDALCRAFT_TEST_AUDIO_OUTPUT = "silent"
 # The program has to find the FFmpeg of the package.
 Remove-Item Env:MEDALCRAFT_FFMPEG -ErrorAction Ignore
 $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
