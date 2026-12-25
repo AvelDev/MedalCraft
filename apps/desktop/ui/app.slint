@@ -62,7 +62,7 @@ component Rail inherits Rectangle {
             checked: App.view == "editor";
             clicked => { App.go("editor"); }
         }
-        if App.community || Friends.state != "off": RailItem {
+        if App.online && (App.community || Friends.state != "off"): RailItem {
             icon: Icons.users;
             tip: "Znajomi";
             checked: App.view == "friends";

@@ -482,6 +482,9 @@ impl ScreenAccess for FakeScreen {
     }
 }
 
+/// Stands for a build without the `cloud` feature.
+const NO_UPLOADS: &str = "no uploads";
+
 fn harness_on(
     dir: tempfile::TempDir,
     settings: Settings,
@@ -526,7 +529,7 @@ fn harness_on(
         library: Arc::new(library),
         editor: Arc::new(CopyEditor),
         hotkeys: Box::new(FakeHotkeys(hotkeys.clone())),
-        uploads: Some(Arc::new(FakeUploads)),
+        uploads: (settings.cloud.client_id != NO_UPLOADS).then(|| Arc::new(FakeUploads) as _),
     };
     let (handle, task) = spawn(services, settings);
     Harness {
@@ -1746,14 +1749,18 @@ async fn the_clean_up_moves_only_unprotected_clips_to_the_trash() {
     // A foreign file that was once a favourite has metadata, but still no length.
     old_clip(dir.path(), "obcy2", 180, r#","favorite":false"#);
 
-    let h = harness_in(dir, tidy_settings(false), FileMuxer::default());
+    let mut off = tidy_settings(false);
+    off.cloud.client_id = NO_UPLOADS.into();
+    let h = harness_in(dir, off, FileMuxer::default());
     let mut events = h.handle.events();
     let s = wait_for(&h.handle, "library", |s| s.library_ready).await;
     assert_eq!(s.clips.len(), 6);
     tokio::time::sleep(Duration::from_millis(1500)).await;
     assert_eq!(h.handle.status().clips.len(), 6, "off means off");
 
-    let on = Box::new(tidy_settings(true));
+    let mut on = Box::new(tidy_settings(true));
+    // Set by another build: this one has no uploads to wait for.
+    on.cloud.enabled = true;
     h.handle.send(Command::ReloadSettings(on)).await.unwrap();
     let cleaned = |e: &EngineEvent| matches!(e, EngineEvent::CleanedUp { .. });
     assert_eq!(

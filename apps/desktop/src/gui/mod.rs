@@ -71,6 +71,9 @@ const TOAST_TIME: Duration = Duration::from_secs(7);
 const FOLDER_RETRY: Duration = Duration::from_secs(10);
 const MAX_NOTICES: usize = 30;
 const RECENT: usize = 12;
+/// The accounts and Google Drive. Without them the window has no trace of either, whatever an
+/// older settings file says; the file keeps its values.
+const ONLINE: bool = cfg!(feature = "cloud");
 
 pub(crate) fn model<T: Clone + 'static>(items: Vec<T>) -> ModelRc<T> {
     ModelRc::new(VecModel::from(items))
@@ -510,7 +513,7 @@ impl Gui {
     fn primary_text(&self, c: &ClipRecord) -> &'static str {
         if c.kind == ClipKind::Screenshot {
             "Kopiuj obraz"
-        } else if c.link.is_some() || (self.cloud_ready() && c.remote_id.is_some()) {
+        } else if (ONLINE && c.link.is_some()) || (self.cloud_ready() && c.remote_id.is_some()) {
             "Kopiuj link"
         } else if self.cloud_ready() {
             "Prześlij i kopiuj link"
@@ -542,7 +545,7 @@ impl Gui {
                 _ => "Czeka na wysłanie".into(),
             };
             ("busy", text, part)
-        } else if c.remote_id.is_some() {
+        } else if ONLINE && c.remote_id.is_some() {
             ("cloud", "W Google Drive".into(), -1.0)
         } else if upload.is_some_and(|u| matches!(u.phase, UploadPhase::Failed(_))) {
             ("error", "Nie przesłano".into(), -1.0)
@@ -900,8 +903,10 @@ impl Gui {
         ));
         lib.set_statuses(model(
             statuses
-                .map(|(i, t, v)| entry(i, t, q.status.as_deref() == v))
-                .to_vec(),
+                .iter()
+                .filter(|(i, ..)| ONLINE || !["disk", "cloud"].contains(i))
+                .map(|(i, t, v)| entry(i, t, q.status.as_deref() == *v))
+                .collect(),
         ));
         lib.set_sorts(model(
             sorts.map(|(i, t, v)| entry(i, t, q.sort == v)).to_vec(),
@@ -1574,7 +1579,7 @@ impl Gui {
             Self::copy_picture(c.path);
             return;
         }
-        if c.link.is_some() || self.cloud_ready() {
+        if (ONLINE && c.link.is_some()) || self.cloud_ready() {
             if c.link.is_none() {
                 self.toast("info", "Przygotowuję link. Skopiuje się sam.", None);
             }
@@ -2303,7 +2308,8 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     let app = ui.global::<App>();
     app.set_version(env!("CARGO_PKG_VERSION").into());
     app.set_engine_ready(false);
-    app.set_community(settings.ui.community_preview);
+    app.set_online(ONLINE);
+    app.set_community(ONLINE && settings.ui.community_preview);
     let toasts = Rc::new(VecModel::default());
     let notices = Rc::new(VecModel::default());
     app.set_toasts(ModelRc::from(Rc::clone(&toasts)));

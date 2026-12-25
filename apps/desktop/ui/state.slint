@@ -134,6 +134,8 @@ export global App {
     in property <string> view: "home";
     in property <bool> can-back;
     in property <bool> can-forward;
+    // Built with the parts that need a server; without them nothing may mention them.
+    in property <bool> online;
     in property <bool> community;
     in property <string> version;
 

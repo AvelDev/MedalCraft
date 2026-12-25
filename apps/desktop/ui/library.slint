@@ -33,7 +33,7 @@ component StatusLine inherits Rectangle {
             alignment: center;
             Icon {
                 size: 14px;
-                source: root.item.status == "cloud" ? Icons.cloud-check : root.item.status == "busy" ? Icons.cloud-upload : root.item.status == "error" ? Icons.triangle-alert : Icons.monitor;
+                source: root.item.status == "cloud" ? Icons.cloud-check : root.item.status == "busy" ? (App.online ? Icons.cloud-upload : Icons.refresh-cw) : root.item.status == "error" ? Icons.triangle-alert : Icons.monitor;
                 color: root.item.status == "cloud" ? T.ok : root.item.status == "busy" ? T.pri-tx : root.item.status == "error" ? T.bad : T.tx3;
             }
         }
@@ -557,7 +557,7 @@ export component LibraryPanel inherits Rectangle {
                     active: Lib.section == "favorites";
                     clicked => { Lib.open-section("favorites"); }
                 }
-                SideItem {
+                if App.online: SideItem {
                     text: "Przesłane";
                     icon: Icons.globe;
                     count: Lib.count-uploaded;
@@ -665,7 +665,7 @@ export component LibraryView inherits Rectangle {
             }
             if Lib.section != "trash": Dropdown {
                 text: Lib.status-text;
-                icon: Icons.cloud;
+                icon: App.online ? Icons.cloud : Icons.sliders-horizontal;
                 items: Lib.statuses;
                 active: Lib.status-text != "Status";
                 picked(v) => { Lib.pick("status", v); }

@@ -353,6 +353,12 @@ component ProgramPicker inherits VerticalLayout {
     }
 }
 
+component SectionItem inherits SideItem {
+    in property <string> section;
+    active: Form.section == root.section;
+    clicked => { Form.section = root.section; }
+}
+
 export component SettingsPanel inherits Rectangle {
     VerticalLayout {
         padding: 8px;
@@ -370,16 +376,29 @@ export component SettingsPanel inherits Rectangle {
             { id: "audio", text: "Dźwięk", icon: Icons.mic },
             { id: "keys", text: "Skróty i długość", icon: Icons.keyboard },
             { id: "storage", text: "Magazyn", icon: Icons.hard-drive },
-            { id: "drive", text: "Google Drive", icon: Icons.cloud },
-            { id: "account", text: "Społeczność", icon: Icons.users },
+        ]: SectionItem {
+            text: s.text;
+            icon: s.icon;
+            section: s.id;
+        }
+        if App.online: SectionItem {
+            text: "Google Drive";
+            icon: Icons.cloud;
+            section: "drive";
+        }
+        if App.online: SectionItem {
+            text: "Społeczność";
+            icon: Icons.users;
+            section: "account";
+        }
+        for s in [
             { id: "look", text: "Aplikacja", icon: Icons.palette },
             { id: "probe", text: "Diagnostyka", icon: Icons.gauge },
             { id: "help", text: "Zgłoś problem", icon: Icons.message-circle },
-        ]: SideItem {
+        ]: SectionItem {
             text: s.text;
             icon: s.icon;
-            active: Form.section == s.id;
-            clicked => { Form.section = s.id; }
+            section: s.id;
         }
     }
     Txt {
@@ -861,7 +880,7 @@ export component SettingsView inherits Rectangle {
                 }
                 Row {
                     title: "Sprzątaj automatycznie";
-                    text: "Najstarsze klipy ponad limit idą do kosza, a kosz opróżnia się po czasie. Zostają ulubione, klipy w albumach, szkice, klipy w trakcie wysyłania, klipy z ostatniej godziny i pliki spoza aplikacji.";
+                    text: "Najstarsze klipy ponad limit idą do kosza, a kosz opróżnia się po czasie. Zostają ulubione, klipy w albumach, szkice, " + (App.online ? "klipy w trakcie wysyłania, " : "") + "klipy z ostatniej godziny i pliki spoza aplikacji.";
                     Switch {
                         label: "Sprzątaj automatycznie";
                         on <=> Form.auto-delete;
@@ -890,8 +909,8 @@ export component SettingsView inherits Rectangle {
                 }
                 Head { text: "Pliki pomocnicze"; }
                 Row {
-                    title: "Klipy przygotowane do wysłania";
-                    text: Form.renders == "" ? "Teraz ich nie ma. Powstają, gdy kopiujesz lub wysyłasz klip po edycji." : "Zajmują " + Form.renders + ". Usunięte powstaną znowu, gdy będą potrzebne.";
+                    title: "Klipy przygotowane do kopiowania";
+                    text: Form.renders == "" ? "Teraz ich nie ma. Powstają, gdy kopiujesz klip po edycji." : "Zajmują " + Form.renders + ". Usunięte powstaną znowu, gdy będą potrzebne.";
                     Btn {
                         text: "Usuń";
                         enabled: Form.renders != "";
@@ -991,7 +1010,7 @@ export component SettingsView inherits Rectangle {
                         toggled => { Form.changed(); }
                     }
                 }
-                Row {
+                if App.online: Row {
                     title: "Podgląd części społecznościowej";
                     text: "Główna i profil z przykładowymi danymi. Te ekrany nie łączą się jeszcze z żadnym serwerem. Po wyłączeniu główna pokazuje tylko Twoje klipy.";
                     Switch {

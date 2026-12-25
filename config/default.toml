@@ -70,7 +70,7 @@ status = false               # friends see that you are online and the name of t
 path = ""                    # empty = MEDALCRAFT_FFMPEG, the program folder or PATH
 
 [ui]
-community_preview = true     # planned home page and profile with sample data; false hides them
+community_preview = true     # planned home page and profile with sample data; false hides them; only builds with `cloud`
 on_close = "tray"            # closing the window: "tray" (keep recording) | "quit"
 tray_explained = false       # set after the first closing explained the icon
 save_sound = true            # short sound after a clip is saved, another after a failure

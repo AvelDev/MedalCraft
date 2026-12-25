@@ -574,7 +574,7 @@ fn translate_cause(message: &str) -> String {
         ),
         (
             "invalid state: the clip is being prepared or uploaded",
-            "Ten klip jest właśnie przygotowywany albo wysyłany. Poczekaj na koniec albo to anuluj.",
+            "Ten klip jest teraz zajęty. Poczekaj na koniec pracy albo ją anuluj.",
         ),
         ("not found: the clip folder", NO_FOLDER),
         (

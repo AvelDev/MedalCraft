@@ -204,7 +204,9 @@ impl Engine {
         self.status.library_ready
             && self.recording.is_none()
             && self.status.saving == 0
-            && (!self.settings.cloud.enabled || self.uploads.is_some())
+            && (!self.settings.cloud.enabled
+                || self.uploads_factory.is_none()
+                || self.uploads.is_some())
     }
 
     async fn tidy(&mut self) {

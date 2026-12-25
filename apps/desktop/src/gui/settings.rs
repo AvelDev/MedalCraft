@@ -1,6 +1,6 @@
 //! Settings screen: form values, hotkey capture, device probe and the Google account.
 use super::{
-    App, Form, Gui, Lib, MainWindow, Place, Question, Share, SpaceRow, model, post,
+    App, Form, Gui, Lib, MainWindow, ONLINE, Place, Question, Share, SpaceRow, model, post,
     shelf::{self, Sort},
     sound::{self, Sound},
     text, welcome, with,
@@ -445,7 +445,7 @@ impl Gui {
             self.start_engine();
         }
         self.load_form();
-        let community = self.settings.ui.community_preview;
+        let community = ONLINE && self.settings.ui.community_preview;
         self.ui.global::<App>().set_community(community);
         if !community {
             // Views that no longer exist must not come back through the history.
