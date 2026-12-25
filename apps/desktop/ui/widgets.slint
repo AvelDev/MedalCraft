@@ -445,6 +445,7 @@ export component Select inherits Press {
 
 component SegItem inherits Press {
     in property <string> text;
+    in property <bool> tight;
     checkable: true;
     accessible-role: checkbox;
     radius: 6px;
@@ -454,8 +455,8 @@ component SegItem inherits Press {
         background: root.checked ? T.up2 : root.hover ? T.up : transparent;
     }
     HorizontalLayout {
-        padding-left: 12px;
-        padding-right: 12px;
+        padding-left: root.tight ? 2px : 12px;
+        padding-right: self.padding-left;
         alignment: center;
         Txt {
             text: root.text;
@@ -473,6 +474,8 @@ export component Seg inherits Rectangle {
     accessible-label: title;
     in property <[string]> model;
     in-out property <int> index;
+    // Many short names in a narrow place
+    in property <bool> tight;
     callback picked(int);
     height: 36px;
     horizontal-stretch: 0;
@@ -487,6 +490,7 @@ export component Seg inherits Rectangle {
         spacing: 2px;
         for t[i] in root.model: SegItem {
             text: t;
+            tight: root.tight;
             checked: i == root.index;
             clicked => {
                 root.index = i;

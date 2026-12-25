@@ -548,7 +548,7 @@ impl Gui {
             ("disk", "Na dysku".into(), -1.0)
         };
         let length = c.edit.as_ref().map_or(c.duration_ms, |e| {
-            e.clone().clamped(c.duration_ms).length_ms()
+            e.clone().clamped(c.duration_ms).output_ms()
         });
         let item = ClipItem {
             id: c.id.clone().into(),
@@ -1098,7 +1098,7 @@ impl Gui {
             .clamped(c.duration_ms);
         self.ui
             .global::<crate::gui::Player>()
-            .set_duration(edit.length_ms() as f32 / 1000.0);
+            .set_duration(edit.output_ms() as f32 / 1000.0);
         self.viewer.load(&c.path, edit, true, true);
     }
 
@@ -1168,14 +1168,16 @@ impl Gui {
     fn show_position(&self) {
         let player = self.ui.global::<crate::gui::Player>();
         let (from, to) = self.viewer.range();
-        player.set_position((self.viewer.position - from) as f32);
-        player.set_duration((to - from) as f32);
+        let speed = self.viewer.shown_speed();
+        player.set_position(((self.viewer.position - from) / speed) as f32);
+        player.set_duration(((to - from) / speed) as f32);
         player.set_playing(self.viewer.is_playing());
     }
 
     fn seek(&mut self, position: f64) {
         let from = self.viewer.range().0;
-        self.viewer.seek(from + position);
+        self.viewer
+            .seek(from + position * self.viewer.shown_speed());
         self.show_position();
     }
 

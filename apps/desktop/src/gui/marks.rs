@@ -56,8 +56,9 @@ impl Gui {
 
     pub(super) fn show_marks(&self) {
         let m = self.ui.global::<Marks>();
-        m.set_from(self.viewer.range().0 as f32);
-        m.set_at(model(self.marks().into_iter().map(|t| t as f32).collect()));
+        let (from, speed) = (self.viewer.range().0, self.viewer.shown_speed());
+        let shown = |mark: f64| ((mark - from) / speed) as f32;
+        m.set_at(model(self.marks().into_iter().map(shown).collect()));
         let before = self.settings.clips.clip_seconds;
         let place = format!("{before} s przed najbliższym znacznikiem i 5 s po nim");
         m.set_around_tip(place.into());
@@ -106,12 +107,7 @@ impl Gui {
 
 pub fn connect(ui: &MainWindow) {
     let m = ui.global::<Marks>();
-    m.on_go(|t| {
-        with(|g| {
-            g.viewer.seek(f64::from(t));
-            g.show_position();
-        });
-    });
+    m.on_go(|t| with(|g| g.seek(f64::from(t))));
     m.on_jump(|direction| {
         with(|g| {
             g.jump_to_mark(direction);

@@ -348,6 +348,17 @@ component Tools inherits Rectangle {
                         }
                     }
                 }
+                Labeled {
+                    text: "Prędkość";
+                    Seg {
+                        width: 100%;
+                        title: "Prędkość";
+                        tight: true;
+                        model: ["0,25×", "0,5×", "1×", "1,5×", "2×"];
+                        index <=> Edit.speed;
+                        picked => { Edit.commit(); }
+                    }
+                }
                 if Edit.duration > 10: Btn {
                     text: "Ostatnie 10 s";
                     clicked => { Edit.last(10); }

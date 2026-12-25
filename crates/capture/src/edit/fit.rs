@@ -3,7 +3,8 @@
 //! The length decides about the bit rate, the bit rate about the picture: a smaller one looks
 //! better than a large one made of blocks. Below the smallest picture nothing is made.
 use super::{
-    FfmpegClipEditor, MediaInfo, audio_filters, crop_size, fit, os, seconds, video_filters,
+    FfmpegClipEditor, MediaInfo, audio_filters, crop_size, fit, os, seconds, speed_filter,
+    video_filters,
 };
 use crate::ffmpeg::Ffmpeg;
 use medalcraft_core::{
@@ -76,7 +77,7 @@ pub fn longest_ms(megabytes: u32, tracks: usize) -> u64 {
 
 /// `None` when the clip is too long. `tracks` is the number of tracks of sound in the file.
 pub fn plan(edit: &ClipEdit, info: &MediaInfo, tracks: usize) -> Option<Plan> {
-    let total = total_rate(edit.max_megabytes, edit.length_ms());
+    let total = total_rate(edit.max_megabytes, edit.output_ms());
     let sound = if total >= ENOUGH { SOUND } else { LITTLE_SOUND };
     let video = total.checked_sub(sound * tracks as u64)?;
     let source = crop_size(edit, info);
@@ -129,7 +130,8 @@ fn arguments(
         args.extend(os(["-t", &seconds(edit.length_ms())]));
         let filters = video_filters(edit, info, plan.size, edit.start_ms);
         let fps = plan.fps.map_or(String::new(), |f| format!(",fps={f}"));
-        graph.push(format!("[0:v:0]{filters}{fps}[v]"));
+        let speed = speed_filter(edit, info.fps);
+        graph.push(format!("[0:v:0]{filters}{speed}{fps}[v]"));
     }
     args.push("-i".into());
     args.push(source.into());
@@ -225,7 +227,7 @@ pub(super) fn render(
     let limit = limit_bytes(edit.max_megabytes);
     let tracks = audio_filters(edit, &info.sounds).outputs.len();
     let run = |args, part: RenderProgress| {
-        FfmpegClipEditor::run(ffmpeg, args, edit.length_ms(), &part, cancel)
+        FfmpegClipEditor::run(ffmpeg, args, edit.output_ms(), &part, cancel)
     };
     let small = || Ok::<_, Error>(std::fs::metadata(destination)?.len() <= limit);
     let source_bytes = std::fs::metadata(source)?.len();

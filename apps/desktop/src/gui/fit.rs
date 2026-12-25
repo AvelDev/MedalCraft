@@ -22,12 +22,12 @@ fn note(edit: &ClipEdit, info: Option<&MediaInfo>, bytes: u64, tracks: usize) ->
         );
     }
     let longest = fit::longest_ms(limit, tracks);
-    if edit.length_ms() > longest {
+    if edit.output_ms() > longest {
         return (
             format!(
                 "Ten klip trwa {}. Przy {limit} MB obraz będzie wyraźny najwyżej przez {}. \
                  Przytnij klip albo wybierz większy limit.",
-                text::duration(edit.length_ms()),
+                text::duration(edit.output_ms()),
                 text::minutes(longest / 1000)
             ),
             true,

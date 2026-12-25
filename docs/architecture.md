@@ -233,6 +233,9 @@ więc przeżywa też nagły koniec programu.
 Znaczniki długiego nagrania to milisekundy od początku pliku w metadanych (`marks`; brak pola oznacza brak znaczników). W trakcie nagrania trafiają też
 do notatki obok pliku roboczego, więc przeżywają awarię. Gdy nagranie dzieli się na pliki, znacznik należy do tego, który wtedy powstawał.
 
+Prędkość (`ClipEdit::speed`) zmienia `setpts` i `atempo` na końcu łańcucha filtrów. Wszystkie inne czasy w edycji są czasami oryginału; długość gotowego pliku
+podaje `output_ms`. Podgląd używa tych samych filtrów.
+
 Plik z limitem rozmiaru robi `capture/src/edit/fit.rs`: z długości wychodzi bitrate, z bitrate’u rozmiar obrazu i liczba klatek. x264 koduje w dwóch
 przebiegach, a za duży wynik powstaje jeszcze raz z mniejszym bitrate’em. MB to milion bajtów, bo część serwisów tak liczy. Poniżej 640×360 plik nie powstaje.
 

@@ -6,7 +6,7 @@ use super::{
 };
 use medalcraft_capture::edit as media;
 use medalcraft_core::{
-    edit::{ClipEdit, MIN_LENGTH_MS, Ratio, TextOverlay, TextStyle, VolumePart},
+    edit::{ClipEdit, MIN_LENGTH_MS, Ratio, SPEEDS, TextOverlay, TextStyle, VolumePart},
     library::{ClipPatch, ClipRecord},
     media::Sound,
 };
@@ -177,6 +177,7 @@ fn read(e: &Edit, base: &ClipEdit, duration_ms: u64) -> ClipEdit {
         brightness: percent(e.get_brightness()),
         contrast: percent(e.get_contrast()),
         saturation: percent(e.get_saturation()),
+        speed: choice(&SPEEDS, e.get_speed()),
         texts: e
             .get_texts()
             .iter()
@@ -223,6 +224,7 @@ fn write(e: &Edit, v: &ClipEdit) {
     e.set_brightness(v.brightness.into());
     e.set_contrast(v.contrast.into());
     e.set_saturation(v.saturation.into());
+    e.set_speed(index(&SPEEDS, &v.speed));
     let rows = e.get_lanes();
     for (i, mut lane) in rows.iter().enumerate() {
         if let Some(sound) = sound(lane.sound) {
@@ -439,14 +441,16 @@ impl Gui {
         e.set_dirty(live != editing.saved);
         e.set_can_undo(editing.at > 0);
         e.set_can_redo(editing.at + 1 < editing.history.len());
-        e.set_summary(
-            format!(
-                "Zostaje {} z {}",
-                text::clock(seconds(live.length_ms())),
-                text::clock(seconds(editing.duration_ms))
-            )
-            .into(),
+        let mut summary = format!(
+            "Zostaje {} z {}",
+            text::clock(seconds(live.length_ms())),
+            text::clock(seconds(editing.duration_ms))
         );
+        if live.speed != 100 {
+            let after = text::clock(seconds(live.output_ms()));
+            summary = format!("{summary}, po zmianie prędkości {after}");
+        }
+        e.set_summary(summary.into());
     }
 
     fn commit_edit(&mut self) {

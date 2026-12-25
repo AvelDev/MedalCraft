@@ -5,10 +5,8 @@ import { App, Player } from "state.slint";
 import { IconBtn, Btn } from "widgets.slint";
 
 export global Marks {
-    // Seconds in the open video; only those in its visible part.
+    // Seconds on the timeline of the open video, only those it shows
     in property <[float]> at;
-    // Beginning of the visible part
-    in property <float> from;
     in property <string> around-tip;
     callback go(float);
     // -1 the earlier one, 1 the later one
@@ -26,13 +24,13 @@ export component MarkFlags inherits Rectangle {
     in property <float> length;
     in property <length> margin;
     for t in Marks.at: TouchArea {
-        x: root.margin + (root.width - 2 * root.margin) * clamp((t - Marks.from) / max(root.length, 0.001), 0, 1) - 6px;
+        x: root.margin + (root.width - 2 * root.margin) * clamp(t / max(root.length, 0.001), 0, 1) - 6px;
         y: 0;
         width: 12px;
         height: root.height;
         mouse-cursor: pointer;
         accessible-role: button;
-        accessible-label: "Znacznik " + Player.clock(t - Marks.from);
+        accessible-label: "Znacznik " + Player.clock(t);
         accessible-action-default => { Marks.go(t); }
         clicked => {
             App.release-focus();

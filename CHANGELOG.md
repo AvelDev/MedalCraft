@@ -31,4 +31,5 @@ Pierwsza wersja, 0.1.0.
 - Szkic w edytorze zapisuje się sam, więc nie ginie po zamknięciu ani awarii programu.
 - Kopiowanie i nowy klip z limitem rozmiaru 10, 25 lub 50 MB. Program sam dobiera jakość, a gdy klip jest za długi, mówi, do ilu go przyciąć.
 - Znaczniki w długim nagraniu: przycisk na górnym pasku lub skrót (domyślnie nieustawiony). Widać je na osi czasu, można do nich przechodzić (klawisze N i P) i zrobić z nich klip.
+- Prędkość klipu w edytorze: 0,25×, 0,5×, 1×, 1,5× i 2×. Wysokość dźwięku się nie zmienia, a podgląd gra tak samo jak gotowy plik.
 - Kroki przy pierwszym uruchomieniu: folder klipów, skrót, mikrofon, koder i próbny klip.

@@ -259,6 +259,27 @@ pub fn video_filters(
     chain.join(",")
 }
 
+/// Follows the filters of the picture, whose times are those of the source. Empty at the
+/// usual speed. The number of pictures in a second stays.
+pub fn speed_filter(edit: &ClipEdit, fps: f32) -> String {
+    if edit.speed == 100 {
+        return String::new();
+    }
+    format!(",setpts=PTS/{},fps={fps:.3}", edit.speed_factor())
+}
+
+/// The same for the sound; its pitch stays.
+pub fn tempo_filter(edit: &ClipEdit) -> &'static str {
+    // One `atempo` goes down to a half.
+    match edit.speed {
+        25 => ",atempo=0.5,atempo=0.5",
+        50 => ",atempo=0.5",
+        150 => ",atempo=1.5",
+        200 => ",atempo=2",
+        _ => "",
+    }
+}
+
 /// A track may begin later than the picture. Without this a mix would play it too early.
 /// The preview does the same.
 pub(crate) const ALIGNED: &str = "aresample=async=1:first_pts=0";
@@ -307,9 +328,10 @@ fn audio_filters(edit: &ClipEdit, sounds: &[Sound]) -> SoundGraph {
         .collect();
     let mut chains: Vec<String> = Vec::new();
     let apart = edit.separate_tracks || audible.len() == 1;
+    let tempo = tempo_filter(edit);
     for (i, sound) in &audible {
         let end = if apart {
-            format!(",{LIMITER}")
+            format!("{tempo},{LIMITER}")
         } else {
             String::new()
         };
@@ -326,7 +348,7 @@ fn audio_filters(edit: &ClipEdit, sounds: &[Sound]) -> SoundGraph {
         Vec::new()
     } else {
         chains.push(format!(
-            "{}amix=inputs={}:normalize=0:duration=longest,{LIMITER}[mix]",
+            "{}amix=inputs={}:normalize=0:duration=longest{tempo},{LIMITER}[mix]",
             labels.collect::<String>(),
             audible.len()
         ));
@@ -530,8 +552,9 @@ impl FfmpegClipEditor {
             args.extend(os(["-ss", &seconds(edit.start_ms)]));
             args.extend(os(["-t", &seconds(edit.length_ms())]));
             graph.push(format!(
-                "[0:v:0]{}[v]",
-                video_filters(edit, info, crop_size(edit, info), edit.start_ms)
+                "[0:v:0]{}{}[v]",
+                video_filters(edit, info, crop_size(edit, info), edit.start_ms),
+                speed_filter(edit, info.fps)
             ));
         }
         args.push("-i".into());
@@ -678,13 +701,14 @@ impl ClipEditor for FfmpegClipEditor {
                 fit::render(&ffmpeg, encoder, files, &edit, &info, &progress, &cancel)
             } else {
                 Self::arguments(&source, &edit, &info, encoder, &part)
-                    .and_then(|args| Self::run(&ffmpeg, args, edit.length_ms(), &progress, &cancel))
+                    .and_then(|args| Self::run(&ffmpeg, args, edit.output_ms(), &progress, &cancel))
             };
             let result = made.and_then(|()| put_in_place(&part, &destination));
             tracing::info!(
                 clip = %label::clip(&source),
                 encoder,
-                length_ms = edit.length_ms(),
+                length_ms = edit.output_ms(),
+                speed = edit.speed,
                 texts = edit.texts.len(),
                 ms = begun.elapsed().as_millis() as u64,
                 done = result.is_ok(),
@@ -703,7 +727,7 @@ impl ClipEditor for FfmpegClipEditor {
                 }));
             Ok(Clip {
                 path: destination,
-                duration: Duration::from_millis(edit.length_ms()),
+                duration: Duration::from_millis(edit.output_ms()),
                 tracks,
             })
         })
@@ -833,6 +857,71 @@ mod tests {
             im += s * a.sin();
         }
         2.0 * re.hypot(im) / samples.len() as f32
+    }
+
+    /// The picture turns white and a tone of 440 Hz begins in the same moment.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn another_speed_keeps_the_pitch_and_the_sound_with_the_picture() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("source.mp4");
+        let mut args = os(["-loglevel", "error", "-y", "-f", "lavfi", "-i"]);
+        let picture = "color=black:s=160x90:r=30:d=6,drawbox=color=white:t=fill:enable=gte(t\\,3)";
+        args.push(picture.into());
+        for hz in [440, 880] {
+            args.extend(os(["-f", "lavfi", "-i"]));
+            let tone = format!("0.3*sin(2*PI*{hz}*t)*gte(t\\,3)");
+            args.push(format!("aevalsrc={tone}:s=48000:d=6").into());
+        }
+        args.extend(os(["-map", "0", "-map", "1", "-map", "2"]));
+        args.extend(os(["-pix_fmt", "yuv420p", "-c:v", "mpeg4", "-c:a", "aac"]));
+        args.push(source.clone().into());
+        ffmpeg.run(args).unwrap();
+        let editor = FfmpegClipEditor::new(ffmpeg.clone());
+        for speed in medalcraft_core::edit::SPEEDS {
+            for (separate_tracks, max_megabytes) in [(false, 0), (true, 0), (false, 10)] {
+                if max_megabytes > 0 && speed != 50 {
+                    continue;
+                }
+                let edit = ClipEdit {
+                    start_ms: 1_000,
+                    speed,
+                    separate_tracks,
+                    max_megabytes,
+                    ..ClipEdit::whole(5_000)
+                };
+                let to = dir.path().join(format!("{speed}-{separate_tracks}.mp4"));
+                let made = rendered(&editor, &source, &edit, &to).await;
+                let length = 400_000 / u64::from(speed);
+                let info = inspect(&ffmpeg, &to).unwrap();
+                assert_eq!(made.duration.as_millis() as u64, length);
+                assert!(info.duration_ms.abs_diff(length) < 100, "{speed}: {info:?}");
+                assert!((info.fps - 30.0).abs() < 0.1, "{speed}: {info:?}");
+
+                let mut args = os(["-loglevel", "error", "-nostdin", "-i"]);
+                args.push(to.clone().into());
+                args.extend(os(["-vf", "scale=1:1", "-pix_fmt", "gray"]));
+                args.extend(os(["-f", "rawvideo", "-"]));
+                let pictures = ffmpeg.run(args).unwrap();
+                let white = pictures.iter().position(|p| *p > 128).unwrap() as f64 / 30.0;
+                let sound = pcm(&ffmpeg, &to, 0);
+                let heard = sound.iter().position(|s| s.abs() > 0.1).unwrap() as f64 / 48_000.0;
+                let wanted = 200.0 / f64::from(speed);
+                assert!((white - wanted).abs() < 0.07, "{speed}: picture at {white}");
+                // Slowed sound is made of pieces that overlap, so a beginning spreads a little.
+                let near = 0.06 + 2.0 / f64::from(speed);
+                assert!((heard - white).abs() < near, "{speed}: {heard}, {white}");
+                let middle = &sound[sound.len() * 3 / 4..][..9_600];
+                let (own, octave) = (
+                    tone(middle, 440.0),
+                    tone(middle, 440.0 * speed as f32 / 100.0),
+                );
+                assert!(own > 0.2, "{speed}: {own}");
+                assert!(speed == 100 || octave < own * if speed == 200 { 1.2 } else { 0.2 });
+            }
+        }
     }
 
     /// The conversation begins 2 s after the picture: it stays there in a mix, in a track of
