@@ -167,7 +167,13 @@ impl FfmpegEncoderProbe {
         let listing = self.ffmpeg.run(["-encoders"])?;
         let available = parse_encoder_list(&String::from_utf8_lossy(&listing));
         let mut jobs = Vec::new();
+        // Tests on a computer in use must not take the graphics card from a game.
+        let software_only =
+            std::env::var_os("MEDALCRAFT_TEST_ENCODERS").is_some_and(|v| v == "software");
         for &backend in candidate_backends(self.os) {
+            if software_only && backend != EncoderBackend::Software {
+                continue;
+            }
             for codec in [Codec::H264, Codec::Hevc] {
                 let Some(name) = encoder_name(backend, codec) else {
                     continue;

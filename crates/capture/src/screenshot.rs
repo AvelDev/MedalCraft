@@ -115,6 +115,20 @@ fn grab(
     }
 }
 
+/// One picture of a source for the settings, as PNG in the memory: it never gets to the disk.
+/// `within` is a bounding box; 0 keeps the full size.
+pub fn preview(ffmpeg: &Ffmpeg, target: &CaptureTarget, within: (u32, u32)) -> Result<Vec<u8>> {
+    let mut args = picture_args(target, false, HostOs::current(), None)?;
+    if within.0 != 0
+        && let Some(at) = args.iter().position(|a| a == "-vf")
+    {
+        let (w, h) = within;
+        let scale = format!(",scale={w}:{h}:force_original_aspect_ratio=decrease");
+        args[at + 1].push_str(&scale);
+    }
+    grab(ffmpeg, args, None, PATIENCE)
+}
+
 /// The file appears complete or not at all.
 pub(crate) fn write(data: &[u8], to: &Path) -> Result<()> {
     let part = temp_path(to);
@@ -176,6 +190,15 @@ mod tests {
         let size = |at: usize| u32::from_be_bytes(data[at..at + 4].try_into().unwrap());
         assert_eq!((size(16), size(20)), (1280, 720));
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
+
+        let size = |data: &[u8]| {
+            let number = |at: usize| u32::from_be_bytes(data[at..at + 4].try_into().unwrap());
+            (number(16), number(20))
+        };
+        let small = preview(&ffmpeg, &CaptureTarget::SecondPattern, (320, 320)).unwrap();
+        assert_eq!(size(&small).0, 320);
+        let full = preview(&ffmpeg, &CaptureTarget::TestPattern, (0, 0)).unwrap();
+        assert_eq!(size(&full), (1280, 720));
 
         struct Red;
         impl Pictures for Red {

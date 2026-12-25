@@ -613,13 +613,16 @@ impl Engine {
         }
     }
 
+    /// Both files of a clip, whichever of them is asked about.
     pub(crate) async fn cancel_upload(&mut self, id: &str) {
-        self.share_wanted.remove(id);
-        self.cancel_renders(id);
-        if let Some(u) = self.uploads.clone()
-            && let Err(e) = u.cancel(id).await
-        {
-            self.warn(format!("cannot cancel the upload: {e}"));
+        for id in self.ids_of(id) {
+            self.share_wanted.remove(&id);
+            self.cancel_renders(&id);
+            if let Some(u) = self.uploads.clone()
+                && let Err(e) = u.cancel(&id).await
+            {
+                self.warn(format!("cannot cancel the upload: {e}"));
+            }
         }
     }
 }
