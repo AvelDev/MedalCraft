@@ -206,10 +206,10 @@ impl Gui {
         } else {
             SharedString::default()
         });
-        let every = SharedString::from(tr!("Every game"));
-        let games = draft.games.iter().map(|g| g.game.as_str().into());
         // The list resets the choice, so the choice comes after it.
-        f.set_second_scopes(model(std::iter::once(every).chain(games).collect()));
+        let (names, files) = self.scopes(&draft.games);
+        f.set_second_scopes(model(names));
+        f.set_second_scope_files(model(files));
         f.set_second_scope(draft.scope.map_or(0, |i| i as i32 + 1));
 
         let previews = self.second.previews.borrow();
@@ -247,6 +247,34 @@ impl Gui {
             f.set_second_monitors(model(items));
         }
         self.show_second_status(&self.status);
+    }
+
+    /// Names for the list and their programs. Programs of one game keep their names apart.
+    fn scopes(&self, games: &[SecondGame]) -> (Vec<SharedString>, Vec<SharedString>) {
+        let known: Vec<String> = games.iter().map(|g| self.name_of(&g.game)).collect();
+        let mut names = vec![SharedString::from(tr!("Every game"))];
+        let mut files = vec![SharedString::default()];
+        for (game, name) in games.iter().zip(&known) {
+            let alone = known.iter().filter(|n| *n == name).count() == 1;
+            names.push(match alone {
+                true => name.into(),
+                false => slint::format!("{name} ({})", game.game),
+            });
+            files.push(game.game.as_str().into());
+        }
+        (names, files)
+    }
+
+    /// The engine has learned the name of a game.
+    pub(super) fn name_second_scopes(&self) {
+        let f = self.ui.global::<Form>();
+        let (names, _) = self.scopes(&self.second.draft.borrow().games);
+        let list = f.get_second_scopes();
+        for (i, name) in names.into_iter().enumerate() {
+            if list.row_data(i).is_some_and(|old| old != name) {
+                list.set_row_data(i, name);
+            }
+        }
     }
 
     pub(super) fn show_second_status(&self, s: &EngineStatus) {

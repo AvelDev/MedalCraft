@@ -2,6 +2,7 @@
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
 import { Mix, AudioLane } from "state.slint";
+import { GameMark } from "games.slint";
 import { Txt, Btn, IconBtn, Slide } from "widgets.slint";
 
 export global Sounds {
@@ -37,10 +38,14 @@ export component Lane inherits Rectangle {
             mute := IconBtn {
                 size: 30px;
                 icon-size: 16px;
-                icon: root.item.quiet ? Icons.volume-x : root.item.has-icon ? Icons.none : Mix.lanes.length == 1 ? Icons.volume-2 : Sounds.icon(root.item.kind);
+                icon: root.item.quiet ? Icons.volume-x : root.item.has-icon || root.item.game != "" ? Icons.none : Mix.lanes.length == 1 ? Icons.volume-2 : Sounds.icon(root.item.kind);
                 tip: root.item.muted ? @tr("Unmute: {}", root.full) : @tr("Mute: {}", root.full);
                 clicked => { Mix.mute(root.index); }
-                if root.item.has-icon && !root.item.quiet: Image {
+                if root.item.game != "" && !root.item.quiet: GameMark {
+                    name: root.item.game;
+                    size: 20px;
+                }
+                if root.item.has-icon && root.item.game == "" && !root.item.quiet: Image {
                     width: 20px;
                     height: 20px;
                     source: root.item.icon;

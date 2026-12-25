@@ -10,6 +10,7 @@ mod editor;
 mod fit;
 mod frame;
 mod friends;
+mod games;
 mod gif;
 mod lanes;
 mod lang;
@@ -40,7 +41,7 @@ use editor::Editing;
 use lang::{tr, trn};
 use medalcraft_core::{
     community::RelationChange,
-    config::Settings,
+    config::{Settings, plain_name},
     edit::ClipEdit,
     hotkey::HotkeyAction,
     label,
@@ -497,6 +498,27 @@ impl Gui {
         all.find_map(|c| c.file(id)).cloned()
     }
 
+    /// The game that a program is, or the program when nobody knows it.
+    fn name_of(&self, file: &str) -> String {
+        let status = self.latest();
+        let current = status.game_file.as_deref() == Some(file);
+        let known = status.game.as_ref().filter(|_| current);
+        let known = known.or_else(|| status.game_names.get(&plain_name(file)));
+        let listed = || medalcraft_platform::catalog::known_title(file);
+        let asked = || {
+            status
+                .unsure
+                .iter()
+                .find(|u| u.file.eq_ignore_ascii_case(file))
+        };
+        known
+            .map(String::as_str)
+            .or_else(listed)
+            .or_else(|| asked().map(|u| u.name.as_str()))
+            .unwrap_or(file)
+            .to_owned()
+    }
+
     fn is_picture(&self, id: &str) -> bool {
         self.clip(id)
             .is_some_and(|c| c.kind == ClipKind::Screenshot)
@@ -702,6 +724,13 @@ impl Gui {
         }
         if old.unsure != new.unsure {
             self.show_questions();
+        }
+        if old.icons != new.icons {
+            games::refresh(&self.ui);
+        }
+        if old.game_names != new.game_names {
+            self.show_games();
+            self.name_second_scopes();
         }
         let changed = old.library_ready != new.library_ready
             || old.library_problem != new.library_problem
@@ -2496,6 +2525,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     app.set_toasts(ModelRc::from(Rc::clone(&toasts)));
     app.set_notices(ModelRc::from(Rc::clone(&notices)));
     connect(&ui);
+    games::connect(&ui, settings_io::clip_directory(&settings));
 
     let viewer = Viewer::new(None, Arc::new(|s| post(move |g| g.signal(s))));
     // Slider and text changes in the editor reach the preview at this pace.

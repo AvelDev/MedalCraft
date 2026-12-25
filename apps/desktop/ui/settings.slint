@@ -4,7 +4,8 @@ import { Icons } from "icons.slint";
 import { App, Form, Report, SpaceRow } from "state.slint";
 import { Txt, Icon, Press, Btn, Seg, Select, PlacePicker, IconBtn, Switch, Field, Row, Head, Note } from "widgets.slint";
 import { SideItem } from "library.slint";
-import { Amount, GameRow, ProgramPicker, RuleRow, RuleSeg } from "rows.slint";
+import { GameMarkBox } from "games.slint";
+import { Amount, GameName, GameRow, ProgramPicker, RuleRow, RuleSeg } from "rows.slint";
 import { SecondSection } from "second.slint";
 import { AccountSection } from "account.slint";
 import { ReportSection, ReportPreview } from "report.slint";
@@ -207,11 +208,16 @@ component SpaceLine inherits Rectangle {
     height: 44px;
     HorizontalLayout {
         spacing: 16px;
+        if root.entry.game != "" && root.entry.game == root.entry.name: GameMarkBox {
+            name: root.entry.game;
+            size: 24px;
+        }
         Txt {
             text: root.entry.name;
             horizontal-stretch: 1;
             overflow: elide;
         }
+        if root.entry.game != "" && root.entry.game != root.entry.name: GameMarkBox { name: root.entry.game; }
         Txt {
             text: root.entry.detail;
             color: T.tx3;
@@ -242,13 +248,14 @@ component SpaceLine inherits Rectangle {
 
 component UnsureRow inherits Rectangle {
     in property <string> name;
+    in property <string> file;
     callback answered(string);
     height: 48px;
     HorizontalLayout {
         spacing: 8px;
-        Txt {
-            text: root.name;
-            horizontal-stretch: 1;
+        GameName {
+            name: root.name;
+            file: root.file;
         }
         VerticalLayout {
             alignment: center;
@@ -479,6 +486,7 @@ export component SettingsView inherits Rectangle {
                 if App.game != "": Head { text: @tr("Running now"); }
                 if App.game != "": Row {
                     title: App.game;
+                    game: true;
                     text: App.game-why;
                     Btn {
                         small: true;
@@ -489,18 +497,20 @@ export component SettingsView inherits Rectangle {
                 if Form.unsure-games.length > 0: Head { text: @tr("Is this a game?"); }
                 if Form.unsure-games.length > 0: Note { text: @tr("These programs looked like games. MedalCraft records them only after you answer “Yes”."); }
                 VerticalLayout {
-                    for name in Form.unsure-games: UnsureRow {
-                        name: name;
-                        answered(action) => { Form.change-game(action, name); }
+                    for g in Form.unsure-games: UnsureRow {
+                        name: g.name;
+                        file: g.file;
+                        answered(action) => { Form.change-game(action, g.file); }
                     }
                 }
                 Head { text: @tr("Added games"); }
                 if Form.added-games.length == 0: Note { text: @tr("None. Add a game that MedalCraft did not recognize."); }
                 VerticalLayout {
-                    for name in Form.added-games: GameRow {
-                        name: name;
+                    for g in Form.added-games: GameRow {
+                        name: g.name;
+                        file: g.file;
                         action: @tr("Remove");
-                        clicked => { Form.change-game("forget", name); }
+                        clicked => { Form.change-game("forget", g.file); }
                     }
                 }
                 ProgramPicker {
@@ -510,10 +520,11 @@ export component SettingsView inherits Rectangle {
                 Head { text: @tr("Ignored programs"); }
                 if Form.ignored-games.length == 0: Note { text: @tr("None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."); }
                 VerticalLayout {
-                    for name in Form.ignored-games: GameRow {
-                        name: name;
+                    for g in Form.ignored-games: GameRow {
+                        name: g.name;
+                        file: g.file;
                         action: @tr("Restore");
-                        clicked => { Form.change-game("forget", name); }
+                        clicked => { Form.change-game("forget", g.file); }
                     }
                 }
             }

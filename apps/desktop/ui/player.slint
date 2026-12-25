@@ -2,6 +2,7 @@ import { T } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Mix, Player } from "state.slint";
 import { Txt, Icon, Press, Btn, IconBtn, Slide, Empty, Seg, Dropdown, Note } from "widgets.slint";
+import { GameMarkBox } from "games.slint";
 import { Lane, LaneView } from "lanes.slint";
 import { Marks, MarkFlags, MarkJumps, MarkClip } from "marks.slint";
 
@@ -208,10 +209,18 @@ export component ClipView inherits Rectangle {
                             }
                         }
                     }
-                    Txt {
-                        text: Player.clip.game + ", " + Player.clip.when;
-                        color: T.tx2;
-                        height: 24px;
+                    HorizontalLayout {
+                        height: 26px;
+                        spacing: 8px;
+                        GameMarkBox {
+                            name: Player.clip.game;
+                            size: 22px;
+                        }
+                        Txt {
+                            text: Player.clip.game + ", " + Player.clip.when;
+                            color: T.tx2;
+                            horizontal-stretch: 1;
+                        }
                     }
                     Rectangle { height: 8px; }
                     Btn {

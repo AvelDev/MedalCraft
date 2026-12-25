@@ -116,6 +116,8 @@ export struct AudioLane {
     kind: int,
     has-icon: bool,
     icon: image,
+    // Its name, when this is the sound of a known game
+    game: string,
     volume: float,
     muted: bool,
     // Only this lane is heard.
@@ -423,7 +425,16 @@ export global Edit {
 }
 
 // A part of the disk
+// A program in the lists of games
+export struct GameEntry {
+    file: string,
+    // Of the game, or the file when nobody knows it
+    name: string,
+}
+
 export struct SpaceRow {
+    // `name` or `detail` is a game.
+    game: string,
     id: string,
     name: string,
     detail: string,
@@ -553,10 +564,10 @@ export global Form {
     in-out property <int> language;
     callback pick-language(int);
     // Programs by file name; changes to these lists apply at once.
-    in property <[string]> added-games;
-    in property <[string]> ignored-games;
+    in property <[GameEntry]> added-games;
+    in property <[GameEntry]> ignored-games;
     // The user has not said yet whether these are games.
-    in property <[string]> unsure-games;
+    in property <[GameEntry]> unsure-games;
     in property <[string]> programs;
     // All of them, for the second picture
     in property <[string]> running;
@@ -583,6 +594,8 @@ export global Form {
     in property <string> second-region;
     // Who the choice is for: every game, then the games with their own
     in property <[string]> second-scopes;
+    // Their programs; the first is empty.
+    in property <[string]> second-scope-files;
     in-out property <int> second-scope;
     in property <string> second-status;
     in property <bool> second-problem;

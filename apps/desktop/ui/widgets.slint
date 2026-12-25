@@ -1,6 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 import { T, Tip } from "theme.slint";
 import { Icons } from "icons.slint";
+import { GameMark, GameMarkBox } from "games.slint";
 
 export struct MenuItem {
     id: string,
@@ -213,6 +214,8 @@ component MenuRow inherits Press {
         }
     }
     in property <MenuItem> item;
+    // The entries are games, apart from the one without an id.
+    in property <bool> games;
     height: 34px;
     radius: 6px;
     label: item.text;
@@ -226,6 +229,7 @@ component MenuRow inherits Press {
         padding-left: 10px;
         padding-right: 10px;
         spacing: 8px;
+        if root.games && root.item.id != "": GameMarkBox { name: root.item.text; }
         Txt {
             text: root.item.text;
             horizontal-stretch: 1;
@@ -244,6 +248,7 @@ component MenuRow inherits Press {
 
 export component Menu inherits PopupWindow {
     in property <[MenuItem]> items;
+    in property <bool> games;
     in property <length> max-list-height: 360px;
     in property <bool> by-key;
     in property <length> long: 224px;
@@ -269,6 +274,7 @@ export component Menu inherits PopupWindow {
                 alignment: start;
                 for it[i] in root.items: MenuRow {
                     item: it;
+                    games: root.games;
                     current: keys.at == i;
                     changed focused => {
                         if (self.focused) {
@@ -292,6 +298,8 @@ export component Dropdown inherits Press {
     in property <string> text;
     in property <image> icon;
     in property <[MenuItem]> items;
+    // The entries are games; the chosen one takes the place of the icon.
+    in property <bool> games;
     in property <bool> active;
     in property <bool> framed;
     in property <bool> align-right;
@@ -313,7 +321,8 @@ export component Dropdown inherits Press {
         padding-left: 10px;
         padding-right: 10px;
         spacing: 8px;
-        if root.icon.width > 0: VerticalLayout {
+        if root.games && root.active: GameMarkBox { name: root.text; }
+        if root.icon.width > 0 && !(root.games && root.active): VerticalLayout {
             alignment: center;
             Icon {
                 source: root.icon;
@@ -338,6 +347,7 @@ export component Dropdown inherits Press {
         x: root.align-right ? root.width - self.width : 0px;
         y: root.height + 6px;
         items: root.items;
+        games: root.games;
         long: root.menu-width;
         by-key: root.by-key;
         picked(id) => {
@@ -349,6 +359,8 @@ export component Dropdown inherits Press {
 component SelectRow inherits Press {
     ring: false;
     in property <string> text;
+    // The program of a game; empty for other entries.
+    in property <string> game;
     in property <bool> current;
     in property <bool> at;
     changed at => {
@@ -365,9 +377,14 @@ component SelectRow inherits Press {
         border-width: root.focused ? 2px : 0px;
         border-color: T.focus;
     }
-    Txt {
+    if root.game != "": GameMark {
         x: 10px;
-        width: parent.width - 20px;
+        name: root.text;
+        file: root.game;
+    }
+    Txt {
+        x: root.game != "" ? 36px : 10px;
+        width: parent.width - self.x - 10px;
         height: 100%;
         text: root.text;
         color: root.current ? T.pri-tx : T.tx;
@@ -376,6 +393,9 @@ component SelectRow inherits Press {
 
 export component Select inherits Press {
     in property <[string]> model;
+    // Programs of the entries that are games
+    in property <[string]> games;
+    property <string> game: games.length > index && index >= 0 ? games[index] : "";
     in-out property <int> index;
     callback picked(int);
     height: 36px;
@@ -393,9 +413,14 @@ export component Select inherits Press {
         border-color: T.line2;
         background: root.hover ? T.up2 : T.up;
     }
-    Txt {
+    if root.game != "": GameMark {
         x: 12px;
-        width: parent.width - 44px;
+        name: root.model[root.index];
+        file: root.game;
+    }
+    Txt {
+        x: root.game != "" ? 38px : 12px;
+        width: parent.width - self.x - 32px;
         height: 100%;
         text: root.model[root.index];
     }
@@ -427,6 +452,7 @@ export component Select inherits Press {
                 for t[i] in root.model: SelectRow {
                     y: i * 34px;
                     text: t;
+                    game: root.games.length > i ? root.games[i] : "";
                     current: i == root.index;
                     at: keys.at == i;
                     changed focused => {
@@ -927,11 +953,17 @@ export component Pill inherits Press {
 export component Row inherits Rectangle {
     in property <string> title;
     in property <string> text;
+    // The title is the name of a game.
+    in property <bool> game;
     min-height: 64px;
     HorizontalLayout {
         padding-top: 12px;
         padding-bottom: 12px;
-        spacing: 24px;
+        spacing: root.game ? 14px : 24px;
+        if root.game: GameMarkBox {
+            name: root.title;
+            size: 32px;
+        }
         VerticalLayout {
             alignment: center;
             spacing: 3px;

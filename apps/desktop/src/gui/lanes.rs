@@ -315,6 +315,8 @@ pub struct Lanes {
     waves: HashMap<Sound, Image>,
     /// Icons of programs by their keys; those that were not found are looked for again.
     icons: HashMap<String, Image>,
+    /// The game of the clip.
+    game: Option<String>,
 }
 
 impl Lanes {
@@ -322,6 +324,15 @@ impl Lanes {
         self.icons
             .get(&program_icon_key(lane.file.as_ref()?))
             .cloned()
+    }
+
+    /// Clips from before tracks of programs have no name of their own for the game.
+    fn game_of(&self, lane: &Shown) -> Option<&str> {
+        if lane.kind != Kind::Game || !self.tracks.named {
+            return None;
+        }
+        let program = self.tracks.program(*lane.members.first()?);
+        program.map(|p| p.name.as_str()).or(self.game.as_deref())
     }
 
     fn row(&self, lane: &Shown, edit: &ClipEdit) -> AudioLane {
@@ -332,6 +343,7 @@ impl Lanes {
             .iter()
             .filter_map(|s| self.waves.get(s).cloned());
         AudioLane {
+            game: self.game_of(lane).unwrap_or_default().into(),
             name: lane.name.as_str().into(),
             detail: lane.detail.as_str().into(),
             kind: lane.kind as i32,
@@ -353,6 +365,7 @@ impl Gui {
             self.lanes.waves.clear();
         }
         self.lanes.tracks = tracks;
+        self.lanes.game = self.clip(&self.place().clip).and_then(|c| c.game);
         self.arrange_lanes(edit);
         self.load_icons();
     }
@@ -582,6 +595,24 @@ mod tests {
         assert_eq!(short[5].members, [Sound::Program(5), Sound::Program(6)]);
         assert_eq!(short[5].file, None);
         assert_eq!(short[0].file.as_deref(), Some("Hades II.exe"));
+        let named = |tracks, game: &str| Lanes {
+            tracks,
+            game: Some(game.into()),
+            ..Lanes::default()
+        };
+        // The program of the game knows better than the clip; other kinds have no game.
+        let lanes = named(tracks(), "Inna");
+        assert_eq!(lanes.game_of(&short[0]), Some("Hades II"));
+        assert_eq!(lanes.game_of(&short[1]), None);
+        let mut old = Tracks {
+            sounds: Sound::ALL.to_vec(),
+            programs: Vec::new(),
+            named: true,
+        };
+        let game = arrange(&old, false).remove(0);
+        assert_eq!(named(old.clone(), "Stara").game_of(&game), Some("Stara"));
+        old.named = false;
+        assert_eq!(named(old, "Stara").game_of(&game), None);
         let all = arrange(&tracks(), true);
         assert_eq!(
             names(&all),
@@ -704,6 +735,7 @@ mod tests {
     fn window(view: &str, every: bool, edit: &ClipEdit) -> crate::gui::offscreen::Offscreen {
         use crate::gui::{App, Edit};
         let o = crate::gui::offscreen::Offscreen::new(1280, 800);
+        crate::gui::games::connect(&o.ui, "no such folder".into());
         let mut lanes = Lanes {
             tracks: tracks(),
             shown: arrange(&tracks(), every),

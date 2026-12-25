@@ -30,12 +30,21 @@ pub struct Offscreen {
 impl Offscreen {
     /// Each test has its own thread, and Slint keeps the platform for one thread.
     pub fn new(width: u32, height: u32) -> Self {
+        Self::scaled(width, height, 1.0)
+    }
+
+    /// `width` and `height` as on a screen without scaling.
+    pub fn scaled(width: u32, height: u32, scale: f32) -> Self {
         let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
         let platform = InMemory(window.clone(), std::time::Instant::now());
         slint::platform::set_platform(Box::new(platform)).expect("no other platform");
         let ui = MainWindow::new().expect("the window");
         ui.show().expect("shown in memory");
-        window.set_size(PhysicalSize::new(width, height));
+        ui.window().dispatch_event(WindowEvent::ScaleFactorChanged {
+            scale_factor: scale,
+        });
+        let pixels = |side: u32| (side as f32 * scale) as u32;
+        window.set_size(PhysicalSize::new(pixels(width), pixels(height)));
         let me = Self { window, ui };
         me.press_nothing();
         me
@@ -57,7 +66,17 @@ impl Offscreen {
         self.press_nothing();
     }
 
-    fn draw(&self) -> SharedPixelBuffer<Rgb8Pixel> {
+    pub fn click(&self, x: f32, y: f32) {
+        let position = slint::LogicalPosition::new(x, y);
+        let button = slint::platform::PointerEventButton::Left;
+        let window = self.ui.window();
+        window.dispatch_event(WindowEvent::PointerMoved { position });
+        window.dispatch_event(WindowEvent::PointerPressed { position, button });
+        window.dispatch_event(WindowEvent::PointerReleased { position, button });
+        self.press_nothing();
+    }
+
+    pub fn draw(&self) -> SharedPixelBuffer<Rgb8Pixel> {
         let size = self.window.size();
         let mut buffer = SharedPixelBuffer::<Rgb8Pixel>::new(size.width, size.height);
         let stride = size.width as usize;

@@ -1,6 +1,7 @@
 //! Settings screen: form values, hotkey capture, device probe and the Google account.
 use super::{
-    App, Form, Gui, Lib, MainWindow, ONLINE, Place, ProgramChoice, Question, Share, SpaceRow,
+    App, Form, GameEntry, Gui, Lib, MainWindow, ONLINE, Place, ProgramChoice, Question, Share,
+    SpaceRow,
     lang::{self, tr},
     model, post, second,
     shelf::{self, Sort},
@@ -474,6 +475,7 @@ impl Gui {
                     id: c.id.as_str().into(),
                     name: c.title.as_str().into(),
                     detail: shelf::game(c).into(),
+                    game: shelf::game(c).into(),
                     size: text::human_size(c.bytes()).into(),
                 })
                 .collect(),
@@ -483,6 +485,7 @@ impl Gui {
                 .into_iter()
                 .map(|(game, bytes)| SpaceRow {
                     id: game.into(),
+                    game: game.into(),
                     name: game.into(),
                     detail: text::items_label(s.clips.iter().filter(|c| shelf::game(c) == game))
                         .into(),
@@ -605,9 +608,16 @@ impl Gui {
     pub(super) fn show_games(&self) {
         let f = self.ui.global::<Form>();
         let names = |list: &[String]| model(list.iter().map(SharedString::from).collect());
-        f.set_added_games(names(&self.settings.detection.extra_games));
-        f.set_ignored_games(names(&self.settings.detection.ignored));
-        f.set_unsure_games(names(&self.settings.detection.unsure));
+        let games = |list: &[String]| {
+            let entry = |file: &String| GameEntry {
+                file: file.into(),
+                name: self.name_of(file).into(),
+            };
+            model(list.iter().map(entry).collect())
+        };
+        f.set_added_games(games(&self.settings.detection.extra_games));
+        f.set_ignored_games(games(&self.settings.detection.ignored));
+        f.set_unsure_games(games(&self.settings.detection.unsure));
         f.set_voice_programs(names(&self.settings.audio.voice_programs));
         let own = self.settings.audio.programs.own.iter();
         let own = own.map(|(file, rule)| ProgramChoice {
@@ -663,15 +673,16 @@ impl Gui {
         let left = f.get_programs().iter().filter(|p| p != file).collect();
         f.set_programs(model(left));
         self.ui.invoke_take_focus();
+        let name = self.name_of(file);
         let text = match action {
-            "add" => tr!("{program} is a game now.", program = file),
-            "ignore" => tr!("{program} no longer starts recording.", program = file),
+            "add" => tr!("{program} is a game now.", program = name),
+            "ignore" => tr!("{program} no longer starts recording.", program = name),
             "voice" => tr!("The sound of {program} is voice chat now.", program = file),
             "no-voice" => tr!(
                 "The sound of {program} is no longer separated.",
                 program = file
             ),
-            _ => tr!("{program}: MedalCraft decides.", program = file),
+            _ => tr!("{program}: MedalCraft decides.", program = name),
         };
         self.toast("ok", &text, None);
     }

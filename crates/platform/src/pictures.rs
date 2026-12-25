@@ -193,7 +193,7 @@ fn fit(picture: RgbaImage) -> Option<Icon> {
         i64::from((side - w) / 2),
         i64::from((side - h) / 2),
     );
-    let square = shrink(square, LARGEST);
+    let square = scale(square, side.min(LARGEST));
     Some(Icon {
         width: square.width(),
         height: square.height(),
@@ -201,9 +201,10 @@ fn fit(picture: RgbaImage) -> Option<Icon> {
     })
 }
 
-/// A smaller square picture without dark edges: the color of hidden pixels does not count.
-pub fn shrink(mut picture: RgbaImage, side: u32) -> RgbaImage {
-    if picture.width() <= side || side == 0 {
+/// Another size of a square picture without dark edges: the color of hidden pixels does not
+/// count.
+pub fn scale(mut picture: RgbaImage, side: u32) -> RgbaImage {
+    if picture.width() == side || side == 0 {
         return picture;
     }
     for pixel in picture.pixels_mut() {
@@ -495,7 +496,7 @@ mod tests {
         }
         let icon = of_data(&encoded(&picture, ImageFormat::Png)).unwrap();
         assert_eq!((icon.width, icon.height), (100, 100));
-        let big = shrink(picture, 50);
+        let big = scale(picture, 50);
         for pixel in big.pixels().filter(|p| p.0[3] > 40) {
             let near = pixel
                 .0

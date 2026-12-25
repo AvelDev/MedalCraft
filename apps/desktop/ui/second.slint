@@ -88,6 +88,7 @@ export component SecondSection inherits VerticalLayout {
                 Select {
                     title: @tr("Choice for");
                     model: Form.second-scopes;
+                    games: Form.second-scope-files;
                     index <=> Form.second-scope;
                     picked(i) => { Form.pick-second-scope(i); }
                 }

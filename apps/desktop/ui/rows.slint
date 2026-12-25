@@ -2,6 +2,7 @@
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
 import { Form, ProgramChoice } from "state.slint";
+import { GameMarkBox } from "games.slint";
 import { Txt, Btn, Slide, Note, Seg } from "widgets.slint";
 
 export component Amount inherits Rectangle {
@@ -76,16 +77,41 @@ export component RuleRow inherits Rectangle {
     }
 }
 
+// The icon and the name of a game, and its program where that says something more.
+export component GameName inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> file;
+    spacing: 12px;
+    horizontal-stretch: 1;
+    if root.file != "": GameMarkBox {
+        name: root.name;
+        file: root.file;
+        size: 24px;
+    }
+    Txt {
+        text: root.name;
+        horizontal-stretch: root.file != "" && root.file != root.name ? 0 : 1;
+    }
+    if root.file != "" && root.file != root.name: Txt {
+        text: root.file;
+        font-size: 13px;
+        color: T.tx3;
+        horizontal-stretch: 1;
+    }
+}
+
 export component GameRow inherits Rectangle {
     in property <string> name;
+    // Its program; empty in lists of programs that are not games.
+    in property <string> file;
     in property <string> action;
     callback clicked();
     height: 48px;
     HorizontalLayout {
         spacing: 24px;
-        Txt {
-            text: root.name;
-            horizontal-stretch: 1;
+        GameName {
+            name: root.name;
+            file: root.file;
         }
         VerticalLayout {
             alignment: center;

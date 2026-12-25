@@ -3,6 +3,7 @@ import { T } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Lib, Form, ClipItem } from "state.slint";
 import { Txt, Icon, Press, Btn, IconBtn, Menu, Dropdown, Empty, Corners, Badge } from "widgets.slint";
+import { GameMark, GameMarkBox } from "games.slint";
 
 component Thumb inherits Rectangle {
     in property <ClipItem> item;
@@ -54,6 +55,10 @@ component StatusLine inherits Rectangle {
             }
         }
         Rectangle { width: 4px; }
+        if root.with-game: GameMarkBox {
+            name: root.item.game;
+            size: 16px;
+        }
         Txt {
             text: (root.with-game ? root.item.game + ", " : "") + root.item.when;
             font-size: 12.5px;
@@ -198,7 +203,7 @@ export component ClipCard inherits Rectangle {
     in property <ClipItem> item;
     in property <bool> simple;
     property <length> pic: self.width * 9 / 16;
-    height: pic + (simple ? 60px : 112px);
+    height: pic + (simple ? 60px : 134px);
 
     Rectangle {
         background: T.card;
@@ -308,10 +313,18 @@ export component ClipCard inherits Rectangle {
             text: root.item.title;
             font-weight: 600;
         }
-        Txt {
-            text: root.item.game + ", " + root.item.when;
-            font-size: 12.5px;
-            color: T.tx3;
+        HorizontalLayout {
+            spacing: 6px;
+            GameMarkBox {
+                name: root.item.game;
+                size: 16px;
+            }
+            Txt {
+                text: root.item.game + ", " + root.item.when;
+                font-size: 12.5px;
+                color: T.tx3;
+                horizontal-stretch: 1;
+            }
         }
     }
     if !root.simple: Txt {
@@ -339,29 +352,43 @@ export component ClipCard inherits Rectangle {
         x: root.width - self.width - 8px;
         y: root.pic + 42px;
     }
-    if !root.simple: StatusLine {
+    if !root.simple: GameMark {
         x: 12px;
         y: root.pic + 36px;
+        name: root.item.game;
+    }
+    if !root.simple: Txt {
+        x: 37px;
+        y: root.pic + 35px;
+        width: root.width - 49px;
+        height: 20px;
+        text: root.item.game;
+        font-size: 13px;
+        color: T.tx2;
+    }
+    if !root.simple: StatusLine {
+        x: 12px;
+        y: root.pic + 58px;
         width: root.width - 24px;
         height: 20px;
         item: root.item;
     }
     if !root.simple: Rectangle {
         x: 1px;
-        y: root.pic + 65px;
+        y: root.pic + 87px;
         width: root.width - 2px;
         height: 1px;
         background: T.line;
     }
     if !root.simple && max(root.item.progress, root.item.smaller) >= 0: Progress {
         x: 1px;
-        y: root.pic + 64px;
+        y: root.pic + 86px;
         width: root.width - 2px;
         value: root.item.progress >= 0 ? root.item.progress : root.item.smaller;
     }
     if !root.simple: HorizontalLayout {
         x: 4px;
-        y: root.pic + 71px;
+        y: root.pic + 93px;
         width: root.width - 8px;
         height: 36px;
         Btn {
@@ -667,7 +694,7 @@ export component LibraryView inherits Rectangle {
     init => {
         Lib.set-columns(self.columns);
     }
-    property <length> row-h: Lib.as-list ? 66px : cell * 9 / 16 + 130px;
+    property <length> row-h: Lib.as-list ? 66px : cell * 9 / 16 + 152px;
     in-out property <length> scroll;
     property <length> page;
     property <string> wanted: Lib.wanted;
@@ -698,6 +725,7 @@ export component LibraryView inherits Rectangle {
                 text: Lib.game-text;
                 icon: Icons.gamepad-2;
                 items: Lib.games;
+                games: true;
                 active: Lib.game-chosen;
                 picked(v) => { Lib.pick("game", v); }
             }
@@ -781,7 +809,7 @@ export component LibraryView inherits Rectangle {
                     alignment: start;
                     spacing: 18px;
                     for j in 3: Rectangle {
-                        height: root.cell * 9 / 16 + 112px;
+                        height: root.cell * 9 / 16 + 134px;
                         border-radius: T.r2;
                         background: T.card;
                     }
@@ -846,6 +874,7 @@ export component LibraryView inherits Rectangle {
                                 font-size: 15px;
                                 font-weight: 600;
                             }
+                            if clip.heading-game != "": GameMarkBox { name: clip.heading-game; }
                             Txt {
                                 text: clip.heading-game;
                                 font-size: 13px;
