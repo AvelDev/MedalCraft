@@ -77,12 +77,29 @@ pub fn longest_ms(megabytes: u32, tracks: usize) -> u64 {
 
 /// `None` when the clip is too long. `tracks` is the number of tracks of sound in the file.
 pub fn plan(edit: &ClipEdit, info: &MediaInfo, tracks: usize) -> Option<Plan> {
-    let total = total_rate(edit.max_megabytes, edit.output_ms());
+    let source = crop_size(edit, info);
+    plan_of(
+        edit.max_megabytes,
+        edit.output_ms(),
+        source,
+        info.fps,
+        tracks,
+    )
+}
+
+/// The same for any picture of this size.
+pub(super) fn plan_of(
+    megabytes: u32,
+    length_ms: u64,
+    source: (u32, u32),
+    fps: f32,
+    tracks: usize,
+) -> Option<Plan> {
+    let total = total_rate(megabytes, length_ms);
     let sound = if total >= ENOUGH { SOUND } else { LITTLE_SOUND };
     let video = total.checked_sub(sound * tracks as u64)?;
-    let source = crop_size(edit, info);
     let area = source.0 * source.1;
-    let fps = info.fps.max(1.0);
+    let fps = fps.max(1.0);
     STEPS.iter().find_map(|&(most, rate)| {
         let size = if area <= most {
             source
@@ -105,7 +122,7 @@ pub fn plan(edit: &ClipEdit, info: &MediaInfo, tracks: usize) -> Option<Plan> {
 
 /// What to do with the picture.
 #[derive(Clone, Copy)]
-enum Picture<'a> {
+pub(super) enum Picture<'a> {
     Keep,
     /// The first of two passes only measures.
     Measure(&'a Path),
@@ -113,6 +130,33 @@ enum Picture<'a> {
         encoder: &'a str,
         pass: Option<&'a Path>,
     },
+}
+
+impl Picture<'_> {
+    pub(super) fn is_measured(self) -> bool {
+        matches!(self, Self::Measure(_))
+    }
+
+    /// How the picture is coded with this plan.
+    pub(super) fn coder(self, plan: &Plan) -> Vec<OsString> {
+        let coder = |name: &str, pass: Option<(&str, &Path)>| {
+            let mut args = os(["-c:v", name, "-pix_fmt", "yuv420p"]);
+            args.extend(os(["-b:v", &plan.video.to_string()]));
+            if let Some((number, log)) = pass {
+                args.extend(os(["-preset", "medium", "-pass", number, "-passlogfile"]));
+                args.push(log.into());
+            } else {
+                args.extend(os(["-maxrate", &plan.video.to_string()]));
+                args.extend(os(["-bufsize", &(plan.video * 2).to_string()]));
+            }
+            args
+        };
+        match self {
+            Self::Keep => Vec::new(),
+            Self::Measure(log) => coder("libx264", Some(("1", log))),
+            Self::Make { encoder, pass } => coder(encoder, pass.map(|log| ("2", log))),
+        }
+    }
 }
 
 fn arguments(
@@ -141,7 +185,7 @@ fn arguments(
     args.push(source.into());
     args.extend(held.into_iter().flatten());
     let sound = audio_filters(edit, &info.sounds);
-    let quiet = matches!(picture, Picture::Measure(_));
+    let quiet = picture.is_measured();
     if !quiet && !sound.filters.is_empty() {
         graph.push(sound.filters);
     }
@@ -153,22 +197,7 @@ fn arguments(
     } else {
         args.extend(os(["-map", "[v]"]));
     }
-    let mut coder = |name: &str, pass: Option<(&str, &Path)>| {
-        args.extend(os(["-c:v", name, "-pix_fmt", "yuv420p"]));
-        args.extend(os(["-b:v", &plan.video.to_string()]));
-        if let Some((number, log)) = pass {
-            args.extend(os(["-preset", "medium", "-pass", number, "-passlogfile"]));
-            args.push(log.into());
-        } else {
-            args.extend(os(["-maxrate", &plan.video.to_string()]));
-            args.extend(os(["-bufsize", &(plan.video * 2).to_string()]));
-        }
-    };
-    match picture {
-        Picture::Keep => {}
-        Picture::Measure(log) => coder("libx264", Some(("1", log))),
-        Picture::Make { encoder, pass } => coder(encoder, pass.map(|log| ("2", log))),
-    }
+    args.extend(picture.coder(plan));
     args.extend(os(["-progress", "pipe:1"]));
     if quiet {
         args.extend(os(["-an", "-f", "null", "-"]));
@@ -255,7 +284,39 @@ pub(super) fn render(
     let own = source_bytes * 8_000 / info.duration_ms.max(1) * area(crop_size(edit, info))
         / area((info.width, info.height)).max(1);
     plan.video = plan.video.min((own * 3 / 2).max(2_000_000));
+    let work = Work {
+        limit,
+        length_ms: edit.output_ms(),
+        destination,
+        progress,
+        cancel,
+    };
+    make(ffmpeg, encoder, plan, &work, |plan, picture| {
+        arguments(source, edit, info, plan, picture, destination)
+    })
+}
 
+pub(super) struct Work<'a> {
+    /// In bytes.
+    pub limit: u64,
+    pub length_ms: u64,
+    pub destination: &'a Path,
+    pub progress: &'a RenderProgress,
+    pub cancel: &'a CancellationToken,
+}
+
+/// Runs FFmpeg with these arguments until the file is small enough.
+pub(super) fn make(
+    ffmpeg: &Ffmpeg,
+    encoder: impl FnOnce() -> Result<&'static str>,
+    mut plan: Plan,
+    work: &Work,
+    arguments: impl Fn(&Plan, Picture) -> Vec<OsString>,
+) -> Result<()> {
+    let limit = work.limit;
+    let run = |args, part: RenderProgress| {
+        FfmpegClipEditor::run(ffmpeg, args, work.length_ms, &part, work.cancel)
+    };
     let listing = ffmpeg.run(["-encoders"])?;
     let exact =
         crate::encoder::parse_encoder_list(&String::from_utf8_lossy(&listing)).contains("libx264");
@@ -263,15 +324,8 @@ pub(super) fn render(
     let log = notes.as_ref().map(Notes::file);
     let (encoder, first) = match &log {
         Some(log) => {
-            let args = arguments(
-                source,
-                edit,
-                info,
-                &plan,
-                Picture::Measure(log),
-                destination,
-            );
-            run(args, between(progress, 0.0, 0.4))?;
+            let args = arguments(&plan, Picture::Measure(log));
+            run(args, between(work.progress, 0.0, 0.4))?;
             ("libx264", 0.4)
         }
         None => (encoder()?, 0.0),
@@ -279,9 +333,11 @@ pub(super) fn render(
     let pass = log.as_deref();
     for attempt in 1..=ATTEMPTS {
         let picture = Picture::Make { encoder, pass };
-        let args = arguments(source, edit, info, &plan, picture, destination);
-        run(args, between(progress, first, 1.0))?;
-        let bytes = std::fs::metadata(destination)?.len();
+        run(
+            arguments(&plan, picture),
+            between(work.progress, first, 1.0),
+        )?;
+        let bytes = std::fs::metadata(work.destination)?.len();
         tracing::debug!(
             attempt,
             limit,

@@ -9,7 +9,8 @@ use medalcraft_core::{
     Error, Result,
     edit::ClipEdit,
     library::{
-        ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord, DiskSpace, Pair, join_pairs,
+        ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord, DiskSpace, FileStamp, Pair,
+        join_pairs,
     },
     media::{Clip, Sound},
 };
@@ -30,6 +31,8 @@ const PICTURE_EXTENSION: &str = "png";
 /// Ends the name of the file with the second picture of a clip.
 const SECOND_SUFFIX: &str = " - second screen";
 const RECORDINGS: &str = "recordings";
+/// Smaller versions of clips that have not taken their place yet.
+const SMALLER: &str = "smaller";
 const IMPORT_FOLDER: &str = "Zaimportowane";
 /// An unfinished import that nobody has written to for so long was left by a closed
 /// application. A copied file keeps its old date, so the time of its creation counts too.
@@ -61,6 +64,8 @@ struct Sidecar {
     marks: Vec<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pair: Option<Pair>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    shrink: bool,
 }
 
 pub struct FsClipLibrary {
@@ -69,7 +74,7 @@ pub struct FsClipLibrary {
     /// Serialises read-modify-write of sidecars (engine task vs. upload worker).
     sidecars: Mutex<()>,
     /// Sidecars from the last listing by file name; a listing reads only changed files.
-    known: Mutex<HashMap<String, (Stamp, Sidecar)>>,
+    known: Mutex<HashMap<String, (FileStamp, Sidecar)>>,
     /// Names given to files that do not exist yet: two clips of the same second must not
     /// be written to the same place.
     promised: Mutex<HashSet<PathBuf>>,
@@ -100,11 +105,8 @@ fn folder_bytes(dir: &Path) -> u64 {
         .sum()
 }
 
-/// Modification time and size of a file.
-type Stamp = (Option<SystemTime>, u64);
-
 /// Files of a folder. Windows returns this data with the names, so it costs no extra call.
-fn stamps(dir: &Path) -> HashMap<String, Stamp> {
+fn stamps(dir: &Path) -> HashMap<String, FileStamp> {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return HashMap::new();
     };
@@ -342,7 +344,7 @@ fn copy_import(source: &Path, part: &Path, destination: &Path) -> std::io::Resul
 impl FsClipLibrary {
     pub fn new(root: impl Into<PathBuf>, ffmpeg: Option<Ffmpeg>) -> Result<Self> {
         let root = root.into();
-        for dir in ["meta", "thumbs", "trash", "renders", RECORDINGS] {
+        for dir in ["meta", "thumbs", "trash", "renders", RECORDINGS, SMALLER] {
             std::fs::create_dir_all(root.join(META_DIR).join(dir)).map_err(|e| {
                 let message = format!("the clip folder: {e}");
                 match e.kind() {
@@ -378,6 +380,8 @@ impl FsClipLibrary {
                 removed += sweep(&folder, STALE_CLIP, hidden);
             }
         }
+        // Made again when the clip still waits for it.
+        removed += sweep(&own.join(SMALLER), STALE_CLIP, |_| true);
         for folder in [&own, &own.join("meta"), &self.recordings()] {
             removed += sweep(folder, STALE_CLIP, |n| {
                 n.ends_with(".json.tmp") || n.ends_with(".repaired")
@@ -676,6 +680,7 @@ impl FsClipLibrary {
             draft: sidecar.draft,
             marks: sidecar.marks,
             pair: sidecar.pair,
+            shrink: sidecar.shrink,
             second: None,
         }
     }
@@ -898,11 +903,13 @@ impl FsClipLibrary {
                     s.remote_id = None;
                     s.link = None;
                 }
+                s.shrink &= edit.is_none();
                 s.edit = edit;
                 s.draft = None;
             }
             ClipPatch::Draft(draft) => s.draft = draft,
             ClipPatch::Link(link) => s.link = link,
+            ClipPatch::Shrink(on) => s.shrink = on,
         })
     }
 
@@ -1082,6 +1089,7 @@ impl ClipLibrary for FsClipLibrary {
             audio_tracks: clip.tracks.len().saturating_sub(1) as u32,
             sounds: clip.tracks.iter().filter_map(|t| Sound::of(*t)).collect(),
             pair: metadata.pair,
+            shrink: metadata.shrink,
             // The last pictures of a recording may be missing.
             marks: metadata
                 .marks
@@ -1230,6 +1238,47 @@ impl ClipLibrary for FsClipLibrary {
             if path.is_dir() && !keep.contains(&path) {
                 std::fs::remove_dir_all(&path)?;
             }
+        }
+        Ok(())
+    }
+
+    fn smaller_path(&self, id: &str) -> PathBuf {
+        let folder = self.root.join(META_DIR).join(SMALLER);
+        folder.join(Self::key(id)).with_added_extension("mp4")
+    }
+
+    fn stamp(&self, id: &str) -> Result<FileStamp> {
+        let meta = std::fs::metadata(self.path_for(id)?)?;
+        Ok((meta.modified().ok(), meta.len()))
+    }
+
+    async fn replace(&self, id: &str, made: &Path, was: FileStamp) -> Result<()> {
+        let _guard = self.lock();
+        let path = self.path_for(id)?;
+        // Nobody knows what this clip is without its description, so nothing is replaced.
+        let mut sidecar = self
+            .read_sidecar(id)?
+            .ok_or_else(|| Error::NotFound(format!("clip \"{id}\"")))?;
+        if self.stamp(id)? != was {
+            return Err(Error::InvalidState("the clip has changed in the meantime"));
+        }
+        let size = std::fs::metadata(made)?.len();
+        if size == 0 || size >= was.1 {
+            return Err(Error::InvalidState("the new file is not smaller"));
+        }
+        // The date of the file tells when the clip was made; not knowing it stops nothing.
+        let file = std::fs::OpenOptions::new().write(true).open(made)?;
+        if let Some(time) = was.0 {
+            let _ = file.set_modified(time);
+        }
+        file.sync_all()?;
+        drop(file);
+        // The system refuses it while a player reads the clip.
+        std::fs::rename(made, &path)?;
+        sidecar.shrink = false;
+        if let Err(e) = self.write_sidecar(id, &sidecar) {
+            // The clip is below the limit now, so nobody makes it smaller once again.
+            tracing::warn!(error = %e, "metadata not saved");
         }
         Ok(())
     }
@@ -1526,6 +1575,106 @@ mod tests {
         }
     }
 
+    /// Puts a smaller file for the clip on the disk.
+    fn smaller(lib: &FsClipLibrary, id: &str, content: &str) -> PathBuf {
+        let made = lib.smaller_path(id);
+        std::fs::write(&made, content).unwrap();
+        made
+    }
+
+    #[tokio::test]
+    async fn a_smaller_file_takes_the_place_and_everything_else_stays() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = FsClipLibrary::new(dir.path(), None).unwrap();
+        let id = put_pair(&lib).await.id;
+        for patch in [
+            ClipPatch::Shrink(true),
+            ClipPatch::Favorite(true),
+            ClipPatch::Album {
+                name: "Najlepsze".into(),
+                member: true,
+            },
+        ] {
+            lib.patch(&id, patch).await.unwrap();
+        }
+        let id = lib.rename(&id, "Mój klip").await.unwrap().id;
+        // The wait goes on after a restart and under the new name.
+        let lib = FsClipLibrary::new(dir.path(), None).unwrap();
+        let was = lib.list().await.unwrap().remove(0);
+        assert!(was.shrink && !was.second.as_ref().unwrap().shrink);
+
+        let stamp = lib.stamp(&id).unwrap();
+        lib.replace(&id, &smaller(&lib, &id, "g"), stamp)
+            .await
+            .unwrap();
+        assert_eq!(std::fs::read(&was.path).unwrap(), b"g");
+        assert!(!lib.smaller_path(&id).exists());
+        assert_eq!(lib.stamp(&id).unwrap().0, stamp.0, "the date of the file");
+        let now = lib.list().await.unwrap().remove(0);
+        let wanted = ClipRecord {
+            shrink: false,
+            size_bytes: 1,
+            ..was
+        };
+        assert_eq!(now, wanted);
+
+        // An edit needs the full quality.
+        let second = now.second.unwrap().id;
+        lib.patch(&second, ClipPatch::Shrink(true)).await.unwrap();
+        lib.patch(&second, ClipPatch::Edit(None)).await.unwrap();
+        assert!(lib.list().await.unwrap()[0].second.as_ref().unwrap().shrink);
+        let edit = ClipPatch::Edit(Some(ClipEdit::whole(3_000)));
+        lib.patch(&second, edit).await.unwrap();
+        assert!(!lib.list().await.unwrap()[0].second.as_ref().unwrap().shrink);
+    }
+
+    #[tokio::test]
+    async fn the_clip_stays_when_something_is_wrong_with_the_smaller_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = FsClipLibrary::new(dir.path(), None).unwrap();
+        let clip = put(&lib, "Gra", "oryginał").await;
+        lib.patch(&clip.id, ClipPatch::Shrink(true)).await.unwrap();
+        let whole = |what: &str| {
+            assert_eq!(std::fs::read(&clip.path).unwrap(), "oryginał".as_bytes());
+            let sidecar = lib.read_sidecar(&clip.id).unwrap().unwrap();
+            assert!(sidecar.shrink && sidecar.game.is_some(), "{what}");
+        };
+        let stamp = lib.stamp(&clip.id).unwrap();
+        // Empty, not smaller, and never made.
+        for content in ["", "tak samo długi"] {
+            let made = smaller(&lib, &clip.id, content);
+            assert!(lib.replace(&clip.id, &made, stamp).await.is_err());
+            whole(content);
+        }
+        let none = dir.path().join("nic.mp4");
+        assert!(lib.replace(&clip.id, &none, stamp).await.is_err());
+        whole("no file");
+        // Somebody wrote to the clip after the work on it began.
+        let made = smaller(&lib, &clip.id, "m");
+        let old = (Some(UNIX_EPOCH), stamp.1);
+        assert!(lib.replace(&clip.id, &made, old).await.is_err());
+        whole("another stamp");
+        // A player reads it.
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            let mut open = std::fs::OpenOptions::new();
+            let held = open.read(true).share_mode(1).open(&clip.path).unwrap();
+            assert!(lib.replace(&clip.id, &made, stamp).await.is_err());
+            whole("in use");
+            assert!(made.exists(), "it can be tried again");
+            drop(held);
+        }
+        // In the trash or renamed: another clip may have the name by now.
+        lib.trash(&clip.id).await.unwrap();
+        assert!(lib.replace(&clip.id, &made, stamp).await.is_err());
+        assert!(!clip.path.exists());
+        lib.restore(&clip.id).await.unwrap();
+        whole("back from the trash");
+        lib.replace(&clip.id, &made, stamp).await.unwrap();
+        assert_eq!(std::fs::read(&clip.path).unwrap(), b"m");
+    }
+
     #[tokio::test]
     async fn clips_of_one_second_get_different_names() {
         let dir = tempfile::tempdir().unwrap();
@@ -1733,6 +1882,7 @@ mod tests {
             file(".medalcraft/meta/Gra~x.mp4.json.tmp", true),
             file(".medalcraft/renders/Gra~x.mp4/.x.mp4.partial", true),
             file(".medalcraft/recordings/recording.repaired", true),
+            file(".medalcraft/smaller/Gra~a.mp4.mp4", true),
         ];
         FsClipLibrary::new(dir.path(), None).unwrap();
         assert!(stays.iter().all(|p| p.exists()));

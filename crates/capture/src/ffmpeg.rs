@@ -19,6 +19,8 @@ pub const ENV_FFMPEG: &str = "MEDALCRAFT_FFMPEG";
 #[derive(Clone, Debug)]
 pub struct Ffmpeg {
     path: PathBuf,
+    /// See `in_background`.
+    background: bool,
 }
 
 impl Ffmpeg {
@@ -52,7 +54,7 @@ impl Ffmpeg {
             .map(|dir| dir.join(executable("ffmpeg")))
             .filter(|p| p.is_file())
             .or_else(|| find_in("ffmpeg", path?))
-            .map(|path| Self { path })
+            .map(Self::new)
             .ok_or_else(|| {
                 Error::NotFound(format!(
                     "ffmpeg is neither next to the program nor in PATH; install FFmpeg or set {ENV_FFMPEG}"
@@ -85,12 +87,27 @@ impl Ffmpeg {
 
     fn at(path: PathBuf) -> Result<Self> {
         if path.is_file() {
-            Ok(Self { path })
+            Ok(Self::new(path))
         } else {
             Err(Error::NotFound(format!(
                 "ffmpeg binary \"{}\"",
                 path.display()
             )))
+        }
+    }
+
+    fn new(path: PathBuf) -> Self {
+        Self {
+            path,
+            background: false,
+        }
+    }
+
+    /// For work that nobody waits for: everything else on the computer goes first.
+    pub fn in_background(&self) -> Self {
+        Self {
+            background: true,
+            ..self.clone()
         }
     }
 
@@ -110,7 +127,11 @@ impl Ffmpeg {
 
     /// Base command: no banner, no console window on Windows.
     pub fn command(&self) -> Command {
-        command_for(&self.path)
+        if self.background {
+            background_command_for(&self.path)
+        } else {
+            command_for(&self.path)
+        }
     }
 
     pub fn version(&self) -> Result<String> {
@@ -174,10 +195,30 @@ pub fn command_for(program: &Path) -> Command {
 }
 
 #[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+#[cfg(windows)]
 pub fn hide_window(cmd: &mut Command) {
     use std::os::windows::process::CommandExt;
-    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     cmd.creation_flags(CREATE_NO_WINDOW);
+}
+
+/// The process starts with the lowest priority, so no moment of it competes with a game.
+#[cfg(windows)]
+fn background_command_for(program: &Path) -> Command {
+    use std::os::windows::process::CommandExt;
+    const IDLE_PRIORITY_CLASS: u32 = 0x40;
+    let mut cmd = Command::new(program);
+    cmd.arg("-hide_banner");
+    cmd.creation_flags(CREATE_NO_WINDOW | IDLE_PRIORITY_CLASS);
+    cmd
+}
+
+#[cfg(not(windows))]
+fn background_command_for(program: &Path) -> Command {
+    let mut cmd = Command::new("nice");
+    cmd.args(["-n", "19"]).arg(program).arg("-hide_banner");
+    cmd
 }
 
 #[cfg(not(windows))]

@@ -33,6 +33,7 @@ use tokio_util::sync::CancellationToken;
 mod compose;
 pub mod fit;
 mod gif;
+mod shrink;
 
 /// Without a sign of life for this long a render has stopped. Moving the index to the start of
 /// a file of many gigabytes is silent work.
@@ -811,7 +812,7 @@ impl ClipEditor for FfmpegClipEditor {
         let ffmpeg = self.ffmpeg.clone();
         let probe = Arc::clone(&self.probe);
         tokio::task::spawn_blocking(move || {
-            let encoder = Self::encoder(&probe)?;
+            let encoder = || Self::encoder(&probe);
             let begun = Instant::now();
             let part = temp_path(&destination);
             let made = compose::render(&ffmpeg, encoder, &parts, &part, &progress, &cancel)
@@ -822,6 +823,7 @@ impl ClipEditor for FfmpegClipEditor {
             tracing::info!(
                 clip = %label::clip(&parts.game.0),
                 layout = ?parts.layout,
+                limit_mb = parts.max_megabytes,
                 ms = begun.elapsed().as_millis() as u64,
                 done = made.is_ok(),
                 "two pictures composed"
@@ -831,6 +833,39 @@ impl ClipEditor for FfmpegClipEditor {
                 path: destination,
                 tracks: vec![TrackId::VIDEO, TrackId::MIXED],
             })
+        })
+        .await
+        .map_err(|e| Error::backend(e.to_string()))?
+    }
+
+    async fn shrink(
+        &self,
+        source: PathBuf,
+        megabytes: u32,
+        destination: PathBuf,
+        progress: RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<()> {
+        let ffmpeg = self.ffmpeg.in_background();
+        let probe = Arc::clone(&self.probe);
+        tokio::task::spawn_blocking(move || {
+            let begun = Instant::now();
+            let part = temp_path(&destination);
+            let files = (source.as_path(), part.as_path());
+            let encoder = || Self::encoder(&probe);
+            let result = shrink::render(&ffmpeg, encoder, files, megabytes, &progress, &cancel)
+                .and_then(|()| put_in_place(&part, &destination));
+            if result.is_err() {
+                let _ = std::fs::remove_file(&part);
+            }
+            tracing::info!(
+                clip = %label::clip(&source),
+                limit_mb = megabytes,
+                ms = begun.elapsed().as_millis() as u64,
+                done = result.is_ok(),
+                "smaller clip made"
+            );
+            result
         })
         .await
         .map_err(|e| Error::backend(e.to_string()))?

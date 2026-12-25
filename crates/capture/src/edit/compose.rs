@@ -1,11 +1,12 @@
 //! One film of the two pictures of a clip.
 use super::{
-    FfmpegClipEditor, MediaInfo, audio_filters, crop_size, even, fit, held_filter, held_input,
-    inspect, os, seconds, speed_filter, video_filters,
+    FfmpegClipEditor, MediaInfo, audio_filters, crop_size, even, fit,
+    fit::{Picture, Plan, TOO_LONG, Work},
+    held_filter, held_input, inspect, os, seconds, speed_filter, video_filters,
 };
 use crate::ffmpeg::Ffmpeg;
 use medalcraft_core::{
-    Result,
+    Error, Result,
     edit::{ClipEdit, Composition, Layout, RenderProgress},
 };
 use std::{ffi::OsString, path::Path};
@@ -64,19 +65,27 @@ struct Input<'a> {
     info: MediaInfo,
 }
 
+/// How the finished film is coded.
+enum Coding<'a> {
+    /// As sharp as it needs to be.
+    Free(&'a str),
+    Limited(&'a Plan, Picture<'a>),
+}
+
+/// Bits in a second that are enough for a sharp picture of a game.
+fn enough((width, height): (u32, u32), fps: f32) -> u64 {
+    let pixels = f64::from(width) * f64::from(height);
+    (pixels * f64::from(fps) * 0.12).clamp(4e6, 60e6) as u64
+}
+
 fn arguments(
     game: &Input,
     second: &Input,
     offset_ms: u64,
-    layout: Layout,
-    encoder: &str,
+    (layout, sizes): (Layout, &Places),
+    coding: &Coding,
     to: &Path,
 ) -> Vec<OsString> {
-    let sizes = places(
-        layout,
-        crop_size(&game.edit, &game.info),
-        crop_size(&second.edit, &second.info),
-    );
     let start = game.edit.start_ms;
     let length = game.edit.length_ms();
     let fps = game.info.fps;
@@ -102,6 +111,14 @@ fn arguments(
         Layout::SideBySide => "hstack=inputs=2:shortest=1,format=yuv420p".into(),
         Layout::Stacked => "vstack=inputs=2:shortest=1,format=yuv420p".into(),
     };
+    let join = match coding {
+        Coding::Free(_) => join,
+        Coding::Limited(plan, _) => {
+            let fps = plan.fps.map_or(String::new(), |f| format!(",fps={f}"));
+            format!("{join},scale={}:{}{fps}", plan.size.0, plan.size.1)
+        }
+    };
+    let measured = matches!(coding, Coding::Limited(_, p) if p.is_measured());
     let sound = audio_filters(&game.edit, &game.info.sounds);
     let mut graph = vec![
         format!("[0:v:0]{}[g]", picture(game, sizes.game, start)),
@@ -111,7 +128,7 @@ fn arguments(
         ),
         format!("[g][s]{join}[v]"),
     ];
-    graph.extend(Some(sound.filters).filter(|f| !f.is_empty()));
+    graph.extend(Some(sound.filters).filter(|f| !f.is_empty() && !measured));
     let mut args = os(["-loglevel", "error", "-nostdin", "-y"]);
     for (input, from) in [(game, start), (second, begins)] {
         if let Some(held) = held_input(&input.info, input.path, from) {
@@ -122,16 +139,27 @@ fn arguments(
         }
     }
     args.extend(os(["-filter_complex", &graph.join(";"), "-map", "[v]"]));
+    let rate = match coding {
+        Coding::Free(encoder) => {
+            let rate = enough(sizes.canvas, fps);
+            args.extend(os(["-c:v", encoder, "-b:v", &rate.to_string()]));
+            args.extend(os(["-maxrate", &(rate * 3 / 2).to_string()]));
+            args.extend(os(["-bufsize", &(rate * 2).to_string()]));
+            192_000
+        }
+        Coding::Limited(plan, picture) => {
+            args.extend(picture.coder(plan));
+            plan.sound
+        }
+    };
+    if measured {
+        args.extend(os(["-progress", "pipe:1", "-an", "-f", "null", "-"]));
+        return args;
+    }
     for (label, _) in &sound.outputs {
         args.extend(os(["-map", label]));
     }
-    // Enough for a sharp picture of a game; the sources are far below it.
-    let pixels = f64::from(sizes.canvas.0) * f64::from(sizes.canvas.1);
-    let rate = (pixels * f64::from(fps) * 0.12).clamp(4e6, 60e6) as u64;
-    args.extend(os(["-c:v", encoder, "-b:v", &rate.to_string()]));
-    args.extend(os(["-maxrate", &(rate * 3 / 2).to_string()]));
-    args.extend(os(["-bufsize", &(rate * 2).to_string()]));
-    args.extend(os(["-c:a", "aac", "-b:a", "192k"]));
+    args.extend(os(["-c:a", "aac", "-b:a", &rate.to_string()]));
     args.extend(os(["-movflags", "+faststart", "-progress", "pipe:1"]));
     args.extend(os(["-f", "mp4"]));
     args.push(to.into());
@@ -141,7 +169,7 @@ fn arguments(
 /// Returns the length of the film.
 pub fn render(
     ffmpeg: &Ffmpeg,
-    encoder: &str,
+    encoder: impl FnOnce() -> Result<&'static str>,
     parts: &Composition,
     to: &Path,
     progress: &RenderProgress,
@@ -160,9 +188,34 @@ pub fn render(
     let input = |path, (edit, info)| Input { path, edit, info };
     let game = input(parts.game.0.as_path(), game);
     let second = input(parts.second.0.as_path(), second);
-    let args = arguments(&game, &second, parts.offset_ms, parts.layout, encoder, to);
+    let sizes = places(
+        parts.layout,
+        crop_size(&game.edit, &game.info),
+        crop_size(&second.edit, &second.info),
+    );
+    let look = (parts.layout, &sizes);
+    let arguments = |coding: Coding| arguments(&game, &second, parts.offset_ms, look, &coding, to);
     let length = game.edit.output_ms();
-    FfmpegClipEditor::run(ffmpeg, args, length, progress, cancel)?;
+    if parts.max_megabytes == 0 {
+        let args = arguments(Coding::Free(encoder()?));
+        FfmpegClipEditor::run(ffmpeg, args, length, progress, cancel)?;
+        return Ok(length);
+    }
+    let (canvas, fps) = (sizes.canvas, game.info.fps);
+    let tracks = audio_filters(&game.edit, &game.info.sounds).outputs.len();
+    let mut plan = fit::plan_of(parts.max_megabytes, length, canvas, fps, tracks)
+        .ok_or_else(|| Error::unsupported(TOO_LONG))?;
+    plan.video = plan.video.min(enough(canvas, fps));
+    let work = Work {
+        limit: fit::limit_bytes(parts.max_megabytes),
+        length_ms: length,
+        destination: to,
+        progress,
+        cancel,
+    };
+    fit::make(ffmpeg, encoder, plan, &work, |plan, picture| {
+        arguments(Coding::Limited(plan, picture))
+    })?;
     Ok(length)
 }
 
@@ -206,6 +259,56 @@ mod tests {
         }
     }
 
+    /// Two pictures of noise are the hardest film there is.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_film_stays_below_its_limit() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let make = |name: &str, size: &str| {
+            let to = dir.path().join(name);
+            let mut args = os(["-loglevel", "error", "-y", "-f", "lavfi", "-i"]);
+            args.push(format!("testsrc2=s={size}:r=30:d=9,noise=alls=50:allf=t").into());
+            args.extend(os(["-f", "lavfi", "-i", "sine=440:r=48000:d=9"]));
+            args.extend(os(["-pix_fmt", "yuv420p", "-c:v", "mpeg4", "-q:v", "6"]));
+            args.extend(os(["-c:a", "aac"]));
+            args.push((&to).into());
+            ffmpeg.run(args).unwrap();
+            to
+        };
+        let (game, second) = (make("gra.mp4", "1280x720"), make("drugi.mp4", "960x720"));
+        let editor = FfmpegClipEditor::new(ffmpeg.clone());
+        let film = async |layout, end_ms, max_megabytes| {
+            let to = dir.path().join(format!("{layout:?} {end_ms}.mp4"));
+            let edit = ClipEdit {
+                end_ms,
+                ..ClipEdit::default()
+            };
+            let parts = Composition {
+                game: (game.clone(), edit),
+                second: (second.clone(), ClipEdit::default()),
+                offset_ms: 300,
+                layout,
+                max_megabytes,
+            };
+            let progress: RenderProgress = Arc::new(|_| {});
+            let cancel = CancellationToken::new();
+            let made = editor.compose(parts, to.clone(), progress, cancel).await;
+            made.map(|_| (std::fs::metadata(&to).unwrap().len(), to))
+        };
+        for layout in Layout::ALL {
+            let (bytes, to) = film(layout, 8_000, 1).await.unwrap();
+            let info = inspect(&ffmpeg, &to).unwrap();
+            println!("{layout:?}: {bytes} B, {}x{}", info.width, info.height);
+            assert!((300_000..=1_000_000).contains(&bytes), "{layout:?} {bytes}");
+            assert!(info.duration_ms.abs_diff(8_000) < 120, "{info:?}");
+            assert_eq!(info.audio_tracks, 1);
+        }
+        // Too long: an error, not a film made of blocks.
+        assert_eq!(fit::plan_of(1, 60_000, (1280, 720), 30.0, 1), None);
+    }
+
     /// Red for the game and blue for the second picture, which begins half a second later.
     #[tokio::test(flavor = "multi_thread")]
     async fn composes_films_of_two_files() {
@@ -240,6 +343,7 @@ mod tests {
                 second: (second.clone(), ClipEdit::default()),
                 offset_ms: 500,
                 layout,
+                max_megabytes: 0,
             };
             let progress: RenderProgress = Arc::new(|_| {});
             let clip = editor

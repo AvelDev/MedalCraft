@@ -42,6 +42,9 @@ pub struct ClipMetadata {
     pub marks: Vec<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pair: Option<Pair>,
+    /// See `ClipRecord::shrink`.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub shrink: bool,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -87,6 +90,9 @@ pub struct ClipRecord {
     pub marks: Vec<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pair: Option<Pair>,
+    /// Waits to be made smaller. Kept with the clip, so that it survives a restart.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub shrink: bool,
     /// The second picture recorded with this clip. It is a file of its own, but the user sees
     /// one clip. Without it, or without the game, the other file is an ordinary clip.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -138,6 +144,10 @@ pub fn join_pairs(records: Vec<ClipRecord>) -> Vec<ClipRecord> {
     clips
 }
 
+/// Time of the last change and size of a file: a file that has been replaced or written to has
+/// another one.
+pub type FileStamp = (Option<std::time::SystemTime>, u64);
+
 /// One metadata change. For two files recorded together, favourites and albums change in both;
 /// the rest belongs to one file.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -147,10 +157,13 @@ pub enum ClipPatch {
         name: String,
         member: bool,
     },
-    /// Saving an edit drops the draft; a changed edit also forgets the uploaded copy.
+    /// Saving an edit drops the draft; a changed edit also forgets the uploaded copy. An edited
+    /// clip does not wait to be made smaller any more: its copies are made of the full quality.
     Edit(Option<ClipEdit>),
     Draft(Option<ClipEdit>),
     Link(Option<String>),
+    /// See `ClipRecord::shrink`.
+    Shrink(bool),
 }
 
 #[async_trait]
@@ -191,6 +204,15 @@ pub trait ClipLibrary: Send + Sync {
     fn render_bytes(&self) -> u64;
     /// Delete the prepared files of all clips but these.
     fn clear_renders(&self, keep: &[String]) -> Result<()>;
+
+    /// Work file for a smaller version of the clip, on the same disk.
+    fn smaller_path(&self, id: &str) -> PathBuf;
+    fn stamp(&self, id: &str) -> Result<FileStamp>;
+    /// Put `made` in the place of the file of this clip, in one step: there is always one of
+    /// them, complete. Everything known about the clip stays, but it does not wait any more.
+    /// Refused, with nothing changed, when the clip is not the one with this stamp or `made`
+    /// is not smaller.
+    async fn replace(&self, id: &str, made: &Path, was: FileStamp) -> Result<()>;
 
     async fn trash(&self, id: &str) -> Result<()>;
     /// Newest deletion first.

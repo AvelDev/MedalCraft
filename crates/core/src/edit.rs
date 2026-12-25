@@ -317,6 +317,8 @@ pub struct Composition {
     /// How much later than the game the second file begins.
     pub offset_ms: u64,
     pub layout: Layout,
+    /// Largest size of the film; 0 = any.
+    pub max_megabytes: u32,
 }
 
 /// Fraction in 0.0..=1.0.
@@ -341,6 +343,18 @@ pub trait ClipEditor: Send + Sync {
         progress: RenderProgress,
         cancel: CancellationToken,
     ) -> Result<Clip>;
+
+    /// The whole clip again in at most `megabytes`, to take the place of its file: the same
+    /// length and the same tracks. The result has been read back to its end and compared with
+    /// the source. Works at a low priority.
+    async fn shrink(
+        &self,
+        source: PathBuf,
+        megabytes: u32,
+        destination: PathBuf,
+        progress: RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<()>;
 
     /// Saves one picture as PNG, as it looks in the finished clip. `at_ms` is a time in the
     /// source.

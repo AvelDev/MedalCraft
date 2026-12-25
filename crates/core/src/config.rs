@@ -14,6 +14,9 @@ pub struct Settings {
     pub clips: ClipSettings,
     pub hotkeys: HotkeySettings,
     pub storage: StorageSettings,
+    /// Also out of the file until it is used.
+    #[serde(skip_serializing_if = "SizeSettings::is_default")]
+    pub sizes: SizeSettings,
     pub audio: AudioSettings,
     pub detection: DetectionSettings,
     pub cloud: CloudSettings,
@@ -339,6 +342,47 @@ impl Default for StorageSettings {
             auto_delete: false,
             trash_days: 30,
         }
+    }
+}
+
+/// Offered limits for the size of a file in MB (a million bytes). Any other from
+/// `SIZE_RANGE` can be typed.
+pub const SIZES: [u32; 4] = [10, 20, 25, 50];
+/// Below 1 MB no clip fits; 4000 MB is more than any chat takes.
+pub const SIZE_RANGE: std::ops::RangeInclusive<u32> = 1..=4000;
+
+/// How large the files may be that leave the library, and the new clips in it.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct SizeSettings {
+    /// Limit in MB of every copied file, used without a question; 0 = no limit. Without it
+    /// the program asks every time.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub copy_mb: Option<u32>,
+    /// What was chosen last time, so that the question begins with it; 0 = no limit.
+    pub last_mb: u32,
+    /// New clips are made smaller to this many MB; 0 = they stay as they were recorded.
+    pub shrink_mb: u32,
+    /// Do it also while a game runs. Otherwise the clips wait until it ends.
+    pub shrink_during_games: bool,
+}
+
+impl SizeSettings {
+    fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+
+    fn validate(&self) -> Result<()> {
+        for (key, mb) in [
+            ("copy_mb", self.copy_mb.unwrap_or(0)),
+            ("last_mb", self.last_mb),
+            ("shrink_mb", self.shrink_mb),
+        ] {
+            if mb != 0 && !SIZE_RANGE.contains(&mb) {
+                return Err(Error::config(format!("sizes.{key} must be in 0..=4000")));
+            }
+        }
+        Ok(())
     }
 }
 
@@ -795,6 +839,7 @@ impl Settings {
         if !(1..=3650).contains(&self.storage.trash_days) {
             return Err(Error::config("storage.trash_days must be in 1..=3650"));
         }
+        self.sizes.validate()?;
         let a = &self.audio;
         if !(32_000..=512_000).contains(&a.bitrate) {
             return Err(Error::config("audio.bitrate must be in 32..=512 kbit/s"));
@@ -930,6 +975,32 @@ mod tests {
         assert!(s.second.games.is_empty());
         s.second.choice.monitor.clear();
         assert!(s.validate().is_err(), "nothing would be recorded");
+    }
+
+    #[test]
+    fn files_of_older_versions_ask_about_the_size_and_leave_new_clips_alone() {
+        let old = "[storage]\nlimit_gb = 50\n";
+        let s: Settings = toml::from_str(old).unwrap();
+        assert_eq!(s.sizes.copy_mb, None);
+        assert_eq!((s.sizes.last_mb, s.sizes.shrink_mb), (0, 0));
+        assert!(!s.sizes.shrink_during_games);
+        // Older versions refuse a key they do not know.
+        assert!(!toml::to_string(&s).unwrap().contains("sizes"));
+
+        // "No limit" can be remembered too; it is not the same as asking.
+        for copy_mb in [None, Some(0), Some(20), Some(4000)] {
+            let mut s = s.clone();
+            s.sizes.copy_mb = copy_mb;
+            s.sizes.last_mb = 33;
+            s.validate().unwrap();
+            let read: Settings = toml::from_str(&toml::to_string(&s).unwrap()).unwrap();
+            assert_eq!(read, s);
+        }
+        for key in ["copy_mb", "last_mb", "shrink_mb"] {
+            let s: Settings = toml::from_str(&format!("[sizes]\n{key} = 4001\n")).unwrap();
+            let e = s.validate().unwrap_err().to_string();
+            assert!(e.contains(key), "{e}");
+        }
     }
 
     #[test]
