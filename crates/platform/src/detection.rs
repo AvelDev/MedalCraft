@@ -109,7 +109,7 @@ fn foreground_pid() -> Option<u32> {
 }
 
 /// Lower-case paths of the programs that Windows took for games.
-fn marked() -> HashSet<String> {
+pub(crate) fn marked() -> HashSet<String> {
     #[cfg(all(target_os = "windows", feature = "windows-native"))]
     return crate::windows::stores::marked();
     #[cfg(not(all(target_os = "windows", feature = "windows-native")))]
@@ -296,7 +296,7 @@ impl Watcher {
         let facts = self.table.describe(&row);
         let mut entry = Entry {
             verdict: self.catalog.classify(&facts, &self.stores),
-            exe: facts.exe.clone(),
+            exe: crate::catalog::real_program(&facts),
             suspect: None,
             row,
         };

@@ -10,8 +10,10 @@ workspace = true
 
 [dependencies]
 medalcraft-core.workspace = true
+image.workspace = true
 png.workspace = true
 async-trait.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 sysinfo.workspace = true
 tokio.workspace = true

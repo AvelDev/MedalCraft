@@ -20,6 +20,8 @@ pub struct Installed {
     folder: String,
     name: String,
     why: Evidence,
+    /// An `.ico` file, or a program of the game with its icon.
+    picture: Option<PathBuf>,
 }
 
 impl Installed {
@@ -32,8 +34,40 @@ impl Installed {
         let name = tidy(name)?;
         (folder.matches('/').count() >= 1).then(|| {
             folder.push('/');
-            Self { folder, name, why }
+            Self {
+                folder,
+                name,
+                why,
+                picture: None,
+            }
         })
+    }
+
+    /// `place` as the stores write it: a full path, or a file in the folder of the game. A
+    /// program from outside of that folder would be the launcher of the store.
+    pub fn with_picture(mut self, place: &str) -> Self {
+        let place = place.replace('"', "").replace('\\', "/");
+        // "game.exe,0": the number of the icon.
+        let place = match place.rsplit_once(',') {
+            Some((file, number)) if number.trim().parse::<i32>().is_ok() => file.trim(),
+            _ => place.trim(),
+        };
+        let lower = place.to_lowercase();
+        let full = if lower.contains(':') || lower.starts_with('/') {
+            Some(PathBuf::from(place))
+        } else {
+            plain_part(place).map(|p| Path::new(&self.folder).join(p))
+        };
+        let inside = |p: &PathBuf| {
+            let p = p.to_string_lossy().to_lowercase().replace('\\', "/");
+            p.starts_with(&self.folder) && !p.contains("/../")
+        };
+        self.picture = match () {
+            () if lower.ends_with(".ico") => full,
+            () if lower.ends_with(".exe") => full.filter(inside),
+            () => None,
+        };
+        self
     }
 
     pub fn same_folder(&self, other: &Self) -> bool {
@@ -80,33 +114,99 @@ impl Stores {
 
     /// The game whose folder holds this program. `path` uses forward slashes.
     pub fn owner(&self, path: &str) -> Option<Found> {
+        self.owner_of(path).map(|i| Found {
+            name: Some(i.name.clone()),
+            why: i.why,
+        })
+    }
+
+    /// The picture that a store registered for the game with this program.
+    pub fn picture(&self, path: &str) -> Option<PathBuf> {
+        self.owner_of(path)?.picture.clone()
+    }
+
+    fn owner_of(&self, path: &str) -> Option<&Installed> {
         let path = path.to_lowercase();
         let owners = self
             .installed
             .iter()
             .filter(|i| path.starts_with(&i.folder));
         // A game may be installed in a folder of another one.
-        owners.max_by_key(|i| i.folder.len()).map(|i| Found {
-            name: Some(i.name.clone()),
-            why: i.why,
-        })
+        owners.max_by_key(|i| i.folder.len())
+    }
+
+    /// Pictures that the stores keep of an installed game with this name.
+    pub fn picture_of(&self, is: impl Fn(&str) -> bool) -> Option<PathBuf> {
+        let mut same = self.installed.iter().filter(|i| is(&i.name));
+        same.find_map(|i| i.picture.clone())
+    }
+
+    /// Number of the game that lies in a library of Steam.
+    pub fn steam_id(&self, path: &str) -> Option<u32> {
+        const MARKER: &str = "/steamapps/common/";
+        let at = path.to_ascii_lowercase().find(MARKER)?;
+        let folder = path.get(at + MARKER.len()..)?.split('/').next()?;
+        let library = path.get(..at + "/steamapps".len())?;
+        let mut all = manifests(Path::new(library));
+        let here = |text: &String| {
+            vdf_value(text, "installdir").is_some_and(|d| d.to_lowercase() == folder.to_lowercase())
+        };
+        vdf_value(&all.find(here)?, "appid")?.parse().ok()
+    }
+
+    /// Every game installed by Steam.
+    pub fn steam_games(&self) -> Vec<(u32, String)> {
+        let libraries = self.steam.iter().flat_map(|client| steam_libraries(client));
+        let texts = libraries.flat_map(|l| manifests(&l.join("steamapps")).collect::<Vec<_>>());
+        texts
+            .filter_map(|text| {
+                let id = vdf_value(&text, "appid")?.parse().ok()?;
+                Some((id, tidy(&vdf_value(&text, "name")?)?))
+            })
+            .collect()
+    }
+
+    /// What Steam keeps of a game on this disk, the best first.
+    pub fn steam_pictures(&self, id: u32) -> Vec<PathBuf> {
+        let mut all = Vec::new();
+        #[cfg(all(target_os = "windows", feature = "windows-native"))]
+        all.extend(crate::windows::stores::steam_icon(id));
+        for client in &self.steam {
+            // Icons of its shortcuts on Linux.
+            for shared in client.ancestors().skip(1).take(2) {
+                let icons = ["icons/hicolor", ".local/share/icons/hicolor"];
+                for (icons, size) in icons
+                    .iter()
+                    .flat_map(|i| [256, 128, 96, 64].map(|s| (i, s)))
+                {
+                    all.push(
+                        shared.join(format!("{icons}/{size}x{size}/apps/steam_icon_{id}.png")),
+                    );
+                }
+            }
+        }
+        all.retain(|p| p.is_file());
+        for client in &self.steam {
+            let cache = client.join("appcache/librarycache");
+            // The icon is the one picture that is named by its content alone.
+            let files = std::fs::read_dir(cache.join(id.to_string()));
+            let files = files.into_iter().flatten().flatten().map(|f| f.path());
+            let icon = |p: &PathBuf| {
+                let name = p.file_stem().unwrap_or_default().to_string_lossy();
+                name.len() == 40
+                    && name.bytes().all(|b| b.is_ascii_hexdigit())
+                    && p.extension().is_some_and(|e| e == "jpg" || e == "png")
+            };
+            all.extend(files.filter(icon));
+            all.push(cache.join(format!("{id}_icon.jpg")));
+        }
+        all
     }
 
     /// Name of the game in this folder of a Steam library, and whether Steam sells it as
     /// a program that is not a game.
     pub fn steam_folder(&self, library: &str, folder: &str) -> (Option<String>, bool) {
-        let manifests = std::fs::read_dir(library).into_iter().flatten().flatten();
-        for file in manifests.map(|f| f.path()) {
-            let is_manifest = file.extension().is_some_and(|e| e == "acf")
-                && file
-                    .file_name()
-                    .is_some_and(|n| n.to_string_lossy().starts_with("appmanifest_"));
-            if !is_manifest {
-                continue;
-            }
-            let Some(text) = read_text(&file) else {
-                continue;
-            };
+        for text in manifests(Path::new(library)) {
             let here = vdf_value(&text, "installdir")
                 .is_some_and(|d| d.to_lowercase() == folder.to_lowercase());
             if here {
@@ -122,9 +222,7 @@ impl Stores {
     pub fn steam_app(&self, id: &str) -> Option<String> {
         let id: u32 = id.parse().ok()?;
         for client in &self.steam {
-            let list = read_text(&client.join("steamapps/libraryfolders.vdf"));
-            let others = list.iter().flat_map(|l| vdf_values(l, "path"));
-            for library in others.map(PathBuf::from).chain([client.clone()]) {
+            for library in steam_libraries(client) {
                 let manifest = library.join(format!("steamapps/appmanifest_{id}.acf"));
                 if let Some(name) = read_text(&manifest).and_then(|t| vdf_value(&t, "name")) {
                     return tidy(&name);
@@ -147,15 +245,77 @@ impl Stores {
     }
 }
 
+fn steam_libraries(client: &Path) -> Vec<PathBuf> {
+    let list = read_text(&client.join("steamapps/libraryfolders.vdf"));
+    let others = list.iter().flat_map(|l| vdf_values(l, "path"));
+    let mut all: Vec<PathBuf> = others.map(PathBuf::from).collect();
+    all.push(client.into());
+    all
+}
+
+/// Descriptions of the games in a library of Steam.
+fn manifests(library: &Path) -> impl Iterator<Item = String> + use<> {
+    let files = std::fs::read_dir(library).into_iter().flatten().flatten();
+    files.map(|f| f.path()).filter_map(|file| {
+        let name = file.file_name()?.to_string_lossy();
+        (name.starts_with("appmanifest_") && name.ends_with(".acf"))
+            .then(|| read_text(&file))
+            .flatten()
+    })
+}
+
+/// A path that stays in its folder.
+fn plain_part(path: &str) -> Option<PathBuf> {
+    use std::path::Component;
+    let path = PathBuf::from(path.replace('\\', "/"));
+    let inside = |c| matches!(c, Component::Normal(_));
+    (path.components().next().is_some() && path.components().all(inside)).then_some(path)
+}
+
+/// Folders above the program that can be the one of its game.
+fn folders(program: &Path) -> impl Iterator<Item = &Path> {
+    // The deepest known layout is <game>/Engine/Binaries/Win64/<file>.
+    let above = program.ancestors().skip(1).take(5);
+    // Not a disk or a folder shared by many programs.
+    above.take_while(|f| f.parent().is_some_and(|p| p.parent().is_some()))
+}
+
+/// Pictures that a store puts next to the game itself.
+pub fn pictures_beside(program: &Path) -> Vec<PathBuf> {
+    for folder in folders(program) {
+        if let Some(text) = read_text(&folder.join("MicrosoftGame.config")) {
+            let logos = [
+                "Square150x150Logo",
+                "Square480x480Logo",
+                "StoreLogo",
+                "Square44x44Logo",
+            ];
+            let logos = logos.iter().filter_map(|l| attribute(&text, l));
+            return logos
+                .filter_map(|l| Some(folder.join(plain_part(&l)?)))
+                .collect();
+        }
+        let files = std::fs::read_dir(folder).into_iter().flatten().flatten();
+        let mut icons: Vec<PathBuf> = files
+            .map(|f| f.path())
+            .filter(|p| {
+                let name = p.file_name().unwrap_or_default().to_string_lossy();
+                let name = name.to_lowercase();
+                name.starts_with("goggame-") && name.ends_with(".ico")
+            })
+            .collect();
+        if !icons.is_empty() {
+            icons.sort();
+            return icons;
+        }
+    }
+    Vec::new()
+}
+
 /// Files that a store puts next to the game itself, so the lists above are not needed.
 /// `program` is a real path on this computer.
 pub fn beside(program: &Path) -> Option<Found> {
-    // The deepest known layout is <game>/Engine/Binaries/Win64/<file>.
-    for folder in program.ancestors().skip(1).take(5) {
-        // A disk or a folder shared by many programs.
-        if folder.parent().is_none_or(|p| p.parent().is_none()) {
-            break;
-        }
+    for folder in folders(program) {
         let found = |name: Option<String>, why| Some(Found { name, why });
         if let Some(text) = read_text(&folder.join("MicrosoftGame.config")) {
             // The name may be only a key of a resource.
@@ -253,11 +413,12 @@ pub fn epic_item(text: &str) -> Option<Installed> {
     if addition || kinds.iter().any(|k| k.starts_with("plugins")) {
         return None;
     }
-    Installed::new(
+    let game = Installed::new(
         value("InstallLocation")?,
         value("DisplayName")?,
         Evidence::Epic,
-    )
+    )?;
+    Some(game.with_picture(value("LaunchExecutable").unwrap_or_default()))
 }
 
 /// Older games of EA have another layout of the same file.

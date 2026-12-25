@@ -72,6 +72,7 @@ pub struct ProcessInfo {
     pub identity: ProcessIdentity,
     /// Display name (catalog title or executable stem).
     pub name: String,
+    /// The program on the disk; under Wine the Windows one.
     pub executable: PathBuf,
     /// Name for the lists of added and ignored games: under Wine the Windows program.
     pub file: String,

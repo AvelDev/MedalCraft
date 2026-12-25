@@ -86,6 +86,15 @@ pub fn steam() -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
+/// The icon that Steam gives to an installed game.
+pub fn steam_icon(id: u32) -> Option<PathBuf> {
+    let icon = software(r"Microsoft\Windows\CurrentVersion\Uninstall")
+        .find_map(|key| key.text(&format!("Steam App {id}"), "DisplayIcon"))?;
+    // For some games this is the program itself, and that one is looked at anyway.
+    let icon = icon.trim().trim_matches('"');
+    icon.to_lowercase().ends_with(".ico").then(|| icon.into())
+}
+
 /// The launcher that removes a game is the one that installed it.
 fn launcher(entry: &str, uninstall: &str) -> Option<Evidence> {
     let uninstall = uninstall.to_lowercase();
@@ -109,7 +118,9 @@ pub fn installed() -> Vec<Installed> {
             if key.text(&game, "dependsOn").is_none()
                 && let (Some(folder), Some(name)) = (folder, name)
             {
-                out.extend(Installed::new(&folder, &name, Evidence::Gog));
+                let program = key.text(&game, "exe").unwrap_or_default();
+                let new = Installed::new(&folder, &name, Evidence::Gog);
+                out.extend(new.map(|n| n.with_picture(&program)));
             }
         }
     }
@@ -120,7 +131,8 @@ pub fn installed() -> Vec<Installed> {
                 && let Some(folder) = key.text(&entry, "InstallLocation")
                 && let Some(name) = key.text(&entry, "DisplayName")
             {
-                out.extend(Installed::new(&folder, &name, why));
+                let icon = key.text(&entry, "DisplayIcon").unwrap_or_default();
+                out.extend(Installed::new(&folder, &name, why).map(|n| n.with_picture(&icon)));
             }
         }
     }

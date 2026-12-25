@@ -629,6 +629,51 @@ fn unix_path(p: &ProcessFacts, path: &str) -> String {
     }
 }
 
+/// The program itself on this disk; under Wine not its loader.
+pub fn real_program(p: &ProcessFacts) -> Option<String> {
+    match wine_target(p) {
+        Some((_, path)) => Some(unix_path(p, &path)),
+        None => p.exe.clone(),
+    }
+}
+
+/// Titles from the list above for programs that can be nothing else.
+pub fn known_title(file: &str) -> Option<&'static str> {
+    let file = file.trim().to_lowercase();
+    let mut known = KNOWN.iter().filter(|(exe, _)| !is_runtime(exe));
+    known.find(|(exe, _)| *exe == file).map(|(_, name)| *name)
+}
+
+/// Programs that run games of others, so their icon says nothing about the game.
+pub fn is_runtime(file: &str) -> bool {
+    const RUNTIMES: &[&str] = &[
+        "java",
+        "javaw",
+        "electron",
+        "nw",
+        "love",
+        "lovec",
+        "mono",
+        "dotnet",
+        "node",
+        "ruby",
+        "wscript",
+        "mshta",
+        "dosbox",
+        "dosbox-x",
+        "scummvm",
+        "retroarch",
+        "adl",
+        "gamelaunchhelper",
+        "flashplayer",
+    ];
+    let name = plain_name(file);
+    RUNTIMES.contains(&name.as_str())
+        || ["python", "wine", "proton", "godot_v", "flashplayer"]
+            .iter()
+            .any(|p| name.starts_with(p))
+}
+
 /// Mods replace the program, but the files of the game and its folder stay.
 fn is_minecraft(p: &ProcessFacts) -> bool {
     p.cmd.iter().any(|a| {

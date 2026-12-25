@@ -1,13 +1,14 @@
 //! Local clip library contract. Clips stay on disk; metadata is a sidecar, never remote.
 use crate::{
     Result,
+    detection::ProcessInfo,
     edit::ClipEdit,
     media::{Clip, Sound},
     programs::Program,
 };
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -37,18 +38,38 @@ pub trait IconStore: Send + Sync {
     /// Take the icon from the file of a program unless a fresh one is there. It takes a moment:
     /// not for the thread of the window.
     fn keep(&self, key: &str, program: &Path);
+    /// The same for a game, under its name. The first good icon stays, so that a game looks the
+    /// same whatever happens to its program. True when there is something new to show.
+    fn keep_game(&self, game: &ProcessInfo) -> bool;
+    /// Look on this computer for the icons of games recorded before icons were kept. Each game
+    /// is looked for once in the life of the library. True as above.
+    fn find_games(&self, names: &[String]) -> bool;
+    /// Names of games by `plain_name` of their programs, without programs of many games.
+    fn game_names(&self) -> HashMap<String, String>;
+}
+
+/// The name is what a game is known by in the whole library, so the icon goes with it: another
+/// place or version of the program changes nothing, and two games can have the same program.
+pub fn game_icon_key(name: &str) -> String {
+    let words: Vec<&str> = name.split_whitespace().collect();
+    format!("game:{}", words.join(" ").to_lowercase())
 }
 
 pub fn program_icon_key(file: &str) -> String {
     format!("program:{}", crate::config::plain_name(file))
 }
 
+/// The same on every computer and in every version of this program.
+pub fn icon_number(key: &str) -> u64 {
+    key.bytes().fold(0xcbf2_9ce4_8422_2325, |n, b| {
+        (n ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+    })
+}
+
 /// Where the icon with this key is or would be. `library`: the folder with the clips.
 pub fn icon_path(library: &Path, key: &str) -> PathBuf {
     // Different keys must not meet in one file, whatever characters they have.
-    let number = key.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |n, b| {
-        (n ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
-    });
+    let number = icon_number(key);
     let plain = |c: char| if c.is_ascii_alphanumeric() { c } else { '-' };
     let name: String = key.chars().take(40).map(plain).collect();
     let folder = library.join(".medalcraft").join("icons");

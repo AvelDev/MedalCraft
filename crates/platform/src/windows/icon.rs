@@ -79,10 +79,14 @@ pub fn sharpen(hwnd: isize) {
 }
 
 /// A file on a drive of this computer; others would mean a wait and a question to a server.
-fn is_local(path: &Path) -> bool {
+pub fn is_local(path: &Path) -> bool {
     const REMOTE: u32 = 4;
     let text = path.to_string_lossy();
-    let Some((drive, _)) = text.split_once(":\\").filter(|(d, _)| d.len() == 1) else {
+    // The stores write their paths with both kinds of slashes.
+    let Some((drive, _)) = text
+        .split_once(':')
+        .filter(|(d, rest)| d.len() == 1 && rest.starts_with(['\\', '/']))
+    else {
         return false;
     };
     let root = HSTRING::from(format!("{drive}:\\"));
