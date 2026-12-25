@@ -5,11 +5,13 @@ pub mod closing;
 pub mod detection;
 pub mod displays;
 pub mod hotkeys;
+pub mod icons;
 pub mod instance;
 #[cfg(all(target_os = "linux", feature = "linux-native"))]
 pub mod linux;
 pub mod overlay;
 mod processes;
+pub mod programs;
 pub mod screens;
 pub mod stores;
 pub mod system;

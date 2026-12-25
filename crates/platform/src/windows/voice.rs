@@ -4,8 +4,11 @@
 //! So the conversation is the sum of a stream for each running program, and the track of the
 //! game leaves out the program that is talking. Both follow programs that start and end.
 use super::processes;
-use super::wasapi::{CHANNELS, DEVICE_CHECK, RATE, Ready, Sink, Stream, capture_thread, time_of};
-use crate::processes::Row as Process;
+use super::wasapi::{DEVICE_CHECK, Ready, Sink, Stream, capture_thread};
+use crate::{
+    processes::Row as Process,
+    programs::{CHANNELS, Mixer, PATIENCE, RATE, time_of},
+};
 use ::wasapi::{AudioClient, DeviceEnumerator, Direction, SessionState};
 use medalcraft_core::{
     audio::{AudioSource, NO_VOICE_TRACK, VOICE_IN_GAME},
@@ -25,12 +28,7 @@ const PROCESS_CHECK: Duration = Duration::from_millis(400);
 /// How often a stream looks at the list.
 const LIST_CHECK: Duration = Duration::from_millis(100);
 /// Leaves out nobody: process IDs are multiples of four and never that high.
-const NOBODY: u32 = u32::MAX - 3;
-/// The conversation goes out this late, so that every program has delivered its part.
-const LAG: Duration = Duration::from_millis(100);
-/// A stream that delivers nothing for so long does not hold up the others.
-const PATIENCE: Duration = Duration::from_secs(1);
-const BLOCK: usize = RATE / 100;
+pub(super) const NOBODY: u32 = u32::MAX - 3;
 
 pub(super) type Problem = Arc<Mutex<Option<String>>>;
 
@@ -48,7 +46,7 @@ pub(super) struct Target {
 }
 
 /// Processes with a sound session: `true` = playing at this moment.
-fn sessions() -> HashMap<u32, bool> {
+pub(super) fn sessions() -> HashMap<u32, bool> {
     let mut out = HashMap::new();
     let mut read = || -> Result<(), ::wasapi::WasapiError> {
         for device in &DeviceEnumerator::new()?.get_device_collection(Direction::Render)? {
@@ -196,93 +194,10 @@ impl Watch {
     }
 }
 
-fn open(pid: u32, include: bool) -> Result<Stream, String> {
+pub(super) fn open(pid: u32, include: bool) -> Result<Stream, String> {
     AudioClient::new_application_loopback_client(pid, include)
         .map_err(|e| e.to_string())
         .and_then(Stream::start)
-}
-
-/// Sum of several streams on one time line, with silence where nobody plays.
-struct Mixer {
-    /// Time of the first sample of `sum`.
-    start: Duration,
-    /// Samples given out so far, to keep the time without rounding.
-    given: usize,
-    sum: Vec<f32>,
-    /// End of what each stream has delivered, in frames since `start`.
-    ends: HashMap<u32, usize>,
-}
-
-impl Mixer {
-    fn new(start: Duration) -> Self {
-        Self {
-            start,
-            given: 0,
-            sum: Vec::new(),
-            ends: HashMap::new(),
-        }
-    }
-
-    fn frame(&self, at: Duration) -> isize {
-        let frames = |d: Duration| (d.as_nanos() * RATE as u128 / 1_000_000_000) as isize;
-        let from_start = match at.checked_sub(self.start) {
-            Some(later) => frames(later),
-            None => -frames(self.start - at),
-        };
-        from_start - self.given as isize
-    }
-
-    fn add(&mut self, id: u32, pts: Duration, samples: &[f32]) {
-        let mut at = self.frame(pts);
-        // The time of a packet is not exact; the packets of a stream touch each other.
-        if let Some(end) = self.ends.get(&id).map(|e| *e as isize)
-            && (at - end).abs() < (RATE / 50) as isize
-        {
-            at = end;
-        }
-        let skip = (-at).max(0) as usize * CHANNELS;
-        let from = at.max(0) as usize * CHANNELS;
-        let Some(samples) = samples.get(skip..).filter(|s| !s.is_empty()) else {
-            return;
-        };
-        let to = from + samples.len();
-        if self.sum.len() < to {
-            self.sum.resize(to, 0.0);
-        }
-        for (sum, s) in self.sum[from..to].iter_mut().zip(samples) {
-            *sum += s;
-        }
-        self.ends.insert(id, to / CHANNELS);
-    }
-
-    /// Samples that no stream will add to any more.
-    fn take(
-        &mut self,
-        now: Duration,
-        streams: &HashMap<u32, Stream>,
-    ) -> Option<(Duration, Vec<f32>)> {
-        self.ends.retain(|id, _| streams.contains_key(id));
-        let late = self.frame(now.saturating_sub(LAG));
-        let ready = streams
-            .keys()
-            .map(|id| self.ends.get(id).map_or(late, |e| *e as isize))
-            .min()
-            .unwrap_or(late)
-            .max(self.frame(now.saturating_sub(PATIENCE)));
-        let frames = ready.max(0) as usize / BLOCK * BLOCK;
-        if frames == 0 {
-            return None;
-        }
-        let pts = self.start + time_of(self.given);
-        let mut rest = self.sum.split_off(self.sum.len().min(frames * CHANNELS));
-        std::mem::swap(&mut rest, &mut self.sum);
-        rest.resize(frames * CHANNELS, 0.0);
-        self.given += frames;
-        for end in self.ends.values_mut() {
-            *end = end.saturating_sub(frames);
-        }
-        Some((pts, rest))
-    }
 }
 
 /// Track of the conversation: never ends and never breaks, whatever the programs do.
@@ -290,7 +205,7 @@ pub(super) fn record_programs(watch: &Watch, sink: &Sink, stop: &CancellationTok
     let _ = ::wasapi::initialize_mta();
     let _ = ready.send(Ok(()));
     let mut streams: HashMap<u32, Stream> = HashMap::new();
-    let mut mixer = Mixer::new(SessionClock::now());
+    let mut mixer = Mixer::new(SessionClock::now(), 1);
     let mut checked: Option<Instant> = None;
     while !stop.is_cancelled() {
         if checked.is_none_or(|c| c.elapsed() > LIST_CHECK) {
@@ -324,7 +239,7 @@ pub(super) fn record_programs(watch: &Watch, sink: &Sink, stop: &CancellationTok
         streams.retain(|pid, stream| {
             loop {
                 match stream.read() {
-                    Ok(Some((pts, samples))) => mixer.add(*pid, pts, &samples),
+                    Ok(Some((pts, samples))) => mixer.add(*pid, Some(0), pts, &samples),
                     Ok(None) => return true,
                     Err(e) => {
                         tracing::debug!(error = %e, "voice program lost");
@@ -333,7 +248,7 @@ pub(super) fn record_programs(watch: &Watch, sink: &Sink, stop: &CancellationTok
                 }
             }
         });
-        if let Some((pts, samples)) = mixer.take(SessionClock::now(), &streams)
+        if let Some((pts, samples)) = mixer.take(SessionClock::now(), streams.keys().copied())
             && !sink.send(pts, samples)
         {
             return;
@@ -383,7 +298,8 @@ pub(super) fn record_the_rest(
         if checked.elapsed() > LIST_CHECK {
             checked = Instant::now();
             let (pid, others) = left_out(&watch.targets(), current);
-            let text = (!others.is_empty()).then(|| VOICE_IN_GAME.to_owned() + &others.join(", "));
+            let text =
+                (!others.is_empty()).then(|| format!("{VOICE_IN_GAME}\"{}\"", others.join(", ")));
             *lock(problem) = text;
             let lost = stream.is_none() && opened.elapsed() > DEVICE_CHECK;
             if (pid != current || lost) && next.is_none() {
@@ -531,20 +447,20 @@ mod tests {
     #[test]
     fn the_sum_has_no_holes() {
         let ms = Duration::from_millis;
-        let none = HashMap::new();
-        let mut m = Mixer::new(ms(1_000));
-        assert!(m.take(ms(1_050), &none).is_none());
-        let (at, silence) = m.take(ms(1_200), &none).unwrap();
+        let none = std::iter::empty;
+        let mut m = Mixer::new(ms(1_000), 1);
+        assert!(m.take(ms(1_050), none()).is_none());
+        let (at, silence) = m.take(ms(1_200), none()).unwrap();
         assert_eq!((at, silence.len()), (ms(1_000), 4_800 * CHANNELS));
         assert!(silence.iter().all(|s| *s == 0.0));
         // Two programs; the time of the second packet is a little off.
-        m.add(1, ms(1_090), &[0.25; 960 * CHANNELS]);
-        m.add(1, ms(1_113), &[0.25; 480 * CHANNELS]);
-        m.add(2, ms(1_110), &[0.5; 480 * CHANNELS]);
-        let (at, sum) = m.take(ms(1_230), &none).unwrap();
+        m.add(1, Some(0), ms(1_090), &[0.25; 960 * CHANNELS]);
+        m.add(1, Some(0), ms(1_113), &[0.25; 480 * CHANNELS]);
+        m.add(2, Some(0), ms(1_110), &[0.5; 480 * CHANNELS]);
+        let (at, sum) = m.take(ms(1_230), none()).unwrap();
         assert_eq!((at, sum.len()), (ms(1_100), 1_440 * CHANNELS));
         assert_eq!((sum[0], sum[480 * CHANNELS]), (0.25, 0.75));
         assert_eq!(sum[960 * CHANNELS..].iter().sum::<f32>(), 0.0);
-        assert_eq!(m.take(ms(1_240), &none).unwrap().0, ms(1_130));
+        assert_eq!(m.take(ms(1_240), none()).unwrap().0, ms(1_130));
     }
 }

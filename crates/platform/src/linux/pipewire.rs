@@ -349,7 +349,7 @@ impl Graph {
         let names = self.playing.values().map(|p| p.player.name.as_str());
         let names: BTreeSet<&str> = names.filter(|n| !n.is_empty()).collect();
         let names: Vec<&str> = names.into_iter().collect();
-        Some(format!("{NO_GAME_SOUND}{}", names.join(", ")))
+        Some(format!("{NO_GAME_SOUND}\"{}\"", names.join(", ")))
     }
 }
 
@@ -966,7 +966,10 @@ mod tests {
             return;
         };
         graph.since = long_ago;
-        assert_eq!(graph.problem().unwrap(), format!("{NO_GAME_SOUND}Discord"));
+        assert_eq!(
+            graph.problem().unwrap(),
+            format!("{NO_GAME_SOUND}\"Discord\"")
+        );
 
         let game = Player {
             pid: Some(std::process::id()),

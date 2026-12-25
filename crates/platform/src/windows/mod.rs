@@ -11,6 +11,7 @@ pub mod icon;
 pub mod instance;
 pub mod overlay;
 pub mod processes;
+mod programs;
 pub mod stores;
 pub mod system;
 pub mod tray;

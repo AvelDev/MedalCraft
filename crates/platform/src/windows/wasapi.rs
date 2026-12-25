@@ -1,7 +1,8 @@
 //! WASAPI capture: default-output loopback, per-process loopback (build >= 20348) and
 //! microphones. One thread per route owns its COM objects; packets carry QPC-derived
 //! session timestamps and are handed over with `try_send` (never blocking the device).
-use super::{PROCESS_LOOPBACK_MIN_BUILD, QpcMapper, build_number, voice};
+use super::{PROCESS_LOOPBACK_MIN_BUILD, QpcMapper, build_number, programs, voice};
+use crate::programs::{CHANNELS, RATE, Source, WIDTH, time_of};
 use ::wasapi::{
     AudioClient, Device, DeviceEnumerator, DeviceState, Direction, SampleType, StreamMode,
     WaveFormat,
@@ -15,6 +16,7 @@ use medalcraft_core::{
     },
     clock::SessionClock,
     media::TrackId,
+    programs::TrackNames,
 };
 use std::{
     sync::{
@@ -27,9 +29,6 @@ use std::{
 };
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
-
-pub(super) const RATE: usize = 48_000;
-pub(super) const CHANNELS: usize = 2;
 
 /// The default output device, or only the one named by a test.
 fn output_device(test: Option<&str>) -> std::result::Result<Device, String> {
@@ -78,7 +77,7 @@ fn open_client(source: &AudioSource) -> std::result::Result<AudioClient, String>
         AudioSource::Application { process, .. } => {
             AudioClient::new_application_loopback_client(process.pid, true).map_err(e)
         }
-        AudioSource::SystemWithout(_) | AudioSource::Programs(_) => {
+        AudioSource::SystemWithout(_) | AudioSource::Programs(_) | AudioSource::EveryProgram(_) => {
             Err("the programs have their own threads".into())
         }
         AudioSource::TestTone { .. } => Err("test tones are not a WASAPI source".into()),
@@ -149,14 +148,16 @@ impl Stream {
     }
 }
 
+impl Source for Stream {
+    fn read(&mut self) -> std::result::Result<Option<(Duration, Vec<f32>)>, String> {
+        Self::read(self)
+    }
+}
+
 impl Drop for Stream {
     fn drop(&mut self) {
         let _ = self.client.stop_stream();
     }
-}
-
-pub(super) fn time_of(frames: usize) -> Duration {
-    Duration::from_nanos((frames * 1_000_000_000 / RATE) as u64)
 }
 
 /// Where the packets of a route go; never blocks the device.
@@ -173,7 +174,10 @@ impl Sink {
             track: self.track,
             pts,
             sample_rate: RATE as u32,
-            channels: CHANNELS as u16,
+            channels: match self.track {
+                TrackId::PROGRAMS => WIDTH as u16,
+                _ => CHANNELS as u16,
+            },
             samples: Arc::from(samples),
         };
         match self.tx.try_send(packet) {
@@ -283,6 +287,8 @@ pub struct WasapiAudioCapturer {
     stop: Option<CancellationToken>,
     dropped: Arc<AtomicU64>,
     problem: voice::Problem,
+    names: TrackNames,
+    games: programs::Games,
 }
 
 impl WasapiAudioCapturer {
@@ -322,6 +328,7 @@ impl AudioCapturer for WasapiAudioCapturer {
             process_tree: per_app,
             // It hears every output device, so a test would record what the user listens to.
             system_without: per_app && test_output().is_none(),
+            every_program: per_app && test_output().is_none(),
             separate_tracks: true,
         })
     }
@@ -352,6 +359,7 @@ impl AudioCapturer for WasapiAudioCapturer {
                 AudioSource::Application { .. }
                 | AudioSource::Programs(_)
                 | AudioSource::SystemWithout(_)
+                | AudioSource::EveryProgram(_)
                     if !per_application_supported() =>
                 {
                     return Err(Error::unsupported(format!(
@@ -398,6 +406,7 @@ impl AudioCapturer for WasapiAudioCapturer {
                 dropped: Arc::clone(&self.dropped),
             };
             let (watch, problem) = (Arc::clone(&watch), Arc::clone(&self.problem));
+            let (names, games) = (self.names.clone(), Arc::clone(&self.games));
             let source = route.source.clone();
             let handle = std::thread::Builder::new()
                 .name("wasapi-capture".into())
@@ -407,6 +416,9 @@ impl AudioCapturer for WasapiAudioCapturer {
                     }
                     AudioSource::SystemWithout(_) => {
                         voice::record_the_rest(&watch, sink, stop, ready_tx, &problem);
+                    }
+                    AudioSource::EveryProgram(sounds) => {
+                        programs::record(sounds, names, games, sink, stop, ready_tx, &problem);
                     }
                     source => capture_thread(source, sink, stop, ready_tx),
                 })
@@ -430,9 +442,13 @@ impl AudioCapturer for WasapiAudioCapturer {
         .map_err(|e| Error::backend(e.to_string()))?;
         if let Some((route, Err(message))) = results.into_iter().find(|(_, r)| r.is_err()) {
             self.stop().await?;
+            // The names of the programs would go to the logs with it.
+            let source = match route.source {
+                AudioSource::EveryProgram(_) => "every program".to_owned(),
+                source => format!("{source:?}"),
+            };
             return Err(Error::backend(format!(
-                "audio source {:?} failed: {message}",
-                route.source
+                "audio source {source} failed: {message}"
             )));
         }
         Ok(())
@@ -440,6 +456,18 @@ impl AudioCapturer for WasapiAudioCapturer {
 
     fn problem(&self) -> Option<String> {
         voice::lock(&self.problem).clone()
+    }
+
+    fn programs(&self) -> TrackNames {
+        self.names.clone()
+    }
+
+    fn forget_programs(&mut self) {
+        self.names = TrackNames::default();
+    }
+
+    fn games(&self, games: Vec<(String, String)>) {
+        *voice::lock(&self.games) = games;
     }
 
     async fn stop(&mut self) -> Result<()> {

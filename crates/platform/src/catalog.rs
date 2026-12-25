@@ -4,6 +4,7 @@ use crate::stores::{Found, Stores};
 use medalcraft_core::{
     config::plain_name,
     detection::{Evidence, GraphicsApi, Runtime},
+    programs::Category,
 };
 use std::{
     collections::{HashMap, HashSet},
@@ -210,6 +211,84 @@ const STORE_TOOLS: &[&str] = &[
     "wallpaper_engine",
     "xsoverlay",
 ];
+
+const BROWSERS: &[&str] = &[
+    "arc",
+    "brave",
+    "browser", // Yandex
+    "chrome",
+    "chromium",
+    "duckduckgo",
+    "firefox",
+    "floorp",
+    "iexplore",
+    "librewolf",
+    "msedge",
+    "opera",
+    "opera_gx",
+    "thorium",
+    "tor",
+    "vivaldi",
+    "waterfox",
+    "zen",
+];
+
+/// Players of music and films.
+const PLAYERS: &[&str] = &[
+    "aimp",
+    "amazon music",
+    "applemusic",
+    "audacious",
+    "celluloid",
+    "cider",
+    "clementine",
+    "deezer",
+    "dopamine",
+    "foobar2000",
+    "haruna",
+    "itunes",
+    "jellyfinmediaplayer",
+    "kodi",
+    "microsoft.media.player",
+    "mpc-be",
+    "mpc-be64",
+    "mpc-hc",
+    "mpc-hc64",
+    "mpv",
+    "mpvnet",
+    "musicbee",
+    "plex",
+    "plexamp",
+    "potplayer",
+    "potplayer64",
+    "potplayermini",
+    "potplayermini64",
+    "qobuz",
+    "rhythmbox",
+    "smplayer",
+    "spotify",
+    "stremio",
+    "strawberry",
+    "tidal",
+    "totem",
+    "video.ui",
+    "vlc",
+    "winamp",
+    "wmplayer",
+    "youtube music",
+];
+
+/// What kind of sound a program makes, when it is neither a game nor a program for talking.
+pub fn sound_category(file: &str) -> Category {
+    let name = plain_name(file);
+    if BROWSERS.contains(&name.as_str()) {
+        Category::Browser
+    } else if PLAYERS.contains(&name.as_str()) {
+        Category::Music
+    } else {
+        Category::Other
+    }
+}
 
 /// Programs that may cover the whole screen or use the graphics card like a game does.
 /// Names without `.exe`, so they work on both systems.

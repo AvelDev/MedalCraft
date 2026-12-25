@@ -1,18 +1,29 @@
 //! The icon of a window, taken from the program file in the size the screen needs. Slint
 //! gives Windows one picture for every place, and Windows makes the small ones from it.
+//! Also the icons and names of other programs, read from their files as plain data: nothing
+//! of them runs, and nothing is asked over the network.
 use ::windows::Win32::{
     Foundation::{HWND, LPARAM, WPARAM},
+    Graphics::Gdi::{
+        BI_RGB, BITMAP, BITMAPINFO, BITMAPINFOHEADER, DIB_RGB_COLORS, DeleteObject, GetDC,
+        GetDIBits, GetObjectW, HBITMAP, ReleaseDC,
+    },
+    Storage::FileSystem::{
+        GetDriveTypeW, GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW,
+    },
     System::LibraryLoader::GetModuleHandleW,
     UI::{
         HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi},
         WindowsAndMessaging::{
-            HICON, ICON_BIG, ICON_SMALL, IMAGE_ICON, LR_DEFAULTCOLOR, LoadImageW, SM_CXICON,
-            SM_CXSMICON, SendMessageW, WM_GETICON, WM_SETICON,
+            DestroyIcon, GetIconInfo, HICON, ICON_BIG, ICON_SMALL, ICONINFO, IMAGE_ICON,
+            LR_DEFAULTCOLOR, LoadImageW, PrivateExtractIconsW, SM_CXICON, SM_CXSMICON,
+            SendMessageW, WM_GETICON, WM_SETICON,
         },
     },
 };
-use ::windows::core::PCWSTR;
-use std::{cell::RefCell, collections::HashMap};
+use ::windows::core::{HSTRING, PCWSTR, w};
+use medalcraft_core::library::Icon;
+use std::{cell::RefCell, collections::HashMap, ffi::c_void, path::Path};
 
 /// Number of the icon in the program file, see `apps/desktop/build.rs`.
 const ICON: PCWSTR = PCWSTR(1 as _);
@@ -63,6 +74,177 @@ pub fn sharpen(hwnd: isize) {
             if SendMessageW(hwnd, WM_GETICON, Some(place), None).0 != icon.0 as isize {
                 SendMessageW(hwnd, WM_SETICON, Some(place), Some(LPARAM(icon.0 as isize)));
             }
+        }
+    }
+}
+
+/// A file on a drive of this computer; others would mean a wait and a question to a server.
+fn is_local(path: &Path) -> bool {
+    const REMOTE: u32 = 4;
+    let text = path.to_string_lossy();
+    let Some((drive, _)) = text.split_once(":\\").filter(|(d, _)| d.len() == 1) else {
+        return false;
+    };
+    let root = HSTRING::from(format!("{drive}:\\"));
+    // SAFETY: `root` is a live text with an end.
+    unsafe { GetDriveTypeW(&root) != REMOTE }
+}
+
+/// Pixels of a bitmap as BGRA rows from the top.
+fn pixels(bitmap: HBITMAP) -> Option<(u32, u32, Vec<u8>)> {
+    let mut about = BITMAP::default();
+    let bytes = size_of::<BITMAP>() as i32;
+    // SAFETY: `about` is live and has `bytes` bytes.
+    let known = unsafe { GetObjectW(bitmap.into(), bytes, Some((&raw mut about).cast())) };
+    let (width, height) = (about.bmWidth, about.bmHeight);
+    if known == 0 || !(1..=1024).contains(&width) || !(1..=2048).contains(&height) {
+        return None;
+    }
+    let mut info = BITMAPINFO {
+        bmiHeader: BITMAPINFOHEADER {
+            biSize: size_of::<BITMAPINFOHEADER>() as u32,
+            biWidth: width,
+            biHeight: -height,
+            biPlanes: 1,
+            biBitCount: 32,
+            biCompression: BI_RGB.0,
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let mut data = vec![0u8; width as usize * height as usize * 4];
+    // SAFETY: the buffer has room for `height` rows of 32-bit pixels, as `info` says; the
+    // screen context is only read and given back.
+    let lines = unsafe {
+        let screen = GetDC(None);
+        let to = Some(data.as_mut_ptr().cast::<c_void>());
+        let lines = GetDIBits(
+            screen,
+            bitmap,
+            0,
+            height as u32,
+            to,
+            &mut info,
+            DIB_RGB_COLORS,
+        );
+        ReleaseDC(None, screen);
+        lines
+    };
+    (lines == height).then_some((width as u32, height as u32, data))
+}
+
+/// The icon of a program from its file, about `size` pixels wide. It takes a moment.
+pub fn of_program(path: &Path, size: u32) -> Option<Icon> {
+    if !is_local(path) {
+        return None;
+    }
+    let mut name = [0u16; 260];
+    let text: Vec<u16> = path.to_string_lossy().encode_utf16().collect();
+    name.get_mut(..text.len())
+        .filter(|_| text.len() < 260)?
+        .copy_from_slice(&text);
+    let mut icons = [HICON::default()];
+    let side = size as i32;
+    // SAFETY: the name ends with a zero and `icons` has the one place that is asked for.
+    let found = unsafe { PrivateExtractIconsW(&name, 0, side, side, Some(&mut icons), None, 0) };
+    if found == 0 || found == u32::MAX || icons[0].is_invalid() {
+        return None;
+    }
+    let mut info = ICONINFO::default();
+    // SAFETY: the icon was just made; `info` gets two bitmaps that are deleted below.
+    let known = unsafe { GetIconInfo(icons[0], &mut info) }.is_ok();
+    let color = known.then(|| pixels(info.hbmColor)).flatten();
+    let mask = known.then(|| pixels(info.hbmMask)).flatten();
+    // SAFETY: all three belong to this function; deleting an empty one does nothing.
+    unsafe {
+        if known {
+            let _ = DeleteObject(info.hbmColor.into());
+            let _ = DeleteObject(info.hbmMask.into());
+        }
+        let _ = DestroyIcon(icons[0]);
+    }
+    let (width, height, mut data) = color?;
+    // Old icons have no transparency of their own, only a mask: white = not there.
+    let plain = data.as_chunks::<4>().0.iter().all(|p| p[3] == 0);
+    let mask = mask.filter(|(w, h, _)| (*w, *h) == (width, height));
+    for (i, pixel) in data.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+        pixel.swap(0, 2);
+        if plain {
+            let hidden = mask.as_ref().is_some_and(|m| m.2[i * 4] != 0);
+            pixel[3] = if hidden { 0 } else { 255 };
+        }
+    }
+    Some(Icon {
+        width,
+        height,
+        rgba: data,
+    })
+}
+
+/// What the maker of a program calls it, for example "Google Chrome".
+pub fn product_name(path: &Path) -> Option<String> {
+    if !is_local(path) {
+        return None;
+    }
+    let file = HSTRING::from(path);
+    // SAFETY: the buffer has the size that Windows asked for. `VerQueryValueW` gives places
+    // inside of it, with their lengths, and they are read before it goes away.
+    unsafe {
+        let size = GetFileVersionInfoSizeW(&file, None);
+        if size == 0 || size > 1 << 20 {
+            return None;
+        }
+        let mut data = vec![0u8; size as usize];
+        GetFileVersionInfoW(&file, None, size, data.as_mut_ptr().cast()).ok()?;
+        let find = |name: PCWSTR| {
+            let (mut at, mut length) = (std::ptr::null_mut::<c_void>(), 0u32);
+            let found = VerQueryValueW(data.as_ptr().cast(), name, &mut at, &mut length);
+            (found.as_bool() && !at.is_null() && length > 0).then_some((at, length))
+        };
+        let (at, length) = find(w!("\\VarFileInfo\\Translation"))?;
+        if length < 4 {
+            return None;
+        }
+        let [language, page] = at.cast::<[u16; 2]>().read_unaligned();
+        for key in ["FileDescription", "ProductName"] {
+            let name = format!("\\StringFileInfo\\{language:04x}{page:04x}\\{key}");
+            if let Some((at, length)) = find(PCWSTR(HSTRING::from(name).as_ptr())) {
+                let units = std::slice::from_raw_parts(at.cast::<u16>(), length as usize);
+                let end = units.iter().position(|u| *u == 0).unwrap_or(units.len());
+                let text = String::from_utf16_lossy(&units[..end]).trim().to_owned();
+                if !text.is_empty() {
+                    return Some(text);
+                }
+            }
+        }
+    }
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Files of Windows itself, so the test needs nothing else and shows nothing.
+    #[test]
+    fn reads_the_icon_and_the_name_of_a_program() {
+        let windows = std::env::var_os("SystemRoot").unwrap();
+        let program = Path::new(&windows).join("explorer.exe");
+        let icon = of_program(&program, 48).unwrap();
+        assert_eq!((icon.width, icon.height), (48, 48));
+        assert_eq!(icon.rgba.len(), 48 * 48 * 4);
+        let pixels = icon.rgba.as_chunks::<4>().0;
+        let seen = pixels.iter().filter(|p| p[3] > 200).count();
+        assert!((200..48 * 48).contains(&seen), "{seen}");
+        assert!(!product_name(&program).unwrap().is_empty());
+        for other in [
+            r"\\server\x\a.exe",
+            r"C:\there is no such\a.exe",
+            "a.exe",
+            "",
+        ] {
+            assert!(of_program(Path::new(other), 48).is_none(), "{other}");
+            assert!(product_name(Path::new(other)).is_none(), "{other}");
         }
     }
 }

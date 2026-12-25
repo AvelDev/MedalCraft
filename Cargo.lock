@@ -3386,6 +3386,7 @@ dependencies = [
  "keyring",
  "medalcraft-core",
  "pipewire",
+ "png",
  "rustix 1.1.5",
  "serde_json",
  "sysinfo",
