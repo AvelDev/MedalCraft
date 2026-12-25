@@ -1,8 +1,8 @@
 //! Clip editor: the Slint globals hold the live values, this module turns them into a
 //! `ClipEdit`, keeps the undo history and stores the result.
 use super::{
-    AudioLane, CheckItem, Edit, Fit, Gui, MainWindow, TextItem, VolumeItem, lang, lang::tr, model,
-    pair, player, text, with,
+    AudioLane, CheckItem, Edit, Gui, MainWindow, TextItem, VolumeItem, lang, lang::tr, model, pair,
+    player, text, with,
 };
 use medalcraft_capture::edit as media;
 use medalcraft_core::{
@@ -657,7 +657,10 @@ impl Gui {
             }
             edit.separate_tracks = e.get_separate();
         }
-        edit.max_megabytes = self.limit();
+        let Some(megabytes) = self.chosen_size() else {
+            return;
+        };
+        edit.max_megabytes = megabytes;
         let id = editing.id.clone();
         self.send(Command::SaveCopy {
             id,
@@ -681,7 +684,7 @@ impl Gui {
         if how == "copy" {
             self.viewer.pause();
             self.show_position();
-            self.ui.global::<Fit>().set_limit(0);
+            self.choose_new_size();
             self.ask_about_tracks();
             return;
         }

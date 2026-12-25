@@ -14,6 +14,8 @@ mod gif;
 mod lang;
 mod limiter;
 mod marks;
+#[cfg(test)]
+mod offscreen;
 mod overlay;
 mod pair;
 mod player;
@@ -369,6 +371,7 @@ struct Gui {
     /// Clips the open dialog is about.
     subject: Vec<String>,
     clipboard: Option<arboard::Clipboard>,
+    copying: fit::Copying,
 }
 
 impl Gui {
@@ -541,6 +544,9 @@ impl Gui {
             .clone()
             .find(|u| u.is_active() && c.file(&u.clip_id).is_some())
             .or_else(|| uploads.find(|u| c.file(&u.clip_id).is_some()));
+        let smaller = self.status.shrinking.as_ref();
+        let smaller = smaller.filter(|r| c.file(&r.clip_id).is_some());
+        let shrinks = !trashed && c.files().any(|f| f.shrink);
         let mut renders = self.status.renders.iter();
         let render = renders.find(|r| c.file(&r.clip_id).is_some());
         let (status, status_text, progress) = if let Some(r) = render {
@@ -564,6 +570,11 @@ impl Gui {
                 _ => tr!("Waiting to upload").into(),
             };
             ("busy", text, part)
+        } else if let Some(r) = smaller {
+            let text = tr!("Shrinking {percent}%", percent = r.percent);
+            ("smaller", text, -1.0)
+        } else if shrinks {
+            ("smaller", tr!("Waiting to shrink").into(), -1.0)
         } else if ONLINE && c.remote_id.is_some() {
             ("cloud", tr!("In Google Drive").into(), -1.0)
         } else if upload.is_some_and(|u| matches!(u.phase, UploadPhase::Failed(_))) {
@@ -600,6 +611,8 @@ impl Gui {
             status: status.into(),
             status_text: status_text.into(),
             progress,
+            shrinks,
+            smaller: smaller.map_or(-1.0, |r| r.percent as f32 / 100.0),
             primary: self.primary_text(c, false).into(),
             ..ClipItem::default()
         };
@@ -694,6 +707,7 @@ impl Gui {
             || old.trash != new.trash
             || old.albums != new.albums
             || old.renders != new.renders
+            || old.shrinking != new.shrinking
             || old.cloud != new.cloud;
         if changed {
             let ui = self.ui.clone_strong();
@@ -1105,11 +1119,22 @@ impl Gui {
         self.keep_draft();
         self.editing = None;
         self.viewer.close();
+        self.send(Command::HoldClip(None));
         self.ui.global::<App>().set_fullscreen(false);
+    }
+
+    /// The file of the clip on the screen must not change.
+    fn hold_clip(&self) {
+        let place = self.place();
+        let open = matches!(place.view.as_str(), "clip" | "editor") && !place.clip.is_empty();
+        if open {
+            self.send(Command::HoldClip(Some(place.clip)));
+        }
     }
 
     fn enter(&mut self) {
         let place = self.place();
+        self.hold_clip();
         tracing::debug!(view = %place.view, "view");
         let app = self.ui.global::<App>();
         app.set_can_back(self.at > 0);
@@ -1356,14 +1381,23 @@ impl Gui {
                 self.toast("ok", &text, None);
                 self.notice("ok", &text, &c.id);
             }
-            EngineEvent::FileReady { clip_id, path } => {
+            EngineEvent::FileReady {
+                clip_id,
+                path,
+                megabytes,
+            } => {
                 let what = Copied::of(self.card(&clip_id).as_ref(), &clip_id);
-                self.copied(&[path], what);
+                self.copied(&[path], what, Some(megabytes));
             }
-            EngineEvent::BothReady { game, second, .. } => {
-                self.copied(&[game, second], Copied::Both);
-            }
-            EngineEvent::FilmReady { path, .. } => self.copied(&[path], Copied::Film),
+            EngineEvent::BothReady {
+                game,
+                second,
+                megabytes,
+                ..
+            } => self.copied(&[game, second], Copied::Both, Some(megabytes)),
+            EngineEvent::FilmReady {
+                path, megabytes, ..
+            } => self.copied(&[path], Copied::Film, Some(megabytes)),
             EngineEvent::SecondMissing(why) => {
                 let why = text::no_second(&why);
                 let text = tr!("The second screen is not recorded: {why}. The game is.", why = why);
@@ -1563,23 +1597,33 @@ impl Gui {
             "show-game" => self.show_screen(false),
             "show-second" => self.show_screen(true),
             "copy-both" => {
-                if let Some(card) = card {
-                    self.copy_both(&card);
+                if card.is_some() {
+                    self.copy(Copy::Both(whole));
                 }
             }
-            "copy-game" => self.prepare_one(card.as_ref()),
-            "copy-second" => self.prepare_one(card.and_then(|c| c.second).as_deref()),
+            "copy-game" => self.copy(Copy::One(whole)),
+            "copy-second" => {
+                if let Some(second) = card.and_then(|c| c.second) {
+                    self.copy(Copy::One(second.id));
+                }
+            }
             "film-corner" | "film-side" | "film-stacked" => {
                 if let (Some(card), Some(layout)) = (card, pair::layout(action)) {
-                    self.copy_film(&card, layout);
+                    self.copy(Copy::Film(card.id, layout));
                 }
             }
-            "fit" => self.ask_about_size(id),
+            "fit" => {
+                let viewed = ["clip", "editor"].contains(&self.place().view.as_str());
+                if let Some(card) = card {
+                    self.copy_once(pair::copy(&card, id, viewed));
+                }
+            }
+            "keep-size" => self.send(Command::KeepSize(whole)),
             "frame" => self.save_frame(),
             "gif" => self.ask_about_gif(),
             "trim-subject" => {
                 self.ui.global::<App>().set_dialog(SharedString::default());
-                if let Some(id) = std::mem::take(&mut self.subject).pop() {
+                if let Some(id) = self.copying.long.take() {
                     self.go(Place::new("editor", &id));
                 }
             }
@@ -1679,19 +1723,9 @@ impl Gui {
         match pair::copy(&card, id, false) {
             // A link leads to one file.
             Copy::Both(id) if link => self.share_file(&id),
-            Copy::Both(_) => self.copy_both(&card),
             Copy::One(id) => self.share_file(&id),
+            both => self.copy(both),
         }
-    }
-
-    /// This file as it is on the disk, whatever a link could do.
-    fn prepare_one(&mut self, clip: Option<&ClipRecord>) {
-        let Some(c) = clip else { return };
-        if c.edit.is_some() {
-            let text = tr!("Preparing the file. It is copied by itself.");
-            self.toast("info", text, None);
-        }
-        self.send(Command::PrepareFile(c.id.clone()));
     }
 
     /// One file: a picture, a link or the clip that is on the screen.
@@ -1711,7 +1745,7 @@ impl Gui {
             }
             self.send(Command::ShareClip(id.into()));
         } else {
-            self.prepare_one(Some(&c));
+            self.copy(Copy::One(c.id));
         }
     }
 
@@ -1869,11 +1903,7 @@ impl Gui {
                     self.copy_gif(id);
                 }
             }
-            "fit" => {
-                if let Some(id) = subject.into_iter().next() {
-                    self.copy_limited(id);
-                }
-            }
+            "fit" => self.accept_size(),
             _ => {}
         }
     }
@@ -2536,6 +2566,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         window_look: None,
         subject: Vec::new(),
         clipboard: None,
+        copying: fit::Copying::default(),
     };
     let background = background && gui.starts_hidden();
     gui.set_volume();

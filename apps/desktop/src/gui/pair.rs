@@ -4,7 +4,6 @@ use medalcraft_core::{
     edit::{ClipEdit, Layout, MIN_LENGTH_MS},
     library::{ClipPatch, ClipRecord},
 };
-use medalcraft_engine::Command;
 use slint::ComponentHandle;
 use std::path::PathBuf;
 
@@ -15,6 +14,8 @@ pub enum Copy {
     One(String),
     /// Both files of the card.
     Both(String),
+    /// One film of both.
+    Film(String, Layout),
 }
 
 /// Whoever watches or edits one of the pictures copies that one. On a card none is shown, so
@@ -59,6 +60,13 @@ impl Copied {
             }
             Self::Film => tr!("Copied one film with both screens. Paste it in a chat with Ctrl+V."),
         }
+    }
+}
+
+fn size_used(megabytes: u32) -> String {
+    match megabytes {
+        0 => tr!("No size limit.").into(),
+        mb => tr!("Size limit: {limit} MB.", limit = mb),
     }
 }
 
@@ -210,6 +218,7 @@ impl Gui {
         self.ui.global::<super::Player>().set_has_frame(shown);
         self.viewer.start_at(at as f64 / 1000.0, playing);
         self.show_position();
+        self.hold_clip();
         self.refresh_open_clip();
     }
 
@@ -250,27 +259,14 @@ impl Gui {
         }
     }
 
-    pub(super) fn copy_both(&mut self, card: &ClipRecord) {
-        if card.files().any(|c| c.edit.is_some()) {
-            let text = tr!("Preparing the files. They are copied by themselves.");
-            self.toast("info", text, None);
-        }
-        self.send(Command::PrepareBoth(card.id.clone()));
-    }
-
-    pub(super) fn copy_film(&mut self, card: &ClipRecord, layout: Layout) {
-        let text = tr!("Preparing the film. It is copied by itself.");
-        self.toast("info", text, None);
-        self.send(Command::PrepareFilm {
-            id: card.id.clone(),
-            layout,
-        });
-    }
-
-    pub(super) fn copied(&mut self, files: &[PathBuf], what: Copied) {
+    /// `megabytes` is the limit that was used, for files that have one.
+    pub(super) fn copied(&mut self, files: &[PathBuf], what: Copied, megabytes: Option<u32>) {
         let names: Vec<_> = files.iter().map(|f| f.to_string_lossy()).collect();
         if self.clipboard(&names.join("\n"), |c| c.set().file_list(files)) {
-            self.toast("ok", what.text(), None);
+            let size = megabytes.map(size_used);
+            let text = [Some(what.text().to_owned()), size];
+            let text: Vec<String> = text.into_iter().flatten().collect();
+            self.toast("ok", &text.join(" "), None);
         }
     }
 }
@@ -324,6 +320,8 @@ mod tests {
         assert!(Copied::Game.text().contains("the game"));
         assert!(Copied::Second.text().contains("the second screen"));
         assert!(Copied::Both.text().contains("both"));
+        assert_eq!(size_used(20), "Size limit: 20 MB.");
+        assert_eq!(size_used(0), "No size limit.");
     }
 
     #[test]

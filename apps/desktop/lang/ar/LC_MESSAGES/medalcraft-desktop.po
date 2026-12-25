@@ -1367,9 +1367,6 @@ msgstr "نسخ كفيديو واحد: جنبًا إلى جنب"
 msgid "Copy one film: one above the other"
 msgstr "نسخ كفيديو واحد: واحدة فوق الأخرى"
 
-msgid "Copy the game with a size limit"
-msgstr "نسخ اللعبة بحجم محدود"
-
 msgid "Picture, V switches"
 msgstr "الصورة، V للتبديل"
 
@@ -1631,3 +1628,95 @@ msgstr "لا يوجد شيء من الشاشة الثانية لحفظه."
 
 msgid "There is nothing from the second screen, so the game was saved."
 msgstr "لا يوجد شيء من الشاشة الثانية، لذلك حُفظت اللعبة."
+
+msgctxt "size"
+msgid "Custom"
+msgstr "مخصص"
+
+msgid "Size in MB"
+msgstr "الحجم بالميغابايت"
+
+msgid "Remember and don't ask again"
+msgstr "تذكّر الاختيار دون السؤال مجددًا"
+
+msgid "You can change this in Settings → Storage."
+msgstr "يمكن تغيير ذلك في الإعدادات → التخزين."
+
+msgid "Enter a whole number from {from} to {to}."
+msgstr "أدخل عددًا صحيحًا من {from} إلى {to}."
+
+msgid "Size limit: {limit} MB."
+msgstr "حد الحجم: {limit} MB."
+
+msgid "No size limit."
+msgstr "بلا حد للحجم."
+
+msgid "Each of the two files stays below {limit} MB."
+msgstr "كل من الملفين يبقى أقل من {limit} MB."
+
+msgid "The game: {note}"
+msgstr "اللعبة: {note}"
+
+msgid "The second screen: {note}"
+msgstr "الشاشة الثانية: {note}"
+
+msgid "Copy both files with a size limit"
+msgstr "نسخ الملفين بحجم محدود"
+
+msgid "Shrinking {percent}%"
+msgstr "جارٍ التصغير {percent}%"
+
+msgid "Waiting to shrink"
+msgstr "بانتظار التصغير"
+
+msgid "Keep the full size"
+msgstr "الاحتفاظ بالحجم الكامل"
+
+msgid "Not made smaller, the clip stays as it was: {why}"
+msgstr "لم يتم التصغير، ويبقى المقطع كما كان: {why}"
+
+msgid "The file with the game was not prepared: {why}"
+msgstr "لم يتم تجهيز ملف اللعبة: {why}"
+
+msgid "The file with the second screen was not prepared: {why}"
+msgstr "لم يتم تجهيز ملف الشاشة الثانية: {why}"
+
+msgid "Size of copied files"
+msgstr "حجم الملفات المنسوخة"
+
+msgid "Used when you copy a clip. In the menu of a clip you can choose another size for one time."
+msgstr "يُستخدم عند نسخ مقطع. يمكن اختيار حجم آخر لمرة واحدة من قائمة المقطع."
+
+msgid "Ask every time"
+msgstr "السؤال في كل مرة"
+
+msgid "Make new clips smaller"
+msgstr "تصغير المقاطع الجديدة"
+
+msgid "New clips are replaced in the background with files up to this size. The lost quality cannot be brought back. Long recordings, screenshots and imported videos stay as they are."
+msgstr "تُستبدل المقاطع الجديدة في الخلفية بملفات لا تتجاوز هذا الحجم. لا يمكن استعادة الجودة المفقودة. تبقى التسجيلات الطويلة ولقطات الشاشة والفيديوهات المستوردة كما هي."
+
+msgctxt "size"
+msgid "Off"
+msgstr "إيقاف"
+
+msgid "Make them smaller also during games"
+msgstr "التصغير أثناء الألعاب أيضًا"
+
+msgid "Off: the work waits until no game is running. On: the game may run slower."
+msgstr "إيقاف: ينتظر العمل حتى لا تكون هناك لعبة قيد التشغيل. تشغيل: قد تصبح اللعبة أبطأ."
+
+msgid "File size"
+msgstr "حجم الملف"
+
+msgid "Best quality, the file may be large."
+msgstr "أفضل جودة، وقد يكون الملف كبيرًا."
+
+msgid "The file stays below {limit} MB."
+msgstr "يبقى الملف أقل من {limit} MB."
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "هذا المقطع ضمن الحد دون فقدان الجودة."
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "مدة هذا المقطع {length}. مع {limit} MB تكون الصورة واضحة حتى {longest}. قصّر المقطع أو اختر حدًا أكبر."

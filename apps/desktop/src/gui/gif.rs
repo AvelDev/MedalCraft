@@ -1,11 +1,11 @@
 //! A few seconds of a clip as a GIF: the choice in the dialog and what it covers.
 use super::{Gif, Gui, MainWindow, lang::tr, text, with};
+use crate::form;
 use medalcraft_core::edit::{ClipEdit, MIN_LENGTH_MS};
 use medalcraft_engine::Command;
 use slint::ComponentHandle;
 
 const SECONDS: [u64; 3] = [3, 5, 10];
-const LIMITS: [u32; 3] = [10, 25, 50];
 
 fn chosen<T: Copy>(all: &[T], i: i32) -> T {
     let i = usize::try_from(i).unwrap_or(0);
@@ -44,16 +44,26 @@ impl Gui {
             start = shown(start),
             end = shown(end)
         );
-        self.ui.global::<Gif>().set_note(note.into());
+        let error = self.gif_size().is_none().then(text::wrong_size);
+        let gif = self.ui.global::<Gif>();
+        gif.set_note(note.into());
+        gif.set_error(error.unwrap_or_default().into());
+    }
+
+    fn gif_size(&self) -> Option<u32> {
+        let gif = self.ui.global::<Gif>();
+        form::size_at(gif.get_limit(), &gif.get_own()).filter(|mb| *mb > 0)
     }
 
     /// The dialog has been accepted.
     pub(super) fn copy_gif(&mut self, id: String) {
+        let Some(megabytes) = self.gif_size() else {
+            return;
+        };
         let (start_ms, end_ms) = self.gif_part();
         if self.editing_id().as_ref() == Some(&id) {
             self.finish_edit("save");
         }
-        let megabytes = chosen(&LIMITS, self.ui.global::<Gif>().get_limit());
         self.send(Command::PrepareGif {
             id,
             start_ms,

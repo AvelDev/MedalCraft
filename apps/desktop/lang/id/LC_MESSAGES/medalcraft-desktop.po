@@ -1342,9 +1342,6 @@ msgstr "Salin satu video: berdampingan"
 msgid "Copy one film: one above the other"
 msgstr "Salin satu video: atas dan bawah"
 
-msgid "Copy the game with a size limit"
-msgstr "Salin game dengan batas ukuran"
-
 msgid "Picture, V switches"
 msgstr "Gambar, V untuk beralih"
 
@@ -1606,3 +1603,95 @@ msgstr "Tidak ada apa pun dari layar kedua untuk disimpan."
 
 msgid "There is nothing from the second screen, so the game was saved."
 msgstr "Tidak ada apa pun dari layar kedua, jadi game yang disimpan."
+
+msgctxt "size"
+msgid "Custom"
+msgstr "Lainnya"
+
+msgid "Size in MB"
+msgstr "Ukuran dalam MB"
+
+msgid "Remember and don't ask again"
+msgstr "Ingat dan jangan tanya lagi"
+
+msgid "You can change this in Settings → Storage."
+msgstr "Anda dapat mengubahnya di Pengaturan → Penyimpanan."
+
+msgid "Enter a whole number from {from} to {to}."
+msgstr "Masukkan bilangan bulat dari {from} sampai {to}."
+
+msgid "Size limit: {limit} MB."
+msgstr "Batas ukuran: {limit} MB."
+
+msgid "No size limit."
+msgstr "Tanpa batas ukuran."
+
+msgid "Each of the two files stays below {limit} MB."
+msgstr "Masing-masing dari kedua file tetap di bawah {limit} MB."
+
+msgid "The game: {note}"
+msgstr "Game: {note}"
+
+msgid "The second screen: {note}"
+msgstr "Layar kedua: {note}"
+
+msgid "Copy both files with a size limit"
+msgstr "Salin kedua file dengan batas ukuran"
+
+msgid "Shrinking {percent}%"
+msgstr "Memperkecil {percent}%"
+
+msgid "Waiting to shrink"
+msgstr "Akan diperkecil"
+
+msgid "Keep the full size"
+msgstr "Pertahankan ukuran penuh"
+
+msgid "Not made smaller, the clip stays as it was: {why}"
+msgstr "Tidak diperkecil, klip tetap seperti semula: {why}"
+
+msgid "The file with the game was not prepared: {why}"
+msgstr "File game tidak disiapkan: {why}"
+
+msgid "The file with the second screen was not prepared: {why}"
+msgstr "File layar kedua tidak disiapkan: {why}"
+
+msgid "Size of copied files"
+msgstr "Ukuran file yang disalin"
+
+msgid "Used when you copy a clip. In the menu of a clip you can choose another size for one time."
+msgstr "Dipakai saat Anda menyalin klip. Di menu klip, Anda dapat memilih ukuran lain untuk satu kali."
+
+msgid "Ask every time"
+msgstr "Tanya setiap kali"
+
+msgid "Make new clips smaller"
+msgstr "Perkecil klip baru"
+
+msgid "New clips are replaced in the background with files up to this size. The lost quality cannot be brought back. Long recordings, screenshots and imported videos stay as they are."
+msgstr "Klip baru diganti di latar belakang dengan file hingga ukuran ini. Kualitas yang hilang tidak dapat dikembalikan. Rekaman panjang, tangkapan layar, dan video yang diimpor tetap seperti semula."
+
+msgctxt "size"
+msgid "Off"
+msgstr "Nonaktif"
+
+msgid "Make them smaller also during games"
+msgstr "Perkecil juga saat bermain game"
+
+msgid "Off: the work waits until no game is running. On: the game may run slower."
+msgstr "Nonaktif: pekerjaan menunggu sampai tidak ada game yang berjalan. Aktif: game mungkin berjalan lebih lambat."
+
+msgid "File size"
+msgstr "Ukuran file"
+
+msgid "Best quality, the file may be large."
+msgstr "Kualitas terbaik, file mungkin besar."
+
+msgid "The file stays below {limit} MB."
+msgstr "File tetap di bawah {limit} MB."
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "Klip ini muat dalam batas tanpa penurunan kualitas."
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "Klip ini berdurasi {length}. Dengan {limit} MB, gambar jelas hingga {longest}. Pangkas klip atau pilih batas yang lebih besar."

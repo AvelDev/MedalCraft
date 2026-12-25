@@ -17,11 +17,15 @@ export struct ClipItem {
     draft: bool,
     selected: bool,
     trashed: bool,
-    // disk | cloud | busy | error
+    // disk | cloud | busy | smaller | error
     status: string,
     status-text: string,
     // 0..1 while rendering or uploading, otherwise -1
     progress: float,
+    // A new clip that waits to be made smaller, or is made smaller now
+    shrinks: bool,
+    // 0..1 of that work, otherwise -1
+    smaller: float,
     // Has a second picture in its own file
     paired: bool,
     primary: string,
@@ -459,6 +463,13 @@ export global Form {
     in property <string> game-only-command;
     in property <string> second-only-command;
     callback copy-text(string);
+    // Size of copied files: 0 ask, 1 no limit, 2–5 offered sizes, 6 = `copy-own`
+    in-out property <int> copy-size;
+    in-out property <string> copy-own;
+    // Of new clips: 0 as they are, 1–4 offered sizes, 5 = `shrink-own`
+    in-out property <int> shrink-size;
+    in-out property <string> shrink-own;
+    in-out property <bool> shrink-in-games;
     in-out property <int> game-audio;
     // What the system needs for the sound of the game alone
     in property <string> game-audio-needs;

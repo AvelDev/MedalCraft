@@ -10,7 +10,7 @@ use super::{
 use crate::form::{self, FormValues};
 use chrono::Local;
 use medalcraft_core::{
-    config::{EncoderChoice, LANGUAGES, Settings, StorageSettings},
+    config::{EncoderChoice, LANGUAGES, Settings, SizeSettings, StorageSettings},
     detection::Unsure,
     hotkey::{Hotkey, HotkeyAction, HotkeyOwner},
     library::{ClipKind, ClipRecord},
@@ -200,6 +200,7 @@ impl Gui {
         f.set_second_fps(v.second_fps);
         f.set_second_resolution(v.second_resolution);
         f.set_second_bitrate(v.second_bitrate_mbps);
+        self.show_sizes();
         f.set_limit(v.limit);
         f.set_auto_delete(v.auto_delete);
         f.set_trash_days(v.trash_days);
@@ -235,6 +236,36 @@ impl Gui {
         f.set_error(SharedString::default());
         f.set_dirty(false);
         self.refresh_storage();
+    }
+
+    fn show_sizes(&self) {
+        let v = form::from_settings(&self.settings, &self.microphones, self.displays);
+        let f = self.ui.global::<Form>();
+        f.set_copy_size(v.copy_size);
+        f.set_copy_own(v.copy_own.into());
+        f.set_shrink_size(v.shrink_size);
+        f.set_shrink_own(v.shrink_own.into());
+        f.set_shrink_in_games(v.shrink_in_games);
+    }
+
+    /// The dialog of copying remembers at once; other changes in the form keep waiting.
+    pub(super) fn save_sizes(&mut self, change: impl FnOnce(&mut SizeSettings)) {
+        let mut updated = self.settings.clone();
+        change(&mut updated.sizes);
+        if updated == self.settings {
+            return;
+        }
+        if let Err(e) = settings_io::save(&self.config_path, &updated) {
+            let text = tr!("Not saved: {why}", why = text::translate(&e.to_string()));
+            self.problem(&text);
+            return;
+        }
+        let shown = updated.sizes.copy_mb != self.settings.sizes.copy_mb;
+        self.settings = updated.clone();
+        self.send(Command::ReloadSettings(Box::new(updated)));
+        if shown {
+            self.show_sizes();
+        }
     }
 
     /// Names of what can be chosen, without touching the choices.
@@ -317,6 +348,11 @@ impl Gui {
             second_bitrate_mbps: f.get_second_bitrate(),
             second_choice: second.choice.clone(),
             second_games: second.games.clone(),
+            copy_size: f.get_copy_size(),
+            copy_own: f.get_copy_own().to_string(),
+            shrink_size: f.get_shrink_size(),
+            shrink_own: f.get_shrink_own().to_string(),
+            shrink_in_games: f.get_shrink_in_games(),
             limit: f.get_limit(),
             auto_delete: f.get_auto_delete(),
             trash_days: f.get_trash_days(),
@@ -366,7 +402,8 @@ impl Gui {
             let clip = s.clips.iter().find(|c| c.id == id);
             let same = |file: &str| file == id || clip.is_some_and(|c| c.file(file).is_some());
             let mut uploads = s.cloud.uploads.iter().filter(|u| u.is_active());
-            s.renders.iter().any(|r| same(&r.clip_id)) || uploads.any(|u| same(&u.clip_id))
+            let mut works = s.renders.iter().chain(&s.shrinking);
+            works.any(|r| same(&r.clip_id)) || uploads.any(|u| same(&u.clip_id))
         })
     }
 
@@ -484,6 +521,20 @@ impl Gui {
                 "The shortcut {hotkey} is set for two actions.",
                 hotkey = hotkey
             );
+            self.ui.global::<Form>().set_error(text.into());
+            return;
+        }
+        let of_copies = SizeSettings {
+            shrink_mb: 0,
+            ..updated.sizes.clone()
+        };
+        if updated.sizes.validate().is_err() {
+            let what = if of_copies.validate().is_err() {
+                tr!("Size of copied files")
+            } else {
+                tr!("Make new clips smaller")
+            };
+            let text = format!("{what}: {}", text::wrong_size());
             self.ui.global::<Form>().set_error(text.into());
             return;
         }

@@ -1,8 +1,8 @@
 //! Mapping between `Settings` and the settings form (indices of combo boxes etc.).
 //! Pure code so it is unit-tested without building the GUI.
 use medalcraft_core::config::{
-    AudioSettings, CloseAction, CodecChoice, EncoderChoice, GameAudio, OverlayPlace, SaveScreens,
-    SecondChoice, SecondGame, Settings, TargetMode, Trigger, VoiceAudio,
+    AudioSettings, CloseAction, CodecChoice, EncoderChoice, GameAudio, OverlayPlace, SIZE_RANGE,
+    SIZES, SaveScreens, SecondChoice, SecondGame, Settings, TargetMode, Trigger, VoiceAudio,
 };
 use std::path::PathBuf;
 
@@ -33,6 +33,13 @@ pub struct FormValues {
     /// Changed through `gui::second`, which knows the monitors.
     pub second_choice: SecondChoice,
     pub second_games: Vec<SecondGame>,
+    /// Of copied files: 0 ask, 1 no limit, the offered sizes, then `copy_own`.
+    pub copy_size: i32,
+    pub copy_own: String,
+    /// Of new clips: 0 as they are, the offered sizes, then `shrink_own`.
+    pub shrink_size: i32,
+    pub shrink_own: String,
+    pub shrink_in_games: bool,
     pub limit: i32,
     pub auto_delete: bool,
     pub trash_days: i32,
@@ -115,6 +122,34 @@ fn offered(items: &[u32], value: u32) -> i32 {
         .unwrap_or(items.len()) as i32
 }
 
+/// Refused when the settings are saved.
+const NO_SIZE: u32 = u32::MAX;
+
+/// A size in megabytes written by hand.
+pub fn own_size(text: &str) -> Option<u32> {
+    let size = text.trim().parse().ok()?;
+    SIZE_RANGE.contains(&size).then_some(size)
+}
+
+/// Place of a size among: no limit, the offered ones, another one with its text.
+pub fn size_place(megabytes: u32) -> (i32, String) {
+    if megabytes == 0 {
+        return (0, String::new());
+    }
+    match SIZES.iter().position(|s| *s == megabytes) {
+        Some(i) => (i as i32 + 1, String::new()),
+        None => (SIZES.len() as i32 + 1, megabytes.to_string()),
+    }
+}
+
+/// The other way round; `None` when the text is not a size.
+pub fn size_at(index: i32, own: &str) -> Option<u32> {
+    match usize::try_from(index).unwrap_or(0) {
+        0 => Some(0),
+        i => SIZES.get(i - 1).copied().or_else(|| own_size(own)),
+    }
+}
+
 /// What the settings do about the conversation. The one that decides by itself has no place
 /// in the form, so it is shown as what it decides.
 fn voice(s: &AudioSettings) -> i32 {
@@ -150,6 +185,8 @@ pub fn from_settings(
             .position(|(id, name)| id == mic || name == mic)
             .map_or(1, |i| i as i32 + 2)
     };
+    let (copy_size, copy_own) = s.sizes.copy_mb.map_or((-1, String::new()), size_place);
+    let (shrink_size, shrink_own) = size_place(s.sizes.shrink_mb);
     FormValues {
         trigger: index_of(
             &[Trigger::Games, Trigger::Always, Trigger::Manual],
@@ -191,6 +228,11 @@ pub fn from_settings(
         second_bitrate_mbps: clamp_i32(s.second.bitrate.div_ceil(1_000_000)),
         second_choice: s.second.choice.clone(),
         second_games: s.second.games.clone(),
+        copy_size: copy_size + 1,
+        copy_own,
+        shrink_size,
+        shrink_own,
+        shrink_in_games: s.sizes.shrink_during_games,
         limit: offered(&LIMITS, s.storage.limit_gb),
         auto_delete: s.storage.auto_delete,
         trash_days: offered(&TRASH_DAYS, s.storage.trash_days),
@@ -281,6 +323,10 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.second.bitrate = to_u32(f.second_bitrate_mbps).saturating_mul(1_000_000);
     s.second.choice = f.second_choice.clone();
     s.second.games.clone_from(&f.second_games);
+    s.sizes.copy_mb =
+        (f.copy_size > 0).then(|| size_at(f.copy_size - 1, &f.copy_own).unwrap_or(NO_SIZE));
+    s.sizes.shrink_mb = size_at(f.shrink_size, &f.shrink_own).unwrap_or(NO_SIZE);
+    s.sizes.shrink_during_games = f.shrink_in_games;
     s.storage.limit_gb = pick(&LIMITS, f.limit, s.storage.limit_gb);
     s.storage.auto_delete = f.auto_delete;
     s.storage.trash_days = pick(&TRASH_DAYS, f.trash_days, s.storage.trash_days);
@@ -377,6 +423,9 @@ mod tests {
         s.second.choice.source = SecondSource::Monitor;
         s.second.choice.monitor = "ABC1234#1".into();
         s.second.set_game("gra.exe", Some(SecondChoice::default()));
+        s.sizes.copy_mb = Some(20);
+        s.sizes.shrink_mb = 33;
+        s.sizes.shrink_during_games = true;
         s.storage.limit_gb = 50;
         s.storage.auto_delete = true;
         s.storage.trash_days = 7;
@@ -389,6 +438,43 @@ mod tests {
         assert_eq!((f.resolution, f.game_audio, f.microphone), (0, 2, 3));
         let back = to_settings(&Settings::default(), &f, &mics());
         assert_eq!(back, s);
+    }
+
+    #[test]
+    fn sizes_of_files_are_offered_or_written_by_hand() {
+        let mut s = Settings::default();
+        let shown = |s: &Settings| {
+            let f = from_settings(s, &[], 1);
+            assert_eq!(&to_settings(s, &f, &[]), s);
+            (f.copy_size, f.copy_own, f.shrink_size, f.shrink_own)
+        };
+        let of = |copy, own: &str, shrink, other: &str| (copy, own.into(), shrink, other.into());
+        assert_eq!(
+            shown(&s),
+            of(0, "", 0, ""),
+            "ask, and leave new clips alone"
+        );
+        for (size, place) in [(0, 0), (10, 1), (20, 2), (25, 3), (50, 4)] {
+            (s.sizes.copy_mb, s.sizes.shrink_mb) = (Some(size), size);
+            assert_eq!(shown(&s), of(place + 1, "", place, ""));
+        }
+        (s.sizes.copy_mb, s.sizes.shrink_mb) = (Some(8), 100);
+        assert_eq!(shown(&s), of(6, "8", 5, "100"));
+
+        // Back to the question; the last choice of the dialog is not lost.
+        s.sizes.last_mb = 8;
+        let mut f = from_settings(&s, &[], 1);
+        f.copy_size = 0;
+        let back = to_settings(&s, &f, &[]);
+        assert_eq!((back.sizes.copy_mb, back.sizes.last_mb), (None, 8));
+
+        for wrong in ["", "0", "-3", "2.5", "10 MB", "4001", "99999999999"] {
+            assert_eq!(own_size(wrong), None, "{wrong}");
+            f.copy_size = 6;
+            f.copy_own = wrong.into();
+            assert!(to_settings(&s, &f, &[]).sizes.validate().is_err());
+        }
+        assert_eq!((own_size(" 1 "), own_size("4000")), (Some(1), Some(4000)));
     }
 
     #[test]

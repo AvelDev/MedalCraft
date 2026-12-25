@@ -1352,9 +1352,6 @@ msgstr "Одним видео: рядом"
 msgid "Copy one film: one above the other"
 msgstr "Одним видео: один над другим"
 
-msgid "Copy the game with a size limit"
-msgstr "Копировать игру с ограничением размера"
-
 msgid "Picture, V switches"
 msgstr "Изображение, V переключает"
 
@@ -1616,3 +1613,95 @@ msgstr "Со второго экрана нечего сохранять."
 
 msgid "There is nothing from the second screen, so the game was saved."
 msgstr "Со второго экрана ничего нет, поэтому сохранена игра."
+
+msgctxt "size"
+msgid "Custom"
+msgstr "Другой"
+
+msgid "Size in MB"
+msgstr "Размер в МБ"
+
+msgid "Remember and don't ask again"
+msgstr "Запомнить и больше не спрашивать"
+
+msgid "You can change this in Settings → Storage."
+msgstr "Это можно изменить в разделе Настройки → Хранилище."
+
+msgid "Enter a whole number from {from} to {to}."
+msgstr "Введите целое число от {from} до {to}."
+
+msgid "Size limit: {limit} MB."
+msgstr "Ограничение размера: {limit} МБ."
+
+msgid "No size limit."
+msgstr "Без ограничения размера."
+
+msgid "Each of the two files stays below {limit} MB."
+msgstr "Каждый из двух файлов будет меньше {limit} МБ."
+
+msgid "The game: {note}"
+msgstr "Игра: {note}"
+
+msgid "The second screen: {note}"
+msgstr "Второй экран: {note}"
+
+msgid "Copy both files with a size limit"
+msgstr "Копировать оба файла с ограничением размера"
+
+msgid "Shrinking {percent}%"
+msgstr "Уменьшение {percent}%"
+
+msgid "Waiting to shrink"
+msgstr "Будет уменьшен"
+
+msgid "Keep the full size"
+msgstr "Оставить полный размер"
+
+msgid "Not made smaller, the clip stays as it was: {why}"
+msgstr "Не уменьшен, клип остался прежним: {why}"
+
+msgid "The file with the game was not prepared: {why}"
+msgstr "Файл с игрой не подготовлен: {why}"
+
+msgid "The file with the second screen was not prepared: {why}"
+msgstr "Файл со вторым экраном не подготовлен: {why}"
+
+msgid "Size of copied files"
+msgstr "Размер копируемых файлов"
+
+msgid "Used when you copy a clip. In the menu of a clip you can choose another size for one time."
+msgstr "Используется при копировании клипа. В меню клипа можно один раз выбрать другой размер."
+
+msgid "Ask every time"
+msgstr "Спрашивать каждый раз"
+
+msgid "Make new clips smaller"
+msgstr "Уменьшать новые клипы"
+
+msgid "New clips are replaced in the background with files up to this size. The lost quality cannot be brought back. Long recordings, screenshots and imported videos stay as they are."
+msgstr "Новые клипы в фоне заменяются файлами не больше этого размера. Потерянное качество вернуть нельзя. Длинные записи, снимки экрана и импортированные видео остаются без изменений."
+
+msgctxt "size"
+msgid "Off"
+msgstr "Выключено"
+
+msgid "Make them smaller also during games"
+msgstr "Уменьшать и во время игры"
+
+msgid "Off: the work waits until no game is running. On: the game may run slower."
+msgstr "Выключено: работа ждёт, пока не останется запущенных игр. Включено: игра может работать медленнее."
+
+msgid "File size"
+msgstr "Размер файла"
+
+msgid "Best quality, the file may be large."
+msgstr "Лучшее качество, файл может быть большим."
+
+msgid "The file stays below {limit} MB."
+msgstr "Файл будет меньше {limit} МБ."
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "Этот клип укладывается в ограничение без потери качества."
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "Этот клип длится {length}. При {limit} МБ изображение чёткое до {longest}. Обрежьте клип или выберите большее ограничение."

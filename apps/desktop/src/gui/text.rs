@@ -4,7 +4,7 @@ use chrono::{DateTime, Datelike, Local, NaiveDate, TimeZone};
 use medalcraft_core::{
     audio::{NO_GAME_SOUND, NO_VOICE_TRACK, VOICE_IN_GAME},
     community::CommunityError,
-    config::{Settings, StorageSettings},
+    config::{SIZE_RANGE, Settings, StorageSettings},
     detection::Evidence,
     hotkey::{HotkeyAction, HotkeyOwner},
     library::{ClipKind, ClipRecord},
@@ -57,6 +57,15 @@ pub fn limit(gb: u32) -> String {
         0 => tr!("No limit").into(),
         gb => format!("{gb} GB"),
     }
+}
+
+/// Why a size written by hand cannot be used.
+pub fn wrong_size() -> String {
+    tr!(
+        "Enter a whole number from {from} to {to}.",
+        from = SIZE_RANGE.start(),
+        to = SIZE_RANGE.end()
+    )
 }
 
 /// After “after”: some languages need another form there.
@@ -562,6 +571,18 @@ pub fn translate(message: &str) -> String {
         (
             "cannot prepare the clip: ",
             text_id!("The clip was not prepared: {why}"),
+        ),
+        (
+            "cannot prepare the file with the game: ",
+            text_id!("The file with the game was not prepared: {why}"),
+        ),
+        (
+            "cannot prepare the file with the second screen: ",
+            text_id!("The file with the second screen was not prepared: {why}"),
+        ),
+        (
+            "cannot make smaller ",
+            text_id!("Not made smaller, the clip stays as it was: {why}"),
         ),
         (
             "cannot create the link: ",

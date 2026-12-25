@@ -40,6 +40,7 @@ pub(crate) enum Purpose {
 pub(crate) struct Together {
     game: (String, Option<PathBuf>),
     second: (String, Option<PathBuf>),
+    megabytes: u32,
 }
 
 pub(crate) struct Render {
@@ -63,6 +64,7 @@ pub(crate) enum Job {
     Prepared {
         clip_id: String,
         purpose: Purpose,
+        megabytes: u32,
         result: Result<PathBuf>,
     },
     Linked {
@@ -295,6 +297,7 @@ impl Engine {
         self.together.push(Together {
             game: (game.id.clone(), None),
             second: (second.id.clone(), None),
+            megabytes,
         });
         self.prepare_within(&game.id, Purpose::Both, megabytes);
         self.prepare_within(&second.id, Purpose::Both, megabytes);
@@ -315,6 +318,7 @@ impl Engine {
                     clip_id,
                     game,
                     second,
+                    megabytes: t.megabytes,
                 });
             }
         }
@@ -369,6 +373,7 @@ impl Engine {
                 .send(Job::Prepared {
                     clip_id: game.id,
                     purpose: Purpose::Film,
+                    megabytes,
                     result: made.map(|c| c.path),
                 })
                 .await;
@@ -407,6 +412,7 @@ impl Engine {
                     .send(Job::Prepared {
                         clip_id,
                         purpose,
+                        megabytes,
                         result,
                     })
                     .await;
@@ -430,6 +436,7 @@ impl Engine {
                 .send(Job::Prepared {
                     clip_id,
                     purpose,
+                    megabytes,
                     result,
                 })
                 .await;
@@ -463,8 +470,11 @@ impl Engine {
         destination.set_file_name(name);
         let clip_id = clip.id.clone();
         if destination.is_file() {
-            let path = destination;
-            self.emit(EngineEvent::FileReady { clip_id, path });
+            self.emit(EngineEvent::FileReady {
+                clip_id,
+                path: destination,
+                megabytes,
+            });
             return;
         }
         if let Some(Err(e)) = destination.parent().map(std::fs::create_dir_all) {
@@ -481,6 +491,7 @@ impl Engine {
                 .send(Job::Prepared {
                     clip_id,
                     purpose,
+                    megabytes,
                     result,
                 })
                 .await;
@@ -586,16 +597,25 @@ impl Engine {
             Job::Prepared {
                 clip_id,
                 purpose,
+                megabytes,
                 result,
             } => {
                 self.renders.retain(|r| r.clip_id != clip_id);
                 match (purpose, result) {
                     (Purpose::File, Ok(path)) => {
-                        self.emit(EngineEvent::FileReady { clip_id, path });
+                        self.emit(EngineEvent::FileReady {
+                            clip_id,
+                            path,
+                            megabytes,
+                        });
                     }
                     (Purpose::Both, Ok(path)) => self.one_of_both(&clip_id, path),
                     (Purpose::Film, Ok(path)) => {
-                        self.emit(EngineEvent::FilmReady { clip_id, path });
+                        self.emit(EngineEvent::FilmReady {
+                            clip_id,
+                            path,
+                            megabytes,
+                        });
                     }
                     (Purpose::Upload, Ok(path)) => self.enqueue(&clip_id, path).await,
                     (_, Err(e)) => {

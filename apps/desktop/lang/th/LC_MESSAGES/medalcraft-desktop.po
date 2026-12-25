@@ -1342,9 +1342,6 @@ msgstr "คัดลอกเป็นวิดีโอเดียว: วา�
 msgid "Copy one film: one above the other"
 msgstr "คัดลอกเป็นวิดีโอเดียว: วางบนล่าง"
 
-msgid "Copy the game with a size limit"
-msgstr "คัดลอกเกมแบบจำกัดขนาด"
-
 msgid "Picture, V switches"
 msgstr "ภาพ กด V เพื่อสลับ"
 
@@ -1606,3 +1603,95 @@ msgstr "ไม่มีอะไรจากจอที่สองให้บ
 
 msgid "There is nothing from the second screen, so the game was saved."
 msgstr "ไม่มีอะไรจากจอที่สอง จึงบันทึกเกมแทน"
+
+msgctxt "size"
+msgid "Custom"
+msgstr "กำหนดเอง"
+
+msgid "Size in MB"
+msgstr "ขนาดเป็น MB"
+
+msgid "Remember and don't ask again"
+msgstr "จำไว้และไม่ต้องถามอีก"
+
+msgid "You can change this in Settings → Storage."
+msgstr "คุณเปลี่ยนได้ใน ตั้งค่า → พื้นที่จัดเก็บ"
+
+msgid "Enter a whole number from {from} to {to}."
+msgstr "ใส่จำนวนเต็มตั้งแต่ {from} ถึง {to}"
+
+msgid "Size limit: {limit} MB."
+msgstr "จำกัดขนาด: {limit} MB"
+
+msgid "No size limit."
+msgstr "ไม่จำกัดขนาด"
+
+msgid "Each of the two files stays below {limit} MB."
+msgstr "แต่ละไฟล์จากสองไฟล์จะไม่เกิน {limit} MB"
+
+msgid "The game: {note}"
+msgstr "เกม: {note}"
+
+msgid "The second screen: {note}"
+msgstr "จอที่สอง: {note}"
+
+msgid "Copy both files with a size limit"
+msgstr "คัดลอกทั้งสองไฟล์แบบจำกัดขนาด"
+
+msgid "Shrinking {percent}%"
+msgstr "กำลังย่อ {percent}%"
+
+msgid "Waiting to shrink"
+msgstr "รอการย่อ"
+
+msgid "Keep the full size"
+msgstr "เก็บขนาดเต็มไว้"
+
+msgid "Not made smaller, the clip stays as it was: {why}"
+msgstr "ไม่ได้ย่อ คลิปยังเหมือนเดิม: {why}"
+
+msgid "The file with the game was not prepared: {why}"
+msgstr "เตรียมไฟล์เกมไม่สำเร็จ: {why}"
+
+msgid "The file with the second screen was not prepared: {why}"
+msgstr "เตรียมไฟล์จอที่สองไม่สำเร็จ: {why}"
+
+msgid "Size of copied files"
+msgstr "ขนาดของไฟล์ที่คัดลอก"
+
+msgid "Used when you copy a clip. In the menu of a clip you can choose another size for one time."
+msgstr "ใช้เมื่อคุณคัดลอกคลิป ในเมนูของคลิปคุณเลือกขนาดอื่นสำหรับครั้งเดียวได้"
+
+msgid "Ask every time"
+msgstr "ถามทุกครั้ง"
+
+msgid "Make new clips smaller"
+msgstr "ย่อคลิปใหม่"
+
+msgid "New clips are replaced in the background with files up to this size. The lost quality cannot be brought back. Long recordings, screenshots and imported videos stay as they are."
+msgstr "คลิปใหม่จะถูกแทนที่ในเบื้องหลังด้วยไฟล์ที่ไม่เกินขนาดนี้ คุณภาพที่เสียไปกู้คืนไม่ได้ การบันทึกแบบยาว ภาพหน้าจอ และวิดีโอที่นำเข้าจะคงเดิม"
+
+msgctxt "size"
+msgid "Off"
+msgstr "ปิด"
+
+msgid "Make them smaller also during games"
+msgstr "ย่อระหว่างเล่นเกมด้วย"
+
+msgid "Off: the work waits until no game is running. On: the game may run slower."
+msgstr "ปิด: งานจะรอจนกว่าจะไม่มีเกมทำงานอยู่ เปิด: เกมอาจทำงานช้าลง"
+
+msgid "File size"
+msgstr "ขนาดไฟล์"
+
+msgid "Best quality, the file may be large."
+msgstr "คุณภาพดีที่สุด ไฟล์อาจมีขนาดใหญ่"
+
+msgid "The file stays below {limit} MB."
+msgstr "ไฟล์จะไม่เกิน {limit} MB"
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "คลิปนี้อยู่ในขนาดที่จำกัดโดยไม่เสียคุณภาพ"
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "คลิปนี้ยาว {length} ที่ {limit} MB ภาพจะคมชัดได้ถึง {longest} ตัดคลิปให้สั้นหรือเลือกขนาดที่ใหญ่ขึ้น"

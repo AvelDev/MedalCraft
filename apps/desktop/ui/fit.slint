@@ -2,12 +2,18 @@
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App } from "state.slint";
-import { Txt, Seg, Btn } from "widgets.slint";
+import { Txt, SizePick, Switch, Btn } from "widgets.slint";
 
 export global Fit {
-    // 0 any, 1 = 10 MB, 2 = 25 MB, 3 = 50 MB
+    // As in `SizePick`
     in-out property <int> limit;
+    in-out property <string> own;
+    in-out property <bool> remember;
+    // Off for a size chosen for one time.
+    in property <bool> can-remember;
     in property <string> note;
+    // Why the size written by hand cannot be used
+    in property <string> error;
     // The clip would look too bad.
     in property <bool> too-long;
     // The limit or the number of tracks of sound in the file has changed.
@@ -16,6 +22,8 @@ export global Fit {
 
 export component SizeChoice inherits VerticalLayout {
     in property <int> tracks: 1;
+    callback picked();
+    callback accepted();
     spacing: 8px;
     changed tracks => { Fit.changed(self.tracks); }
     init => { Fit.changed(self.tracks); }
@@ -24,13 +32,20 @@ export component SizeChoice inherits VerticalLayout {
         font-size: 13px;
         color: T.tx2;
     }
-    Seg {
+    SizePick {
         title: @tr("File size");
-        model: [@tr("No limit"), "10 MB", "25 MB", "50 MB"];
         index <=> Fit.limit;
-        picked => { Fit.changed(root.tracks); }
+        own <=> Fit.own;
+        error: Fit.error;
+        picked => {
+            Fit.changed(root.tracks);
+            root.picked();
+        }
+        edited => { Fit.changed(root.tracks); }
+        accepted => { root.accepted(); }
+        escaped => { App.dialog = ""; }
     }
-    Txt {
+    if Fit.note != "": Txt {
         text: Fit.note;
         font-size: 13px;
         color: Fit.too-long ? T.warn : T.tx2;
@@ -40,5 +55,29 @@ export component SizeChoice inherits VerticalLayout {
         text: @tr("Trim the clip");
         icon: Icons.scissors;
         clicked => { App.act("trim-subject", ""); }
+    }
+}
+
+export component RememberSize inherits VerticalLayout {
+    spacing: 6px;
+    HorizontalLayout {
+        height: 30px;
+        Txt {
+            text: @tr("Remember and don't ask again");
+            horizontal-stretch: 1;
+        }
+        VerticalLayout {
+            alignment: center;
+            Switch {
+                label: @tr("Remember and don't ask again");
+                on <=> Fit.remember;
+            }
+        }
+    }
+    if Fit.remember: Txt {
+        text: @tr("You can change this in Settings → Storage.");
+        font-size: 13px;
+        color: T.tx2;
+        wrap: word-wrap;
     }
 }

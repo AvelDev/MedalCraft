@@ -1347,9 +1347,6 @@ msgstr "Isang video: magkatabi"
 msgid "Copy one film: one above the other"
 msgstr "Isang video: magkapatong"
 
-msgid "Copy the game with a size limit"
-msgstr "Kopyahin ang laro nang may limitasyon sa laki"
-
 msgid "Picture, V switches"
 msgstr "Larawan, V ang pampalit"
 
@@ -1611,3 +1608,95 @@ msgstr "Walang mase-save mula sa pangalawang screen."
 
 msgid "There is nothing from the second screen, so the game was saved."
 msgstr "Walang laman ang pangalawang screen, kaya ang laro ang na-save."
+
+msgctxt "size"
+msgid "Custom"
+msgstr "Iba pa"
+
+msgid "Size in MB"
+msgstr "Laki sa MB"
+
+msgid "Remember and don't ask again"
+msgstr "Tandaan at huwag nang magtanong"
+
+msgid "You can change this in Settings → Storage."
+msgstr "Mababago mo ito sa Mga setting → Storage."
+
+msgid "Enter a whole number from {from} to {to}."
+msgstr "Maglagay ng buong numero mula {from} hanggang {to}."
+
+msgid "Size limit: {limit} MB."
+msgstr "Limitasyon sa laki: {limit} MB."
+
+msgid "No size limit."
+msgstr "Walang limitasyon sa laki."
+
+msgid "Each of the two files stays below {limit} MB."
+msgstr "Mas mababa sa {limit} MB ang bawat isa sa dalawang file."
+
+msgid "The game: {note}"
+msgstr "Ang laro: {note}"
+
+msgid "The second screen: {note}"
+msgstr "Ang pangalawang screen: {note}"
+
+msgid "Copy both files with a size limit"
+msgstr "Kopyahin ang dalawang file nang may limitasyon sa laki"
+
+msgid "Shrinking {percent}%"
+msgstr "Pinaliliit {percent}%"
+
+msgid "Waiting to shrink"
+msgstr "Papaliitin pa"
+
+msgid "Keep the full size"
+msgstr "Panatilihin ang buong laki"
+
+msgid "Not made smaller, the clip stays as it was: {why}"
+msgstr "Hindi pinaliit, ganoon pa rin ang clip: {why}"
+
+msgid "The file with the game was not prepared: {why}"
+msgstr "Hindi naihanda ang file ng laro: {why}"
+
+msgid "The file with the second screen was not prepared: {why}"
+msgstr "Hindi naihanda ang file ng pangalawang screen: {why}"
+
+msgid "Size of copied files"
+msgstr "Laki ng mga kinopyang file"
+
+msgid "Used when you copy a clip. In the menu of a clip you can choose another size for one time."
+msgstr "Ginagamit kapag kumopya ka ng clip. Sa menu ng clip, puwede kang pumili ng ibang laki para sa isang beses."
+
+msgid "Ask every time"
+msgstr "Magtanong palagi"
+
+msgid "Make new clips smaller"
+msgstr "Paliitin ang mga bagong clip"
+
+msgid "New clips are replaced in the background with files up to this size. The lost quality cannot be brought back. Long recordings, screenshots and imported videos stay as they are."
+msgstr "Pinapalitan sa background ang mga bagong clip ng mga file na hanggang ganito ang laki. Hindi na maibabalik ang nawalang kalidad. Hindi magbabago ang mahahabang recording, mga screenshot at mga in-import na video."
+
+msgctxt "size"
+msgid "Off"
+msgstr "Naka-off"
+
+msgid "Make them smaller also during games"
+msgstr "Paliitin din habang naglalaro"
+
+msgid "Off: the work waits until no game is running. On: the game may run slower."
+msgstr "Naka-off: naghihintay hanggang walang tumatakbong laro. Naka-on: puwedeng bumagal ang laro."
+
+msgid "File size"
+msgstr "Laki ng file"
+
+msgid "Best quality, the file may be large."
+msgstr "Pinakamagandang kalidad, puwedeng malaki ang file."
+
+msgid "The file stays below {limit} MB."
+msgstr "Mas mababa sa {limit} MB ang file."
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "Kasya ang clip na ito sa limitasyon nang walang nawawalang kalidad."
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "{length} ang haba ng clip na ito. Sa {limit} MB, malinaw ang larawan hanggang {longest}. Paikliin ang clip o pumili ng mas malaking limitasyon."

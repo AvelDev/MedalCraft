@@ -756,6 +756,61 @@ export component Field inherits Rectangle {
     }
 }
 
+// The largest size of a file. `index`: 0 any, 1–4 offered sizes, 5 = `own`, in MB.
+export component SizePick inherits VerticalLayout {
+    in property <string> title;
+    // Without it the first choice, no limit, is not offered.
+    in property <bool> free: true;
+    in-out property <int> index;
+    in-out property <string> own;
+    in property <string> error;
+    callback picked();
+    callback edited();
+    callback accepted();
+    callback escaped();
+    property <int> first: free ? 0 : 1;
+    spacing: 8px;
+    frame := Rectangle {
+        height: 69px;
+        border-radius: T.r;
+        border-width: 1px;
+        border-color: T.line;
+        background: T.shell;
+        accessible-role: groupbox;
+        accessible-label: root.title;
+        for t[i] in [@tr("No limit"), "10 MB", "20 MB", "25 MB", "50 MB", @tr("size" => "Custom")]: SegItem {
+            property <int> at: i - root.first;
+            visible: self.at >= 0;
+            enabled: self.at >= 0;
+            x: 3px + mod(max(self.at, 0), 3) * (frame.width - 4px) / 3;
+            y: self.at < 3 ? 3px : 35px;
+            width: (frame.width - 10px) / 3;
+            height: 31px;
+            text: t;
+            checked: i == root.index;
+            clicked => {
+                root.index = i;
+                root.picked();
+            }
+        }
+    }
+    if root.index == 5: Field {
+        label: @tr("Size in MB");
+        placeholder: @tr("Size in MB");
+        text <=> root.own;
+        init => { self.focus(); }
+        edited => { root.edited(); }
+        accepted => { root.accepted(); }
+        escaped => { root.escaped(); }
+    }
+    if root.index == 5 && root.error != "": Txt {
+        text: root.error;
+        font-size: 13px;
+        color: T.warn;
+        wrap: word-wrap;
+    }
+}
+
 export component Empty inherits Rectangle {
     in property <image> icon;
     in property <string> title;

@@ -9,6 +9,28 @@ import { SecondSection } from "second.slint";
 import { AccountSection } from "account.slint";
 import { ReportSection, ReportPreview } from "report.slint";
 
+// A size from a list, or one written by hand when the last entry is chosen.
+component SizeSelect inherits VerticalLayout {
+    in property <string> title;
+    in property <[string]> model;
+    in-out property <int> index;
+    in-out property <string> own;
+    spacing: 8px;
+    Select {
+        title: root.title;
+        model: root.model;
+        index <=> root.index;
+        picked => { Form.changed(); }
+    }
+    if root.index == root.model.length - 1: Field {
+        label: root.title + ", " + @tr("Size in MB");
+        placeholder: @tr("Size in MB");
+        text <=> root.own;
+        edited => { Form.changed(); }
+        escaped => { App.release-focus(); }
+    }
+}
+
 export component HotkeyBox inherits Rectangle {
     in property <string> label;
     in-out property <string> value;
@@ -821,6 +843,36 @@ export component SettingsView inherits Rectangle {
                         model: Form.trash-days-model;
                         index <=> Form.trash-days;
                         picked => { Form.changed(); }
+                    }
+                }
+                Head { text: @tr("File size"); }
+                Row {
+                    title: @tr("Size of copied files");
+                    text: @tr("Used when you copy a clip. In the menu of a clip you can choose another size for one time.");
+                    SizeSelect {
+                        title: @tr("Size of copied files");
+                        model: [@tr("Ask every time"), @tr("No limit"), "10 MB", "20 MB", "25 MB", "50 MB", @tr("size" => "Custom")];
+                        index <=> Form.copy-size;
+                        own <=> Form.copy-own;
+                    }
+                }
+                Row {
+                    title: @tr("Make new clips smaller");
+                    text: @tr("New clips are replaced in the background with files up to this size. The lost quality cannot be brought back. Long recordings, screenshots and imported videos stay as they are.");
+                    SizeSelect {
+                        title: @tr("Make new clips smaller");
+                        model: [@tr("size" => "Off"), "10 MB", "20 MB", "25 MB", "50 MB", @tr("size" => "Custom")];
+                        index <=> Form.shrink-size;
+                        own <=> Form.shrink-own;
+                    }
+                }
+                if Form.shrink-size > 0: Row {
+                    title: @tr("Make them smaller also during games");
+                    text: @tr("Off: the work waits until no game is running. On: the game may run slower.");
+                    Switch {
+                        label: @tr("Make them smaller also during games");
+                        on <=> Form.shrink-in-games;
+                        toggled => { Form.changed(); }
                     }
                 }
                 if Form.largest.length > 0: Head { text: @tr("Largest files"); }

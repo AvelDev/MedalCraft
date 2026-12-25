@@ -379,6 +379,8 @@ struct EditorControl {
     errors: Arc<Mutex<Vec<Error>>>,
     /// The game (false) or the second picture (true) does not get below a limit.
     too_long: Arc<Mutex<Option<bool>>>,
+    /// Does the work for real.
+    real: Arc<Mutex<Option<Arc<medalcraft_capture::edit::FfmpegClipEditor>>>>,
 }
 
 /// "Renders" by writing the edit range into the destination.
@@ -444,6 +446,12 @@ impl ClipEditor for CopyEditor {
         }
         if let Some(e) = self.0.errors.lock().unwrap().pop() {
             return Err(e);
+        }
+        let real = self.0.real.lock().unwrap().clone();
+        if let Some(real) = real {
+            return real
+                .shrink(source, megabytes, destination, progress, cancel)
+                .await;
         }
         std::fs::write(&destination, format!("{megabytes} MB"))?;
         Ok(())
@@ -595,6 +603,7 @@ impl ScreenAccess for FakeScreen {
 
 /// Stands for a build without the `cloud` feature.
 const NO_UPLOADS: &str = "no uploads";
+const SLOW: &str = "slow";
 
 fn harness_on(
     dir: tempfile::TempDir,
@@ -1130,7 +1139,8 @@ async fn reload_validates_and_reregisters_hotkey() {
     h.task.await.unwrap();
 }
 
-/// Opens a sink that finishes instantly and reports the client id as its provider.
+/// Opens a sink that finishes instantly, or never with the client id `SLOW`.
+/// It reports the client id as its provider.
 struct FakeUploads;
 
 struct FakeSink {
@@ -1169,16 +1179,22 @@ impl UploadSink for FakeSink {
         Ok(format!("https://link/{remote_id}"))
     }
     async fn upload(&self, clip: ClipRecord) -> Result<()> {
-        self.library.set_remote_id(&clip.id, "remote").await?;
+        let slow = self.state.lock().unwrap().provider == SLOW;
+        let phase = if slow {
+            uploads::UploadPhase::Uploading
+        } else {
+            self.library.set_remote_id(&clip.id, "remote").await?;
+            uploads::UploadPhase::Done {
+                remote_id: "remote".into(),
+            }
+        };
         self.state.lock().unwrap().uploads.push(UploadStatus {
             job_id: "j".into(),
             clip_id: clip.id,
             title: clip.title,
             confirmed_bytes: 1,
             total_bytes: 1,
-            phase: uploads::UploadPhase::Done {
-                remote_id: "remote".into(),
-            },
+            phase,
         });
         Ok(())
     }
@@ -2320,11 +2336,13 @@ async fn a_clip_has_two_files_on_one_card() {
         let EngineEvent::BothReady {
             game,
             second: other,
+            megabytes: used,
             ..
         } = ready
         else {
             unreachable!()
         };
+        assert_eq!(used, megabytes, "the message can name it");
         assert!(game != other && game.is_file() && other.is_file());
         let limited = game.to_string_lossy().ends_with("(20 MB).mp4");
         assert_eq!(limited, megabytes == 20);
@@ -2817,6 +2835,36 @@ async fn what_the_user_does_with_a_clip_goes_first() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_clip_on_its_way_to_the_cloud_is_not_replaced() {
+    let mut settings = shrinking();
+    settings.cloud.enabled = true;
+    settings.cloud.client_id = SLOW.into();
+    let h = harness_in(
+        waiting_clips(&["a"]),
+        settings.clone(),
+        FileMuxer::default(),
+    );
+    wait_for(&h.handle, "work", |s| {
+        s.shrinking.is_some() && s.cloud.available
+    })
+    .await;
+    let upload = Command::UploadClip("Gra/a.mp4".into());
+    h.handle.send(upload).await.unwrap();
+    wait_for(&h.handle, "upload", |s| !s.cloud.uploads.is_empty()).await;
+    h.editor.go.store(true, Ordering::SeqCst);
+    a_while().await;
+    let clip = h.handle.status().clips[0].clone();
+    assert_eq!((clip.size_bytes, clip.shrink), (LARGE, true));
+
+    settings.cloud.enabled = false;
+    let reload = Command::ReloadSettings(Box::new(settings));
+    h.handle.send(reload).await.unwrap();
+    let s = wait_for(&h.handle, "a small clip", |s| !s.clips[0].shrink).await;
+    assert!(s.clips[0].size_bytes < 100);
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_clip_that_cannot_be_smaller_stays_as_it_is() {
     let dir = waiting_clips(&["a"]);
     let path = dir.path().join("Gra/a.mp4");
@@ -2855,7 +2903,7 @@ async fn a_clip_that_cannot_be_smaller_stays_as_it_is() {
     // An error on the way is tried again a few times and told once.
     h.free.store(100 << 30, Ordering::SeqCst);
     let text = warning(&mut events).await;
-    assert!(text.starts_with("cannot make \"a\" smaller: ") && text.contains("no room"));
+    assert!(text.starts_with("cannot make smaller \"a\": ") && text.contains("no room"));
     let s = wait_for(&h.handle, "the end", |s| !s.clips[0].shrink).await;
     assert!(whole() && s.shrinking.is_none());
     assert_eq!(begun(&h), 3);
@@ -2894,5 +2942,69 @@ async fn a_clip_that_cannot_be_smaller_stays_as_it_is() {
     })
     .await;
     assert_eq!(begun(&h), count + 1, "made of the new file");
+    finish(h).await;
+}
+
+/// The whole way with real files. Runs only where FFmpeg is installed.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn real_files_of_a_pair_get_smaller_and_keep_their_sound() {
+    use medalcraft_capture::{
+        edit::{FfmpegClipEditor, inspect},
+        ffmpeg::Ffmpeg,
+    };
+    let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let names = ["c", "c - second screen"];
+    for (name, second) in names.into_iter().zip([false, true]) {
+        let more = format!(r#","pair":{{"id":"p","second":{second},"offset_ms":0}}"#);
+        waiting_clip(dir.path(), name, &more);
+        let command = "-loglevel error -y \
+            -f lavfi -i testsrc2=s=640x360:r=30:d=6,noise=alls=50:allf=t \
+            -f lavfi -i sine=440:r=48000:d=6 -f lavfi -i sine=880:r=48000:d=6 \
+            -map 0 -map 1 -map 2 -pix_fmt yuv420p -c:v mpeg4 -q:v 5 -c:a aac \
+            -metadata:s:a:0 handler_name=Game -metadata:s:a:1 handler_name=Microphone";
+        let mut args: Vec<std::ffi::OsString> =
+            command.split_whitespace().map(Into::into).collect();
+        args.push(dir.path().join(format!("Gra/{name}.mp4")).into());
+        ffmpeg.run(args).unwrap();
+    }
+    let look = |name: &str, folder: &std::path::Path| {
+        let path = folder.join(format!("Gra/{name}.mp4"));
+        let info = inspect(&ffmpeg, &path).unwrap();
+        (std::fs::metadata(&path).unwrap().len(), info)
+    };
+    let before = names.map(|n| look(n, dir.path()));
+    let mut settings = shrinking();
+    settings.sizes.shrink_mb = 1;
+    let h = harness_in(dir, settings, FileMuxer::default());
+    *h.editor.real.lock().unwrap() = Some(Arc::new(FfmpegClipEditor::new(ffmpeg.clone())));
+    h.editor.go.store(true, Ordering::SeqCst);
+    let mut status = h.handle.watch();
+    tokio::time::timeout(Duration::from_secs(90), async {
+        loop {
+            let s = status.borrow_and_update().clone();
+            let mut files = s.clips.iter().flat_map(ClipRecord::files);
+            if s.library_ready && files.all(|c| !c.shrink) {
+                break;
+            }
+            status.changed().await.unwrap();
+        }
+    })
+    .await
+    .expect("both files in time");
+    for (name, (bytes, was)) in names.into_iter().zip(before) {
+        let (now, info) = look(name, h.dir.path());
+        println!(
+            "{name}: {bytes} B, {} ms -> {now} B, {} ms, {} tracks",
+            was.duration_ms, info.duration_ms, info.audio_tracks
+        );
+        assert!(bytes > 1_000_000 && now <= 1_000_000);
+        assert!(info.duration_ms.abs_diff(was.duration_ms) <= 100);
+        assert_eq!((info.audio_tracks, &info.sounds), (2, &was.sounds));
+    }
+    let clips = h.handle.status().clips.clone();
+    assert_eq!((clips.len(), clips[0].files().count()), (1, 2), "a pair");
     finish(h).await;
 }

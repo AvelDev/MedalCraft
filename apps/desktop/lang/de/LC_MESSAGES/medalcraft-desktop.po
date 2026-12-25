@@ -1347,9 +1347,6 @@ msgstr "Ein Video: nebeneinander"
 msgid "Copy one film: one above the other"
 msgstr "Ein Video: übereinander"
 
-msgid "Copy the game with a size limit"
-msgstr "Das Spiel mit Größenlimit kopieren"
-
 msgid "Picture, V switches"
 msgstr "Bild, V wechselt"
 
@@ -1611,3 +1608,95 @@ msgstr "Vom zweiten Bildschirm gibt es nichts zu speichern."
 
 msgid "There is nothing from the second screen, so the game was saved."
 msgstr "Vom zweiten Bildschirm gibt es nichts, deshalb wurde das Spiel gespeichert."
+
+msgctxt "size"
+msgid "Custom"
+msgstr "Eigene"
+
+msgid "Size in MB"
+msgstr "Größe in MB"
+
+msgid "Remember and don't ask again"
+msgstr "Merken und nicht mehr fragen"
+
+msgid "You can change this in Settings → Storage."
+msgstr "Du kannst das unter Einstellungen → Speicher ändern."
+
+msgid "Enter a whole number from {from} to {to}."
+msgstr "Gib eine ganze Zahl von {from} bis {to} ein."
+
+msgid "Size limit: {limit} MB."
+msgstr "Größenlimit: {limit} MB."
+
+msgid "No size limit."
+msgstr "Kein Größenlimit."
+
+msgid "Each of the two files stays below {limit} MB."
+msgstr "Jede der beiden Dateien bleibt unter {limit} MB."
+
+msgid "The game: {note}"
+msgstr "Das Spiel: {note}"
+
+msgid "The second screen: {note}"
+msgstr "Der zweite Bildschirm: {note}"
+
+msgid "Copy both files with a size limit"
+msgstr "Beide Dateien mit Größenlimit kopieren"
+
+msgid "Shrinking {percent}%"
+msgstr "Verkleinern {percent}%"
+
+msgid "Waiting to shrink"
+msgstr "Zu verkleinern"
+
+msgid "Keep the full size"
+msgstr "Volle Größe behalten"
+
+msgid "Not made smaller, the clip stays as it was: {why}"
+msgstr "Nicht verkleinert, der Clip bleibt, wie er war: {why}"
+
+msgid "The file with the game was not prepared: {why}"
+msgstr "Die Datei mit dem Spiel wurde nicht vorbereitet: {why}"
+
+msgid "The file with the second screen was not prepared: {why}"
+msgstr "Die Datei mit dem zweiten Bildschirm wurde nicht vorbereitet: {why}"
+
+msgid "Size of copied files"
+msgstr "Größe kopierter Dateien"
+
+msgid "Used when you copy a clip. In the menu of a clip you can choose another size for one time."
+msgstr "Gilt beim Kopieren eines Clips. Im Menü eines Clips kannst du einmalig eine andere Größe wählen."
+
+msgid "Ask every time"
+msgstr "Jedes Mal fragen"
+
+msgid "Make new clips smaller"
+msgstr "Neue Clips verkleinern"
+
+msgid "New clips are replaced in the background with files up to this size. The lost quality cannot be brought back. Long recordings, screenshots and imported videos stay as they are."
+msgstr "Neue Clips werden im Hintergrund durch Dateien bis zu dieser Größe ersetzt. Die verlorene Qualität lässt sich nicht wiederherstellen. Lange Aufnahmen, Screenshots und importierte Videos bleiben unverändert."
+
+msgctxt "size"
+msgid "Off"
+msgstr "Aus"
+
+msgid "Make them smaller also during games"
+msgstr "Auch während des Spielens verkleinern"
+
+msgid "Off: the work waits until no game is running. On: the game may run slower."
+msgstr "Aus: Die Arbeit wartet, bis kein Spiel läuft. Ein: Das Spiel kann langsamer laufen."
+
+msgid "File size"
+msgstr "Dateigröße"
+
+msgid "Best quality, the file may be large."
+msgstr "Beste Qualität, die Datei kann groß sein."
+
+msgid "The file stays below {limit} MB."
+msgstr "Die Datei bleibt unter {limit} MB."
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "Dieser Clip passt ohne Qualitätsverlust in das Limit."
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "Dieser Clip dauert {length}. Mit {limit} MB ist das Bild bis {longest} scharf. Kürze den Clip oder wähle ein größeres Limit."

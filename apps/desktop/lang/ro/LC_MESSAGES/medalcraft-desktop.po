@@ -1352,9 +1352,6 @@ msgstr "Un singur video: alăturate"
 msgid "Copy one film: one above the other"
 msgstr "Un singur video: unul deasupra celuilalt"
 
-msgid "Copy the game with a size limit"
-msgstr "Copiază jocul cu limită de dimensiune"
-
 msgid "Picture, V switches"
 msgstr "Imagine, V comută"
 
@@ -1616,3 +1613,95 @@ msgstr "Nu există nimic de salvat de pe al doilea ecran."
 
 msgid "There is nothing from the second screen, so the game was saved."
 msgstr "Nu există nimic de pe al doilea ecran, așa că a fost salvat jocul."
+
+msgctxt "size"
+msgid "Custom"
+msgstr "Altul"
+
+msgid "Size in MB"
+msgstr "Dimensiune în MB"
+
+msgid "Remember and don't ask again"
+msgstr "Ține minte și nu mai întreba"
+
+msgid "You can change this in Settings → Storage."
+msgstr "Poți schimba asta în Setări → Stocare."
+
+msgid "Enter a whole number from {from} to {to}."
+msgstr "Introdu un număr întreg de la {from} la {to}."
+
+msgid "Size limit: {limit} MB."
+msgstr "Limită de dimensiune: {limit} MB."
+
+msgid "No size limit."
+msgstr "Fără limită de dimensiune."
+
+msgid "Each of the two files stays below {limit} MB."
+msgstr "Fiecare dintre cele două fișiere rămâne sub {limit} MB."
+
+msgid "The game: {note}"
+msgstr "Jocul: {note}"
+
+msgid "The second screen: {note}"
+msgstr "Al doilea ecran: {note}"
+
+msgid "Copy both files with a size limit"
+msgstr "Copiază ambele fișiere cu limită de dimensiune"
+
+msgid "Shrinking {percent}%"
+msgstr "Micșorare {percent}%"
+
+msgid "Waiting to shrink"
+msgstr "De micșorat"
+
+msgid "Keep the full size"
+msgstr "Păstrează dimensiunea completă"
+
+msgid "Not made smaller, the clip stays as it was: {why}"
+msgstr "Nu a fost micșorat, clipul rămâne cum era: {why}"
+
+msgid "The file with the game was not prepared: {why}"
+msgstr "Fișierul cu jocul nu a fost pregătit: {why}"
+
+msgid "The file with the second screen was not prepared: {why}"
+msgstr "Fișierul cu al doilea ecran nu a fost pregătit: {why}"
+
+msgid "Size of copied files"
+msgstr "Dimensiunea fișierelor copiate"
+
+msgid "Used when you copy a clip. In the menu of a clip you can choose another size for one time."
+msgstr "Folosită când copiezi un clip. În meniul unui clip poți alege altă dimensiune pentru o singură dată."
+
+msgid "Ask every time"
+msgstr "Întreabă de fiecare dată"
+
+msgid "Make new clips smaller"
+msgstr "Micșorează clipurile noi"
+
+msgid "New clips are replaced in the background with files up to this size. The lost quality cannot be brought back. Long recordings, screenshots and imported videos stay as they are."
+msgstr "Clipurile noi sunt înlocuite în fundal cu fișiere de cel mult această dimensiune. Calitatea pierdută nu poate fi recuperată. Înregistrările lungi, capturile de ecran și videoclipurile importate rămân neschimbate."
+
+msgctxt "size"
+msgid "Off"
+msgstr "Dezactivat"
+
+msgid "Make them smaller also during games"
+msgstr "Micșorează-le și în timpul jocurilor"
+
+msgid "Off: the work waits until no game is running. On: the game may run slower."
+msgstr "Dezactivat: lucrul așteaptă până când nu rulează niciun joc. Activat: jocul poate merge mai lent."
+
+msgid "File size"
+msgstr "Dimensiunea fișierului"
+
+msgid "Best quality, the file may be large."
+msgstr "Cea mai bună calitate, fișierul poate fi mare."
+
+msgid "The file stays below {limit} MB."
+msgstr "Fișierul rămâne sub {limit} MB."
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "Acest clip încape în limită fără pierdere de calitate."
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "Acest clip durează {length}. Cu {limit} MB imaginea este clară până la {longest}. Scurtează clipul sau alege o limită mai mare."

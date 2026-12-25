@@ -1342,9 +1342,6 @@ msgstr "1 本の動画でコピー: 左右に並べる"
 msgid "Copy one film: one above the other"
 msgstr "1 本の動画でコピー: 上下に並べる"
 
-msgid "Copy the game with a size limit"
-msgstr "サイズを制限してゲームをコピー"
-
 msgid "Picture, V switches"
 msgstr "映像、V で切り替え"
 
@@ -1606,3 +1603,95 @@ msgstr "2 つ目の画面には保存するものがありません。"
 
 msgid "There is nothing from the second screen, so the game was saved."
 msgstr "2 つ目の画面には何もないため、ゲームを保存しました。"
+
+msgctxt "size"
+msgid "Custom"
+msgstr "その他"
+
+msgid "Size in MB"
+msgstr "サイズ (MB)"
+
+msgid "Remember and don't ask again"
+msgstr "記憶して次から確認しない"
+
+msgid "You can change this in Settings → Storage."
+msgstr "設定 → ストレージ で変更できます。"
+
+msgid "Enter a whole number from {from} to {to}."
+msgstr "{from} から {to} までの整数を入力してください。"
+
+msgid "Size limit: {limit} MB."
+msgstr "サイズの上限: {limit} MB。"
+
+msgid "No size limit."
+msgstr "サイズの上限なし。"
+
+msgid "Each of the two files stays below {limit} MB."
+msgstr "2 つのファイルはそれぞれ {limit} MB 未満になります。"
+
+msgid "The game: {note}"
+msgstr "ゲーム: {note}"
+
+msgid "The second screen: {note}"
+msgstr "2 つ目の画面: {note}"
+
+msgid "Copy both files with a size limit"
+msgstr "両方のファイルをサイズを制限してコピー"
+
+msgid "Shrinking {percent}%"
+msgstr "縮小中 {percent}%"
+
+msgid "Waiting to shrink"
+msgstr "縮小待ち"
+
+msgid "Keep the full size"
+msgstr "元のサイズのままにする"
+
+msgid "Not made smaller, the clip stays as it was: {why}"
+msgstr "縮小できませんでした。クリップは元のままです: {why}"
+
+msgid "The file with the game was not prepared: {why}"
+msgstr "ゲームのファイルを準備できませんでした: {why}"
+
+msgid "The file with the second screen was not prepared: {why}"
+msgstr "2 つ目の画面のファイルを準備できませんでした: {why}"
+
+msgid "Size of copied files"
+msgstr "コピーするファイルのサイズ"
+
+msgid "Used when you copy a clip. In the menu of a clip you can choose another size for one time."
+msgstr "クリップをコピーするときに使います。クリップのメニューでは、1 回だけ別のサイズを選べます。"
+
+msgid "Ask every time"
+msgstr "毎回確認する"
+
+msgid "Make new clips smaller"
+msgstr "新しいクリップを縮小する"
+
+msgid "New clips are replaced in the background with files up to this size. The lost quality cannot be brought back. Long recordings, screenshots and imported videos stay as they are."
+msgstr "新しいクリップは、バックグラウンドでこのサイズ以下のファイルに置き換えられます。失われた画質は元に戻せません。長時間録画、スクリーンショット、読み込んだ動画は変わりません。"
+
+msgctxt "size"
+msgid "Off"
+msgstr "オフ"
+
+msgid "Make them smaller also during games"
+msgstr "ゲーム中も縮小する"
+
+msgid "Off: the work waits until no game is running. On: the game may run slower."
+msgstr "オフ: ゲームが動いていないときまで待ちます。オン: ゲームが遅くなることがあります。"
+
+msgid "File size"
+msgstr "ファイルサイズ"
+
+msgid "Best quality, the file may be large."
+msgstr "最高画質です。ファイルが大きくなることがあります。"
+
+msgid "The file stays below {limit} MB."
+msgstr "ファイルは {limit} MB 未満になります。"
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "このクリップは画質を落とさずに上限に収まります。"
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "このクリップの長さは {length} です。{limit} MB で鮮明なのは {longest} までです。クリップを短くするか、上限を大きくしてください。"

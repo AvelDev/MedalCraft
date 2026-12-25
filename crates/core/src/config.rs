@@ -372,7 +372,7 @@ impl SizeSettings {
         *self == Self::default()
     }
 
-    fn validate(&self) -> Result<()> {
+    pub fn validate(&self) -> Result<()> {
         for (key, mb) in [
             ("copy_mb", self.copy_mb.unwrap_or(0)),
             ("last_mb", self.last_mb),

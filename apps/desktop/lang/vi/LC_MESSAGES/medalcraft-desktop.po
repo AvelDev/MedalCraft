@@ -1342,9 +1342,6 @@ msgstr "Một video: cạnh nhau"
 msgid "Copy one film: one above the other"
 msgstr "Một video: trên và dưới"
 
-msgid "Copy the game with a size limit"
-msgstr "Sao chép trò chơi với giới hạn dung lượng"
-
 msgid "Picture, V switches"
 msgstr "Hình, V để chuyển"
 
@@ -1606,3 +1603,95 @@ msgstr "Không có gì từ màn hình thứ hai để lưu."
 
 msgid "There is nothing from the second screen, so the game was saved."
 msgstr "Không có gì từ màn hình thứ hai nên trò chơi đã được lưu."
+
+msgctxt "size"
+msgid "Custom"
+msgstr "Tùy chỉnh"
+
+msgid "Size in MB"
+msgstr "Dung lượng (MB)"
+
+msgid "Remember and don't ask again"
+msgstr "Ghi nhớ và không hỏi lại"
+
+msgid "You can change this in Settings → Storage."
+msgstr "Bạn có thể thay đổi trong Cài đặt → Lưu trữ."
+
+msgid "Enter a whole number from {from} to {to}."
+msgstr "Nhập một số nguyên từ {from} đến {to}."
+
+msgid "Size limit: {limit} MB."
+msgstr "Giới hạn dung lượng: {limit} MB."
+
+msgid "No size limit."
+msgstr "Không giới hạn dung lượng."
+
+msgid "Each of the two files stays below {limit} MB."
+msgstr "Mỗi tệp trong hai tệp đều dưới {limit} MB."
+
+msgid "The game: {note}"
+msgstr "Trò chơi: {note}"
+
+msgid "The second screen: {note}"
+msgstr "Màn hình thứ hai: {note}"
+
+msgid "Copy both files with a size limit"
+msgstr "Sao chép cả hai tệp với giới hạn dung lượng"
+
+msgid "Shrinking {percent}%"
+msgstr "Đang thu nhỏ {percent}%"
+
+msgid "Waiting to shrink"
+msgstr "Chờ thu nhỏ"
+
+msgid "Keep the full size"
+msgstr "Giữ nguyên dung lượng"
+
+msgid "Not made smaller, the clip stays as it was: {why}"
+msgstr "Không thu nhỏ được, clip vẫn như cũ: {why}"
+
+msgid "The file with the game was not prepared: {why}"
+msgstr "Chưa chuẩn bị được tệp trò chơi: {why}"
+
+msgid "The file with the second screen was not prepared: {why}"
+msgstr "Chưa chuẩn bị được tệp màn hình thứ hai: {why}"
+
+msgid "Size of copied files"
+msgstr "Dung lượng tệp được sao chép"
+
+msgid "Used when you copy a clip. In the menu of a clip you can choose another size for one time."
+msgstr "Dùng khi bạn sao chép clip. Trong menu của clip, bạn có thể chọn dung lượng khác cho một lần."
+
+msgid "Ask every time"
+msgstr "Hỏi mỗi lần"
+
+msgid "Make new clips smaller"
+msgstr "Thu nhỏ clip mới"
+
+msgid "New clips are replaced in the background with files up to this size. The lost quality cannot be brought back. Long recordings, screenshots and imported videos stay as they are."
+msgstr "Clip mới được thay trong nền bằng tệp không quá dung lượng này. Chất lượng đã mất không thể khôi phục. Bản ghi dài, ảnh chụp màn hình và video đã nhập được giữ nguyên."
+
+msgctxt "size"
+msgid "Off"
+msgstr "Tắt"
+
+msgid "Make them smaller also during games"
+msgstr "Thu nhỏ cả khi đang chơi"
+
+msgid "Off: the work waits until no game is running. On: the game may run slower."
+msgstr "Tắt: công việc chờ đến khi không có trò chơi nào chạy. Bật: trò chơi có thể chạy chậm hơn."
+
+msgid "File size"
+msgstr "Dung lượng tệp"
+
+msgid "Best quality, the file may be large."
+msgstr "Chất lượng tốt nhất, tệp có thể lớn."
+
+msgid "The file stays below {limit} MB."
+msgstr "Tệp sẽ dưới {limit} MB."
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "Clip này nằm trong giới hạn mà không giảm chất lượng."
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "Clip này dài {length}. Với {limit} MB, hình ảnh rõ nét tối đa {longest}. Hãy cắt ngắn clip hoặc chọn giới hạn lớn hơn."

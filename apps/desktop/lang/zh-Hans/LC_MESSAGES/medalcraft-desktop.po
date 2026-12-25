@@ -1342,9 +1342,6 @@ msgstr "复制为一个视频：左右并排"
 msgid "Copy one film: one above the other"
 msgstr "复制为一个视频：上下排列"
 
-msgid "Copy the game with a size limit"
-msgstr "限制大小后复制游戏"
-
 msgid "Picture, V switches"
 msgstr "画面，按 V 切换"
 
@@ -1606,3 +1603,95 @@ msgstr "第二屏幕没有可保存的内容。"
 
 msgid "There is nothing from the second screen, so the game was saved."
 msgstr "第二屏幕没有内容，因此保存了游戏。"
+
+msgctxt "size"
+msgid "Custom"
+msgstr "自定义"
+
+msgid "Size in MB"
+msgstr "大小（MB）"
+
+msgid "Remember and don't ask again"
+msgstr "记住并不再询问"
+
+msgid "You can change this in Settings → Storage."
+msgstr "你可以在 设置 → 存储 中更改。"
+
+msgid "Enter a whole number from {from} to {to}."
+msgstr "请输入 {from} 到 {to} 之间的整数。"
+
+msgid "Size limit: {limit} MB."
+msgstr "大小上限：{limit} MB。"
+
+msgid "No size limit."
+msgstr "无大小上限。"
+
+msgid "Each of the two files stays below {limit} MB."
+msgstr "两个文件各自小于 {limit} MB。"
+
+msgid "The game: {note}"
+msgstr "游戏：{note}"
+
+msgid "The second screen: {note}"
+msgstr "第二屏幕：{note}"
+
+msgid "Copy both files with a size limit"
+msgstr "限制大小后复制两个文件"
+
+msgid "Shrinking {percent}%"
+msgstr "正在缩小 {percent}%"
+
+msgid "Waiting to shrink"
+msgstr "等待缩小"
+
+msgid "Keep the full size"
+msgstr "保留完整大小"
+
+msgid "Not made smaller, the clip stays as it was: {why}"
+msgstr "未缩小，剪辑保持原样：{why}"
+
+msgid "The file with the game was not prepared: {why}"
+msgstr "未能准备游戏文件：{why}"
+
+msgid "The file with the second screen was not prepared: {why}"
+msgstr "未能准备第二屏幕文件：{why}"
+
+msgid "Size of copied files"
+msgstr "复制文件的大小"
+
+msgid "Used when you copy a clip. In the menu of a clip you can choose another size for one time."
+msgstr "复制剪辑时使用。在剪辑菜单中可以单次选择其他大小。"
+
+msgid "Ask every time"
+msgstr "每次询问"
+
+msgid "Make new clips smaller"
+msgstr "缩小新剪辑"
+
+msgid "New clips are replaced in the background with files up to this size. The lost quality cannot be brought back. Long recordings, screenshots and imported videos stay as they are."
+msgstr "新剪辑会在后台被替换为不超过此大小的文件。损失的画质无法恢复。长录制、屏幕截图和导入的视频保持不变。"
+
+msgctxt "size"
+msgid "Off"
+msgstr "关闭"
+
+msgid "Make them smaller also during games"
+msgstr "游戏时也缩小"
+
+msgid "Off: the work waits until no game is running. On: the game may run slower."
+msgstr "关闭：等到没有游戏运行时再处理。开启：游戏可能会变慢。"
+
+msgid "File size"
+msgstr "文件大小"
+
+msgid "Best quality, the file may be large."
+msgstr "最佳画质，文件可能较大。"
+
+msgid "The file stays below {limit} MB."
+msgstr "文件小于 {limit} MB。"
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "此剪辑无需损失画质即可符合上限。"
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "此剪辑长 {length}。{limit} MB 时，画面清晰的最长时长为 {longest}。请缩短剪辑或选择更大的上限。"

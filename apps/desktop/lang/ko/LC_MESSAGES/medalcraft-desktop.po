@@ -1342,9 +1342,6 @@ msgstr "영상 하나로 복사: 좌우로 나란히"
 msgid "Copy one film: one above the other"
 msgstr "영상 하나로 복사: 위아래로"
 
-msgid "Copy the game with a size limit"
-msgstr "크기를 제한하여 게임 복사"
-
 msgid "Picture, V switches"
 msgstr "화면, V로 전환"
 
@@ -1606,3 +1603,95 @@ msgstr "두 번째 화면에 저장할 내용이 없습니다."
 
 msgid "There is nothing from the second screen, so the game was saved."
 msgstr "두 번째 화면에 내용이 없어 게임을 저장했습니다."
+
+msgctxt "size"
+msgid "Custom"
+msgstr "직접 입력"
+
+msgid "Size in MB"
+msgstr "크기(MB)"
+
+msgid "Remember and don't ask again"
+msgstr "기억하고 다시 묻지 않기"
+
+msgid "You can change this in Settings → Storage."
+msgstr "설정 → 저장 공간에서 변경할 수 있습니다."
+
+msgid "Enter a whole number from {from} to {to}."
+msgstr "{from}에서 {to} 사이의 정수를 입력하세요."
+
+msgid "Size limit: {limit} MB."
+msgstr "크기 한도: {limit} MB."
+
+msgid "No size limit."
+msgstr "크기 한도 없음."
+
+msgid "Each of the two files stays below {limit} MB."
+msgstr "두 파일은 각각 {limit} MB 미만입니다."
+
+msgid "The game: {note}"
+msgstr "게임: {note}"
+
+msgid "The second screen: {note}"
+msgstr "두 번째 화면: {note}"
+
+msgid "Copy both files with a size limit"
+msgstr "크기를 제한하여 두 파일 모두 복사"
+
+msgid "Shrinking {percent}%"
+msgstr "줄이는 중 {percent}%"
+
+msgid "Waiting to shrink"
+msgstr "줄이기 대기"
+
+msgid "Keep the full size"
+msgstr "원래 크기 유지"
+
+msgid "Not made smaller, the clip stays as it was: {why}"
+msgstr "줄이지 못했습니다. 클립은 그대로입니다: {why}"
+
+msgid "The file with the game was not prepared: {why}"
+msgstr "게임 파일을 준비하지 못했습니다: {why}"
+
+msgid "The file with the second screen was not prepared: {why}"
+msgstr "두 번째 화면 파일을 준비하지 못했습니다: {why}"
+
+msgid "Size of copied files"
+msgstr "복사하는 파일의 크기"
+
+msgid "Used when you copy a clip. In the menu of a clip you can choose another size for one time."
+msgstr "클립을 복사할 때 사용합니다. 클립 메뉴에서 한 번만 다른 크기를 선택할 수 있습니다."
+
+msgid "Ask every time"
+msgstr "매번 묻기"
+
+msgid "Make new clips smaller"
+msgstr "새 클립 크기 줄이기"
+
+msgid "New clips are replaced in the background with files up to this size. The lost quality cannot be brought back. Long recordings, screenshots and imported videos stay as they are."
+msgstr "새 클립은 백그라운드에서 이 크기 이하의 파일로 바뀝니다. 손실된 화질은 되돌릴 수 없습니다. 긴 녹화, 스크린샷, 가져온 동영상은 그대로 유지됩니다."
+
+msgctxt "size"
+msgid "Off"
+msgstr "끔"
+
+msgid "Make them smaller also during games"
+msgstr "게임 중에도 줄이기"
+
+msgid "Off: the work waits until no game is running. On: the game may run slower."
+msgstr "끔: 실행 중인 게임이 없을 때까지 기다립니다. 켬: 게임이 느려질 수 있습니다."
+
+msgid "File size"
+msgstr "파일 크기"
+
+msgid "Best quality, the file may be large."
+msgstr "최고 화질이며 파일이 클 수 있습니다."
+
+msgid "The file stays below {limit} MB."
+msgstr "파일은 {limit} MB 미만입니다."
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "이 클립은 화질 손실 없이 한도 안에 들어갑니다."
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "이 클립의 길이는 {length}입니다. {limit} MB에서는 {longest}까지 화면이 선명합니다. 클립 길이를 줄이거나 더 큰 한도를 선택하세요."

@@ -266,7 +266,7 @@ impl Engine {
             return;
         }
         self.no_more_shrinking(&clip.id).await;
-        self.warn(format!("cannot make \"{}\" smaller: {e}", clip.title));
+        self.warn(format!("cannot make smaller \"{}\": {e}", clip.title));
         self.refresh_library().await;
     }
 

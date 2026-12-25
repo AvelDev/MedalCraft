@@ -230,15 +230,19 @@ pub enum EngineEvent {
     FileReady {
         clip_id: String,
         path: PathBuf,
+        /// The limit it was asked for, here and below; 0 = none.
+        megabytes: u32,
     },
     BothReady {
         clip_id: String,
         game: PathBuf,
         second: PathBuf,
+        megabytes: u32,
     },
     FilmReady {
         clip_id: String,
         path: PathBuf,
+        megabytes: u32,
     },
     LinkReady {
         clip_id: String,

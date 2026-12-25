@@ -1,17 +1,22 @@
 // A few seconds of the open clip as a GIF.
 import { T } from "theme.slint";
-import { Txt, Seg } from "widgets.slint";
+import { App } from "state.slint";
+import { Txt, Seg, SizePick } from "widgets.slint";
 
 export global Gif {
     // 3, 5 or 10 seconds
     in-out property <int> length: 1;
-    // 10, 25 or 50 MB
-    in-out property <int> limit;
+    // As in `SizePick`
+    in-out property <int> limit: 1;
+    in-out property <string> own;
+    in property <string> error;
     in property <string> note;
     callback changed();
 }
 
 export component GifChoice inherits VerticalLayout {
+    callback picked();
+    callback accepted();
     spacing: 8px;
     init => { Gif.changed(); }
     Txt {
@@ -36,9 +41,18 @@ export component GifChoice inherits VerticalLayout {
         font-size: 13px;
         color: T.tx2;
     }
-    Seg {
+    SizePick {
         title: @tr("Largest file size");
-        model: ["10 MB", "25 MB", "50 MB"];
+        free: false;
         index <=> Gif.limit;
+        own <=> Gif.own;
+        error: Gif.error;
+        picked => {
+            Gif.changed();
+            root.picked();
+        }
+        edited => { Gif.changed(); }
+        accepted => { root.accepted(); }
+        escaped => { App.dialog = ""; }
     }
 }

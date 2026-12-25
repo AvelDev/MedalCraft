@@ -15,7 +15,7 @@ import { FriendsView } from "friends.slint";
 import { Tray } from "tray.slint";
 import { BrokenSettings } from "broken.slint";
 import { WelcomeView } from "welcome.slint";
-import { Fit, SizeChoice } from "fit.slint";
+import { Fit, SizeChoice, RememberSize } from "fit.slint";
 import { Marks, AddMark } from "marks.slint";
 import { Gif, GifChoice } from "gif.slint";
 import { RegionPicker } from "second.slint";
@@ -511,7 +511,20 @@ component Dialog inherits PopupWindow {
     property <bool> gif: App.dialog == "gif";
     property <bool> named: !root.asks && !root.explains && !root.sounds && !root.fits && !root.gif && App.dialog != "albums";
     property <int> heard: (Edit.outputs.length > 0 && Edit.outputs[0].on ? 1 : 0) + (Edit.outputs.length > 1 && Edit.outputs[1].on ? 1 : 0) + (Edit.outputs.length > 2 && Edit.outputs[2].on ? 1 : 0);
-    property <string> problem: (App.dialog == "rename" || App.dialog == "new-album") && App.dialog-text == "" ? "empty" : (root.sounds || root.fits) && Fit.too-long ? "too long" : "";
+    property <string> problem: (App.dialog == "rename" || App.dialog == "new-album") && App.dialog-text == "" ? "empty" : ((root.sounds || root.fits) && (Fit.too-long || Fit.error != "")) || (root.gif && Gif.error != "") ? "size" : "";
+    // The choice of a size is quick with the keyboard: arrows and Enter.
+    property <bool> quick: root.sounds || root.fits || root.gif;
+    function accept-size() {
+        if (root.problem == "") {
+            App.dialog-accept();
+        }
+    }
+    function pick-size() {
+        // The field for another size is gone, and the focus with it.
+        if (root.gif ? Gif.limit != 5 : Fit.limit != 5) {
+            keys.focus();
+        }
+    }
     keys := FocusScope {
         accessible-role: groupbox;
         accessible-label: heading.text;
@@ -528,6 +541,19 @@ component Dialog inherits PopupWindow {
         key-pressed(e) => {
             if (e.text == Key.Escape) {
                 App.dialog = "";
+                return accept;
+            }
+            if (e.text == Key.Return && root.quick) {
+                // Not the key that opened the dialog and is still held.
+                if (!e.repeat) {
+                    root.accept-size();
+                }
+                return accept;
+            }
+            if (root.fits && (e.text == Key.LeftArrow || e.text == Key.RightArrow)) {
+                Fit.limit = clamp(Fit.limit + (e.text == Key.LeftArrow ? -1 : 1), 0, 5);
+                Fit.changed(1);
+                root.pick-size();
                 return accept;
             }
             return reject;
@@ -601,8 +627,14 @@ component Dialog inherits PopupWindow {
             }
             if root.sounds || root.fits: SizeChoice {
                 tracks: root.sounds && Edit.separate ? root.heard : 1;
+                picked => { root.pick-size(); }
+                accepted => { root.accept-size(); }
             }
-            if root.gif: GifChoice { }
+            if root.fits && Fit.can-remember: RememberSize { }
+            if root.gif: GifChoice {
+                picked => { root.pick-size(); }
+                accepted => { root.accept-size(); }
+            }
             if App.dialog == "albums": VerticalLayout {
                 for a in App.dialog-albums: HorizontalLayout {
                     height: 40px;

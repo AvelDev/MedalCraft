@@ -242,6 +242,11 @@ export component ClipView inherits Rectangle {
                         icon: Icons.x;
                         clicked => { App.act("cancel", Player.clip.id); }
                     }
+                    if Player.clip.shrinks: Btn {
+                        text: @tr("Keep the full size");
+                        icon: Icons.x;
+                        clicked => { App.act("keep-size", Player.clip.id); }
+                    }
                     if !root.picture: Btn {
                         text: @tr("Copy with a limit");
                         tip: @tr("For example up to 10 MB, for a chat");

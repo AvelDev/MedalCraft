@@ -33,14 +33,25 @@ component StatusLine inherits Rectangle {
             alignment: center;
             Icon {
                 size: 14px;
-                source: root.item.status == "cloud" ? Icons.cloud-check : root.item.status == "busy" ? (App.online ? Icons.cloud-upload : Icons.refresh-cw) : root.item.status == "error" ? Icons.triangle-alert : Icons.monitor;
-                color: root.item.status == "cloud" ? T.ok : root.item.status == "busy" ? T.pri-tx : root.item.status == "error" ? T.bad : T.tx3;
+                source: root.item.status == "cloud" ? Icons.cloud-check : root.item.status == "busy" ? (App.online ? Icons.cloud-upload : Icons.refresh-cw) : root.item.status == "smaller" ? Icons.refresh-cw : root.item.status == "error" ? Icons.triangle-alert : Icons.monitor;
+                color: root.item.status == "cloud" ? T.ok : root.item.status == "busy" || root.item.status == "smaller" ? T.pri-tx : root.item.status == "error" ? T.bad : T.tx3;
             }
         }
         Txt {
             text: root.item.status-text;
             font-size: 12.5px;
             color: root.item.status == "error" ? T.bad : T.tx3;
+        }
+        if root.item.status == "smaller": VerticalLayout {
+            alignment: center;
+            IconBtn {
+                size: 20px;
+                icon-size: 12px;
+                radius: 6px;
+                icon: Icons.x;
+                tip: @tr("Keep the full size");
+                clicked => { App.act("keep-size", root.item.id); }
+            }
         }
         Rectangle { width: 4px; }
         Txt {
@@ -147,7 +158,7 @@ component ClipMenu inherits Menu {
         { id: "film-corner", text: @tr("Copy one film: second screen in the corner") },
         { id: "film-side", text: @tr("Copy one film: side by side") },
         { id: "film-stacked", text: @tr("Copy one film: one above the other") },
-        { id: "fit", text: @tr("Copy the game with a size limit") },
+        { id: "fit", text: @tr("Copy both files with a size limit") },
         { id: "rename", text: @tr("Rename") },
         { id: "favorite", text: item.favorite ? @tr("Remove from favorites") : @tr("Add to favorites") },
         { id: "albums", text: @tr("Add to an album") },
@@ -342,11 +353,11 @@ export component ClipCard inherits Rectangle {
         height: 1px;
         background: T.line;
     }
-    if !root.simple && root.item.progress >= 0: Progress {
+    if !root.simple && max(root.item.progress, root.item.smaller) >= 0: Progress {
         x: 1px;
         y: root.pic + 64px;
         width: root.width - 2px;
-        value: root.item.progress;
+        value: root.item.progress >= 0 ? root.item.progress : root.item.smaller;
     }
     if !root.simple: HorizontalLayout {
         x: 4px;
