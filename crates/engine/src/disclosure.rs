@@ -2,7 +2,7 @@
 //! somebody adds it here.
 use crate::{EngineStatus, SecondStatus};
 use medalcraft_core::{
-    config::{LANGUAGES, SecondSettings, Settings},
+    config::{LANGUAGES, ProgramAudio, SecondSettings, Settings},
     library::ClipKind,
 };
 use std::{collections::BTreeMap, fmt::Debug, path::Path};
@@ -95,6 +95,16 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
     }
     if let Some(mb) = s.sizes.copy_mb {
         all.push(("sizes.copy_mb", v(mb)));
+    }
+    let programs = &a.programs;
+    if *programs != ProgramAudio::default() {
+        all.extend([
+            ("audio.programs.separate", v(programs.separate)),
+            ("audio.programs.music", v(programs.music)),
+            ("audio.programs.browsers", v(programs.browsers)),
+            ("audio.programs.others", v(programs.others)),
+            ("audio.programs.own", count(programs.own.len())),
+        ]);
     }
     if *second != SecondSettings::default() {
         let choice = &second.choice;

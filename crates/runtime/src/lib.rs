@@ -28,7 +28,7 @@ use medalcraft_core::{
 use medalcraft_engine::{EngineServices, SecondServices, config::clip_directory};
 use medalcraft_platform::{
     catalog::GameCatalog, detection::ProcessGameDetector, displays, hotkeys::default_hotkeys,
-    screens::SystemScreens,
+    icons::LocalIcons, screens::SystemScreens,
 };
 use std::{path::Path, sync::Arc, time::Duration};
 
@@ -162,6 +162,7 @@ pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
         screen,
         recorder: Arc::new(FfmpegRecorder::new(ffmpeg.clone())),
         editor: Arc::new(FfmpegClipEditor::new(ffmpeg)),
+        icons: Some(Arc::new(LocalIcons::new(clip_directory(settings)))),
         library: Arc::new(library),
         hotkeys: default_hotkeys(),
         #[cfg(feature = "cloud")]
@@ -180,6 +181,8 @@ pub struct ProbeReport {
     pub per_application_audio: bool,
     /// The conversation can be kept out of the track of the game.
     pub voice_apart: bool,
+    /// Every program can have its own track.
+    pub programs_apart: bool,
     pub microphones: Vec<(String, String)>,
 }
 
@@ -190,6 +193,7 @@ pub fn probe(settings: &Settings) -> ProbeReport {
         displays: displays::list_displays(),
         per_application_audio: false,
         voice_apart: false,
+        programs_apart: false,
         microphones: Vec::new(),
     };
     match locate_ffmpeg(settings) {
@@ -216,6 +220,7 @@ pub fn probe(settings: &Settings) -> ProbeReport {
             if let Ok(caps) = audio_capturer(settings, &ffmpeg).capabilities() {
                 report.per_application_audio = caps.per_application;
                 report.voice_apart = caps.system_without;
+                report.programs_apart = caps.every_program;
             }
         }
         Err(e) => report.ffmpeg = Err(e.to_string()),

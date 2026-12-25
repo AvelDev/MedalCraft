@@ -6,6 +6,7 @@ use medalcraft_core::{
     label,
     library::{ClipMetadata, Pair},
     media::{EncodedPacket, MuxOptions, TrackId},
+    programs::TrackNames,
 };
 use std::{
     collections::{HashMap, HashSet},
@@ -114,6 +115,8 @@ pub(crate) struct Unsaved {
     /// The game and the sound.
     packets: Vec<EncodedPacket>,
     metadata: ClipMetadata,
+    /// Those of the session it comes from.
+    programs: TrackNames,
     seconds: u32,
     /// The file of the game is wanted and not written yet.
     game: bool,
@@ -221,6 +224,7 @@ impl Engine {
         let mut clip = Unsaved {
             packets,
             metadata,
+            programs: self.audio.programs(),
             seconds,
             game: screens != SaveScreens::Second,
             second: SecondPart::None,
@@ -346,7 +350,10 @@ impl Engine {
             Arc::clone(&self.library),
             self.save_tx.clone(),
         );
-        let options = policy::mux_options(&self.settings);
+        let options = MuxOptions {
+            programs: clip.programs.clone(),
+            ..policy::mux_options(&self.settings)
+        };
         let fps = Some(self.settings.second.fps);
         let label = label::clip(&destination);
         tracing::info!(

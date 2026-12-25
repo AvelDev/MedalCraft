@@ -120,6 +120,7 @@ async fn clip(lib: &FsClipLibrary, size: usize) -> medalcraft_core::library::Cli
             path,
             duration: Duration::from_secs(3),
             tracks: vec![TrackId::VIDEO],
+            ..Clip::default()
         },
         meta,
     )

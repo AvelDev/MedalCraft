@@ -257,6 +257,7 @@ impl Engine {
                     path,
                     duration: Duration::ZERO,
                     tracks: vec![TrackId::VIDEO],
+                    ..Clip::default()
                 };
                 library.add(&picture, metadata).await
             }

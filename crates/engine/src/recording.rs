@@ -11,9 +11,10 @@ use medalcraft_core::{
     label,
     library::{ClipKind, ClipLibrary, ClipMetadata, Pair},
     media::{Clip, EncodedPacket, MuxOptions, RecordingRequest, StreamRecorder, TrackId},
+    programs::{Program, TrackNames},
 };
 use std::{
-    collections::HashMap,
+    collections::{BTreeMap, HashMap},
     sync::{
         Arc, Mutex, PoisonError,
         atomic::{AtomicU64, Ordering},
@@ -117,6 +118,10 @@ pub(crate) struct Recording {
     bytes: Arc<AtomicU64>,
     /// Name for the finished file; a game may start after the recording.
     label: Arc<Mutex<Option<String>>>,
+    /// Those of the capture it began with; a restarted one keeps them.
+    programs: TrackNames,
+    /// How they were in the last note for a crash.
+    noted: BTreeMap<u8, Program>,
     moments: Arc<Mutex<Moments>>,
     /// The recording ends with this game.
     game: Option<medalcraft_core::media::ProcessIdentity>,
@@ -165,6 +170,7 @@ fn metadata(
         marks: Vec::new(),
         pair,
         shrink: false,
+        slots: BTreeMap::new(),
     }
 }
 
@@ -187,10 +193,16 @@ impl Engine {
     pub(crate) fn on_packet(&mut self, packet: EncodedPacket) {
         self.counters.packet(&packet);
         self.late_sound(&packet);
+        let mut wanted = true;
         if let Some(session) = &mut self.session
             && !packet.codec.is_video()
         {
             session.heard.insert(packet.track);
+            // Most tracks for programs wait for one the whole time.
+            if packet.track.program_number().is_some() {
+                wanted = session.loud.contains(&packet.track)
+                    || (!packet.is_silence() && session.loud.insert(packet.track));
+            }
         }
         if let Some(r) = &mut self.recording {
             r.push(&packet);
@@ -200,7 +212,7 @@ impl Engine {
         {
             r.push(&packet);
         }
-        if let Err(e) = self.video.replay_buffer().push(packet) {
+        if wanted && let Err(e) = self.video.replay_buffer().push(packet) {
             tracing::warn!(error = %e, "replay push failed");
         }
     }
@@ -245,6 +257,8 @@ impl Engine {
             started: Instant::now(),
             bytes: Arc::default(),
             label: Arc::clone(&game.label),
+            programs: game.programs.clone(),
+            noted: BTreeMap::new(),
             moments: Arc::clone(&game.moments),
             game: None,
             borrowed: None,
@@ -312,6 +326,8 @@ impl Engine {
             started: Instant::now(),
             bytes: Arc::default(),
             label: Arc::new(Mutex::new(game.as_ref().map(|g| g.name.clone()))),
+            programs: self.audio.programs(),
+            noted: BTreeMap::new(),
             moments: Arc::default(),
             game: game.map(|g| g.identity),
             borrowed,
@@ -362,6 +378,7 @@ impl Engine {
                 .as_ref()
                 .map_or_else(Vec::new, |s| s.audio.clone()),
             options: MuxOptions {
+                programs: recording.programs.clone(),
                 held_fps: second.then_some(self.settings.second.fps),
                 ..policy::mux_options(&self.settings)
             },
@@ -535,13 +552,22 @@ impl Engine {
         };
         let seconds = r.started.elapsed().as_secs();
         let now = SessionClock::now();
+        let moments = r.moments.lock();
+        let mut moments = moments.unwrap_or_else(PoisonError::into_inner);
+        moments.marks.push(now);
+        drop(moments);
+        self.keep_note();
+        tracing::info!(seconds, "moment marked");
+        self.show_recording();
+        self.emit(EngineEvent::MarkAdded { seconds });
+        self.publish();
+    }
+
+    /// What a crash would lose: the marks, and whose the tracks are.
+    fn keep_note(&self) {
+        let Some(r) = &self.recording else { return };
         let (moments, label) = (Arc::clone(&r.moments), Arc::clone(&r.label));
-        moments
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .marks
-            .push(now);
-        let library = Arc::clone(&self.library);
+        let (library, programs) = (Arc::clone(&self.library), r.programs.clone());
         tokio::task::spawn_blocking(move || {
             // Held to the end: a later mark must not be overwritten by an earlier note.
             let m = moments.lock().unwrap_or_else(PoisonError::into_inner);
@@ -551,21 +577,29 @@ impl Engine {
                 };
                 let mut metadata = metadata(&label, part.created_unix_ms, part.pair.clone());
                 metadata.marks = m.of(second, parts.len() - 1);
+                metadata.slots = programs.slots();
                 if let Err(e) = library.note_recording(&part.path, &metadata) {
-                    tracing::warn!(error = %e, "marks not kept for a crash");
+                    tracing::warn!(error = %e, "nothing kept for a crash");
                 }
             }
         });
-        tracing::info!(seconds, "moment marked");
-        self.show_recording();
-        self.emit(EngineEvent::MarkAdded { seconds });
-        self.publish();
     }
 
     pub(crate) async fn watch_recording(&mut self) {
         let captured = self.session.is_some();
         let Some(r) = &mut self.recording else { return };
         r.ticks += 1;
+        // The first file is there only after the first pictures.
+        let begun = {
+            let moments = r.moments.lock().unwrap_or_else(PoisonError::into_inner);
+            !moments.parts.is_empty()
+        };
+        let slots = r.programs.slots();
+        if begun && slots != r.noted {
+            r.noted = slots;
+            self.keep_note();
+        }
+        let Some(r) = &mut self.recording else { return };
         let check = r.ticks.is_multiple_of(SPACE_TICKS);
         if captured {
             r.lost = None;
@@ -639,7 +673,8 @@ impl Engine {
                     continue;
                 }
                 let (worker, file) = (Arc::clone(&recorder), path.clone());
-                let repaired = tokio::task::spawn_blocking(move || worker.repair(&file))
+                let programs = TrackNames::from_slots(&metadata.slots);
+                let repaired = tokio::task::spawn_blocking(move || worker.repair(&file, &programs))
                     .await
                     .unwrap_or_else(|e| Err(Error::backend(e.to_string())));
                 let result = match repaired {

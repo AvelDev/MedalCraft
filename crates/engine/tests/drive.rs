@@ -196,6 +196,7 @@ impl World {
             path,
             duration: Duration::from_secs(3),
             tracks: vec![TrackId::VIDEO],
+            ..Clip::default()
         };
         let clip = library.add(&clip, meta).await.unwrap();
         Self {

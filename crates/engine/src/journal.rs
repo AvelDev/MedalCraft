@@ -132,6 +132,7 @@ pub(crate) fn routes(routes: &[TrackRoute]) -> String {
             AudioSource::SystemOutput => "system",
             AudioSource::SystemWithout(_) => "system without programs",
             AudioSource::Programs(_) => "programs",
+            AudioSource::EveryProgram(_) => "every program",
             AudioSource::Microphone(m) if m == "default" => "default microphone",
             AudioSource::Microphone(_) => "chosen microphone",
             AudioSource::TestTone { .. } => "test tone",

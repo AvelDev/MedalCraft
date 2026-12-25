@@ -29,7 +29,9 @@ use medalcraft_core::{
     edit::{ClipEdit, ClipEditor, Layout},
     hotkey::{Hotkey, HotkeyAction, HotkeyEvent, HotkeyOwner, HotkeyService},
     label,
-    library::{ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord},
+    library::{
+        ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord, IconStore, program_icon_key,
+    },
     media::{Clip, ClipMuxer, EncodedPacket, ProcessIdentity, StreamRecorder, TrackId},
     video::{
         CaptureTarget, EncoderBackend, EncoderCapability, EncoderConfig, FrameGrabber,
@@ -68,6 +70,8 @@ pub struct EngineServices {
     /// Where the desktop asks the user before it shows the screen.
     pub screen: Option<Arc<dyn ScreenAccess>>,
     pub library: Arc<dyn ClipLibrary>,
+    /// Pictures of the programs that were heard, for the clips.
+    pub icons: Option<Arc<dyn IconStore>>,
     pub editor: Arc<dyn ClipEditor>,
     pub hotkeys: Box<dyn HotkeyService>,
     pub uploads: Option<Arc<dyn UploadSinkFactory>>,
@@ -357,6 +361,8 @@ struct Session {
     audio: Vec<TrackId>,
     /// Those of them that have delivered something.
     heard: HashSet<TrackId>,
+    /// Tracks for programs that somebody uses.
+    loud: HashSet<TrackId>,
     started: Instant,
     /// When the picture was lost; cleared once a new source has been stable.
     lost: Option<Instant>,
@@ -429,6 +435,9 @@ pub struct Engine {
     /// Stopped recordings whose files are not finished yet.
     finishing: HashSet<u64>,
     library: Arc<dyn ClipLibrary>,
+    icons: Option<Arc<dyn IconStore>>,
+    /// Keys of icons that were looked at since the start.
+    icons_kept: HashSet<String>,
     editor: Arc<dyn ClipEditor>,
     renders: Vec<Render>,
     shrinking: shrink::Shrinking,
@@ -559,6 +568,8 @@ impl Engine {
             recordings: 0,
             finishing: HashSet::new(),
             library: services.library,
+            icons: services.icons,
+            icons_kept: HashSet::new(),
             editor: services.editor,
             renders: Vec::new(),
             shrinking: shrink::Shrinking::default(),
@@ -1195,7 +1206,11 @@ impl Engine {
         let routes = policy::audio_routes(&self.settings, game.as_ref(), audio_caps.as_ref());
         self.status.audio_tracks = 0;
         tracing::info!(tracks = %journal::routes(&routes), "sound");
-        let mut tracks: Vec<TrackId> = routes.iter().map(|r| r.track).collect();
+        let mut tracks = policy::tracks(&routes);
+        if self.recording.is_none() {
+            self.audio.forget_programs();
+        }
+        self.tell_games();
         if policy::everything_is_heard(&self.settings, &routes) {
             let why = if game.is_none() {
                 "no game is known"
@@ -1232,6 +1247,7 @@ impl Engine {
             video: config,
             audio: tracks,
             heard: HashSet::new(),
+            loud: HashSet::new(),
             started: Instant::now(),
             lost: None,
             resumed: Instant::now(),
@@ -1260,6 +1276,33 @@ impl Engine {
         });
         self.watch_second();
         Ok(())
+    }
+
+    /// A game is recorded as a game, whatever its program is.
+    fn tell_games(&self) {
+        let games = self.games.iter().map(|g| (g.file.clone(), g.name.clone()));
+        self.audio.games(games.collect());
+    }
+
+    /// Counts the tracks and keeps the icons of programs that were heard for the first time.
+    fn watch_programs(&mut self) {
+        let Some(session) = &self.session else { return };
+        let of_programs = |t: &&TrackId| t.program_number().is_some();
+        if !session.audio.iter().any(|t| of_programs(&t)) {
+            return;
+        }
+        let heard = self.audio.programs().all();
+        let others = session.audio.iter().filter(|t| !of_programs(t)).count();
+        self.status.audio_tracks = heard.len() + others;
+        let Some(icons) = &self.icons else { return };
+        for heard in heard.into_values() {
+            let key = program_icon_key(&heard.program.file);
+            let Some(path) = heard.path.filter(|_| self.icons_kept.insert(key.clone())) else {
+                continue;
+            };
+            let icons = Arc::clone(icons);
+            tokio::task::spawn_blocking(move || icons.keep(&key, &path));
+        }
     }
 
     fn audio_caps(&mut self) -> Option<&AudioCapabilities> {
@@ -1497,6 +1540,7 @@ impl Engine {
                 self.warn(new.clone());
             }
             self.status.audio_problem = problem;
+            self.watch_programs();
         } else if self.restart_at.is_some_and(|t| Instant::now() >= t) {
             self.restart_at = None;
             self.reconcile().await;
@@ -1552,6 +1596,11 @@ impl Engine {
     }
 
     async fn on_game_event(&mut self, event: GameEvent) {
+        self.follow_games(event).await;
+        self.tell_games();
+    }
+
+    async fn follow_games(&mut self, event: GameEvent) {
         match event {
             GameEvent::GameStarted(game) => {
                 tracing::info!(
@@ -1721,6 +1770,7 @@ impl Engine {
                     path,
                     duration: Duration::ZERO,
                     tracks: vec![TrackId::VIDEO],
+                    ..Clip::default()
                 };
                 library.add(&picture, metadata).await
             }

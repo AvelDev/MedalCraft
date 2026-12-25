@@ -77,6 +77,10 @@ fn settings(home: &Path) -> Settings {
     s.capture.keyframe_interval_seconds = 1;
     s.audio.microphone = format!("Mikrofon {MARK}");
     s.audio.voice_programs = vec![format!("{MARK} rozmowa.exe")];
+    let rule = medalcraft_core::config::ProgramRule::Off;
+    s.audio
+        .programs
+        .set_own(&format!("{MARK} muzyka.exe"), Some(rule));
     s.detection.trigger = Trigger::Always;
     s.detection.extra_games = vec![format!("{MARK}.exe")];
     s.detection.ignored = vec![format!("{MARK} inna.exe")];

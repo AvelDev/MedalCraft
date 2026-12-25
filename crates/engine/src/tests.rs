@@ -8,6 +8,7 @@ use medalcraft_core::{
     detection::{Evidence, GameWindow, GraphicsApi, Runtime},
     library::{ClipKind, DiskSpace},
     media::{Clip, Codec, MuxOptions, ProcessIdentity, RecordingRequest, TrackId},
+    programs::{Category, Heard, Program, TrackNames},
     video::{Area, CaptureHealth, HardwareEncoder, ReplayBuffer, ScreenPermit, ScreenRequest},
 };
 use std::{
@@ -139,6 +140,12 @@ struct AudioControl {
     routes: Arc<Mutex<Vec<TrackRoute>>>,
     /// The sound of the game is encoded so many milliseconds late; 0 = there is none.
     late: Arc<AtomicU64>,
+    /// Every program can have its own track. The first is always heard, the second never, and
+    /// the third as long as `third` says.
+    every_program: Arc<AtomicBool>,
+    third: Arc<AtomicBool>,
+    names: Arc<Mutex<TrackNames>>,
+    games: Arc<Mutex<Vec<(String, String)>>>,
 }
 
 struct FakeAudio(AudioControl);
@@ -150,6 +157,7 @@ impl AudioCapturer for FakeAudio {
             per_application: true,
             process_tree: true,
             system_without: true,
+            every_program: self.0.every_program.load(Ordering::SeqCst),
             separate_tracks: true,
         })
     }
@@ -162,6 +170,15 @@ impl AudioCapturer for FakeAudio {
     }
     fn problem(&self) -> Option<String> {
         self.0.problem.lock().unwrap().clone()
+    }
+    fn programs(&self) -> TrackNames {
+        self.0.names.lock().unwrap().clone()
+    }
+    fn forget_programs(&mut self) {
+        *self.0.names.lock().unwrap() = TrackNames::default();
+    }
+    fn games(&self, games: Vec<(String, String)>) {
+        *self.0.games.lock().unwrap() = games;
     }
     async fn capture_app_audio(
         &mut self,
@@ -184,6 +201,29 @@ impl AudioEncoder for FakeEncoder {
         packets: mpsc::Sender<EncodedPacket>,
         cancel: CancellationToken,
     ) -> Result<()> {
+        if self.0.every_program.load(Ordering::SeqCst) {
+            let control = self.0.clone();
+            tokio::spawn(async move {
+                while !cancel.is_cancelled() {
+                    let at = SessionClock::now();
+                    let third = control.third.load(Ordering::SeqCst);
+                    for (n, heard) in [(0, true), (1, false), (2, third)] {
+                        let packet = EncodedPacket {
+                            track: TrackId::program(n),
+                            codec: Codec::Aac,
+                            pts: at,
+                            dts: at,
+                            duration: Duration::from_millis(5),
+                            keyframe: true,
+                            data: vec![0u8; if heard { 100 } else { 13 }].into(),
+                        };
+                        let _ = packets.send(packet).await;
+                    }
+                    tokio::time::sleep(Duration::from_millis(5)).await;
+                }
+            });
+            return Ok(());
+        }
         let late = Duration::from_millis(self.0.late.load(Ordering::SeqCst));
         if late.is_zero() {
             return Ok(());
@@ -260,7 +300,7 @@ impl ClipMuxer for FileMuxer {
         &self,
         packets: Vec<EncodedPacket>,
         destination: PathBuf,
-        _: MuxOptions,
+        options: MuxOptions,
     ) -> Result<Clip> {
         assert!(packets.first().is_some_and(|p| p.keyframe));
         tokio::time::sleep(self.0).await;
@@ -276,10 +316,23 @@ impl ClipMuxer for FileMuxer {
         std::fs::write(&destination, format!("{} {}", end(true), end(false)))?;
         let start = packets.first().unwrap().pts;
         let end = packets.last().unwrap().end();
+        let mut tracks = vec![TrackId::VIDEO];
+        let mut programs = Vec::new();
+        // The real one leaves silent tracks out.
+        for p in packets
+            .iter()
+            .filter(|p| p.track.program_number().is_some() && !p.is_silence())
+        {
+            if !tracks.contains(&p.track) {
+                tracks.push(p.track);
+                programs.push(options.programs.program(p.track).unwrap_or_default());
+            }
+        }
         Ok(Clip {
             path: destination,
             duration: end - start,
-            tracks: vec![TrackId::VIDEO],
+            tracks,
+            programs,
         })
     }
 }
@@ -313,10 +366,11 @@ impl StreamRecorder for LineRecorder {
             path,
             duration: end - start,
             tracks: vec![TrackId::VIDEO],
+            ..Clip::default()
         });
         Ok(())
     }
-    fn repair(&self, path: &std::path::Path) -> Result<Clip> {
+    fn repair(&self, path: &std::path::Path, _: &TrackNames) -> Result<Clip> {
         if std::fs::read(path)?.starts_with(b"broken") {
             return Err(Error::format("no video"));
         }
@@ -324,6 +378,7 @@ impl StreamRecorder for LineRecorder {
             path: path.to_path_buf(),
             duration: Duration::from_secs(9),
             tracks: vec![TrackId::VIDEO],
+            ..Clip::default()
         })
     }
 }
@@ -408,6 +463,7 @@ impl ClipEditor for CopyEditor {
             path: destination,
             duration: Duration::from_millis(edit.length_ms()),
             tracks: vec![TrackId::VIDEO],
+            ..Clip::default()
         })
     }
     async fn compose(
@@ -424,6 +480,7 @@ impl ClipEditor for CopyEditor {
             path: destination,
             duration: Duration::from_secs(1),
             tracks: vec![TrackId::VIDEO],
+            ..Clip::default()
         })
     }
     async fn shrink(
@@ -605,15 +662,32 @@ impl ScreenAccess for FakeScreen {
 const NO_UPLOADS: &str = "no uploads";
 const SLOW: &str = "slow";
 
+/// `prepare` changes the sound before the engine starts.
+fn harness_that(settings: Settings, prepare: impl FnOnce(&AudioControl)) -> Harness {
+    let audio = AudioControl::default();
+    prepare(&audio);
+    let dir = tempfile::tempdir().unwrap();
+    harness_with_sound(dir, settings, FileMuxer::default(), None, audio)
+}
+
 fn harness_on(
     dir: tempfile::TempDir,
     settings: Settings,
     muxer: FileMuxer,
     screen: Option<FakeScreen>,
 ) -> Harness {
+    harness_with_sound(dir, settings, muxer, screen, AudioControl::default())
+}
+
+fn harness_with_sound(
+    dir: tempfile::TempDir,
+    settings: Settings,
+    muxer: FileMuxer,
+    screen: Option<FakeScreen>,
+    audio: AudioControl,
+) -> Harness {
     let video = VideoControl::default();
     let (second, screens) = (VideoControl::default(), FakeScreens::default());
-    let audio = AudioControl::default();
     let sound = audio.clone();
     let hotkeys = HotkeyControl::default();
     let editor = EditorControl::default();
@@ -656,6 +730,7 @@ fn harness_on(
         }),
         muxer: Arc::new(muxer),
         recorder: Arc::new(LineRecorder),
+        icons: None,
         grabber: Arc::new(NoteGrabber),
         screen: screen.map(|s| Arc::new(s) as Arc<dyn ScreenAccess>),
         library: Arc::new(library),
@@ -1425,6 +1500,109 @@ async fn a_hotkey_records_while_clips_are_saved() {
     finish(h).await;
 }
 
+/// The names come while it records, and a program that starts late does not stop anything.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn programs_get_tracks_in_the_middle_of_a_session() {
+    let mut settings = always();
+    settings.capture.target = TargetMode::Display;
+    let h = harness_that(settings, |audio| {
+        audio.every_program.store(true, Ordering::SeqCst);
+    });
+    let mut events = h.handle.events();
+    let buffered = |ms| move |s: &EngineStatus| s.buffered > Duration::from_millis(ms);
+    wait_for(&h.handle, "buffer", buffered(200)).await;
+    let routes = h.audio.routes.lock().unwrap().clone();
+    assert!(
+        matches!(
+            routes[..],
+            [TrackRoute {
+                track: TrackId::PROGRAMS,
+                ..
+            }]
+        ),
+        "{routes:?}"
+    );
+    let heard = |n: u8, category, file: &str| {
+        let program = Program::new(category, "", file);
+        let names = h.audio.names.lock().unwrap().clone();
+        names.set(
+            n,
+            Heard {
+                program,
+                path: None,
+            },
+        );
+    };
+    heard(0, Category::Browser, "chrome.exe");
+    let saved = async |events: &mut _| {
+        h.handle
+            .send(Command::SaveClip { seconds: Some(60) })
+            .await
+            .unwrap();
+        match next_event(events, |e| matches!(e, EngineEvent::ClipSaved(_))).await {
+            EngineEvent::ClipSaved(clip) => clip
+                .programs
+                .iter()
+                .map(|p| p.file.clone())
+                .collect::<Vec<_>>(),
+            e => panic!("{e:?}"),
+        }
+    };
+    assert_eq!(saved(&mut events).await, ["chrome.exe"]);
+
+    press(&h, HotkeyAction::ToggleRecording).await;
+    wait_for(&h.handle, "recording", |s| s.recording.is_some()).await;
+    let starts = h.video.starts.load(Ordering::SeqCst);
+    heard(2, Category::Music, "Spotify.exe");
+    h.audio.third.store(true, Ordering::SeqCst);
+    wait_for(&h.handle, "two tracks", |s| s.audio_tracks == 2).await;
+    // A crash now would keep the names.
+    let work = h.dir.path().join(".medalcraft/recordings");
+    let noted = || {
+        let files = std::fs::read_dir(&work)
+            .unwrap()
+            .flatten()
+            .map(|e| e.path());
+        let mut notes = files.filter(|p| p.extension().is_some_and(|e| e == "json"));
+        let text = notes.next().and_then(|p| std::fs::read_to_string(p).ok());
+        let note: ClipMetadata =
+            serde_json::from_str(&text.unwrap_or_default()).unwrap_or_default();
+        note.slots.get(&2).is_some_and(|p| p.file == "Spotify.exe")
+    };
+    eventually("the names", noted).await;
+    h.games
+        .send(GameEvent::GameStarted(game(9, "Deadlock")))
+        .await
+        .unwrap();
+    let known = [("Deadlock.exe".to_owned(), "Deadlock".to_owned())];
+    eventually("the game", || *h.audio.games.lock().unwrap() == known).await;
+    assert_eq!(saved(&mut events).await, ["chrome.exe", "Spotify.exe"]);
+    assert_eq!(
+        h.video.starts.load(Ordering::SeqCst),
+        starts,
+        "nothing began again"
+    );
+    assert!(h.handle.status().buffered > Duration::from_millis(200));
+
+    // The capture starts again while it records: the same tracks. Later: from the beginning.
+    let restart = async |keep: bool| {
+        let mut settings = h.handle.status().settings;
+        settings.audio.bitrate += 1_000;
+        h.handle
+            .send(Command::ReloadSettings(Box::new(settings)))
+            .await
+            .unwrap();
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        wait_for(&h.handle, "capture", |s| s.is_capturing()).await;
+        assert_eq!(h.audio.names.lock().unwrap().all().is_empty(), !keep);
+    };
+    restart(true).await;
+    press(&h, HotkeyAction::ToggleRecording).await;
+    recorded(&mut events).await;
+    restart(false).await;
+    finish(h).await;
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn moments_of_a_recording_are_marked() {
     let h = harness(always());
@@ -1738,6 +1916,7 @@ async fn recordings_of_a_killed_application_are_recovered() {
             marks: vec![700],
             pair: None,
             shrink: false,
+            slots: Default::default(),
         };
         let path = library.recording_path(&metadata).unwrap();
         std::fs::write(&path, data).unwrap();

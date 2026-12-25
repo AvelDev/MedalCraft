@@ -4,6 +4,7 @@ use medalcraft_core::{
     config::{GameAudio, Settings, TargetMode, Trigger, VoiceAudio},
     detection::{GameWindow, ProcessInfo},
     media::{MuxOptions, Sound, TrackId},
+    programs::PROGRAM_TRACKS,
     video::CaptureTarget,
 };
 
@@ -99,6 +100,18 @@ pub fn audio_routes(
         }
         return routes;
     }
+    let microphone = settings.audio.microphone_enabled().then(|| TrackRoute {
+        source: AudioSource::Microphone(settings.audio.microphone.trim().to_owned()),
+        track: TrackId::MICROPHONE,
+    });
+    if settings.audio.programs_apart() && caps.is_some_and(|c| c.every_program) {
+        routes.push(TrackRoute {
+            source: AudioSource::EveryProgram(settings.audio.program_sounds()),
+            track: TrackId::PROGRAMS,
+        });
+        routes.extend(microphone);
+        return routes;
+    }
     let per_app = caps.is_some_and(|c| c.per_application);
     let programs: Vec<String> = {
         let named = settings.audio.voice_programs.iter().map(|p| p.trim());
@@ -134,13 +147,17 @@ pub fn audio_routes(
             track: TrackId::VOICE,
         });
     }
-    if settings.audio.microphone_enabled() {
-        routes.push(TrackRoute {
-            source: AudioSource::Microphone(settings.audio.microphone.trim().to_owned()),
-            track: TrackId::MICROPHONE,
-        });
-    }
+    routes.extend(microphone);
     routes
+}
+
+/// Tracks that come out of the encoder.
+pub fn tracks(routes: &[TrackRoute]) -> Vec<TrackId> {
+    let of = |r: &TrackRoute| match r.track {
+        TrackId::PROGRAMS => (0..PROGRAM_TRACKS).map(TrackId::program).collect(),
+        track => vec![track],
+    };
+    routes.iter().flat_map(of).collect()
 }
 
 /// "Only the game" was chosen, but the whole system is recorded.
@@ -157,6 +174,7 @@ pub fn everything_is_heard(settings: &Settings, routes: &[TrackRoute]) -> bool {
 /// The conversation was wanted on its own track or not at all, but the system cannot do it.
 pub fn voice_is_missing(settings: &Settings, routes: &[TrackRoute]) -> bool {
     settings.capture.target != TargetMode::TestPattern
+        && routes.iter().all(|r| r.track != TrackId::PROGRAMS)
         && match settings.audio.voice_audio {
             VoiceAudio::Off => routes.iter().any(|r| r.source == AudioSource::SystemOutput),
             _ => settings.audio.voice_enabled() && routes.iter().all(|r| r.track != TrackId::VOICE),
@@ -167,7 +185,7 @@ pub fn mux_options(settings: &Settings) -> MuxOptions {
     MuxOptions {
         mix_audio: settings.clips.mix_audio_on_export,
         track_titles: Sound::ALL.map(|s| (s.track(), s.title().into())).into(),
-        held_fps: None,
+        ..MuxOptions::default()
     }
 }
 
@@ -210,6 +228,50 @@ mod tests {
                 size: None,
             }),
         }
+    }
+
+    #[test]
+    fn every_program_has_a_track_only_when_the_whole_system_was_chosen() {
+        let caps = AudioCapabilities {
+            per_application: true,
+            process_tree: true,
+            system_without: true,
+            every_program: true,
+            separate_tracks: true,
+        };
+        let mut s = Settings::default();
+        s.audio.microphone = "default".into();
+        let tracks = |s: &Settings, caps: &AudioCapabilities| {
+            let routes = audio_routes(s, Some(&game()), Some(caps));
+            assert!(!everything_is_heard(s, &routes) && !voice_is_missing(s, &routes));
+            routes.iter().map(|r| r.track).collect::<Vec<_>>()
+        };
+        let (programs, mic) = (TrackId::PROGRAMS, TrackId::MICROPHONE);
+        let three = [TrackId::GAME_AUDIO, TrackId::VOICE, mic];
+        s.audio.game_audio = GameAudio::System;
+        assert_eq!(tracks(&s, &caps), [programs, mic]);
+        let routes = audio_routes(&s, None, Some(&caps));
+        assert_eq!(
+            super::tracks(&routes).len(),
+            usize::from(PROGRAM_TRACKS) + 1
+        );
+        let old = AudioCapabilities {
+            every_program: false,
+            ..caps.clone()
+        };
+        assert_eq!(tracks(&s, &old), three);
+        s.audio.programs.separate = false;
+        assert_eq!(tracks(&s, &caps), three);
+        s.audio.programs.separate = true;
+        // Whoever records only the game gets nothing else.
+        s.audio.game_audio = GameAudio::Application;
+        assert_eq!(tracks(&s, &caps), [TrackId::GAME_AUDIO, mic]);
+        s.audio.game_audio = GameAudio::Off;
+        s.audio.voice_audio = VoiceAudio::Off;
+        assert_eq!(tracks(&s, &caps), [mic]);
+        s.audio.game_audio = GameAudio::System;
+        s.audio.voice_audio = VoiceAudio::Together;
+        assert_eq!(tracks(&s, &caps), [TrackId::GAME_AUDIO, mic]);
     }
 
     #[test]
@@ -265,6 +327,7 @@ mod tests {
             per_application: true,
             process_tree: true,
             system_without: true,
+            every_program: false,
             separate_tracks: true,
         };
         let voice = s.audio.voice_programs.clone();

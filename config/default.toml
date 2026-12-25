@@ -75,6 +75,17 @@ microphone = "off"           # "off" | "default" | device id/name
 noise_reduction = false      # RNNoise on the microphone track
 bitrate = 160000
 
+# Windows build >= 20348, only with game_audio = "system" and voice_audio not "together".
+# With it every program that makes sound is recorded: at most 11 on tracks of their own, the
+# rest on one shared track. The game always has its own track.
+# "separate" = each on its own track | "together" = on the shared track | "off" = not recorded
+[audio.programs]
+separate = true              # false = one track for the whole system, without the conversation
+music = "separate"           # Spotify and other players
+browsers = "separate"
+others = "separate"
+# own = { "obs64.exe" = "off" }  # one program; it goes before the choices above
+
 [detection]
 trigger = "games"            # "games" | "always" | "manual"
 poll_interval_ms = 2000
