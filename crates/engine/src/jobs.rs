@@ -1,10 +1,11 @@
 //! Library work that outlives one command: rendering edits, imports and share links.
 //! Everything slow runs in its own task and reports back through `Wake::Job`.
-use crate::{Engine, EngineEvent, library::Listed, uploads::UploadPhase};
+use crate::{Engine, EngineEvent, Saved, library::Listed, uploads::UploadPhase};
 use medalcraft_core::{
     Error, Result,
     edit::{ClipEdit, RenderProgress},
-    library::{ClipMetadata, ClipPatch, ClipRecord},
+    library::{ClipKind, ClipMetadata, ClipPatch, ClipRecord},
+    media::{Clip, TrackId},
 };
 use std::{
     path::PathBuf,
@@ -12,6 +13,7 @@ use std::{
         Arc,
         atomic::{AtomicU32, Ordering},
     },
+    time::Duration,
 };
 use tokio_util::sync::CancellationToken;
 
@@ -191,6 +193,45 @@ impl Engine {
             .await;
             let source = clip.id;
             let _ = tx.send(Job::Copied { source, result }).await;
+        });
+    }
+
+    /// A picture of a clip goes the same way as one of the screen.
+    pub(crate) fn save_frame(&mut self, id: &str, edit: ClipEdit, at_ms: u64) {
+        let Some(clip) = self.clip(id) else {
+            self.warn(format!("clip \"{id}\" not found"));
+            return;
+        };
+        if !self.has_space(0) {
+            let message = "not enough free disk space to save".to_owned();
+            self.emit(EngineEvent::ScreenshotFailed(message));
+            return;
+        }
+        let metadata = ClipMetadata {
+            game: clip.game,
+            created_unix_ms: crate::now_unix_ms(),
+            kind: ClipKind::Screenshot,
+            ..ClipMetadata::default()
+        };
+        let (editor, library, tx) = (
+            Arc::clone(&self.editor),
+            Arc::clone(&self.library),
+            self.save_tx.clone(),
+        );
+        self.grabbing += 1;
+        tokio::spawn(async move {
+            let result = async {
+                let path = library.allocate(&metadata)?;
+                editor.frame(clip.path, edit, at_ms, path.clone()).await?;
+                let picture = Clip {
+                    path,
+                    duration: Duration::ZERO,
+                    tracks: vec![TrackId::VIDEO],
+                };
+                library.add(&picture, metadata).await
+            }
+            .await;
+            let _ = tx.send(Saved::Screenshot(result)).await;
         });
     }
 

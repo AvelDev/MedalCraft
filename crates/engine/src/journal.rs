@@ -56,6 +56,9 @@ pub(crate) fn command(c: &Command) -> String {
         Command::PrepareLimited { id, megabytes } => {
             format!("{} up to {megabytes} MB", clip("prepare file of", id))
         }
+        Command::SaveFrame { id, at_ms, .. } => {
+            format!("{} at {at_ms} ms", clip("save picture of", id))
+        }
         Command::ShareClip(id) => clip("share", id),
         Command::CancelTransfer(id) => clip("cancel transfer of", id),
         Command::RenameClip { id, .. } => clip("rename", id),

@@ -8,6 +8,7 @@ mod broken;
 mod demo;
 mod editor;
 mod fit;
+mod frame;
 mod friends;
 mod limiter;
 mod marks;
@@ -1475,6 +1476,7 @@ impl Gui {
             }
             "primary" => self.share(id),
             "fit" => self.ask_about_size(id),
+            "frame" => self.save_frame(),
             "trim-subject" => {
                 self.ui.global::<App>().set_dialog(SharedString::default());
                 if let Some(id) = std::mem::take(&mut self.subject).pop() {
@@ -1956,6 +1958,7 @@ impl Gui {
                 }
                 "f" if !editing => app.set_fullscreen(!app.get_fullscreen()),
                 "e" if !editing => self.act("edit", &place.clip),
+                "s" => self.save_frame(),
                 "n" => return self.jump_to_mark(1),
                 "p" => return self.jump_to_mark(-1),
                 "i" if editing => self.mark(true),

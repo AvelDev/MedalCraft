@@ -233,6 +233,8 @@ więc przeżywa też nagły koniec programu.
 Znaczniki długiego nagrania to milisekundy od początku pliku w metadanych (`marks`; brak pola oznacza brak znaczników). W trakcie nagrania trafiają też
 do notatki obok pliku roboczego, więc przeżywają awarię. Gdy nagranie dzieli się na pliki, znacznik należy do tego, który wtedy powstawał.
 
+Klatka z klipu (`ClipEditor::frame`) przechodzi przez te same filtry co podgląd, ale w pełnym rozmiarze, i trafia do biblioteki jak zrzut ekranu.
+
 Prędkość (`ClipEdit::speed`) zmienia `setpts` i `atempo` na końcu łańcucha filtrów. Wszystkie inne czasy w edycji są czasami oryginału; długość gotowego pliku
 podaje `output_ms`. Podgląd używa tych samych filtrów.
 

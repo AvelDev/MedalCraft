@@ -305,6 +305,16 @@ pub trait ClipEditor: Send + Sync {
         progress: RenderProgress,
         cancel: CancellationToken,
     ) -> Result<Clip>;
+
+    /// Saves one picture as PNG, as it looks in the finished clip. `at_ms` is a time in the
+    /// source.
+    async fn frame(
+        &self,
+        source: PathBuf,
+        edit: ClipEdit,
+        at_ms: u64,
+        destination: PathBuf,
+    ) -> Result<()>;
 }
 
 #[cfg(test)]

@@ -1359,6 +1359,11 @@ export component EditorView inherits Rectangle {
                         clicked => { Player.step(1); }
                     }
                     Rectangle { horizontal-stretch: 1; }
+                    IconBtn {
+                        icon: Icons.camera;
+                        tip: "Zapisz tę klatkę jako zrzut, S";
+                        clicked => { App.act("frame", ""); }
+                    }
                     Volume { }
                 }
             }

@@ -21,7 +21,7 @@ use std::{
 
 /// A minimized window gives no pictures at all.
 const PATIENCE: Duration = Duration::from_secs(8);
-const PNG_END: &[u8] = b"IEND\xae\x42\x60\x82";
+pub(crate) const PNG_END: &[u8] = b"IEND\xae\x42\x60\x82";
 const PNG: [&str; 9] = [
     "-frames:v",
     "1",
@@ -116,7 +116,7 @@ fn grab(
 }
 
 /// The file appears complete or not at all.
-fn write(data: &[u8], to: &Path) -> Result<()> {
+pub(crate) fn write(data: &[u8], to: &Path) -> Result<()> {
     let part = temp_path(to);
     let result = std::fs::write(&part, data)
         .map_err(Error::from)

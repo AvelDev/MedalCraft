@@ -123,6 +123,12 @@ pub enum Command {
         id: String,
         megabytes: u32,
     },
+    /// Save the picture at a time of the source as a screenshot, as this edit shows it.
+    SaveFrame {
+        id: String,
+        edit: Box<ClipEdit>,
+        at_ms: u64,
+    },
     /// Ask for a public link, uploading first if needed (`EngineEvent::LinkReady`).
     ShareClip(String),
     /// Cancel rendering and uploading of a clip.
@@ -687,6 +693,7 @@ impl Engine {
             Command::PrepareLimited { id, megabytes } => {
                 self.prepare_within(&id, Purpose::File, megabytes);
             }
+            Command::SaveFrame { id, edit, at_ms } => self.save_frame(&id, *edit, at_ms),
             Command::ShareClip(id) => self.share(&id),
             Command::CancelTransfer(id) => self.cancel_upload(&id).await,
             Command::RenameClip { id, title } => {

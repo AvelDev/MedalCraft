@@ -194,6 +194,7 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Edytor | Działa: przycinanie, kadr, teksty, filtry, głośność, zapis nowego klipu |
 | Znaczniki | Działa: przycisk przy liczniku długiego nagrania i skrót, chorągiewki na osi czasu odtwarzacza i edytora, „Klip ze znacznika”, „Wokół znacznika” |
 | Prędkość | Działa: edytor → Przytnij, 0,25× do 2× dla całego klipu; oś czasu pokazuje czas oryginału, a napis obok długość po zmianie |
+| Klatka z klipu | Działa: ikona aparatu w odtwarzaczu i edytorze, klawisz S; plik PNG trafia do „Zrzuty ekranu” |
 | Limit rozmiaru | Działa: „Kopiuj z limitem” przy klipie, w menu karty i w edytorze oraz wybór w oknie „Nowy klip”: 10, 25, 50 MB |
 | Link do klipu | Przez Google Drive, na polecenie użytkownika |
 | Zasobnik | Działa: ikona ze stanem (nagrywa, czeka, błąd) i menu. Zamknięcie okna chowa je tam albo kończy program. Start z systemem od razu do zasobnika |

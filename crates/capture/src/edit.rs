@@ -6,6 +6,7 @@ use crate::{
     encoder::{FfmpegEncoderProbe, encoder_name},
     ffmpeg::{Ffmpeg, StderrTail, escape_filter_value, hangs, wait_unless},
     mux::{put_in_place, temp_path},
+    screenshot,
 };
 use async_trait::async_trait;
 use medalcraft_core::{
@@ -383,6 +384,30 @@ fn raw_picture(
     Ok(data)
 }
 
+/// The last frame starts one frame interval before the end.
+fn last_picture(info: &MediaInfo) -> u64 {
+    let interval = (1000.0 / info.fps.max(1.0)).ceil() as u64;
+    info.duration_ms.saturating_sub(2 * interval)
+}
+
+/// The same picture as `frame`, but in the full size and as a file.
+fn save_frame(ffmpeg: &Ffmpeg, source: &Path, edit: ClipEdit, at_ms: u64, to: &Path) -> Result<()> {
+    let info = inspect(ffmpeg, source)?;
+    let edit = edit.clamped(info.duration_ms);
+    let at = last_picture(&info).min(at_ms);
+    let mut args = os(["-loglevel", "error", "-nostdin", "-ss", &seconds(at), "-i"]);
+    args.push(source.into());
+    let filters = video_filters(&edit, &info, crop_size(&edit, &info), at);
+    args.extend(os(["-an", "-frames:v", "1", "-vf"]));
+    args.push(format!("{filters},format=rgb24").into());
+    args.extend(os(["-c:v", "png", "-f", "image2pipe", "-"]));
+    let picture = ffmpeg.run(args)?;
+    if !picture.ends_with(screenshot::PNG_END) {
+        return Err(Error::format("no picture at this position"));
+    }
+    screenshot::write(&picture, to)
+}
+
 /// One finished frame as RGB24.
 pub fn frame(
     ffmpeg: &Ffmpeg,
@@ -392,9 +417,7 @@ pub fn frame(
     at_ms: u64,
     size: (u32, u32),
 ) -> Result<Vec<u8>> {
-    // The last frame starts one frame interval before the end.
-    let interval = (1000.0 / info.fps.max(1.0)).ceil() as u64;
-    let at = at_ms.min(info.duration_ms.saturating_sub(2 * interval));
+    let at = last_picture(info).min(at_ms);
     let mut args = os(["-loglevel", "error", "-nostdin", "-ss"]);
     args.push(seconds(at).into());
     args.push("-i".into());
@@ -734,6 +757,19 @@ impl ClipEditor for FfmpegClipEditor {
         .await
         .map_err(|e| Error::backend(e.to_string()))?
     }
+
+    async fn frame(
+        &self,
+        source: PathBuf,
+        edit: ClipEdit,
+        at_ms: u64,
+        destination: PathBuf,
+    ) -> Result<()> {
+        let ffmpeg = self.ffmpeg.clone();
+        tokio::task::spawn_blocking(move || save_frame(&ffmpeg, &source, edit, at_ms, &destination))
+            .await
+            .map_err(|e| Error::backend(e.to_string()))?
+    }
 }
 
 #[cfg(test)]
@@ -857,6 +893,54 @@ mod tests {
             im += s * a.sin();
         }
         2.0 * re.hypot(im) / samples.len() as f32
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_picture_of_a_clip_has_its_full_size_and_its_edit() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("source ż.mp4");
+        // Black for one second, then white.
+        let mut args = os(["-loglevel", "error", "-y", "-f", "lavfi", "-i"]);
+        let picture = "color=black:s=640x360:r=30:d=2,drawbox=color=white:t=fill:enable=gte(t\\,1)";
+        args.push(picture.into());
+        args.extend(os(["-pix_fmt", "yuv420p", "-c:v", "mpeg4", "-q:v", "2"]));
+        args.push(source.clone().into());
+        ffmpeg.run(args).unwrap();
+        let editor = FfmpegClipEditor::new(ffmpeg.clone());
+        let mut edit = ClipEdit::whole(2_000);
+        let cases = [
+            (900, Ratio::Original, (640, 360), false),
+            (1_000, Ratio::Original, (640, 360), true),
+            // The end of the clip is behind its last picture.
+            (2_000, Ratio::Square, (360, 360), true),
+        ];
+        for (at, ratio, size, white) in cases {
+            edit.ratio = ratio;
+            let to = dir.path().join(format!("{at}.png"));
+            let made = editor.frame(source.clone(), edit.clone(), at, to.clone());
+            made.await.unwrap();
+            let info = inspect(&ffmpeg, &to).unwrap();
+            assert_eq!((info.width, info.height), size);
+            assert_eq!(info.codec, "png");
+            let mut args = os(["-loglevel", "error", "-i"]);
+            args.push(to.into());
+            args.extend(os([
+                "-vf",
+                "scale=1:1",
+                "-pix_fmt",
+                "gray",
+                "-f",
+                "rawvideo",
+                "-",
+            ]));
+            assert_eq!(ffmpeg.run(args).unwrap()[0] > 128, white, "{at}");
+        }
+        let never = dir.path().join("never.png");
+        let missing = editor.frame(dir.path().join("x.mp4"), edit, 0, never.clone());
+        assert!(missing.await.is_err() && !never.exists());
     }
 
     /// The picture turns white and a tone of 440 Hz begins in the same moment.

@@ -384,6 +384,16 @@ impl ClipEditor for CopyEditor {
             tracks: vec![TrackId::VIDEO],
         })
     }
+    async fn frame(
+        &self,
+        _: PathBuf,
+        edit: ClipEdit,
+        at_ms: u64,
+        destination: PathBuf,
+    ) -> Result<()> {
+        std::fs::write(&destination, format!("{at_ms}-{}", edit.pan))?;
+        Ok(())
+    }
 }
 
 struct Harness {
@@ -1573,6 +1583,26 @@ async fn screenshots_need_no_capture_and_leave_a_running_one_alone() {
     assert_eq!(h.video.starts.load(Ordering::SeqCst), 0);
     assert!(!h.handle.status().is_capturing());
 
+    // A picture of something in the library goes the same way.
+    let save_frame = Command::SaveFrame {
+        id: first.id.clone(),
+        edit: Box::default(),
+        at_ms: 1_234,
+    };
+    h.handle.send(save_frame).await.unwrap();
+    let e = next_event(&mut events, |e| {
+        matches!(e, EngineEvent::ScreenshotSaved(_))
+    });
+    let EngineEvent::ScreenshotSaved(frame) = e.await else {
+        unreachable!()
+    };
+    assert!(frame.id != first.id && frame.kind == ClipKind::Screenshot);
+    assert!(
+        std::fs::read_to_string(&frame.path)
+            .unwrap()
+            .starts_with("1234-")
+    );
+
     h.games
         .send(GameEvent::GameStarted(game(5, "Hades II")))
         .await
@@ -1599,7 +1629,7 @@ async fn screenshots_need_no_capture_and_leave_a_running_one_alone() {
         shot(&mut events).await,
         EngineEvent::ScreenshotFailed(_)
     ));
-    let s = wait_for(&h.handle, "library", |s| s.clips.len() == 2).await;
+    let s = wait_for(&h.handle, "library", |s| s.clips.len() == 3).await;
     assert!(s.clips.iter().all(|c| c.kind == ClipKind::Screenshot));
     finish(h).await;
 }
