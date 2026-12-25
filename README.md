@@ -10,7 +10,7 @@ społeczności, kont ani Google Drive.
 | Funkcja | Windows | Linux |
 | --- | --- | --- |
 | Obraz | monitor lub okno gry, enkoder sprzętowy (FFmpeg) | X11: monitor lub okno gry (`x11grab`); Wayland: okno lub monitor wybrany w oknie systemu (portal, PipeWire); NVENC |
-| Dźwięk | system lub sama gra, rozmowa, mikrofon; każde na osobnej ścieżce (build ≥ 20348) | to samo z PipeWire; bez niego system i mikrofon |
+| Dźwięk | każdy program i mikrofon na osobnej ścieżce albo sama gra (build ≥ 20348) | system lub sama gra, rozmowa i mikrofon z PipeWire; bez niego system i mikrofon |
 | Wykrywanie gier | tak | tak, także Wine/Proton |
 | Skrót globalny | tak | X11: tak; Wayland: klawisze przydziela KDE lub GNOME; gdzie indziej polecenie do własnego skrótu |
 | Google Drive | tak (`--features cloud`) | tak (`--features cloud`), wymaga Secret Service |
@@ -25,7 +25,7 @@ prawdziwego konta.
 - Biblioteka: gry, daty, albumy, ulubione, wyszukiwarka, kosz i import wideo.
 - Odtwarzacz z dźwiękiem, pełnym ekranem i przewijaniem po klatce.
 - Edytor: przycinanie, kadr 9:16, 1:1 i 4:5, teksty, filtry i głośność. Oryginał zostaje bez zmian.
-- Gra, rozmowa z Discorda i mikrofon na osobnych ścieżkach. W edytorze ściszysz lub wyciszysz każdą z nich, także tylko we fragmencie.
+- Gra, rozmowa z Discorda, muzyka, każda przeglądarka i mikrofon na osobnych ścieżkach (Windows 11). W edytorze ściszysz lub wyciszysz każdą z nich, także tylko we fragmencie.
 - „Kopiuj plik” wkłada gotowy klip do schowka, więc na czacie wystarczy Ctrl+V. Może zmieścić go w 10, 20, 25, 50 MB albo w rozmiarze, który wpiszesz.
 - Zamknięte okno chowa się do zasobnika, a nagrywanie i skrót działają dalej. Program może też startować z systemem (Ustawienia → Aplikacja).
 - Długie nagranie (Shift+F8) zapisuje cały mecz obok klipów. Potem można z niego wyciąć klipy w edytorze.

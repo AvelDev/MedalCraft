@@ -113,6 +113,10 @@ Bez `--yes` sprawdza same ustawienia i niczego nie pokazuje. Opis kroków jest n
 Wygląd i klawisze okna da się sprawdzić bez uruchamiania programu: `gui/offscreen.rs` rysuje je w pamięci, bez okna, karty graficznej i schowka.
 Z `MEDALCRAFT_TEST_PICTURES=<folder>` testy zapisują tam obrazy PNG do obejrzenia: `cargo test -p medalcraft-desktop --features gui gui::fit`.
 
+Rozdzielanie prawdziwych programów sprawdza `cargo build -p medalcraft-platform --features windows-native --example trial_programs`, a potem
+`target\debug\examples\trial_programs.exe --yes`, około 30 sekund. Trzy kopie grają bardzo ciche tony (66 dB poniżej pełnej głośności), a nagrywane są tylko one.
+Uruchamiaj ją za zgodą osoby przy komputerze i nigdy, gdy gra: gra też by się nagrała. Bez `--yes` tylko mówi, co zrobi.
+
 Tylko gdy próba musi nagrać dźwięk systemu, ustaw `MEDALCRAFT_TEST_AUDIO_OUTPUT` na identyfikator urządzenia wyjściowego Windows, najlepiej wirtualnego
 (`{0.0.0.00000000}.{…}`, w Menedżerze urządzeń: „Wejścia i wyjścia audio” → Ścieżka wystąpienia urządzenia, bez `SWD\MMDEVAPI\`).
 Odtwarzacz, sygnały zapisu i odsłuch mikrofonu grają wtedy tylko na nim, a „Cały system” nagrywa tylko jego dźwięk.

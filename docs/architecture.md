@@ -114,7 +114,7 @@ urządzeń, drift correction i resampling są obowiązkiem workerów, nie GUI.
 | --- | --- | --- |
 | Video | Wayland: ScreenCast portal + PipeWire (kopia przez CPU, surowe klatki na stdin FFmpeg); X11: `x11grab` | WGC/D3D11; DXGI jako późniejszy fallback |
 | Okna i aktywne okno | X11: EWMH, PID z XRes; Wayland zależne od compositora/uprawnień | Win32 foreground/window events |
-| Audio aplikacji | połączenia tylko z węzłami PipeWire tej gry; bez PipeWire brak | process loopback i drzewo PID, build >=20348 |
+| Audio aplikacji | połączenia tylko z węzłami PipeWire tej gry; bez PipeWire brak | process loopback i drzewo PID, każdy program osobno, build >=20348 |
 | Skróty globalne | X11: XGrabKey; Wayland: portal GlobalShortcuts, w zapasie polecenia przez gniazdo jednej instancji | RegisterHotKey |
 | GPU | NVENC / VAAPI / QSV wg drivera | NVENC / AMF / QSV wg drivera |
 
@@ -188,6 +188,26 @@ w MP4 i MKV; pliki bez tych nazw mają role według kolejności.
   Wyjścia filtrów i pętli (`node.link-group`) nie trafiają do ścieżki gry, bo powtarzają cudzy dźwięk. Bez PipeWire rozmowa zostaje w dźwięku systemu.
 - Gdy rozdzielić się nie da, silnik zgłasza `NO_VOICE_TRACK`. Klip bez rozmowy nie dostaje jej pustej ścieżki; długie nagranie ją ma, bo nie wiadomo z góry,
   czy ktoś się odezwie, a edytor ukrywa pasek, na którym jest sama cisza.
+
+**Każdy program osobno.** Domyślne przy „Cały system”, tylko Windows (build ≥ 20348): jedno źródło `AudioSource::EveryProgram`
+zastępuje wtedy ścieżki gry i rozmowy. „Tylko gra”, „Wyłączony” i rozmowa „Razem z grą” działają jak wyżej. Decyzje (`platform/src/programs.rs`)
+nie wywołują systemu, więc testy sprawdzają je na zmyślonych programach; `windows/programs.rs` tylko czyta sesje i procesy i otwiera strumienie.
+
+- Kto gra: sesje audio co 0,2 s, lista procesów co 1 s albo od razu, gdy pojawi się nieznany numer. Proces to PID i czas startu, a rodzic młodszy od dziecka się nie liczy.
+- `trees` wybiera drzewa, z których żadne nie zawiera innego, a każdy grający proces jest w dokładnie jednym. Przeglądarka otwarta z Discorda ma własne drzewo,
+  dopóki Discord milczy. Gdy grają oba, Windows daje tylko ich sumę: idzie na jedną ścieżkę, a `audio_problem` wymienia te programy.
+- Gra, rozmowa, muzyka i przeglądarki dostają strumień, zanim zagrają. Inny program może stracić początek pierwszego dźwięku, do około 0,2 s.
+- 12 ścieżek: 11 własnych i jedna wspólna („Inne”) dla reszty i dla programów z wyborem „Razem”. Ścieżka należy do programu do końca sesji,
+  więc po restarcie wraca na swoją. Dźwięków systemu (proces 0) nie ma na żadnej ścieżce.
+- Wszystkie ścieżki idą jednym pakietem o 24 kanałach (`TrackId::PROGRAMS`) do jednego procesu FFmpeg, który koduje 12 strumieni AAC.
+  Nowy program nie zmienia więc kodera ani bufora. Mikrofon ma swój koder, jak dotąd. 60 s dźwięku na 12 ścieżkach to 7,8 s pracy procesora.
+- Zapis pomija ścieżki, na których przez cały plik była cisza, także mikrofon. Długie nagranie robi to na końcu.
+- Kim jest ścieżka, mówi jej tytuł w pliku: `Muzyka: Spotify [Spotify.exe]`. Przechodzi przez edycję, kopię i import; ta sama lista jest w metadanych klipu (`slots`).
+  Nazwy programów nie trafiają do logów ani raportu.
+- Gdy rozdzielić się nie da (starszy Windows, Linux), zostaje podział na grę i rozmowę, a ustawienia to mówią.
+
+**Ikony programów.** `platform/src/icons.rs` bierze ikonę z pliku exe na osobnym wątku i zapisuje PNG 64 px w `.medalcraft/icons` w bibliotece.
+Klip pokazuje ją także po odinstalowaniu programu. Bez ikony jest symbol rodzaju: nuta, przeglądarka, rozmowa. Nic nie jest pobierane z sieci.
 
 **Edycja dźwięku.** `part_gain` w `core/src/edit.rs` liczy głośność fragmentów z przejściem 20 ms. Podgląd (`gui/player.rs`, `limiter.rs`) i zapis
 (`capture/src/edit.rs`) stosują ten sam wzór i ogranicznik; test `the_preview_sounds_like_the_finished_file` porównuje wynik.

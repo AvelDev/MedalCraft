@@ -18,6 +18,20 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
   Długie nagrania, zrzuty ekranu i zaimportowane filmy zostają bez zmian. Karta pokazuje, że klip czeka albo jest zmniejszany; krzyżyk obok zostawia pełny rozmiar.
 - `Ctrl+C` kopiuje klip w odtwarzaczu, edytorze i na zaznaczonej karcie.
 - Skróty „tylko gra” i „tylko drugi ekran”, na początku puste.
+- Osobny dźwięk każdego programu (Windows 11): gra, rozmowa, muzyka, każda przeglądarka i inne programy mają własne ścieżki, najwyżej 12 razem ze wspólną ścieżką „Inne”.
+  Program włączony w trakcie gry dostaje ścieżkę bez przerywania nagrania, a ścieżek, na których była sama cisza, w klipie nie ma.
+- Edytor i odtwarzacz pokazują krótką listę z ikonami programów: „Gra”, „Rozmowa”, „Przeglądarka #1”, „Muzyka”. Po rozwinięciu każdy program ma własną głośność, wyciszenie i „tylko ta ścieżka”.
+  Ikony są brane z plików programów na tym komputerze i zostają z klipami także po odinstalowaniu programu.
+- Ustawienia → Dźwięk: muzyka, przeglądarki i inne programy osobno, razem albo wcale, z wyjątkami dla wybranych programów.
+
+### Zmienione
+
+- Przy „Cały system” programy trafiają teraz na osobne ścieżki, także z ustawieniami z poprzednich wersji. Tak jak dotąd nagrywa się dźwięk wszystkich programów, ale bez sygnałów samego Windows. „Tylko gra” dalej nagrywa tylko grę.
+  Wyłącza się to w Ustawienia → Dźwięk → „Programy na osobnych ścieżkach”.
+
+### Naprawione
+
+- Nagrania z dźwiękiem zapisują się też wtedy, gdy program użyje starszego sposobu zapisu z nowym FFmpeg.
 
 ## [0.1.0-alpha.3]
 

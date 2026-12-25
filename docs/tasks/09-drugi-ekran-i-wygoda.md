@@ -94,12 +94,38 @@ Nie sprawdzono w uruchomionym programie; czekają na to próby wyżej.
 
 ## 9.3 Osobny dźwięk każdego programu
 
-- [ ] Gra, rozmowa, mikrofon, muzyka i każda przeglądarka na osobnej ścieżce; dwie przeglądarki to dwie ścieżki. Pozostałe programy też osobno, z rozsądnym limitem liczby ścieżek i ścieżką „Inne” na resztę.
-- [ ] Ten sam dźwięk nie trafia na dwie ścieżki. Program włączony w trakcie gry dostaje ścieżkę bez przerywania nagrania. Ciche ścieżki nie trafiają do klipu.
-- [ ] Ikony i nazwy prawdziwych programów w edytorze, odtwarzaczu i ustawieniach, także gdy program jest już odinstalowany.
-- [ ] Dwa poziomy widoku (decyzja użytkownika). Domyślnie skrót: krótkie nazwy z ikoną prawdziwego programu, na przykład „Gra”, „Rozmowa” z ikoną Discorda, „Przeglądarka #1” z ikoną Chrome, „Przeglądarka #2” z ikoną Edge, „Muzyka” z ikoną Spotify. Po rozwinięciu widać wszystkie programy, a każdy ma własną głośność, wyciszenie i „tylko ta ścieżka”.
-- [ ] Wybór w ustawieniach: co osobno, co razem, co pominąć.
-- [ ] Stare klipy ze ścieżkami „Gra”, „Rozmowa” i „Mikrofon” działają jak dotąd.
+- [x] Gra, rozmowa, mikrofon, muzyka i każda przeglądarka na osobnej ścieżce; dwie przeglądarki to dwie ścieżki. Pozostałe programy też osobno, z rozsądnym limitem liczby ścieżek i ścieżką „Inne” na resztę.
+- [x] Ten sam dźwięk nie trafia na dwie ścieżki. Program włączony w trakcie gry dostaje ścieżkę bez przerywania nagrania. Ciche ścieżki nie trafiają do klipu.
+- [x] Ikony i nazwy prawdziwych programów w edytorze, odtwarzaczu i ustawieniach, także gdy program jest już odinstalowany.
+- [x] Dwa poziomy widoku (decyzja użytkownika). Domyślnie skrót: krótkie nazwy z ikoną prawdziwego programu, na przykład „Gra”, „Rozmowa” z ikoną Discorda, „Przeglądarka #1” z ikoną Chrome, „Przeglądarka #2” z ikoną Edge, „Muzyka” z ikoną Spotify. Po rozwinięciu widać wszystkie programy, a każdy ma własną głośność, wyciszenie i „tylko ta ścieżka”.
+- [x] Wybór w ustawieniach: co osobno, co razem, co pominąć.
+- [x] Stare klipy ze ścieżkami „Gra”, „Rozmowa” i „Mikrofon” działają jak dotąd.
+
+**Decyzje w trakcie** (łatwe do zmiany)
+
+- Domyślnie włączone przy „Cały system”, także ze starymi ustawieniami, bo ta opcja i tak nagrywa wszystkie programy. „Tylko gra”, „Wyłączony” i rozmowa „Razem z grą” działają bez zmian.
+- 11 ścieżek własnych i jedna wspólna „Inne”. Windows nie umie rozdzielić dwóch grających programów, z których jeden uruchomił drugi: mają wspólną ścieżkę, a aplikacja je wymienia.
+- Z klipu ze ścieżkami programów znika też mikrofon, który milczał przez cały klip.
+- Zmiana dźwięku w odtwarzaczu zapisuje się przy klipie jak edycja, więc taki klip nie jest już zmniejszany w tle. Klip z linkiem zmienia się tylko w edytorze.
+- „Zapisz jako nowy klip” z więcej niż 8 ścieżek pyta o grupy, a nie o każdy program.
+- Po wyłączeniu osobnych ścieżek nagrywają się w jednej ścieżce także programy z wyborem „Wyłączone”.
+- Na Linuksie i starszym Windows zostaje podział na grę i rozmowę, a ustawienia mówią dlaczego.
+
+**Próby, które czekają** (za zgodą osoby przy komputerze, nigdy podczas gry):
+
+- [ ] `target\debug\examples\trial_programs.exe --yes`, około 30 sekund, bez okien: trzy bardzo ciche tony z trzech programów i sprawdzenie, czy każdy jest o czasie na jednej ścieżce. Budowanie: [development.md](../development.md).
+- [ ] Ręcznie: prawdziwa gra z Discordem, Spotify, Chrome i Edge naraz; klip, w którym żaden dźwięk nie jest podwójny ani zgubiony; ikony i nazwy tych programów; program włączony w trakcie; wpływ na FPS i pamięć.
+- [ ] Ręcznie: czytnik ekranu na obu listach, starszy Windows, Linux.
+
+**Wyniki (25.12.2026)**
+
+Bez nagrywania prawdziwego dźwięku i bez otwierania okien: zmyślone programy i procesy, prawdziwe pliki z FFmpeg, okno rysowane w pamięci.
+
+- Programy pojawiają się, kończą i wracają w dokładnie znanych próbkach, a suma ścieżek równa się całości z błędem poniżej 0,00001.
+- Sprawdzone drzewa procesów: przeglądarka otwarta z Discorda, gra z programu startowego, wiele procesów jednego programu, numer PID użyty ponownie, okno Edge w obcym programie.
+- Podgląd 13 ścieżek brzmi jak gotowy plik: różnica jest o ponad 20 dB cichsza od dźwięku, z głośnościami, wyciszeniem, fragmentami i dwiema ścieżkami z całości.
+- Nazwa i rodzaj programu wracają z prawdziwych plików po edycji, kopii i imporcie; stare klipy z „Gra”, „Rozmowa”, „Mikrofon” działają jak dotąd.
+- Obciążenie: 60 s dźwięku na 12 ścieżkach (8 głośnych) to 7,8 s pracy procesora w jednym procesie FFmpeg, około 13% jednego rdzenia. Osiem osobnych procesów potrzebowałoby około 6,8 s, ale osiem razy tyle pamięci. Pamięci nie zmierzono.
 
 ## 9.4 Ikony gier
 
