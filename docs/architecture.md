@@ -22,7 +22,8 @@ Idle → AwaitingPermission → Capturing → Saving → Capturing → Stopping 
 Saving oznacza snapshot w tle; przechwytywanie trwa. Błędy przechodzą do Faulted,
 anulowanie kończy zadania i zwalnia zasoby w ich właściwych wątkach.
 Gdy samo źródło obrazu się skończy (gra zmienia tryb ekranu, okno znika), engine wznawia je
-bez utraty bufora i dźwięku; inny format obrazu zaczyna bufor od nowa. Okno gry wskazuje detektor,
+bez utraty bufora i dźwięku; inny format obrazu zaczyna bufor od nowa. Okno gry wskazuje detektor
+razem z rozmiarem, z którego bierze się kształt obrazu. Nowy rozmiar w trakcie długiego nagrania czeka na jego koniec, bo plik ma jeden format. Okno jest podawane
 także gdy pojawi się później niż proces.
 
 ## Własność i wydajność
@@ -80,7 +81,7 @@ Działa więc bez sesji i jej nie przerywa. PNG pojawia się w folderze gry dopi
 rekord ma typ (klip, nagranie, zrzut); brak typu w starych metadanych oznacza klip. Obcych plików PNG biblioteka nie pokazuje.
 
 Nakładka (`crates/platform/src/windows/overlay.rs`) to osobne okno z własnym wątkiem. Nie wchodzi do procesu gry, nie bierze fokusu ani kliknięć,
-a `WDA_EXCLUDEFROMCAPTURE` wyłącza je z przechwytywania. O treści decyduje `gui/overlay.rs` na podstawie zdarzeń silnika, więc działa też bez okna programu.
+a `WDA_EXCLUDEFROMCAPTURE` wyłącza je z przechwytywania. Kartę rysuje GDI+ (`card.rs`) raz na komunikat; potem okno tylko się przesuwa i zanika. O treści decyduje `gui/overlay.rs` na podstawie zdarzeń silnika, więc działa też bez okna programu.
 
 Po zmianie listy gier silnik uruchamia wykrywanie od nowa i przekazuje mu znane gry. Gra, która przestała się liczyć, daje zwykłe `GameExited`,
 więc nagrywanie i długie nagranie kończą się tak samo jak po wyjściu z gry.

@@ -1,73 +1,107 @@
 //! The message window. It exists while the overlay is on, but is visible only for the few
 //! seconds of a message, so in between it costs the game nothing.
-use crate::overlay::{Message, Tone, position};
+use super::card::{self, Card};
+use crate::overlay::{Message, position};
 use ::windows::Win32::{
-    Foundation::{COLORREF, E_NOTIMPL, HWND, LPARAM, LRESULT, RECT, WPARAM},
-    Graphics::{
-        Dwm::{DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND, DwmSetWindowAttribute},
-        Gdi::{
-            BeginPaint, CLEARTYPE_QUALITY, CLIP_DEFAULT_PRECIS, CreateFontW, CreateSolidBrush,
-            DEFAULT_CHARSET, DRAW_TEXT_FORMAT, DT_CALCRECT, DT_END_ELLIPSIS, DT_NOPREFIX,
-            DT_SINGLELINE, DT_VCENTER, DeleteObject, DrawTextW, EndPaint, FW_SEMIBOLD, FillRect,
-            GetDC, GetMonitorInfoW, HDC, HFONT, InvalidateRect, MONITOR_DEFAULTTOPRIMARY,
-            MONITORINFO, MonitorFromWindow, OUT_DEFAULT_PRECIS, PAINTSTRUCT, ReleaseDC,
-            SelectObject, SetBkMode, SetTextColor, TRANSPARENT,
-        },
+    Foundation::{COLORREF, E_NOTIMPL, HWND, LPARAM, LRESULT, POINT, SIZE, WPARAM},
+    Graphics::Gdi::{
+        AC_SRC_ALPHA, AC_SRC_OVER, BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BLENDFUNCTION,
+        CreateCompatibleDC, CreateDIBSection, DIB_RGB_COLORS, DeleteDC, DeleteObject,
+        GetMonitorInfoW, HBITMAP, HDC, HGDIOBJ, MONITOR_DEFAULTTOPRIMARY, MONITORINFO,
+        MonitorFromWindow, SelectObject,
     },
     System::LibraryLoader::GetModuleHandleW,
     UI::{
         HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI},
         WindowsAndMessaging::{
-            CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetClientRect,
-            GetForegroundWindow, GetMessageW, HTTRANSPARENT, HWND_TOPMOST, KillTimer, LWA_ALPHA,
-            MA_NOACTIVATE, MSG, PostMessageW, PostQuitMessage, RegisterClassW, SW_HIDE,
-            SWP_NOACTIVATE, SWP_SHOWWINDOW, SetLayeredWindowAttributes, SetTimer,
-            SetWindowDisplayAffinity, SetWindowPos, ShowWindow, WDA_EXCLUDEFROMCAPTURE, WM_APP,
-            WM_CLOSE, WM_DESTROY, WM_MOUSEACTIVATE, WM_NCHITTEST, WM_PAINT, WM_TIMER, WNDCLASSW,
-            WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT,
-            WS_POPUP,
+            CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetForegroundWindow,
+            GetMessageW, HTTRANSPARENT, HWND_TOPMOST, KillTimer, MA_NOACTIVATE, MSG, PostMessageW,
+            PostQuitMessage, RegisterClassW, SPI_GETCLIENTAREAANIMATION, SW_HIDE, SWP_NOACTIVATE,
+            SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SetTimer,
+            SetWindowDisplayAffinity, SetWindowPos, ShowWindow, SystemParametersInfoW, ULW_ALPHA,
+            UpdateLayeredWindow, WDA_EXCLUDEFROMCAPTURE, WM_APP, WM_CLOSE, WM_DESTROY,
+            WM_MOUSEACTIVATE, WM_NCHITTEST, WM_TIMER, WNDCLASSW, WS_EX_LAYERED, WS_EX_NOACTIVATE,
+            WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT, WS_POPUP,
         },
     },
 };
-use ::windows::core::w;
-use medalcraft_core::{Error, Result};
-use std::{cell::RefCell, sync::mpsc, thread::JoinHandle};
+use ::windows::core::{BOOL, w};
+use medalcraft_core::{Error, Result, config::OverlayPlace};
+use std::{
+    cell::RefCell,
+    sync::mpsc,
+    thread::JoinHandle,
+    time::{Duration, Instant},
+};
 
-const SHOWN_MS: u32 = 3000;
 const SHOW: u32 = WM_APP;
 const TIMER: usize = 1;
-const OPACITY: u8 = 235;
+/// While the card moves. In between the timer sleeps until the card has to go.
+const FRAME_MS: u64 = 15;
+const APPEAR: Duration = Duration::from_millis(180);
 /// Sizes at 96 DPI.
-const HEIGHT: f32 = 42.0;
-const PADDING: f32 = 16.0;
-const DOT: f32 = 9.0;
-const GAP: f32 = 10.0;
-const FONT: f32 = 15.0;
 const MARGIN: f32 = 24.0;
-const MAX_TEXT: f32 = 420.0;
+const SLIDE: f32 = 14.0;
 
-const fn rgb(r: u32, g: u32, b: u32) -> COLORREF {
-    COLORREF(r | g << 8 | b << 16)
+/// The card in the form that the window takes.
+struct Picture {
+    dc: HDC,
+    bitmap: HBITMAP,
+    old: HGDIOBJ,
 }
-const CARD: COLORREF = rgb(0x1b, 0x1b, 0x21);
-const TEXT: COLORREF = rgb(0xf4, 0xf4, 0xf5);
 
-fn dot(tone: Tone) -> COLORREF {
-    match tone {
-        Tone::Good => rgb(0x4a, 0xde, 0x80),
-        Tone::Bad => rgb(0xff, 0x8f, 0x8f),
-        Tone::Recording => rgb(0xef, 0x44, 0x44),
+impl Picture {
+    fn new(card: &Card) -> ::windows::core::Result<Self> {
+        let info = BITMAPINFO {
+            bmiHeader: BITMAPINFOHEADER {
+                biSize: size_of::<BITMAPINFOHEADER>() as u32,
+                biWidth: card.width,
+                // From the top down.
+                biHeight: -card.height,
+                biPlanes: 1,
+                biBitCount: 32,
+                biCompression: BI_RGB.0,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let mut bits = std::ptr::null_mut();
+        // SAFETY: the bitmap has four bytes for every pixel, as many as the card; the objects
+        // are owned by the result.
+        unsafe {
+            let bitmap = CreateDIBSection(None, &info, DIB_RGB_COLORS, &mut bits, None, 0)?;
+            std::ptr::copy_nonoverlapping(card.pixels.as_ptr(), bits.cast(), card.pixels.len());
+            let dc = CreateCompatibleDC(None);
+            let old = SelectObject(dc, bitmap.into());
+            Ok(Self { dc, bitmap, old })
+        }
+    }
+}
+
+impl Drop for Picture {
+    fn drop(&mut self) {
+        // SAFETY: owned only here; the bitmap leaves the device context before it goes.
+        unsafe {
+            SelectObject(self.dc, self.old);
+            let _ = DeleteDC(self.dc);
+            let _ = DeleteObject(self.bitmap.into());
+        }
     }
 }
 
 struct Shown {
-    text: Vec<u16>,
-    tone: Tone,
-    scale: f32,
+    picture: Picture,
+    size: SIZE,
+    /// Where it rests, and from how far below it comes.
+    at: POINT,
+    slide: f32,
+    since: Instant,
+    until: Instant,
 }
 
 thread_local! {
     static SHOWN: RefCell<Option<Shown>> = const { RefCell::new(None) };
+    static LIBRARY: RefCell<Option<card::Library>> = const { RefCell::new(None) };
 }
 
 pub struct Overlay {
@@ -88,6 +122,9 @@ impl Overlay {
                 if ok {
                     run();
                 }
+                // Here, not in the destructors at the end of the thread.
+                SHOWN.take();
+                LIBRARY.take();
             })
             .map_err(|e| Error::backend(format!("spawn overlay thread: {e}")))?;
         let hwnd = rx
@@ -133,6 +170,7 @@ fn create() -> ::windows::core::Result<isize> {
     if super::build_number().is_none_or(|build| build < FIRST_BUILD) {
         return Err(E_NOTIMPL.into());
     }
+    LIBRARY.set(Some(card::Library::start().ok_or(E_NOTIMPL)?));
     let class = w!("MedalCraftOverlay");
     // SAFETY: the class and its name are static, and the window belongs to this thread,
     // which also runs its message loop.
@@ -159,20 +197,10 @@ fn create() -> ::windows::core::Result<isize> {
             Some(instance),
             None,
         )?;
-        let hidden_from_capture = SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE)
-            .and_then(|()| SetLayeredWindowAttributes(hwnd, COLORREF(0), OPACITY, LWA_ALPHA));
-        if let Err(e) = hidden_from_capture {
+        if let Err(e) = SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE) {
             let _ = DestroyWindow(hwnd);
             return Err(e);
         }
-        // Rounded corners exist from Windows 11 on.
-        let round = DWMWCP_ROUND;
-        let _ = DwmSetWindowAttribute(
-            hwnd,
-            DWMWA_WINDOW_CORNER_PREFERENCE,
-            (&raw const round).cast(),
-            size_of_val(&round) as u32,
-        );
         Ok(hwnd.0 as isize)
     }
 }
@@ -187,52 +215,26 @@ fn run() {
     }
 }
 
-fn font(scale: f32) -> HFONT {
-    // SAFETY: only plain values and a static string are passed.
-    unsafe {
-        CreateFontW(
-            -(FONT * scale).round() as i32,
+/// People can switch the movements of Windows off.
+fn moves() -> bool {
+    let mut on = BOOL(1);
+    // SAFETY: this query writes one BOOL.
+    let asked = unsafe {
+        SystemParametersInfoW(
+            SPI_GETCLIENTAREAANIMATION,
             0,
-            0,
-            0,
-            FW_SEMIBOLD.0 as i32,
-            0,
-            0,
-            0,
-            DEFAULT_CHARSET,
-            OUT_DEFAULT_PRECIS,
-            CLIP_DEFAULT_PRECIS,
-            CLEARTYPE_QUALITY,
-            0,
-            w!("Segoe UI"),
+            Some((&raw mut on).cast()),
+            SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0),
         )
-    }
-}
-
-fn draw_text(dc: HDC, shown: &mut Shown, area: &mut RECT, extra: DRAW_TEXT_FORMAT) {
-    let font = font(shown.scale);
-    let format = DT_SINGLELINE | DT_NOPREFIX | DT_VCENTER | extra;
-    // SAFETY: the device context is valid during the call, and the font is taken out of
-    // it before it is deleted.
-    unsafe {
-        let old = SelectObject(dc, font.into());
-        DrawTextW(dc, &mut shown.text, area, format);
-        SelectObject(dc, old);
-        let _ = DeleteObject(font.into());
-    }
-}
-
-fn text_width(dc: HDC, shown: &mut Shown) -> i32 {
-    let mut area = RECT::default();
-    draw_text(dc, shown, &mut area, DT_CALCRECT);
-    area.right - area.left
+    };
+    asked.is_err() || on.as_bool()
 }
 
 /// On the monitor of the window in front, which is the game.
 fn show(hwnd: HWND, message: Message) {
     // SAFETY: all structures are live and sized as the calls expect; a handle that is no
     // longer valid only makes a call fail.
-    unsafe {
+    let (area, scale) = unsafe {
         let monitor = MonitorFromWindow(GetForegroundWindow(), MONITOR_DEFAULTTOPRIMARY);
         let mut info = MONITORINFO {
             cbSize: size_of::<MONITORINFO>() as u32,
@@ -243,73 +245,108 @@ fn show(hwnd: HWND, message: Message) {
         }
         let (mut dpi, mut dpi_y) = (96, 96);
         let _ = GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &mut dpi, &mut dpi_y);
-        let scale = dpi as f32 / 96.0;
-        let px = |v: f32| (v * scale).round() as i32;
-        let mut shown = Shown {
-            text: message.text.encode_utf16().collect(),
-            tone: message.tone,
-            scale,
-        };
-        let dc = GetDC(Some(hwnd));
-        let text = text_width(dc, &mut shown).min(px(MAX_TEXT)) + 2;
-        ReleaseDC(Some(hwnd), dc);
-        let size = (px(2.0 * PADDING + DOT + GAP) + text, px(HEIGHT));
         let m = info.rcMonitor;
-        let area = (m.left, m.top, m.right, m.bottom);
-        let (x, y) = position(message.place, area, size, px(MARGIN));
-        SHOWN.with_borrow_mut(|s| *s = Some(shown));
-        let flags = SWP_NOACTIVATE | SWP_SHOWWINDOW;
-        let _ = SetWindowPos(hwnd, Some(HWND_TOPMOST), x, y, size.0, size.1, flags);
-        let _ = InvalidateRect(Some(hwnd), None, false);
-        SetTimer(Some(hwnd), TIMER, SHOWN_MS, None);
+        ((m.left, m.top, m.right, m.bottom), dpi as f32 / 96.0)
+    };
+    let card = LIBRARY.with_borrow(|l| Some(card::draw(l.as_ref()?, &message, scale)));
+    let Some(card) = card else { return };
+    let picture = match Picture::new(&card) {
+        Ok(picture) => picture,
+        Err(e) => return tracing::warn!(error = %e, "no picture of the message"),
+    };
+    let margin = (MARGIN * scale).round() as i32;
+    let (x, y) = position(message.place, area, (card.width, card.height), margin);
+    let from_top = matches!(
+        message.place,
+        OverlayPlace::TopLeft | OverlayPlace::Top | OverlayPlace::TopRight
+    );
+    let now = Instant::now();
+    // The next message takes the place of the one on the screen without a new entrance.
+    let still = !moves() || SHOWN.with_borrow(Option::is_some);
+    let since = now.checked_sub(APPEAR).filter(|_| still).unwrap_or(now);
+    let size = SIZE {
+        cx: card.width,
+        cy: card.height,
+    };
+    SHOWN.set(Some(Shown {
+        picture,
+        size,
+        at: POINT { x, y },
+        slide: if from_top { -SLIDE } else { SLIDE } * scale,
+        since,
+        until: now + message.shown,
+    }));
+    step(hwnd);
+    let flags = SWP_NOACTIVATE | SWP_SHOWWINDOW | SWP_NOMOVE | SWP_NOSIZE;
+    // SAFETY: the window belongs to this thread.
+    unsafe {
+        let _ = SetWindowPos(hwnd, Some(HWND_TOPMOST), 0, 0, 0, 0, flags);
     }
 }
 
-fn paint(hwnd: HWND) {
-    let mut paint = PAINTSTRUCT::default();
-    let mut area = RECT::default();
-    // SAFETY: BeginPaint and EndPaint are paired, and every object made here is deleted
-    // after it has been taken out of the device context.
-    unsafe {
-        let dc = BeginPaint(hwnd, &mut paint);
-        let _ = GetClientRect(hwnd, &mut area);
-        SHOWN.with_borrow_mut(|shown| {
-            if let Some(shown) = shown {
-                draw(dc, shown, area);
-            }
-        });
-        let _ = EndPaint(hwnd, &paint);
-    }
+/// How visible the card is, from 0 to 1, and when that changes next. `None`: it is over.
+fn phase(since: Duration, left: Option<Duration>, moves: bool) -> Option<(f32, Duration)> {
+    let frame = Duration::from_millis(FRAME_MS);
+    let part = |d: Duration| (d.as_secs_f32() / APPEAR.as_secs_f32()).min(1.0);
+    let left = left.filter(|l| !l.is_zero())?;
+    Some(if since < APPEAR {
+        // Fast at first, then it settles.
+        (1.0 - (1.0 - part(since)).powi(3), frame)
+    } else if !moves {
+        (1.0, left)
+    } else if left > APPEAR {
+        (1.0, (left - APPEAR).max(frame))
+    } else {
+        (part(left), frame)
+    })
 }
 
-fn draw(dc: HDC, shown: &mut Shown, area: RECT) {
-    let px = |v: f32| (v * shown.scale).round() as i32;
-    let mut mark = RECT {
-        left: px(PADDING),
-        ..area
-    };
-    let mut text = RECT {
-        left: px(PADDING + DOT + GAP),
-        right: area.right - px(PADDING) + 2,
-        ..area
-    };
-    // SAFETY: the caller gives a valid device context; the brush is not selected into it,
-    // so it can be deleted.
+/// Draws the card as it should look now and asks to be called again.
+fn step(hwnd: HWND) {
+    let next = SHOWN.with_borrow(|shown| {
+        let shown = shown.as_ref()?;
+        let now = Instant::now();
+        let left = shown.until.checked_duration_since(now);
+        let (visible, next) = phase(now - shown.since, left, moves())?;
+        let at = POINT {
+            x: shown.at.x,
+            y: shown.at.y + (shown.slide * (1.0 - visible)).round() as i32,
+        };
+        let blend = BLENDFUNCTION {
+            BlendOp: AC_SRC_OVER as u8,
+            SourceConstantAlpha: (visible * 255.0) as u8,
+            AlphaFormat: AC_SRC_ALPHA as u8,
+            ..Default::default()
+        };
+        // SAFETY: the picture is as big as its size says and lives through the call.
+        let drawn = unsafe {
+            UpdateLayeredWindow(
+                hwnd,
+                None,
+                Some(&at),
+                Some(&shown.size),
+                Some(shown.picture.dc),
+                Some(&POINT::default()),
+                COLORREF(0),
+                Some(&blend),
+                ULW_ALPHA,
+            )
+        };
+        if let Err(e) = drawn {
+            tracing::warn!(error = %e, "the message was not drawn");
+        }
+        Some(next)
+    });
+    // SAFETY: the window belongs to this thread.
     unsafe {
-        let card = CreateSolidBrush(CARD);
-        FillRect(dc, &area, card);
-        let _ = DeleteObject(card.into());
-        SetBkMode(dc, TRANSPARENT);
-        SetTextColor(dc, dot(shown.tone));
+        if let Some(next) = next {
+            SetTimer(Some(hwnd), TIMER, next.as_millis().max(1) as u32, None);
+        } else {
+            let _ = KillTimer(Some(hwnd), TIMER);
+            let _ = ShowWindow(hwnd, SW_HIDE);
+            SHOWN.set(None);
+        }
     }
-    let mut circle = Shown {
-        text: "●".encode_utf16().collect(),
-        ..*shown
-    };
-    draw_text(dc, &mut circle, &mut mark, DRAW_TEXT_FORMAT(0));
-    // SAFETY: as above.
-    unsafe { SetTextColor(dc, TEXT) };
-    draw_text(dc, shown, &mut text, DT_END_ELLIPSIS);
 }
 
 unsafe extern "system" fn procedure(
@@ -324,14 +361,7 @@ unsafe extern "system" fn procedure(
             let message = unsafe { Box::from_raw(lparam.0 as *mut Message) };
             show(hwnd, *message);
         }
-        WM_TIMER => {
-            // SAFETY: the window belongs to this thread.
-            unsafe {
-                let _ = KillTimer(Some(hwnd), TIMER);
-                let _ = ShowWindow(hwnd, SW_HIDE);
-            }
-        }
-        WM_PAINT => paint(hwnd),
+        WM_TIMER => step(hwnd),
         WM_NCHITTEST => return LRESULT(HTTRANSPARENT as isize),
         WM_MOUSEACTIVATE => return LRESULT(MA_NOACTIVATE as isize),
         // SAFETY: called on the thread of the window's message loop.
@@ -345,48 +375,19 @@ unsafe extern "system" fn procedure(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ::windows::Win32::Graphics::Gdi::{
-        CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, GetPixel,
-    };
 
-    /// Drawn on a bitmap, so nothing appears on the screen.
     #[test]
-    fn draws_the_dot_and_the_text_on_the_card() {
-        let mut shown = Shown {
-            text: "Zapisano klip, 0:30".encode_utf16().collect(),
-            tone: Tone::Good,
-            scale: 1.0,
-        };
-        let area = RECT {
-            right: 220,
-            bottom: HEIGHT as i32,
-            ..Default::default()
-        };
-        // SAFETY: every object is made here, used on this thread and deleted at the end.
-        unsafe {
-            let screen = GetDC(None);
-            let dc = CreateCompatibleDC(Some(screen));
-            let bitmap = CreateCompatibleBitmap(screen, area.right, area.bottom);
-            let old = SelectObject(dc, bitmap.into());
-            // The window must be as wide as the whole text.
-            let width = text_width(dc, &mut shown);
-            assert!((100..180).contains(&width), "{width}");
-            draw(dc, &mut shown, area);
-            assert_eq!(GetPixel(dc, 1, 1), CARD);
-            let green = (16..28)
-                .flat_map(|x| (8..34).map(move |y| (x, y)))
-                .filter(|(x, y)| GetPixel(dc, *x, *y) == dot(Tone::Good))
-                .count();
-            assert!(green > 20, "{green}");
-            let light = (35..205)
-                .flat_map(|x| (8..34).map(move |y| (x, y)))
-                .filter(|(x, y)| GetPixel(dc, *x, *y).0 & 0xff > 0xb0)
-                .count();
-            assert!(light > 100, "{light}");
-            SelectObject(dc, old);
-            let _ = DeleteObject(bitmap.into());
-            let _ = DeleteDC(dc);
-            ReleaseDC(None, screen);
-        }
+    fn a_card_comes_rests_and_goes() {
+        let ms = Duration::from_millis;
+        let at = |since, left| phase(ms(since), Some(ms(left)), true);
+        assert_eq!(at(0, 3000).unwrap().0, 0.0);
+        let half = at(90, 2910).unwrap();
+        assert!(half.0 > 0.5 && half.0 < 1.0 && half.1 < ms(20));
+        // It rests in one step, so the game is left alone.
+        assert_eq!(at(180, 2820), Some((1.0, ms(2640))));
+        assert!((at(2910, 90).unwrap().0 - 0.5).abs() < 0.01);
+        assert_eq!(at(3000, 0), None);
+        assert_eq!(phase(ms(3001), None, true), None);
+        assert_eq!(phase(ms(180), Some(ms(100)), false), Some((1.0, ms(100))));
     }
 }

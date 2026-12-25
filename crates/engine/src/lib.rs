@@ -157,6 +157,9 @@ pub enum Command {
 pub enum EngineEvent {
     CaptureStarted {
         pipeline: String,
+        game: Option<String>,
+        /// The monitor is recorded, with everything on it.
+        whole_screen: bool,
     },
     CaptureStopped,
     CaptureFailed(String),
@@ -365,6 +368,8 @@ pub struct Engine {
     screen: screen::Screen,
     /// Screenshots being taken.
     grabbing: usize,
+    /// The window has another size, but a long recording runs.
+    resize_waits: bool,
     recording: Option<Recording>,
     /// Ended recordings that still wait for their last sound.
     closing: Vec<(Recording, Tail)>,
@@ -492,6 +497,7 @@ impl Engine {
             grabber: services.grabber,
             screen: screen::Screen::new(services.screen),
             grabbing: 0,
+            resize_waits: false,
             recording: None,
             closing: Vec::new(),
             waiting: saving::Waiting::default(),
@@ -1142,6 +1148,10 @@ impl Engine {
         });
         let pipeline = self.video.health().pipeline;
         self.counters = journal::Counters::default();
+        let whole_screen = self
+            .session
+            .as_ref()
+            .is_some_and(|s| matches!(s.video.target, CaptureTarget::Display(_)));
         tracing::info!(
             %pipeline,
             ms = begun.elapsed().as_millis() as u64,
@@ -1149,10 +1159,15 @@ impl Engine {
         );
         self.status.pipeline = pipeline.clone();
         self.status.encoder = Some(backend);
-        self.status.game = game.map(|g| g.name);
+        let game = game.map(|g| g.name);
+        self.status.game = game.clone();
         self.status.last_error = None;
         self.refresh_state();
-        self.emit(EngineEvent::CaptureStarted { pipeline });
+        self.emit(EngineEvent::CaptureStarted {
+            pipeline,
+            game,
+            whole_screen,
+        });
         Ok(())
     }
 
@@ -1312,10 +1327,17 @@ impl Engine {
 
     /// Follow the game window: it may appear late or be replaced (full screen, splash).
     async fn follow_window(&mut self) {
+        self.resize_waits = false;
         let target =
             policy::video_target(&self.settings, self.current_game(), self.screen.is_needed());
         let Some(session) = &self.session else { return };
         if !matches!(target, CaptureTarget::Window(_)) || target == session.video.target {
+            return;
+        }
+        // A file has one size of the picture. Until its end the window is scaled into it.
+        let same = policy::same_window(&target, &session.video.target);
+        if cfg!(windows) && same && self.status.recording.is_some() {
+            self.resize_waits = true;
             return;
         }
         if let Err(e) = self.switch_video(target).await {
@@ -1353,6 +1375,9 @@ impl Engine {
         self.finish_tails(false);
         self.watch_library();
         self.watch_recording().await;
+        if self.resize_waits && self.status.recording.is_none() {
+            self.follow_window().await;
+        }
         self.watch_storage().await;
         self.summary();
         if let Some(session) = &mut self.session {

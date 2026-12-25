@@ -23,8 +23,12 @@ pub struct Settings {
 #[serde(rename_all = "kebab-case")]
 pub enum TargetMode {
     /// Whole monitor selected by `display`.
+    #[serde(rename = "monitor")]
     Display,
     /// Window of the detected game; falls back to the display when none is running.
+    /// "display" was the default of 0.1.0-alpha.1 and stands in every file it saved, although
+    /// nobody chose it. Without a game both do the same.
+    #[serde(alias = "display")]
     GameWindow,
     /// Synthetic picture and tones: diagnostics without capture permissions or devices.
     TestPattern,
@@ -81,7 +85,7 @@ pub struct CaptureSettings {
 impl Default for CaptureSettings {
     fn default() -> Self {
         Self {
-            target: TargetMode::Display,
+            target: TargetMode::GameWindow,
             display: 0,
             fps: 60,
             width: 1920,
@@ -664,6 +668,21 @@ mod tests {
         assert_eq!(s.repeated_hotkey(), Some(Hotkey::parse("F8").unwrap()));
         s.hotkeys.recording = "F".into();
         assert!(s.validate().is_err());
+    }
+
+    #[test]
+    fn the_game_is_recorded_unless_the_monitor_was_chosen() {
+        let target = |text: &str| toml::from_str::<Settings>(text).unwrap().capture.target;
+        assert_eq!(target(""), TargetMode::GameWindow);
+        assert_eq!(
+            target("[capture]\ntarget = \"display\""),
+            TargetMode::GameWindow
+        );
+        let mut s = Settings::default();
+        s.capture.target = TargetMode::Display;
+        let text = toml::to_string(&s).unwrap();
+        assert!(text.contains("target = \"monitor\""));
+        assert_eq!(target(&text), TargetMode::Display);
     }
 
     #[test]

@@ -98,6 +98,8 @@ i ustaw w nim `clips.directory` oraz `capture.target = "test-pattern"`.
 Taka aplikacja działa obok normalnej: ma własną blokadę instancji, bazę wysyłek i konto. Skrót ustaw inny.
 
 Każdą próbę uruchamiaj z `MEDALCRAFT_TEST_AUDIO_OUTPUT=silent`: podgląd i sygnały działają jak zwykle, ale dźwięk nie trafia do żadnego urządzenia.
+`scripts/trial-game.ps1` sprawdza całą drogę na prawdziwym przechwytywaniu: wykrycie gry, nakładkę, klip i zrzut samego okna, koniec z końcem gry.
+Pokazuje na pół minuty zielone okno na głównym ekranie. Grę udaje `cargo build -p medalcraft-platform --example trial_game`.
 Testy jednostkowe mają to domyślnie. Dźwięk w pliku sprawdzaj przez FFmpeg, nie słuchem.
 
 Tylko gdy próba musi nagrać dźwięk systemu, ustaw `MEDALCRAFT_TEST_AUDIO_OUTPUT` na identyfikator urządzenia wyjściowego Windows, najlepiej wirtualnego

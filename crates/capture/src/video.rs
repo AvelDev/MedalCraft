@@ -170,7 +170,15 @@ fn build_source(
             })
         }
         (CaptureTarget::Window(selector), HostOs::Windows) => {
-            let matcher = if let Some(hwnd) = selector.strip_prefix("id:") {
+            let mut bound = bound;
+            let matcher = if let Some(id) = selector.strip_prefix("id:") {
+                let (hwnd, size) = id.split_once(':').unwrap_or((id, ""));
+                // The picture of another shape would lie in the corner of a black one.
+                let size = size.split_once('x');
+                let size = size.and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?)));
+                if let Some(size) = size.filter(|_| bound.0 != 0) {
+                    bound = fit_within(size, bound);
+                }
                 let hwnd = parse_handle(hwnd)?;
                 format!("hwnd={hwnd}")
             } else {
@@ -1031,6 +1039,21 @@ mod tests {
             0,
         );
         assert!(joined(&c, HostOs::Windows, None).contains("gfxcapture=hwnd=26:"));
+        let size = |id: &str, bound: (u32, u32)| {
+            let target = CaptureTarget::Window(id.into());
+            let c = config(target, EncoderBackend::Nvenc, bound.0, bound.1);
+            let a = joined(&c, HostOs::Windows, None);
+            assert!(a.contains("gfxcapture=hwnd=26:"), "{a}");
+            a.split_once(":width=")
+                .map(|(_, a)| a.split(":resize").next().unwrap().to_owned())
+        };
+        let full_hd = (1920, 1080);
+        let wide = size("id:26:3440x1440", full_hd);
+        assert_eq!(wide.as_deref(), Some("1920:height=802"));
+        let small = size("id:26:641x480", full_hd);
+        assert_eq!(small.as_deref(), Some("640:height=480"));
+        assert_eq!(size("id:26", full_hd).as_deref(), Some("1920:height=1080"));
+        assert_eq!(size("id:26:3440x1440", (0, 0)), None);
     }
 
     #[test]

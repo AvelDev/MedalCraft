@@ -880,6 +880,39 @@ async fn window_capture_waits_for_the_window_and_ends_with_the_game() {
     h.task.await.unwrap();
 }
 
+#[cfg(windows)]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_resized_window_changes_the_picture_after_a_long_recording() {
+    let h = harness(Settings::default());
+    let mut playing = game(9, "Deadlock");
+    let send = |e: GameEvent| async { h.games.send(e).await.unwrap() };
+    send(GameEvent::GameStarted(playing.clone())).await;
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    let starts = Arc::clone(&h.video.starts);
+    let last = || h.video.targets.lock().unwrap().last().cloned();
+    let sized = |size: &str| Some(CaptureTarget::Window(format!("id:9:{size}")));
+
+    playing.window.as_mut().unwrap().size = Some((1280, 720));
+    send(GameEvent::WindowChanged(playing.clone())).await;
+    wait_for(&h.handle, "size", |_| starts.load(Ordering::SeqCst) == 2).await;
+    assert_eq!(last(), sized("1280x720"));
+
+    h.handle.send(Command::StartRecording).await.unwrap();
+    wait_for(&h.handle, "recording", |s| s.recording.is_some()).await;
+    playing.window.as_mut().unwrap().size = Some((3440, 1440));
+    send(GameEvent::WindowChanged(playing.clone())).await;
+    tokio::time::sleep(Duration::from_millis(900)).await;
+    assert_eq!(starts.load(Ordering::SeqCst), 2);
+    h.handle.send(Command::StopRecording).await.unwrap();
+    wait_for(&h.handle, "new size", |_| {
+        starts.load(Ordering::SeqCst) == 3
+    })
+    .await;
+    assert_eq!(last(), sized("3440x1440"));
+    h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn game_window_falls_back_to_display_and_app_audio_targets_game() {
     let mut settings = Settings::default();
@@ -1653,6 +1686,7 @@ async fn screenshots_need_no_capture_and_leave_a_running_one_alone() {
     assert!(s.recording.is_some() && s.saving == 0);
     assert_eq!(h.video.starts.load(Ordering::SeqCst), 1);
 
+    settings.capture.target = medalcraft_core::config::TargetMode::Display;
     settings.capture.display = 7;
     let reload = Command::ReloadSettings(Box::new(settings));
     h.handle.send(reload).await.unwrap();
@@ -1919,7 +1953,7 @@ async fn capture_waits_for_the_consent_and_a_refusal_ends_it() {
     answer.send(true).await.unwrap();
     let s = wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
     assert_eq!(s.consent, Consent::None);
-    let target = CaptureTarget::PortalSelection { window: false };
+    let target = CaptureTarget::PortalSelection { window: true };
     assert_eq!(*h.video.targets.lock().unwrap(), [target]);
     screen.shared.store(false, Ordering::SeqCst);
     h.video.running.store(false, Ordering::SeqCst);

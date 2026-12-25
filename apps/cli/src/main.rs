@@ -207,7 +207,9 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
     tokio::spawn(async move {
         while let Ok(event) = events.recv().await {
             match event {
-                EngineEvent::CaptureStarted { pipeline } => println!("▶ nagrywanie: {pipeline}"),
+                EngineEvent::CaptureStarted { pipeline, .. } => {
+                    println!("▶ nagrywanie: {pipeline}")
+                }
                 EngineEvent::CaptureStopped => println!("■ nagrywanie zatrzymane"),
                 EngineEvent::CaptureFailed(m) => eprintln!("✖ błąd przechwytywania: {m}"),
                 EngineEvent::GameDetected(g) => println!("🎮 wykryto grę: {g}"),

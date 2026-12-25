@@ -1,6 +1,7 @@
 //! A short message above the game. A separate window that never takes the focus or clicks
 //! and that screen captures leave out; nothing is loaded into the game.
 use medalcraft_core::config::OverlayPlace;
+use std::{path::PathBuf, time::Duration};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tone {
@@ -11,9 +12,15 @@ pub enum Tone {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Message {
-    pub text: String,
+    pub title: String,
+    pub detail: String,
+    /// Shown as a key of the keyboard before the detail.
+    pub key: Option<String>,
     pub tone: Tone,
     pub place: OverlayPlace,
+    /// Instead of the logo.
+    pub picture: Option<PathBuf>,
+    pub shown: Duration,
 }
 
 /// Left, top, right and bottom edge in pixels.

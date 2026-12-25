@@ -456,7 +456,7 @@ export component SettingsView inherits Rectangle {
                     title: "Źródło obrazu";
                     text: Form.system == "wayland"
                         ? "Za pierwszym razem system zapyta, który ekran albo które okno pokazać, i zapamięta wybór."
-                        : "Okno gry pomija inne aplikacje i powiadomienia.";
+                        : "Okno gry pomija inne aplikacje i powiadomienia. Gdy gra nie działa, nagrywa się cały ekran.";
                     Seg {
                         title: "Źródło obrazu";
                         model: Form.target == 2 ? ["Pełny ekran", "Okno gry", "Obraz testowy"] : ["Pełny ekran", "Okno gry"];
@@ -985,7 +985,7 @@ export component SettingsView inherits Rectangle {
                 }
                 if Form.overlay-ready: Row {
                     title: "Nakładka w grze";
-                    text: "Mały komunikat o nagrywaniu i zapisie. Nie trafia na nagranie. Gra na wyłącznym pełnym ekranie może go zasłonić: wtedy przełącz ją na okno bez ramek albo zostaw sygnał dźwiękowy.";
+                    text: "Karta z nazwą wykrytej gry, skrótem i potwierdzeniem zapisu. Nie trafia na nagranie. Gra na wyłącznym pełnym ekranie może go zasłonić: wtedy przełącz ją na okno bez ramek albo zostaw sygnał dźwiękowy.";
                     Switch {
                         label: "Nakładka w grze";
                         on <=> Form.overlay;

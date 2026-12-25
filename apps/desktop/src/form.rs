@@ -219,7 +219,7 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
             TargetMode::TestPattern,
         ],
         f.target,
-        TargetMode::Display,
+        TargetMode::GameWindow,
     );
     s.capture.display = to_u32(f.display);
     s.capture.fps = to_u32(f.fps);
@@ -310,7 +310,7 @@ mod tests {
     fn maps_choices_both_ways() {
         let mut s = Settings::default();
         s.detection.trigger = Trigger::Manual;
-        s.capture.target = TargetMode::GameWindow;
+        s.capture.target = TargetMode::Display;
         s.capture.encoder = EncoderChoice::Software;
         s.capture.codec = CodecChoice::Hevc;
         s.capture.width = 0;
@@ -338,7 +338,7 @@ mod tests {
         let software = ENCODERS.len() as i32 - 1;
         assert_eq!(
             (f.trigger, f.target, f.encoder, f.codec),
-            (2, 1, software, 1)
+            (2, 0, software, 1)
         );
         assert_eq!((f.resolution, f.game_audio, f.microphone), (0, 2, 3));
         let back = to_settings(&Settings::default(), &f, &mics());

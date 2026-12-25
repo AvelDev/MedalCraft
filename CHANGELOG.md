@@ -5,6 +5,19 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
 
 ## [Niewydane]
 
+## [0.1.0-alpha.2]
+
+### Zmienione
+
+- Domyślnie nagrywa się okno gry, a nie cały monitor. Dotyczy to też ustawień zapisanych przez alpha.1: tam „Pełny ekran” był wartością domyślną.
+  Kto chce monitor, wybiera go jeszcze raz w Ustawienia → Nagrywanie. Bez gry nagrywa się cały ekran, jak dotąd.
+- Nakładka to teraz karta: nazwa wykrytej gry i skrót zapisu, a po zapisie miniatura i długość klipu.
+- Gdy zamiast okna gry nagrywa się cały ekran, nakładka o tym mówi.
+
+### Naprawione
+
+- Nagranie okna gry ma kształt okna. Wcześniej gra w innych proporcjach niż 16:9 miała czarny pas z boku lub na dole.
+
 ## [0.1.0-alpha.1]
 
 Pierwsza wersja dla kilku testerów, bez kont, społeczności i Google Drive: nie mają jeszcze publicznego serwera.

@@ -307,6 +307,8 @@ struct Gui {
     hidden: bool,
     /// Messages above the game, unless switched off.
     overlay: Option<Overlay>,
+    /// Found, but its recording has not been announced yet.
+    new_game: bool,
     /// The overlay tells about the event that is being handled.
     told: bool,
     /// Latest status that the hidden window has not shown yet.
@@ -2355,6 +2357,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         },
         hidden: false,
         overlay: None,
+        new_game: false,
         told: false,
         unseen: None,
         tray: tray::create(),

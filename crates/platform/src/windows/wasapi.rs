@@ -461,6 +461,7 @@ impl AudioCapturer for WasapiAudioCapturer {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use medalcraft_core::audio::SILENT_OUTPUT;
 
     #[test]
     fn a_missing_test_output_is_never_replaced() {
@@ -504,7 +505,9 @@ mod tests {
         match cap.capture_app_audio(tx, CancellationToken::new()).await {
             Ok(()) => {}
             Err(e) => {
-                assert!(test_output().is_none(), "{e}");
+                // "silent" is no device, so there is nothing to record.
+                let silent = test_output().is_none_or(|id| id == SILENT_OUTPUT);
+                assert!(silent, "{e}");
                 eprintln!("skipping: no usable output device ({e})");
                 return;
             }

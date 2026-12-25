@@ -41,12 +41,23 @@ pub fn video_target(
     }
 }
 
-/// The size is there only to make another target out of a resized window.
+/// The size gives the picture its shape and makes another target out of a resized window.
 fn window_selector(w: GameWindow) -> String {
     match w.size {
         Some((width, height)) => format!("id:{}:{width}x{height}", w.handle),
         None => format!("id:{}", w.handle),
     }
+}
+
+/// The same window, perhaps of another size.
+pub fn same_window(a: &CaptureTarget, b: &CaptureTarget) -> bool {
+    fn handle(target: &CaptureTarget) -> Option<&str> {
+        let CaptureTarget::Window(selector) = target else {
+            return None;
+        };
+        selector.strip_prefix("id:")?.split(':').next()
+    }
+    handle(a).is_some_and(|h| handle(b) == Some(h))
 }
 
 pub fn display_target(settings: &Settings) -> CaptureTarget {
@@ -209,6 +220,7 @@ mod tests {
     #[test]
     fn window_target_only_with_a_game() {
         let mut s = Settings::default();
+        s.capture.target = TargetMode::Display;
         s.capture.display = 1;
         assert_eq!(
             video_target(&s, Some(&game()), false),

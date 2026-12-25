@@ -2,7 +2,7 @@
 # (or set MEDALCRAFT_CONFIG). Every key is optional; omitted keys use these defaults.
 
 [capture]
-target = "display"           # "display" | "game-window" (Windows Graphics Capture)
+target = "game-window"       # "game-window" (without a game: the monitor) | "monitor"
 display = 0                  # monitor index (see `medalcraft-cli displays`)
 fps = 60
 width = 1920                 # bounding box, aspect ratio preserved; 0 x 0 = native

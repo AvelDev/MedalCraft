@@ -3,9 +3,9 @@ use ::windows::Win32::{
     Foundation::{HWND, LPARAM, RECT},
     Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow},
     UI::WindowsAndMessaging::{
-        EnumWindows, GWL_EXSTYLE, GWL_STYLE, GetWindowLongW, GetWindowPlacement, GetWindowRect,
-        GetWindowThreadProcessId, IsIconic, IsWindowVisible, WINDOWPLACEMENT, WS_CAPTION,
-        WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
+        EnumWindows, GWL_EXSTYLE, GWL_STYLE, GetClientRect, GetWindowLongW, GetWindowPlacement,
+        GetWindowRect, GetWindowThreadProcessId, IsIconic, IsWindowVisible, WINDOWPLACEMENT,
+        WS_CAPTION, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
     },
 };
 use ::windows::core::BOOL;
@@ -70,12 +70,20 @@ fn describe(hwnd: HWND) -> Option<TopWindow> {
         (minimized, passive)
     };
     let (w, h) = (rect.right - rect.left, rect.bottom - rect.top);
+    // The capture takes the inside of the window. A minimized one has none.
+    let mut inside = RECT::default();
+    // SAFETY: as above.
+    let known = !minimized && unsafe { GetClientRect(hwnd, &mut inside) }.is_ok();
+    let size = u16::try_from(inside.right)
+        .ok()
+        .zip(u16::try_from(inside.bottom).ok())
+        .filter(|(w, h)| known && *w > 0 && *h > 0);
     (pid != 0 && w >= MIN_SIDE && h >= MIN_SIDE).then(|| TopWindow {
         pid,
         window: GameWindow {
             handle: hwnd.0 as usize as u64,
             minimized,
-            size: None,
+            size,
         },
         area: w as u64 * h as u64,
         whole_screen: !minimized && !passive && covers_monitor(hwnd, &rect),

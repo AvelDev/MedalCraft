@@ -184,3 +184,29 @@ Pierwszy krok startowy obejrzano w budowie deweloperskiej z innym folderem domy�
 - Okna SmartScreen, instalacji klikanej w oknie, nowego konta Windows, komputera bez karty z koderem.
 - „Kopiuj plik” i „Pokaż w folderze”, bo zmieniają schowek i otwierają okno użytkownika.
 - Rzeczy z listy dla testera w [instrukcji](../alfa.md): prawdziwe gry, Discord, mikrofon włączany w trakcie gry, słuchawki, uśpienie, monitory.
+
+## 8.4 Nagrywanie gry i nakładka
+
+**Stan:** w alpha.1 użytkownik zobaczył „wykryto grę”, a w klipie był cały monitor. Domyślnym źródłem był monitor, więc taki był zapis w pliku ustawień.
+
+**Gotowe, gdy**
+- [x] Bez zmiany ustawień nagrywa się okno wykrytej gry, także z plikiem ustawień z alpha.1.
+- [x] Obraz ma kształt okna gry, bez czarnych pasów.
+- [x] Nakładka podaje nazwę gry i skrót, nie zabiera fokusu i jest wyłączona z przechwytywania.
+- [ ] Użytkownik sprawdził to w prawdziwej grze.
+
+**Decyzje**
+- `target = "display"` z alpha.1 czyta się jako okno gry, a świadomy wybór monitora zapisuje się jako `"monitor"`.
+- Nowy rozmiar okna zaczyna bufor od nowa, gdy zmienia się format obrazu. W trakcie długiego nagrania czeka na jego koniec.
+- Bez wchodzenia do procesu gry nakładki może nie być widać na wyłącznym pełnym ekranie.
+
+**Wyniki (25.12.2026)**, `scripts/trial-game.ps1`, budowa debug, Windows 11, NVENC, ekran 3440×1440 ze skalą 125%, bez dźwięku:
+
+| Próba | Wynik |
+| --- | --- |
+| Wykrycie programu udającego grę i karta na ekranie | 2,6 s od startu |
+| Start nagrywania | 3,4 s, `gfxcapture(window)`, choć plik ustawień miał `display` |
+| Klip | 640×480 jak okno, na początku i na końcu sam kolor gry |
+| Zrzut | 640×480, sam kolor gry |
+| Okno nakładki | `WDA_EXCLUDEFROMCAPTURE`, nie jest oknem na wierzchu z fokusem |
+| Koniec gry | Nagrywanie się skończyło |

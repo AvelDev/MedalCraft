@@ -1,0 +1,501 @@
+//! The picture of a message: a small card drawn into memory with GDI+, which every Windows
+//! has. The corners are transparent, so the window that shows it needs no shape of its own.
+use crate::overlay::{Message, Tone};
+use ::windows::Win32::Graphics::GdiPlus::{self as gdip, *};
+use ::windows::core::{HSTRING, PCWSTR, w};
+use std::{path::Path, ptr};
+
+/// Sizes at 96 DPI.
+const PADDING: f32 = 12.0;
+const LOGO: f32 = 40.0;
+const PICTURE: (f32, f32) = (80.0, 45.0);
+const GAP: f32 = 12.0;
+const TITLE: f32 = 15.0;
+const DETAIL: f32 = 13.0;
+const KEY: f32 = 12.0;
+const DOT: f32 = 8.0;
+const MAX_TEXT: f32 = 360.0;
+const CORNER: f32 = 12.0;
+
+const CARD: u32 = 0xf518_181d;
+const LINE: u32 = 0xff39_3943;
+const TEXT: u32 = 0xfff3_f3f6;
+const TEXT_2: u32 = 0xffb4_b4c0;
+const KEY_CARD: u32 = 0xff2a_2a33;
+const BRAND: u32 = 0xff6d_28d9;
+
+fn dot(tone: Tone) -> u32 {
+    match tone {
+        Tone::Good => 0xff4a_de80,
+        Tone::Bad => 0xffff_8f8f,
+        Tone::Recording => 0xffef_4444,
+    }
+}
+
+/// Premultiplied BGRA from the top left corner, as a layered window takes it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Card {
+    pub width: i32,
+    pub height: i32,
+    pub pixels: Vec<u32>,
+}
+
+/// GDI+ is there as long as this lives. Everything below needs it.
+pub struct Library(usize);
+
+impl Library {
+    pub fn start() -> Option<Self> {
+        let mut token = 0;
+        let input = GdiplusStartupInput {
+            GdiplusVersion: 1,
+            ..Default::default()
+        };
+        // SAFETY: both structures are live; without a hook there is no output.
+        let status = unsafe { GdiplusStartup(&mut token, &input, ptr::null_mut()) };
+        (status == gdip::Ok).then_some(Self(token))
+    }
+}
+
+impl Drop for Library {
+    fn drop(&mut self) {
+        // SAFETY: the token comes from a successful start, and every object of the drawing
+        // functions is gone before they return.
+        unsafe { GdiplusShutdown(self.0) }
+    }
+}
+
+/// Owner of one GDI+ object. A null one is harmless: the calls refuse it.
+struct Object<T>(*mut T, unsafe fn(*mut T) -> Status);
+
+impl<T> Object<T> {
+    fn new(delete: unsafe fn(*mut T) -> Status, make: impl FnOnce(*mut *mut T) -> Status) -> Self {
+        let mut object = ptr::null_mut();
+        if make(&mut object) != gdip::Ok {
+            object = ptr::null_mut();
+        }
+        Self(object, delete)
+    }
+}
+
+impl<T> Drop for Object<T> {
+    fn drop(&mut self) {
+        if !self.0.is_null() {
+            // SAFETY: made by GDI+, owned only here and deleted by its own function.
+            unsafe { (self.1)(self.0) };
+        }
+    }
+}
+
+type Corner = [(f32, f32); 3];
+/// The logo (`apps/desktop/ui/logo.svg`, 32 x 32): rounded corners joined by lines.
+const BADGE: [Corner; 6] = [
+    [(6.0, 7.0), (6.0, 5.4), (7.37, 6.22)],
+    [(15.04, 10.82), (16.0, 11.4), (16.96, 10.82)],
+    [(24.63, 6.22), (26.0, 5.4), (26.0, 7.0)],
+    [(26.0, 18.8), (26.0, 20.4), (24.63, 21.22)],
+    [(17.37, 25.58), (16.0, 26.4), (14.63, 25.58)],
+    [(7.37, 21.22), (6.0, 20.4), (6.0, 18.8)],
+];
+const PLAY: [Corner; 3] = [
+    [(13.0, 13.5), (13.0, 12.3), (14.04, 12.91)],
+    [(20.16, 16.49), (21.2, 17.1), (20.16, 17.71)],
+    [(14.04, 21.29), (13.0, 21.9), (13.0, 20.7)],
+];
+
+struct Font(Object<GpFont>);
+
+impl Font {
+    fn new(size: f32, name: PCWSTR) -> Self {
+        // SAFETY: the names are static; the font keeps what it needs of its family.
+        unsafe {
+            let family = Object::new(GdipDeleteFontFamily, |f| {
+                GdipCreateFontFamilyFromName(name, ptr::null_mut(), f)
+            });
+            Self(Object::new(GdipDeleteFont, |f| {
+                GdipCreateFont(family.0, size, 0, UnitPixel, f)
+            }))
+        }
+    }
+}
+
+struct Canvas {
+    graphics: Object<GpGraphics>,
+    format: Object<GpStringFormat>,
+    // Declared last: the graphics must go before the picture it draws on.
+    _bitmap: Object<GpBitmap>,
+}
+
+unsafe fn dispose_bitmap(bitmap: *mut GpBitmap) -> Status {
+    // SAFETY: a bitmap is an image; the caller owns it.
+    unsafe { GdipDisposeImage(bitmap.cast()) }
+}
+
+/// PixelFormat32bppPARGB
+const PREMULTIPLIED: i32 = 0xe200b;
+
+impl Canvas {
+    /// `pixels` must stay where they are until the canvas is dropped.
+    fn new(pixels: &mut [u32], width: i32, height: i32) -> Self {
+        assert_eq!(pixels.len(), (width * height) as usize);
+        // SAFETY: the picture lies over `pixels`, whose size was checked above; the only
+        // user, `draw`, keeps them longer than the canvas.
+        unsafe {
+            let bitmap = Object::new(dispose_bitmap, |b| {
+                let start = Some(pixels.as_mut_ptr().cast_const().cast());
+                GdipCreateBitmapFromScan0(width, height, width * 4, PREMULTIPLIED, start, b)
+            });
+            let graphics = Object::new(GdipDeleteGraphics, |g| {
+                GdipGetImageGraphicsContext(bitmap.0.cast(), g)
+            });
+            GdipSetSmoothingMode(graphics.0, SmoothingModeAntiAlias);
+            GdipSetPixelOffsetMode(graphics.0, PixelOffsetModeHighQuality);
+            GdipSetInterpolationMode(graphics.0, InterpolationModeHighQualityBicubic);
+            GdipSetTextRenderingHint(graphics.0, TextRenderingHintAntiAliasGridFit);
+            let mut shared = ptr::null_mut();
+            GdipStringFormatGetGenericTypographic(&mut shared);
+            let format = Object::new(GdipDeleteStringFormat, |f| GdipCloneStringFormat(shared, f));
+            GdipSetStringFormatFlags(format.0, StringFormatFlagsNoWrap.0);
+            GdipSetStringFormatTrimming(format.0, StringTrimmingEllipsisCharacter);
+            Self {
+                graphics,
+                format,
+                _bitmap: bitmap,
+            }
+        }
+    }
+
+    fn brush(color: u32) -> Object<GpBrush> {
+        // SAFETY: a solid brush is a brush, and both are deleted by the same function.
+        Object::new(GdipDeleteBrush, |b| unsafe {
+            GdipCreateSolidFill(color, b.cast())
+        })
+    }
+
+    fn path() -> Object<GpPath> {
+        // SAFETY: only plain values are passed.
+        Object::new(GdipDeletePath, |p| unsafe {
+            GdipCreatePath(FillModeAlternate, p)
+        })
+    }
+
+    fn rounded(x: f32, y: f32, width: f32, height: f32, radius: f32) -> Object<GpPath> {
+        let path = Self::path();
+        let d = radius * 2.0;
+        let (right, bottom) = (x + width - d, y + height - d);
+        // SAFETY: the path is live for all calls.
+        unsafe {
+            GdipAddPathArc(path.0, x, y, d, d, 180.0, 90.0);
+            GdipAddPathArc(path.0, right, y, d, d, 270.0, 90.0);
+            GdipAddPathArc(path.0, right, bottom, d, d, 0.0, 90.0);
+            GdipAddPathArc(path.0, x, bottom, d, d, 90.0, 90.0);
+            GdipClosePathFigure(path.0);
+        }
+        path
+    }
+
+    fn fill(&self, path: &Object<GpPath>, color: u32) {
+        let brush = Self::brush(color);
+        // SAFETY: all objects are live; null ones are refused.
+        unsafe { GdipFillPath(self.graphics.0, brush.0, path.0) };
+    }
+
+    fn outline(&self, path: &Object<GpPath>, color: u32, width: f32) {
+        // SAFETY: as in `fill`.
+        unsafe {
+            let pen = Object::new(GdipDeletePen, |p| {
+                GdipCreatePen1(color, width, UnitPixel, p)
+            });
+            GdipDrawPath(self.graphics.0, pen.0, path.0);
+        }
+    }
+
+    fn circle(&self, x: f32, y: f32, size: f32, color: u32) {
+        let brush = Self::brush(color);
+        // SAFETY: as in `fill`.
+        unsafe { GdipFillEllipse(self.graphics.0, brush.0, x, y, size, size) };
+    }
+
+    fn logo(&self, x: f32, y: f32, size: f32) {
+        self.fill(&Self::rounded(x, y, size, size, size / 4.0), BRAND);
+        let path = Self::path();
+        let at = |(px, py): (f32, f32)| (x + px * size / 32.0, y + py * size / 32.0);
+        for figure in [&BADGE[..], &PLAY[..]] {
+            for corner in figure {
+                let [from, bend, to] = corner.map(at);
+                // The same curve with two control points instead of one.
+                let towards = |end: (f32, f32)| {
+                    (
+                        end.0 + (bend.0 - end.0) * 2.0 / 3.0,
+                        end.1 + (bend.1 - end.1) * 2.0 / 3.0,
+                    )
+                };
+                let (a, b) = (towards(from), towards(to));
+                // SAFETY: the path is live; GDI+ joins the pieces of a figure with lines.
+                unsafe {
+                    GdipAddPathBezier(path.0, from.0, from.1, a.0, a.1, b.0, b.1, to.0, to.1);
+                }
+            }
+            // SAFETY: as above.
+            unsafe { GdipClosePathFigure(path.0) };
+        }
+        self.fill(&path, 0xffff_ffff);
+    }
+
+    /// Fills the area and cuts what does not fit. False when there is no such picture.
+    fn picture(&self, file: &Path, x: f32, y: f32, (width, height): (f32, f32), r: f32) -> bool {
+        let name = HSTRING::from(file);
+        // SAFETY: the name outlives the call; every object is live while it is used.
+        unsafe {
+            let image = Object::new(GdipDisposeImage, |i| GdipLoadImageFromFile(&name, i));
+            let (mut w, mut h) = (0, 0);
+            GdipGetImageWidth(image.0, &mut w);
+            GdipGetImageHeight(image.0, &mut h);
+            if w == 0 || h == 0 {
+                return false;
+            }
+            let (w, h) = (w as f32, h as f32);
+            let scale = (width / w).max(height / h);
+            let (cut_w, cut_h) = (width / scale, height / scale);
+            let area = Self::rounded(x, y, width, height, r);
+            GdipSetClipPath(self.graphics.0, area.0, CombineModeReplace);
+            let status = GdipDrawImageRectRect(
+                self.graphics.0,
+                image.0,
+                x,
+                y,
+                width,
+                height,
+                (w - cut_w) / 2.0,
+                (h - cut_h) / 2.0,
+                cut_w,
+                cut_h,
+                UnitPixel,
+                ptr::null(),
+                0,
+                ptr::null_mut(),
+            );
+            GdipResetClip(self.graphics.0);
+            status == gdip::Ok
+        }
+    }
+
+    /// Width and height of a line.
+    fn measure(&self, text: &str, font: &Font) -> (f32, f32) {
+        let text = HSTRING::from(text);
+        let mut size = RectF::default();
+        let room = RectF::default();
+        // SAFETY: the text and the structures outlive the call; nobody asks for the counts.
+        unsafe {
+            GdipMeasureString(
+                self.graphics.0,
+                &text,
+                text.len() as i32,
+                font.0.0,
+                &room,
+                self.format.0,
+                &mut size,
+                ptr::null_mut(),
+                ptr::null_mut(),
+            );
+        }
+        (size.Width.ceil(), size.Height)
+    }
+
+    /// One line in the middle of a row, with an ellipsis where the width ends.
+    fn text(&self, text: &str, font: &Font, color: u32, row: RectF) {
+        let height = self.measure(text, font).1;
+        let area = RectF {
+            Y: row.Y + (row.Height - height) / 2.0,
+            Height: height + 1.0,
+            ..row
+        };
+        let text = HSTRING::from(text);
+        let brush = Self::brush(color);
+        // SAFETY: as in `measure`.
+        unsafe {
+            GdipDrawString(
+                self.graphics.0,
+                &text,
+                text.len() as i32,
+                font.0.0,
+                &area,
+                self.format.0,
+                brush.0,
+            );
+        }
+    }
+}
+
+/// `_library` proves that GDI+ was started.
+pub fn draw(_library: &Library, message: &Message, scale: f32) -> Card {
+    let px = |v: f32| (v * scale).round();
+    let title = Font::new(px(TITLE), w!("Segoe UI Semibold"));
+    let detail = Font::new(px(DETAIL), w!("Segoe UI"));
+    let key_font = Font::new(px(KEY), w!("Segoe UI Semibold"));
+
+    let mut one = [0u32];
+    let ruler = Canvas::new(&mut one, 1, 1);
+    // The key with its frame, then the gap after it.
+    let cap = message.key.as_deref();
+    let cap = cap.map(|k| (k, ruler.measure(k, &key_font).0 + px(14.0)));
+    let before = px(DOT) + px(7.0) + cap.map_or(0.0, |(_, width)| width + px(7.0));
+    let title_width = ruler.measure(&message.title, &title).0;
+    let detail_width = before + ruler.measure(&message.detail, &detail).0;
+    // A little more: an ellipsis must not come from rounding.
+    let text_width = title_width.max(detail_width).min(px(MAX_TEXT)) + 2.0;
+    drop(ruler);
+
+    let picture = message.picture.as_deref().filter(|p| p.is_file());
+    let mark = match picture {
+        Some(_) => (px(PICTURE.0), px(PICTURE.1)),
+        None => (px(LOGO), px(LOGO)),
+    };
+    let width = px(PADDING) + mark.0 + px(GAP) + text_width + px(PADDING + 4.0);
+    let height = px(PICTURE.1) + 2.0 * px(PADDING);
+    let mut card = Card {
+        width: width as i32,
+        height: height as i32,
+        pixels: vec![0; width as usize * height as usize],
+    };
+    let canvas = Canvas::new(&mut card.pixels, card.width, card.height);
+
+    let line = px(1.0).max(1.0);
+    let half = line / 2.0;
+    let body = Canvas::rounded(half, half, width - line, height - line, px(CORNER));
+    canvas.fill(&body, CARD);
+    canvas.outline(&body, LINE, line);
+
+    let left = px(PADDING);
+    let top = ((height - mark.1) / 2.0).round();
+    if !picture.is_some_and(|p| canvas.picture(p, left, top, mark, px(6.0))) {
+        let size = px(LOGO);
+        let middle = left + (mark.0 - size) / 2.0;
+        canvas.logo(middle, ((height - size) / 2.0).round(), size);
+    }
+
+    let x = left + mark.0 + px(GAP);
+    let row = px(23.0);
+    let area = |x: f32, y: f32, width: f32, height: f32| RectF {
+        X: x,
+        Y: y,
+        Width: width,
+        Height: height,
+    };
+    let first = ((height - 2.0 * row) / 2.0).round();
+    canvas.text(
+        &message.title,
+        &title,
+        TEXT,
+        area(x, first, text_width, row),
+    );
+    let second = first + row;
+    let size = px(DOT);
+    canvas.circle(x, second + (row - size) / 2.0, size, dot(message.tone));
+    if let Some((key, cap)) = cap {
+        let tall = px(19.0);
+        let (cap_x, cap_y) = (x + size + px(7.0), second + ((row - tall) / 2.0).round());
+        let shape = Canvas::rounded(cap_x + 0.5, cap_y + 0.5, cap - 1.0, tall - 1.0, px(4.0));
+        canvas.fill(&shape, KEY_CARD);
+        canvas.outline(&shape, LINE, line);
+        canvas.text(
+            key,
+            &key_font,
+            TEXT,
+            area(cap_x + px(7.0), cap_y, cap, tall),
+        );
+    }
+    let rest = area(x + before, second, text_width - before, row);
+    canvas.text(&message.detail, &detail, TEXT_2, rest);
+    drop(canvas);
+    card
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use medalcraft_core::config::OverlayPlace;
+    use std::time::Duration;
+
+    fn message(title: &str, key: Option<&str>) -> Message {
+        Message {
+            title: title.into(),
+            detail: "zapisuje ostatnie 30 s".into(),
+            key: key.map(Into::into),
+            tone: Tone::Recording,
+            place: OverlayPlace::TopRight,
+            picture: None,
+            shown: Duration::from_secs(3),
+        }
+    }
+
+    fn count(card: &Card, color: u32) -> usize {
+        card.pixels.iter().filter(|p| **p == color).count()
+    }
+
+    #[test]
+    fn has_the_logo_the_dot_the_key_and_round_corners() {
+        let library = Library::start().unwrap();
+        let card = draw(&library, &message("Wykryto grę: Żółw", Some("F8")), 1.0);
+        assert_eq!(card.pixels.len(), (card.width * card.height) as usize);
+        assert_eq!(card.pixels[0], 0);
+        assert!(count(&card, BRAND) > 500);
+        assert!(count(&card, dot(Tone::Recording)) > 20);
+        assert!(count(&card, KEY_CARD) > 50);
+        let light = card.pixels.iter().filter(|p| **p & 0xff > 0xd0).count();
+        assert!(light > 200, "{light}");
+        let without = draw(&library, &message("Wykryto grę: Żółw", None), 1.0);
+        assert_eq!(count(&without, KEY_CARD), 0);
+        assert!(without.width <= card.width);
+    }
+
+    #[test]
+    fn grows_with_the_scale_but_not_with_a_very_long_name() {
+        let library = Library::start().unwrap();
+        let short = draw(&library, &message("Gra", None), 1.0);
+        let large = draw(&library, &message("Gra", None), 2.0);
+        assert!((large.width - 2 * short.width).abs() < 12);
+        assert_eq!(large.height, 2 * short.height);
+        let long = "Bardzo długa nazwa ".repeat(20);
+        let long = draw(&library, &message(&long, None), 1.0);
+        assert!(long.width < 460, "{}", long.width);
+    }
+
+    #[test]
+    fn a_picture_of_the_clip_replaces_the_logo() {
+        let library = Library::start().unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("żółw.bmp");
+        // 8 x 8 pixels in one colour.
+        let mut bmp = b"BM".to_vec();
+        for v in [
+            54 + 256u32,
+            0,
+            54,
+            40,
+            8,
+            8,
+            1 | 32 << 16,
+            0,
+            256,
+            0,
+            0,
+            0,
+            0,
+        ] {
+            bmp.extend(v.to_le_bytes());
+        }
+        bmp.extend([0x10, 0xc0, 0x20, 0xff].repeat(64));
+        std::fs::write(&file, bmp).unwrap();
+        let mut m = message("Zapisano klip, 0:30", None);
+        m.picture = Some(file.clone());
+        let card = draw(&library, &m, 1.0);
+        assert_eq!(count(&card, BRAND), 0);
+        // The resampling fades the edges of so small a picture.
+        assert!(count(&card, 0xff20_c010) > 1500);
+        // A file that is no picture, or is gone, leaves the logo.
+        std::fs::write(&file, b"x").unwrap();
+        assert!(count(&draw(&library, &m, 1.0), BRAND) > 500);
+        std::fs::remove_file(&file).unwrap();
+        assert!(count(&draw(&library, &m, 1.0), BRAND) > 500);
+    }
+}

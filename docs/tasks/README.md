@@ -66,6 +66,7 @@ Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
 | 8.1 Logi i raport | L | – | [ ] |
 | 8.2 Dopracowane podstawy | L | 8.1 | [x] |
 | 8.3 Wydanie alfa | M | 8.1, 8.2 | [ ] |
+| 8.4 Nagrywanie gry i nakładka | M | 8.3 | [ ] |
 
 ## Decyzje do podjęcia
 

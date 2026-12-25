@@ -63,7 +63,7 @@ pub struct GameWindow {
     pub handle: u64,
     /// A minimized window delivers no pictures until it is restored.
     pub minimized: bool,
-    /// Where the capture does not notice a new size by itself (X11).
+    /// The picture gets this shape, so that it has no black bars.
     pub size: Option<(u16, u16)>,
 }
 
