@@ -1,7 +1,7 @@
 //! Clip editor: the Slint globals hold the live values, this module turns them into a
 //! `ClipEdit`, keeps the undo history and stores the result.
 use super::{
-    AudioLane, CheckItem, Edit, Fit, Gui, MainWindow, TextItem, VolumeItem, lang::tr, model,
+    AudioLane, CheckItem, Edit, Fit, Gui, MainWindow, TextItem, VolumeItem, lang, lang::tr, model,
     player, text, with,
 };
 use medalcraft_capture::edit as media;
@@ -438,6 +438,7 @@ impl Gui {
             return;
         };
         let e = self.ui.global::<Edit>();
+        e.set_point(lang::point().into());
         e.set_dirty(live != editing.saved);
         e.set_can_undo(editing.at > 0);
         e.set_can_redo(editing.at + 1 < editing.history.len());

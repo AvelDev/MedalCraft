@@ -334,6 +334,8 @@ export global Edit {
     in-out property <float> brightness: 100;
     in-out property <float> contrast: 100;
     in-out property <float> saturation: 100;
+    // Of a number with a fraction, in the language of the interface
+    in property <string> point: ".";
     // 0.25, 0.5, 1, 1.5, 2
     in-out property <int> speed: 2;
     in-out property <[AudioLane]> lanes;

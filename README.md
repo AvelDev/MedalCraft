@@ -4,7 +4,7 @@ Otwarty, lokalny rejestrator klipów z gier. Bez reklam, płatności i telemetri
 Trzyma w pamięci ostatnie minuty rozgrywki i zapisuje klip po naciśnięciu skrótu
 (domyślnie F8). Klipy zostają na dysku.
 
-Pierwsze wydanie to zamknięta alfa 0.1.0-alpha.2: [instrukcja dla testera](docs/alfa.md). Paczki powstają bez funkcji `cloud`, więc nie ma w nich
+Pierwsze wydanie to zamknięta alfa 0.1.0-alpha.3: [instrukcja dla testera](docs/alfa.md). Paczki powstają bez funkcji `cloud`, więc nie ma w nich
 społeczności, kont ani Google Drive.
 
 | Funkcja | Windows | Linux |

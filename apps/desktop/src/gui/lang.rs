@@ -170,13 +170,14 @@ pub fn fill(text: &str, values: &[(&str, &dyn Display)]) -> String {
     out + rest
 }
 
+/// What stands before the fraction of a number.
+pub fn point() -> &'static str {
+    if POINT.contains(&code()) { "." } else { "," }
+}
+
 /// `1.5` as people write it.
 pub fn decimal(number: &str) -> String {
-    if POINT.contains(&code()) {
-        number.to_owned()
-    } else {
-        number.replace('.', ",")
-    }
+    number.replace('.', point())
 }
 
 /// `tr!("Save clip")`, `tr!("Recording: {game}", game = name)`; `tr!("date" => "May")` when

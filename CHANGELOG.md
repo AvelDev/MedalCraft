@@ -5,6 +5,8 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
 
 ## [Niewydane]
 
+## [0.1.0-alpha.3]
+
 ### Dodane
 
 - Interfejs w 22 językach, z wyborem w Ustawienia → Aplikacja i w pierwszym kroku po instalacji. Zmiana działa od razu, także w zasobniku i nakładce.
@@ -17,6 +19,7 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
 ### Naprawione
 
 - Uproszczone chińskie znaki w nazwach klipów i gier nie znikają.
+- Komunikaty przy uruchamianiu z parametrami są po angielsku, a prędkości w edytorze mają kropkę albo przecinek według języka.
 
 ## [0.1.0-alpha.2]
 

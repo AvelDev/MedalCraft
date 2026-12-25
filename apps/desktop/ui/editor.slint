@@ -354,7 +354,7 @@ component Tools inherits Rectangle {
                         width: 100%;
                         title: @tr("Speed");
                         tight: true;
-                        model: ["0,25×", "0,5×", "1×", "1,5×", "2×"];
+                        model: ["0" + Edit.point + "25×", "0" + Edit.point + "5×", "1×", "1" + Edit.point + "5×", "2×"];
                         index <=> Edit.speed;
                         picked => { Edit.commit(); }
                     }

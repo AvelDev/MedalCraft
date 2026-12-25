@@ -2255,7 +2255,7 @@ pub fn close_others() -> Result<i32, Box<dyn std::error::Error>> {
     match closing::close_others(CLOSING_PATIENCE)? {
         Closed::NothingRan => Ok(0),
         Closed::Ended => Ok(10),
-        Closed::StillRuns => Err("MedalCraft nadal działa".into()),
+        Closed::StillRuns => Err("MedalCraft is still running".into()),
     }
 }
 
@@ -2297,14 +2297,14 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
                 medalcraft_platform::linux::menu::remove()?;
                 Ok(medalcraft_runtime::forget(&config_path)?)
             }
-            _ => Err("MedalCraft działa".into()),
+            _ => Err("MedalCraft is running".into()),
         };
     }
     if let Some(action) = options.press {
         return match instance::press(&key, action)? {
             Pressed::Done => Ok(()),
-            Pressed::NotRunning => Err("MedalCraft nie działa".into()),
-            Pressed::NoAnswer => Err("MedalCraft nie wykonał polecenia".into()),
+            Pressed::NotRunning => Err("MedalCraft is not running".into()),
+            Pressed::NoAnswer => Err("MedalCraft did not carry out the command".into()),
         };
     }
     let start = if options.background {
@@ -2316,7 +2316,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         Start::First(i) => i,
         Start::Shown => return Ok(()),
         Start::NoAnswer if options.background => return Ok(()),
-        Start::NoAnswer => return Err("MedalCraft już działa, ale nie odpowiada".into()),
+        Start::NoAnswer => return Err("MedalCraft is already running but does not answer".into()),
     };
     // Only the copy that stays writes to the folder.
     let ended = medalcraft_logs::open(&settings_io::logs_path(&config_path));
