@@ -50,6 +50,7 @@ Jeden skrót zapisuje grę i drugi obraz z tej samej chwili.
 - [ ] Gra, rozmowa, mikrofon, muzyka i każda przeglądarka na osobnej ścieżce; dwie przeglądarki to dwie ścieżki. Pozostałe programy też osobno, z rozsądnym limitem liczby ścieżek i ścieżką „Inne” na resztę.
 - [ ] Ten sam dźwięk nie trafia na dwie ścieżki. Program włączony w trakcie gry dostaje ścieżkę bez przerywania nagrania. Ciche ścieżki nie trafiają do klipu.
 - [ ] Ikony i nazwy prawdziwych programów w edytorze, odtwarzaczu i ustawieniach, także gdy program jest już odinstalowany.
+- [ ] Dwa poziomy widoku (decyzja użytkownika). Domyślnie skrót: krótkie nazwy z ikoną prawdziwego programu, na przykład „Gra”, „Rozmowa” z ikoną Discorda, „Przeglądarka #1” z ikoną Chrome, „Przeglądarka #2” z ikoną Edge, „Muzyka” z ikoną Spotify. Po rozwinięciu widać wszystkie programy, a każdy ma własną głośność, wyciszenie i „tylko ta ścieżka”.
 - [ ] Wybór w ustawieniach: co osobno, co razem, co pominąć.
 - [ ] Stare klipy ze ścieżkami „Gra”, „Rozmowa” i „Mikrofon” działają jak dotąd.
 
