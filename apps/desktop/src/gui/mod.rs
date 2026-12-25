@@ -11,6 +11,7 @@ mod fit;
 mod frame;
 mod friends;
 mod gif;
+mod lang;
 mod limiter;
 mod marks;
 mod overlay;
@@ -30,6 +31,7 @@ pub(crate) use text::clips_label;
 
 use chrono::Local;
 use editor::Editing;
+use lang::{tr, trn};
 use medalcraft_core::{
     community::RelationChange,
     config::Settings,
@@ -383,9 +385,9 @@ impl Gui {
                 }
                 let e = text::translate(&e);
                 app.set_state_kind("error".into());
-                app.set_state_text("Nagrywanie niedostępne".into());
+                app.set_state_text(tr!("Recording unavailable").into());
                 app.set_message(e.as_str().into());
-                self.tray_problem("Nagrywanie niedostępne");
+                self.tray_problem(tr!("Recording unavailable"));
                 self.refresh_library();
                 if self.start_problem.replace(e.clone()).as_ref() == Some(&e) {
                     return false; // told already
@@ -514,13 +516,13 @@ impl Gui {
 
     fn primary_text(&self, c: &ClipRecord) -> &'static str {
         if c.kind == ClipKind::Screenshot {
-            "Kopiuj obraz"
+            tr!("Copy picture")
         } else if (ONLINE && c.link.is_some()) || (self.cloud_ready() && c.remote_id.is_some()) {
-            "Kopiuj link"
+            tr!("Copy link")
         } else if self.cloud_ready() {
-            "Prześlij i kopiuj link"
+            tr!("Upload and copy link")
         } else {
-            "Kopiuj plik"
+            tr!("Copy file")
         }
     }
 
@@ -536,23 +538,30 @@ impl Gui {
         let (status, status_text, progress) = if let Some(r) = render {
             (
                 "busy",
-                format!("Przygotowuję {}%", r.percent),
+                tr!("Preparing {percent}%", percent = r.percent),
                 r.percent as f32 / 100.0,
             )
         } else if let Some(u) = upload.filter(|u| u.is_active()) {
             let part = u.confirmed_bytes as f32 / u.total_bytes.max(1) as f32;
             let text = match &u.phase {
-                UploadPhase::Uploading => format!("Przesyłam {:.0}%", part * 100.0),
-                UploadPhase::Retrying { in_seconds } => format!("Ponowię za {in_seconds} s"),
-                _ => "Czeka na wysłanie".into(),
+                UploadPhase::Uploading => {
+                    tr!(
+                        "Uploading {percent}%",
+                        percent = format!("{:.0}", part * 100.0)
+                    )
+                }
+                UploadPhase::Retrying { in_seconds } => {
+                    tr!("Trying again in {seconds} s", seconds = in_seconds)
+                }
+                _ => tr!("Waiting to upload").into(),
             };
             ("busy", text, part)
         } else if ONLINE && c.remote_id.is_some() {
-            ("cloud", "W Google Drive".into(), -1.0)
+            ("cloud", tr!("In Google Drive").into(), -1.0)
         } else if upload.is_some_and(|u| matches!(u.phase, UploadPhase::Failed(_))) {
-            ("error", "Nie przesłano".into(), -1.0)
+            ("error", tr!("Not uploaded").into(), -1.0)
         } else {
-            ("disk", "Na dysku".into(), -1.0)
+            ("disk", tr!("On the disk").into(), -1.0)
         };
         let length = c.edit.as_ref().map_or(c.duration_ms, |e| {
             e.clone().clamped(c.duration_ms).output_ms()
@@ -612,18 +621,19 @@ impl Gui {
                 String::new()
             } else {
                 let tracks = match s.audio_tracks {
-                    0 => "bez dźwięku".to_owned(),
-                    1 => "1 ścieżka dźwięku".to_owned(),
-                    n => format!("{n} ścieżki dźwięku"),
+                    0 => tr!("no sound").to_owned(),
+                    n => trn!("{n} audio track", "{n} audio tracks", n),
                 };
                 format!("{}, {tracks}", s.pipeline)
             }
             .into(),
         );
         app.set_buffer_text(
-            format!(
-                "{buffered:.0} z {replay:.0} s, {}",
-                text::human_size(s.buffer_bytes as u64)
+            tr!(
+                "{now} of {all} s, {size}",
+                now = format!("{buffered:.0}"),
+                all = replay,
+                size = text::human_size(s.buffer_bytes as u64)
             )
             .into(),
         );
@@ -639,9 +649,9 @@ impl Gui {
         app.set_screenshot_hotkey(key(HotkeyAction::TakeScreenshot).into());
         app.set_save_text(
             if s.saving > 0 {
-                "Zapisuję klip"
+                tr!("Saving the clip")
             } else {
-                "Zapisz klip"
+                tr!("Save clip")
             }
             .into(),
         );
@@ -740,7 +750,7 @@ impl Gui {
         lib.set_total_size(
             limit
                 .map_or(used.clone(), |l| {
-                    format!("{used} z {}", text::human_size(l))
+                    tr!("{used} of {all}", used = used, all = text::human_size(l))
                 })
                 .into(),
         );
@@ -754,13 +764,13 @@ impl Gui {
         lib.set_section(q.section.as_str().into());
         lib.set_section_title(
             match q.section.as_str() {
-                "all" => "Wszystkie",
-                "recordings" => "Długie nagrania",
-                "screenshots" => "Zrzuty ekranu",
-                "drafts" => "Szkice",
-                "trash" => "Kosz",
-                "favorites" => "Ulubione",
-                "uploaded" => "Przesłane",
+                "all" => tr!("All"),
+                "recordings" => tr!("Long recordings"),
+                "screenshots" => tr!("Screenshots"),
+                "drafts" => tr!("Drafts"),
+                "trash" => tr!("Trash"),
+                "favorites" => tr!("Favorites"),
+                "uploaded" => tr!("Uploaded"),
                 _ => q.album().unwrap_or_default(),
             }
             .into(),
@@ -781,9 +791,9 @@ impl Gui {
         lib.set_filtered(q.filtered());
         lib.set_selected(self.selected.len() as i32);
         lib.set_selected_text(
-            format!(
-                "Zaznaczono {}",
-                text::items_label(self.picked(&self.selected))
+            tr!(
+                "Selected: {items}",
+                items = text::items_label(self.picked(&self.selected))
             )
             .into(),
         );
@@ -874,7 +884,7 @@ impl Gui {
         let mut names: Vec<&str> = self.status.clips.iter().map(shelf::game).collect();
         names.sort_by_key(|n| n.to_lowercase());
         names.dedup();
-        let mut games = vec![entry("", "Wszystkie gry", q.game.is_none())];
+        let mut games = vec![entry("", tr!("All games"), q.game.is_none())];
         games.extend(
             names
                 .iter()
@@ -882,23 +892,23 @@ impl Gui {
         );
         lib.set_games(model(games));
         let dates = [
-            ("", "Cały czas", None),
-            ("1", "Dzisiaj", Some(1)),
-            ("7", "Ostatnie 7 dni", Some(7)),
-            ("30", "Ostatnie 30 dni", Some(30)),
+            ("", tr!("All time"), None),
+            ("1", tr!("Today"), Some(1)),
+            ("7", tr!("Last 7 days"), Some(7)),
+            ("30", tr!("Last 30 days"), Some(30)),
         ];
         let statuses = [
-            ("", "Wszystkie", None),
-            ("disk", "Tylko na dysku", Some("disk")),
-            ("cloud", "W Google Drive", Some("cloud")),
-            ("edited", "Po edycji", Some("edited")),
+            ("", tr!("All"), None),
+            ("disk", tr!("Only on the disk"), Some("disk")),
+            ("cloud", tr!("In Google Drive"), Some("cloud")),
+            ("edited", tr!("Edited"), Some("edited")),
         ];
         let sorts = [
-            ("newest", "Najnowsze", Sort::Newest),
-            ("oldest", "Najstarsze", Sort::Oldest),
-            ("longest", "Najdłuższe", Sort::Longest),
-            ("largest", "Największe", Sort::Largest),
-            ("name", "Nazwa", Sort::Name),
+            ("newest", tr!("Newest"), Sort::Newest),
+            ("oldest", tr!("Oldest"), Sort::Oldest),
+            ("longest", tr!("Longest"), Sort::Longest),
+            ("largest", tr!("Largest"), Sort::Largest),
+            ("name", tr!("Name"), Sort::Name),
         ];
         lib.set_dates(model(
             dates.map(|(i, t, v)| entry(i, t, q.days == v)).to_vec(),
@@ -913,19 +923,22 @@ impl Gui {
         lib.set_sorts(model(
             sorts.map(|(i, t, v)| entry(i, t, q.sort == v)).to_vec(),
         ));
-        lib.set_game_text(q.game.as_deref().unwrap_or("Gra").into());
+        lib.set_game_chosen(q.game.is_some());
+        lib.set_date_chosen(q.days.is_some());
+        lib.set_status_chosen(q.status.is_some());
+        lib.set_game_text(q.game.as_deref().unwrap_or(tr!("Game")).into());
         lib.set_date_text(
             dates
                 .iter()
                 .find(|d| d.2 == q.days && d.2.is_some())
-                .map_or("Data", |d| d.1)
+                .map_or(tr!("Date"), |d| d.1)
                 .into(),
         );
         lib.set_status_text(
             statuses
                 .iter()
                 .find(|d| d.2 == q.status.as_deref() && d.2.is_some())
-                .map_or("Status", |d| d.1)
+                .map_or(tr!("Status"), |d| d.1)
                 .into(),
         );
         lib.set_sort_text(
@@ -966,28 +979,28 @@ impl Gui {
         if picture {
             let size = self.ui.global::<crate::gui::Player>().get_frame().size();
             if size.width > 0 {
-                details.push(("Obraz", format!("{}×{}", size.width, size.height)));
+                details.push((tr!("Picture"), format!("{}×{}", size.width, size.height)));
             }
         } else {
-            details.push(("Długość", item.duration.to_string()));
+            details.push((tr!("Length"), item.duration.to_string()));
         }
         if let Some(i) = self.viewer.info() {
             details.push((
-                "Obraz",
-                format!("{}×{}, {:.0} kl./s", i.width, i.height, i.fps),
+                tr!("Picture"),
+                format!("{}×{}, {:.0} {}", i.width, i.height, i.fps, tr!("fps")),
             ));
-            details.push(("Kodek", i.codec.to_uppercase()));
+            details.push((tr!("Codec"), i.codec.to_uppercase()));
         }
-        details.push(("Rozmiar", item.size.to_string()));
+        details.push((tr!("Size"), item.size.to_string()));
         if !picture {
-            details.push(("Dźwięk", text::tracks(c)));
+            details.push((tr!("Audio"), text::tracks(c)));
         }
-        details.push(("Status", item.status_text.to_string()));
+        details.push((tr!("Status"), item.status_text.to_string()));
         if !c.albums.is_empty() {
-            details.push(("Albumy", c.albums.join(", ")));
+            details.push((tr!("Albums"), c.albums.join(", ")));
         }
         details.push((
-            "Plik",
+            tr!("File"),
             c.path
                 .file_name()
                 .map(|n| n.to_string_lossy().into_owned())
@@ -1004,6 +1017,32 @@ impl Gui {
                 .collect(),
         ));
         player.set_clip(item);
+    }
+
+    /// Texts made in Rust, once more after the language has changed. Those of the Slint files
+    /// follow by themselves; messages already on the screen stay as they were.
+    fn relabel(&mut self) {
+        let status = self.latest().clone();
+        self.apply_status(status);
+        self.show_choices();
+        self.show_probe();
+        self.show_encoder();
+        self.show_step();
+        self.show_questions();
+        self.show_edit_state();
+        self.show_people(self.ui.global::<Friends>().get_fresh());
+        self.refresh_library();
+        self.refresh_cloud();
+        let f = self.ui.global::<Form>();
+        if f.get_mic_test() == "idle" {
+            f.set_mic_text(text::microphone_hint().into());
+        }
+        if self.engine.is_none() && self.start_problem.is_some() {
+            self.ui
+                .global::<App>()
+                .set_state_text(tr!("Recording unavailable").into());
+            self.tray_problem(tr!("Recording unavailable"));
+        }
     }
 
     // ---- navigation -------------------------------------------------------------------
@@ -1128,7 +1167,7 @@ impl Gui {
                         player.set_has_frame(true);
                         g.refresh_open_clip();
                     }
-                    None => player.set_error("Plik jest uszkodzony albo go nie ma.".into()),
+                    None => player.set_error(tr!("The file is damaged or missing.").into()),
                 }
             });
         });
@@ -1139,7 +1178,7 @@ impl Gui {
             let picture = decode(&path);
             post(move |g| {
                 let Some(p) = picture else {
-                    g.toast("error", "Nie skopiowano: plik jest uszkodzony.", None);
+                    g.toast("error", tr!("Not copied: the file is damaged."), None);
                     return;
                 };
                 let data = arboard::ImageData {
@@ -1148,7 +1187,7 @@ impl Gui {
                     bytes: p.as_bytes().into(),
                 };
                 if g.clipboard(|c| c.set_image(data)) {
-                    g.toast("ok", "Obraz skopiowany. Wklej go przez Ctrl+V.", None);
+                    g.toast("ok", tr!("Picture copied. Paste it with Ctrl+V."), None);
                 }
             });
         });
@@ -1275,12 +1314,12 @@ impl Gui {
         match event {
             EngineEvent::ClipSaved(c) => {
                 self.signal_sound(Sound::Saved);
-                let text = format!("Zapisano klip: {}", c.title);
+                let text = tr!("Clip saved: {title}", title = c.title);
                 self.toast("ok", &text, Some(&c));
                 self.notice("ok", &text, &c.id);
             }
             EngineEvent::ClipImported(c) => {
-                let text = format!("Zaimportowano: {}", c.title);
+                let text = tr!("Imported: {title}", title = c.title);
                 self.toast("ok", &text, None);
                 if !self.hidden && self.place() == Place::new("editor", "") {
                     self.status.clips.insert(0, c.clone());
@@ -1288,27 +1327,27 @@ impl Gui {
                 }
             }
             EngineEvent::CopySaved(c) => {
-                let text = format!("Zapisano nowy klip: {}", c.title);
+                let text = tr!("New clip saved: {title}", title = c.title);
                 self.toast("ok", &text, None);
                 self.notice("ok", &text, &c.id);
             }
             EngineEvent::FileReady { path, .. } => self.copy_file(&path),
             EngineEvent::LinkReady { clip_id, url } => {
                 if self.clipboard(|c| c.set_text(url)) {
-                    self.toast("ok", "Link skopiowany. Wklej go na czacie.", None);
+                    self.toast("ok", tr!("Link copied. Paste it in a chat."), None);
                     if let Some(c) = self.clip(&clip_id) {
-                        self.notice("ok", &format!("Link gotowy: {}", c.title), &clip_id);
+                        self.notice("ok", &tr!("Link ready: {title}", title = c.title), &clip_id);
                     }
                 }
             }
-            EngineEvent::GameDetected(g) => self.toast("info", &format!("Wykryto grę: {g}"), None),
+            EngineEvent::GameDetected(g) => self.toast("info", &tr!("Game detected: {game}", game = g), None),
             EngineEvent::GameUnsure(program) => {
                 self.ask_about(&program);
                 self.show_questions();
             }
             EngineEvent::SaveFailed(m) => {
                 self.signal_sound(Sound::Failed);
-                let text = format!("Nie zapisano klipu: {}", text::translate(&m));
+                let text = tr!("Clip not saved: {why}", why = text::translate(&m));
                 if m.starts_with("nothing to save") {
                     self.problem(&text);
                 } else {
@@ -1317,72 +1356,66 @@ impl Gui {
             }
             EngineEvent::Trashed(clips) => {
                 let text = match &clips[..] {
-                    [c] if c.kind == ClipKind::Screenshot => "Zrzut przeniesiony do kosza.".into(),
-                    [_] => "Klip przeniesiony do kosza.".into(),
-                    many => format!("Do kosza przeniesiono {}.", text::items_label(many)),
+                    [c] if c.kind == ClipKind::Screenshot => {
+                        tr!("Screenshot moved to the trash.").into()
+                    },
+                    [_] => tr!("Clip moved to the trash.").into(),
+                    many => tr!("Moved to the trash: {items}.", items = text::items_label(many)),
                 };
                 self.toast("info", &text, None);
             }
-            EngineEvent::CaptureFailed(m) => self.problem(&format!(
-                "Nagrywanie zatrzymało się: {}",
-                text::translate(&m)
-            )),
+            EngineEvent::CaptureFailed(m) => self.problem(&tr!("Recording stopped: {why}", why = text::translate(&m))),
             EngineEvent::ScreenshotSaved(c) => {
                 self.signal_sound(Sound::Saved);
-                let text = format!("Zapisano zrzut ekranu: {}", c.title);
+                let text = tr!("Screenshot saved: {title}", title = c.title);
                 self.toast("ok", &text, Some(&c));
                 self.notice("ok", &text, &c.id);
             }
             EngineEvent::ScreenshotFailed(m) => {
                 self.signal_sound(Sound::Failed);
-                self.problem(&format!(
-                    "Nie zapisano zrzutu ekranu: {}",
-                    text::translate(&m)
-                ));
+                self.problem(&tr!("Screenshot not saved: {why}", why = text::translate(&m)));
             }
             EngineEvent::RecordingStarted => {
-                self.toast("info", "Zaczęto długie nagranie.", None);
+                self.toast("info", tr!("Long recording started."), None);
             }
             EngineEvent::MarkAdded { seconds } => {
-                let text = format!("Znacznik dodany: {}.", text::minutes(seconds));
+                let text = tr!("Marker added: {time}.", time = text::minutes(seconds));
                 self.toast("ok", &text, None);
             }
             EngineEvent::NothingToMark => {
                 self.toast(
                     "info",
-                    "Znaczniki działają w długim nagraniu. Teraz go nie ma.",
+                    tr!("Markers work in a long recording. There is none now."),
                     None,
                 );
             }
             EngineEvent::RecordingStopped(StopReason::LowSpace) => {
-                self.problem("Nagranie zakończone, bo na dysku kończy się miejsce.");
+                self.problem(tr!("The recording ended, because the disk is running out of space."));
             }
             EngineEvent::RecordingStopped(StopReason::CaptureLost) => {
-                self.problem("Nagranie zakończone, bo obraz nie wrócił przez minutę.");
+                self.problem(tr!("The recording ended, because the picture did not come back for a minute."));
             }
             EngineEvent::RecordingSaved(c) => {
                 self.signal_sound(Sound::Saved);
-                let text = format!("Zapisano nagranie: {}", c.title);
+                let text = tr!("Recording saved: {title}", title = c.title);
                 self.toast("ok", &text, Some(&c));
                 self.notice("ok", &text, &c.id);
             }
             EngineEvent::RecordingRecovered(c) => {
-                let text = format!("Odzyskano przerwane nagranie: {}", c.title);
+                let text = tr!("Interrupted recording recovered: {title}", title = c.title);
                 self.toast("ok", &text, Some(&c));
                 self.notice("ok", &text, &c.id);
             }
             EngineEvent::RecordingFailed(m) => {
                 self.signal_sound(Sound::Failed);
-                self.problem(&format!("Długie nagranie: {}", text::translate(&m)));
+                self.problem(&tr!("Long recording: {why}", why = text::translate(&m)));
             }
-            EngineEvent::LowSpace(free) => self.problem(&format!(
-                "Na dysku z klipami zostało {}. Nowe klipy mogą się nie zapisać.",
-                text::human_size(free)
+            EngineEvent::LowSpace(free) => self.problem(&tr!("The disk with the clips has {free} left. New clips may not be saved.", 
+                free = text::human_size(free)
             )),
-            EngineEvent::OverLimit { used, limit } => self.problem(&format!(
-                "Klipy zajmują {}, a limit to {}. Usuń zbędne albo zmień limit w ustawieniach.",
-                text::human_size(used),
-                text::human_size(limit)
+            EngineEvent::OverLimit { used, limit } => self.problem(&tr!("Clips take {used} and the limit is {limit}. Delete some or change the limit in the settings.", 
+                used = text::human_size(used),
+                limit = text::human_size(limit)
             )),
             EngineEvent::CleanedUp { trashed, purged } => {
                 let text = text::cleaned(trashed, purged);
@@ -1439,10 +1472,10 @@ impl Gui {
         }
         let result = match &mut self.clipboard {
             Some(c) => f(c).map_err(|e| e.to_string()),
-            None => Err("schowek jest niedostępny".into()),
+            None => Err(tr!("the clipboard is unavailable").into()),
         };
         if let Err(e) = &result {
-            self.toast("error", &format!("Nie skopiowano: {e}"), None);
+            self.toast("error", &tr!("Not copied: {why}", why = e), None);
         }
         result.is_ok()
     }
@@ -1451,7 +1484,7 @@ impl Gui {
         if self.clipboard(|c| c.set().file_list(&[path])) {
             self.toast(
                 "ok",
-                "Plik skopiowany. Wklej go na czacie przez Ctrl+V.",
+                tr!("File copied. Paste it in a chat with Ctrl+V."),
                 None,
             );
         }
@@ -1553,21 +1586,27 @@ impl Gui {
             }
             "delete-album" => {
                 if let Some(name) = self.query.album().map(str::to_owned) {
-                    let text = format!("Album „{name}” zniknie, ale jego klipy zostaną.");
+                    let text = tr!(
+                        "The album “{name}” disappears, but its clips stay.",
+                        name = name
+                    );
                     self.dialog("delete-album", vec![name], "", &text);
                 }
             }
             "purge" => {
                 if let Some(c) = clip {
-                    let text = format!("„{}” zniknie z dysku. Tego nie da się cofnąć.", c.title);
+                    let text = tr!(
+                        "“{title}” will be deleted from the disk. This cannot be undone.",
+                        title = c.title
+                    );
                     self.dialog("purge", vec![id.into()], "", &text);
                 }
             }
             "quit" => self.quit(),
             "empty-trash" => {
-                let text = format!(
-                    "Z dysku zniknie {}. Tego nie da się cofnąć.",
-                    text::items_label(&self.status.trash)
+                let text = tr!(
+                    "Deleted from the disk: {items}. This cannot be undone.",
+                    items = text::items_label(&self.status.trash)
                 );
                 self.dialog("empty-trash", Vec::new(), "", &text);
             }
@@ -1583,12 +1622,20 @@ impl Gui {
         }
         if (ONLINE && c.link.is_some()) || self.cloud_ready() {
             if c.link.is_none() {
-                self.toast("info", "Przygotowuję link. Skopiuje się sam.", None);
+                self.toast(
+                    "info",
+                    tr!("Preparing the link. It is copied by itself."),
+                    None,
+                );
             }
             self.send(Command::ShareClip(id.into()));
         } else {
             if c.edit.is_some() {
-                self.toast("info", "Przygotowuję plik. Skopiuje się sam.", None);
+                self.toast(
+                    "info",
+                    tr!("Preparing the file. It is copied by itself."),
+                    None,
+                );
             }
             self.send(Command::PrepareFile(id.into()));
         }
@@ -1707,7 +1754,7 @@ impl Gui {
                             member: true,
                         },
                     });
-                    self.toast("ok", &format!("Dodano do albumu: {value}"), None);
+                    self.toast("ok", &tr!("Added to the album: {name}", name = value), None);
                 }
                 self.selected.clear();
             }
@@ -2023,15 +2070,15 @@ fn reveal_path(path: &Path) {
 fn import_dialog() {
     let task = async {
         let files = rfd::AsyncFileDialog::new()
-            .set_title("Importuj wideo")
-            .add_filter("Wideo", &["mp4", "mkv", "webm", "mov"])
+            .set_title(tr!("Import a video"))
+            .add_filter(tr!("Video"), &["mp4", "mkv", "webm", "mov"])
             .pick_files()
             .await;
         with(|g| {
             if let Some(files) = files {
                 let paths = files.iter().map(|f| f.path().to_path_buf()).collect();
                 g.send(Command::ImportClips(paths));
-                g.toast("info", "Importuję wideo.", None);
+                g.toast("info", tr!("Importing the video."), None);
             }
         });
     };
@@ -2070,7 +2117,7 @@ fn connect(ui: &MainWindow) {
             // A disk that is asleep or gone takes seconds to answer.
             std::thread::spawn(move || match std::fs::create_dir_all(&dir) {
                 Ok(()) => open_path(&dir),
-                Err(_) => post(|g| g.problem(text::NO_FOLDER)),
+                Err(_) => post(|g| g.problem(text::no_folder())),
             });
         });
     });
@@ -2305,6 +2352,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         .thread_name("medalcraft-rt")
         .build()?;
 
+    lang::choose(&settings.ui);
     let ui = MainWindow::new()?;
     name_windows()?;
     let app = ui.global::<App>();
@@ -2334,6 +2382,8 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
             });
         },
     );
+    let tray = tray::create();
+    lang::show();
     let mut gui = Gui {
         community: demo::Community::new(&ui),
         account: account::Session::default(),
@@ -2360,7 +2410,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         new_game: false,
         told: false,
         unseen: None,
-        tray: tray::create(),
+        tray,
         notified: None,
         ticker,
         autostart_on: autostart.as_ref().is_some_and(Autostart::enabled),
@@ -2403,9 +2453,9 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     gui.refresh_library();
     gui.refresh_cloud();
     if let Some(copy) = old_file {
-        let text = format!(
-            "Działam z domyślnymi ustawieniami. Stary plik: {}",
-            copy.display()
+        let text = tr!(
+            "Running with the default settings. The old file: {file}",
+            file = copy.display()
         );
         gui.toast("info", &text, None);
         gui.notice("info", &text, "");

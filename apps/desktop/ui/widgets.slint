@@ -513,7 +513,7 @@ export component PlacePicker inherits Rectangle {
     border-width: 1px;
     border-color: T.line;
     background: T.shell;
-    for name[i] in ["Lewy górny róg", "Góra", "Prawy górny róg", "Lewy dolny róg", "Dół", "Prawy dolny róg"]: Press {
+    for name[i] in [@tr("Top left"), @tr("Top"), @tr("Top right"), @tr("Bottom left"), @tr("Bottom"), @tr("Bottom right")]: Press {
         property <int> column: mod(i, 3);
         x: 8px + self.column * 71px;
         y: i < 3 ? 8px : parent.height - self.height - 8px;
@@ -743,7 +743,7 @@ export component Field inherits Rectangle {
                 size: 30px;
                 icon-size: 14px;
                 icon: Icons.x;
-                tip: "Wyczyść";
+                tip: @tr("Clear");
                 clicked => {
                     input.text = "";
                     root.edited("");

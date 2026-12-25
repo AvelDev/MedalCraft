@@ -1,0 +1,1310 @@
+msgid ""
+msgstr ""
+"Language: ja\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Account"
+msgstr "アカウント"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Try again"
+msgstr "再試行"
+
+msgid "Choose"
+msgstr "選択"
+
+msgid "Remove"
+msgstr "削除"
+
+msgid "Change"
+msgstr "変更"
+
+msgid "Save the file"
+msgstr "ファイルを保存"
+
+msgid "Home"
+msgstr "ホーム"
+
+msgid "Library"
+msgstr "ライブラリ"
+
+msgid "Editor"
+msgstr "エディター"
+
+msgid "Friends"
+msgstr "フレンド"
+
+msgid "Settings"
+msgstr "設定"
+
+msgid "Game: {}"
+msgstr "ゲーム: {}"
+
+msgid "This is not a game"
+msgstr "これはゲームではありません"
+
+msgid "Buffer: {}"
+msgstr "バッファ: {}"
+
+msgid "Stop recording"
+msgstr "録画停止"
+
+msgid "Start recording"
+msgstr "録画開始"
+
+msgid "A long recording saves everything from start to stop. Clips work next to it."
+msgstr "長時間録画は開始から停止まですべてを保存します。クリップも同時に使えます。"
+
+msgid "Stop the long recording"
+msgstr "長時間録画を停止"
+
+msgid "Start a long recording"
+msgstr "長時間録画を開始"
+
+msgid "Take a screenshot"
+msgstr "スクリーンショットを撮る"
+
+msgid "Notifications"
+msgstr "通知"
+
+msgid "Nothing new."
+msgstr "新しい通知はありません。"
+
+msgid "Back"
+msgstr "戻る"
+
+msgid "Forward"
+msgstr "進む"
+
+msgid "Recording problem"
+msgstr "録画の問題"
+
+msgctxt "state"
+msgid "Recording"
+msgstr "録画中"
+
+msgid "Long recording"
+msgstr "長時間録画"
+
+msgid "Search clips and games"
+msgstr "クリップとゲームを検索"
+
+msgid "Search"
+msgstr "検索"
+
+msgid "New clip"
+msgstr "新しいクリップ"
+
+msgid "Copy with a size limit"
+msgstr "サイズを制限してコピー"
+
+msgid "Copy as a GIF"
+msgstr "GIF としてコピー"
+
+msgid "Rename"
+msgstr "名前を変更"
+
+msgid "Add to an album"
+msgstr "アルバムに追加"
+
+msgid "New album"
+msgstr "新しいアルバム"
+
+msgid "Delete the album?"
+msgstr "アルバムを削除しますか？"
+
+msgid "Delete permanently?"
+msgstr "完全に削除しますか？"
+
+msgid "MedalCraft keeps running"
+msgstr "MedalCraft は動作を続けています"
+
+msgid "Empty the trash?"
+msgstr "ゴミ箱を空にしますか？"
+
+msgid "The window hides in the system tray, next to the clock. The shortcut still saves clips, and a click on the icon brings the window back. You can change this in Settings → App."
+msgstr "ウィンドウは時計の横のシステムトレイに隠れます。ショートカットは引き続きクリップを保存し、アイコンをクリックするとウィンドウが戻ります。この動作は「設定 → アプリ」で変更できます。"
+
+msgid "Name"
+msgstr "名前"
+
+msgid "Quit the program"
+msgstr "プログラムを終了"
+
+msgid "Hide the window"
+msgstr "ウィンドウを隠す"
+
+msgid "Done"
+msgstr "完了"
+
+msgid "Create"
+msgstr "作成"
+
+msgid "Copy"
+msgstr "コピー"
+
+msgid "Delete"
+msgstr "削除"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Is “{}” a game?"
+msgstr "「{}」はゲームですか？"
+
+msgid "{} looks like a game. Recording starts when you answer “Yes”."
+msgstr "{} はゲームのようです。「はい」と答えると録画が始まります。"
+
+msgid "Yes, it is a game"
+msgstr "はい、ゲームです"
+
+msgid "No"
+msgstr "いいえ"
+
+msgid "Answer later"
+msgstr "あとで答える"
+
+msgid "Report a problem"
+msgstr "問題を報告"
+
+msgid "Show"
+msgstr "表示"
+
+msgid "Trim"
+msgstr "短くする"
+
+msgid "Close the notification"
+msgstr "通知を閉じる"
+
+msgid "File"
+msgstr "ファイル"
+
+msgid "Problem"
+msgstr "問題"
+
+msgid "Saved clips will appear here."
+msgstr "保存したクリップはここに表示されます。"
+
+msgid "Open the library"
+msgstr "ライブラリを開く"
+
+msgid "Recent clips"
+msgstr "最近のクリップ"
+
+msgid "No clips yet"
+msgstr "まだクリップがありません"
+
+msgid "During a game use the button in the top bar, and the last moments are saved as a clip."
+msgstr "ゲーム中に上部バーのボタンを押すと、直前の場面がクリップとして保存されます。"
+
+msgid "During a game press {}, and the last moments are saved as a clip."
+msgstr "ゲーム中に {} を押すと、直前の場面がクリップとして保存されます。"
+
+msgid "All"
+msgstr "すべて"
+
+msgid "Clips"
+msgstr "クリップ"
+
+msgid "Import a video"
+msgstr "動画を取り込む"
+
+msgid "Game"
+msgstr "ゲーム"
+
+msgid "Voice chat"
+msgstr "ボイスチャット"
+
+msgid "Microphone"
+msgstr "マイク"
+
+msgid "Start"
+msgstr "開始"
+
+msgid "End"
+msgstr "終了"
+
+msgid "Audio"
+msgstr "音声"
+
+msgid "Mute"
+msgstr "ミュート"
+
+msgid "Speed"
+msgstr "速度"
+
+msgid "Whole clip"
+msgstr "クリップ全体"
+
+msgid "Crop"
+msgstr "クロップ"
+
+msgid "Original"
+msgstr "オリジナル"
+
+msgid "Text"
+msgstr "テキスト"
+
+msgid "Add text"
+msgstr "テキストを追加"
+
+msgid "Size"
+msgstr "サイズ"
+
+msgid "Filters"
+msgstr "フィルター"
+
+msgid "No filter"
+msgstr "フィルターなし"
+
+msgid "Brightness"
+msgstr "明るさ"
+
+msgid "Contrast"
+msgstr "コントラスト"
+
+msgid "Saturation"
+msgstr "彩度"
+
+msgid "Start here"
+msgstr "ここから開始"
+
+msgid "End here"
+msgstr "ここで終了"
+
+msgid "Go back"
+msgstr "戻る"
+
+msgid "Undo, Ctrl+Z"
+msgstr "元に戻す、Ctrl+Z"
+
+msgid "Redo, Ctrl+Y"
+msgstr "やり直す、Ctrl+Y"
+
+msgid "Save as a new clip"
+msgstr "新しいクリップとして保存"
+
+msgid "The original stays unchanged"
+msgstr "元のクリップは変わりません"
+
+msgid "No limit"
+msgstr "上限なし"
+
+msgid "Trim the clip"
+msgstr "クリップを短くする"
+
+msgid "Length"
+msgstr "長さ"
+
+msgid "Edited"
+msgstr "編集済み"
+
+msgid "Draft"
+msgstr "下書き"
+
+msgid "Restore"
+msgstr "元に戻す"
+
+msgid "Delete permanently"
+msgstr "完全に削除"
+
+msgid "Remove from favorites"
+msgstr "お気に入りから外す"
+
+msgid "Add to favorites"
+msgstr "お気に入りに追加"
+
+msgid "Show in folder"
+msgstr "フォルダーで表示"
+
+msgid "Open in another program"
+msgstr "別のプログラムで開く"
+
+msgid "Move to trash"
+msgstr "ゴミ箱に移動"
+
+msgid "Play"
+msgstr "再生"
+
+msgid "Edit"
+msgstr "編集"
+
+msgctxt "clip"
+msgid "Recording"
+msgstr "録画"
+
+msgctxt "clip"
+msgid "Screenshot"
+msgstr "撮影"
+
+msgid "More"
+msgstr "その他"
+
+msgid "Screenshot"
+msgstr "スクリーンショット"
+
+msgid "Long recordings"
+msgstr "長時間録画"
+
+msgid "Screenshots"
+msgstr "スクリーンショット"
+
+msgid "Drafts"
+msgstr "下書き"
+
+msgid "Trash"
+msgstr "ゴミ箱"
+
+msgid "Collections"
+msgstr "コレクション"
+
+msgid "Favorites"
+msgstr "お気に入り"
+
+msgid "Clips take {}"
+msgstr "クリップの使用容量: {}"
+
+msgid "Open the clip folder"
+msgstr "クリップのフォルダーを開く"
+
+msgid "Clear"
+msgstr "クリア"
+
+msgid "Empty the trash"
+msgstr "ゴミ箱を空にする"
+
+msgid "Grid"
+msgstr "グリッド"
+
+msgid "List"
+msgstr "リスト"
+
+msgid "The clip folder is unavailable"
+msgstr "クリップのフォルダーを利用できません"
+
+msgid "Check that the disk is connected. The clips appear by themselves once the folder is back."
+msgstr "ディスクが接続されているか確認してください。フォルダーが使えるようになると、クリップは自動的に表示されます。"
+
+msgid "Storage settings"
+msgstr "ストレージの設定"
+
+msgid "Nothing matches"
+msgstr "一致するものがありません"
+
+msgid "The trash is empty"
+msgstr "ゴミ箱は空です"
+
+msgid "Empty"
+msgstr "空"
+
+msgid "Change the filters or the search words."
+msgstr "フィルターか検索する言葉を変えてください。"
+
+msgid "Deleted clips go here."
+msgstr "削除したクリップはここに入ります。"
+
+msgid "Clear the filters"
+msgstr "フィルターをクリア"
+
+msgid "Marker {}"
+msgstr "マーカー {}"
+
+msgid "Previous marker, P"
+msgstr "前のマーカー、P"
+
+msgid "Next marker, N"
+msgstr "次のマーカー、N"
+
+msgid "Add a marker"
+msgstr "マーカーを追加"
+
+msgid "Unmute, M"
+msgstr "ミュート解除、M"
+
+msgid "Mute, M"
+msgstr "ミュート、M"
+
+msgid "Volume"
+msgstr "音量"
+
+msgid "Exit full screen, F"
+msgstr "全画面表示を終了、F"
+
+msgid "Full screen, F"
+msgstr "全画面表示、F"
+
+msgid "Full screen"
+msgstr "全画面表示"
+
+msgid "Copy file"
+msgstr "ファイルをコピー"
+
+msgid "Press a shortcut, Esc cancels"
+msgstr "ショートカットを押してください。Esc で取り消し"
+
+msgid "No shortcut"
+msgstr "ショートカットなし"
+
+msgid "Remove the shortcut"
+msgstr "ショートカットを削除"
+
+msgid "Used disk space."
+msgstr "使用中のディスク容量です。"
+
+msgid "Add"
+msgstr "追加"
+
+msgid "Recording"
+msgstr "録画"
+
+msgid "Games"
+msgstr "ゲーム"
+
+msgid "Shortcuts and length"
+msgstr "キーと長さ"
+
+msgid "Storage"
+msgstr "ストレージ"
+
+msgid "App"
+msgstr "アプリ"
+
+msgid "Diagnostics"
+msgstr "診断"
+
+msgid "When and what to record"
+msgstr "いつ何を録画するか"
+
+msgid "Mode"
+msgstr "モード"
+
+msgid "The buffer works only while recording is on."
+msgstr "バッファは録画がオンのときだけ動作します。"
+
+msgid "While a game runs"
+msgstr "ゲームの実行中"
+
+msgid "Always"
+msgstr "常に"
+
+msgid "Manually"
+msgstr "手動"
+
+msgid "Picture source"
+msgstr "映像ソース"
+
+msgid "The game window leaves out other apps and notifications. When no game runs, the whole screen is recorded."
+msgstr "ゲームのウィンドウを選ぶと、ほかのアプリや通知は映りません。ゲームが動いていないときは画面全体を録画します。"
+
+msgid "Game window"
+msgstr "ゲームのウィンドウ"
+
+msgid "Monitor"
+msgstr "モニター"
+
+msgid "Mouse cursor"
+msgstr "マウスカーソル"
+
+msgid "Visible in the recording."
+msgstr "録画に表示されます。"
+
+msgid "Quality"
+msgstr "品質"
+
+msgid "Resolution"
+msgstr "解像度"
+
+msgid "The picture is never enlarged beyond the size of the screen."
+msgstr "映像が画面サイズより大きく拡大されることはありません。"
+
+msgid "Native"
+msgstr "ネイティブ"
+
+msgid "Custom"
+msgstr "カスタム"
+
+msgid "Frames per second"
+msgstr "1 秒あたりのフレーム数"
+
+msgid "fps"
+msgstr "fps"
+
+msgid "Codec"
+msgstr "コーデック"
+
+msgid "HEVC makes smaller files, but not every browser can play it."
+msgstr "HEVC はファイルが小さくなりますが、再生できないブラウザーもあります。"
+
+msgid "Bitrate"
+msgstr "ビットレート"
+
+msgid "More means a better picture and a larger file."
+msgstr "高いほど映像がきれいになり、ファイルは大きくなります。"
+
+msgid "Encoder"
+msgstr "エンコーダ"
+
+msgid "Automatic picks the first one that works on the graphics card."
+msgstr "「自動」はグラフィックカードで動作する最初のものを選びます。"
+
+msgid "Processor as a fallback"
+msgstr "プロセッサを予備として使う"
+
+msgid "For when the graphics card cannot encode video. It loads the processor while you play."
+msgstr "グラフィックカードで動画をエンコードできない場合に使います。プレイ中にプロセッサの負荷が上がります。"
+
+msgid "MedalCraft recognizes most games by itself. Changes on this page work at once."
+msgstr "MedalCraft はほとんどのゲームを自動で認識します。このページの変更はすぐに反映されます。"
+
+msgid "Running now"
+msgstr "実行中"
+
+msgid "Is this a game?"
+msgstr "これはゲームですか？"
+
+msgid "Added games"
+msgstr "追加したゲーム"
+
+msgid "None. Add a game that MedalCraft did not recognize."
+msgstr "ありません。MedalCraft が認識しなかったゲームを追加してください。"
+
+msgid "Ignored programs"
+msgstr "無視するプログラム"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
+msgstr "ありません。MedalCraft が普通のプログラムをゲームと判断したときは、録画メニューで「これはゲームではありません」を選んでください。"
+
+msgid "In the recording"
+msgstr "録画に含める音"
+
+msgid "Game sound"
+msgstr "ゲームの音声"
+
+msgid "“Game only” leaves out music and other programs."
+msgstr "「ゲームのみ」では音楽やほかのプログラムの音が入りません。"
+
+msgid "Whole system"
+msgstr "システム全体"
+
+msgid "Game only"
+msgstr "ゲームのみ"
+
+msgid "Off"
+msgstr "オフ"
+
+msgid "It will not be in the recording."
+msgstr "録画には入りません。"
+
+msgid "Voices from Discord go to a separate track and are not in the game sound."
+msgstr "Discord の声は別のトラックに入り、ゲームの音声には含まれません。"
+
+msgctxt "voice"
+msgid "Separate"
+msgstr "別々"
+
+msgid "With the game"
+msgstr "ゲームと一緒"
+
+msgctxt "voice"
+msgid "Off"
+msgstr "オフ"
+
+msgid "Recorded on its own track, so you can set its volume in the editor."
+msgstr "専用のトラックに録音されるので、エディターで音量を調整できます。"
+
+msgid "Noise reduction"
+msgstr "ノイズ抑制"
+
+msgid "Reduces the noise of fans and the keyboard. It works only on the microphone."
+msgstr "ファンやキーボードの雑音を減らします。マイクだけに効きます。"
+
+msgid "Microphone test"
+msgstr "マイクのテスト"
+
+msgid "One track in the file"
+msgstr "ファイル内の音声を 1 トラックにする"
+
+msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
+msgstr "保存時にゲーム、ボイスチャット、マイクの音をまとめます。あとで分けることはできません。"
+
+msgid "Voice chat programs"
+msgstr "ボイスチャットのプログラム"
+
+msgid "Their sound is the voice chat. Changes to this list work at once."
+msgstr "これらの音をボイスチャットとして扱います。この一覧の変更はすぐに反映されます。"
+
+msgid "Save sound"
+msgstr "保存時の音"
+
+msgid "Sound after a clip is saved"
+msgstr "クリップ保存後に鳴る音"
+
+msgid "Volume of the sound"
+msgstr "音の大きさ"
+
+msgid "Listen"
+msgstr "聞く"
+
+msgid "Save clip"
+msgstr "クリップを保存"
+
+msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
+msgstr "ほかの機能が使っているなどの理由で、システムがキーを割り当てませんでした。別のキーを選んでください。"
+
+msgid "Works also while the game is in front. Click the box and press a new shortcut."
+msgstr "ゲームが前面にあるときも使えます。欄をクリックして新しいショートカットを押してください。"
+
+msgid "Shortcut for saving a clip"
+msgstr "クリップを保存するショートカット"
+
+msgid "Starts and stops a recording with no length limit."
+msgstr "長さの制限なしで録画を開始、停止します。"
+
+msgid "Shortcut for a long recording"
+msgstr "長時間録画のショートカット"
+
+msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
+msgstr "録画していないときでも、フル解像度の PNG 画像を保存します。"
+
+msgid "Shortcut for a screenshot"
+msgstr "スクリーンショットのショートカット"
+
+msgid "Marker"
+msgstr "マーカー"
+
+msgid "Marks a moment in a long recording. Later you can jump to it with one click."
+msgstr "長時間録画の場面に印を付けます。あとでクリック 1 回でその場面に移動できます。"
+
+msgid "Shortcut for a marker"
+msgstr "マーカーのショートカット"
+
+msgid "Replay buffer"
+msgstr "リプレイバッファ"
+
+msgid "How far back a clip can reach. A longer one takes more memory."
+msgstr "クリップをどこまでさかのぼれるか。長くするとメモリの使用量が増えます。"
+
+msgid "s"
+msgstr "秒"
+
+msgid "Clip length"
+msgstr "クリップの長さ"
+
+msgid "The shortcut saves this many last seconds, but no more than the buffer."
+msgstr "ショートカットで保存する直前の秒数です。バッファより長くはなりません。"
+
+msgid "Clip folder"
+msgstr "クリップのフォルダー"
+
+msgid "Open"
+msgstr "開く"
+
+msgid "Default folder"
+msgstr "既定のフォルダー"
+
+msgid "Goes back to the Videos folder. The clips in the current folder stay where they are."
+msgstr "「ビデオ」フォルダーに戻します。現在のフォルダーのクリップはそのまま残ります。"
+
+msgid "The new folder works after the app is restarted."
+msgstr "新しいフォルダーはアプリの再起動後に使われます。"
+
+msgid "Limit and clean-up"
+msgstr "上限と整理"
+
+msgid "Space limit for clips"
+msgstr "クリップの容量の上限"
+
+msgid "Counts everything in the library, without the trash and the work files."
+msgstr "ゴミ箱と作業ファイルを除く、ライブラリ内のすべてを数えます。"
+
+msgid "You get a warning when it is exceeded. Clips do not disappear by themselves."
+msgstr "上限を超えると警告が出ます。クリップが勝手に消えることはありません。"
+
+msgid "Clean up automatically"
+msgstr "自動で整理"
+
+msgid "The oldest clips above the limit go to the trash, and the trash empties after a time. Favorites, clips in albums, drafts, clips from the last hour and files not made by the app stay."
+msgstr "上限を超えた分は古いクリップからゴミ箱に移り、ゴミ箱は一定期間後に空になります。お気に入り、アルバムのクリップ、下書き、直近 1 時間のクリップ、アプリが作っていないファイルは残ります。"
+
+msgid "Delete from the trash permanently after"
+msgstr "ゴミ箱から完全に削除するまでの期間"
+
+msgid "Largest files"
+msgstr "大きいファイル"
+
+msgid "By game"
+msgstr "ゲーム別"
+
+msgid "Work files"
+msgstr "作業ファイル"
+
+msgid "Clips prepared for copying"
+msgstr "コピー用に準備したクリップ"
+
+msgid "There are none now. They are made when you copy an edited clip."
+msgstr "今はありません。編集したクリップをコピーすると作成されます。"
+
+msgid "Closing the window"
+msgstr "ウィンドウを閉じたとき"
+
+msgid "Quits the program, together with recording and the shortcut."
+msgstr "録画とショートカットも含めてプログラムを終了します。"
+
+msgid "Recording and the shortcut keep working. Open the window from the icon next to the clock."
+msgstr "録画とショートカットは動作を続けます。ウィンドウは時計の横のアイコンから開けます。"
+
+msgid "To the tray"
+msgstr "トレイに隠す"
+
+msgid "Quit"
+msgstr "終了"
+
+msgid "Language"
+msgstr "言語"
+
+msgid "Changes at once. Texts without a translation are in English."
+msgstr "すぐに切り替わります。翻訳のないテキストは英語で表示されます。"
+
+msgid "In-game overlay"
+msgstr "ゲーム内オーバーレイ"
+
+msgid "A card with the name of the detected game, the shortcut and a confirmation of the save. It is not in the recording. A game in exclusive full screen may cover it: then switch the game to a borderless window or keep the save sound on."
+msgstr "検出したゲームの名前、ショートカット、保存の確認を表示するカードです。録画には映りません。排他的フルスクリーンのゲームでは隠れることがあります。その場合はゲームをボーダーレスウィンドウにするか、保存時の音をオンのままにしてください。"
+
+msgid "Overlay position"
+msgstr "オーバーレイの位置"
+
+msgid "Top left"
+msgstr "左上"
+
+msgid "Top"
+msgstr "上"
+
+msgid "Top right"
+msgstr "右上"
+
+msgid "Bottom left"
+msgstr "左下"
+
+msgid "Bottom"
+msgstr "下"
+
+msgid "Bottom right"
+msgstr "右下"
+
+msgid "Start with the system"
+msgstr "システムと同時に起動"
+
+msgid "After you sign in, MedalCraft waits for a game in the tray, without a window."
+msgstr "サインイン後、MedalCraft はウィンドウを開かずにトレイでゲームを待ちます。"
+
+msgid "Choose a file"
+msgstr "ファイルを選択"
+
+msgid "Unsaved changes"
+msgstr "保存されていない変更"
+
+msgid "Discard"
+msgstr "破棄"
+
+msgid "Save changes"
+msgstr "変更を保存"
+
+msgid "Date"
+msgstr "日付"
+
+msgid "Status"
+msgstr "状態"
+
+msgid "Newest"
+msgstr "新しい順"
+
+msgid "Default"
+msgstr "既定"
+
+msgid "FFmpeg is missing"
+msgstr "FFmpeg が見つかりません"
+
+msgid "Next"
+msgstr "次へ"
+
+msgid "Skip all"
+msgstr "すべてスキップ"
+
+msgid "Where should clips be saved?"
+msgstr "クリップの保存先は？"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you press the shortcut. The files stay on this computer."
+msgstr "MedalCraft はプレイの直近の数分間をメモリに保持し、ショートカットを押すとクリップとして保存します。ファイルはこのコンピューターに残ります。"
+
+msgid "How do you want to save a clip?"
+msgstr "クリップの保存方法は？"
+
+msgid "Press this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "いい場面の直後に、ゲーム内でこのショートカットを押してください。変更するには欄をクリックします。"
+
+msgid "Saves the last {} s of the game."
+msgstr "ゲームの直前の {} 秒を保存します。"
+
+msgid "Record your voice?"
+msgstr "自分の声も録音しますか？"
+
+msgid "The microphone is off by default. The game sound is recorded either way."
+msgstr "マイクは既定でオフです。ゲームの音声はどちらの場合も録音されます。"
+
+msgid "You can also turn it on later in Settings → Audio."
+msgstr "あとから「設定 → 音声」でオンにすることもできます。"
+
+msgid "What should do the recording?"
+msgstr "何で録画しますか？"
+
+msgid "The graphics card is best: the game hardly notices."
+msgstr "グラフィックカードが最適です。ゲームへの影響はほとんどありません。"
+
+msgid "Skip this step"
+msgstr "この手順をスキップ"
+
+msgid "Ready. Recording is done by: {}."
+msgstr "準備完了。録画に使うもの: {}。"
+
+msgid "The graphics card in this computer cannot record video right now. A newer driver may help."
+msgstr "このコンピューターのグラフィックカードでは、現在動画を録画できません。新しいドライバーで解決することがあります。"
+
+msgid "Checking the graphics card. This takes a few seconds."
+msgstr "グラフィックカードを確認しています。数秒かかります。"
+
+msgid "Check"
+msgstr "確認"
+
+msgid "Your first clip is saved"
+msgstr "最初のクリップを保存しました"
+
+msgid "Save a test clip"
+msgstr "試しにクリップを保存"
+
+msgid "Recording starts by itself when you start a game. A closed window hides next to the clock."
+msgstr "ゲームを始めると録画は自動的に始まります。閉じたウィンドウは時計の横に隠れます。"
+
+msgid "The test records a few seconds of what is on the screen now. You can delete the clip later."
+msgstr "テストでは、いま画面に映っているものを数秒間録画します。クリップはあとで削除できます。"
+
+msgid "Finish"
+msgstr "完了"
+
+msgid "Skip the test"
+msgstr "テストをスキップ"
+
+msgid "Recording starts when you press the button."
+msgstr "ボタンを押すと録画が始まります。"
+
+msgid "Recording. A few more seconds."
+msgstr "録画中です。あと数秒お待ちください。"
+
+msgid "Now press {} or “Save clip”."
+msgstr "{} か「クリップを保存」を押してください。"
+
+msgid "Now press “Save clip”."
+msgstr "「クリップを保存」を押してください。"
+
+msgid "Saving."
+msgstr "保存しています。"
+
+msgid "The clip is in the library."
+msgstr "クリップはライブラリにあります。"
+
+msgid "Start the test"
+msgstr "テストを開始"
+
+msgid "Watch the clip"
+msgstr "クリップを見る"
+
+msgid "Preparing the file. It is copied by itself."
+msgstr "ファイルを準備しています。終わると自動でコピーされます。"
+
+msgid "Recording unavailable"
+msgstr "録画を利用できません"
+
+msgid "Copy picture"
+msgstr "画像をコピー"
+
+msgid "Copy link"
+msgstr "リンクをコピー"
+
+msgid "Upload and copy link"
+msgstr "アップロードしてリンクをコピー"
+
+msgid "On the disk"
+msgstr "ディスク上"
+
+msgid "{now} of {all} s, {size}"
+msgstr "{now} / {all} 秒、{size}"
+
+msgid "Saving the clip"
+msgstr "クリップを保存しています"
+
+msgid "Selected: {items}"
+msgstr "選択中: {items}"
+
+msgid "All games"
+msgstr "すべてのゲーム"
+
+msgid "All time"
+msgstr "全期間"
+
+msgid "Today"
+msgstr "今日"
+
+msgid "Last 7 days"
+msgstr "過去 7 日間"
+
+msgid "Last 30 days"
+msgstr "過去 30 日間"
+
+msgid "Oldest"
+msgstr "古い順"
+
+msgid "Longest"
+msgstr "長い順"
+
+msgid "Largest"
+msgstr "大きい順"
+
+msgid "Picture copied. Paste it with Ctrl+V."
+msgstr "画像をコピーしました。Ctrl+V で貼り付けてください。"
+
+msgid "Clip saved: {title}"
+msgstr "クリップを保存しました: {title}"
+
+msgid "Link copied. Paste it in a chat."
+msgstr "リンクをコピーしました。チャットに貼り付けてください。"
+
+msgid "Game detected: {game}"
+msgstr "ゲームを検出: {game}"
+
+msgid "Clip not saved: {why}"
+msgstr "クリップを保存できませんでした: {why}"
+
+msgid "Screenshot moved to the trash."
+msgstr "スクリーンショットをゴミ箱に移動しました。"
+
+msgid "Clip moved to the trash."
+msgstr "クリップをゴミ箱に移動しました。"
+
+msgid "Moved to the trash: {items}."
+msgstr "ゴミ箱に移動しました: {items}。"
+
+msgid "Recording stopped: {why}"
+msgstr "録画が停止しました: {why}"
+
+msgid "Screenshot saved: {title}"
+msgstr "スクリーンショットを保存しました: {title}"
+
+msgid "Screenshot not saved: {why}"
+msgstr "スクリーンショットを保存できませんでした: {why}"
+
+msgid "Long recording started."
+msgstr "長時間録画を開始しました。"
+
+msgid "Marker added: {time}."
+msgstr "マーカーを追加しました: {time}。"
+
+msgid "The recording ended, because the disk is running out of space."
+msgstr "ディスクの空き容量が残りわずかのため、録画を終了しました。"
+
+msgid "Recording saved: {title}"
+msgstr "録画を保存しました: {title}"
+
+msgid "File copied. Paste it in a chat with Ctrl+V."
+msgstr "ファイルをコピーしました。Ctrl+V でチャットに貼り付けてください。"
+
+msgid "See the details in MedalCraft"
+msgstr "詳しくは MedalCraft で"
+
+msgid "saves the last {seconds} s of the whole screen"
+msgstr "画面全体の直前の {seconds} 秒を保存"
+
+msgid "saves the last {seconds} s"
+msgstr "直前の {seconds} 秒を保存"
+
+msgid "Recording is off"
+msgstr "録画はオフです"
+
+msgid "Starting the recording…"
+msgstr "録画を開始しています…"
+
+msgid "Recording: {game}"
+msgstr "録画中: {game}"
+
+msgid "Recording is on"
+msgstr "録画オン"
+
+msgid "Whole screen"
+msgstr "画面全体"
+
+msgid "Recording the game"
+msgstr "ゲームを録画中"
+
+msgid "Recording does not work"
+msgstr "録画できません"
+
+msgid "Clip saved, {time}"
+msgstr "クリップを保存しました、{time}"
+
+msgid "It is in the Library"
+msgstr "ライブラリにあります"
+
+msgid "Clip not saved"
+msgstr "クリップを保存できませんでした"
+
+msgid "Long recording started"
+msgstr "長時間録画を開始しました"
+
+msgid "Stop it in MedalCraft"
+msgstr "停止は MedalCraft で"
+
+msgid "stops the recording"
+msgstr "録画を停止"
+
+msgid "Long recording finished"
+msgstr "長時間録画が終わりました"
+
+msgid "It will be in the Library"
+msgstr "まもなくライブラリに入ります"
+
+msgid "Long recording interrupted"
+msgstr "長時間録画が中断されました"
+
+msgid "Marker added"
+msgstr "マーカーを追加しました"
+
+msgid "Marker not added"
+msgstr "マーカーを追加できませんでした"
+
+msgid "Start a long recording first"
+msgstr "先に長時間録画を開始してください"
+
+msgid "Long recording does not work"
+msgstr "長時間録画ができません"
+
+msgid "Screenshot saved"
+msgstr "スクリーンショットを保存しました"
+
+msgid "Screenshot not saved"
+msgstr "スクリーンショットを保存できませんでした"
+
+msgid "Is this a game? {program}"
+msgstr "これはゲームですか？ {program}"
+
+msgid "Answer in MedalCraft"
+msgstr "MedalCraft で答えてください"
+
+msgid "The disk is running out of space"
+msgstr "ディスクの空き容量が残りわずかです"
+
+msgid "Automatic"
+msgstr "自動"
+
+msgid "Not saved: {why}"
+msgstr "保存できませんでした: {why}"
+
+msgid "The clip folder takes {size}."
+msgstr "クリップのフォルダーは {size} を使用しています。"
+
+msgid "Settings saved."
+msgstr "設定を保存しました。"
+
+msgid "Needs Windows 11 or Server 2022."
+msgstr "Windows 11 または Server 2022 が必要です。"
+
+msgid "{display}, main"
+msgstr "{display}、メイン"
+
+msgid "Desktop"
+msgstr "デスクトップ"
+
+msgid "{n} clip"
+msgid_plural "{n} clips"
+msgstr[0] "クリップ {n} 件"
+
+msgid "{n} screenshot"
+msgid_plural "{n} screenshots"
+msgstr[0] "スクリーンショット {n} 枚"
+
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} 件"
+
+msgctxt "after"
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} 日"
+
+msgid "Free: {free} of {all}."
+msgstr "空き: {free} / {all}。"
+
+msgid "New clips may not be saved."
+msgstr "新しいクリップを保存できない可能性があります。"
+
+msgid "Only {free} left on the disk."
+msgstr "ディスクの空き容量は残り {free} です。"
+
+msgid "With the current settings this is enough for about {minutes} min of recording."
+msgstr "現在の設定で約 {minutes} 分録画できます。"
+
+msgid "With the current settings this is enough for about {hours} h of recording."
+msgstr "現在の設定で約 {hours} 時間録画できます。"
+
+msgid "Clips in the trash are deleted permanently after {time}."
+msgstr "ゴミ箱のクリップは {time}後に完全に削除されます。"
+
+msgid "Clips in the trash stay on the disk until you delete them permanently."
+msgstr "ゴミ箱のクリップは、完全に削除するまでディスクに残ります。"
+
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] "{n} トラック"
+
+msgid "The shortcut {hotkey} is used by another program."
+msgstr "ショートカット {hotkey} は別のプログラムが使用しています。"
+
+msgid "The shortcut {hotkey} does not work: {why}"
+msgstr "ショートカット {hotkey} が機能しません: {why}"
+
+msgid "The shortcut does not work: {why}"
+msgstr "ショートカットが機能しません: {why}"
+
+msgid "Yesterday"
+msgstr "昨日"
+
+msgctxt "date"
+msgid "{month} {day}"
+msgstr "{month}{day}日"
+
+msgctxt "date"
+msgid "{month} {day}, {year}"
+msgstr "{year}年{month}{day}日"
+
+msgctxt "date"
+msgid "January"
+msgstr "1月"
+
+msgctxt "date"
+msgid "February"
+msgstr "2月"
+
+msgctxt "date"
+msgid "March"
+msgstr "3月"
+
+msgctxt "date"
+msgid "April"
+msgstr "4月"
+
+msgctxt "date"
+msgid "May"
+msgstr "5月"
+
+msgctxt "date"
+msgid "June"
+msgstr "6月"
+
+msgctxt "date"
+msgid "July"
+msgstr "7月"
+
+msgctxt "date"
+msgid "August"
+msgstr "8月"
+
+msgctxt "date"
+msgid "September"
+msgstr "9月"
+
+msgctxt "date"
+msgid "October"
+msgstr "10月"
+
+msgctxt "date"
+msgid "November"
+msgstr "11月"
+
+msgctxt "date"
+msgid "December"
+msgstr "12月"
+
+msgid "yesterday {time}"
+msgstr "昨日 {time}"
+
+msgctxt "short date"
+msgid "{month}/{day}/{year}"
+msgstr "{year}/{month}/{day}"
+
+msgid "The clip folder is unavailable. Check that the disk is connected."
+msgstr "クリップのフォルダーを利用できません。ディスクが接続されているか確認してください。"
+
+msgid "There is not enough disk space."
+msgstr "ディスクの空き容量が足りません。"
+
+msgid "Recording did not start: {why}"
+msgstr "録画を開始できませんでした: {why}"
+
+msgid "This clip is no longer in memory."
+msgstr "このクリップはもうメモリにありません。"
+
+msgid "Recording without sound: {why}"
+msgstr "音声なしで録画しています: {why}"
+
+msgid "The disk or folder is unavailable."
+msgstr "ディスクまたはフォルダーを利用できません。"
+
+msgid "There is no picture to save. The game window may be minimized."
+msgstr "保存できる映像がありません。ゲームのウィンドウが最小化されている可能性があります。"
+
+msgid "Nothing is being recorded now."
+msgstr "現在、何も録画していません。"
+
+msgid "The file is damaged or has no video."
+msgstr "ファイルが壊れているか、動画が含まれていません。"
+
+msgid "This clip is no longer on the disk."
+msgstr "このクリップはもうディスクにありません。"
+
+msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
+msgstr "FFmpeg が見つかりません。「設定 → 診断」で選択してください。"
+
+msgid "There is no access to the file or folder."
+msgstr "ファイルまたはフォルダーにアクセスできません。"
+
+msgid "The file is used by another program."
+msgstr "ファイルは別のプログラムが使用中です。"
+
+msgid "The disk is read-only."
+msgstr "ディスクは読み取り専用です。"
+
+msgid "Not recording"
+msgstr "録画していません"
+
+msgid "Waiting for a game"
+msgstr "ゲームを待っています"
+
+msgid "Starting the recording"
+msgstr "録画を開始しています"
+
+msgid "Stopping the recording"
+msgstr "録画を停止しています"
+
+msgid "Recording does not work: {why}"
+msgstr "録画できません: {why}"
+
+msgid "{state}, long recording in progress"
+msgstr "{state}、長時間録画中"
+
+msgid "Step {step} of {all}"
+msgstr "手順 {step}/{all}"
+
+msgid "Start a game. {hotkey} saves its last moments."
+msgstr "ゲームを始めてください。{hotkey} で直前の場面を保存できます。"

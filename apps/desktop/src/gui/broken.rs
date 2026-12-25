@@ -1,9 +1,15 @@
 //! The window for a settings file that was refused. Until the user decides, there is no
 //! engine: the defaults could record into a library the file was meant to keep away from.
-use super::{BrokenSettings, reveal_path};
-use medalcraft_core::{Error, config::Settings};
+use super::{
+    BrokenSettings,
+    lang::{self, tr},
+    reveal_path,
+};
+use medalcraft_core::{
+    Error,
+    config::{Settings, UiSettings},
+};
 use medalcraft_engine::config::{self as settings_io, Problem, Rejected};
-use medalcraft_runtime::broken;
 use slint::{ComponentHandle, Weak};
 use std::{
     cell::RefCell,
@@ -42,8 +48,57 @@ fn describe(ui: &BrokenSettings, r: &Rejected) {
         "settings refused, nothing was started"
     );
     ui.set_file(r.path.display().to_string().into());
-    ui.set_place(broken::place(r).into());
-    ui.set_reason(broken::reason(r).into());
+    ui.set_place(place(r).into());
+    ui.set_reason(reason(r).into());
+}
+
+/// The file as a whole was refused, but its language may still be readable.
+fn language(path: &Path) -> UiSettings {
+    let text = std::fs::read_to_string(path).unwrap_or_default();
+    let line = text.lines().find_map(|l| {
+        let value = l.trim().strip_prefix("language")?.trim_start();
+        value.strip_prefix('=')?.trim_start().strip_prefix('"')
+    });
+    let code = line.and_then(|l| l.split('"').next()).unwrap_or_default();
+    UiSettings {
+        language: code.into(),
+        ..UiSettings::default()
+    }
+}
+
+/// “line 12, capture.fps”, or nothing when the whole file is the problem.
+fn place(r: &Rejected) -> String {
+    let line = r.line.map(|line| tr!("line {line}", line = line));
+    let parts: Vec<String> = line.into_iter().chain(r.key.clone()).collect();
+    parts.join(", ")
+}
+
+fn reason(r: &Rejected) -> String {
+    match &r.problem {
+        Problem::Unreadable(e) => tr!("The file cannot be read: {why}", why = e),
+        Problem::Syntax(e) => tr!("TOML syntax error: {why}", why = e),
+        Problem::UnknownKey => tr!(
+            "This version of MedalCraft does not know this key. It is a typo or the file comes from a newer version."
+        )
+        .into(),
+        Problem::Value(e) => tr!("Value not allowed: {why}", why = value(e)),
+    }
+}
+
+/// The parser and the checks write English with a few fixed words.
+fn value(message: &str) -> String {
+    let words = [
+        ("unknown variant", tr!("unknown value")),
+        ("invalid type:", tr!("wrong type:")),
+        ("expected one of", tr!("choose from:")),
+        ("expected", tr!("needed:")),
+        ("must be in", tr!("– allowed range:")),
+        ("must be at least", tr!("– at least")),
+        ("..=", "–"),
+    ];
+    words
+        .iter()
+        .fold(message.to_owned(), |m, (from, to)| m.replace(from, to))
 }
 
 fn start_over(path: &Path) -> medalcraft_core::Result<Chosen> {
@@ -57,7 +112,9 @@ pub fn ask(
     rejected: &Rejected,
     opened: impl FnOnce(),
 ) -> Result<Option<Chosen>, slint::PlatformError> {
+    lang::choose(&language(&rejected.path));
     let ui = BrokenSettings::new()?;
+    lang::show();
     super::name_windows()?;
     describe(&ui, rejected);
     let path: Rc<Path> = rejected.path.as_path().into();
@@ -80,7 +137,7 @@ pub fn ask(
             Err(r) => {
                 let ui = ui.unwrap();
                 describe(&ui, &r);
-                ui.set_answer("Sprawdzono jeszcze raz. Plik nadal jest odrzucany.".into());
+                ui.set_answer(tr!("Checked again. The file is still refused.").into());
             }
         }
     });
@@ -92,9 +149,12 @@ pub fn ask(
                 tracing::error!(error = %e, "cannot start over");
                 let why = match e {
                     Error::Io(e) => e.to_string(),
-                    _ => "obok jest już za dużo kopii".into(),
+                    _ => tr!("there are already too many copies next to it").into(),
                 };
-                let text = format!("Nie zaczęto od nowa, stary plik został bez zmian: {why}");
+                let text = tr!(
+                    "Not started over, the old file is unchanged: {why}",
+                    why = why
+                );
                 ui.unwrap().set_answer(text.into());
             }
         }
@@ -112,4 +172,37 @@ pub fn ask(
     WINDOW.with(|w| w.borrow_mut().take());
     done?;
     Ok(chosen.take())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn refused(content: &str) -> (tempfile::TempDir, Rejected) {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("c.toml");
+        std::fs::write(&path, content).unwrap();
+        let rejected = settings_io::load(&path).unwrap_err();
+        (dir, rejected)
+    }
+
+    #[test]
+    fn explains_the_file_in_its_language() {
+        let (_dir, r) = refused("[capture]\nfps = 0\n");
+        assert_eq!(place(&r), "line 2, capture.fps");
+        assert!(
+            reason(&r).contains("allowed range: 1–240"),
+            "{}",
+            reason(&r)
+        );
+        let (_dir, r) = refused("[capture]\nencoder = \"magic\"\n[ui]\nlanguage = \"pl\"\n");
+        assert_eq!(language(&r.path).language, "pl");
+        lang::choose(&language(&r.path));
+        assert_eq!(place(&r), "wiersz 2, capture.encoder");
+        assert!(
+            reason(&r).contains("nieznane `magic`, do wyboru:"),
+            "{}",
+            reason(&r)
+        );
+    }
 }

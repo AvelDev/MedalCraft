@@ -24,7 +24,7 @@ component SampleTag inherits Rectangle {
             }
         }
         Txt {
-            text: "Dane przykładowe";
+            text: @tr("Sample data");
             font-size: 12.5px;
             color: T.tx2;
         }
@@ -120,21 +120,21 @@ component PostCard inherits Rectangle {
             kind: "ghost";
             text: root.post.likes;
             icon: root.post.liked ? Icons.heart-fill : Icons.heart;
-            label: "Polub";
+            label: @tr("Like");
             clicked => { Demo.act("like", root.post.title); }
         }
         Btn {
             kind: "ghost";
             text: root.post.comments;
             icon: Icons.message-circle;
-            label: "Komentarze";
+            label: @tr("Comments");
             clicked => { Demo.act("open", root.post.title); }
         }
         Rectangle { horizontal-stretch: 1; }
         IconBtn {
             icon: root.post.saved ? Icons.bookmark-fill : Icons.bookmark;
             tint: root.post.saved ? T.pri-tx : T.tx2;
-            tip: "Zapisz na później";
+            tip: @tr("Save for later");
             clicked => { Demo.act("save", root.post.title); }
         }
     }
@@ -157,7 +157,7 @@ component PostGrid inherits Rectangle {
 component FreshLine inherits Press {
     in property <ClipItem> item;
     height: 50px;
-    label: "Odtwórz: " + item.title;
+    label: @tr("Play: {}", item.title);
     clicked => { App.act("open", root.item.id); }
     Rectangle {
         border-radius: T.r;
@@ -217,7 +217,7 @@ export component HomePanel inherits Rectangle {
             height: 58px;
             padding-left: 6px;
             Txt {
-                text: "Świeże na dysku";
+                text: @tr("New on this computer");
                 font-size: 16px;
                 font-weight: 600;
             }
@@ -234,7 +234,7 @@ export component HomePanel inherits Rectangle {
                     }
                 }
                 if Lib.recent.length == 0: Txt {
-                    text: "Zapisane klipy pojawią się tutaj.";
+                    text: @tr("Saved clips will appear here.");
                     font-size: 13px;
                     color: T.tx3;
                     wrap: word-wrap;
@@ -243,7 +243,7 @@ export component HomePanel inherits Rectangle {
         }
         Rectangle { height: 10px; }
         Btn {
-            text: "Otwórz bibliotekę";
+            text: @tr("Open the library");
             icon: Icons.clapperboard;
             clicked => { App.go("library"); }
         }
@@ -262,21 +262,21 @@ component LocalHome inherits Rectangle {
         width: root.inner;
         height: 40px;
         Txt {
-            text: "Ostatnie klipy";
+            text: @tr("Recent clips");
             font-size: 22px;
             font-weight: 600;
             horizontal-stretch: 1;
         }
         Btn {
-            text: "Otwórz bibliotekę";
+            text: @tr("Open the library");
             icon: Icons.clapperboard;
             clicked => { App.go("library"); }
         }
     }
     if Lib.recent.length == 0: Empty {
         icon: Icons.clapperboard;
-        title: "Nie ma jeszcze klipów";
-        text: "W trakcie gry " + (App.hotkey == "" ? "użyj przycisku na górnym pasku" : "naciśnij " + App.hotkey) + ", a ostatnie chwile zapiszą się jako klip.";
+        title: @tr("No clips yet");
+        text: App.hotkey == "" ? @tr("During a game use the button in the top bar, and the last moments are saved as a clip.") : @tr("During a game press {}, and the last moments are saved as a clip.", App.hotkey);
     }
     if Lib.recent.length > 0: ScrollView {
         x: 16px;
@@ -335,7 +335,7 @@ export component HomeView inherits Rectangle {
             width: root.width - 48px;
             height: 36px;
             spacing: 4px;
-            for t[i] in ["Dla Ciebie", "Obserwowani", "Popularne teraz"]: Pill {
+            for t[i] in [@tr("For you"), @tr("Following"), @tr("Popular now")]: Pill {
                 text: t;
                 checked: Demo.tab == i;
                 clicked => {
@@ -359,7 +359,7 @@ export component HomeView inherits Rectangle {
                 spacing: 8px;
                 alignment: start;
                 Chip {
-                    text: "Wszystkie";
+                    text: @tr("All");
                     icon: Icons.gamepad-2;
                     tint: T.line2;
                     checked: Demo.game == -1;
@@ -389,7 +389,7 @@ export component HomeView inherits Rectangle {
         if Demo.feed.length == 0: Txt {
             x: 24px;
             y: 170px;
-            text: "Brak przykładowych klipów z tej gry.";
+            text: @tr("No sample clips from this game.");
             color: T.tx2;
         }
     }
@@ -428,7 +428,7 @@ export component ProfileView inherits Rectangle {
             spacing: 6px;
             HorizontalLayout {
                 Txt {
-                    text: "Kosmaty";
+                    text: "Shaggy";
                     font-size: 22px;
                     font-weight: 600;
                     horizontal-stretch: 1;
@@ -436,12 +436,12 @@ export component ProfileView inherits Rectangle {
                 SampleTag { }
             }
             Txt {
-                text: "Gram po pracy, nagrywam głównie wpadki. Najczęściej Strefa 9 i wyścigi.";
+                text: "I play after work and record mostly my fails. Usually Zone 9 and races.";
                 color: T.tx2;
                 wrap: word-wrap;
             }
             Txt {
-                text: "214 obserwujących     63 obserwowanych     18 tys. wyświetleń";
+                text: "214 followers     63 following     18K views";
                 font-size: 13px;
                 color: T.tx3;
             }
@@ -450,7 +450,7 @@ export component ProfileView inherits Rectangle {
             x: 24px;
             y: 322px;
             height: 32px;
-            text: "Klipy";
+            text: @tr("Clips");
             font-size: 16px;
             font-weight: 600;
         }
@@ -492,7 +492,7 @@ export component PostView inherits Rectangle {
                     border-radius: T.r;
                     background: #0b0b0ed0;
                     info := Txt {
-                        text: "Przykładowy klip, nie ma pliku wideo";
+                        text: @tr("A sample clip without a video file");
                         font-size: 13px;
                     }
                 }
@@ -516,7 +516,7 @@ export component PostView inherits Rectangle {
                 }
                 Btn {
                     text: Demo.post.likes;
-                    label: "Polub";
+                    label: @tr("Like");
                     icon: Demo.post.liked ? Icons.heart-fill : Icons.heart;
                     clicked => { Demo.act("like", Demo.post.title); }
                 }
@@ -528,7 +528,7 @@ export component PostView inherits Rectangle {
             HorizontalLayout {
                 height: 32px;
                 Txt {
-                    text: "Komentarze";
+                    text: @tr("Comments");
                     font-size: 16px;
                     font-weight: 600;
                     horizontal-stretch: 1;
@@ -542,7 +542,7 @@ export component PostView inherits Rectangle {
                     alignment: start;
                     spacing: 14px;
                     if Demo.comments.length == 0: Txt {
-                        text: "Nikt jeszcze nie skomentował.";
+                        text: @tr("No comments yet.");
                         color: T.tx3;
                     }
                     for c in Demo.comments: HorizontalLayout {
@@ -572,7 +572,7 @@ export component PostView inherits Rectangle {
                 }
             }
             Field {
-                placeholder: "Napisz komentarz";
+                placeholder: @tr("Write a comment");
                 accepted(t) => {
                     if (t != "") {
                         Demo.comment(t);

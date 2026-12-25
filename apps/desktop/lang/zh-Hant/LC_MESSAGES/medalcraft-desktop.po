@@ -1,0 +1,1310 @@
+msgid ""
+msgstr ""
+"Language: zh-Hant\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Account"
+msgstr "帳號"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Try again"
+msgstr "重試"
+
+msgid "Choose"
+msgstr "選擇"
+
+msgid "Remove"
+msgstr "移除"
+
+msgid "Change"
+msgstr "變更"
+
+msgid "Save the file"
+msgstr "儲存檔案"
+
+msgid "Home"
+msgstr "首頁"
+
+msgid "Library"
+msgstr "媒體庫"
+
+msgid "Editor"
+msgstr "編輯器"
+
+msgid "Friends"
+msgstr "好友"
+
+msgid "Settings"
+msgstr "設定"
+
+msgid "Game: {}"
+msgstr "遊戲：{}"
+
+msgid "This is not a game"
+msgstr "這不是遊戲"
+
+msgid "Buffer: {}"
+msgstr "緩衝：{}"
+
+msgid "Stop recording"
+msgstr "停止錄製"
+
+msgid "Start recording"
+msgstr "開始錄製"
+
+msgid "A long recording saves everything from start to stop. Clips work next to it."
+msgstr "長時間錄製會儲存從開始到停止的所有內容。期間仍可儲存剪輯。"
+
+msgid "Stop the long recording"
+msgstr "停止長時間錄製"
+
+msgid "Start a long recording"
+msgstr "開始長時間錄製"
+
+msgid "Take a screenshot"
+msgstr "擷取螢幕畫面"
+
+msgid "Notifications"
+msgstr "通知"
+
+msgid "Nothing new."
+msgstr "沒有新內容。"
+
+msgid "Back"
+msgstr "上一頁"
+
+msgid "Forward"
+msgstr "下一頁"
+
+msgid "Recording problem"
+msgstr "錄製問題"
+
+msgctxt "state"
+msgid "Recording"
+msgstr "錄製中"
+
+msgid "Long recording"
+msgstr "長時間錄製"
+
+msgid "Search clips and games"
+msgstr "搜尋剪輯和遊戲"
+
+msgid "Search"
+msgstr "搜尋"
+
+msgid "New clip"
+msgstr "新剪輯"
+
+msgid "Copy with a size limit"
+msgstr "限制大小後複製"
+
+msgid "Copy as a GIF"
+msgstr "複製為 GIF"
+
+msgid "Rename"
+msgstr "重新命名"
+
+msgid "Add to an album"
+msgstr "加入相簿"
+
+msgid "New album"
+msgstr "新增相簿"
+
+msgid "Delete the album?"
+msgstr "要刪除相簿嗎？"
+
+msgid "Delete permanently?"
+msgstr "要永久刪除嗎？"
+
+msgid "MedalCraft keeps running"
+msgstr "MedalCraft 仍在執行"
+
+msgid "Empty the trash?"
+msgstr "要清空垃圾桶嗎？"
+
+msgid "The window hides in the system tray, next to the clock. The shortcut still saves clips, and a click on the icon brings the window back. You can change this in Settings → App."
+msgstr "視窗會隱藏到時鐘旁的系統匣。快速鍵仍可儲存剪輯，按一下圖示即可重新開啟視窗。你可以在「設定 → 應用程式」中變更。"
+
+msgid "Name"
+msgstr "名稱"
+
+msgid "Quit the program"
+msgstr "結束程式"
+
+msgid "Hide the window"
+msgstr "隱藏視窗"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Create"
+msgstr "建立"
+
+msgid "Copy"
+msgstr "複製"
+
+msgid "Delete"
+msgstr "刪除"
+
+msgid "Save"
+msgstr "儲存"
+
+msgid "Is “{}” a game?"
+msgstr "「{}」是遊戲嗎？"
+
+msgid "{} looks like a game. Recording starts when you answer “Yes”."
+msgstr "{} 看起來像是遊戲。回答「是」之後就會開始錄製。"
+
+msgid "Yes, it is a game"
+msgstr "是，這是遊戲"
+
+msgid "No"
+msgstr "否"
+
+msgid "Answer later"
+msgstr "稍後回答"
+
+msgid "Report a problem"
+msgstr "回報問題"
+
+msgid "Show"
+msgstr "顯示"
+
+msgid "Trim"
+msgstr "縮短"
+
+msgid "Close the notification"
+msgstr "關閉通知"
+
+msgid "File"
+msgstr "檔案"
+
+msgid "Problem"
+msgstr "問題"
+
+msgid "Saved clips will appear here."
+msgstr "儲存的剪輯會顯示在這裡。"
+
+msgid "Open the library"
+msgstr "開啟媒體庫"
+
+msgid "Recent clips"
+msgstr "最近的剪輯"
+
+msgid "No clips yet"
+msgstr "還沒有剪輯"
+
+msgid "During a game use the button in the top bar, and the last moments are saved as a clip."
+msgstr "玩遊戲時按上方列的按鈕，剛才的精彩時刻就會儲存成剪輯。"
+
+msgid "During a game press {}, and the last moments are saved as a clip."
+msgstr "玩遊戲時按 {}，剛才的精彩時刻就會儲存成剪輯。"
+
+msgid "All"
+msgstr "全部"
+
+msgid "Clips"
+msgstr "剪輯"
+
+msgid "Import a video"
+msgstr "匯入影片"
+
+msgid "Game"
+msgstr "遊戲"
+
+msgid "Voice chat"
+msgstr "語音聊天"
+
+msgid "Microphone"
+msgstr "麥克風"
+
+msgid "Start"
+msgstr "開始"
+
+msgid "End"
+msgstr "結束"
+
+msgid "Audio"
+msgstr "音訊"
+
+msgid "Mute"
+msgstr "靜音"
+
+msgid "Speed"
+msgstr "速度"
+
+msgid "Whole clip"
+msgstr "整個剪輯"
+
+msgid "Crop"
+msgstr "剪裁"
+
+msgid "Original"
+msgstr "原始"
+
+msgid "Text"
+msgstr "文字"
+
+msgid "Add text"
+msgstr "新增文字"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Filters"
+msgstr "濾鏡"
+
+msgid "No filter"
+msgstr "無濾鏡"
+
+msgid "Brightness"
+msgstr "亮度"
+
+msgid "Contrast"
+msgstr "對比"
+
+msgid "Saturation"
+msgstr "飽和度"
+
+msgid "Start here"
+msgstr "從這裡開始"
+
+msgid "End here"
+msgstr "到這裡結束"
+
+msgid "Go back"
+msgstr "返回"
+
+msgid "Undo, Ctrl+Z"
+msgstr "復原，Ctrl+Z"
+
+msgid "Redo, Ctrl+Y"
+msgstr "重做，Ctrl+Y"
+
+msgid "Save as a new clip"
+msgstr "另存為新剪輯"
+
+msgid "The original stays unchanged"
+msgstr "原本的剪輯不會變動"
+
+msgid "No limit"
+msgstr "無上限"
+
+msgid "Trim the clip"
+msgstr "縮短剪輯"
+
+msgid "Length"
+msgstr "長度"
+
+msgid "Edited"
+msgstr "已編輯"
+
+msgid "Draft"
+msgstr "草稿"
+
+msgid "Restore"
+msgstr "還原"
+
+msgid "Delete permanently"
+msgstr "永久刪除"
+
+msgid "Remove from favorites"
+msgstr "從我的最愛移除"
+
+msgid "Add to favorites"
+msgstr "加入我的最愛"
+
+msgid "Show in folder"
+msgstr "在資料夾中顯示"
+
+msgid "Open in another program"
+msgstr "用其他程式開啟"
+
+msgid "Move to trash"
+msgstr "移到垃圾桶"
+
+msgid "Play"
+msgstr "播放"
+
+msgid "Edit"
+msgstr "編輯"
+
+msgctxt "clip"
+msgid "Recording"
+msgstr "錄製"
+
+msgctxt "clip"
+msgid "Screenshot"
+msgstr "擷圖"
+
+msgid "More"
+msgstr "更多"
+
+msgid "Screenshot"
+msgstr "螢幕擷取畫面"
+
+msgid "Long recordings"
+msgstr "長時間錄製"
+
+msgid "Screenshots"
+msgstr "螢幕擷取畫面"
+
+msgid "Drafts"
+msgstr "草稿"
+
+msgid "Trash"
+msgstr "垃圾桶"
+
+msgid "Collections"
+msgstr "收藏集"
+
+msgid "Favorites"
+msgstr "我的最愛"
+
+msgid "Clips take {}"
+msgstr "剪輯占用 {}"
+
+msgid "Open the clip folder"
+msgstr "開啟剪輯資料夾"
+
+msgid "Clear"
+msgstr "清除"
+
+msgid "Empty the trash"
+msgstr "清空垃圾桶"
+
+msgid "Grid"
+msgstr "格狀"
+
+msgid "List"
+msgstr "清單"
+
+msgid "The clip folder is unavailable"
+msgstr "無法使用剪輯資料夾"
+
+msgid "Check that the disk is connected. The clips appear by themselves once the folder is back."
+msgstr "請檢查磁碟是否已連接。資料夾恢復後，剪輯會自動顯示。"
+
+msgid "Storage settings"
+msgstr "儲存空間設定"
+
+msgid "Nothing matches"
+msgstr "沒有相符的內容"
+
+msgid "The trash is empty"
+msgstr "垃圾桶是空的"
+
+msgid "Empty"
+msgstr "空白"
+
+msgid "Change the filters or the search words."
+msgstr "請變更篩選條件或搜尋字詞。"
+
+msgid "Deleted clips go here."
+msgstr "刪除的剪輯會放在這裡。"
+
+msgid "Clear the filters"
+msgstr "清除篩選條件"
+
+msgid "Marker {}"
+msgstr "標記 {}"
+
+msgid "Previous marker, P"
+msgstr "上一個標記，P"
+
+msgid "Next marker, N"
+msgstr "下一個標記，N"
+
+msgid "Add a marker"
+msgstr "新增標記"
+
+msgid "Unmute, M"
+msgstr "取消靜音，M"
+
+msgid "Mute, M"
+msgstr "靜音，M"
+
+msgid "Volume"
+msgstr "音量"
+
+msgid "Exit full screen, F"
+msgstr "離開全螢幕，F"
+
+msgid "Full screen, F"
+msgstr "全螢幕，F"
+
+msgid "Full screen"
+msgstr "全螢幕"
+
+msgid "Copy file"
+msgstr "複製檔案"
+
+msgid "Press a shortcut, Esc cancels"
+msgstr "請按下快速鍵，按 Esc 取消"
+
+msgid "No shortcut"
+msgstr "沒有快速鍵"
+
+msgid "Remove the shortcut"
+msgstr "移除快速鍵"
+
+msgid "Used disk space."
+msgstr "已使用的磁碟空間。"
+
+msgid "Add"
+msgstr "新增"
+
+msgid "Recording"
+msgstr "錄製"
+
+msgid "Games"
+msgstr "遊戲"
+
+msgid "Shortcuts and length"
+msgstr "按鍵和長度"
+
+msgid "Storage"
+msgstr "儲存空間"
+
+msgid "App"
+msgstr "應用程式"
+
+msgid "Diagnostics"
+msgstr "診斷"
+
+msgid "When and what to record"
+msgstr "何時錄製、錄製什麼"
+
+msgid "Mode"
+msgstr "模式"
+
+msgid "The buffer works only while recording is on."
+msgstr "只有開啟錄製時緩衝才會運作。"
+
+msgid "While a game runs"
+msgstr "遊戲執行時"
+
+msgid "Always"
+msgstr "一律"
+
+msgid "Manually"
+msgstr "手動"
+
+msgid "Picture source"
+msgstr "畫面來源"
+
+msgid "The game window leaves out other apps and notifications. When no game runs, the whole screen is recorded."
+msgstr "選擇遊戲視窗後，不會錄到其他應用程式和通知。沒有遊戲執行時，會錄製整個螢幕。"
+
+msgid "Game window"
+msgstr "遊戲視窗"
+
+msgid "Monitor"
+msgstr "顯示器"
+
+msgid "Mouse cursor"
+msgstr "滑鼠游標"
+
+msgid "Visible in the recording."
+msgstr "錄製內容中可見。"
+
+msgid "Quality"
+msgstr "品質"
+
+msgid "Resolution"
+msgstr "解析度"
+
+msgid "The picture is never enlarged beyond the size of the screen."
+msgstr "畫面不會放大到超過螢幕尺寸。"
+
+msgid "Native"
+msgstr "原生"
+
+msgid "Custom"
+msgstr "自訂"
+
+msgid "Frames per second"
+msgstr "每秒影格數"
+
+msgid "fps"
+msgstr "fps"
+
+msgid "Codec"
+msgstr "轉碼器"
+
+msgid "HEVC makes smaller files, but not every browser can play it."
+msgstr "HEVC 的檔案較小，但並非所有瀏覽器都能播放。"
+
+msgid "Bitrate"
+msgstr "位元率"
+
+msgid "More means a better picture and a larger file."
+msgstr "數值越高，畫面越好，檔案也越大。"
+
+msgid "Encoder"
+msgstr "編碼器"
+
+msgid "Automatic picks the first one that works on the graphics card."
+msgstr "「自動」會選擇第一個能在顯示卡上運作的編碼器。"
+
+msgid "Processor as a fallback"
+msgstr "以處理器作為備援"
+
+msgid "For when the graphics card cannot encode video. It loads the processor while you play."
+msgstr "在顯示卡無法編碼影片時使用。玩遊戲時會增加處理器的負擔。"
+
+msgid "MedalCraft recognizes most games by itself. Changes on this page work at once."
+msgstr "MedalCraft 能自動辨識大多數遊戲。此頁面的變更會立即生效。"
+
+msgid "Running now"
+msgstr "執行中"
+
+msgid "Is this a game?"
+msgstr "這是遊戲嗎？"
+
+msgid "Added games"
+msgstr "已加入的遊戲"
+
+msgid "None. Add a game that MedalCraft did not recognize."
+msgstr "無。可以加入 MedalCraft 未能辨識的遊戲。"
+
+msgid "Ignored programs"
+msgstr "忽略的程式"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
+msgstr "無。如果 MedalCraft 把一般程式當成遊戲，請在錄製選單中選擇「這不是遊戲」。"
+
+msgid "In the recording"
+msgstr "錄製的聲音"
+
+msgid "Game sound"
+msgstr "遊戲音效"
+
+msgid "“Game only” leaves out music and other programs."
+msgstr "「僅遊戲」不會錄入音樂和其他程式的聲音。"
+
+msgid "Whole system"
+msgstr "整個系統"
+
+msgid "Game only"
+msgstr "僅遊戲"
+
+msgid "Off"
+msgstr "關閉"
+
+msgid "It will not be in the recording."
+msgstr "不會出現在錄製內容中。"
+
+msgid "Voices from Discord go to a separate track and are not in the game sound."
+msgstr "Discord 的語音會錄到獨立的音軌，不會混入遊戲音效。"
+
+msgctxt "voice"
+msgid "Separate"
+msgstr "分開"
+
+msgid "With the game"
+msgstr "與遊戲一起"
+
+msgctxt "voice"
+msgid "Off"
+msgstr "關閉"
+
+msgid "Recorded on its own track, so you can set its volume in the editor."
+msgstr "錄製在獨立的音軌上，因此可以在編輯器中調整音量。"
+
+msgid "Noise reduction"
+msgstr "降噪"
+
+msgid "Reduces the noise of fans and the keyboard. It works only on the microphone."
+msgstr "減少風扇和鍵盤的噪音。僅對麥克風有效。"
+
+msgid "Microphone test"
+msgstr "麥克風測試"
+
+msgid "One track in the file"
+msgstr "檔案中只保留一條音軌"
+
+msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
+msgstr "儲存時混合遊戲、語音聊天和麥克風的聲音。之後無法再分開。"
+
+msgid "Voice chat programs"
+msgstr "語音聊天程式"
+
+msgid "Their sound is the voice chat. Changes to this list work at once."
+msgstr "這些程式的聲音視為語音聊天。此清單的變更會立即生效。"
+
+msgid "Save sound"
+msgstr "儲存音效"
+
+msgid "Sound after a clip is saved"
+msgstr "儲存剪輯後的音效"
+
+msgid "Volume of the sound"
+msgstr "音效音量"
+
+msgid "Listen"
+msgstr "試聽"
+
+msgid "Save clip"
+msgstr "儲存剪輯"
+
+msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
+msgstr "系統沒有指派按鍵，可能是因為已被占用。請選擇其他按鍵。"
+
+msgid "Works also while the game is in front. Click the box and press a new shortcut."
+msgstr "遊戲在前景時也有效。按一下欄位並按下新的快速鍵。"
+
+msgid "Shortcut for saving a clip"
+msgstr "儲存剪輯的快速鍵"
+
+msgid "Starts and stops a recording with no length limit."
+msgstr "開始和停止不限長度的錄製。"
+
+msgid "Shortcut for a long recording"
+msgstr "長時間錄製的快速鍵"
+
+msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
+msgstr "儲存完整解析度的 PNG 圖片，未在錄製時也可以使用。"
+
+msgid "Shortcut for a screenshot"
+msgstr "螢幕擷取的快速鍵"
+
+msgid "Marker"
+msgstr "標記"
+
+msgid "Marks a moment in a long recording. Later you can jump to it with one click."
+msgstr "在長時間錄製中標記一個時刻。之後按一下即可跳到那裡。"
+
+msgid "Shortcut for a marker"
+msgstr "標記的快速鍵"
+
+msgid "Replay buffer"
+msgstr "重播緩衝"
+
+msgid "How far back a clip can reach. A longer one takes more memory."
+msgstr "剪輯最多能往回追溯多久。越長會使用越多記憶體。"
+
+msgid "s"
+msgstr "秒"
+
+msgid "Clip length"
+msgstr "剪輯長度"
+
+msgid "The shortcut saves this many last seconds, but no more than the buffer."
+msgstr "快速鍵會儲存最後這麼多秒，但不會超過緩衝的長度。"
+
+msgid "Clip folder"
+msgstr "剪輯資料夾"
+
+msgid "Open"
+msgstr "開啟"
+
+msgid "Default folder"
+msgstr "預設資料夾"
+
+msgid "Goes back to the Videos folder. The clips in the current folder stay where they are."
+msgstr "恢復為「影片」資料夾。目前資料夾中的剪輯會留在原處。"
+
+msgid "The new folder works after the app is restarted."
+msgstr "新資料夾在重新啟動應用程式後生效。"
+
+msgid "Limit and clean-up"
+msgstr "上限與清理"
+
+msgid "Space limit for clips"
+msgstr "剪輯的空間上限"
+
+msgid "Counts everything in the library, without the trash and the work files."
+msgstr "計算媒體庫中的所有內容，不含垃圾桶和工作檔案。"
+
+msgid "You get a warning when it is exceeded. Clips do not disappear by themselves."
+msgstr "超過上限時會收到警告。剪輯不會自行消失。"
+
+msgid "Clean up automatically"
+msgstr "自動清理"
+
+msgid "The oldest clips above the limit go to the trash, and the trash empties after a time. Favorites, clips in albums, drafts, clips from the last hour and files not made by the app stay."
+msgstr "超過上限的最舊剪輯會移到垃圾桶，垃圾桶會在一段時間後清空。我的最愛、相簿中的剪輯、草稿、最近一小時的剪輯以及非本應用程式建立的檔案都會保留。"
+
+msgid "Delete from the trash permanently after"
+msgstr "多久後從垃圾桶永久刪除"
+
+msgid "Largest files"
+msgstr "最大的檔案"
+
+msgid "By game"
+msgstr "依遊戲"
+
+msgid "Work files"
+msgstr "工作檔案"
+
+msgid "Clips prepared for copying"
+msgstr "為複製準備的剪輯"
+
+msgid "There are none now. They are made when you copy an edited clip."
+msgstr "目前沒有。複製編輯過的剪輯時會建立。"
+
+msgid "Closing the window"
+msgstr "關閉視窗時"
+
+msgid "Quits the program, together with recording and the shortcut."
+msgstr "結束程式，錄製和快速鍵也會停止。"
+
+msgid "Recording and the shortcut keep working. Open the window from the icon next to the clock."
+msgstr "錄製和快速鍵會繼續運作。可從時鐘旁的圖示開啟視窗。"
+
+msgid "To the tray"
+msgstr "隱藏到系統匣"
+
+msgid "Quit"
+msgstr "結束"
+
+msgid "Language"
+msgstr "語言"
+
+msgid "Changes at once. Texts without a translation are in English."
+msgstr "立即生效。沒有翻譯的文字會以英文顯示。"
+
+msgid "In-game overlay"
+msgstr "遊戲內嵌介面"
+
+msgid "A card with the name of the detected game, the shortcut and a confirmation of the save. It is not in the recording. A game in exclusive full screen may cover it: then switch the game to a borderless window or keep the save sound on."
+msgstr "一張卡片，顯示偵測到的遊戲名稱、快速鍵和儲存確認。不會出現在錄製內容中。獨占全螢幕的遊戲可能會遮住它：這時請將遊戲改為無邊框視窗，或保持開啟儲存音效。"
+
+msgid "Overlay position"
+msgstr "內嵌介面位置"
+
+msgid "Top left"
+msgstr "左上"
+
+msgid "Top"
+msgstr "上"
+
+msgid "Top right"
+msgstr "右上"
+
+msgid "Bottom left"
+msgstr "左下"
+
+msgid "Bottom"
+msgstr "下"
+
+msgid "Bottom right"
+msgstr "右下"
+
+msgid "Start with the system"
+msgstr "隨系統啟動"
+
+msgid "After you sign in, MedalCraft waits for a game in the tray, without a window."
+msgstr "登入後，MedalCraft 會在系統匣中等待遊戲，不顯示視窗。"
+
+msgid "Choose a file"
+msgstr "選擇檔案"
+
+msgid "Unsaved changes"
+msgstr "未儲存的變更"
+
+msgid "Discard"
+msgstr "捨棄"
+
+msgid "Save changes"
+msgstr "儲存變更"
+
+msgid "Date"
+msgstr "日期"
+
+msgid "Status"
+msgstr "狀態"
+
+msgid "Newest"
+msgstr "最新"
+
+msgid "Default"
+msgstr "預設"
+
+msgid "FFmpeg is missing"
+msgstr "找不到 FFmpeg"
+
+msgid "Next"
+msgstr "下一步"
+
+msgid "Skip all"
+msgstr "全部略過"
+
+msgid "Where should clips be saved?"
+msgstr "剪輯要存在哪裡？"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you press the shortcut. The files stay on this computer."
+msgstr "MedalCraft 會將你最近幾分鐘的遊戲畫面保留在記憶體中，按下快速鍵就會存成剪輯。檔案只會留在這台電腦上。"
+
+msgid "How do you want to save a clip?"
+msgstr "你想如何儲存剪輯？"
+
+msgid "Press this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "精彩時刻過後，立刻在遊戲中按下這個快速鍵。按一下欄位即可變更。"
+
+msgid "Saves the last {} s of the game."
+msgstr "儲存遊戲的最後 {} 秒。"
+
+msgid "Record your voice?"
+msgstr "要錄下你的聲音嗎？"
+
+msgid "The microphone is off by default. The game sound is recorded either way."
+msgstr "麥克風預設為關閉。無論如何都會錄下遊戲音效。"
+
+msgid "You can also turn it on later in Settings → Audio."
+msgstr "你也可以稍後在「設定 → 音訊」中開啟。"
+
+msgid "What should do the recording?"
+msgstr "要用什麼來錄製？"
+
+msgid "The graphics card is best: the game hardly notices."
+msgstr "最好使用顯示卡：對遊戲幾乎沒有影響。"
+
+msgid "Skip this step"
+msgstr "略過這個步驟"
+
+msgid "Ready. Recording is done by: {}."
+msgstr "準備就緒。用於錄製的是：{}。"
+
+msgid "The graphics card in this computer cannot record video right now. A newer driver may help."
+msgstr "這台電腦的顯示卡目前無法錄製影片。更新驅動程式可能會有幫助。"
+
+msgid "Checking the graphics card. This takes a few seconds."
+msgstr "正在檢查顯示卡，需要幾秒鐘。"
+
+msgid "Check"
+msgstr "檢查"
+
+msgid "Your first clip is saved"
+msgstr "你的第一個剪輯已儲存"
+
+msgid "Save a test clip"
+msgstr "儲存一個測試剪輯"
+
+msgid "Recording starts by itself when you start a game. A closed window hides next to the clock."
+msgstr "啟動遊戲後就會自動開始錄製。關閉的視窗會隱藏到時鐘旁。"
+
+msgid "The test records a few seconds of what is on the screen now. You can delete the clip later."
+msgstr "測試會錄下幾秒鐘目前螢幕上的內容。之後可以刪除該剪輯。"
+
+msgid "Finish"
+msgstr "完成"
+
+msgid "Skip the test"
+msgstr "略過測試"
+
+msgid "Recording starts when you press the button."
+msgstr "按下按鈕後就會開始錄製。"
+
+msgid "Recording. A few more seconds."
+msgstr "錄製中。再等幾秒。"
+
+msgid "Now press {} or “Save clip”."
+msgstr "現在按 {} 或「儲存剪輯」。"
+
+msgid "Now press “Save clip”."
+msgstr "現在按「儲存剪輯」。"
+
+msgid "Saving."
+msgstr "正在儲存。"
+
+msgid "The clip is in the library."
+msgstr "剪輯已在媒體庫中。"
+
+msgid "Start the test"
+msgstr "開始測試"
+
+msgid "Watch the clip"
+msgstr "觀看剪輯"
+
+msgid "Preparing the file. It is copied by itself."
+msgstr "正在準備檔案，完成後會自動複製。"
+
+msgid "Recording unavailable"
+msgstr "無法錄製"
+
+msgid "Copy picture"
+msgstr "複製圖片"
+
+msgid "Copy link"
+msgstr "複製連結"
+
+msgid "Upload and copy link"
+msgstr "上傳並複製連結"
+
+msgid "On the disk"
+msgstr "在磁碟上"
+
+msgid "{now} of {all} s, {size}"
+msgstr "{now} / {all} 秒，{size}"
+
+msgid "Saving the clip"
+msgstr "正在儲存剪輯"
+
+msgid "Selected: {items}"
+msgstr "已選取：{items}"
+
+msgid "All games"
+msgstr "所有遊戲"
+
+msgid "All time"
+msgstr "所有時間"
+
+msgid "Today"
+msgstr "今天"
+
+msgid "Last 7 days"
+msgstr "過去 7 天"
+
+msgid "Last 30 days"
+msgstr "過去 30 天"
+
+msgid "Oldest"
+msgstr "最舊"
+
+msgid "Longest"
+msgstr "最長"
+
+msgid "Largest"
+msgstr "最大"
+
+msgid "Picture copied. Paste it with Ctrl+V."
+msgstr "圖片已複製。按 Ctrl+V 貼上。"
+
+msgid "Clip saved: {title}"
+msgstr "剪輯已儲存：{title}"
+
+msgid "Link copied. Paste it in a chat."
+msgstr "連結已複製。貼到聊天中即可。"
+
+msgid "Game detected: {game}"
+msgstr "偵測到遊戲：{game}"
+
+msgid "Clip not saved: {why}"
+msgstr "剪輯未儲存：{why}"
+
+msgid "Screenshot moved to the trash."
+msgstr "擷圖已移到垃圾桶。"
+
+msgid "Clip moved to the trash."
+msgstr "剪輯已移到垃圾桶。"
+
+msgid "Moved to the trash: {items}."
+msgstr "已移到垃圾桶：{items}。"
+
+msgid "Recording stopped: {why}"
+msgstr "錄製已停止：{why}"
+
+msgid "Screenshot saved: {title}"
+msgstr "螢幕擷取畫面已儲存：{title}"
+
+msgid "Screenshot not saved: {why}"
+msgstr "螢幕擷取畫面未儲存：{why}"
+
+msgid "Long recording started."
+msgstr "長時間錄製已開始。"
+
+msgid "Marker added: {time}."
+msgstr "已新增標記：{time}。"
+
+msgid "The recording ended, because the disk is running out of space."
+msgstr "磁碟空間即將用完，錄製已結束。"
+
+msgid "Recording saved: {title}"
+msgstr "錄製內容已儲存：{title}"
+
+msgid "File copied. Paste it in a chat with Ctrl+V."
+msgstr "檔案已複製。按 Ctrl+V 貼到聊天中。"
+
+msgid "See the details in MedalCraft"
+msgstr "請在 MedalCraft 中查看詳細資料"
+
+msgid "saves the last {seconds} s of the whole screen"
+msgstr "儲存整個螢幕的最後 {seconds} 秒"
+
+msgid "saves the last {seconds} s"
+msgstr "儲存最後 {seconds} 秒"
+
+msgid "Recording is off"
+msgstr "錄製已關閉"
+
+msgid "Starting the recording…"
+msgstr "正在開始錄製…"
+
+msgid "Recording: {game}"
+msgstr "錄製中：{game}"
+
+msgid "Recording is on"
+msgstr "錄製已開啟"
+
+msgid "Whole screen"
+msgstr "整個螢幕"
+
+msgid "Recording the game"
+msgstr "正在錄製遊戲"
+
+msgid "Recording does not work"
+msgstr "錄製無法運作"
+
+msgid "Clip saved, {time}"
+msgstr "剪輯已儲存，{time}"
+
+msgid "It is in the Library"
+msgstr "已在媒體庫中"
+
+msgid "Clip not saved"
+msgstr "剪輯未儲存"
+
+msgid "Long recording started"
+msgstr "長時間錄製已開始"
+
+msgid "Stop it in MedalCraft"
+msgstr "請在 MedalCraft 中停止"
+
+msgid "stops the recording"
+msgstr "停止錄製"
+
+msgid "Long recording finished"
+msgstr "長時間錄製已完成"
+
+msgid "It will be in the Library"
+msgstr "稍後會出現在媒體庫中"
+
+msgid "Long recording interrupted"
+msgstr "長時間錄製已中斷"
+
+msgid "Marker added"
+msgstr "已新增標記"
+
+msgid "Marker not added"
+msgstr "未新增標記"
+
+msgid "Start a long recording first"
+msgstr "請先開始長時間錄製"
+
+msgid "Long recording does not work"
+msgstr "長時間錄製無法運作"
+
+msgid "Screenshot saved"
+msgstr "螢幕擷取畫面已儲存"
+
+msgid "Screenshot not saved"
+msgstr "螢幕擷取畫面未儲存"
+
+msgid "Is this a game? {program}"
+msgstr "這是遊戲嗎？{program}"
+
+msgid "Answer in MedalCraft"
+msgstr "請在 MedalCraft 中回答"
+
+msgid "The disk is running out of space"
+msgstr "磁碟空間即將用完"
+
+msgid "Automatic"
+msgstr "自動"
+
+msgid "Not saved: {why}"
+msgstr "未儲存：{why}"
+
+msgid "The clip folder takes {size}."
+msgstr "剪輯資料夾占用 {size}。"
+
+msgid "Settings saved."
+msgstr "設定已儲存。"
+
+msgid "Needs Windows 11 or Server 2022."
+msgstr "需要 Windows 11 或 Server 2022。"
+
+msgid "{display}, main"
+msgstr "{display}，主要顯示器"
+
+msgid "Desktop"
+msgstr "桌面"
+
+msgid "{n} clip"
+msgid_plural "{n} clips"
+msgstr[0] "{n} 個剪輯"
+
+msgid "{n} screenshot"
+msgid_plural "{n} screenshots"
+msgstr[0] "{n} 張擷圖"
+
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} 個項目"
+
+msgctxt "after"
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} 天"
+
+msgid "Free: {free} of {all}."
+msgstr "可用：{free}，共 {all}。"
+
+msgid "New clips may not be saved."
+msgstr "新剪輯可能無法儲存。"
+
+msgid "Only {free} left on the disk."
+msgstr "磁碟只剩 {free}。"
+
+msgid "With the current settings this is enough for about {minutes} min of recording."
+msgstr "依目前的設定，大約還能錄製 {minutes} 分鐘。"
+
+msgid "With the current settings this is enough for about {hours} h of recording."
+msgstr "依目前的設定，大約還能錄製 {hours} 小時。"
+
+msgid "Clips in the trash are deleted permanently after {time}."
+msgstr "垃圾桶中的剪輯會在 {time}後永久刪除。"
+
+msgid "Clips in the trash stay on the disk until you delete them permanently."
+msgstr "垃圾桶中的剪輯會一直留在磁碟上，直到你將其永久刪除。"
+
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] "{n} 條音軌"
+
+msgid "The shortcut {hotkey} is used by another program."
+msgstr "快速鍵 {hotkey} 已被其他程式使用。"
+
+msgid "The shortcut {hotkey} does not work: {why}"
+msgstr "快速鍵 {hotkey} 無法運作：{why}"
+
+msgid "The shortcut does not work: {why}"
+msgstr "快速鍵無法運作：{why}"
+
+msgid "Yesterday"
+msgstr "昨天"
+
+msgctxt "date"
+msgid "{month} {day}"
+msgstr "{month}{day}日"
+
+msgctxt "date"
+msgid "{month} {day}, {year}"
+msgstr "{year}年{month}{day}日"
+
+msgctxt "date"
+msgid "January"
+msgstr "1月"
+
+msgctxt "date"
+msgid "February"
+msgstr "2月"
+
+msgctxt "date"
+msgid "March"
+msgstr "3月"
+
+msgctxt "date"
+msgid "April"
+msgstr "4月"
+
+msgctxt "date"
+msgid "May"
+msgstr "5月"
+
+msgctxt "date"
+msgid "June"
+msgstr "6月"
+
+msgctxt "date"
+msgid "July"
+msgstr "7月"
+
+msgctxt "date"
+msgid "August"
+msgstr "8月"
+
+msgctxt "date"
+msgid "September"
+msgstr "9月"
+
+msgctxt "date"
+msgid "October"
+msgstr "10月"
+
+msgctxt "date"
+msgid "November"
+msgstr "11月"
+
+msgctxt "date"
+msgid "December"
+msgstr "12月"
+
+msgid "yesterday {time}"
+msgstr "昨天 {time}"
+
+msgctxt "short date"
+msgid "{month}/{day}/{year}"
+msgstr "{year}/{month}/{day}"
+
+msgid "The clip folder is unavailable. Check that the disk is connected."
+msgstr "無法使用剪輯資料夾。請檢查磁碟是否已連接。"
+
+msgid "There is not enough disk space."
+msgstr "磁碟空間不足。"
+
+msgid "Recording did not start: {why}"
+msgstr "錄製未開始：{why}"
+
+msgid "This clip is no longer in memory."
+msgstr "記憶體中已沒有這個剪輯。"
+
+msgid "Recording without sound: {why}"
+msgstr "正在無聲錄製：{why}"
+
+msgid "The disk or folder is unavailable."
+msgstr "無法使用磁碟或資料夾。"
+
+msgid "There is no picture to save. The game window may be minimized."
+msgstr "沒有可儲存的畫面。遊戲視窗可能已最小化。"
+
+msgid "Nothing is being recorded now."
+msgstr "目前沒有錄製任何內容。"
+
+msgid "The file is damaged or has no video."
+msgstr "檔案已損毀或不含影片。"
+
+msgid "This clip is no longer on the disk."
+msgstr "磁碟上已沒有這個剪輯。"
+
+msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
+msgstr "找不到 FFmpeg。請在「設定 → 診斷」中選擇。"
+
+msgid "There is no access to the file or folder."
+msgstr "無法存取檔案或資料夾。"
+
+msgid "The file is used by another program."
+msgstr "其他程式正在使用這個檔案。"
+
+msgid "The disk is read-only."
+msgstr "磁碟為唯讀。"
+
+msgid "Not recording"
+msgstr "未錄製"
+
+msgid "Waiting for a game"
+msgstr "正在等待遊戲"
+
+msgid "Starting the recording"
+msgstr "正在開始錄製"
+
+msgid "Stopping the recording"
+msgstr "正在停止錄製"
+
+msgid "Recording does not work: {why}"
+msgstr "錄製無法運作：{why}"
+
+msgid "{state}, long recording in progress"
+msgstr "{state}，長時間錄製進行中"
+
+msgid "Step {step} of {all}"
+msgstr "第 {step} 步，共 {all} 步"
+
+msgid "Start a game. {hotkey} saves its last moments."
+msgstr "啟動一個遊戲。按 {hotkey} 儲存剛才的時刻。"

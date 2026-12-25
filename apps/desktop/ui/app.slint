@@ -46,25 +46,25 @@ component Rail inherits Rectangle {
         spacing: 8px;
         RailItem {
             icon: Icons.house;
-            tip: "Główna";
+            tip: @tr("Home");
             checked: App.view == "home" || App.view == "post";
             clicked => { App.go("home"); }
         }
         RailItem {
             icon: Icons.clapperboard;
-            tip: "Biblioteka";
+            tip: @tr("Library");
             checked: App.view == "library" || App.view == "clip";
             clicked => { App.go("library"); }
         }
         RailItem {
             icon: Icons.scissors;
-            tip: "Edytor";
+            tip: @tr("Editor");
             checked: App.view == "editor";
             clicked => { App.go("editor"); }
         }
         if App.online && (App.community || Friends.state != "off"): RailItem {
             icon: Icons.users;
-            tip: "Znajomi";
+            tip: @tr("Friends");
             checked: App.view == "friends";
             clicked => { App.go("friends"); }
         }
@@ -75,7 +75,7 @@ component Rail inherits Rectangle {
         }
         RailItem {
             icon: Icons.settings;
-            tip: "Ustawienia";
+            tip: @tr("Settings");
             checked: App.view == "settings";
             clicked => { App.go("settings"); }
         }
@@ -83,7 +83,7 @@ component Rail inherits Rectangle {
             width: 48px;
             height: 48px;
             radius: 24px;
-            tip: "Profil, dane przykładowe";
+            tip: @tr("Profile, sample data");
             tip-right: true;
             clicked => { App.go("profile"); }
             Rectangle {
@@ -134,7 +134,7 @@ component RecorderMenu inherits PopupWindow {
                     alignment: center;
                     spacing: 2px;
                     Txt {
-                        text: "Gra: " + App.game;
+                        text: @tr("Game: {}", App.game);
                         font-size: 13px;
                         color: T.tx2;
                     }
@@ -148,7 +148,7 @@ component RecorderMenu inherits PopupWindow {
                     alignment: center;
                     Btn {
                         small: true;
-                        text: "To nie jest gra";
+                        text: @tr("This is not a game");
                         clicked => {
                             App.not-a-game();
                             root.close();
@@ -157,7 +157,7 @@ component RecorderMenu inherits PopupWindow {
                 }
             }
             Txt {
-                text: "Bufor: " + App.buffer-text;
+                text: @tr("Buffer: {}", App.buffer-text);
                 font-size: 13px;
                 color: T.tx2;
             }
@@ -180,7 +180,7 @@ component RecorderMenu inherits PopupWindow {
                         self.focus();
                     }
                 }
-                text: App.capturing ? "Zatrzymaj nagrywanie" : "Zacznij nagrywać";
+                text: App.capturing ? @tr("Stop recording") : @tr("Start recording");
                 kind: App.capturing ? "plain" : "pri";
                 enabled: App.engine-ready;
                 clicked => {
@@ -196,13 +196,13 @@ component RecorderMenu inherits PopupWindow {
                 }
             }
             Txt {
-                text: App.recording ? "Długie nagranie: " + App.recording-time + ", " + App.recording-size : "Długie nagranie zapisuje wszystko od startu do zatrzymania. Klipy działają obok niego.";
+                text: App.recording ? @tr("Long recording: {0}, {1}", App.recording-time, App.recording-size) : @tr("A long recording saves everything from start to stop. Clips work next to it.");
                 font-size: 13px;
                 color: T.tx2;
                 wrap: word-wrap;
             }
             Btn {
-                text: App.recording ? "Zakończ długie nagranie" : "Zacznij długie nagranie";
+                text: App.recording ? @tr("Stop the long recording") : @tr("Start a long recording");
                 icon: App.recording ? Icons.square-fill : Icons.video;
                 enabled: App.engine-ready;
                 clicked => {
@@ -211,7 +211,7 @@ component RecorderMenu inherits PopupWindow {
                 }
             }
             Btn {
-                text: "Zrób zrzut ekranu";
+                text: @tr("Take a screenshot");
                 icon: Icons.camera;
                 enabled: App.engine-ready;
                 clicked => {
@@ -236,7 +236,7 @@ component NoticeMenu inherits PopupWindow {
             x: 16px;
             y: 10px;
             height: 32px;
-            text: "Powiadomienia";
+            text: @tr("Notifications");
             font-weight: 600;
         }
         Flickable {
@@ -248,7 +248,7 @@ component NoticeMenu inherits PopupWindow {
             list := VerticalLayout {
                 alignment: start;
                 if App.notices.length == 0: Txt {
-                    text: "  Nic nowego.";
+                    text: "  " + @tr("Nothing new.");
                     color: T.tx3;
                     height: 40px;
                 }
@@ -310,13 +310,13 @@ component TopBar inherits Rectangle {
         spacing: 6px;
         IconBtn {
             icon: Icons.arrow-left;
-            tip: "Wstecz";
+            tip: @tr("Back");
             enabled: App.can-back;
             clicked => { App.back(); }
         }
         IconBtn {
             icon: Icons.arrow-right;
-            tip: "Dalej";
+            tip: @tr("Forward");
             enabled: App.can-forward;
             clicked => { App.forward(); }
         }
@@ -344,7 +344,7 @@ component TopBar inherits Rectangle {
                     }
                 }
                 Txt {
-                    text: App.state-kind == "error" ? "Problem z nagrywaniem" : App.capturing ? "Nagrywam" : App.state-text;
+                    text: App.state-kind == "error" ? @tr("Recording problem") : App.capturing ? @tr("state" => "Recording") : App.state-text;
                     font-weight: 600;
                     // In a narrow window the name of the game gives way.
                     min-width: self.preferred-width;
@@ -370,7 +370,7 @@ component TopBar inherits Rectangle {
             label: App.save-text;
             enabled: App.capturing;
             opacity: self.enabled ? 1 : 0.5;
-            tip: App.capturing ? "Bufor: " + App.buffer-text : "";
+            tip: App.capturing ? @tr("Buffer: {}", App.buffer-text) : "";
             clicked => { App.save-clip(); }
             Rectangle {
                 clip: true;
@@ -415,8 +415,8 @@ component TopBar inherits Rectangle {
             }
         }
         record := Press {
-            label: App.recording ? "Zakończ długie nagranie, trwa " + App.recording-time : "Zacznij długie nagranie";
-            tip: (App.recording ? "Zakończ długie nagranie" : "Długie nagranie") + (App.recording-hotkey == "" ? "" : " (" + App.recording-hotkey + ")");
+            label: App.recording ? @tr("Stop the long recording, running for {}", App.recording-time) : @tr("Start a long recording");
+            tip: (App.recording ? @tr("Stop the long recording") : @tr("Long recording")) + (App.recording-hotkey == "" ? "" : "  " + App.recording-hotkey);
             enabled: App.engine-ready;
             opacity: self.enabled ? 1 : 0.5;
             clicked => { App.toggle-recording(); }
@@ -449,7 +449,7 @@ component TopBar inherits Rectangle {
         search := Field {
             width: root.width > 1000px ? 316px : 210px;
             icon: Icons.search;
-            placeholder: root.width > 1000px ? "Szukaj klipów i gier" : "Szukaj";
+            placeholder: root.width > 1000px ? @tr("Search clips and games") : @tr("Search");
             clearable: true;
             text <=> Lib.query;
             edited(t) => { Lib.search(t); }
@@ -464,7 +464,7 @@ component TopBar inherits Rectangle {
             width: 36px;
             IconBtn {
                 icon: Icons.bell;
-                tip: "Powiadomienia";
+                tip: @tr("Notifications");
                 clicked => {
                     notices.show();
                     App.notices-seen();
@@ -535,7 +535,7 @@ component Dialog inherits PopupWindow {
             padding: 22px;
             spacing: 14px;
             heading := Txt {
-                text: root.sounds ? "Nowy klip" : root.fits ? "Kopiuj z limitem rozmiaru" : root.gif ? "Kopiuj jako GIF" : App.dialog == "rename" ? "Zmień nazwę" : App.dialog == "albums" ? "Dodaj do albumu" : App.dialog == "new-album" ? "Nowy album" : App.dialog == "delete-album" ? "Usunąć album?" : App.dialog == "delete-account" ? "Usunąć konto?" : App.dialog == "remove-friend" ? "Usunąć ze znajomych?" : App.dialog == "block" ? "Zablokować?" : App.dialog == "purge" ? "Usunąć na zawsze?" : App.dialog == "cleanup" ? "Włączyć sprzątanie?" : root.explains ? "MedalCraft działa dalej" : "Opróżnić kosz?";
+                text: root.sounds ? @tr("New clip") : root.fits ? @tr("Copy with a size limit") : root.gif ? @tr("Copy as a GIF") : App.dialog == "rename" ? @tr("Rename") : App.dialog == "albums" ? @tr("Add to an album") : App.dialog == "new-album" ? @tr("New album") : App.dialog == "delete-album" ? @tr("Delete the album?") : App.dialog == "delete-account" ? @tr("Delete the account?") : App.dialog == "remove-friend" ? @tr("Remove from friends?") : App.dialog == "block" ? @tr("Block this person?") : App.dialog == "purge" ? @tr("Delete permanently?") : App.dialog == "cleanup" ? @tr("Turn on the clean-up?") : root.explains ? @tr("MedalCraft keeps running") : @tr("Empty the trash?");
                 font-size: 18px;
                 font-weight: 600;
             }
@@ -545,14 +545,14 @@ component Dialog inherits PopupWindow {
                 wrap: word-wrap;
             }
             if root.explains: Txt {
-                text: "Okno schowa się do zasobnika, obok zegara. Skrót nadal zapisuje klipy, a okno wróci po kliknięciu ikony. Zmienisz to w Ustawienia → Aplikacja.";
+                text: @tr("The window hides in the system tray, next to the clock. The shortcut still saves clips, and a click on the icon brings the window back. You can change this in Settings → App.");
                 color: T.tx2;
                 wrap: word-wrap;
             }
             name := Field {
                 visible: root.named;
                 height: self.visible ? 36px : 0px;
-                placeholder: "Nazwa";
+                placeholder: @tr("Name");
                 text <=> App.dialog-text;
                 accepted => {
                     if (root.problem == "") {
@@ -571,7 +571,7 @@ component Dialog inherits PopupWindow {
                     VerticalLayout {
                         alignment: center;
                         Switch {
-                            label: "Ścieżka w nowym klipie: " + o.name;
+                            label: @tr("Track in the new clip: {}", o.name);
                             on: o.on;
                             toggled => { Edit.outputs[i].on = !o.on; }
                         }
@@ -579,14 +579,14 @@ component Dialog inherits PopupWindow {
                 }
                 Rectangle { height: 8px; }
                 Seg {
-                    title: "Ścieżki w pliku";
-                    model: ["Jedna wspólna", "Osobne"];
+                    title: @tr("Tracks in the file");
+                    model: [@tr("One mixed track"), @tr("Separate")];
                     index: Edit.separate ? 1 : 0;
                     picked(i) => { Edit.separate = i == 1; }
                 }
                 Rectangle { height: 8px; }
                 Txt {
-                    text: root.heard == 0 ? "Nowy klip będzie bez dźwięku." : Edit.separate && root.heard > 1 ? "Do dalszego montażu. Większość programów i Discord odtworzą z takiego pliku tylko pierwszą ścieżkę." : "Wszędzie słychać wszystkie wybrane ścieżki.";
+                    text: root.heard == 0 ? @tr("The new clip will have no sound.") : Edit.separate && root.heard > 1 ? @tr("For further editing. Discord and most programs play only the first track of such a file.") : @tr("All the chosen tracks can be heard everywhere.");
                     color: T.tx2;
                     font-size: 13px;
                     wrap: word-wrap;
@@ -613,7 +613,7 @@ component Dialog inherits PopupWindow {
                     }
                 }
                 if App.dialog-albums.length == 0: Txt {
-                    text: "Nie masz jeszcze albumów.";
+                    text: @tr("You have no albums yet.");
                     color: T.tx3;
                     height: 36px;
                 }
@@ -622,14 +622,14 @@ component Dialog inherits PopupWindow {
                 spacing: 10px;
                 if App.dialog == "albums": Btn {
                     kind: "ghost";
-                    text: "Nowy album";
+                    text: @tr("New album");
                     icon: Icons.plus;
                     clicked => { App.act("new-album", ""); }
                 }
                 Rectangle { horizontal-stretch: 1; }
                 if App.dialog != "albums": Btn {
                     kind: "ghost";
-                    text: root.explains ? "Zakończ program" : "Anuluj";
+                    text: root.explains ? @tr("Quit the program") : @tr("Cancel");
                     clicked => {
                         if (root.explains) {
                             App.act("quit", "");
@@ -641,7 +641,7 @@ component Dialog inherits PopupWindow {
                 Btn {
                     kind: root.asks ? "danger" : "pri";
                     enabled: root.problem == "";
-                    text: root.explains ? "Schowaj okno" : App.dialog == "albums" ? "Gotowe" : App.dialog == "new-album" ? "Utwórz" : App.dialog == "cleanup" ? "Zapisz i sprzątaj" : App.dialog == "block" ? "Zablokuj" : root.fits || root.gif ? "Kopiuj" : root.asks ? "Usuń" : "Zapisz";
+                    text: root.explains ? @tr("Hide the window") : App.dialog == "albums" ? @tr("Done") : App.dialog == "new-album" ? @tr("Create") : App.dialog == "cleanup" ? @tr("Save and clean up") : App.dialog == "block" ? @tr("Block") : root.fits || root.gif ? @tr("Copy") : App.dialog == "remove-friend" ? @tr("Remove") : root.asks ? @tr("Delete") : @tr("Save");
                     clicked => { App.dialog-accept(); }
                 }
             }
@@ -777,12 +777,12 @@ export component MainWindow inherits Window {
                         spacing: 8px;
                         padding-top: 4px;
                         Txt {
-                            text: "Czy „" + q.name + "” to gra?";
+                            text: @tr("Is “{}” a game?", q.name);
                             font-weight: 600;
                             wrap: word-wrap;
                         }
                         Txt {
-                            text: q.file + " wygląda jak gra. Nagrywanie ruszy, gdy odpowiesz „Tak”.";
+                            text: @tr("{} looks like a game. Recording starts when you answer “Yes”.", q.file);
                             font-size: 13px;
                             color: T.tx2;
                             wrap: word-wrap;
@@ -793,14 +793,14 @@ export component MainWindow inherits Window {
                             Btn {
                                 small: true;
                                 kind: "pri";
-                                text: "Tak, to gra";
-                                label: "Tak, " + q.name + " to gra";
+                                text: @tr("Yes, it is a game");
+                                label: @tr("Yes, {} is a game", q.name);
                                 clicked => { App.answer("yes", q.file); }
                             }
                             Btn {
                                 small: true;
-                                text: "Nie";
-                                label: "Nie, " + q.name + " to nie gra";
+                                text: @tr("No");
+                                label: @tr("No, {} is not a game", q.name);
                                 clicked => { App.answer("no", q.file); }
                             }
                         }
@@ -811,7 +811,7 @@ export component MainWindow inherits Window {
                             size: 30px;
                             icon-size: 15px;
                             icon: Icons.x;
-                            label: "Odpowiem później";
+                            label: @tr("Answer later");
                             clicked => { App.answer("later", q.file); }
                         }
                     }
@@ -850,7 +850,7 @@ export component MainWindow inherits Window {
                             if t.retry: Btn {
                                 small: true;
                                 kind: "pri";
-                                text: "Spróbuj ponownie";
+                                text: @tr("Try again");
                                 clicked => {
                                     App.act("retry", "");
                                     App.dismiss(t.id);
@@ -858,7 +858,7 @@ export component MainWindow inherits Window {
                             }
                             Btn {
                                 small: true;
-                                text: "Zgłoś problem";
+                                text: @tr("Report a problem");
                                 clicked => {
                                     Report.open();
                                     App.dismiss(t.id);
@@ -871,7 +871,7 @@ export component MainWindow inherits Window {
                             Btn {
                                 small: true;
                                 kind: "pri";
-                                text: t.picture ? "Pokaż" : "Przytnij";
+                                text: t.picture ? @tr("Show") : @tr("Trim");
                                 clicked => {
                                     App.act(t.picture ? "open" : "edit", t.clip);
                                     App.dismiss(t.id);
@@ -893,7 +893,7 @@ export component MainWindow inherits Window {
                             size: 30px;
                             icon-size: 15px;
                             icon: Icons.x;
-                            label: "Zamknij powiadomienie";
+                            label: @tr("Close the notification");
                             clicked => { App.dismiss(t.id); }
                         }
                     }

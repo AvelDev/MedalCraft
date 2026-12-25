@@ -1,0 +1,1310 @@
+msgid ""
+msgstr ""
+"Language: vi\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Account"
+msgstr "Tài khoản"
+
+msgid "Cancel"
+msgstr "Hủy"
+
+msgid "Try again"
+msgstr "Thử lại"
+
+msgid "Choose"
+msgstr "Chọn"
+
+msgid "Remove"
+msgstr "Gỡ bỏ"
+
+msgid "Change"
+msgstr "Thay đổi"
+
+msgid "Save the file"
+msgstr "Lưu tệp"
+
+msgid "Home"
+msgstr "Trang chủ"
+
+msgid "Library"
+msgstr "Thư viện"
+
+msgid "Editor"
+msgstr "Trình chỉnh sửa"
+
+msgid "Friends"
+msgstr "Bạn bè"
+
+msgid "Settings"
+msgstr "Cài đặt"
+
+msgid "Game: {}"
+msgstr "Trò chơi: {}"
+
+msgid "This is not a game"
+msgstr "Đây không phải là trò chơi"
+
+msgid "Buffer: {}"
+msgstr "Bộ đệm: {}"
+
+msgid "Stop recording"
+msgstr "Dừng ghi hình"
+
+msgid "Start recording"
+msgstr "Bắt đầu ghi hình"
+
+msgid "A long recording saves everything from start to stop. Clips work next to it."
+msgstr "Bản ghi dài lưu mọi thứ từ lúc bắt đầu đến khi dừng. Clip vẫn hoạt động song song."
+
+msgid "Stop the long recording"
+msgstr "Dừng bản ghi dài"
+
+msgid "Start a long recording"
+msgstr "Bắt đầu bản ghi dài"
+
+msgid "Take a screenshot"
+msgstr "Chụp màn hình"
+
+msgid "Notifications"
+msgstr "Thông báo"
+
+msgid "Nothing new."
+msgstr "Không có gì mới."
+
+msgid "Back"
+msgstr "Quay lại"
+
+msgid "Forward"
+msgstr "Tiến"
+
+msgid "Recording problem"
+msgstr "Sự cố ghi hình"
+
+msgctxt "state"
+msgid "Recording"
+msgstr "Đang ghi hình"
+
+msgid "Long recording"
+msgstr "Bản ghi dài"
+
+msgid "Search clips and games"
+msgstr "Tìm clip và trò chơi"
+
+msgid "Search"
+msgstr "Tìm kiếm"
+
+msgid "New clip"
+msgstr "Clip mới"
+
+msgid "Copy with a size limit"
+msgstr "Sao chép với giới hạn dung lượng"
+
+msgid "Copy as a GIF"
+msgstr "Sao chép dưới dạng GIF"
+
+msgid "Rename"
+msgstr "Đổi tên"
+
+msgid "Add to an album"
+msgstr "Thêm vào album"
+
+msgid "New album"
+msgstr "Album mới"
+
+msgid "Delete the album?"
+msgstr "Xóa album?"
+
+msgid "Delete permanently?"
+msgstr "Xóa vĩnh viễn?"
+
+msgid "MedalCraft keeps running"
+msgstr "MedalCraft vẫn đang chạy"
+
+msgid "Empty the trash?"
+msgstr "Dọn sạch thùng rác?"
+
+msgid "The window hides in the system tray, next to the clock. The shortcut still saves clips, and a click on the icon brings the window back. You can change this in Settings → App."
+msgstr "Cửa sổ sẽ ẩn vào khay hệ thống, bên cạnh đồng hồ. Phím tắt vẫn lưu clip, và nhấp vào biểu tượng sẽ mở lại cửa sổ. Bạn có thể đổi điều này trong Cài đặt → Ứng dụng."
+
+msgid "Name"
+msgstr "Tên"
+
+msgid "Quit the program"
+msgstr "Thoát chương trình"
+
+msgid "Hide the window"
+msgstr "Ẩn cửa sổ"
+
+msgid "Done"
+msgstr "Xong"
+
+msgid "Create"
+msgstr "Tạo"
+
+msgid "Copy"
+msgstr "Sao chép"
+
+msgid "Delete"
+msgstr "Xóa"
+
+msgid "Save"
+msgstr "Lưu"
+
+msgid "Is “{}” a game?"
+msgstr "“{}” có phải là trò chơi không?"
+
+msgid "{} looks like a game. Recording starts when you answer “Yes”."
+msgstr "{} có vẻ là trò chơi. Việc ghi hình bắt đầu khi bạn trả lời “Có”."
+
+msgid "Yes, it is a game"
+msgstr "Có, đây là trò chơi"
+
+msgid "No"
+msgstr "Không"
+
+msgid "Answer later"
+msgstr "Trả lời sau"
+
+msgid "Report a problem"
+msgstr "Báo cáo sự cố"
+
+msgid "Show"
+msgstr "Hiển thị"
+
+msgid "Trim"
+msgstr "Cắt ngắn"
+
+msgid "Close the notification"
+msgstr "Đóng thông báo"
+
+msgid "File"
+msgstr "Tệp"
+
+msgid "Problem"
+msgstr "Sự cố"
+
+msgid "Saved clips will appear here."
+msgstr "Các clip đã lưu sẽ xuất hiện ở đây."
+
+msgid "Open the library"
+msgstr "Mở thư viện"
+
+msgid "Recent clips"
+msgstr "Clip gần đây"
+
+msgid "No clips yet"
+msgstr "Chưa có clip nào"
+
+msgid "During a game use the button in the top bar, and the last moments are saved as a clip."
+msgstr "Khi đang chơi, hãy dùng nút trên thanh trên cùng, những khoảnh khắc vừa qua sẽ được lưu thành clip."
+
+msgid "During a game press {}, and the last moments are saved as a clip."
+msgstr "Khi đang chơi, hãy nhấn {}, những khoảnh khắc vừa qua sẽ được lưu thành clip."
+
+msgid "All"
+msgstr "Tất cả"
+
+msgid "Clips"
+msgstr "Clip"
+
+msgid "Import a video"
+msgstr "Nhập video"
+
+msgid "Game"
+msgstr "Trò chơi"
+
+msgid "Voice chat"
+msgstr "Trò chuyện thoại"
+
+msgid "Microphone"
+msgstr "Micrô"
+
+msgid "Start"
+msgstr "Đầu"
+
+msgid "End"
+msgstr "Cuối"
+
+msgid "Audio"
+msgstr "Âm thanh"
+
+msgid "Mute"
+msgstr "Tắt tiếng"
+
+msgid "Speed"
+msgstr "Tốc độ"
+
+msgid "Whole clip"
+msgstr "Toàn bộ clip"
+
+msgid "Crop"
+msgstr "Cắt khung hình"
+
+msgid "Original"
+msgstr "Bản gốc"
+
+msgid "Text"
+msgstr "Văn bản"
+
+msgid "Add text"
+msgstr "Thêm văn bản"
+
+msgid "Size"
+msgstr "Dung lượng"
+
+msgid "Filters"
+msgstr "Bộ lọc"
+
+msgid "No filter"
+msgstr "Không có bộ lọc"
+
+msgid "Brightness"
+msgstr "Độ sáng"
+
+msgid "Contrast"
+msgstr "Độ tương phản"
+
+msgid "Saturation"
+msgstr "Độ bão hòa"
+
+msgid "Start here"
+msgstr "Bắt đầu ở đây"
+
+msgid "End here"
+msgstr "Kết thúc ở đây"
+
+msgid "Go back"
+msgstr "Quay lại"
+
+msgid "Undo, Ctrl+Z"
+msgstr "Hoàn tác, Ctrl+Z"
+
+msgid "Redo, Ctrl+Y"
+msgstr "Làm lại, Ctrl+Y"
+
+msgid "Save as a new clip"
+msgstr "Lưu thành clip mới"
+
+msgid "The original stays unchanged"
+msgstr "Bản gốc được giữ nguyên"
+
+msgid "No limit"
+msgstr "Không giới hạn"
+
+msgid "Trim the clip"
+msgstr "Cắt ngắn clip"
+
+msgid "Length"
+msgstr "Thời lượng"
+
+msgid "Edited"
+msgstr "Đã chỉnh sửa"
+
+msgid "Draft"
+msgstr "Bản nháp"
+
+msgid "Restore"
+msgstr "Khôi phục"
+
+msgid "Delete permanently"
+msgstr "Xóa vĩnh viễn"
+
+msgid "Remove from favorites"
+msgstr "Bỏ khỏi mục yêu thích"
+
+msgid "Add to favorites"
+msgstr "Thêm vào mục yêu thích"
+
+msgid "Show in folder"
+msgstr "Hiển thị trong thư mục"
+
+msgid "Open in another program"
+msgstr "Mở bằng chương trình khác"
+
+msgid "Move to trash"
+msgstr "Chuyển vào thùng rác"
+
+msgid "Play"
+msgstr "Phát"
+
+msgid "Edit"
+msgstr "Chỉnh sửa"
+
+msgctxt "clip"
+msgid "Recording"
+msgstr "Bản ghi"
+
+msgctxt "clip"
+msgid "Screenshot"
+msgstr "Ảnh chụp"
+
+msgid "More"
+msgstr "Thêm nữa"
+
+msgid "Screenshot"
+msgstr "Ảnh chụp màn hình"
+
+msgid "Long recordings"
+msgstr "Bản ghi dài"
+
+msgid "Screenshots"
+msgstr "Ảnh chụp màn hình"
+
+msgid "Drafts"
+msgstr "Bản nháp"
+
+msgid "Trash"
+msgstr "Thùng rác"
+
+msgid "Collections"
+msgstr "Bộ sưu tập"
+
+msgid "Favorites"
+msgstr "Yêu thích"
+
+msgid "Clips take {}"
+msgstr "Clip chiếm {}"
+
+msgid "Open the clip folder"
+msgstr "Mở thư mục clip"
+
+msgid "Clear"
+msgstr "Xóa sạch"
+
+msgid "Empty the trash"
+msgstr "Dọn sạch thùng rác"
+
+msgid "Grid"
+msgstr "Lưới"
+
+msgid "List"
+msgstr "Danh sách"
+
+msgid "The clip folder is unavailable"
+msgstr "Thư mục clip không khả dụng"
+
+msgid "Check that the disk is connected. The clips appear by themselves once the folder is back."
+msgstr "Hãy kiểm tra xem ổ đĩa đã được kết nối chưa. Các clip sẽ tự xuất hiện khi thư mục có lại."
+
+msgid "Storage settings"
+msgstr "Cài đặt lưu trữ"
+
+msgid "Nothing matches"
+msgstr "Không có kết quả"
+
+msgid "The trash is empty"
+msgstr "Thùng rác trống"
+
+msgid "Empty"
+msgstr "Trống"
+
+msgid "Change the filters or the search words."
+msgstr "Hãy đổi bộ lọc hoặc từ khóa tìm kiếm."
+
+msgid "Deleted clips go here."
+msgstr "Clip đã xóa sẽ nằm ở đây."
+
+msgid "Clear the filters"
+msgstr "Xóa bộ lọc"
+
+msgid "Marker {}"
+msgstr "Đánh dấu {}"
+
+msgid "Previous marker, P"
+msgstr "Đánh dấu trước, P"
+
+msgid "Next marker, N"
+msgstr "Đánh dấu sau, N"
+
+msgid "Add a marker"
+msgstr "Thêm đánh dấu"
+
+msgid "Unmute, M"
+msgstr "Bật tiếng, M"
+
+msgid "Mute, M"
+msgstr "Tắt tiếng, M"
+
+msgid "Volume"
+msgstr "Âm lượng"
+
+msgid "Exit full screen, F"
+msgstr "Thoát toàn màn hình, F"
+
+msgid "Full screen, F"
+msgstr "Toàn màn hình, F"
+
+msgid "Full screen"
+msgstr "Toàn màn hình"
+
+msgid "Copy file"
+msgstr "Sao chép tệp"
+
+msgid "Press a shortcut, Esc cancels"
+msgstr "Nhấn một phím tắt, Esc để hủy"
+
+msgid "No shortcut"
+msgstr "Không có phím tắt"
+
+msgid "Remove the shortcut"
+msgstr "Gỡ bỏ phím tắt"
+
+msgid "Used disk space."
+msgstr "Dung lượng ổ đĩa đã dùng."
+
+msgid "Add"
+msgstr "Thêm"
+
+msgid "Recording"
+msgstr "Ghi hình"
+
+msgid "Games"
+msgstr "Trò chơi"
+
+msgid "Shortcuts and length"
+msgstr "Phím tắt và thời lượng"
+
+msgid "Storage"
+msgstr "Lưu trữ"
+
+msgid "App"
+msgstr "Ứng dụng"
+
+msgid "Diagnostics"
+msgstr "Chẩn đoán"
+
+msgid "When and what to record"
+msgstr "Ghi khi nào và ghi gì"
+
+msgid "Mode"
+msgstr "Chế độ"
+
+msgid "The buffer works only while recording is on."
+msgstr "Bộ đệm chỉ hoạt động khi đã bật ghi hình."
+
+msgid "While a game runs"
+msgstr "Khi có trò chơi đang chạy"
+
+msgid "Always"
+msgstr "Luôn luôn"
+
+msgid "Manually"
+msgstr "Thủ công"
+
+msgid "Picture source"
+msgstr "Nguồn hình ảnh"
+
+msgid "The game window leaves out other apps and notifications. When no game runs, the whole screen is recorded."
+msgstr "Cửa sổ trò chơi bỏ qua các ứng dụng khác và thông báo. Khi không có trò chơi nào chạy, toàn bộ màn hình được ghi."
+
+msgid "Game window"
+msgstr "Cửa sổ trò chơi"
+
+msgid "Monitor"
+msgstr "Màn hình"
+
+msgid "Mouse cursor"
+msgstr "Con trỏ chuột"
+
+msgid "Visible in the recording."
+msgstr "Hiển thị trong bản ghi."
+
+msgid "Quality"
+msgstr "Chất lượng"
+
+msgid "Resolution"
+msgstr "Độ phân giải"
+
+msgid "The picture is never enlarged beyond the size of the screen."
+msgstr "Hình ảnh không bao giờ được phóng to quá kích thước màn hình."
+
+msgid "Native"
+msgstr "Gốc"
+
+msgid "Custom"
+msgstr "Tùy chỉnh"
+
+msgid "Frames per second"
+msgstr "Khung hình mỗi giây"
+
+msgid "fps"
+msgstr "fps"
+
+msgid "Codec"
+msgstr "Codec"
+
+msgid "HEVC makes smaller files, but not every browser can play it."
+msgstr "HEVC tạo tệp nhỏ hơn, nhưng không phải trình duyệt nào cũng phát được."
+
+msgid "Bitrate"
+msgstr "Tốc độ bit"
+
+msgid "More means a better picture and a larger file."
+msgstr "Càng cao thì hình càng đẹp và tệp càng lớn."
+
+msgid "Encoder"
+msgstr "Bộ mã hóa"
+
+msgid "Automatic picks the first one that works on the graphics card."
+msgstr "“Tự động” chọn bộ mã hóa đầu tiên hoạt động trên card đồ họa."
+
+msgid "Processor as a fallback"
+msgstr "Dùng bộ xử lý làm dự phòng"
+
+msgid "For when the graphics card cannot encode video. It loads the processor while you play."
+msgstr "Dùng khi card đồ họa không mã hóa được video. Tùy chọn này làm bộ xử lý nặng tải khi bạn chơi."
+
+msgid "MedalCraft recognizes most games by itself. Changes on this page work at once."
+msgstr "MedalCraft tự nhận ra hầu hết trò chơi. Thay đổi trên trang này có hiệu lực ngay."
+
+msgid "Running now"
+msgstr "Đang chạy"
+
+msgid "Is this a game?"
+msgstr "Đây có phải là trò chơi không?"
+
+msgid "Added games"
+msgstr "Trò chơi đã thêm"
+
+msgid "None. Add a game that MedalCraft did not recognize."
+msgstr "Chưa có. Hãy thêm trò chơi mà MedalCraft không nhận ra."
+
+msgid "Ignored programs"
+msgstr "Chương trình bị bỏ qua"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
+msgstr "Chưa có. Nếu MedalCraft nhầm một chương trình thường là trò chơi, hãy chọn “Đây không phải là trò chơi” trong menu ghi hình."
+
+msgid "In the recording"
+msgstr "Trong bản ghi"
+
+msgid "Game sound"
+msgstr "Âm thanh trò chơi"
+
+msgid "“Game only” leaves out music and other programs."
+msgstr "“Chỉ trò chơi” bỏ qua nhạc và các chương trình khác."
+
+msgid "Whole system"
+msgstr "Toàn hệ thống"
+
+msgid "Game only"
+msgstr "Chỉ trò chơi"
+
+msgid "Off"
+msgstr "Tắt"
+
+msgid "It will not be in the recording."
+msgstr "Sẽ không có trong bản ghi."
+
+msgid "Voices from Discord go to a separate track and are not in the game sound."
+msgstr "Giọng nói từ Discord được ghi vào rãnh riêng và không có trong âm thanh trò chơi."
+
+msgctxt "voice"
+msgid "Separate"
+msgstr "Riêng"
+
+msgid "With the game"
+msgstr "Cùng với trò chơi"
+
+msgctxt "voice"
+msgid "Off"
+msgstr "Tắt"
+
+msgid "Recorded on its own track, so you can set its volume in the editor."
+msgstr "Được ghi vào rãnh riêng, nên bạn có thể chỉnh âm lượng trong trình chỉnh sửa."
+
+msgid "Noise reduction"
+msgstr "Giảm tiếng ồn"
+
+msgid "Reduces the noise of fans and the keyboard. It works only on the microphone."
+msgstr "Giảm tiếng quạt và bàn phím. Chỉ áp dụng cho micrô."
+
+msgid "Microphone test"
+msgstr "Kiểm tra micrô"
+
+msgid "One track in the file"
+msgstr "Một rãnh âm thanh trong tệp"
+
+msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
+msgstr "Trộn trò chơi, trò chuyện thoại và micrô khi lưu. Sau đó không thể tách chúng ra nữa."
+
+msgid "Voice chat programs"
+msgstr "Chương trình trò chuyện thoại"
+
+msgid "Their sound is the voice chat. Changes to this list work at once."
+msgstr "Âm thanh của chúng là trò chuyện thoại. Thay đổi trong danh sách này có hiệu lực ngay."
+
+msgid "Save sound"
+msgstr "Âm báo khi lưu"
+
+msgid "Sound after a clip is saved"
+msgstr "Âm báo sau khi lưu clip"
+
+msgid "Volume of the sound"
+msgstr "Âm lượng của âm báo"
+
+msgid "Listen"
+msgstr "Nghe thử"
+
+msgid "Save clip"
+msgstr "Lưu clip"
+
+msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
+msgstr "Hệ thống chưa gán phím nào, có thể vì chúng đang được dùng cho việc khác. Hãy chọn phím khác."
+
+msgid "Works also while the game is in front. Click the box and press a new shortcut."
+msgstr "Hoạt động cả khi trò chơi đang ở phía trước. Nhấp vào ô rồi nhấn phím tắt mới."
+
+msgid "Shortcut for saving a clip"
+msgstr "Phím tắt để lưu clip"
+
+msgid "Starts and stops a recording with no length limit."
+msgstr "Bắt đầu và dừng một bản ghi không giới hạn thời lượng."
+
+msgid "Shortcut for a long recording"
+msgstr "Phím tắt cho bản ghi dài"
+
+msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
+msgstr "Lưu ảnh PNG ở độ phân giải đầy đủ, kể cả khi không ghi hình."
+
+msgid "Shortcut for a screenshot"
+msgstr "Phím tắt để chụp màn hình"
+
+msgid "Marker"
+msgstr "Đánh dấu"
+
+msgid "Marks a moment in a long recording. Later you can jump to it with one click."
+msgstr "Đánh dấu một khoảnh khắc trong bản ghi dài. Sau đó bạn có thể chuyển đến đó bằng một cú nhấp."
+
+msgid "Shortcut for a marker"
+msgstr "Phím tắt để đánh dấu"
+
+msgid "Replay buffer"
+msgstr "Bộ đệm phát lại"
+
+msgid "How far back a clip can reach. A longer one takes more memory."
+msgstr "Clip có thể lùi lại bao xa. Bộ đệm dài hơn dùng nhiều bộ nhớ hơn."
+
+msgid "s"
+msgstr "giây"
+
+msgid "Clip length"
+msgstr "Độ dài clip"
+
+msgid "The shortcut saves this many last seconds, but no more than the buffer."
+msgstr "Phím tắt lưu chừng này giây gần nhất, nhưng không dài hơn bộ đệm."
+
+msgid "Clip folder"
+msgstr "Thư mục clip"
+
+msgid "Open"
+msgstr "Mở"
+
+msgid "Default folder"
+msgstr "Thư mục mặc định"
+
+msgid "Goes back to the Videos folder. The clips in the current folder stay where they are."
+msgstr "Quay về thư mục Video. Các clip trong thư mục hiện tại vẫn ở nguyên chỗ."
+
+msgid "The new folder works after the app is restarted."
+msgstr "Thư mục mới có hiệu lực sau khi khởi động lại ứng dụng."
+
+msgid "Limit and clean-up"
+msgstr "Giới hạn và dọn dẹp"
+
+msgid "Space limit for clips"
+msgstr "Giới hạn dung lượng cho clip"
+
+msgid "Counts everything in the library, without the trash and the work files."
+msgstr "Tính mọi thứ trong thư viện, trừ thùng rác và các tệp phụ trợ."
+
+msgid "You get a warning when it is exceeded. Clips do not disappear by themselves."
+msgstr "Bạn sẽ nhận cảnh báo khi vượt giới hạn. Clip không tự biến mất."
+
+msgid "Clean up automatically"
+msgstr "Tự động dọn dẹp"
+
+msgid "The oldest clips above the limit go to the trash, and the trash empties after a time. Favorites, clips in albums, drafts, clips from the last hour and files not made by the app stay."
+msgstr "Những clip cũ nhất vượt giới hạn sẽ vào thùng rác, và thùng rác được dọn sau một thời gian. Mục yêu thích, clip trong album, bản nháp, clip trong giờ vừa qua và các tệp không phải của ứng dụng được giữ lại."
+
+msgid "Delete from the trash permanently after"
+msgstr "Xóa vĩnh viễn khỏi thùng rác sau"
+
+msgid "Largest files"
+msgstr "Tệp lớn nhất"
+
+msgid "By game"
+msgstr "Theo trò chơi"
+
+msgid "Work files"
+msgstr "Tệp phụ trợ"
+
+msgid "Clips prepared for copying"
+msgstr "Clip đã chuẩn bị để sao chép"
+
+msgid "There are none now. They are made when you copy an edited clip."
+msgstr "Hiện chưa có. Chúng được tạo khi bạn sao chép một clip đã chỉnh sửa."
+
+msgid "Closing the window"
+msgstr "Khi đóng cửa sổ"
+
+msgid "Quits the program, together with recording and the shortcut."
+msgstr "Thoát chương trình, dừng cả ghi hình lẫn phím tắt."
+
+msgid "Recording and the shortcut keep working. Open the window from the icon next to the clock."
+msgstr "Ghi hình và phím tắt vẫn hoạt động. Mở cửa sổ từ biểu tượng bên cạnh đồng hồ."
+
+msgid "To the tray"
+msgstr "Ẩn vào khay"
+
+msgid "Quit"
+msgstr "Thoát"
+
+msgid "Language"
+msgstr "Ngôn ngữ"
+
+msgid "Changes at once. Texts without a translation are in English."
+msgstr "Thay đổi ngay lập tức. Văn bản chưa dịch hiển thị bằng tiếng Anh."
+
+msgid "In-game overlay"
+msgstr "Lớp phủ trong trò chơi"
+
+msgid "A card with the name of the detected game, the shortcut and a confirmation of the save. It is not in the recording. A game in exclusive full screen may cover it: then switch the game to a borderless window or keep the save sound on."
+msgstr "Một thẻ hiển thị tên trò chơi được phát hiện, phím tắt và xác nhận đã lưu. Thẻ này không có trong bản ghi. Trò chơi ở chế độ toàn màn hình độc quyền có thể che mất nó: khi đó hãy chuyển trò chơi sang cửa sổ không viền hoặc để bật âm báo khi lưu."
+
+msgid "Overlay position"
+msgstr "Vị trí lớp phủ"
+
+msgid "Top left"
+msgstr "Trên cùng bên trái"
+
+msgid "Top"
+msgstr "Trên cùng"
+
+msgid "Top right"
+msgstr "Trên cùng bên phải"
+
+msgid "Bottom left"
+msgstr "Dưới cùng bên trái"
+
+msgid "Bottom"
+msgstr "Dưới cùng"
+
+msgid "Bottom right"
+msgstr "Dưới cùng bên phải"
+
+msgid "Start with the system"
+msgstr "Khởi động cùng hệ thống"
+
+msgid "After you sign in, MedalCraft waits for a game in the tray, without a window."
+msgstr "Sau khi bạn đăng nhập, MedalCraft chờ trò chơi trong khay hệ thống, không mở cửa sổ."
+
+msgid "Choose a file"
+msgstr "Chọn tệp"
+
+msgid "Unsaved changes"
+msgstr "Thay đổi chưa lưu"
+
+msgid "Discard"
+msgstr "Bỏ"
+
+msgid "Save changes"
+msgstr "Lưu thay đổi"
+
+msgid "Date"
+msgstr "Ngày"
+
+msgid "Status"
+msgstr "Trạng thái"
+
+msgid "Newest"
+msgstr "Mới nhất"
+
+msgid "Default"
+msgstr "Mặc định"
+
+msgid "FFmpeg is missing"
+msgstr "Thiếu FFmpeg"
+
+msgid "Next"
+msgstr "Tiếp"
+
+msgid "Skip all"
+msgstr "Bỏ qua tất cả"
+
+msgid "Where should clips be saved?"
+msgstr "Lưu clip ở đâu?"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you press the shortcut. The files stay on this computer."
+msgstr "MedalCraft giữ những phút chơi gần nhất của bạn trong bộ nhớ và lưu thành clip khi bạn nhấn phím tắt. Các tệp nằm lại trên máy tính này."
+
+msgid "How do you want to save a clip?"
+msgstr "Bạn muốn lưu clip bằng cách nào?"
+
+msgid "Press this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "Hãy nhấn phím tắt này trong trò chơi ngay sau một khoảnh khắc hay. Nhấp vào ô để đổi phím."
+
+msgid "Saves the last {} s of the game."
+msgstr "Lưu {} giây gần nhất của trò chơi."
+
+msgid "Record your voice?"
+msgstr "Ghi cả giọng nói của bạn?"
+
+msgid "The microphone is off by default. The game sound is recorded either way."
+msgstr "Micrô được tắt theo mặc định. Âm thanh trò chơi vẫn được ghi dù thế nào."
+
+msgid "You can also turn it on later in Settings → Audio."
+msgstr "Bạn cũng có thể bật sau trong Cài đặt → Âm thanh."
+
+msgid "What should do the recording?"
+msgstr "Dùng gì để ghi hình?"
+
+msgid "The graphics card is best: the game hardly notices."
+msgstr "Tốt nhất là card đồ họa: trò chơi hầu như không bị ảnh hưởng."
+
+msgid "Skip this step"
+msgstr "Bỏ qua bước này"
+
+msgid "Ready. Recording is done by: {}."
+msgstr "Sẵn sàng. Ghi hình bằng: {}."
+
+msgid "The graphics card in this computer cannot record video right now. A newer driver may help."
+msgstr "Card đồ họa của máy tính này hiện không ghi được video. Trình điều khiển mới hơn có thể giúp ích."
+
+msgid "Checking the graphics card. This takes a few seconds."
+msgstr "Đang kiểm tra card đồ họa. Việc này mất vài giây."
+
+msgid "Check"
+msgstr "Kiểm tra"
+
+msgid "Your first clip is saved"
+msgstr "Clip đầu tiên của bạn đã được lưu"
+
+msgid "Save a test clip"
+msgstr "Lưu một clip thử"
+
+msgid "Recording starts by itself when you start a game. A closed window hides next to the clock."
+msgstr "Việc ghi hình tự bắt đầu khi bạn mở trò chơi. Cửa sổ đã đóng sẽ ẩn bên cạnh đồng hồ."
+
+msgid "The test records a few seconds of what is on the screen now. You can delete the clip later."
+msgstr "Lần thử sẽ ghi vài giây những gì đang có trên màn hình. Sau đó bạn có thể xóa clip."
+
+msgid "Finish"
+msgstr "Hoàn tất"
+
+msgid "Skip the test"
+msgstr "Bỏ qua lần thử"
+
+msgid "Recording starts when you press the button."
+msgstr "Việc ghi hình bắt đầu khi bạn nhấn nút."
+
+msgid "Recording. A few more seconds."
+msgstr "Đang ghi hình. Thêm vài giây nữa."
+
+msgid "Now press {} or “Save clip”."
+msgstr "Bây giờ hãy nhấn {} hoặc “Lưu clip”."
+
+msgid "Now press “Save clip”."
+msgstr "Bây giờ hãy nhấn “Lưu clip”."
+
+msgid "Saving."
+msgstr "Đang lưu."
+
+msgid "The clip is in the library."
+msgstr "Clip đã có trong thư viện."
+
+msgid "Start the test"
+msgstr "Bắt đầu thử"
+
+msgid "Watch the clip"
+msgstr "Xem clip"
+
+msgid "Preparing the file. It is copied by itself."
+msgstr "Đang chuẩn bị tệp. Tệp sẽ tự được sao chép."
+
+msgid "Recording unavailable"
+msgstr "Không ghi hình được"
+
+msgid "Copy picture"
+msgstr "Sao chép ảnh"
+
+msgid "Copy link"
+msgstr "Sao chép liên kết"
+
+msgid "Upload and copy link"
+msgstr "Tải lên và sao chép liên kết"
+
+msgid "On the disk"
+msgstr "Trên ổ đĩa"
+
+msgid "{now} of {all} s, {size}"
+msgstr "{now} / {all} giây, {size}"
+
+msgid "Saving the clip"
+msgstr "Đang lưu clip"
+
+msgid "Selected: {items}"
+msgstr "Đã chọn: {items}"
+
+msgid "All games"
+msgstr "Tất cả trò chơi"
+
+msgid "All time"
+msgstr "Mọi lúc"
+
+msgid "Today"
+msgstr "Hôm nay"
+
+msgid "Last 7 days"
+msgstr "7 ngày qua"
+
+msgid "Last 30 days"
+msgstr "30 ngày qua"
+
+msgid "Oldest"
+msgstr "Cũ nhất"
+
+msgid "Longest"
+msgstr "Dài nhất"
+
+msgid "Largest"
+msgstr "Lớn nhất"
+
+msgid "Picture copied. Paste it with Ctrl+V."
+msgstr "Đã sao chép ảnh. Dán bằng Ctrl+V."
+
+msgid "Clip saved: {title}"
+msgstr "Đã lưu clip: {title}"
+
+msgid "Link copied. Paste it in a chat."
+msgstr "Đã sao chép liên kết. Dán vào cuộc trò chuyện."
+
+msgid "Game detected: {game}"
+msgstr "Đã phát hiện trò chơi: {game}"
+
+msgid "Clip not saved: {why}"
+msgstr "Chưa lưu được clip: {why}"
+
+msgid "Screenshot moved to the trash."
+msgstr "Đã chuyển ảnh chụp vào thùng rác."
+
+msgid "Clip moved to the trash."
+msgstr "Đã chuyển clip vào thùng rác."
+
+msgid "Moved to the trash: {items}."
+msgstr "Đã chuyển vào thùng rác: {items}."
+
+msgid "Recording stopped: {why}"
+msgstr "Đã dừng ghi hình: {why}"
+
+msgid "Screenshot saved: {title}"
+msgstr "Đã lưu ảnh chụp màn hình: {title}"
+
+msgid "Screenshot not saved: {why}"
+msgstr "Chưa lưu được ảnh chụp màn hình: {why}"
+
+msgid "Long recording started."
+msgstr "Đã bắt đầu bản ghi dài."
+
+msgid "Marker added: {time}."
+msgstr "Đã thêm đánh dấu: {time}."
+
+msgid "The recording ended, because the disk is running out of space."
+msgstr "Bản ghi đã kết thúc vì ổ đĩa sắp hết dung lượng."
+
+msgid "Recording saved: {title}"
+msgstr "Đã lưu bản ghi: {title}"
+
+msgid "File copied. Paste it in a chat with Ctrl+V."
+msgstr "Đã sao chép tệp. Dán vào cuộc trò chuyện bằng Ctrl+V."
+
+msgid "See the details in MedalCraft"
+msgstr "Xem chi tiết trong MedalCraft"
+
+msgid "saves the last {seconds} s of the whole screen"
+msgstr "lưu {seconds} giây gần nhất của toàn bộ màn hình"
+
+msgid "saves the last {seconds} s"
+msgstr "lưu {seconds} giây gần nhất"
+
+msgid "Recording is off"
+msgstr "Đang tắt ghi hình"
+
+msgid "Starting the recording…"
+msgstr "Đang bắt đầu ghi hình…"
+
+msgid "Recording: {game}"
+msgstr "Đang ghi hình: {game}"
+
+msgid "Recording is on"
+msgstr "Đã bật ghi hình"
+
+msgid "Whole screen"
+msgstr "Toàn bộ màn hình"
+
+msgid "Recording the game"
+msgstr "Đang ghi hình trò chơi"
+
+msgid "Recording does not work"
+msgstr "Không ghi hình được"
+
+msgid "Clip saved, {time}"
+msgstr "Đã lưu clip, {time}"
+
+msgid "It is in the Library"
+msgstr "Có trong Thư viện"
+
+msgid "Clip not saved"
+msgstr "Chưa lưu được clip"
+
+msgid "Long recording started"
+msgstr "Đã bắt đầu bản ghi dài"
+
+msgid "Stop it in MedalCraft"
+msgstr "Dừng lại trong MedalCraft"
+
+msgid "stops the recording"
+msgstr "dừng bản ghi"
+
+msgid "Long recording finished"
+msgstr "Đã kết thúc bản ghi dài"
+
+msgid "It will be in the Library"
+msgstr "Sẽ có trong Thư viện"
+
+msgid "Long recording interrupted"
+msgstr "Bản ghi dài bị gián đoạn"
+
+msgid "Marker added"
+msgstr "Đã thêm đánh dấu"
+
+msgid "Marker not added"
+msgstr "Chưa thêm được đánh dấu"
+
+msgid "Start a long recording first"
+msgstr "Hãy bắt đầu một bản ghi dài trước"
+
+msgid "Long recording does not work"
+msgstr "Không ghi được bản ghi dài"
+
+msgid "Screenshot saved"
+msgstr "Đã lưu ảnh chụp màn hình"
+
+msgid "Screenshot not saved"
+msgstr "Chưa lưu được ảnh chụp màn hình"
+
+msgid "Is this a game? {program}"
+msgstr "Đây có phải là trò chơi không? {program}"
+
+msgid "Answer in MedalCraft"
+msgstr "Trả lời trong MedalCraft"
+
+msgid "The disk is running out of space"
+msgstr "Ổ đĩa sắp hết dung lượng"
+
+msgid "Automatic"
+msgstr "Tự động"
+
+msgid "Not saved: {why}"
+msgstr "Chưa lưu được: {why}"
+
+msgid "The clip folder takes {size}."
+msgstr "Thư mục clip chiếm {size}."
+
+msgid "Settings saved."
+msgstr "Đã lưu cài đặt."
+
+msgid "Needs Windows 11 or Server 2022."
+msgstr "Cần Windows 11 hoặc Server 2022."
+
+msgid "{display}, main"
+msgstr "{display}, chính"
+
+msgid "Desktop"
+msgstr "Màn hình nền"
+
+msgid "{n} clip"
+msgid_plural "{n} clips"
+msgstr[0] "{n} clip"
+
+msgid "{n} screenshot"
+msgid_plural "{n} screenshots"
+msgstr[0] "{n} ảnh chụp"
+
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} mục"
+
+msgctxt "after"
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} ngày"
+
+msgid "Free: {free} of {all}."
+msgstr "Còn trống: {free} / {all}."
+
+msgid "New clips may not be saved."
+msgstr "Clip mới có thể không lưu được."
+
+msgid "Only {free} left on the disk."
+msgstr "Ổ đĩa chỉ còn {free}."
+
+msgid "With the current settings this is enough for about {minutes} min of recording."
+msgstr "Với cài đặt hiện tại, chừng này đủ cho khoảng {minutes} phút ghi hình."
+
+msgid "With the current settings this is enough for about {hours} h of recording."
+msgstr "Với cài đặt hiện tại, chừng này đủ cho khoảng {hours} giờ ghi hình."
+
+msgid "Clips in the trash are deleted permanently after {time}."
+msgstr "Clip trong thùng rác bị xóa vĩnh viễn sau {time}."
+
+msgid "Clips in the trash stay on the disk until you delete them permanently."
+msgstr "Clip trong thùng rác vẫn nằm trên ổ đĩa cho đến khi bạn xóa vĩnh viễn."
+
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] "{n} rãnh âm thanh"
+
+msgid "The shortcut {hotkey} is used by another program."
+msgstr "Phím tắt {hotkey} đang được chương trình khác dùng."
+
+msgid "The shortcut {hotkey} does not work: {why}"
+msgstr "Phím tắt {hotkey} không hoạt động: {why}"
+
+msgid "The shortcut does not work: {why}"
+msgstr "Phím tắt không hoạt động: {why}"
+
+msgid "Yesterday"
+msgstr "Hôm qua"
+
+msgctxt "date"
+msgid "{month} {day}"
+msgstr "{day} {month}"
+
+msgctxt "date"
+msgid "{month} {day}, {year}"
+msgstr "{day} {month}, {year}"
+
+msgctxt "date"
+msgid "January"
+msgstr "tháng 1"
+
+msgctxt "date"
+msgid "February"
+msgstr "tháng 2"
+
+msgctxt "date"
+msgid "March"
+msgstr "tháng 3"
+
+msgctxt "date"
+msgid "April"
+msgstr "tháng 4"
+
+msgctxt "date"
+msgid "May"
+msgstr "tháng 5"
+
+msgctxt "date"
+msgid "June"
+msgstr "tháng 6"
+
+msgctxt "date"
+msgid "July"
+msgstr "tháng 7"
+
+msgctxt "date"
+msgid "August"
+msgstr "tháng 8"
+
+msgctxt "date"
+msgid "September"
+msgstr "tháng 9"
+
+msgctxt "date"
+msgid "October"
+msgstr "tháng 10"
+
+msgctxt "date"
+msgid "November"
+msgstr "tháng 11"
+
+msgctxt "date"
+msgid "December"
+msgstr "tháng 12"
+
+msgid "yesterday {time}"
+msgstr "hôm qua {time}"
+
+msgctxt "short date"
+msgid "{month}/{day}/{year}"
+msgstr "{day}/{month}/{year}"
+
+msgid "The clip folder is unavailable. Check that the disk is connected."
+msgstr "Thư mục clip không khả dụng. Hãy kiểm tra xem ổ đĩa đã được kết nối chưa."
+
+msgid "There is not enough disk space."
+msgstr "Không đủ dung lượng ổ đĩa."
+
+msgid "Recording did not start: {why}"
+msgstr "Chưa bắt đầu ghi hình được: {why}"
+
+msgid "This clip is no longer in memory."
+msgstr "Clip này không còn trong bộ nhớ."
+
+msgid "Recording without sound: {why}"
+msgstr "Đang ghi không có âm thanh: {why}"
+
+msgid "The disk or folder is unavailable."
+msgstr "Ổ đĩa hoặc thư mục không khả dụng."
+
+msgid "There is no picture to save. The game window may be minimized."
+msgstr "Không có hình ảnh để lưu. Có thể cửa sổ trò chơi đang được thu nhỏ."
+
+msgid "Nothing is being recorded now."
+msgstr "Hiện không ghi gì cả."
+
+msgid "The file is damaged or has no video."
+msgstr "Tệp bị hỏng hoặc không có video."
+
+msgid "This clip is no longer on the disk."
+msgstr "Clip này không còn trên ổ đĩa."
+
+msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
+msgstr "Thiếu FFmpeg. Hãy chọn nó trong Cài đặt → Chẩn đoán."
+
+msgid "There is no access to the file or folder."
+msgstr "Không có quyền truy cập tệp hoặc thư mục."
+
+msgid "The file is used by another program."
+msgstr "Tệp đang được chương trình khác dùng."
+
+msgid "The disk is read-only."
+msgstr "Ổ đĩa chỉ cho phép đọc."
+
+msgid "Not recording"
+msgstr "Không ghi hình"
+
+msgid "Waiting for a game"
+msgstr "Đang chờ trò chơi"
+
+msgid "Starting the recording"
+msgstr "Đang bắt đầu ghi hình"
+
+msgid "Stopping the recording"
+msgstr "Đang dừng ghi hình"
+
+msgid "Recording does not work: {why}"
+msgstr "Không ghi hình được: {why}"
+
+msgid "{state}, long recording in progress"
+msgstr "{state}, đang có bản ghi dài"
+
+msgid "Step {step} of {all}"
+msgstr "Bước {step} / {all}"
+
+msgid "Start a game. {hotkey} saves its last moments."
+msgstr "Hãy mở một trò chơi. {hotkey} sẽ lưu những khoảnh khắc gần nhất."

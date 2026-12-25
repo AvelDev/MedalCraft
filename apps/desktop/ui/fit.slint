@@ -20,13 +20,13 @@ export component SizeChoice inherits VerticalLayout {
     changed tracks => { Fit.changed(self.tracks); }
     init => { Fit.changed(self.tracks); }
     Txt {
-        text: "Rozmiar pliku";
+        text: @tr("File size");
         font-size: 13px;
         color: T.tx2;
     }
     Seg {
-        title: "Rozmiar pliku";
-        model: ["Bez limitu", "10 MB", "25 MB", "50 MB"];
+        title: @tr("File size");
+        model: [@tr("No limit"), "10 MB", "25 MB", "50 MB"];
         index <=> Fit.limit;
         picked => { Fit.changed(root.tracks); }
     }
@@ -37,7 +37,7 @@ export component SizeChoice inherits VerticalLayout {
         wrap: word-wrap;
     }
     if Fit.too-long && App.view != "editor": Btn {
-        text: "Przytnij klip";
+        text: @tr("Trim the clip");
         icon: Icons.scissors;
         clicked => { App.act("trim-subject", ""); }
     }

@@ -15,7 +15,7 @@ component Picker inherits Rectangle {
     Txt {
         x: 24px;
         y: 20px;
-        text: "Edytor";
+        text: @tr("Editor");
         font-size: 22px;
         font-weight: 600;
         height: 32px;
@@ -23,7 +23,7 @@ component Picker inherits Rectangle {
     Txt {
         x: 24px;
         y: 58px;
-        text: "Wybierz klip do przycięcia albo wczytaj plik z dysku.";
+        text: @tr("Choose a clip to trim or open a file from the disk.");
         color: T.tx2;
         height: 24px;
     }
@@ -40,7 +40,7 @@ component Picker inherits Rectangle {
             width: root.cell;
             height: root.line - 18px;
             radius: T.r2;
-            label: "Importuj wideo";
+            label: @tr("Import a video");
             clicked => { App.import(); }
             Rectangle {
                 border-radius: T.r2;
@@ -59,7 +59,7 @@ component Picker inherits Rectangle {
                     }
                 }
                 Txt {
-                    text: "Importuj wideo";
+                    text: @tr("Import a video");
                     font-weight: 600;
                     horizontal-alignment: center;
                 }
@@ -199,10 +199,10 @@ global Sounds {
         return sound == 0 ? Icons.gamepad-2 : sound == 1 ? Icons.message-circle : Icons.mic;
     }
     public pure function name(sound: int) -> string {
-        return sound == 0 ? "Gra" : sound == 1 ? "Rozmowa" : "Mikrofon";
+        return sound == 0 ? @tr("Game") : sound == 1 ? @tr("Voice chat") : @tr("Microphone");
     }
     public pure function percent(volume: float) -> string {
-        return volume == 0 ? "cisza" : round(volume) + "%";
+        return volume == 0 ? @tr("silence") : round(volume) + "%";
     }
 }
 
@@ -210,10 +210,10 @@ component PartTool inherits VerticalLayout {
     in-out property <VolumeItem> item;
     spacing: 10px;
     Labeled {
-        text: "Głośność fragmentu";
+        text: @tr("Volume of the part");
         value: Sounds.percent(root.item.volume);
         Slide {
-            label: "Głośność fragmentu";
+            label: @tr("Volume of the part");
             maximum: 150;
             step: 5;
             value <=> root.item.volume;
@@ -222,10 +222,10 @@ component PartTool inherits VerticalLayout {
         }
     }
     Labeled {
-        text: "Początek";
+        text: @tr("Start");
         value: Player.clock(root.item.start);
         Slide {
-            label: "Początek fragmentu";
+            label: @tr("Start of the part");
             maximum: Edit.duration;
             step: 0.1;
             value <=> root.item.start;
@@ -234,10 +234,10 @@ component PartTool inherits VerticalLayout {
         }
     }
     Labeled {
-        text: "Koniec";
+        text: @tr("End");
         value: Player.clock(root.item.end);
         Slide {
-            label: "Koniec fragmentu";
+            label: @tr("End of the part");
             maximum: Edit.duration;
             step: 0.1;
             value <=> root.item.end;
@@ -246,13 +246,13 @@ component PartTool inherits VerticalLayout {
         }
     }
     Btn {
-        text: "Gotowe";
+        text: @tr("Done");
         clicked => { Edit.part = -1; }
     }
     Btn {
         kind: "danger";
-        text: "Usuń fragment";
-        tip: "Klawisz Delete";
+        text: @tr("Remove the part");
+        tip: @tr("Delete key");
         icon: Icons.trash-2;
         clicked => { Edit.remove-part(); }
     }
@@ -262,12 +262,12 @@ component SoundTool inherits VerticalLayout {
     property <bool> marked: Edit.pick-end > Edit.pick-start;
     property <int> sound: Edit.lane < Edit.lanes.length ? Edit.lanes[Edit.lane].sound : -1;
     spacing: 10px;
-    Head { text: "Dźwięk"; }
-    if Edit.lanes.length == 0: Note { text: "Ten klip nie ma dźwięku."; }
+    Head { text: @tr("Audio"); }
+    if Edit.lanes.length == 0: Note { text: @tr("This clip has no sound."); }
     if Edit.lanes.length > 0 && Edit.part < 0: VerticalLayout {
         spacing: 10px;
         if Edit.lanes.length > 1: Seg {
-            title: "Ścieżka";
+            title: @tr("Track");
             model: Edit.lanes.length == 2 ? [Edit.lanes[0].name, Edit.lanes[1].name] : [Edit.lanes[0].name, Edit.lanes[1].name, Edit.lanes[2].name];
             index <=> Edit.lane;
             picked => {
@@ -275,20 +275,20 @@ component SoundTool inherits VerticalLayout {
             }
         }
         Note {
-            text: root.marked ? "Zaznaczono " + Player.clock(Edit.pick-start) + " – " + Player.clock(Edit.pick-end) + ". Wybierz głośność tego miejsca." : "Zaznacz miejsce, przeciągając po pasku dźwięku. Bez zaznaczenia zmiana obejmie 2 s od głowicy.";
+            text: root.marked ? @tr("Selected {0} – {1}. Choose the volume of this part.", Player.clock(Edit.pick-start), Player.clock(Edit.pick-end)) : @tr("Drag along an audio lane to select a part. Without a selection the change covers 2 s from the playhead.");
         }
         HorizontalLayout {
             spacing: 8px;
             Btn {
                 horizontal-stretch: 1;
-                text: "Wycisz";
-                tip: "Cisza w tym miejscu";
+                text: @tr("Mute");
+                tip: @tr("Silence in this part");
                 clicked => { Edit.add-part(0); }
             }
             Btn {
                 horizontal-stretch: 1;
-                text: "Ścisz";
-                tip: "30% głośności w tym miejscu";
+                text: @tr("Turn down");
+                tip: @tr("30% volume in this part");
                 clicked => { Edit.add-part(30); }
             }
         }
@@ -298,12 +298,12 @@ component SoundTool inherits VerticalLayout {
             if p.sound == root.sound: Btn {
                 small: true;
                 text: Player.clock(p.start) + " – " + Player.clock(p.end) + ", " + Sounds.percent(p.volume);
-                tip: "Zmień ten fragment";
+                tip: @tr("Edit this part");
                 clicked => { Edit.part = i; }
             }
             }
         }
-        if Edit.no-voice: Note { text: "W tym nagraniu nikt nie rozmawiał, więc nie ma paska rozmowy."; }
+        if Edit.no-voice: Note { text: @tr("Nobody talked in this recording, so there is no voice chat lane."); }
     }
     VerticalLayout {
         for p[i] in Edit.parts: VerticalLayout {
@@ -324,11 +324,11 @@ component Tools inherits Rectangle {
             spacing: 10px;
             if Edit.tool == "trim": VerticalLayout {
                 spacing: 10px;
-                Head { text: "Przytnij"; }
-                Note { text: "Przeciągnij fioletowe uchwyty na osi czasu albo ustaw głowicę i użyj przycisków."; }
+                Head { text: @tr("Trim"); }
+                Note { text: @tr("Drag the violet handles on the timeline, or place the playhead and use the buttons."); }
                 HorizontalLayout {
                     spacing: 8px;
-                    for t[i] in ["Początek", "Koniec"]: Rectangle {
+                    for t[i] in [@tr("Start"), @tr("End")]: Rectangle {
                         height: 54px;
                         horizontal-stretch: 1;
                         border-radius: T.r;
@@ -349,10 +349,10 @@ component Tools inherits Rectangle {
                     }
                 }
                 Labeled {
-                    text: "Prędkość";
+                    text: @tr("Speed");
                     Seg {
                         width: 100%;
-                        title: "Prędkość";
+                        title: @tr("Speed");
                         tight: true;
                         model: ["0,25×", "0,5×", "1×", "1,5×", "2×"];
                         index <=> Edit.speed;
@@ -360,33 +360,33 @@ component Tools inherits Rectangle {
                     }
                 }
                 if Edit.duration > 10: Btn {
-                    text: "Ostatnie 10 s";
+                    text: @tr("Last 10 s");
                     clicked => { Edit.last(10); }
                 }
                 if Edit.duration > 15: Btn {
-                    text: "Ostatnie 15 s";
+                    text: @tr("Last 15 s");
                     clicked => { Edit.last(15); }
                 }
                 if Edit.duration > 30: Btn {
-                    text: "Ostatnie 30 s";
+                    text: @tr("Last 30 s");
                     clicked => { Edit.last(30); }
                 }
                 Btn {
-                    text: "Cały klip";
+                    text: @tr("Whole clip");
                     clicked => { Edit.whole(); }
                 }
             }
             if Edit.tool == "crop": VerticalLayout {
                 spacing: 10px;
-                Head { text: "Kadr"; }
-                Note { text: Edit.ratio == 0 ? "Wybierz proporcje. Kadr przesuniesz na podglądzie." : "Przeciągnij jasny kadr na podglądzie albo użyj suwaka."; }
+                Head { text: @tr("Crop"); }
+                Note { text: Edit.ratio == 0 ? @tr("Choose the aspect ratio. You can move the crop in the preview.") : @tr("Drag the bright area in the preview or use the slider."); }
                 for row in 2: HorizontalLayout {
                     spacing: 8px;
                     for col in 2: RatioTile {
                         property <int> n: row * 2 + col;
                         horizontal-stretch: 1;
-                        name: ["Oryginał", "9:16", "1:1", "4:5"][n];
-                        use: ["YouTube", "Shorts, TikTok", "Kwadrat", "Instagram"][n];
+                        name: [@tr("Original"), "9:16", "1:1", "4:5"][n];
+                        use: ["YouTube", "Shorts, TikTok", @tr("Square"), "Instagram"][n];
                         aspect: n == 0 ? Edit.source-aspect : n == 1 ? 0.5625 : n == 2 ? 1 : 0.8;
                         checked: Edit.ratio == n;
                         clicked => {
@@ -396,9 +396,9 @@ component Tools inherits Rectangle {
                     }
                 }
                 if Edit.ratio != 0: Labeled {
-                    text: "Położenie kadru";
+                    text: @tr("Position of the crop");
                     Slide {
-                        label: "Położenie kadru";
+                        label: @tr("Position of the crop");
                         value <=> Edit.pan;
                         released => { Edit.commit(); }
                     }
@@ -406,19 +406,19 @@ component Tools inherits Rectangle {
             }
             if Edit.tool == "text": VerticalLayout {
                 spacing: 10px;
-                Head { text: "Tekst"; }
+                Head { text: @tr("Text"); }
                 Btn {
                     kind: "pri";
-                    text: "Dodaj tekst";
+                    text: @tr("Add text");
                     icon: Icons.plus;
                     clicked => { Edit.add-text(); }
                 }
-                if Edit.selected < 0: Note { text: "Napis pojawi się na środku kadru. Potem przeciągnij go w dowolne miejsce."; }
+                if Edit.selected < 0: Note { text: @tr("The text appears in the middle of the picture. Then drag it wherever you like."); }
                 if Edit.selected >= 0: VerticalLayout {
                     spacing: 10px;
                     Field {
-                        label: "Treść napisu";
-                        placeholder: "Treść napisu";
+                        label: @tr("Your text");
+                        placeholder: @tr("Your text");
                         escaped => { App.release-focus(); }
                         text: Edit.texts[Edit.selected].text;
                         edited(t) => {
@@ -428,9 +428,9 @@ component Tools inherits Rectangle {
                         accepted => { Edit.commit(); }
                     }
                     Labeled {
-                        text: "Rozmiar";
+                        text: @tr("Size");
                         Slide {
-                            label: "Rozmiar";
+                            label: @tr("Size");
                             minimum: 4;
                             maximum: 18;
                             value: Edit.texts[Edit.selected].size;
@@ -439,7 +439,7 @@ component Tools inherits Rectangle {
                         }
                     }
                     Seg {
-                        model: ["Cień", "Tło", "Obrys"];
+                        model: [@tr("Shadow"), @tr("Background"), @tr("Outline")];
                         index: Edit.texts[Edit.selected].style;
                         picked(i) => {
                             Edit.texts[Edit.selected].style = i;
@@ -456,7 +456,7 @@ component Tools inherits Rectangle {
                             checkable: true;
                             accessible-role: checkbox;
                             checked: Edit.texts[Edit.selected].color == c;
-                            label: "Kolor: " + ["biały", "żółty", "czerwony", "zielony", "fioletowy"][i];
+                            label: [@tr("Color: white"), @tr("Color: yellow"), @tr("Color: red"), @tr("Color: green"), @tr("Color: violet")][i];
                             clicked => {
                                 Edit.texts[Edit.selected].color = c;
                                 Edit.commit();
@@ -474,10 +474,10 @@ component Tools inherits Rectangle {
                             }
                         }
                     }
-                    Note { text: "Czas wyświetlania zmienisz blokiem na osi czasu."; }
+                    Note { text: @tr("Change when it is shown with its block on the timeline."); }
                     Btn {
                         kind: "danger";
-                        text: "Usuń tekst";
+                        text: @tr("Remove the text");
                         icon: Icons.trash-2;
                         clicked => { Edit.remove-text(); }
                     }
@@ -486,17 +486,17 @@ component Tools inherits Rectangle {
             if Edit.tool == "sound": SoundTool { }
             if Edit.tool == "filter": VerticalLayout {
                 spacing: 10px;
-                Head { text: "Filtry"; }
-                for name[i] in ["Bez filtra", "Wyrazisty", "Spokojny", "Jasny", "Czarno-biały"]: Btn {
+                Head { text: @tr("Filters"); }
+                for name[i] in [@tr("No filter"), @tr("Vivid"), @tr("Calm"), @tr("Bright"), @tr("Black and white")]: Btn {
                     text: name;
                     small: true;
                     clicked => { Edit.preset(i); }
                 }
                 Labeled {
-                    text: "Jasność";
+                    text: @tr("Brightness");
                     value: Edit.brightness + "%";
                     Slide {
-                        label: "Jasność";
+                        label: @tr("Brightness");
                         minimum: 50;
                         maximum: 150;
                         value <=> Edit.brightness;
@@ -504,10 +504,10 @@ component Tools inherits Rectangle {
                     }
                 }
                 Labeled {
-                    text: "Kontrast";
+                    text: @tr("Contrast");
                     value: Edit.contrast + "%";
                     Slide {
-                        label: "Kontrast";
+                        label: @tr("Contrast");
                         minimum: 50;
                         maximum: 150;
                         value <=> Edit.contrast;
@@ -515,10 +515,10 @@ component Tools inherits Rectangle {
                     }
                 }
                 Labeled {
-                    text: "Nasycenie";
+                    text: @tr("Saturation");
                     value: Edit.saturation + "%";
                     Slide {
-                        label: "Nasycenie";
+                        label: @tr("Saturation");
                         maximum: 200;
                         value <=> Edit.saturation;
                         released => { Edit.commit(); }
@@ -687,7 +687,7 @@ component Lane inherits Rectangle {
                 size: 30px;
                 icon-size: 16px;
                 icon: root.quiet ? Icons.volume-x : Edit.lanes.length == 1 ? Icons.volume-2 : Sounds.icon(root.item.sound);
-                tip: (root.item.muted ? "Włącz: " : "Wycisz: ") + root.item.name;
+                tip: root.item.muted ? @tr("Unmute: {}", root.item.name) : @tr("Mute: {}", root.item.name);
                 clicked => {
                     // The other tracks come back too: what is seen is what is heard.
                     if (Edit.solo >= 0) {
@@ -708,7 +708,7 @@ component Lane inherits Rectangle {
                 color: root.quiet ? T.tx3 : T.tx;
             }
             slide := Slide {
-                label: "Głośność: " + root.item.name;
+                label: @tr("Volume: {}", root.item.name);
                 maximum: 150;
                 step: 5;
                 value <=> root.item.volume;
@@ -729,7 +729,7 @@ component Lane inherits Rectangle {
                 accessible-role: checkbox;
                 checked: Edit.solo == root.item.sound;
                 tint: self.checked ? T.pri-tx : T.tx2;
-                tip: "Tylko ta ścieżka: " + root.item.name;
+                tip: @tr("Only this track: {}", root.item.name);
                 clicked => {
                     Edit.solo = self.checked ? -1 : root.item.sound;
                     Edit.commit();
@@ -914,7 +914,7 @@ component TextBlock inherits TouchArea {
             width: parent.width - 12px;
             height: 100%;
             font-size: 12px;
-            text: root.item.text == "" ? "Pusty tekst" : root.item.text;
+            text: root.item.text == "" ? @tr("Empty text") : root.item.text;
         }
     }
 }
@@ -970,14 +970,14 @@ component Timeline inherits Rectangle {
         spacing: 8px;
         Btn {
             small: true;
-            text: "Początek tutaj";
-            tip: "Klawisz I";
+            text: @tr("Start here");
+            tip: @tr("I key");
             clicked => { Edit.set-start-here(); }
         }
         Btn {
             small: true;
-            text: "Koniec tutaj";
-            tip: "Klawisz O";
+            text: @tr("End here");
+            tip: @tr("O key");
             clicked => { Edit.set-end-here(); }
         }
         Txt {
@@ -988,20 +988,20 @@ component Timeline inherits Rectangle {
         }
         if Marks.at.length > 0: MarkClip {
             small: true;
-            text: "Wokół znacznika";
+            text: @tr("Around the marker");
         }
         if Marks.at.length > 0: MarkJumps { size: 30px; }
         IconBtn {
             size: 30px;
             icon: Icons.zoom-out;
-            tip: "Oddal";
+            tip: @tr("Zoom out");
             enabled: root.zoom > 1;
             clicked => { root.set-zoom(root.zoom / 1.5); }
         }
         IconBtn {
             size: 30px;
             icon: Icons.zoom-in;
-            tip: "Przybliż";
+            tip: @tr("Zoom in");
             enabled: root.zoom < root.max-zoom;
             clicked => { root.set-zoom(root.zoom * 1.5); }
         }
@@ -1023,7 +1023,7 @@ component Timeline inherits Rectangle {
             }
         }
         Txt {
-            text: "Wideo";
+            text: @tr("Video");
             font-size: 12.5px;
         }
     }
@@ -1043,7 +1043,7 @@ component Timeline inherits Rectangle {
             }
         }
         Txt {
-            text: "Tekst";
+            text: @tr("Text");
             font-size: 12.5px;
         }
     }
@@ -1184,7 +1184,7 @@ component Timeline inherits Rectangle {
                 length: Edit.duration;
             }
             Handle {
-                label: "Początek przycięcia";
+                label: @tr("Start of the trim");
                 x: Edit.start / Edit.duration * root.lane - 14px;
                 y: 20px;
                 height: 58px;
@@ -1197,7 +1197,7 @@ component Timeline inherits Rectangle {
                 done => { Edit.commit(); }
             }
             Handle {
-                label: "Koniec przycięcia";
+                label: @tr("End of the trim");
                 right: true;
                 x: Edit.end / Edit.duration * root.lane - 2px;
                 y: 20px;
@@ -1241,7 +1241,7 @@ export component EditorView inherits Rectangle {
             spacing: 6px;
             IconBtn {
                 icon: Icons.chevron-left;
-                tip: "Wróć";
+                tip: @tr("Go back");
                 clicked => { App.back(); }
             }
             Txt {
@@ -1252,36 +1252,36 @@ export component EditorView inherits Rectangle {
             }
             IconBtn {
                 icon: Icons.undo-2;
-                tip: "Cofnij, Ctrl+Z";
+                tip: @tr("Undo, Ctrl+Z");
                 enabled: Edit.can-undo;
                 clicked => { Edit.undo(); }
             }
             IconBtn {
                 icon: Icons.redo-2;
-                tip: "Ponów, Ctrl+Y";
+                tip: @tr("Redo, Ctrl+Y");
                 enabled: Edit.can-redo;
                 clicked => { Edit.redo(); }
             }
             Rectangle { width: 4px; }
             if root.width <= 1000px: IconBtn {
                 icon: Icons.plus;
-                tip: "Zapisz jako nowy klip";
+                tip: @tr("Save as a new clip");
                 clicked => { Edit.finish("copy"); }
             }
             if root.width > 1000px: Btn {
                 kind: "ghost";
-                text: "Zapisz jako nowy klip";
+                text: @tr("Save as a new clip");
                 clicked => { Edit.finish("copy"); }
             }
             IconBtn {
                 icon: Icons.gauge;
-                tip: "Zapisz i kopiuj z limitem rozmiaru";
+                tip: @tr("Save and copy with a size limit");
                 clicked => { App.act("fit", Edit.clip-id); }
             }
             Btn {
-                text: "Zapisz";
+                text: @tr("Save");
                 enabled: Edit.dirty;
-                tip: "Oryginał zostaje bez zmian";
+                tip: @tr("The original stays unchanged");
                 clicked => { Edit.finish("save"); }
             }
             Btn {
@@ -1300,11 +1300,11 @@ export component EditorView inherits Rectangle {
                     spacing: 4px;
                     alignment: start;
                     for t in [
-                        { id: "trim", text: "Przytnij", icon: Icons.scissors },
-                        { id: "crop", text: "Kadr", icon: Icons.crop },
-                        { id: "text", text: "Tekst", icon: Icons.type },
-                        { id: "sound", text: "Dźwięk", icon: Icons.volume-2 },
-                        { id: "filter", text: "Filtry", icon: Icons.sliders-horizontal },
+                        { id: "trim", text: @tr("Trim"), icon: Icons.scissors },
+                        { id: "crop", text: @tr("Crop"), icon: Icons.crop },
+                        { id: "text", text: @tr("Text"), icon: Icons.type },
+                        { id: "sound", text: @tr("Audio"), icon: Icons.volume-2 },
+                        { id: "filter", text: @tr("Filters"), icon: Icons.sliders-horizontal },
                     ]: ToolTab {
                         text: t.text;
                         icon: t.icon;
@@ -1344,30 +1344,30 @@ export component EditorView inherits Rectangle {
                     Rectangle { horizontal-stretch: 1; }
                     IconBtn {
                         icon: Icons.step-back;
-                        tip: "Klatka wstecz, ←";
+                        tip: @tr("Previous frame, ←");
                         clicked => { Player.step(-1); }
                     }
                     IconBtn {
                         icon: Player.playing ? Icons.pause-fill : Icons.play-fill;
                         tint: T.tx;
-                        tip: Player.playing ? "Pauza, spacja" : "Odtwórz, spacja";
+                        tip: Player.playing ? @tr("Pause, space bar") : @tr("Play, space bar");
                         clicked => { Player.toggle(); }
                     }
                     IconBtn {
                         icon: Icons.step-forward;
-                        tip: "Klatka naprzód, →";
+                        tip: @tr("Next frame, →");
                         clicked => { Player.step(1); }
                     }
                     Rectangle { horizontal-stretch: 1; }
                     IconBtn {
                         icon: Icons.camera;
-                        tip: "Zapisz tę klatkę jako zrzut, S";
+                        tip: @tr("Save this frame as a screenshot, S");
                         clicked => { App.act("frame", ""); }
                     }
                     Btn {
                         kind: "ghost";
                         text: "GIF";
-                        tip: "Zapisz i kopiuj kilka sekund jako GIF, G";
+                        tip: @tr("Save and copy a few seconds as a GIF, G");
                         clicked => { App.act("gif", ""); }
                     }
                     Volume { }

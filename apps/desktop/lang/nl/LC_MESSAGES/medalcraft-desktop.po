@@ -1,0 +1,1315 @@
+msgid ""
+msgstr ""
+"Language: nl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n!=1;\n"
+
+msgid "Account"
+msgstr "Account"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Try again"
+msgstr "Opnieuw proberen"
+
+msgid "Choose"
+msgstr "Kiezen"
+
+msgid "Remove"
+msgstr "Verwijderen"
+
+msgid "Change"
+msgstr "Wijzigen"
+
+msgid "Save the file"
+msgstr "Bestand opslaan"
+
+msgid "Home"
+msgstr "Start"
+
+msgid "Library"
+msgstr "Bibliotheek"
+
+msgid "Editor"
+msgstr "Editor"
+
+msgid "Friends"
+msgstr "Vrienden"
+
+msgid "Settings"
+msgstr "Instellingen"
+
+msgid "Game: {}"
+msgstr "Spel: {}"
+
+msgid "This is not a game"
+msgstr "Dit is geen spel"
+
+msgid "Buffer: {}"
+msgstr "Buffer: {}"
+
+msgid "Stop recording"
+msgstr "Opname stoppen"
+
+msgid "Start recording"
+msgstr "Opname starten"
+
+msgid "A long recording saves everything from start to stop. Clips work next to it."
+msgstr "Een lange opname slaat alles op van begin tot eind. Clips werken er gewoon naast."
+
+msgid "Stop the long recording"
+msgstr "Lange opname stoppen"
+
+msgid "Start a long recording"
+msgstr "Lange opname starten"
+
+msgid "Take a screenshot"
+msgstr "Screenshot maken"
+
+msgid "Notifications"
+msgstr "Meldingen"
+
+msgid "Nothing new."
+msgstr "Niets nieuws."
+
+msgid "Back"
+msgstr "Terug"
+
+msgid "Forward"
+msgstr "Vooruit"
+
+msgid "Recording problem"
+msgstr "Probleem met opnemen"
+
+msgctxt "state"
+msgid "Recording"
+msgstr "Neemt op"
+
+msgid "Long recording"
+msgstr "Lange opname"
+
+msgid "Search clips and games"
+msgstr "Clips en spellen zoeken"
+
+msgid "Search"
+msgstr "Zoeken"
+
+msgid "New clip"
+msgstr "Nieuwe clip"
+
+msgid "Copy with a size limit"
+msgstr "Kopiëren met groottelimiet"
+
+msgid "Copy as a GIF"
+msgstr "Kopiëren als gif"
+
+msgid "Rename"
+msgstr "Naam wijzigen"
+
+msgid "Add to an album"
+msgstr "Aan een album toevoegen"
+
+msgid "New album"
+msgstr "Nieuw album"
+
+msgid "Delete the album?"
+msgstr "Album verwijderen?"
+
+msgid "Delete permanently?"
+msgstr "Definitief verwijderen?"
+
+msgid "MedalCraft keeps running"
+msgstr "MedalCraft blijft actief"
+
+msgid "Empty the trash?"
+msgstr "Prullenbak leegmaken?"
+
+msgid "The window hides in the system tray, next to the clock. The shortcut still saves clips, and a click on the icon brings the window back. You can change this in Settings → App."
+msgstr "Het venster verdwijnt in het systeemvak, naast de klok. De sneltoets slaat nog steeds clips op en met een klik op het pictogram komt het venster terug. Je kunt dit wijzigen in Instellingen → App."
+
+msgid "Name"
+msgstr "Naam"
+
+msgid "Quit the program"
+msgstr "Programma afsluiten"
+
+msgid "Hide the window"
+msgstr "Venster verbergen"
+
+msgid "Done"
+msgstr "Klaar"
+
+msgid "Create"
+msgstr "Maken"
+
+msgid "Copy"
+msgstr "Kopiëren"
+
+msgid "Delete"
+msgstr "Verwijderen"
+
+msgid "Save"
+msgstr "Opslaan"
+
+msgid "Is “{}” a game?"
+msgstr "Is “{}” een spel?"
+
+msgid "{} looks like a game. Recording starts when you answer “Yes”."
+msgstr "{} lijkt op een spel. De opname begint als je “Ja” antwoordt."
+
+msgid "Yes, it is a game"
+msgstr "Ja, het is een spel"
+
+msgid "No"
+msgstr "Nee"
+
+msgid "Answer later"
+msgstr "Later antwoorden"
+
+msgid "Report a problem"
+msgstr "Probleem melden"
+
+msgid "Show"
+msgstr "Tonen"
+
+msgid "Trim"
+msgstr "Inkorten"
+
+msgid "Close the notification"
+msgstr "Melding sluiten"
+
+msgid "File"
+msgstr "Bestand"
+
+msgid "Problem"
+msgstr "Probleem"
+
+msgid "Saved clips will appear here."
+msgstr "Opgeslagen clips verschijnen hier."
+
+msgid "Open the library"
+msgstr "Bibliotheek openen"
+
+msgid "Recent clips"
+msgstr "Recente clips"
+
+msgid "No clips yet"
+msgstr "Nog geen clips"
+
+msgid "During a game use the button in the top bar, and the last moments are saved as a clip."
+msgstr "Gebruik tijdens een spel de knop in de bovenste balk; de laatste momenten worden dan als clip opgeslagen."
+
+msgid "During a game press {}, and the last moments are saved as a clip."
+msgstr "Druk tijdens een spel op {}; de laatste momenten worden dan als clip opgeslagen."
+
+msgid "All"
+msgstr "Alle"
+
+msgid "Clips"
+msgstr "Clips"
+
+msgid "Import a video"
+msgstr "Video importeren"
+
+msgid "Game"
+msgstr "Spel"
+
+msgid "Voice chat"
+msgstr "Voicechat"
+
+msgid "Microphone"
+msgstr "Microfoon"
+
+msgid "Start"
+msgstr "Begin"
+
+msgid "End"
+msgstr "Einde"
+
+msgid "Audio"
+msgstr "Audio"
+
+msgid "Mute"
+msgstr "Dempen"
+
+msgid "Speed"
+msgstr "Snelheid"
+
+msgid "Whole clip"
+msgstr "Hele clip"
+
+msgid "Crop"
+msgstr "Bijsnijden"
+
+msgid "Original"
+msgstr "Origineel"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Add text"
+msgstr "Tekst toevoegen"
+
+msgid "Size"
+msgstr "Grootte"
+
+msgid "Filters"
+msgstr "Filters"
+
+msgid "No filter"
+msgstr "Geen filter"
+
+msgid "Brightness"
+msgstr "Helderheid"
+
+msgid "Contrast"
+msgstr "Contrast"
+
+msgid "Saturation"
+msgstr "Verzadiging"
+
+msgid "Start here"
+msgstr "Hier beginnen"
+
+msgid "End here"
+msgstr "Hier eindigen"
+
+msgid "Go back"
+msgstr "Terug"
+
+msgid "Undo, Ctrl+Z"
+msgstr "Ongedaan maken, Ctrl+Z"
+
+msgid "Redo, Ctrl+Y"
+msgstr "Opnieuw, Ctrl+Y"
+
+msgid "Save as a new clip"
+msgstr "Als nieuwe clip opslaan"
+
+msgid "The original stays unchanged"
+msgstr "Het origineel blijft ongewijzigd"
+
+msgid "No limit"
+msgstr "Geen limiet"
+
+msgid "Trim the clip"
+msgstr "Clip inkorten"
+
+msgid "Length"
+msgstr "Lengte"
+
+msgid "Edited"
+msgstr "Bewerkt"
+
+msgid "Draft"
+msgstr "Concept"
+
+msgid "Restore"
+msgstr "Terugzetten"
+
+msgid "Delete permanently"
+msgstr "Definitief verwijderen"
+
+msgid "Remove from favorites"
+msgstr "Uit favorieten verwijderen"
+
+msgid "Add to favorites"
+msgstr "Aan favorieten toevoegen"
+
+msgid "Show in folder"
+msgstr "In map tonen"
+
+msgid "Open in another program"
+msgstr "In een ander programma openen"
+
+msgid "Move to trash"
+msgstr "Naar prullenbak verplaatsen"
+
+msgid "Play"
+msgstr "Afspelen"
+
+msgid "Edit"
+msgstr "Bewerken"
+
+msgctxt "clip"
+msgid "Recording"
+msgstr "Opname"
+
+msgctxt "clip"
+msgid "Screenshot"
+msgstr "Screenshot"
+
+msgid "More"
+msgstr "Meer"
+
+msgid "Screenshot"
+msgstr "Screenshot"
+
+msgid "Long recordings"
+msgstr "Lange opnamen"
+
+msgid "Screenshots"
+msgstr "Screenshots"
+
+msgid "Drafts"
+msgstr "Concepten"
+
+msgid "Trash"
+msgstr "Prullenbak"
+
+msgid "Collections"
+msgstr "Verzamelingen"
+
+msgid "Favorites"
+msgstr "Favorieten"
+
+msgid "Clips take {}"
+msgstr "Clips nemen {} in"
+
+msgid "Open the clip folder"
+msgstr "Clipmap openen"
+
+msgid "Clear"
+msgstr "Wissen"
+
+msgid "Empty the trash"
+msgstr "Prullenbak leegmaken"
+
+msgid "Grid"
+msgstr "Raster"
+
+msgid "List"
+msgstr "Lijst"
+
+msgid "The clip folder is unavailable"
+msgstr "De clipmap is niet beschikbaar"
+
+msgid "Check that the disk is connected. The clips appear by themselves once the folder is back."
+msgstr "Controleer of de schijf is aangesloten. De clips verschijnen vanzelf zodra de map er weer is."
+
+msgid "Storage settings"
+msgstr "Opslaginstellingen"
+
+msgid "Nothing matches"
+msgstr "Niets gevonden"
+
+msgid "The trash is empty"
+msgstr "De prullenbak is leeg"
+
+msgid "Empty"
+msgstr "Leeg"
+
+msgid "Change the filters or the search words."
+msgstr "Wijzig de filters of de zoekwoorden."
+
+msgid "Deleted clips go here."
+msgstr "Verwijderde clips komen hier terecht."
+
+msgid "Clear the filters"
+msgstr "Filters wissen"
+
+msgid "Marker {}"
+msgstr "Markering {}"
+
+msgid "Previous marker, P"
+msgstr "Vorige markering, P"
+
+msgid "Next marker, N"
+msgstr "Volgende markering, N"
+
+msgid "Add a marker"
+msgstr "Markering toevoegen"
+
+msgid "Unmute, M"
+msgstr "Dempen opheffen, M"
+
+msgid "Mute, M"
+msgstr "Dempen, M"
+
+msgid "Volume"
+msgstr "Volume"
+
+msgid "Exit full screen, F"
+msgstr "Volledig scherm sluiten, F"
+
+msgid "Full screen, F"
+msgstr "Volledig scherm, F"
+
+msgid "Full screen"
+msgstr "Volledig scherm"
+
+msgid "Copy file"
+msgstr "Bestand kopiëren"
+
+msgid "Press a shortcut, Esc cancels"
+msgstr "Druk op een sneltoets, Esc annuleert"
+
+msgid "No shortcut"
+msgstr "Geen sneltoets"
+
+msgid "Remove the shortcut"
+msgstr "Sneltoets verwijderen"
+
+msgid "Used disk space."
+msgstr "Gebruikte schijfruimte."
+
+msgid "Add"
+msgstr "Toevoegen"
+
+msgid "Recording"
+msgstr "Opnemen"
+
+msgid "Games"
+msgstr "Spellen"
+
+msgid "Shortcuts and length"
+msgstr "Sneltoetsen en lengte"
+
+msgid "Storage"
+msgstr "Opslag"
+
+msgid "App"
+msgstr "App"
+
+msgid "Diagnostics"
+msgstr "Diagnose"
+
+msgid "When and what to record"
+msgstr "Wanneer en wat er wordt opgenomen"
+
+msgid "Mode"
+msgstr "Modus"
+
+msgid "The buffer works only while recording is on."
+msgstr "De buffer werkt alleen als de opname aan staat."
+
+msgid "While a game runs"
+msgstr "Als er een spel draait"
+
+msgid "Always"
+msgstr "Altijd"
+
+msgid "Manually"
+msgstr "Handmatig"
+
+msgid "Picture source"
+msgstr "Beeldbron"
+
+msgid "The game window leaves out other apps and notifications. When no game runs, the whole screen is recorded."
+msgstr "Het spelvenster laat andere apps en meldingen weg. Als er geen spel draait, wordt het hele scherm opgenomen."
+
+msgid "Game window"
+msgstr "Spelvenster"
+
+msgid "Monitor"
+msgstr "Monitor"
+
+msgid "Mouse cursor"
+msgstr "Muisaanwijzer"
+
+msgid "Visible in the recording."
+msgstr "Zichtbaar in de opname."
+
+msgid "Quality"
+msgstr "Kwaliteit"
+
+msgid "Resolution"
+msgstr "Resolutie"
+
+msgid "The picture is never enlarged beyond the size of the screen."
+msgstr "Het beeld wordt nooit groter gemaakt dan het scherm."
+
+msgid "Native"
+msgstr "Oorspronkelijk"
+
+msgid "Custom"
+msgstr "Aangepast"
+
+msgid "Frames per second"
+msgstr "Beelden per seconde"
+
+msgid "fps"
+msgstr "fps"
+
+msgid "Codec"
+msgstr "Codec"
+
+msgid "HEVC makes smaller files, but not every browser can play it."
+msgstr "HEVC geeft kleinere bestanden, maar niet elke browser kan ze afspelen."
+
+msgid "Bitrate"
+msgstr "Bitrate"
+
+msgid "More means a better picture and a larger file."
+msgstr "Hoger betekent een beter beeld en een groter bestand."
+
+msgid "Encoder"
+msgstr "Encoder"
+
+msgid "Automatic picks the first one that works on the graphics card."
+msgstr "“Automatisch” kiest de eerste die op de videokaart werkt."
+
+msgid "Processor as a fallback"
+msgstr "Processor als reserve"
+
+msgid "For when the graphics card cannot encode video. It loads the processor while you play."
+msgstr "Voor als de videokaart geen video kan coderen. Belast de processor terwijl je speelt."
+
+msgid "MedalCraft recognizes most games by itself. Changes on this page work at once."
+msgstr "MedalCraft herkent de meeste spellen vanzelf. Wijzigingen op deze pagina werken meteen."
+
+msgid "Running now"
+msgstr "Nu actief"
+
+msgid "Is this a game?"
+msgstr "Is dit een spel?"
+
+msgid "Added games"
+msgstr "Toegevoegde spellen"
+
+msgid "None. Add a game that MedalCraft did not recognize."
+msgstr "Geen. Voeg een spel toe dat MedalCraft niet heeft herkend."
+
+msgid "Ignored programs"
+msgstr "Genegeerde programma’s"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
+msgstr "Geen. Als MedalCraft een gewoon programma voor een spel aanziet, kies dan “Dit is geen spel” in het opnamemenu."
+
+msgid "In the recording"
+msgstr "In de opname"
+
+msgid "Game sound"
+msgstr "Spelgeluid"
+
+msgid "“Game only” leaves out music and other programs."
+msgstr "“Alleen spel” laat muziek en andere programma’s weg."
+
+msgid "Whole system"
+msgstr "Hele systeem"
+
+msgid "Game only"
+msgstr "Alleen spel"
+
+msgid "Off"
+msgstr "Uit"
+
+msgid "It will not be in the recording."
+msgstr "Hij komt niet in de opname."
+
+msgid "Voices from Discord go to a separate track and are not in the game sound."
+msgstr "Stemmen uit Discord komen op een apart spoor en zitten niet in het spelgeluid."
+
+msgctxt "voice"
+msgid "Separate"
+msgstr "Apart"
+
+msgid "With the game"
+msgstr "Met het spel"
+
+msgctxt "voice"
+msgid "Off"
+msgstr "Uit"
+
+msgid "Recorded on its own track, so you can set its volume in the editor."
+msgstr "Wordt op een eigen spoor opgenomen, zodat je het volume in de editor kunt instellen."
+
+msgid "Noise reduction"
+msgstr "Ruisonderdrukking"
+
+msgid "Reduces the noise of fans and the keyboard. It works only on the microphone."
+msgstr "Vermindert het geluid van ventilators en het toetsenbord. Werkt alleen op de microfoon."
+
+msgid "Microphone test"
+msgstr "Microfoontest"
+
+msgid "One track in the file"
+msgstr "Eén spoor in het bestand"
+
+msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
+msgstr "Mengt het spel, de voicechat en de microfoon bij het opslaan. Later zijn ze niet meer te scheiden."
+
+msgid "Voice chat programs"
+msgstr "Voicechatprogramma’s"
+
+msgid "Their sound is the voice chat. Changes to this list work at once."
+msgstr "Hun geluid is de voicechat. Wijzigingen in deze lijst werken meteen."
+
+msgid "Save sound"
+msgstr "Geluid bij opslaan"
+
+msgid "Sound after a clip is saved"
+msgstr "Geluid nadat een clip is opgeslagen"
+
+msgid "Volume of the sound"
+msgstr "Volume van het geluid"
+
+msgid "Listen"
+msgstr "Beluisteren"
+
+msgid "Save clip"
+msgstr "Clip opslaan"
+
+msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
+msgstr "Het systeem heeft geen toetsen toegewezen, bijvoorbeeld omdat iets anders ze gebruikt. Kies andere."
+
+msgid "Works also while the game is in front. Click the box and press a new shortcut."
+msgstr "Werkt ook als het spel op de voorgrond staat. Klik op het vak en druk op een nieuwe sneltoets."
+
+msgid "Shortcut for saving a clip"
+msgstr "Sneltoets om een clip op te slaan"
+
+msgid "Starts and stops a recording with no length limit."
+msgstr "Start en stopt een opname zonder tijdslimiet."
+
+msgid "Shortcut for a long recording"
+msgstr "Sneltoets voor een lange opname"
+
+msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
+msgstr "Slaat een PNG-afbeelding op in volledige resolutie, ook als er niets wordt opgenomen."
+
+msgid "Shortcut for a screenshot"
+msgstr "Sneltoets voor een screenshot"
+
+msgid "Marker"
+msgstr "Markering"
+
+msgid "Marks a moment in a long recording. Later you can jump to it with one click."
+msgstr "Markeert een moment in een lange opname. Later spring je er met één klik naartoe."
+
+msgid "Shortcut for a marker"
+msgstr "Sneltoets voor een markering"
+
+msgid "Replay buffer"
+msgstr "Replaybuffer"
+
+msgid "How far back a clip can reach. A longer one takes more memory."
+msgstr "Hoe ver een clip terug kan gaan. Een langere buffer gebruikt meer geheugen."
+
+msgid "s"
+msgstr "s"
+
+msgid "Clip length"
+msgstr "Cliplengte"
+
+msgid "The shortcut saves this many last seconds, but no more than the buffer."
+msgstr "De sneltoets slaat dit aantal laatste seconden op, maar niet meer dan de buffer."
+
+msgid "Clip folder"
+msgstr "Clipmap"
+
+msgid "Open"
+msgstr "Openen"
+
+msgid "Default folder"
+msgstr "Standaardmap"
+
+msgid "Goes back to the Videos folder. The clips in the current folder stay where they are."
+msgstr "Gaat terug naar de map Video’s. De clips in de huidige map blijven waar ze zijn."
+
+msgid "The new folder works after the app is restarted."
+msgstr "De nieuwe map werkt nadat de app opnieuw is gestart."
+
+msgid "Limit and clean-up"
+msgstr "Limiet en opruimen"
+
+msgid "Space limit for clips"
+msgstr "Ruimtelimiet voor clips"
+
+msgid "Counts everything in the library, without the trash and the work files."
+msgstr "Telt alles in de bibliotheek, zonder de prullenbak en de werkbestanden."
+
+msgid "You get a warning when it is exceeded. Clips do not disappear by themselves."
+msgstr "Je krijgt een waarschuwing als de limiet is overschreden. Clips verdwijnen niet vanzelf."
+
+msgid "Clean up automatically"
+msgstr "Automatisch opruimen"
+
+msgid "The oldest clips above the limit go to the trash, and the trash empties after a time. Favorites, clips in albums, drafts, clips from the last hour and files not made by the app stay."
+msgstr "De oudste clips boven de limiet gaan naar de prullenbak, die na een tijd wordt geleegd. Favorieten, clips in albums, concepten, clips van het afgelopen uur en bestanden die niet van de app zijn, blijven."
+
+msgid "Delete from the trash permanently after"
+msgstr "Definitief uit de prullenbak verwijderen na"
+
+msgid "Largest files"
+msgstr "Grootste bestanden"
+
+msgid "By game"
+msgstr "Per spel"
+
+msgid "Work files"
+msgstr "Werkbestanden"
+
+msgid "Clips prepared for copying"
+msgstr "Clips die klaarstaan om te kopiëren"
+
+msgid "There are none now. They are made when you copy an edited clip."
+msgstr "Die zijn er nu niet. Ze worden gemaakt als je een bewerkte clip kopieert."
+
+msgid "Closing the window"
+msgstr "Bij het sluiten van het venster"
+
+msgid "Quits the program, together with recording and the shortcut."
+msgstr "Sluit het programma af, samen met de opname en de sneltoets."
+
+msgid "Recording and the shortcut keep working. Open the window from the icon next to the clock."
+msgstr "De opname en de sneltoets blijven werken. Open het venster via het pictogram naast de klok."
+
+msgid "To the tray"
+msgstr "Naar het systeemvak"
+
+msgid "Quit"
+msgstr "Afsluiten"
+
+msgid "Language"
+msgstr "Taal"
+
+msgid "Changes at once. Texts without a translation are in English."
+msgstr "Verandert meteen. Teksten zonder vertaling zijn in het Engels."
+
+msgid "In-game overlay"
+msgstr "Overlay in het spel"
+
+msgid "A card with the name of the detected game, the shortcut and a confirmation of the save. It is not in the recording. A game in exclusive full screen may cover it: then switch the game to a borderless window or keep the save sound on."
+msgstr "Een kaart met de naam van het gevonden spel, de sneltoets en een bevestiging bij het opslaan. Hij staat niet in de opname. Een spel in exclusief volledig scherm kan hem bedekken: zet het spel dan in een venster zonder rand of laat het geluid bij opslaan aan."
+
+msgid "Overlay position"
+msgstr "Positie van de overlay"
+
+msgid "Top left"
+msgstr "Linksboven"
+
+msgid "Top"
+msgstr "Boven"
+
+msgid "Top right"
+msgstr "Rechtsboven"
+
+msgid "Bottom left"
+msgstr "Linksonder"
+
+msgid "Bottom"
+msgstr "Onder"
+
+msgid "Bottom right"
+msgstr "Rechtsonder"
+
+msgid "Start with the system"
+msgstr "Met het systeem starten"
+
+msgid "After you sign in, MedalCraft waits for a game in the tray, without a window."
+msgstr "Na het aanmelden wacht MedalCraft zonder venster in het systeemvak op een spel."
+
+msgid "Choose a file"
+msgstr "Bestand kiezen"
+
+msgid "Unsaved changes"
+msgstr "Niet-opgeslagen wijzigingen"
+
+msgid "Discard"
+msgstr "Verwerpen"
+
+msgid "Save changes"
+msgstr "Wijzigingen opslaan"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Newest"
+msgstr "Nieuwste"
+
+msgid "Default"
+msgstr "Standaard"
+
+msgid "FFmpeg is missing"
+msgstr "FFmpeg ontbreekt"
+
+msgid "Next"
+msgstr "Volgende"
+
+msgid "Skip all"
+msgstr "Alles overslaan"
+
+msgid "Where should clips be saved?"
+msgstr "Waar moeten clips worden opgeslagen?"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you press the shortcut. The files stay on this computer."
+msgstr "MedalCraft houdt de laatste minuten van je spel in het geheugen en slaat een clip op als je op de sneltoets drukt. De bestanden blijven op deze computer."
+
+msgid "How do you want to save a clip?"
+msgstr "Hoe wil je een clip opslaan?"
+
+msgid "Press this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "Druk in het spel meteen na een mooi moment op deze sneltoets. Klik op het vak om hem te wijzigen."
+
+msgid "Saves the last {} s of the game."
+msgstr "Slaat de laatste {} s van het spel op."
+
+msgid "Record your voice?"
+msgstr "Je stem opnemen?"
+
+msgid "The microphone is off by default. The game sound is recorded either way."
+msgstr "De microfoon staat standaard uit. Het spelgeluid wordt sowieso opgenomen."
+
+msgid "You can also turn it on later in Settings → Audio."
+msgstr "Je kunt hem ook later aanzetten in Instellingen → Audio."
+
+msgid "What should do the recording?"
+msgstr "Waarmee moet er worden opgenomen?"
+
+msgid "The graphics card is best: the game hardly notices."
+msgstr "De videokaart is het beste: het spel merkt er bijna niets van."
+
+msgid "Skip this step"
+msgstr "Deze stap overslaan"
+
+msgid "Ready. Recording is done by: {}."
+msgstr "Klaar. De opname wordt gemaakt door: {}."
+
+msgid "The graphics card in this computer cannot record video right now. A newer driver may help."
+msgstr "De videokaart in deze computer kan nu geen video opnemen. Een nieuwer stuurprogramma kan helpen."
+
+msgid "Checking the graphics card. This takes a few seconds."
+msgstr "De videokaart wordt gecontroleerd. Dit duurt een paar seconden."
+
+msgid "Check"
+msgstr "Controleren"
+
+msgid "Your first clip is saved"
+msgstr "Je eerste clip is opgeslagen"
+
+msgid "Save a test clip"
+msgstr "Een testclip opslaan"
+
+msgid "Recording starts by itself when you start a game. A closed window hides next to the clock."
+msgstr "De opname begint vanzelf als je een spel start. Een gesloten venster verdwijnt naast de klok."
+
+msgid "The test records a few seconds of what is on the screen now. You can delete the clip later."
+msgstr "De test neemt een paar seconden op van wat er nu op het scherm staat. Je kunt de clip daarna verwijderen."
+
+msgid "Finish"
+msgstr "Voltooien"
+
+msgid "Skip the test"
+msgstr "Test overslaan"
+
+msgid "Recording starts when you press the button."
+msgstr "De opname begint als je op de knop drukt."
+
+msgid "Recording. A few more seconds."
+msgstr "Bezig met opnemen. Nog een paar seconden."
+
+msgid "Now press {} or “Save clip”."
+msgstr "Druk nu op {} of “Clip opslaan”."
+
+msgid "Now press “Save clip”."
+msgstr "Druk nu op “Clip opslaan”."
+
+msgid "Saving."
+msgstr "Bezig met opslaan."
+
+msgid "The clip is in the library."
+msgstr "De clip staat in de bibliotheek."
+
+msgid "Start the test"
+msgstr "Test starten"
+
+msgid "Watch the clip"
+msgstr "Clip bekijken"
+
+msgid "Preparing the file. It is copied by itself."
+msgstr "Het bestand wordt voorbereid en daarna vanzelf gekopieerd."
+
+msgid "Recording unavailable"
+msgstr "Opnemen niet beschikbaar"
+
+msgid "Copy picture"
+msgstr "Afbeelding kopiëren"
+
+msgid "Copy link"
+msgstr "Link kopiëren"
+
+msgid "Upload and copy link"
+msgstr "Uploaden en link kopiëren"
+
+msgid "On the disk"
+msgstr "Op de schijf"
+
+msgid "{now} of {all} s, {size}"
+msgstr "{now} van {all} s, {size}"
+
+msgid "Saving the clip"
+msgstr "Clip wordt opgeslagen"
+
+msgid "Selected: {items}"
+msgstr "Geselecteerd: {items}"
+
+msgid "All games"
+msgstr "Alle spellen"
+
+msgid "All time"
+msgstr "Altijd"
+
+msgid "Today"
+msgstr "Vandaag"
+
+msgid "Last 7 days"
+msgstr "Afgelopen 7 dagen"
+
+msgid "Last 30 days"
+msgstr "Afgelopen 30 dagen"
+
+msgid "Oldest"
+msgstr "Oudste"
+
+msgid "Longest"
+msgstr "Langste"
+
+msgid "Largest"
+msgstr "Grootste"
+
+msgid "Picture copied. Paste it with Ctrl+V."
+msgstr "Afbeelding gekopieerd. Plak hem met Ctrl+V."
+
+msgid "Clip saved: {title}"
+msgstr "Clip opgeslagen: {title}"
+
+msgid "Link copied. Paste it in a chat."
+msgstr "Link gekopieerd. Plak hem in een chat."
+
+msgid "Game detected: {game}"
+msgstr "Spel gevonden: {game}"
+
+msgid "Clip not saved: {why}"
+msgstr "Clip niet opgeslagen: {why}"
+
+msgid "Screenshot moved to the trash."
+msgstr "Screenshot naar de prullenbak verplaatst."
+
+msgid "Clip moved to the trash."
+msgstr "Clip naar de prullenbak verplaatst."
+
+msgid "Moved to the trash: {items}."
+msgstr "Naar de prullenbak verplaatst: {items}."
+
+msgid "Recording stopped: {why}"
+msgstr "Opname gestopt: {why}"
+
+msgid "Screenshot saved: {title}"
+msgstr "Screenshot opgeslagen: {title}"
+
+msgid "Screenshot not saved: {why}"
+msgstr "Screenshot niet opgeslagen: {why}"
+
+msgid "Long recording started."
+msgstr "Lange opname gestart."
+
+msgid "Marker added: {time}."
+msgstr "Markering toegevoegd: {time}."
+
+msgid "The recording ended, because the disk is running out of space."
+msgstr "De opname is gestopt omdat de schijf vol raakt."
+
+msgid "Recording saved: {title}"
+msgstr "Opname opgeslagen: {title}"
+
+msgid "File copied. Paste it in a chat with Ctrl+V."
+msgstr "Bestand gekopieerd. Plak het in een chat met Ctrl+V."
+
+msgid "See the details in MedalCraft"
+msgstr "Bekijk de details in MedalCraft"
+
+msgid "saves the last {seconds} s of the whole screen"
+msgstr "slaat de laatste {seconds} s van het hele scherm op"
+
+msgid "saves the last {seconds} s"
+msgstr "slaat de laatste {seconds} s op"
+
+msgid "Recording is off"
+msgstr "Opname staat uit"
+
+msgid "Starting the recording…"
+msgstr "Opname wordt gestart…"
+
+msgid "Recording: {game}"
+msgstr "Opname: {game}"
+
+msgid "Recording is on"
+msgstr "Opname staat aan"
+
+msgid "Whole screen"
+msgstr "Hele scherm"
+
+msgid "Recording the game"
+msgstr "Het spel wordt opgenomen"
+
+msgid "Recording does not work"
+msgstr "Opnemen werkt niet"
+
+msgid "Clip saved, {time}"
+msgstr "Clip opgeslagen, {time}"
+
+msgid "It is in the Library"
+msgstr "Hij staat in de Bibliotheek"
+
+msgid "Clip not saved"
+msgstr "Clip niet opgeslagen"
+
+msgid "Long recording started"
+msgstr "Lange opname gestart"
+
+msgid "Stop it in MedalCraft"
+msgstr "Stop hem in MedalCraft"
+
+msgid "stops the recording"
+msgstr "stopt de opname"
+
+msgid "Long recording finished"
+msgstr "Lange opname klaar"
+
+msgid "It will be in the Library"
+msgstr "Je vindt hem straks in de Bibliotheek"
+
+msgid "Long recording interrupted"
+msgstr "Lange opname onderbroken"
+
+msgid "Marker added"
+msgstr "Markering toegevoegd"
+
+msgid "Marker not added"
+msgstr "Markering niet toegevoegd"
+
+msgid "Start a long recording first"
+msgstr "Start eerst een lange opname"
+
+msgid "Long recording does not work"
+msgstr "Lange opname werkt niet"
+
+msgid "Screenshot saved"
+msgstr "Screenshot opgeslagen"
+
+msgid "Screenshot not saved"
+msgstr "Screenshot niet opgeslagen"
+
+msgid "Is this a game? {program}"
+msgstr "Is dit een spel? {program}"
+
+msgid "Answer in MedalCraft"
+msgstr "Antwoord in MedalCraft"
+
+msgid "The disk is running out of space"
+msgstr "De schijf raakt vol"
+
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "Not saved: {why}"
+msgstr "Niet opgeslagen: {why}"
+
+msgid "The clip folder takes {size}."
+msgstr "De clipmap neemt {size} in."
+
+msgid "Settings saved."
+msgstr "Instellingen opgeslagen."
+
+msgid "Needs Windows 11 or Server 2022."
+msgstr "Vereist Windows 11 of Server 2022."
+
+msgid "{display}, main"
+msgstr "{display}, hoofdscherm"
+
+msgid "Desktop"
+msgstr "Bureaublad"
+
+msgid "{n} clip"
+msgid_plural "{n} clips"
+msgstr[0] "{n} clip"
+msgstr[1] "{n} clips"
+
+msgid "{n} screenshot"
+msgid_plural "{n} screenshots"
+msgstr[0] "{n} screenshot"
+msgstr[1] "{n} screenshots"
+
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} item"
+msgstr[1] "{n} items"
+
+msgctxt "after"
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} dag"
+msgstr[1] "{n} dagen"
+
+msgid "Free: {free} of {all}."
+msgstr "Vrij: {free} van {all}."
+
+msgid "New clips may not be saved."
+msgstr "Nieuwe clips worden misschien niet opgeslagen."
+
+msgid "Only {free} left on the disk."
+msgstr "Nog maar {free} vrij op de schijf."
+
+msgid "With the current settings this is enough for about {minutes} min of recording."
+msgstr "Met de huidige instellingen is dat genoeg voor ongeveer {minutes} min opname."
+
+msgid "With the current settings this is enough for about {hours} h of recording."
+msgstr "Met de huidige instellingen is dat genoeg voor ongeveer {hours} uur opname."
+
+msgid "Clips in the trash are deleted permanently after {time}."
+msgstr "Clips in de prullenbak worden na {time} definitief verwijderd."
+
+msgid "Clips in the trash stay on the disk until you delete them permanently."
+msgstr "Clips in de prullenbak blijven op de schijf tot je ze definitief verwijdert."
+
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] "{n} spoor"
+msgstr[1] "{n} sporen"
+
+msgid "The shortcut {hotkey} is used by another program."
+msgstr "De sneltoets {hotkey} wordt door een ander programma gebruikt."
+
+msgid "The shortcut {hotkey} does not work: {why}"
+msgstr "De sneltoets {hotkey} werkt niet: {why}"
+
+msgid "The shortcut does not work: {why}"
+msgstr "De sneltoets werkt niet: {why}"
+
+msgid "Yesterday"
+msgstr "Gisteren"
+
+msgctxt "date"
+msgid "{month} {day}"
+msgstr "{day} {month}"
+
+msgctxt "date"
+msgid "{month} {day}, {year}"
+msgstr "{day} {month} {year}"
+
+msgctxt "date"
+msgid "January"
+msgstr "januari"
+
+msgctxt "date"
+msgid "February"
+msgstr "februari"
+
+msgctxt "date"
+msgid "March"
+msgstr "maart"
+
+msgctxt "date"
+msgid "April"
+msgstr "april"
+
+msgctxt "date"
+msgid "May"
+msgstr "mei"
+
+msgctxt "date"
+msgid "June"
+msgstr "juni"
+
+msgctxt "date"
+msgid "July"
+msgstr "juli"
+
+msgctxt "date"
+msgid "August"
+msgstr "augustus"
+
+msgctxt "date"
+msgid "September"
+msgstr "september"
+
+msgctxt "date"
+msgid "October"
+msgstr "oktober"
+
+msgctxt "date"
+msgid "November"
+msgstr "november"
+
+msgctxt "date"
+msgid "December"
+msgstr "december"
+
+msgid "yesterday {time}"
+msgstr "gisteren {time}"
+
+msgctxt "short date"
+msgid "{month}/{day}/{year}"
+msgstr "{day}-{month}-{year}"
+
+msgid "The clip folder is unavailable. Check that the disk is connected."
+msgstr "De clipmap is niet beschikbaar. Controleer of de schijf is aangesloten."
+
+msgid "There is not enough disk space."
+msgstr "Er is niet genoeg schijfruimte."
+
+msgid "Recording did not start: {why}"
+msgstr "Opname niet gestart: {why}"
+
+msgid "This clip is no longer in memory."
+msgstr "Deze clip staat niet meer in het geheugen."
+
+msgid "Recording without sound: {why}"
+msgstr "Opname zonder geluid: {why}"
+
+msgid "The disk or folder is unavailable."
+msgstr "De schijf of map is niet beschikbaar."
+
+msgid "There is no picture to save. The game window may be minimized."
+msgstr "Er is geen beeld om op te slaan. Misschien is het spelvenster geminimaliseerd."
+
+msgid "Nothing is being recorded now."
+msgstr "Er wordt nu niets opgenomen."
+
+msgid "The file is damaged or has no video."
+msgstr "Het bestand is beschadigd of bevat geen video."
+
+msgid "This clip is no longer on the disk."
+msgstr "Deze clip staat niet meer op de schijf."
+
+msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
+msgstr "FFmpeg ontbreekt. Kies het in Instellingen → Diagnose."
+
+msgid "There is no access to the file or folder."
+msgstr "Geen toegang tot het bestand of de map."
+
+msgid "The file is used by another program."
+msgstr "Het bestand wordt door een ander programma gebruikt."
+
+msgid "The disk is read-only."
+msgstr "De schijf is alleen-lezen."
+
+msgid "Not recording"
+msgstr "Neemt niet op"
+
+msgid "Waiting for a game"
+msgstr "Wacht op een spel"
+
+msgid "Starting the recording"
+msgstr "Opname wordt gestart"
+
+msgid "Stopping the recording"
+msgstr "Opname wordt gestopt"
+
+msgid "Recording does not work: {why}"
+msgstr "Opnemen werkt niet: {why}"
+
+msgid "{state}, long recording in progress"
+msgstr "{state}, lange opname bezig"
+
+msgid "Step {step} of {all}"
+msgstr "Stap {step} van {all}"
+
+msgid "Start a game. {hotkey} saves its last moments."
+msgstr "Start een spel. {hotkey} slaat de laatste momenten op."

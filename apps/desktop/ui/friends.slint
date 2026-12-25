@@ -9,7 +9,7 @@ import { StatusRow } from "account.slint";
 component More inherits IconBtn {
     in property <Friend> person;
     icon: Icons.ellipsis-vertical;
-    label: "Więcej: " + person.nick;
+    label: @tr("More: {}", person.nick);
     enabled: !Friends.busy;
     clicked => { menu.show(); }
     menu := Menu {
@@ -17,9 +17,9 @@ component More inherits IconBtn {
         y: root.height + 4px;
         by-key: root.by-key;
         items: root.person.state == "friend" ? [
-            { id: "remove", text: "Usuń ze znajomych" },
-            { id: "block", text: "Zablokuj", danger: true },
-        ] : [{ id: "block", text: "Zablokuj", danger: true }];
+            { id: "remove", text: @tr("Remove from friends") },
+            { id: "block", text: @tr("Block"), danger: true },
+        ] : [{ id: "block", text: @tr("Block"), danger: true }];
         picked(action) => { Friends.act(action, root.person.id); }
     }
 }
@@ -78,29 +78,29 @@ component FriendRow inherits Rectangle {
                 spacing: 8px;
                 if root.person.state == "received": Btn {
                     kind: "pri";
-                    text: "Przyjmij";
-                    label: "Przyjmij zaproszenie: " + root.person.nick;
+                    text: @tr("Accept");
+                    label: @tr("Accept the invitation: {}", root.person.nick);
                     min-width: self.preferred-width;
                     enabled: !Friends.busy;
                     clicked => { Friends.act("accept", root.person.id); }
                 }
                 if root.person.state == "received": Btn {
-                    text: "Odrzuć";
-                    label: "Odrzuć zaproszenie: " + root.person.nick;
+                    text: @tr("Decline");
+                    label: @tr("Decline the invitation: {}", root.person.nick);
                     min-width: self.preferred-width;
                     enabled: !Friends.busy;
                     clicked => { Friends.act("decline", root.person.id); }
                 }
                 if root.person.state == "sent": Btn {
-                    text: "Cofnij";
-                    label: "Cofnij zaproszenie: " + root.person.nick;
+                    text: @tr("Withdraw");
+                    label: @tr("Withdraw the invitation: {}", root.person.nick);
                     min-width: self.preferred-width;
                     enabled: !Friends.busy;
                     clicked => { Friends.act("cancel", root.person.id); }
                 }
                 if root.person.state == "blocked": Btn {
-                    text: "Odblokuj";
-                    label: "Odblokuj: " + root.person.nick;
+                    text: @tr("Unblock");
+                    label: @tr("Unblock: {}", root.person.nick);
                     min-width: self.preferred-width;
                     enabled: !Friends.busy;
                     clicked => { Friends.act("unblock", root.person.id); }
@@ -118,7 +118,7 @@ component FriendRow inherits Rectangle {
 
 component Refresh inherits Btn {
     icon: Icons.refresh-cw;
-    text: Friends.busy ? "Pobieram…" : "Odśwież";
+    text: Friends.busy ? @tr("Loading…") : @tr("Refresh");
     enabled: !Friends.busy;
     clicked => { Friends.refresh(); }
 }
@@ -126,24 +126,24 @@ component Refresh inherits Btn {
 export component FriendsView inherits Rectangle {
     if Friends.state == "off" || Friends.state == "missing" || Friends.state == "out" || Friends.state == "new": Empty {
         icon: Icons.users;
-        title: Friends.state == "off" ? "Społeczność jest wyłączona" : Friends.state == "missing" ? "Ta wersja nie obsługuje kont" : Friends.state == "new" ? "Dokończ zakładanie konta" : "Zaloguj się, żeby mieć znajomych";
-        text: Friends.state == "off" ? "Znajomi wymagają serwera i konta. Adres serwera wpiszesz w ustawieniach. Nagrywanie i biblioteka działają bez tego." : Friends.state == "missing" ? "Nagrywanie i biblioteka działają bez zmian." : Friends.state == "new" ? "Wybierz nick i wpisz zaproszenie w ustawieniach." : "Konto jest opcjonalne. Nagrywanie i biblioteka działają bez niego.";
+        title: Friends.state == "off" ? @tr("The community is off") : Friends.state == "missing" ? @tr("This version has no accounts") : Friends.state == "new" ? @tr("Finish creating the account") : @tr("Sign in to have friends");
+        text: Friends.state == "off" ? @tr("Friends need a server and an account. Enter the server address in the settings. Recording and the library work without them.") : Friends.state == "missing" ? @tr("Recording and the library work as usual.") : Friends.state == "new" ? @tr("Choose a nickname and enter the invitation in the settings.") : @tr("An account is optional. Recording and the library work without it.");
         if Friends.state != "missing": Btn {
             kind: "pri";
-            text: "Otwórz ustawienia konta";
+            text: @tr("Open the account settings");
             clicked => { Friends.set-up(); }
         }
     }
     if Friends.state == "loading": Empty {
         icon: Icons.users;
-        title: "Pobieram listę znajomych…";
+        title: @tr("Loading the list of friends…");
     }
     if Friends.state == "problem": Empty {
         icon: Icons.triangle-alert;
-        title: "Nie udało się pobrać listy";
-        text: Friends.problem + " Nagrywanie i biblioteka działają dalej.";
+        title: @tr("The list could not be loaded");
+        text: Friends.problem + " " + @tr("Recording and the library keep working.");
         Btn {
-            text: "Spróbuj ponownie";
+            text: @tr("Try again");
             icon: Icons.refresh-cw;
             enabled: !Friends.busy;
             clicked => { Friends.refresh(); }
@@ -159,7 +159,7 @@ export component FriendsView inherits Rectangle {
             alignment: start;
             HorizontalLayout {
                 Txt {
-                    text: "Znajomi";
+                    text: @tr("Friends");
                     font-size: 22px;
                     font-weight: 600;
                     horizontal-stretch: 1;
@@ -172,15 +172,15 @@ export component FriendsView inherits Rectangle {
                     horizontal-stretch: 1;
                     max-width: 360px;
                     icon: Icons.user-plus;
-                    placeholder: "Cały nick osoby";
-                    label: "Nick osoby, którą zapraszasz";
+                    placeholder: @tr("The person's full nickname");
+                    label: @tr("Nickname of the person you invite");
                     text <=> Friends.nick;
                     accepted => { Friends.invite(); }
                     escaped => { App.release-focus(); }
                 }
                 Btn {
                     kind: "pri";
-                    text: "Zaproś";
+                    text: @tr("Invite");
                     enabled: !Friends.busy && Friends.nick != "";
                     clicked => { Friends.invite(); }
                 }
@@ -198,25 +198,25 @@ export component FriendsView inherits Rectangle {
                 spacing: 4px;
                 alignment: start;
                 Pill {
-                    text: "Wszyscy";
+                    text: @tr("people" => "All");
                     count: Friends.count-all;
                     checked: Friends.tab == 0;
                     clicked => { Friends.pick-tab(0); }
                 }
                 Pill {
-                    text: "Online";
+                    text: @tr("Online");
                     count: Friends.fresh ? Friends.count-online : -1;
                     checked: Friends.tab == 1;
                     clicked => { Friends.pick-tab(1); }
                 }
                 Pill {
-                    text: "Zaproszenia";
+                    text: @tr("Invitations");
                     count: Friends.count-waiting;
                     checked: Friends.tab == 2;
                     clicked => { Friends.pick-tab(2); }
                 }
                 Pill {
-                    text: "Zablokowani";
+                    text: @tr("Blocked");
                     count: Friends.count-blocked;
                     checked: Friends.tab == 3;
                     clicked => { Friends.pick-tab(3); }
@@ -227,7 +227,7 @@ export component FriendsView inherits Rectangle {
             }
             if Friends.people.length == 0: Txt {
                 height: 64px;
-                text: Friends.tab == 0 ? "Nie masz jeszcze znajomych. Zaproś kogoś po nicku." : Friends.tab == 1 ? (Friends.fresh ? "Nikt nie pokazuje teraz, że jest online." : "Nie wiadomo, kto jest online.") : Friends.tab == 2 ? "Żadne zaproszenie nie czeka." : "Nikt nie jest zablokowany.";
+                text: Friends.tab == 0 ? @tr("You have no friends yet. Invite somebody by nickname.") : Friends.tab == 1 ? (Friends.fresh ? @tr("Nobody shows that they are online right now.") : @tr("It is not known who is online.")) : Friends.tab == 2 ? @tr("There are no pending invitations.") : @tr("Nobody is blocked.");
                 color: T.tx2;
             }
         }

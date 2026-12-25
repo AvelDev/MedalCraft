@@ -1,0 +1,1310 @@
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Account"
+msgstr "Akun"
+
+msgid "Cancel"
+msgstr "Batal"
+
+msgid "Try again"
+msgstr "Coba lagi"
+
+msgid "Choose"
+msgstr "Pilih"
+
+msgid "Remove"
+msgstr "Hapus"
+
+msgid "Change"
+msgstr "Ubah"
+
+msgid "Save the file"
+msgstr "Simpan file"
+
+msgid "Home"
+msgstr "Beranda"
+
+msgid "Library"
+msgstr "Pustaka"
+
+msgid "Editor"
+msgstr "Editor"
+
+msgid "Friends"
+msgstr "Teman"
+
+msgid "Settings"
+msgstr "Pengaturan"
+
+msgid "Game: {}"
+msgstr "Game: {}"
+
+msgid "This is not a game"
+msgstr "Ini bukan game"
+
+msgid "Buffer: {}"
+msgstr "Buffer: {}"
+
+msgid "Stop recording"
+msgstr "Berhenti merekam"
+
+msgid "Start recording"
+msgstr "Mulai merekam"
+
+msgid "A long recording saves everything from start to stop. Clips work next to it."
+msgstr "Rekaman panjang menyimpan semuanya dari awal sampai dihentikan. Klip tetap bekerja di sampingnya."
+
+msgid "Stop the long recording"
+msgstr "Hentikan rekaman panjang"
+
+msgid "Start a long recording"
+msgstr "Mulai rekaman panjang"
+
+msgid "Take a screenshot"
+msgstr "Ambil tangkapan layar"
+
+msgid "Notifications"
+msgstr "Notifikasi"
+
+msgid "Nothing new."
+msgstr "Tidak ada yang baru."
+
+msgid "Back"
+msgstr "Kembali"
+
+msgid "Forward"
+msgstr "Maju"
+
+msgid "Recording problem"
+msgstr "Masalah perekaman"
+
+msgctxt "state"
+msgid "Recording"
+msgstr "Merekam"
+
+msgid "Long recording"
+msgstr "Rekaman panjang"
+
+msgid "Search clips and games"
+msgstr "Cari klip dan game"
+
+msgid "Search"
+msgstr "Cari"
+
+msgid "New clip"
+msgstr "Klip baru"
+
+msgid "Copy with a size limit"
+msgstr "Salin dengan batas ukuran"
+
+msgid "Copy as a GIF"
+msgstr "Salin sebagai GIF"
+
+msgid "Rename"
+msgstr "Ganti nama"
+
+msgid "Add to an album"
+msgstr "Tambahkan ke album"
+
+msgid "New album"
+msgstr "Album baru"
+
+msgid "Delete the album?"
+msgstr "Hapus album?"
+
+msgid "Delete permanently?"
+msgstr "Hapus secara permanen?"
+
+msgid "MedalCraft keeps running"
+msgstr "MedalCraft tetap berjalan"
+
+msgid "Empty the trash?"
+msgstr "Kosongkan sampah?"
+
+msgid "The window hides in the system tray, next to the clock. The shortcut still saves clips, and a click on the icon brings the window back. You can change this in Settings → App."
+msgstr "Jendela disembunyikan ke baki sistem, di samping jam. Pintasan tetap menyimpan klip, dan klik pada ikon akan membuka jendela lagi. Anda dapat mengubahnya di Pengaturan → Aplikasi."
+
+msgid "Name"
+msgstr "Nama"
+
+msgid "Quit the program"
+msgstr "Keluar dari program"
+
+msgid "Hide the window"
+msgstr "Sembunyikan jendela"
+
+msgid "Done"
+msgstr "Selesai"
+
+msgid "Create"
+msgstr "Buat"
+
+msgid "Copy"
+msgstr "Salin"
+
+msgid "Delete"
+msgstr "Hapus"
+
+msgid "Save"
+msgstr "Simpan"
+
+msgid "Is “{}” a game?"
+msgstr "Apakah “{}” sebuah game?"
+
+msgid "{} looks like a game. Recording starts when you answer “Yes”."
+msgstr "{} tampak seperti game. Perekaman dimulai saat Anda menjawab “Ya”."
+
+msgid "Yes, it is a game"
+msgstr "Ya, ini game"
+
+msgid "No"
+msgstr "Tidak"
+
+msgid "Answer later"
+msgstr "Jawab nanti"
+
+msgid "Report a problem"
+msgstr "Laporkan masalah"
+
+msgid "Show"
+msgstr "Tampilkan"
+
+msgid "Trim"
+msgstr "Pangkas"
+
+msgid "Close the notification"
+msgstr "Tutup notifikasi"
+
+msgid "File"
+msgstr "File"
+
+msgid "Problem"
+msgstr "Masalah"
+
+msgid "Saved clips will appear here."
+msgstr "Klip yang disimpan akan muncul di sini."
+
+msgid "Open the library"
+msgstr "Buka pustaka"
+
+msgid "Recent clips"
+msgstr "Klip terbaru"
+
+msgid "No clips yet"
+msgstr "Belum ada klip"
+
+msgid "During a game use the button in the top bar, and the last moments are saved as a clip."
+msgstr "Saat bermain, gunakan tombol di bilah atas dan momen terakhir akan disimpan sebagai klip."
+
+msgid "During a game press {}, and the last moments are saved as a clip."
+msgstr "Saat bermain, tekan {} dan momen terakhir akan disimpan sebagai klip."
+
+msgid "All"
+msgstr "Semua"
+
+msgid "Clips"
+msgstr "Klip"
+
+msgid "Import a video"
+msgstr "Impor video"
+
+msgid "Game"
+msgstr "Game"
+
+msgid "Voice chat"
+msgstr "Obrolan suara"
+
+msgid "Microphone"
+msgstr "Mikrofon"
+
+msgid "Start"
+msgstr "Awal"
+
+msgid "End"
+msgstr "Akhir"
+
+msgid "Audio"
+msgstr "Audio"
+
+msgid "Mute"
+msgstr "Bisukan"
+
+msgid "Speed"
+msgstr "Kecepatan"
+
+msgid "Whole clip"
+msgstr "Seluruh klip"
+
+msgid "Crop"
+msgstr "Potong bingkai"
+
+msgid "Original"
+msgstr "Asli"
+
+msgid "Text"
+msgstr "Teks"
+
+msgid "Add text"
+msgstr "Tambahkan teks"
+
+msgid "Size"
+msgstr "Ukuran"
+
+msgid "Filters"
+msgstr "Filter"
+
+msgid "No filter"
+msgstr "Tanpa filter"
+
+msgid "Brightness"
+msgstr "Kecerahan"
+
+msgid "Contrast"
+msgstr "Kontras"
+
+msgid "Saturation"
+msgstr "Saturasi"
+
+msgid "Start here"
+msgstr "Mulai di sini"
+
+msgid "End here"
+msgstr "Akhiri di sini"
+
+msgid "Go back"
+msgstr "Kembali"
+
+msgid "Undo, Ctrl+Z"
+msgstr "Urungkan, Ctrl+Z"
+
+msgid "Redo, Ctrl+Y"
+msgstr "Ulangi, Ctrl+Y"
+
+msgid "Save as a new clip"
+msgstr "Simpan sebagai klip baru"
+
+msgid "The original stays unchanged"
+msgstr "Aslinya tidak berubah"
+
+msgid "No limit"
+msgstr "Tanpa batas"
+
+msgid "Trim the clip"
+msgstr "Pangkas klip"
+
+msgid "Length"
+msgstr "Durasi"
+
+msgid "Edited"
+msgstr "Diedit"
+
+msgid "Draft"
+msgstr "Draf"
+
+msgid "Restore"
+msgstr "Pulihkan"
+
+msgid "Delete permanently"
+msgstr "Hapus permanen"
+
+msgid "Remove from favorites"
+msgstr "Hapus dari favorit"
+
+msgid "Add to favorites"
+msgstr "Tambahkan ke favorit"
+
+msgid "Show in folder"
+msgstr "Tampilkan di folder"
+
+msgid "Open in another program"
+msgstr "Buka di program lain"
+
+msgid "Move to trash"
+msgstr "Pindahkan ke sampah"
+
+msgid "Play"
+msgstr "Putar"
+
+msgid "Edit"
+msgstr "Edit"
+
+msgctxt "clip"
+msgid "Recording"
+msgstr "Rekaman"
+
+msgctxt "clip"
+msgid "Screenshot"
+msgstr "Tangkapan"
+
+msgid "More"
+msgstr "Lainnya"
+
+msgid "Screenshot"
+msgstr "Tangkapan layar"
+
+msgid "Long recordings"
+msgstr "Rekaman panjang"
+
+msgid "Screenshots"
+msgstr "Tangkapan layar"
+
+msgid "Drafts"
+msgstr "Draf"
+
+msgid "Trash"
+msgstr "Sampah"
+
+msgid "Collections"
+msgstr "Koleksi"
+
+msgid "Favorites"
+msgstr "Favorit"
+
+msgid "Clips take {}"
+msgstr "Klip memakai {}"
+
+msgid "Open the clip folder"
+msgstr "Buka folder klip"
+
+msgid "Clear"
+msgstr "Bersihkan"
+
+msgid "Empty the trash"
+msgstr "Kosongkan sampah"
+
+msgid "Grid"
+msgstr "Kisi"
+
+msgid "List"
+msgstr "Daftar"
+
+msgid "The clip folder is unavailable"
+msgstr "Folder klip tidak tersedia"
+
+msgid "Check that the disk is connected. The clips appear by themselves once the folder is back."
+msgstr "Periksa apakah disk terhubung. Klip akan muncul sendiri saat folder kembali tersedia."
+
+msgid "Storage settings"
+msgstr "Pengaturan penyimpanan"
+
+msgid "Nothing matches"
+msgstr "Tidak ada yang cocok"
+
+msgid "The trash is empty"
+msgstr "Sampah kosong"
+
+msgid "Empty"
+msgstr "Kosong"
+
+msgid "Change the filters or the search words."
+msgstr "Ubah filter atau kata pencarian."
+
+msgid "Deleted clips go here."
+msgstr "Klip yang dihapus masuk ke sini."
+
+msgid "Clear the filters"
+msgstr "Hapus filter"
+
+msgid "Marker {}"
+msgstr "Penanda {}"
+
+msgid "Previous marker, P"
+msgstr "Penanda sebelumnya, P"
+
+msgid "Next marker, N"
+msgstr "Penanda berikutnya, N"
+
+msgid "Add a marker"
+msgstr "Tambahkan penanda"
+
+msgid "Unmute, M"
+msgstr "Bunyikan, M"
+
+msgid "Mute, M"
+msgstr "Bisukan, M"
+
+msgid "Volume"
+msgstr "Volume"
+
+msgid "Exit full screen, F"
+msgstr "Keluar dari layar penuh, F"
+
+msgid "Full screen, F"
+msgstr "Layar penuh, F"
+
+msgid "Full screen"
+msgstr "Layar penuh"
+
+msgid "Copy file"
+msgstr "Salin file"
+
+msgid "Press a shortcut, Esc cancels"
+msgstr "Tekan pintasan, Esc membatalkan"
+
+msgid "No shortcut"
+msgstr "Tanpa pintasan"
+
+msgid "Remove the shortcut"
+msgstr "Hapus pintasan"
+
+msgid "Used disk space."
+msgstr "Ruang disk yang terpakai."
+
+msgid "Add"
+msgstr "Tambah"
+
+msgid "Recording"
+msgstr "Perekaman"
+
+msgid "Games"
+msgstr "Game"
+
+msgid "Shortcuts and length"
+msgstr "Pintasan dan durasi"
+
+msgid "Storage"
+msgstr "Penyimpanan"
+
+msgid "App"
+msgstr "Aplikasi"
+
+msgid "Diagnostics"
+msgstr "Diagnostik"
+
+msgid "When and what to record"
+msgstr "Kapan dan apa yang direkam"
+
+msgid "Mode"
+msgstr "Mode"
+
+msgid "The buffer works only while recording is on."
+msgstr "Buffer hanya bekerja saat perekaman aktif."
+
+msgid "While a game runs"
+msgstr "Saat game berjalan"
+
+msgid "Always"
+msgstr "Selalu"
+
+msgid "Manually"
+msgstr "Manual"
+
+msgid "Picture source"
+msgstr "Sumber gambar"
+
+msgid "The game window leaves out other apps and notifications. When no game runs, the whole screen is recorded."
+msgstr "Jendela game tidak menyertakan aplikasi lain dan notifikasi. Saat tidak ada game yang berjalan, seluruh layar direkam."
+
+msgid "Game window"
+msgstr "Jendela game"
+
+msgid "Monitor"
+msgstr "Monitor"
+
+msgid "Mouse cursor"
+msgstr "Kursor mouse"
+
+msgid "Visible in the recording."
+msgstr "Terlihat dalam rekaman."
+
+msgid "Quality"
+msgstr "Kualitas"
+
+msgid "Resolution"
+msgstr "Resolusi"
+
+msgid "The picture is never enlarged beyond the size of the screen."
+msgstr "Gambar tidak pernah diperbesar melebihi ukuran layar."
+
+msgid "Native"
+msgstr "Bawaan layar"
+
+msgid "Custom"
+msgstr "Khusus"
+
+msgid "Frames per second"
+msgstr "Bingkai per detik"
+
+msgid "fps"
+msgstr "fps"
+
+msgid "Codec"
+msgstr "Codec"
+
+msgid "HEVC makes smaller files, but not every browser can play it."
+msgstr "HEVC menghasilkan file yang lebih kecil, tetapi tidak semua browser dapat memutarnya."
+
+msgid "Bitrate"
+msgstr "Bitrate"
+
+msgid "More means a better picture and a larger file."
+msgstr "Makin tinggi, makin baik gambarnya dan makin besar filenya."
+
+msgid "Encoder"
+msgstr "Encoder"
+
+msgid "Automatic picks the first one that works on the graphics card."
+msgstr "“Otomatis” memilih yang pertama berfungsi di kartu grafis."
+
+msgid "Processor as a fallback"
+msgstr "Prosesor sebagai cadangan"
+
+msgid "For when the graphics card cannot encode video. It loads the processor while you play."
+msgstr "Untuk saat kartu grafis tidak dapat mengodekan video. Membebani prosesor selama Anda bermain."
+
+msgid "MedalCraft recognizes most games by itself. Changes on this page work at once."
+msgstr "MedalCraft mengenali sebagian besar game dengan sendirinya. Perubahan di halaman ini langsung berlaku."
+
+msgid "Running now"
+msgstr "Sedang berjalan"
+
+msgid "Is this a game?"
+msgstr "Apakah ini game?"
+
+msgid "Added games"
+msgstr "Game yang ditambahkan"
+
+msgid "None. Add a game that MedalCraft did not recognize."
+msgstr "Tidak ada. Tambahkan game yang tidak dikenali MedalCraft."
+
+msgid "Ignored programs"
+msgstr "Program yang diabaikan"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
+msgstr "Tidak ada. Jika MedalCraft menganggap program biasa sebagai game, pilih “Ini bukan game” di menu perekaman."
+
+msgid "In the recording"
+msgstr "Dalam rekaman"
+
+msgid "Game sound"
+msgstr "Suara game"
+
+msgid "“Game only” leaves out music and other programs."
+msgstr "“Hanya game” tidak menyertakan musik dan program lain."
+
+msgid "Whole system"
+msgstr "Seluruh sistem"
+
+msgid "Game only"
+msgstr "Hanya game"
+
+msgid "Off"
+msgstr "Nonaktif"
+
+msgid "It will not be in the recording."
+msgstr "Tidak akan ada dalam rekaman."
+
+msgid "Voices from Discord go to a separate track and are not in the game sound."
+msgstr "Suara dari Discord masuk ke trek terpisah dan tidak ada dalam suara game."
+
+msgctxt "voice"
+msgid "Separate"
+msgstr "Terpisah"
+
+msgid "With the game"
+msgstr "Bersama game"
+
+msgctxt "voice"
+msgid "Off"
+msgstr "Nonaktif"
+
+msgid "Recorded on its own track, so you can set its volume in the editor."
+msgstr "Direkam di treknya sendiri, sehingga volumenya dapat diatur di editor."
+
+msgid "Noise reduction"
+msgstr "Pengurangan derau"
+
+msgid "Reduces the noise of fans and the keyboard. It works only on the microphone."
+msgstr "Mengurangi suara kipas dan keyboard. Hanya bekerja pada mikrofon."
+
+msgid "Microphone test"
+msgstr "Uji mikrofon"
+
+msgid "One track in the file"
+msgstr "Satu trek dalam file"
+
+msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
+msgstr "Mencampur game, obrolan suara, dan mikrofon saat menyimpan. Setelah itu tidak dapat dipisahkan lagi."
+
+msgid "Voice chat programs"
+msgstr "Program obrolan suara"
+
+msgid "Their sound is the voice chat. Changes to this list work at once."
+msgstr "Suaranya dianggap obrolan suara. Perubahan pada daftar ini langsung berlaku."
+
+msgid "Save sound"
+msgstr "Bunyi saat menyimpan"
+
+msgid "Sound after a clip is saved"
+msgstr "Bunyi setelah klip disimpan"
+
+msgid "Volume of the sound"
+msgstr "Volume bunyi"
+
+msgid "Listen"
+msgstr "Dengarkan"
+
+msgid "Save clip"
+msgstr "Simpan klip"
+
+msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
+msgstr "Sistem tidak menetapkan tombol, misalnya karena sudah dipakai yang lain. Pilih tombol lain."
+
+msgid "Works also while the game is in front. Click the box and press a new shortcut."
+msgstr "Berfungsi juga saat game ada di depan. Klik kotak dan tekan pintasan baru."
+
+msgid "Shortcut for saving a clip"
+msgstr "Pintasan untuk menyimpan klip"
+
+msgid "Starts and stops a recording with no length limit."
+msgstr "Memulai dan menghentikan rekaman tanpa batas durasi."
+
+msgid "Shortcut for a long recording"
+msgstr "Pintasan untuk rekaman panjang"
+
+msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
+msgstr "Menyimpan gambar PNG dalam resolusi penuh, juga saat tidak ada yang direkam."
+
+msgid "Shortcut for a screenshot"
+msgstr "Pintasan untuk tangkapan layar"
+
+msgid "Marker"
+msgstr "Penanda"
+
+msgid "Marks a moment in a long recording. Later you can jump to it with one click."
+msgstr "Menandai momen dalam rekaman panjang. Nanti Anda dapat melompat ke sana dengan sekali klik."
+
+msgid "Shortcut for a marker"
+msgstr "Pintasan untuk penanda"
+
+msgid "Replay buffer"
+msgstr "Buffer replay"
+
+msgid "How far back a clip can reach. A longer one takes more memory."
+msgstr "Seberapa jauh ke belakang klip dapat menjangkau. Yang lebih panjang memakai lebih banyak memori."
+
+msgid "s"
+msgstr "dtk"
+
+msgid "Clip length"
+msgstr "Durasi klip"
+
+msgid "The shortcut saves this many last seconds, but no more than the buffer."
+msgstr "Pintasan menyimpan detik terakhir sebanyak ini, tetapi tidak lebih dari buffer."
+
+msgid "Clip folder"
+msgstr "Folder klip"
+
+msgid "Open"
+msgstr "Buka"
+
+msgid "Default folder"
+msgstr "Folder bawaan"
+
+msgid "Goes back to the Videos folder. The clips in the current folder stay where they are."
+msgstr "Kembali ke folder Video. Klip di folder saat ini tetap di tempatnya."
+
+msgid "The new folder works after the app is restarted."
+msgstr "Folder baru berlaku setelah aplikasi dimulai ulang."
+
+msgid "Limit and clean-up"
+msgstr "Batas dan pembersihan"
+
+msgid "Space limit for clips"
+msgstr "Batas ruang untuk klip"
+
+msgid "Counts everything in the library, without the trash and the work files."
+msgstr "Menghitung semua yang ada di pustaka, tanpa sampah dan file kerja."
+
+msgid "You get a warning when it is exceeded. Clips do not disappear by themselves."
+msgstr "Anda mendapat peringatan saat batas terlampaui. Klip tidak hilang dengan sendirinya."
+
+msgid "Clean up automatically"
+msgstr "Bersihkan otomatis"
+
+msgid "The oldest clips above the limit go to the trash, and the trash empties after a time. Favorites, clips in albums, drafts, clips from the last hour and files not made by the app stay."
+msgstr "Klip terlama di atas batas masuk ke sampah, dan sampah dikosongkan setelah beberapa waktu. Favorit, klip dalam album, draf, klip dari satu jam terakhir, dan file yang bukan dari aplikasi tetap ada."
+
+msgid "Delete from the trash permanently after"
+msgstr "Hapus permanen dari sampah setelah"
+
+msgid "Largest files"
+msgstr "File terbesar"
+
+msgid "By game"
+msgstr "Menurut game"
+
+msgid "Work files"
+msgstr "File kerja"
+
+msgid "Clips prepared for copying"
+msgstr "Klip yang disiapkan untuk disalin"
+
+msgid "There are none now. They are made when you copy an edited clip."
+msgstr "Saat ini tidak ada. Klip ini dibuat saat Anda menyalin klip yang diedit."
+
+msgid "Closing the window"
+msgstr "Saat jendela ditutup"
+
+msgid "Quits the program, together with recording and the shortcut."
+msgstr "Menutup program beserta perekaman dan pintasan."
+
+msgid "Recording and the shortcut keep working. Open the window from the icon next to the clock."
+msgstr "Perekaman dan pintasan tetap bekerja. Buka jendela dari ikon di samping jam."
+
+msgid "To the tray"
+msgstr "Ke baki sistem"
+
+msgid "Quit"
+msgstr "Keluar"
+
+msgid "Language"
+msgstr "Bahasa"
+
+msgid "Changes at once. Texts without a translation are in English."
+msgstr "Langsung berubah. Teks tanpa terjemahan ditampilkan dalam bahasa Inggris."
+
+msgid "In-game overlay"
+msgstr "Overlay dalam game"
+
+msgid "A card with the name of the detected game, the shortcut and a confirmation of the save. It is not in the recording. A game in exclusive full screen may cover it: then switch the game to a borderless window or keep the save sound on."
+msgstr "Kartu berisi nama game yang terdeteksi, pintasan, dan konfirmasi penyimpanan. Tidak ikut terekam. Game dalam layar penuh eksklusif bisa menutupinya: ubah game ke jendela tanpa bingkai atau biarkan bunyi saat menyimpan aktif."
+
+msgid "Overlay position"
+msgstr "Posisi overlay"
+
+msgid "Top left"
+msgstr "Kiri atas"
+
+msgid "Top"
+msgstr "Atas"
+
+msgid "Top right"
+msgstr "Kanan atas"
+
+msgid "Bottom left"
+msgstr "Kiri bawah"
+
+msgid "Bottom"
+msgstr "Bawah"
+
+msgid "Bottom right"
+msgstr "Kanan bawah"
+
+msgid "Start with the system"
+msgstr "Mulai bersama sistem"
+
+msgid "After you sign in, MedalCraft waits for a game in the tray, without a window."
+msgstr "Setelah Anda masuk, MedalCraft menunggu game di baki sistem, tanpa jendela."
+
+msgid "Choose a file"
+msgstr "Pilih file"
+
+msgid "Unsaved changes"
+msgstr "Perubahan belum disimpan"
+
+msgid "Discard"
+msgstr "Buang"
+
+msgid "Save changes"
+msgstr "Simpan perubahan"
+
+msgid "Date"
+msgstr "Tanggal"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Newest"
+msgstr "Terbaru"
+
+msgid "Default"
+msgstr "Bawaan"
+
+msgid "FFmpeg is missing"
+msgstr "FFmpeg tidak ditemukan"
+
+msgid "Next"
+msgstr "Berikutnya"
+
+msgid "Skip all"
+msgstr "Lewati semua"
+
+msgid "Where should clips be saved?"
+msgstr "Di mana klip disimpan?"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you press the shortcut. The files stay on this computer."
+msgstr "MedalCraft menyimpan menit-menit terakhir permainan Anda di memori dan menyimpan klip saat Anda menekan pintasan. File tetap berada di komputer ini."
+
+msgid "How do you want to save a clip?"
+msgstr "Bagaimana Anda ingin menyimpan klip?"
+
+msgid "Press this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "Tekan pintasan ini di dalam game tepat setelah momen bagus. Klik kotak untuk mengubahnya."
+
+msgid "Saves the last {} s of the game."
+msgstr "Menyimpan {} dtk terakhir dari game."
+
+msgid "Record your voice?"
+msgstr "Rekam suara Anda?"
+
+msgid "The microphone is off by default. The game sound is recorded either way."
+msgstr "Mikrofon nonaktif secara bawaan. Suara game tetap direkam."
+
+msgid "You can also turn it on later in Settings → Audio."
+msgstr "Anda juga dapat mengaktifkannya nanti di Pengaturan → Audio."
+
+msgid "What should do the recording?"
+msgstr "Apa yang dipakai untuk merekam?"
+
+msgid "The graphics card is best: the game hardly notices."
+msgstr "Kartu grafis adalah yang terbaik: game hampir tidak terpengaruh."
+
+msgid "Skip this step"
+msgstr "Lewati langkah ini"
+
+msgid "Ready. Recording is done by: {}."
+msgstr "Siap. Perekaman dilakukan oleh: {}."
+
+msgid "The graphics card in this computer cannot record video right now. A newer driver may help."
+msgstr "Kartu grafis di komputer ini belum dapat merekam video. Driver yang lebih baru mungkin membantu."
+
+msgid "Checking the graphics card. This takes a few seconds."
+msgstr "Memeriksa kartu grafis. Perlu beberapa detik."
+
+msgid "Check"
+msgstr "Periksa"
+
+msgid "Your first clip is saved"
+msgstr "Klip pertama Anda tersimpan"
+
+msgid "Save a test clip"
+msgstr "Simpan klip percobaan"
+
+msgid "Recording starts by itself when you start a game. A closed window hides next to the clock."
+msgstr "Perekaman dimulai sendiri saat Anda memulai game. Jendela yang ditutup disembunyikan di samping jam."
+
+msgid "The test records a few seconds of what is on the screen now. You can delete the clip later."
+msgstr "Percobaan merekam beberapa detik dari yang tampil di layar sekarang. Klip dapat dihapus setelahnya."
+
+msgid "Finish"
+msgstr "Selesai"
+
+msgid "Skip the test"
+msgstr "Lewati percobaan"
+
+msgid "Recording starts when you press the button."
+msgstr "Perekaman dimulai saat Anda menekan tombol."
+
+msgid "Recording. A few more seconds."
+msgstr "Merekam. Beberapa detik lagi."
+
+msgid "Now press {} or “Save clip”."
+msgstr "Sekarang tekan {} atau “Simpan klip”."
+
+msgid "Now press “Save clip”."
+msgstr "Sekarang tekan “Simpan klip”."
+
+msgid "Saving."
+msgstr "Menyimpan."
+
+msgid "The clip is in the library."
+msgstr "Klip ada di pustaka."
+
+msgid "Start the test"
+msgstr "Mulai percobaan"
+
+msgid "Watch the clip"
+msgstr "Tonton klip"
+
+msgid "Preparing the file. It is copied by itself."
+msgstr "Menyiapkan file. File akan tersalin sendiri."
+
+msgid "Recording unavailable"
+msgstr "Perekaman tidak tersedia"
+
+msgid "Copy picture"
+msgstr "Salin gambar"
+
+msgid "Copy link"
+msgstr "Salin tautan"
+
+msgid "Upload and copy link"
+msgstr "Unggah dan salin tautan"
+
+msgid "On the disk"
+msgstr "Di disk"
+
+msgid "{now} of {all} s, {size}"
+msgstr "{now} dari {all} dtk, {size}"
+
+msgid "Saving the clip"
+msgstr "Menyimpan klip"
+
+msgid "Selected: {items}"
+msgstr "Dipilih: {items}"
+
+msgid "All games"
+msgstr "Semua game"
+
+msgid "All time"
+msgstr "Sepanjang waktu"
+
+msgid "Today"
+msgstr "Hari ini"
+
+msgid "Last 7 days"
+msgstr "7 hari terakhir"
+
+msgid "Last 30 days"
+msgstr "30 hari terakhir"
+
+msgid "Oldest"
+msgstr "Terlama"
+
+msgid "Longest"
+msgstr "Terpanjang"
+
+msgid "Largest"
+msgstr "Terbesar"
+
+msgid "Picture copied. Paste it with Ctrl+V."
+msgstr "Gambar disalin. Tempel dengan Ctrl+V."
+
+msgid "Clip saved: {title}"
+msgstr "Klip disimpan: {title}"
+
+msgid "Link copied. Paste it in a chat."
+msgstr "Tautan disalin. Tempel di obrolan."
+
+msgid "Game detected: {game}"
+msgstr "Game terdeteksi: {game}"
+
+msgid "Clip not saved: {why}"
+msgstr "Klip tidak tersimpan: {why}"
+
+msgid "Screenshot moved to the trash."
+msgstr "Tangkapan layar dipindahkan ke sampah."
+
+msgid "Clip moved to the trash."
+msgstr "Klip dipindahkan ke sampah."
+
+msgid "Moved to the trash: {items}."
+msgstr "Dipindahkan ke sampah: {items}."
+
+msgid "Recording stopped: {why}"
+msgstr "Perekaman berhenti: {why}"
+
+msgid "Screenshot saved: {title}"
+msgstr "Tangkapan layar disimpan: {title}"
+
+msgid "Screenshot not saved: {why}"
+msgstr "Tangkapan layar tidak tersimpan: {why}"
+
+msgid "Long recording started."
+msgstr "Rekaman panjang dimulai."
+
+msgid "Marker added: {time}."
+msgstr "Penanda ditambahkan: {time}."
+
+msgid "The recording ended, because the disk is running out of space."
+msgstr "Perekaman berakhir karena ruang disk hampir habis."
+
+msgid "Recording saved: {title}"
+msgstr "Rekaman disimpan: {title}"
+
+msgid "File copied. Paste it in a chat with Ctrl+V."
+msgstr "File disalin. Tempel di obrolan dengan Ctrl+V."
+
+msgid "See the details in MedalCraft"
+msgstr "Lihat detailnya di MedalCraft"
+
+msgid "saves the last {seconds} s of the whole screen"
+msgstr "menyimpan {seconds} dtk terakhir dari seluruh layar"
+
+msgid "saves the last {seconds} s"
+msgstr "menyimpan {seconds} dtk terakhir"
+
+msgid "Recording is off"
+msgstr "Perekaman nonaktif"
+
+msgid "Starting the recording…"
+msgstr "Memulai perekaman…"
+
+msgid "Recording: {game}"
+msgstr "Merekam: {game}"
+
+msgid "Recording is on"
+msgstr "Perekaman aktif"
+
+msgid "Whole screen"
+msgstr "Seluruh layar"
+
+msgid "Recording the game"
+msgstr "Merekam game"
+
+msgid "Recording does not work"
+msgstr "Perekaman tidak berfungsi"
+
+msgid "Clip saved, {time}"
+msgstr "Klip disimpan, {time}"
+
+msgid "It is in the Library"
+msgstr "Ada di Pustaka"
+
+msgid "Clip not saved"
+msgstr "Klip tidak tersimpan"
+
+msgid "Long recording started"
+msgstr "Rekaman panjang dimulai"
+
+msgid "Stop it in MedalCraft"
+msgstr "Hentikan di MedalCraft"
+
+msgid "stops the recording"
+msgstr "menghentikan rekaman"
+
+msgid "Long recording finished"
+msgstr "Rekaman panjang selesai"
+
+msgid "It will be in the Library"
+msgstr "Akan ada di Pustaka"
+
+msgid "Long recording interrupted"
+msgstr "Rekaman panjang terputus"
+
+msgid "Marker added"
+msgstr "Penanda ditambahkan"
+
+msgid "Marker not added"
+msgstr "Penanda tidak ditambahkan"
+
+msgid "Start a long recording first"
+msgstr "Mulai rekaman panjang terlebih dahulu"
+
+msgid "Long recording does not work"
+msgstr "Rekaman panjang tidak berfungsi"
+
+msgid "Screenshot saved"
+msgstr "Tangkapan layar disimpan"
+
+msgid "Screenshot not saved"
+msgstr "Tangkapan layar tidak tersimpan"
+
+msgid "Is this a game? {program}"
+msgstr "Apakah ini game? {program}"
+
+msgid "Answer in MedalCraft"
+msgstr "Jawab di MedalCraft"
+
+msgid "The disk is running out of space"
+msgstr "Ruang disk hampir habis"
+
+msgid "Automatic"
+msgstr "Otomatis"
+
+msgid "Not saved: {why}"
+msgstr "Tidak tersimpan: {why}"
+
+msgid "The clip folder takes {size}."
+msgstr "Folder klip memakai {size}."
+
+msgid "Settings saved."
+msgstr "Pengaturan disimpan."
+
+msgid "Needs Windows 11 or Server 2022."
+msgstr "Memerlukan Windows 11 atau Server 2022."
+
+msgid "{display}, main"
+msgstr "{display}, utama"
+
+msgid "Desktop"
+msgstr "Desktop"
+
+msgid "{n} clip"
+msgid_plural "{n} clips"
+msgstr[0] "{n} klip"
+
+msgid "{n} screenshot"
+msgid_plural "{n} screenshots"
+msgstr[0] "{n} tangkapan layar"
+
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} item"
+
+msgctxt "after"
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} hari"
+
+msgid "Free: {free} of {all}."
+msgstr "Kosong: {free} dari {all}."
+
+msgid "New clips may not be saved."
+msgstr "Klip baru mungkin tidak tersimpan."
+
+msgid "Only {free} left on the disk."
+msgstr "Hanya tersisa {free} di disk."
+
+msgid "With the current settings this is enough for about {minutes} min of recording."
+msgstr "Dengan pengaturan saat ini, cukup untuk sekitar {minutes} menit rekaman."
+
+msgid "With the current settings this is enough for about {hours} h of recording."
+msgstr "Dengan pengaturan saat ini, cukup untuk sekitar {hours} jam rekaman."
+
+msgid "Clips in the trash are deleted permanently after {time}."
+msgstr "Klip di sampah dihapus permanen setelah {time}."
+
+msgid "Clips in the trash stay on the disk until you delete them permanently."
+msgstr "Klip di sampah tetap ada di disk sampai Anda menghapusnya secara permanen."
+
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] "{n} trek"
+
+msgid "The shortcut {hotkey} is used by another program."
+msgstr "Pintasan {hotkey} dipakai oleh program lain."
+
+msgid "The shortcut {hotkey} does not work: {why}"
+msgstr "Pintasan {hotkey} tidak berfungsi: {why}"
+
+msgid "The shortcut does not work: {why}"
+msgstr "Pintasan tidak berfungsi: {why}"
+
+msgid "Yesterday"
+msgstr "Kemarin"
+
+msgctxt "date"
+msgid "{month} {day}"
+msgstr "{day} {month}"
+
+msgctxt "date"
+msgid "{month} {day}, {year}"
+msgstr "{day} {month} {year}"
+
+msgctxt "date"
+msgid "January"
+msgstr "Januari"
+
+msgctxt "date"
+msgid "February"
+msgstr "Februari"
+
+msgctxt "date"
+msgid "March"
+msgstr "Maret"
+
+msgctxt "date"
+msgid "April"
+msgstr "April"
+
+msgctxt "date"
+msgid "May"
+msgstr "Mei"
+
+msgctxt "date"
+msgid "June"
+msgstr "Juni"
+
+msgctxt "date"
+msgid "July"
+msgstr "Juli"
+
+msgctxt "date"
+msgid "August"
+msgstr "Agustus"
+
+msgctxt "date"
+msgid "September"
+msgstr "September"
+
+msgctxt "date"
+msgid "October"
+msgstr "Oktober"
+
+msgctxt "date"
+msgid "November"
+msgstr "November"
+
+msgctxt "date"
+msgid "December"
+msgstr "Desember"
+
+msgid "yesterday {time}"
+msgstr "kemarin {time}"
+
+msgctxt "short date"
+msgid "{month}/{day}/{year}"
+msgstr "{day}/{month}/{year}"
+
+msgid "The clip folder is unavailable. Check that the disk is connected."
+msgstr "Folder klip tidak tersedia. Periksa apakah disk terhubung."
+
+msgid "There is not enough disk space."
+msgstr "Ruang disk tidak cukup."
+
+msgid "Recording did not start: {why}"
+msgstr "Perekaman tidak dimulai: {why}"
+
+msgid "This clip is no longer in memory."
+msgstr "Klip ini sudah tidak ada di memori."
+
+msgid "Recording without sound: {why}"
+msgstr "Merekam tanpa suara: {why}"
+
+msgid "The disk or folder is unavailable."
+msgstr "Disk atau folder tidak tersedia."
+
+msgid "There is no picture to save. The game window may be minimized."
+msgstr "Tidak ada gambar untuk disimpan. Jendela game mungkin diperkecil."
+
+msgid "Nothing is being recorded now."
+msgstr "Tidak ada yang direkam sekarang."
+
+msgid "The file is damaged or has no video."
+msgstr "File rusak atau tidak berisi video."
+
+msgid "This clip is no longer on the disk."
+msgstr "Klip ini sudah tidak ada di disk."
+
+msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
+msgstr "FFmpeg tidak ditemukan. Pilih di Pengaturan → Diagnostik."
+
+msgid "There is no access to the file or folder."
+msgstr "Tidak ada akses ke file atau folder."
+
+msgid "The file is used by another program."
+msgstr "File sedang dipakai oleh program lain."
+
+msgid "The disk is read-only."
+msgstr "Disk hanya dapat dibaca."
+
+msgid "Not recording"
+msgstr "Tidak merekam"
+
+msgid "Waiting for a game"
+msgstr "Menunggu game"
+
+msgid "Starting the recording"
+msgstr "Memulai perekaman"
+
+msgid "Stopping the recording"
+msgstr "Menghentikan perekaman"
+
+msgid "Recording does not work: {why}"
+msgstr "Perekaman tidak berfungsi: {why}"
+
+msgid "{state}, long recording in progress"
+msgstr "{state}, rekaman panjang berlangsung"
+
+msgid "Step {step} of {all}"
+msgstr "Langkah {step} dari {all}"
+
+msgid "Start a game. {hotkey} saves its last moments."
+msgstr "Mulai sebuah game. {hotkey} menyimpan momen terakhirnya."

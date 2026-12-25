@@ -1,0 +1,1310 @@
+msgid ""
+msgstr ""
+"Language: th\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Account"
+msgstr "บัญชี"
+
+msgid "Cancel"
+msgstr "ยกเลิก"
+
+msgid "Try again"
+msgstr "ลองอีกครั้ง"
+
+msgid "Choose"
+msgstr "เลือก"
+
+msgid "Remove"
+msgstr "นำออก"
+
+msgid "Change"
+msgstr "เปลี่ยน"
+
+msgid "Save the file"
+msgstr "บันทึกไฟล์"
+
+msgid "Home"
+msgstr "หน้าแรก"
+
+msgid "Library"
+msgstr "คลัง"
+
+msgid "Editor"
+msgstr "ตัวแก้ไข"
+
+msgid "Friends"
+msgstr "เพื่อน"
+
+msgid "Settings"
+msgstr "ตั้งค่า"
+
+msgid "Game: {}"
+msgstr "เกม: {}"
+
+msgid "This is not a game"
+msgstr "นี่ไม่ใช่เกม"
+
+msgid "Buffer: {}"
+msgstr "บัฟเฟอร์: {}"
+
+msgid "Stop recording"
+msgstr "หยุดบันทึก"
+
+msgid "Start recording"
+msgstr "เริ่มบันทึก"
+
+msgid "A long recording saves everything from start to stop. Clips work next to it."
+msgstr "การบันทึกแบบยาวจะเก็บทุกอย่างตั้งแต่เริ่มจนหยุด คลิปยังใช้งานควบคู่กันได้"
+
+msgid "Stop the long recording"
+msgstr "หยุดการบันทึกแบบยาว"
+
+msgid "Start a long recording"
+msgstr "เริ่มการบันทึกแบบยาว"
+
+msgid "Take a screenshot"
+msgstr "จับภาพหน้าจอ"
+
+msgid "Notifications"
+msgstr "การแจ้งเตือน"
+
+msgid "Nothing new."
+msgstr "ไม่มีอะไรใหม่"
+
+msgid "Back"
+msgstr "ย้อนกลับ"
+
+msgid "Forward"
+msgstr "ไปข้างหน้า"
+
+msgid "Recording problem"
+msgstr "ปัญหาการบันทึก"
+
+msgctxt "state"
+msgid "Recording"
+msgstr "กำลังบันทึก"
+
+msgid "Long recording"
+msgstr "การบันทึกแบบยาว"
+
+msgid "Search clips and games"
+msgstr "ค้นหาคลิปและเกม"
+
+msgid "Search"
+msgstr "ค้นหา"
+
+msgid "New clip"
+msgstr "คลิปใหม่"
+
+msgid "Copy with a size limit"
+msgstr "คัดลอกแบบจำกัดขนาด"
+
+msgid "Copy as a GIF"
+msgstr "คัดลอกเป็น GIF"
+
+msgid "Rename"
+msgstr "เปลี่ยนชื่อ"
+
+msgid "Add to an album"
+msgstr "เพิ่มลงในอัลบั้ม"
+
+msgid "New album"
+msgstr "อัลบั้มใหม่"
+
+msgid "Delete the album?"
+msgstr "ลบอัลบั้มหรือไม่"
+
+msgid "Delete permanently?"
+msgstr "ลบถาวรหรือไม่"
+
+msgid "MedalCraft keeps running"
+msgstr "MedalCraft ยังทำงานอยู่"
+
+msgid "Empty the trash?"
+msgstr "ล้างถังขยะหรือไม่"
+
+msgid "The window hides in the system tray, next to the clock. The shortcut still saves clips, and a click on the icon brings the window back. You can change this in Settings → App."
+msgstr "หน้าต่างจะซ่อนอยู่ในถาดระบบข้างนาฬิกา ปุ่มลัดยังบันทึกคลิปได้ตามเดิม และคลิกไอคอนเพื่อเปิดหน้าต่างอีกครั้ง เปลี่ยนได้ที่ ตั้งค่า → แอป"
+
+msgid "Name"
+msgstr "ชื่อ"
+
+msgid "Quit the program"
+msgstr "ออกจากโปรแกรม"
+
+msgid "Hide the window"
+msgstr "ซ่อนหน้าต่าง"
+
+msgid "Done"
+msgstr "เสร็จสิ้น"
+
+msgid "Create"
+msgstr "สร้าง"
+
+msgid "Copy"
+msgstr "คัดลอก"
+
+msgid "Delete"
+msgstr "ลบ"
+
+msgid "Save"
+msgstr "บันทึก"
+
+msgid "Is “{}” a game?"
+msgstr "“{}” เป็นเกมหรือไม่"
+
+msgid "{} looks like a game. Recording starts when you answer “Yes”."
+msgstr "{} ดูเหมือนเป็นเกม การบันทึกจะเริ่มเมื่อคุณตอบ “ใช่”"
+
+msgid "Yes, it is a game"
+msgstr "ใช่ นี่คือเกม"
+
+msgid "No"
+msgstr "ไม่"
+
+msgid "Answer later"
+msgstr "ตอบภายหลัง"
+
+msgid "Report a problem"
+msgstr "รายงานปัญหา"
+
+msgid "Show"
+msgstr "แสดง"
+
+msgid "Trim"
+msgstr "ตัดให้สั้น"
+
+msgid "Close the notification"
+msgstr "ปิดการแจ้งเตือน"
+
+msgid "File"
+msgstr "ไฟล์"
+
+msgid "Problem"
+msgstr "ปัญหา"
+
+msgid "Saved clips will appear here."
+msgstr "คลิปที่บันทึกแล้วจะแสดงที่นี่"
+
+msgid "Open the library"
+msgstr "เปิดคลัง"
+
+msgid "Recent clips"
+msgstr "คลิปล่าสุด"
+
+msgid "No clips yet"
+msgstr "ยังไม่มีคลิป"
+
+msgid "During a game use the button in the top bar, and the last moments are saved as a clip."
+msgstr "ระหว่างเล่นเกม ให้กดปุ่มบนแถบด้านบน แล้วช่วงเวลาที่เพิ่งผ่านไปจะถูกบันทึกเป็นคลิป"
+
+msgid "During a game press {}, and the last moments are saved as a clip."
+msgstr "ระหว่างเล่นเกม ให้กด {} แล้วช่วงเวลาที่เพิ่งผ่านไปจะถูกบันทึกเป็นคลิป"
+
+msgid "All"
+msgstr "ทั้งหมด"
+
+msgid "Clips"
+msgstr "คลิป"
+
+msgid "Import a video"
+msgstr "นำเข้าวิดีโอ"
+
+msgid "Game"
+msgstr "เกม"
+
+msgid "Voice chat"
+msgstr "แชทด้วยเสียง"
+
+msgid "Microphone"
+msgstr "ไมโครโฟน"
+
+msgid "Start"
+msgstr "จุดเริ่ม"
+
+msgid "End"
+msgstr "จุดจบ"
+
+msgid "Audio"
+msgstr "เสียง"
+
+msgid "Mute"
+msgstr "ปิดเสียง"
+
+msgid "Speed"
+msgstr "ความเร็ว"
+
+msgid "Whole clip"
+msgstr "ทั้งคลิป"
+
+msgid "Crop"
+msgstr "ครอบตัด"
+
+msgid "Original"
+msgstr "ต้นฉบับ"
+
+msgid "Text"
+msgstr "ข้อความ"
+
+msgid "Add text"
+msgstr "เพิ่มข้อความ"
+
+msgid "Size"
+msgstr "ขนาด"
+
+msgid "Filters"
+msgstr "ฟิลเตอร์"
+
+msgid "No filter"
+msgstr "ไม่ใช้ฟิลเตอร์"
+
+msgid "Brightness"
+msgstr "ความสว่าง"
+
+msgid "Contrast"
+msgstr "คอนทราสต์"
+
+msgid "Saturation"
+msgstr "ความอิ่มตัวของสี"
+
+msgid "Start here"
+msgstr "เริ่มที่นี่"
+
+msgid "End here"
+msgstr "จบที่นี่"
+
+msgid "Go back"
+msgstr "กลับ"
+
+msgid "Undo, Ctrl+Z"
+msgstr "เลิกทำ, Ctrl+Z"
+
+msgid "Redo, Ctrl+Y"
+msgstr "ทำซ้ำ, Ctrl+Y"
+
+msgid "Save as a new clip"
+msgstr "บันทึกเป็นคลิปใหม่"
+
+msgid "The original stays unchanged"
+msgstr "ต้นฉบับจะไม่เปลี่ยนแปลง"
+
+msgid "No limit"
+msgstr "ไม่จำกัด"
+
+msgid "Trim the clip"
+msgstr "ตัดคลิปให้สั้น"
+
+msgid "Length"
+msgstr "ความยาว"
+
+msgid "Edited"
+msgstr "แก้ไขแล้ว"
+
+msgid "Draft"
+msgstr "ฉบับร่าง"
+
+msgid "Restore"
+msgstr "กู้คืน"
+
+msgid "Delete permanently"
+msgstr "ลบถาวร"
+
+msgid "Remove from favorites"
+msgstr "นำออกจากรายการโปรด"
+
+msgid "Add to favorites"
+msgstr "เพิ่มในรายการโปรด"
+
+msgid "Show in folder"
+msgstr "แสดงในโฟลเดอร์"
+
+msgid "Open in another program"
+msgstr "เปิดในโปรแกรมอื่น"
+
+msgid "Move to trash"
+msgstr "ย้ายไปถังขยะ"
+
+msgid "Play"
+msgstr "เล่น"
+
+msgid "Edit"
+msgstr "แก้ไข"
+
+msgctxt "clip"
+msgid "Recording"
+msgstr "การบันทึก"
+
+msgctxt "clip"
+msgid "Screenshot"
+msgstr "ภาพหน้าจอ"
+
+msgid "More"
+msgstr "เพิ่มเติม"
+
+msgid "Screenshot"
+msgstr "ภาพหน้าจอ"
+
+msgid "Long recordings"
+msgstr "การบันทึกแบบยาว"
+
+msgid "Screenshots"
+msgstr "ภาพหน้าจอ"
+
+msgid "Drafts"
+msgstr "ฉบับร่าง"
+
+msgid "Trash"
+msgstr "ถังขยะ"
+
+msgid "Collections"
+msgstr "คอลเลกชัน"
+
+msgid "Favorites"
+msgstr "รายการโปรด"
+
+msgid "Clips take {}"
+msgstr "คลิปใช้พื้นที่ {}"
+
+msgid "Open the clip folder"
+msgstr "เปิดโฟลเดอร์คลิป"
+
+msgid "Clear"
+msgstr "ล้าง"
+
+msgid "Empty the trash"
+msgstr "ล้างถังขยะ"
+
+msgid "Grid"
+msgstr "ตาราง"
+
+msgid "List"
+msgstr "รายการ"
+
+msgid "The clip folder is unavailable"
+msgstr "ไม่สามารถใช้โฟลเดอร์คลิปได้"
+
+msgid "Check that the disk is connected. The clips appear by themselves once the folder is back."
+msgstr "ตรวจสอบว่าเชื่อมต่อดิสก์อยู่หรือไม่ คลิปจะแสดงเองเมื่อโฟลเดอร์กลับมาใช้งานได้"
+
+msgid "Storage settings"
+msgstr "ตั้งค่าพื้นที่จัดเก็บ"
+
+msgid "Nothing matches"
+msgstr "ไม่พบรายการที่ตรงกัน"
+
+msgid "The trash is empty"
+msgstr "ถังขยะว่างเปล่า"
+
+msgid "Empty"
+msgstr "ว่างเปล่า"
+
+msgid "Change the filters or the search words."
+msgstr "ลองเปลี่ยนตัวกรองหรือคำค้นหา"
+
+msgid "Deleted clips go here."
+msgstr "คลิปที่ลบจะมาอยู่ที่นี่"
+
+msgid "Clear the filters"
+msgstr "ล้างตัวกรอง"
+
+msgid "Marker {}"
+msgstr "เครื่องหมาย {}"
+
+msgid "Previous marker, P"
+msgstr "เครื่องหมายก่อนหน้า, P"
+
+msgid "Next marker, N"
+msgstr "เครื่องหมายถัดไป, N"
+
+msgid "Add a marker"
+msgstr "เพิ่มเครื่องหมาย"
+
+msgid "Unmute, M"
+msgstr "เปิดเสียง, M"
+
+msgid "Mute, M"
+msgstr "ปิดเสียง, M"
+
+msgid "Volume"
+msgstr "ระดับเสียง"
+
+msgid "Exit full screen, F"
+msgstr "ออกจากโหมดเต็มหน้าจอ, F"
+
+msgid "Full screen, F"
+msgstr "เต็มหน้าจอ, F"
+
+msgid "Full screen"
+msgstr "เต็มหน้าจอ"
+
+msgid "Copy file"
+msgstr "คัดลอกไฟล์"
+
+msgid "Press a shortcut, Esc cancels"
+msgstr "กดปุ่มลัด หรือกด Esc เพื่อยกเลิก"
+
+msgid "No shortcut"
+msgstr "ไม่มีปุ่มลัด"
+
+msgid "Remove the shortcut"
+msgstr "นำปุ่มลัดออก"
+
+msgid "Used disk space."
+msgstr "พื้นที่ดิสก์ที่ใช้ไป"
+
+msgid "Add"
+msgstr "เพิ่ม"
+
+msgid "Recording"
+msgstr "การบันทึก"
+
+msgid "Games"
+msgstr "เกม"
+
+msgid "Shortcuts and length"
+msgstr "ปุ่มลัดและความยาว"
+
+msgid "Storage"
+msgstr "พื้นที่จัดเก็บ"
+
+msgid "App"
+msgstr "แอป"
+
+msgid "Diagnostics"
+msgstr "การวินิจฉัย"
+
+msgid "When and what to record"
+msgstr "จะบันทึกเมื่อไรและบันทึกอะไร"
+
+msgid "Mode"
+msgstr "โหมด"
+
+msgid "The buffer works only while recording is on."
+msgstr "บัฟเฟอร์ทำงานเฉพาะเมื่อเปิดการบันทึกอยู่"
+
+msgid "While a game runs"
+msgstr "ขณะที่เกมทำงานอยู่"
+
+msgid "Always"
+msgstr "ตลอดเวลา"
+
+msgid "Manually"
+msgstr "ด้วยตนเอง"
+
+msgid "Picture source"
+msgstr "แหล่งที่มาของภาพ"
+
+msgid "The game window leaves out other apps and notifications. When no game runs, the whole screen is recorded."
+msgstr "หน้าต่างเกมจะไม่รวมแอปอื่นและการแจ้งเตือน เมื่อไม่มีเกมทำงานอยู่ ระบบจะบันทึกทั้งหน้าจอ"
+
+msgid "Game window"
+msgstr "หน้าต่างเกม"
+
+msgid "Monitor"
+msgstr "จอภาพ"
+
+msgid "Mouse cursor"
+msgstr "เคอร์เซอร์เมาส์"
+
+msgid "Visible in the recording."
+msgstr "มองเห็นได้ในวิดีโอที่บันทึก"
+
+msgid "Quality"
+msgstr "คุณภาพ"
+
+msgid "Resolution"
+msgstr "ความละเอียด"
+
+msgid "The picture is never enlarged beyond the size of the screen."
+msgstr "ภาพจะไม่ถูกขยายเกินขนาดหน้าจอ"
+
+msgid "Native"
+msgstr "ดั้งเดิม"
+
+msgid "Custom"
+msgstr "กำหนดเอง"
+
+msgid "Frames per second"
+msgstr "เฟรมต่อวินาที"
+
+msgid "fps"
+msgstr "fps"
+
+msgid "Codec"
+msgstr "ตัวแปลงสัญญาณ"
+
+msgid "HEVC makes smaller files, but not every browser can play it."
+msgstr "HEVC ทำให้ไฟล์เล็กลง แต่ไม่ใช่ทุกเบราว์เซอร์ที่เล่นได้"
+
+msgid "Bitrate"
+msgstr "บิตเรต"
+
+msgid "More means a better picture and a larger file."
+msgstr "ยิ่งสูง ภาพยิ่งดีและไฟล์ยิ่งใหญ่"
+
+msgid "Encoder"
+msgstr "ตัวเข้ารหัส"
+
+msgid "Automatic picks the first one that works on the graphics card."
+msgstr "“อัตโนมัติ” จะเลือกตัวแรกที่ทำงานได้บนการ์ดจอ"
+
+msgid "Processor as a fallback"
+msgstr "ใช้หน่วยประมวลผลเป็นตัวสำรอง"
+
+msgid "For when the graphics card cannot encode video. It loads the processor while you play."
+msgstr "สำหรับกรณีที่การ์ดจอเข้ารหัสวิดีโอไม่ได้ จะใช้หน่วยประมวลผลมากขึ้นขณะที่คุณเล่น"
+
+msgid "MedalCraft recognizes most games by itself. Changes on this page work at once."
+msgstr "MedalCraft รู้จักเกมส่วนใหญ่ได้เอง การเปลี่ยนแปลงในหน้านี้มีผลทันที"
+
+msgid "Running now"
+msgstr "กำลังทำงานอยู่"
+
+msgid "Is this a game?"
+msgstr "นี่คือเกมหรือไม่"
+
+msgid "Added games"
+msgstr "เกมที่เพิ่มไว้"
+
+msgid "None. Add a game that MedalCraft did not recognize."
+msgstr "ไม่มี เพิ่มเกมที่ MedalCraft ไม่รู้จักได้"
+
+msgid "Ignored programs"
+msgstr "โปรแกรมที่ละเว้น"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
+msgstr "ไม่มี หาก MedalCraft เข้าใจผิดว่าโปรแกรมทั่วไปเป็นเกม ให้เลือก “นี่ไม่ใช่เกม” ในเมนูการบันทึก"
+
+msgid "In the recording"
+msgstr "ในวิดีโอที่บันทึก"
+
+msgid "Game sound"
+msgstr "เสียงเกม"
+
+msgid "“Game only” leaves out music and other programs."
+msgstr "“เฉพาะเกม” จะไม่รวมเพลงและโปรแกรมอื่น"
+
+msgid "Whole system"
+msgstr "ทั้งระบบ"
+
+msgid "Game only"
+msgstr "เฉพาะเกม"
+
+msgid "Off"
+msgstr "ปิด"
+
+msgid "It will not be in the recording."
+msgstr "จะไม่อยู่ในวิดีโอที่บันทึก"
+
+msgid "Voices from Discord go to a separate track and are not in the game sound."
+msgstr "เสียงพูดจาก Discord จะอยู่ในแทร็กแยกต่างหากและไม่อยู่ในเสียงเกม"
+
+msgctxt "voice"
+msgid "Separate"
+msgstr "แยกต่างหาก"
+
+msgid "With the game"
+msgstr "รวมกับเกม"
+
+msgctxt "voice"
+msgid "Off"
+msgstr "ปิด"
+
+msgid "Recorded on its own track, so you can set its volume in the editor."
+msgstr "บันทึกในแทร็กของตัวเอง คุณจึงปรับระดับเสียงในตัวแก้ไขได้"
+
+msgid "Noise reduction"
+msgstr "การลดเสียงรบกวน"
+
+msgid "Reduces the noise of fans and the keyboard. It works only on the microphone."
+msgstr "ลดเสียงพัดลมและแป้นพิมพ์ ใช้ได้กับไมโครโฟนเท่านั้น"
+
+msgid "Microphone test"
+msgstr "ทดสอบไมโครโฟน"
+
+msgid "One track in the file"
+msgstr "แทร็กเสียงเดียวในไฟล์"
+
+msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
+msgstr "รวมเสียงเกม แชทด้วยเสียง และไมโครโฟนเมื่อบันทึก แยกออกจากกันภายหลังไม่ได้"
+
+msgid "Voice chat programs"
+msgstr "โปรแกรมแชทด้วยเสียง"
+
+msgid "Their sound is the voice chat. Changes to this list work at once."
+msgstr "เสียงของโปรแกรมเหล่านี้คือแชทด้วยเสียง การเปลี่ยนแปลงในรายการนี้มีผลทันที"
+
+msgid "Save sound"
+msgstr "เสียงเมื่อบันทึก"
+
+msgid "Sound after a clip is saved"
+msgstr "เสียงหลังบันทึกคลิป"
+
+msgid "Volume of the sound"
+msgstr "ระดับของเสียง"
+
+msgid "Listen"
+msgstr "ฟัง"
+
+msgid "Save clip"
+msgstr "บันทึกคลิป"
+
+msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
+msgstr "ระบบไม่ได้กำหนดปุ่มให้ อาจเป็นเพราะมีอย่างอื่นใช้ปุ่มนั้นอยู่ โปรดเลือกปุ่มอื่น"
+
+msgid "Works also while the game is in front. Click the box and press a new shortcut."
+msgstr "ใช้ได้แม้เกมอยู่ด้านหน้า คลิกที่ช่องแล้วกดปุ่มลัดใหม่"
+
+msgid "Shortcut for saving a clip"
+msgstr "ปุ่มลัดสำหรับบันทึกคลิป"
+
+msgid "Starts and stops a recording with no length limit."
+msgstr "เริ่มและหยุดการบันทึกแบบไม่จำกัดความยาว"
+
+msgid "Shortcut for a long recording"
+msgstr "ปุ่มลัดสำหรับการบันทึกแบบยาว"
+
+msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
+msgstr "บันทึกภาพ PNG ความละเอียดเต็ม แม้ในขณะที่ไม่ได้บันทึกวิดีโอ"
+
+msgid "Shortcut for a screenshot"
+msgstr "ปุ่มลัดสำหรับภาพหน้าจอ"
+
+msgid "Marker"
+msgstr "เครื่องหมาย"
+
+msgid "Marks a moment in a long recording. Later you can jump to it with one click."
+msgstr "ทำเครื่องหมายช่วงเวลาในการบันทึกแบบยาว ภายหลังข้ามไปยังจุดนั้นได้ด้วยคลิกเดียว"
+
+msgid "Shortcut for a marker"
+msgstr "ปุ่มลัดสำหรับเครื่องหมาย"
+
+msgid "Replay buffer"
+msgstr "รีเพลย์บัฟเฟอร์"
+
+msgid "How far back a clip can reach. A longer one takes more memory."
+msgstr "คลิปย้อนกลับไปได้ไกลเพียงใด ยิ่งยาวยิ่งใช้หน่วยความจำมากขึ้น"
+
+msgid "s"
+msgstr "วิ"
+
+msgid "Clip length"
+msgstr "ความยาวคลิป"
+
+msgid "The shortcut saves this many last seconds, but no more than the buffer."
+msgstr "ปุ่มลัดจะบันทึกวินาทีล่าสุดตามจำนวนนี้ แต่ไม่เกินความยาวบัฟเฟอร์"
+
+msgid "Clip folder"
+msgstr "โฟลเดอร์คลิป"
+
+msgid "Open"
+msgstr "เปิด"
+
+msgid "Default folder"
+msgstr "โฟลเดอร์เริ่มต้น"
+
+msgid "Goes back to the Videos folder. The clips in the current folder stay where they are."
+msgstr "กลับไปใช้โฟลเดอร์วิดีโอ คลิปในโฟลเดอร์ปัจจุบันจะยังอยู่ที่เดิม"
+
+msgid "The new folder works after the app is restarted."
+msgstr "โฟลเดอร์ใหม่จะใช้งานหลังจากเปิดแอปใหม่"
+
+msgid "Limit and clean-up"
+msgstr "ขีดจำกัดและการล้างข้อมูล"
+
+msgid "Space limit for clips"
+msgstr "ขีดจำกัดพื้นที่สำหรับคลิป"
+
+msgid "Counts everything in the library, without the trash and the work files."
+msgstr "นับทุกอย่างในคลัง ไม่รวมถังขยะและไฟล์ช่วยงาน"
+
+msgid "You get a warning when it is exceeded. Clips do not disappear by themselves."
+msgstr "คุณจะได้รับคำเตือนเมื่อเกินขีดจำกัด คลิปจะไม่หายไปเอง"
+
+msgid "Clean up automatically"
+msgstr "ล้างข้อมูลอัตโนมัติ"
+
+msgid "The oldest clips above the limit go to the trash, and the trash empties after a time. Favorites, clips in albums, drafts, clips from the last hour and files not made by the app stay."
+msgstr "คลิปเก่าที่สุดที่เกินขีดจำกัดจะไปอยู่ในถังขยะ และถังขยะจะถูกล้างหลังผ่านไประยะหนึ่ง รายการโปรด คลิปในอัลบั้ม ฉบับร่าง คลิปในชั่วโมงล่าสุด และไฟล์ที่ไม่ได้มาจากแอปจะยังอยู่"
+
+msgid "Delete from the trash permanently after"
+msgstr "ลบถาวรจากถังขยะหลังจาก"
+
+msgid "Largest files"
+msgstr "ไฟล์ที่ใหญ่ที่สุด"
+
+msgid "By game"
+msgstr "แยกตามเกม"
+
+msgid "Work files"
+msgstr "ไฟล์ช่วยงาน"
+
+msgid "Clips prepared for copying"
+msgstr "คลิปที่เตรียมไว้สำหรับคัดลอก"
+
+msgid "There are none now. They are made when you copy an edited clip."
+msgstr "ขณะนี้ไม่มี จะถูกสร้างเมื่อคุณคัดลอกคลิปที่แก้ไขแล้ว"
+
+msgid "Closing the window"
+msgstr "เมื่อปิดหน้าต่าง"
+
+msgid "Quits the program, together with recording and the shortcut."
+msgstr "ออกจากโปรแกรม พร้อมหยุดการบันทึกและปุ่มลัด"
+
+msgid "Recording and the shortcut keep working. Open the window from the icon next to the clock."
+msgstr "การบันทึกและปุ่มลัดยังทำงานต่อ เปิดหน้าต่างได้จากไอคอนข้างนาฬิกา"
+
+msgid "To the tray"
+msgstr "ซ่อนในถาดระบบ"
+
+msgid "Quit"
+msgstr "ออก"
+
+msgid "Language"
+msgstr "ภาษา"
+
+msgid "Changes at once. Texts without a translation are in English."
+msgstr "เปลี่ยนทันที ข้อความที่ยังไม่ได้แปลจะแสดงเป็นภาษาอังกฤษ"
+
+msgid "In-game overlay"
+msgstr "โอเวอร์เลย์ในเกม"
+
+msgid "A card with the name of the detected game, the shortcut and a confirmation of the save. It is not in the recording. A game in exclusive full screen may cover it: then switch the game to a borderless window or keep the save sound on."
+msgstr "การ์ดที่แสดงชื่อเกมที่ตรวจพบ ปุ่มลัด และการยืนยันเมื่อบันทึก จะไม่ปรากฏในวิดีโอที่บันทึก เกมแบบเต็มหน้าจอเฉพาะอาจบังการ์ดนี้ได้ ในกรณีนั้นให้เปลี่ยนเกมเป็นหน้าต่างไร้ขอบ หรือเปิดเสียงเมื่อบันทึกไว้"
+
+msgid "Overlay position"
+msgstr "ตำแหน่งโอเวอร์เลย์"
+
+msgid "Top left"
+msgstr "ซ้ายบน"
+
+msgid "Top"
+msgstr "บน"
+
+msgid "Top right"
+msgstr "ขวาบน"
+
+msgid "Bottom left"
+msgstr "ซ้ายล่าง"
+
+msgid "Bottom"
+msgstr "ล่าง"
+
+msgid "Bottom right"
+msgstr "ขวาล่าง"
+
+msgid "Start with the system"
+msgstr "เริ่มพร้อมระบบ"
+
+msgid "After you sign in, MedalCraft waits for a game in the tray, without a window."
+msgstr "หลังลงชื่อเข้าใช้ MedalCraft จะรอเกมอยู่ในถาดระบบโดยไม่เปิดหน้าต่าง"
+
+msgid "Choose a file"
+msgstr "เลือกไฟล์"
+
+msgid "Unsaved changes"
+msgstr "การเปลี่ยนแปลงที่ยังไม่ได้บันทึก"
+
+msgid "Discard"
+msgstr "ละทิ้ง"
+
+msgid "Save changes"
+msgstr "บันทึกการเปลี่ยนแปลง"
+
+msgid "Date"
+msgstr "วันที่"
+
+msgid "Status"
+msgstr "สถานะ"
+
+msgid "Newest"
+msgstr "ใหม่ที่สุด"
+
+msgid "Default"
+msgstr "ค่าเริ่มต้น"
+
+msgid "FFmpeg is missing"
+msgstr "ไม่พบ FFmpeg"
+
+msgid "Next"
+msgstr "ถัดไป"
+
+msgid "Skip all"
+msgstr "ข้ามทั้งหมด"
+
+msgid "Where should clips be saved?"
+msgstr "จะบันทึกคลิปไว้ที่ไหน"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you press the shortcut. The files stay on this computer."
+msgstr "MedalCraft เก็บช่วงนาทีล่าสุดของเกมไว้ในหน่วยความจำ และบันทึกเป็นคลิปเมื่อคุณกดปุ่มลัด ไฟล์จะอยู่ในคอมพิวเตอร์เครื่องนี้"
+
+msgid "How do you want to save a clip?"
+msgstr "คุณต้องการบันทึกคลิปอย่างไร"
+
+msgid "Press this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "กดปุ่มลัดนี้ในเกมทันทีหลังช่วงเวลาดี ๆ คลิกที่ช่องเพื่อเปลี่ยน"
+
+msgid "Saves the last {} s of the game."
+msgstr "บันทึก {} วินาทีล่าสุดของเกม"
+
+msgid "Record your voice?"
+msgstr "บันทึกเสียงพูดของคุณหรือไม่"
+
+msgid "The microphone is off by default. The game sound is recorded either way."
+msgstr "ไมโครโฟนปิดอยู่ตามค่าเริ่มต้น เสียงเกมจะถูกบันทึกไม่ว่ากรณีใด"
+
+msgid "You can also turn it on later in Settings → Audio."
+msgstr "คุณเปิดภายหลังได้ที่ ตั้งค่า → เสียง"
+
+msgid "What should do the recording?"
+msgstr "จะใช้อะไรบันทึก"
+
+msgid "The graphics card is best: the game hardly notices."
+msgstr "การ์ดจอดีที่สุด เพราะแทบไม่ส่งผลต่อเกม"
+
+msgid "Skip this step"
+msgstr "ข้ามขั้นตอนนี้"
+
+msgid "Ready. Recording is done by: {}."
+msgstr "พร้อมแล้ว อุปกรณ์ที่ใช้บันทึก: {}"
+
+msgid "The graphics card in this computer cannot record video right now. A newer driver may help."
+msgstr "ขณะนี้การ์ดจอในคอมพิวเตอร์เครื่องนี้บันทึกวิดีโอไม่ได้ ไดรเวอร์ที่ใหม่กว่าอาจช่วยได้"
+
+msgid "Checking the graphics card. This takes a few seconds."
+msgstr "กำลังตรวจสอบการ์ดจอ ใช้เวลาไม่กี่วินาที"
+
+msgid "Check"
+msgstr "ตรวจสอบ"
+
+msgid "Your first clip is saved"
+msgstr "บันทึกคลิปแรกของคุณแล้ว"
+
+msgid "Save a test clip"
+msgstr "บันทึกคลิปทดลอง"
+
+msgid "Recording starts by itself when you start a game. A closed window hides next to the clock."
+msgstr "การบันทึกจะเริ่มเองเมื่อคุณเปิดเกม หน้าต่างที่ปิดแล้วจะซ่อนอยู่ข้างนาฬิกา"
+
+msgid "The test records a few seconds of what is on the screen now. You can delete the clip later."
+msgstr "การทดลองจะบันทึกสิ่งที่อยู่บนหน้าจอตอนนี้ไม่กี่วินาที คุณลบคลิปได้ภายหลัง"
+
+msgid "Finish"
+msgstr "เสร็จสิ้น"
+
+msgid "Skip the test"
+msgstr "ข้ามการทดลอง"
+
+msgid "Recording starts when you press the button."
+msgstr "การบันทึกจะเริ่มเมื่อคุณกดปุ่ม"
+
+msgid "Recording. A few more seconds."
+msgstr "กำลังบันทึก อีกไม่กี่วินาที"
+
+msgid "Now press {} or “Save clip”."
+msgstr "ตอนนี้กด {} หรือ “บันทึกคลิป”"
+
+msgid "Now press “Save clip”."
+msgstr "ตอนนี้กด “บันทึกคลิป”"
+
+msgid "Saving."
+msgstr "กำลังบันทึกคลิป"
+
+msgid "The clip is in the library."
+msgstr "คลิปอยู่ในคลังแล้ว"
+
+msgid "Start the test"
+msgstr "เริ่มการทดลอง"
+
+msgid "Watch the clip"
+msgstr "ดูคลิป"
+
+msgid "Preparing the file. It is copied by itself."
+msgstr "กำลังเตรียมไฟล์ ไฟล์จะถูกคัดลอกเอง"
+
+msgid "Recording unavailable"
+msgstr "ไม่สามารถบันทึกได้"
+
+msgid "Copy picture"
+msgstr "คัดลอกรูปภาพ"
+
+msgid "Copy link"
+msgstr "คัดลอกลิงก์"
+
+msgid "Upload and copy link"
+msgstr "อัปโหลดและคัดลอกลิงก์"
+
+msgid "On the disk"
+msgstr "ในดิสก์"
+
+msgid "{now} of {all} s, {size}"
+msgstr "{now} จาก {all} วิ, {size}"
+
+msgid "Saving the clip"
+msgstr "กำลังบันทึกคลิป"
+
+msgid "Selected: {items}"
+msgstr "เลือกแล้ว: {items}"
+
+msgid "All games"
+msgstr "ทุกเกม"
+
+msgid "All time"
+msgstr "ทุกช่วงเวลา"
+
+msgid "Today"
+msgstr "วันนี้"
+
+msgid "Last 7 days"
+msgstr "7 วันที่ผ่านมา"
+
+msgid "Last 30 days"
+msgstr "30 วันที่ผ่านมา"
+
+msgid "Oldest"
+msgstr "เก่าที่สุด"
+
+msgid "Longest"
+msgstr "ยาวที่สุด"
+
+msgid "Largest"
+msgstr "ใหญ่ที่สุด"
+
+msgid "Picture copied. Paste it with Ctrl+V."
+msgstr "คัดลอกรูปภาพแล้ว วางด้วย Ctrl+V"
+
+msgid "Clip saved: {title}"
+msgstr "บันทึกคลิปแล้ว: {title}"
+
+msgid "Link copied. Paste it in a chat."
+msgstr "คัดลอกลิงก์แล้ว วางลงในแชทได้เลย"
+
+msgid "Game detected: {game}"
+msgstr "ตรวจพบเกม: {game}"
+
+msgid "Clip not saved: {why}"
+msgstr "ไม่ได้บันทึกคลิป: {why}"
+
+msgid "Screenshot moved to the trash."
+msgstr "ย้ายภาพหน้าจอไปถังขยะแล้ว"
+
+msgid "Clip moved to the trash."
+msgstr "ย้ายคลิปไปถังขยะแล้ว"
+
+msgid "Moved to the trash: {items}."
+msgstr "ย้ายไปถังขยะแล้ว: {items}"
+
+msgid "Recording stopped: {why}"
+msgstr "การบันทึกหยุดลง: {why}"
+
+msgid "Screenshot saved: {title}"
+msgstr "บันทึกภาพหน้าจอแล้ว: {title}"
+
+msgid "Screenshot not saved: {why}"
+msgstr "ไม่ได้บันทึกภาพหน้าจอ: {why}"
+
+msgid "Long recording started."
+msgstr "เริ่มการบันทึกแบบยาวแล้ว"
+
+msgid "Marker added: {time}."
+msgstr "เพิ่มเครื่องหมายแล้ว: {time}"
+
+msgid "The recording ended, because the disk is running out of space."
+msgstr "การบันทึกสิ้นสุดลงเพราะพื้นที่ดิสก์ใกล้เต็ม"
+
+msgid "Recording saved: {title}"
+msgstr "บันทึกวิดีโอแล้ว: {title}"
+
+msgid "File copied. Paste it in a chat with Ctrl+V."
+msgstr "คัดลอกไฟล์แล้ว วางในแชทด้วย Ctrl+V"
+
+msgid "See the details in MedalCraft"
+msgstr "ดูรายละเอียดใน MedalCraft"
+
+msgid "saves the last {seconds} s of the whole screen"
+msgstr "บันทึก {seconds} วินาทีล่าสุดของทั้งหน้าจอ"
+
+msgid "saves the last {seconds} s"
+msgstr "บันทึก {seconds} วินาทีล่าสุด"
+
+msgid "Recording is off"
+msgstr "ปิดการบันทึกอยู่"
+
+msgid "Starting the recording…"
+msgstr "กำลังเริ่มบันทึก…"
+
+msgid "Recording: {game}"
+msgstr "กำลังบันทึก: {game}"
+
+msgid "Recording is on"
+msgstr "เปิดการบันทึกอยู่"
+
+msgid "Whole screen"
+msgstr "ทั้งหน้าจอ"
+
+msgid "Recording the game"
+msgstr "กำลังบันทึกเกม"
+
+msgid "Recording does not work"
+msgstr "การบันทึกไม่ทำงาน"
+
+msgid "Clip saved, {time}"
+msgstr "บันทึกคลิปแล้ว, {time}"
+
+msgid "It is in the Library"
+msgstr "อยู่ในคลังแล้ว"
+
+msgid "Clip not saved"
+msgstr "ไม่ได้บันทึกคลิป"
+
+msgid "Long recording started"
+msgstr "เริ่มการบันทึกแบบยาวแล้ว"
+
+msgid "Stop it in MedalCraft"
+msgstr "หยุดได้ใน MedalCraft"
+
+msgid "stops the recording"
+msgstr "หยุดการบันทึก"
+
+msgid "Long recording finished"
+msgstr "การบันทึกแบบยาวเสร็จแล้ว"
+
+msgid "It will be in the Library"
+msgstr "จะแสดงในคลัง"
+
+msgid "Long recording interrupted"
+msgstr "การบันทึกแบบยาวถูกขัดจังหวะ"
+
+msgid "Marker added"
+msgstr "เพิ่มเครื่องหมายแล้ว"
+
+msgid "Marker not added"
+msgstr "ไม่ได้เพิ่มเครื่องหมาย"
+
+msgid "Start a long recording first"
+msgstr "เริ่มการบันทึกแบบยาวก่อน"
+
+msgid "Long recording does not work"
+msgstr "การบันทึกแบบยาวไม่ทำงาน"
+
+msgid "Screenshot saved"
+msgstr "บันทึกภาพหน้าจอแล้ว"
+
+msgid "Screenshot not saved"
+msgstr "ไม่ได้บันทึกภาพหน้าจอ"
+
+msgid "Is this a game? {program}"
+msgstr "นี่คือเกมหรือไม่ {program}"
+
+msgid "Answer in MedalCraft"
+msgstr "ตอบใน MedalCraft"
+
+msgid "The disk is running out of space"
+msgstr "พื้นที่ดิสก์ใกล้เต็ม"
+
+msgid "Automatic"
+msgstr "อัตโนมัติ"
+
+msgid "Not saved: {why}"
+msgstr "ไม่ได้บันทึก: {why}"
+
+msgid "The clip folder takes {size}."
+msgstr "โฟลเดอร์คลิปใช้พื้นที่ {size}"
+
+msgid "Settings saved."
+msgstr "บันทึกการตั้งค่าแล้ว"
+
+msgid "Needs Windows 11 or Server 2022."
+msgstr "ต้องใช้ Windows 11 หรือ Server 2022"
+
+msgid "{display}, main"
+msgstr "{display}, จอหลัก"
+
+msgid "Desktop"
+msgstr "เดสก์ท็อป"
+
+msgid "{n} clip"
+msgid_plural "{n} clips"
+msgstr[0] "{n} คลิป"
+
+msgid "{n} screenshot"
+msgid_plural "{n} screenshots"
+msgstr[0] "{n} ภาพหน้าจอ"
+
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} รายการ"
+
+msgctxt "after"
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} วัน"
+
+msgid "Free: {free} of {all}."
+msgstr "ว่าง: {free} จาก {all}"
+
+msgid "New clips may not be saved."
+msgstr "คลิปใหม่อาจไม่ถูกบันทึก"
+
+msgid "Only {free} left on the disk."
+msgstr "ดิสก์เหลือพื้นที่เพียง {free}"
+
+msgid "With the current settings this is enough for about {minutes} min of recording."
+msgstr "ด้วยการตั้งค่าปัจจุบัน พื้นที่นี้บันทึกได้ประมาณ {minutes} นาที"
+
+msgid "With the current settings this is enough for about {hours} h of recording."
+msgstr "ด้วยการตั้งค่าปัจจุบัน พื้นที่นี้บันทึกได้ประมาณ {hours} ชม."
+
+msgid "Clips in the trash are deleted permanently after {time}."
+msgstr "คลิปในถังขยะจะถูกลบถาวรหลังจาก {time}"
+
+msgid "Clips in the trash stay on the disk until you delete them permanently."
+msgstr "คลิปในถังขยะจะอยู่ในดิสก์จนกว่าคุณจะลบถาวร"
+
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] "{n} แทร็ก"
+
+msgid "The shortcut {hotkey} is used by another program."
+msgstr "โปรแกรมอื่นใช้ปุ่มลัด {hotkey} อยู่"
+
+msgid "The shortcut {hotkey} does not work: {why}"
+msgstr "ปุ่มลัด {hotkey} ไม่ทำงาน: {why}"
+
+msgid "The shortcut does not work: {why}"
+msgstr "ปุ่มลัดไม่ทำงาน: {why}"
+
+msgid "Yesterday"
+msgstr "เมื่อวาน"
+
+msgctxt "date"
+msgid "{month} {day}"
+msgstr "{day} {month}"
+
+msgctxt "date"
+msgid "{month} {day}, {year}"
+msgstr "{day} {month} {year}"
+
+msgctxt "date"
+msgid "January"
+msgstr "มกราคม"
+
+msgctxt "date"
+msgid "February"
+msgstr "กุมภาพันธ์"
+
+msgctxt "date"
+msgid "March"
+msgstr "มีนาคม"
+
+msgctxt "date"
+msgid "April"
+msgstr "เมษายน"
+
+msgctxt "date"
+msgid "May"
+msgstr "พฤษภาคม"
+
+msgctxt "date"
+msgid "June"
+msgstr "มิถุนายน"
+
+msgctxt "date"
+msgid "July"
+msgstr "กรกฎาคม"
+
+msgctxt "date"
+msgid "August"
+msgstr "สิงหาคม"
+
+msgctxt "date"
+msgid "September"
+msgstr "กันยายน"
+
+msgctxt "date"
+msgid "October"
+msgstr "ตุลาคม"
+
+msgctxt "date"
+msgid "November"
+msgstr "พฤศจิกายน"
+
+msgctxt "date"
+msgid "December"
+msgstr "ธันวาคม"
+
+msgid "yesterday {time}"
+msgstr "เมื่อวาน {time}"
+
+msgctxt "short date"
+msgid "{month}/{day}/{year}"
+msgstr "{day}/{month}/{year}"
+
+msgid "The clip folder is unavailable. Check that the disk is connected."
+msgstr "ไม่สามารถใช้โฟลเดอร์คลิปได้ ตรวจสอบว่าเชื่อมต่อดิสก์อยู่หรือไม่"
+
+msgid "There is not enough disk space."
+msgstr "พื้นที่ดิสก์ไม่เพียงพอ"
+
+msgid "Recording did not start: {why}"
+msgstr "การบันทึกไม่ได้เริ่ม: {why}"
+
+msgid "This clip is no longer in memory."
+msgstr "คลิปนี้ไม่อยู่ในหน่วยความจำแล้ว"
+
+msgid "Recording without sound: {why}"
+msgstr "กำลังบันทึกโดยไม่มีเสียง: {why}"
+
+msgid "The disk or folder is unavailable."
+msgstr "ไม่สามารถใช้ดิสก์หรือโฟลเดอร์ได้"
+
+msgid "There is no picture to save. The game window may be minimized."
+msgstr "ไม่มีภาพให้บันทึก หน้าต่างเกมอาจถูกย่ออยู่"
+
+msgid "Nothing is being recorded now."
+msgstr "ขณะนี้ไม่มีการบันทึกใด ๆ"
+
+msgid "The file is damaged or has no video."
+msgstr "ไฟล์เสียหายหรือไม่มีวิดีโอ"
+
+msgid "This clip is no longer on the disk."
+msgstr "คลิปนี้ไม่อยู่ในดิสก์แล้ว"
+
+msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
+msgstr "ไม่พบ FFmpeg เลือกได้ที่ ตั้งค่า → การวินิจฉัย"
+
+msgid "There is no access to the file or folder."
+msgstr "ไม่มีสิทธิ์เข้าถึงไฟล์หรือโฟลเดอร์"
+
+msgid "The file is used by another program."
+msgstr "โปรแกรมอื่นกำลังใช้ไฟล์นี้อยู่"
+
+msgid "The disk is read-only."
+msgstr "ดิสก์เป็นแบบอ่านอย่างเดียว"
+
+msgid "Not recording"
+msgstr "ไม่ได้บันทึก"
+
+msgid "Waiting for a game"
+msgstr "กำลังรอเกม"
+
+msgid "Starting the recording"
+msgstr "กำลังเริ่มบันทึก"
+
+msgid "Stopping the recording"
+msgstr "กำลังหยุดบันทึก"
+
+msgid "Recording does not work: {why}"
+msgstr "การบันทึกไม่ทำงาน: {why}"
+
+msgid "{state}, long recording in progress"
+msgstr "{state}, กำลังบันทึกแบบยาว"
+
+msgid "Step {step} of {all}"
+msgstr "ขั้นตอนที่ {step} จาก {all}"
+
+msgid "Start a game. {hotkey} saves its last moments."
+msgstr "เปิดเกม แล้วกด {hotkey} เพื่อบันทึกช่วงเวลาล่าสุด"

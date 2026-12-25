@@ -3334,6 +3334,7 @@ dependencies = [
  "medalcraft-runtime",
  "raw-window-handle",
  "rfd",
+ "rspolib",
  "slint",
  "slint-build",
  "tempfile",

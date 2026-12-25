@@ -1,6 +1,8 @@
 //! Friends, invitations, blocks and the switch of the status. The list is asked for when the
 //! view opens and on request.
-use super::{Form, Friend, Friends as View, Gui, MainWindow, Place, model, presence, text, with};
+use super::{
+    Form, Friend, Friends as View, Gui, MainWindow, Place, lang::tr, model, presence, text, with,
+};
 use medalcraft_core::community::{
     Community, CommunityError, CommunityResult, Person, Relation, RelationChange,
 };
@@ -19,16 +21,16 @@ pub struct Friends {
 
 fn row(p: &Person, fresh: bool) -> Friend {
     let (state, online, note) = match &p.relation {
-        Relation::Friend { .. } if !fresh => ("friend", false, "Status nieznany".into()),
+        Relation::Friend { .. } if !fresh => ("friend", false, tr!("Status unknown").into()),
         Relation::Friend {
             online: true,
             game: Some(game),
-        } => ("friend", true, format!("Gra w: {game}")),
-        Relation::Friend { online: true, .. } => ("friend", true, "Online".into()),
-        Relation::Friend { .. } => ("friend", false, "Offline".into()),
-        Relation::Received => ("received", false, "Zaprasza Cię do znajomych".into()),
-        Relation::Sent => ("sent", false, "Czeka na odpowiedź".into()),
-        Relation::Blocked => ("blocked", false, "Zablokowana osoba".into()),
+        } => ("friend", true, tr!("Playing {game}", game = game)),
+        Relation::Friend { online: true, .. } => ("friend", true, tr!("Online").into()),
+        Relation::Friend { .. } => ("friend", false, tr!("Offline").into()),
+        Relation::Received => ("received", false, tr!("Invites you to be friends").into()),
+        Relation::Sent => ("sent", false, tr!("Waiting for an answer").into()),
+        Relation::Blocked => ("blocked", false, tr!("Blocked person").into()),
     };
     let initial: String = p.nick.chars().take(1).collect();
     Friend {
@@ -68,7 +70,7 @@ impl Gui {
     }
 
     /// `fresh`: the list has just come, so it is known who is online.
-    fn show_people(&self, fresh: bool) {
+    pub(super) fn show_people(&self, fresh: bool) {
         let view = self.friends_view();
         let people = &self.friends.people;
         let count = |tab| people.iter().filter(|p| on_tab(tab, &p.relation)).count() as i32;
@@ -173,7 +175,7 @@ impl Gui {
         }
         let mut text = text::community(e);
         if self.friends_view().get_state() == "ready" && loading {
-            text.push_str(" Widzisz ostatnio pobraną listę.");
+            text = format!("{text} {}", tr!("You see the last loaded list."));
         }
         self.friends_view().set_problem(text.into());
     }
@@ -191,9 +193,9 @@ impl Gui {
                     g.friends_view().set_nick(SharedString::default());
                     g.friends_view().set_tab(if friend { 0 } else { 2 });
                     let text = if friend {
-                        format!("Jesteście znajomymi: {}.", person.nick)
+                        tr!("You are friends now: {nick}.", nick = person.nick)
                     } else {
-                        "Zaproszenie wysłane.".into()
+                        tr!("Invitation sent.").into()
                     };
                     g.put_person(&person.id.clone(), Some(person));
                     g.toast("ok", &text, None);
@@ -222,22 +224,26 @@ impl Gui {
             "cancel" => RelationChange::Cancel,
             "unblock" => RelationChange::Unblock,
             "remove" => {
-                let text = format!(
-                    "{nick} nie zobaczy już Twojego statusu, a Ty statusu tej osoby. Możecie zaprosić się ponownie."
+                let text = tr!(
+                    "{nick} will no longer see your status and you will not see theirs. You can invite each other again.",
+                    nick = nick
                 );
                 self.dialog("remove-friend", vec![id.into()], "", &text);
                 return;
             }
             "block" => {
                 let friend = matches!(person.relation, Relation::Friend { .. });
-                let end = if friend {
-                    " Przestaniecie być znajomymi."
+                let text = if friend {
+                    tr!(
+                        "{nick} will not see your status or a new nickname, and invitations from this person will not reach you. You will no longer be friends. We do not tell this person about the block.",
+                        nick = nick
+                    )
                 } else {
-                    ""
+                    tr!(
+                        "{nick} will not see your status or a new nickname, and invitations from this person will not reach you. We do not tell this person about the block.",
+                        nick = nick
+                    )
                 };
-                let text = format!(
-                    "{nick} nie zobaczy Twojego statusu ani nowego nicku, a zaproszenia od tej osoby do Ciebie nie dotrą.{end} Nie powiemy tej osobie o blokadzie."
-                );
                 self.dialog("block", vec![id.into()], "", &text);
                 return;
             }
@@ -258,7 +264,11 @@ impl Gui {
                 Ok(person) => g.put_person(&id, person),
                 Err(CommunityError::Refused(code)) if code == "gone" => {
                     g.load_friends();
-                    g.toast("info", "To już nieaktualne. Pobieram listę od nowa.", None);
+                    g.toast(
+                        "info",
+                        tr!("This is out of date. Loading the list again."),
+                        None,
+                    );
                 }
                 Err(e) => g.friends_problem(&e, false),
             },
@@ -313,7 +323,7 @@ impl Gui {
             if let Err(e) = settings_io::save(&self.config_path, &self.settings) {
                 saved = false;
                 let e = text::translate(&e.to_string());
-                self.problem(&format!("Nie zapisano ustawień: {e}"));
+                self.problem(&tr!("Settings not saved: {why}", why = e));
             }
         }
         self.follow_status();
@@ -328,7 +338,7 @@ impl Gui {
             self.runtime.spawn(async move {
                 if !presence.stop().await {
                     super::post(|g| {
-                        let text = "Status jest wyłączony, ale serwer nie odpowiedział. Ostatni zniknie z niego najpóźniej za 15 minut.";
+                        let text = tr!("The status is off, but the server did not answer. The last one disappears from it within 15 minutes.");
                         g.toast("info", text, None);
                     });
                 }
@@ -394,7 +404,7 @@ mod tests {
         assert_eq!(tab(2), ["z", "a"]);
         assert_eq!(tab(3), ["c"]);
         let player = people.iter().find(|p| p.nick == "ż").unwrap();
-        assert_eq!(row(player, true).note, "Gra w: Gra");
+        assert_eq!(row(player, true).note, "Playing Gra");
         assert!(!row(player, false).online);
     }
 }

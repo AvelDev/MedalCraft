@@ -1,8 +1,8 @@
 //! Clip editor: the Slint globals hold the live values, this module turns them into a
 //! `ClipEdit`, keeps the undo history and stores the result.
 use super::{
-    AudioLane, CheckItem, Edit, Fit, Gui, MainWindow, TextItem, VolumeItem, model, player, text,
-    with,
+    AudioLane, CheckItem, Edit, Fit, Gui, MainWindow, TextItem, VolumeItem, lang::tr, model,
+    player, text, with,
 };
 use medalcraft_capture::edit as media;
 use medalcraft_core::{
@@ -156,8 +156,8 @@ fn lanes(sounds: &[Sound], named: bool) -> Vec<AudioLane> {
     let lane = |s: &Sound| AudioLane {
         sound: index(&Sound::ALL, s),
         name: match sounds.len() {
-            1 if !named => "Dźwięk",
-            _ => s.title(),
+            1 if !named => tr!("Audio"),
+            _ => text::sound(*s),
         }
         .into(),
         volume: 100.0,
@@ -433,7 +433,7 @@ impl Gui {
         self.show_edit_state();
     }
 
-    fn show_edit_state(&self) {
+    pub(super) fn show_edit_state(&self) {
         let (Some(editing), Some(live)) = (&self.editing, self.live()) else {
             return;
         };
@@ -441,14 +441,18 @@ impl Gui {
         e.set_dirty(live != editing.saved);
         e.set_can_undo(editing.at > 0);
         e.set_can_redo(editing.at + 1 < editing.history.len());
-        let mut summary = format!(
-            "Zostaje {} z {}",
-            text::clock(seconds(live.length_ms())),
-            text::clock(seconds(editing.duration_ms))
+        let mut summary = tr!(
+            "Keeping {part} of {all}",
+            part = text::clock(seconds(live.length_ms())),
+            all = text::clock(seconds(editing.duration_ms))
         );
         if live.speed != 100 {
             let after = text::clock(seconds(live.output_ms()));
-            summary = format!("{summary}, po zmianie prędkości {after}");
+            summary = tr!(
+                "{summary}, after the speed change {time}",
+                summary = summary,
+                time = after
+            );
         }
         e.set_summary(summary.into());
     }
@@ -523,7 +527,7 @@ impl Gui {
             let start = if at >= to - 0.5 { from } else { at.max(from) };
             let mut texts: Vec<TextItem> = e.get_texts().iter().collect();
             texts.push(TextItem {
-                text: "Twój tekst".into(),
+                text: tr!("sample" => "Your text").into(),
                 x: 50.0,
                 y: 50.0,
                 size: 9.0,
@@ -644,7 +648,7 @@ impl Gui {
             id,
             edit: Box::new(edit),
         });
-        self.toast("info", "Zapisuję nowy klip w tle.", None);
+        self.toast("info", tr!("Saving the new clip in the background."), None);
     }
 
     fn stored(&self, edit: &ClipEdit) -> Option<ClipEdit> {
@@ -683,7 +687,7 @@ impl Gui {
         if how == "share" {
             self.share(&id);
         } else if changed {
-            self.toast("ok", "Zapisano. Oryginał zostaje bez zmian.", None);
+            self.toast("ok", tr!("Saved. The original stays unchanged."), None);
         }
     }
 
@@ -699,7 +703,7 @@ impl Gui {
         self.save_draft();
         let kept = |e: &Editing| e.drafted && e.draft.is_some();
         if self.editing.as_ref().is_some_and(kept) {
-            self.toast("info", "Zmiany czekają w szkicach.", None);
+            self.toast("info", tr!("The changes wait in the drafts."), None);
         }
     }
 

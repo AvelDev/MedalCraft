@@ -1,0 +1,1315 @@
+msgid ""
+msgstr ""
+"Language: el\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n!=1;\n"
+
+msgid "Account"
+msgstr "Λογαριασμός"
+
+msgid "Cancel"
+msgstr "Ακύρωση"
+
+msgid "Try again"
+msgstr "Δοκιμάστε ξανά"
+
+msgid "Choose"
+msgstr "Επιλογή"
+
+msgid "Remove"
+msgstr "Αφαίρεση"
+
+msgid "Change"
+msgstr "Αλλαγή"
+
+msgid "Save the file"
+msgstr "Αποθήκευση αρχείου"
+
+msgid "Home"
+msgstr "Αρχική"
+
+msgid "Library"
+msgstr "Βιβλιοθήκη"
+
+msgid "Editor"
+msgstr "Επεξεργασία"
+
+msgid "Friends"
+msgstr "Φίλοι"
+
+msgid "Settings"
+msgstr "Ρυθμίσεις"
+
+msgid "Game: {}"
+msgstr "Παιχνίδι: {}"
+
+msgid "This is not a game"
+msgstr "Δεν είναι παιχνίδι"
+
+msgid "Buffer: {}"
+msgstr "Μνήμη: {}"
+
+msgid "Stop recording"
+msgstr "Διακοπή καταγραφής"
+
+msgid "Start recording"
+msgstr "Έναρξη καταγραφής"
+
+msgid "A long recording saves everything from start to stop. Clips work next to it."
+msgstr "Μια μεγάλη καταγραφή αποθηκεύει τα πάντα από την αρχή ως το τέλος. Τα κλιπ λειτουργούν παράλληλα."
+
+msgid "Stop the long recording"
+msgstr "Διακοπή της μεγάλης καταγραφής"
+
+msgid "Start a long recording"
+msgstr "Έναρξη μεγάλης καταγραφής"
+
+msgid "Take a screenshot"
+msgstr "Λήψη στιγμιότυπου οθόνης"
+
+msgid "Notifications"
+msgstr "Ειδοποιήσεις"
+
+msgid "Nothing new."
+msgstr "Τίποτα νέο."
+
+msgid "Back"
+msgstr "Πίσω"
+
+msgid "Forward"
+msgstr "Μπροστά"
+
+msgid "Recording problem"
+msgstr "Πρόβλημα καταγραφής"
+
+msgctxt "state"
+msgid "Recording"
+msgstr "Γίνεται καταγραφή"
+
+msgid "Long recording"
+msgstr "Μεγάλη καταγραφή"
+
+msgid "Search clips and games"
+msgstr "Αναζήτηση κλιπ και παιχνιδιών"
+
+msgid "Search"
+msgstr "Αναζήτηση"
+
+msgid "New clip"
+msgstr "Νέο κλιπ"
+
+msgid "Copy with a size limit"
+msgstr "Αντιγραφή με όριο μεγέθους"
+
+msgid "Copy as a GIF"
+msgstr "Αντιγραφή ως GIF"
+
+msgid "Rename"
+msgstr "Μετονομασία"
+
+msgid "Add to an album"
+msgstr "Προσθήκη σε άλμπουμ"
+
+msgid "New album"
+msgstr "Νέο άλμπουμ"
+
+msgid "Delete the album?"
+msgstr "Διαγραφή του άλμπουμ;"
+
+msgid "Delete permanently?"
+msgstr "Οριστική διαγραφή;"
+
+msgid "MedalCraft keeps running"
+msgstr "Το MedalCraft συνεχίζει να λειτουργεί"
+
+msgid "Empty the trash?"
+msgstr "Άδειασμα του κάδου;"
+
+msgid "The window hides in the system tray, next to the clock. The shortcut still saves clips, and a click on the icon brings the window back. You can change this in Settings → App."
+msgstr "Το παράθυρο κρύβεται στην περιοχή ειδοποιήσεων, δίπλα στο ρολόι. Η συντόμευση εξακολουθεί να αποθηκεύει κλιπ και ένα κλικ στο εικονίδιο επαναφέρει το παράθυρο. Αυτό αλλάζει στις Ρυθμίσεις → Εφαρμογή."
+
+msgid "Name"
+msgstr "Όνομα"
+
+msgid "Quit the program"
+msgstr "Κλείσιμο του προγράμματος"
+
+msgid "Hide the window"
+msgstr "Απόκρυψη του παραθύρου"
+
+msgid "Done"
+msgstr "Έτοιμο"
+
+msgid "Create"
+msgstr "Δημιουργία"
+
+msgid "Copy"
+msgstr "Αντιγραφή"
+
+msgid "Delete"
+msgstr "Διαγραφή"
+
+msgid "Save"
+msgstr "Αποθήκευση"
+
+msgid "Is “{}” a game?"
+msgstr "Είναι το «{}» παιχνίδι;"
+
+msgid "{} looks like a game. Recording starts when you answer “Yes”."
+msgstr "Το {} μοιάζει με παιχνίδι. Η καταγραφή ξεκινά όταν απαντήσετε «Ναι»."
+
+msgid "Yes, it is a game"
+msgstr "Ναι, είναι παιχνίδι"
+
+msgid "No"
+msgstr "Όχι"
+
+msgid "Answer later"
+msgstr "Απάντηση αργότερα"
+
+msgid "Report a problem"
+msgstr "Αναφορά προβλήματος"
+
+msgid "Show"
+msgstr "Εμφάνιση"
+
+msgid "Trim"
+msgstr "Κόψιμο"
+
+msgid "Close the notification"
+msgstr "Κλείσιμο της ειδοποίησης"
+
+msgid "File"
+msgstr "Αρχείο"
+
+msgid "Problem"
+msgstr "Πρόβλημα"
+
+msgid "Saved clips will appear here."
+msgstr "Τα αποθηκευμένα κλιπ θα εμφανίζονται εδώ."
+
+msgid "Open the library"
+msgstr "Άνοιγμα της βιβλιοθήκης"
+
+msgid "Recent clips"
+msgstr "Πρόσφατα κλιπ"
+
+msgid "No clips yet"
+msgstr "Δεν υπάρχουν ακόμη κλιπ"
+
+msgid "During a game use the button in the top bar, and the last moments are saved as a clip."
+msgstr "Κατά τη διάρκεια ενός παιχνιδιού πατήστε το κουμπί στην επάνω γραμμή και οι τελευταίες στιγμές θα αποθηκευτούν ως κλιπ."
+
+msgid "During a game press {}, and the last moments are saved as a clip."
+msgstr "Κατά τη διάρκεια ενός παιχνιδιού πατήστε {} και οι τελευταίες στιγμές θα αποθηκευτούν ως κλιπ."
+
+msgid "All"
+msgstr "Όλα"
+
+msgid "Clips"
+msgstr "Κλιπ"
+
+msgid "Import a video"
+msgstr "Εισαγωγή βίντεο"
+
+msgid "Game"
+msgstr "Παιχνίδι"
+
+msgid "Voice chat"
+msgstr "Φωνητική συνομιλία"
+
+msgid "Microphone"
+msgstr "Μικρόφωνο"
+
+msgid "Start"
+msgstr "Αρχή"
+
+msgid "End"
+msgstr "Τέλος"
+
+msgid "Audio"
+msgstr "Ήχος"
+
+msgid "Mute"
+msgstr "Σίγαση"
+
+msgid "Speed"
+msgstr "Ταχύτητα"
+
+msgid "Whole clip"
+msgstr "Ολόκληρο το κλιπ"
+
+msgid "Crop"
+msgstr "Περικοπή"
+
+msgid "Original"
+msgstr "Αρχικό"
+
+msgid "Text"
+msgstr "Κείμενο"
+
+msgid "Add text"
+msgstr "Προσθήκη κειμένου"
+
+msgid "Size"
+msgstr "Μέγεθος"
+
+msgid "Filters"
+msgstr "Φίλτρα"
+
+msgid "No filter"
+msgstr "Χωρίς φίλτρο"
+
+msgid "Brightness"
+msgstr "Φωτεινότητα"
+
+msgid "Contrast"
+msgstr "Αντίθεση"
+
+msgid "Saturation"
+msgstr "Κορεσμός"
+
+msgid "Start here"
+msgstr "Αρχή εδώ"
+
+msgid "End here"
+msgstr "Τέλος εδώ"
+
+msgid "Go back"
+msgstr "Επιστροφή"
+
+msgid "Undo, Ctrl+Z"
+msgstr "Αναίρεση, Ctrl+Z"
+
+msgid "Redo, Ctrl+Y"
+msgstr "Επανάληψη, Ctrl+Y"
+
+msgid "Save as a new clip"
+msgstr "Αποθήκευση ως νέο κλιπ"
+
+msgid "The original stays unchanged"
+msgstr "Το αρχικό μένει αμετάβλητο"
+
+msgid "No limit"
+msgstr "Χωρίς όριο"
+
+msgid "Trim the clip"
+msgstr "Κόψιμο του κλιπ"
+
+msgid "Length"
+msgstr "Διάρκεια"
+
+msgid "Edited"
+msgstr "Επεξεργασμένο"
+
+msgid "Draft"
+msgstr "Πρόχειρο"
+
+msgid "Restore"
+msgstr "Επαναφορά"
+
+msgid "Delete permanently"
+msgstr "Οριστική διαγραφή"
+
+msgid "Remove from favorites"
+msgstr "Αφαίρεση από τα αγαπημένα"
+
+msgid "Add to favorites"
+msgstr "Προσθήκη στα αγαπημένα"
+
+msgid "Show in folder"
+msgstr "Εμφάνιση στον φάκελο"
+
+msgid "Open in another program"
+msgstr "Άνοιγμα σε άλλο πρόγραμμα"
+
+msgid "Move to trash"
+msgstr "Μετακίνηση στον κάδο"
+
+msgid "Play"
+msgstr "Αναπαραγωγή"
+
+msgid "Edit"
+msgstr "Επεξεργασία"
+
+msgctxt "clip"
+msgid "Recording"
+msgstr "Καταγραφή"
+
+msgctxt "clip"
+msgid "Screenshot"
+msgstr "Στιγμιότυπο"
+
+msgid "More"
+msgstr "Περισσότερα"
+
+msgid "Screenshot"
+msgstr "Στιγμιότυπο οθόνης"
+
+msgid "Long recordings"
+msgstr "Μεγάλες καταγραφές"
+
+msgid "Screenshots"
+msgstr "Στιγμιότυπα οθόνης"
+
+msgid "Drafts"
+msgstr "Πρόχειρα"
+
+msgid "Trash"
+msgstr "Κάδος"
+
+msgid "Collections"
+msgstr "Συλλογές"
+
+msgid "Favorites"
+msgstr "Αγαπημένα"
+
+msgid "Clips take {}"
+msgstr "Τα κλιπ καταλαμβάνουν {}"
+
+msgid "Open the clip folder"
+msgstr "Άνοιγμα του φακέλου των κλιπ"
+
+msgid "Clear"
+msgstr "Καθαρισμός"
+
+msgid "Empty the trash"
+msgstr "Άδειασμα του κάδου"
+
+msgid "Grid"
+msgstr "Πλέγμα"
+
+msgid "List"
+msgstr "Λίστα"
+
+msgid "The clip folder is unavailable"
+msgstr "Ο φάκελος των κλιπ δεν είναι διαθέσιμος"
+
+msgid "Check that the disk is connected. The clips appear by themselves once the folder is back."
+msgstr "Ελέγξτε αν ο δίσκος είναι συνδεδεμένος. Τα κλιπ θα εμφανιστούν μόνα τους μόλις επιστρέψει ο φάκελος."
+
+msgid "Storage settings"
+msgstr "Ρυθμίσεις αποθηκευτικού χώρου"
+
+msgid "Nothing matches"
+msgstr "Κανένα αποτέλεσμα"
+
+msgid "The trash is empty"
+msgstr "Ο κάδος είναι άδειος"
+
+msgid "Empty"
+msgstr "Κενό"
+
+msgid "Change the filters or the search words."
+msgstr "Αλλάξτε τα φίλτρα ή τις λέξεις αναζήτησης."
+
+msgid "Deleted clips go here."
+msgstr "Τα διαγραμμένα κλιπ έρχονται εδώ."
+
+msgid "Clear the filters"
+msgstr "Καθαρισμός φίλτρων"
+
+msgid "Marker {}"
+msgstr "Δείκτης {}"
+
+msgid "Previous marker, P"
+msgstr "Προηγούμενος δείκτης, P"
+
+msgid "Next marker, N"
+msgstr "Επόμενος δείκτης, N"
+
+msgid "Add a marker"
+msgstr "Προσθήκη δείκτη"
+
+msgid "Unmute, M"
+msgstr "Ενεργοποίηση ήχου, M"
+
+msgid "Mute, M"
+msgstr "Σίγαση, M"
+
+msgid "Volume"
+msgstr "Ένταση"
+
+msgid "Exit full screen, F"
+msgstr "Έξοδος από πλήρη οθόνη, F"
+
+msgid "Full screen, F"
+msgstr "Πλήρης οθόνη, F"
+
+msgid "Full screen"
+msgstr "Πλήρης οθόνη"
+
+msgid "Copy file"
+msgstr "Αντιγραφή αρχείου"
+
+msgid "Press a shortcut, Esc cancels"
+msgstr "Πατήστε μια συντόμευση, το Esc ακυρώνει"
+
+msgid "No shortcut"
+msgstr "Χωρίς συντόμευση"
+
+msgid "Remove the shortcut"
+msgstr "Αφαίρεση της συντόμευσης"
+
+msgid "Used disk space."
+msgstr "Χρησιμοποιημένος χώρος στον δίσκο."
+
+msgid "Add"
+msgstr "Προσθήκη"
+
+msgid "Recording"
+msgstr "Καταγραφή"
+
+msgid "Games"
+msgstr "Παιχνίδια"
+
+msgid "Shortcuts and length"
+msgstr "Συντομεύσεις και διάρκεια"
+
+msgid "Storage"
+msgstr "Αποθηκευτικός χώρος"
+
+msgid "App"
+msgstr "Εφαρμογή"
+
+msgid "Diagnostics"
+msgstr "Διαγνωστικά"
+
+msgid "When and what to record"
+msgstr "Πότε και τι καταγράφεται"
+
+msgid "Mode"
+msgstr "Λειτουργία"
+
+msgid "The buffer works only while recording is on."
+msgstr "Η προσωρινή μνήμη λειτουργεί μόνο όσο η καταγραφή είναι ενεργή."
+
+msgid "While a game runs"
+msgstr "Όσο εκτελείται ένα παιχνίδι"
+
+msgid "Always"
+msgstr "Πάντα"
+
+msgid "Manually"
+msgstr "Χειροκίνητα"
+
+msgid "Picture source"
+msgstr "Πηγή εικόνας"
+
+msgid "The game window leaves out other apps and notifications. When no game runs, the whole screen is recorded."
+msgstr "Το παράθυρο παιχνιδιού αφήνει έξω τις άλλες εφαρμογές και τις ειδοποιήσεις. Όταν δεν εκτελείται παιχνίδι, καταγράφεται όλη η οθόνη."
+
+msgid "Game window"
+msgstr "Παράθυρο παιχνιδιού"
+
+msgid "Monitor"
+msgstr "Οθόνη"
+
+msgid "Mouse cursor"
+msgstr "Δείκτης ποντικιού"
+
+msgid "Visible in the recording."
+msgstr "Φαίνεται στην καταγραφή."
+
+msgid "Quality"
+msgstr "Ποιότητα"
+
+msgid "Resolution"
+msgstr "Ανάλυση"
+
+msgid "The picture is never enlarged beyond the size of the screen."
+msgstr "Η εικόνα δεν μεγεθύνεται ποτέ πέρα από το μέγεθος της οθόνης."
+
+msgid "Native"
+msgstr "Εγγενής"
+
+msgid "Custom"
+msgstr "Προσαρμοσμένη"
+
+msgid "Frames per second"
+msgstr "Καρέ ανά δευτερόλεπτο"
+
+msgid "fps"
+msgstr "fps"
+
+msgid "Codec"
+msgstr "Κωδικοποίηση"
+
+msgid "HEVC makes smaller files, but not every browser can play it."
+msgstr "Το HEVC δημιουργεί μικρότερα αρχεία, αλλά δεν τα αναπαράγουν όλα τα προγράμματα περιήγησης."
+
+msgid "Bitrate"
+msgstr "Ρυθμός bit"
+
+msgid "More means a better picture and a larger file."
+msgstr "Μεγαλύτερη τιμή σημαίνει καλύτερη εικόνα και μεγαλύτερο αρχείο."
+
+msgid "Encoder"
+msgstr "Κωδικοποιητής"
+
+msgid "Automatic picks the first one that works on the graphics card."
+msgstr "Το «Αυτόματα» επιλέγει τον πρώτο που λειτουργεί στην κάρτα γραφικών."
+
+msgid "Processor as a fallback"
+msgstr "Επεξεργαστής ως εφεδρεία"
+
+msgid "For when the graphics card cannot encode video. It loads the processor while you play."
+msgstr "Για όταν η κάρτα γραφικών δεν μπορεί να κωδικοποιήσει βίντεο. Επιβαρύνει τον επεξεργαστή όσο παίζετε."
+
+msgid "MedalCraft recognizes most games by itself. Changes on this page work at once."
+msgstr "Το MedalCraft αναγνωρίζει μόνο του τα περισσότερα παιχνίδια. Οι αλλαγές σε αυτή τη σελίδα ισχύουν αμέσως."
+
+msgid "Running now"
+msgstr "Εκτελούνται τώρα"
+
+msgid "Is this a game?"
+msgstr "Είναι παιχνίδι;"
+
+msgid "Added games"
+msgstr "Παιχνίδια που προσθέσατε"
+
+msgid "None. Add a game that MedalCraft did not recognize."
+msgstr "Κανένα. Προσθέστε ένα παιχνίδι που δεν αναγνώρισε το MedalCraft."
+
+msgid "Ignored programs"
+msgstr "Προγράμματα που αγνοούνται"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
+msgstr "Κανένα. Αν το MedalCraft περάσει ένα απλό πρόγραμμα για παιχνίδι, επιλέξτε «Δεν είναι παιχνίδι» στο μενού καταγραφής."
+
+msgid "In the recording"
+msgstr "Στην καταγραφή"
+
+msgid "Game sound"
+msgstr "Ήχος παιχνιδιού"
+
+msgid "“Game only” leaves out music and other programs."
+msgstr "Το «Μόνο το παιχνίδι» αφήνει έξω τη μουσική και τα άλλα προγράμματα."
+
+msgid "Whole system"
+msgstr "Όλο το σύστημα"
+
+msgid "Game only"
+msgstr "Μόνο το παιχνίδι"
+
+msgid "Off"
+msgstr "Ανενεργό"
+
+msgid "It will not be in the recording."
+msgstr "Δεν θα υπάρχει στην καταγραφή."
+
+msgid "Voices from Discord go to a separate track and are not in the game sound."
+msgstr "Οι φωνές από το Discord πηγαίνουν σε ξεχωριστό κανάλι και δεν βρίσκονται στον ήχο του παιχνιδιού."
+
+msgctxt "voice"
+msgid "Separate"
+msgstr "Ξεχωριστά"
+
+msgid "With the game"
+msgstr "Μαζί με το παιχνίδι"
+
+msgctxt "voice"
+msgid "Off"
+msgstr "Ανενεργή"
+
+msgid "Recorded on its own track, so you can set its volume in the editor."
+msgstr "Καταγράφεται σε δικό του κανάλι, ώστε να ρυθμίζετε την έντασή του στην επεξεργασία."
+
+msgid "Noise reduction"
+msgstr "Μείωση θορύβου"
+
+msgid "Reduces the noise of fans and the keyboard. It works only on the microphone."
+msgstr "Μειώνει τον θόρυβο από ανεμιστήρες και πληκτρολόγιο. Λειτουργεί μόνο στο μικρόφωνο."
+
+msgid "Microphone test"
+msgstr "Δοκιμή μικροφώνου"
+
+msgid "One track in the file"
+msgstr "Ένα κανάλι ήχου στο αρχείο"
+
+msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
+msgstr "Συνδυάζει το παιχνίδι, τη φωνητική συνομιλία και το μικρόφωνο κατά την αποθήκευση. Μετά δεν μπορούν να διαχωριστούν."
+
+msgid "Voice chat programs"
+msgstr "Προγράμματα φωνητικής συνομιλίας"
+
+msgid "Their sound is the voice chat. Changes to this list work at once."
+msgstr "Ο ήχος τους είναι η φωνητική συνομιλία. Οι αλλαγές στη λίστα ισχύουν αμέσως."
+
+msgid "Save sound"
+msgstr "Ήχος αποθήκευσης"
+
+msgid "Sound after a clip is saved"
+msgstr "Ήχος μετά την αποθήκευση ενός κλιπ"
+
+msgid "Volume of the sound"
+msgstr "Ένταση του ήχου"
+
+msgid "Listen"
+msgstr "Ακρόαση"
+
+msgid "Save clip"
+msgstr "Αποθήκευση κλιπ"
+
+msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
+msgstr "Το σύστημα δεν όρισε πλήκτρα, για παράδειγμα επειδή τα χρησιμοποιεί κάτι άλλο. Επιλέξτε διαφορετικά."
+
+msgid "Works also while the game is in front. Click the box and press a new shortcut."
+msgstr "Λειτουργεί και όταν το παιχνίδι είναι σε πρώτο πλάνο. Κάντε κλικ στο πλαίσιο και πατήστε νέα συντόμευση."
+
+msgid "Shortcut for saving a clip"
+msgstr "Συντόμευση για αποθήκευση κλιπ"
+
+msgid "Starts and stops a recording with no length limit."
+msgstr "Ξεκινά και σταματά μια καταγραφή χωρίς όριο διάρκειας."
+
+msgid "Shortcut for a long recording"
+msgstr "Συντόμευση για μεγάλη καταγραφή"
+
+msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
+msgstr "Αποθηκεύει εικόνα PNG σε πλήρη ανάλυση, ακόμη και όταν δεν καταγράφεται τίποτα."
+
+msgid "Shortcut for a screenshot"
+msgstr "Συντόμευση για στιγμιότυπο οθόνης"
+
+msgid "Marker"
+msgstr "Δείκτης"
+
+msgid "Marks a moment in a long recording. Later you can jump to it with one click."
+msgstr "Σημειώνει μια στιγμή σε μια μεγάλη καταγραφή. Αργότερα πηγαίνετε σε αυτήν με ένα κλικ."
+
+msgid "Shortcut for a marker"
+msgstr "Συντόμευση για δείκτη"
+
+msgid "Replay buffer"
+msgstr "Προσωρινή μνήμη επανάληψης"
+
+msgid "How far back a clip can reach. A longer one takes more memory."
+msgstr "Πόσο πίσω μπορεί να φτάσει ένα κλιπ. Μεγαλύτερη τιμή χρειάζεται περισσότερη μνήμη."
+
+msgid "s"
+msgstr "δ"
+
+msgid "Clip length"
+msgstr "Διάρκεια κλιπ"
+
+msgid "The shortcut saves this many last seconds, but no more than the buffer."
+msgstr "Η συντόμευση αποθηκεύει τόσα τελευταία δευτερόλεπτα, αλλά όχι περισσότερα από την προσωρινή μνήμη."
+
+msgid "Clip folder"
+msgstr "Φάκελος κλιπ"
+
+msgid "Open"
+msgstr "Άνοιγμα"
+
+msgid "Default folder"
+msgstr "Προεπιλεγμένος φάκελος"
+
+msgid "Goes back to the Videos folder. The clips in the current folder stay where they are."
+msgstr "Επιστρέφει στον φάκελο «Βίντεο». Τα κλιπ του τρέχοντος φακέλου μένουν στη θέση τους."
+
+msgid "The new folder works after the app is restarted."
+msgstr "Ο νέος φάκελος θα ισχύσει μετά την επανεκκίνηση της εφαρμογής."
+
+msgid "Limit and clean-up"
+msgstr "Όριο και εκκαθάριση"
+
+msgid "Space limit for clips"
+msgstr "Όριο χώρου για κλιπ"
+
+msgid "Counts everything in the library, without the trash and the work files."
+msgstr "Μετρά ό,τι υπάρχει στη βιβλιοθήκη, χωρίς τον κάδο και τα βοηθητικά αρχεία."
+
+msgid "You get a warning when it is exceeded. Clips do not disappear by themselves."
+msgstr "Λαμβάνετε προειδοποίηση όταν ξεπεραστεί. Τα κλιπ δεν εξαφανίζονται μόνα τους."
+
+msgid "Clean up automatically"
+msgstr "Αυτόματη εκκαθάριση"
+
+msgid "The oldest clips above the limit go to the trash, and the trash empties after a time. Favorites, clips in albums, drafts, clips from the last hour and files not made by the app stay."
+msgstr "Τα παλαιότερα κλιπ πάνω από το όριο πηγαίνουν στον κάδο, που αδειάζει μετά από κάποιο διάστημα. Τα αγαπημένα, τα κλιπ σε άλμπουμ, τα πρόχειρα, τα κλιπ της τελευταίας ώρας και τα αρχεία που δεν είναι της εφαρμογής μένουν."
+
+msgid "Delete from the trash permanently after"
+msgstr "Οριστική διαγραφή από τον κάδο μετά από"
+
+msgid "Largest files"
+msgstr "Μεγαλύτερα αρχεία"
+
+msgid "By game"
+msgstr "Ανά παιχνίδι"
+
+msgid "Work files"
+msgstr "Βοηθητικά αρχεία"
+
+msgid "Clips prepared for copying"
+msgstr "Κλιπ έτοιμα για αντιγραφή"
+
+msgid "There are none now. They are made when you copy an edited clip."
+msgstr "Τώρα δεν υπάρχουν. Δημιουργούνται όταν αντιγράφετε ένα επεξεργασμένο κλιπ."
+
+msgid "Closing the window"
+msgstr "Κατά το κλείσιμο του παραθύρου"
+
+msgid "Quits the program, together with recording and the shortcut."
+msgstr "Κλείνει το πρόγραμμα μαζί με την καταγραφή και τη συντόμευση."
+
+msgid "Recording and the shortcut keep working. Open the window from the icon next to the clock."
+msgstr "Η καταγραφή και η συντόμευση συνεχίζουν να λειτουργούν. Ανοίξτε το παράθυρο από το εικονίδιο δίπλα στο ρολόι."
+
+msgid "To the tray"
+msgstr "Στην περιοχή ειδοποιήσεων"
+
+msgid "Quit"
+msgstr "Έξοδος"
+
+msgid "Language"
+msgstr "Γλώσσα"
+
+msgid "Changes at once. Texts without a translation are in English."
+msgstr "Αλλάζει αμέσως. Τα κείμενα χωρίς μετάφραση είναι στα αγγλικά."
+
+msgid "In-game overlay"
+msgstr "Επικάλυψη στο παιχνίδι"
+
+msgid "A card with the name of the detected game, the shortcut and a confirmation of the save. It is not in the recording. A game in exclusive full screen may cover it: then switch the game to a borderless window or keep the save sound on."
+msgstr "Μια κάρτα με το όνομα του παιχνιδιού που εντοπίστηκε, τη συντόμευση και την επιβεβαίωση της αποθήκευσης. Δεν φαίνεται στην καταγραφή. Ένα παιχνίδι σε αποκλειστική πλήρη οθόνη μπορεί να την καλύψει: τότε γυρίστε το σε παράθυρο χωρίς πλαίσιο ή αφήστε ενεργό τον ήχο αποθήκευσης."
+
+msgid "Overlay position"
+msgstr "Θέση της επικάλυψης"
+
+msgid "Top left"
+msgstr "Επάνω αριστερά"
+
+msgid "Top"
+msgstr "Επάνω"
+
+msgid "Top right"
+msgstr "Επάνω δεξιά"
+
+msgid "Bottom left"
+msgstr "Κάτω αριστερά"
+
+msgid "Bottom"
+msgstr "Κάτω"
+
+msgid "Bottom right"
+msgstr "Κάτω δεξιά"
+
+msgid "Start with the system"
+msgstr "Εκκίνηση με το σύστημα"
+
+msgid "After you sign in, MedalCraft waits for a game in the tray, without a window."
+msgstr "Μετά τη σύνδεση στο σύστημα, το MedalCraft περιμένει ένα παιχνίδι στην περιοχή ειδοποιήσεων, χωρίς παράθυρο."
+
+msgid "Choose a file"
+msgstr "Επιλογή αρχείου"
+
+msgid "Unsaved changes"
+msgstr "Μη αποθηκευμένες αλλαγές"
+
+msgid "Discard"
+msgstr "Απόρριψη"
+
+msgid "Save changes"
+msgstr "Αποθήκευση αλλαγών"
+
+msgid "Date"
+msgstr "Ημερομηνία"
+
+msgid "Status"
+msgstr "Κατάσταση"
+
+msgid "Newest"
+msgstr "Νεότερα"
+
+msgid "Default"
+msgstr "Προεπιλογή"
+
+msgid "FFmpeg is missing"
+msgstr "Λείπει το FFmpeg"
+
+msgid "Next"
+msgstr "Επόμενο"
+
+msgid "Skip all"
+msgstr "Παράλειψη όλων"
+
+msgid "Where should clips be saved?"
+msgstr "Πού να αποθηκεύονται τα κλιπ;"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you press the shortcut. The files stay on this computer."
+msgstr "Το MedalCraft κρατά στη μνήμη τα τελευταία λεπτά του παιχνιδιού σας και αποθηκεύει ένα κλιπ όταν πατάτε τη συντόμευση. Τα αρχεία μένουν σε αυτόν τον υπολογιστή."
+
+msgid "How do you want to save a clip?"
+msgstr "Πώς θέλετε να αποθηκεύετε ένα κλιπ;"
+
+msgid "Press this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "Πατήστε αυτή τη συντόμευση στο παιχνίδι αμέσως μετά από μια καλή στιγμή. Κάντε κλικ στο πλαίσιο για να την αλλάξετε."
+
+msgid "Saves the last {} s of the game."
+msgstr "Αποθηκεύει τα τελευταία {} δ του παιχνιδιού."
+
+msgid "Record your voice?"
+msgstr "Να καταγράφεται η φωνή σας;"
+
+msgid "The microphone is off by default. The game sound is recorded either way."
+msgstr "Το μικρόφωνο είναι ανενεργό από προεπιλογή. Ο ήχος του παιχνιδιού καταγράφεται έτσι κι αλλιώς."
+
+msgid "You can also turn it on later in Settings → Audio."
+msgstr "Μπορείτε να το ενεργοποιήσετε και αργότερα στις Ρυθμίσεις → Ήχος."
+
+msgid "What should do the recording?"
+msgstr "Τι θα κάνει την καταγραφή;"
+
+msgid "The graphics card is best: the game hardly notices."
+msgstr "Καλύτερα η κάρτα γραφικών: το παιχνίδι σχεδόν δεν το καταλαβαίνει."
+
+msgid "Skip this step"
+msgstr "Παράλειψη αυτού του βήματος"
+
+msgid "Ready. Recording is done by: {}."
+msgstr "Έτοιμο. Η καταγραφή γίνεται από: {}."
+
+msgid "The graphics card in this computer cannot record video right now. A newer driver may help."
+msgstr "Η κάρτα γραφικών αυτού του υπολογιστή δεν μπορεί τώρα να καταγράψει βίντεο. Ένα νεότερο πρόγραμμα οδήγησης ίσως βοηθήσει."
+
+msgid "Checking the graphics card. This takes a few seconds."
+msgstr "Έλεγχος της κάρτας γραφικών. Διαρκεί λίγα δευτερόλεπτα."
+
+msgid "Check"
+msgstr "Έλεγχος"
+
+msgid "Your first clip is saved"
+msgstr "Το πρώτο σας κλιπ αποθηκεύτηκε"
+
+msgid "Save a test clip"
+msgstr "Αποθηκεύστε ένα δοκιμαστικό κλιπ"
+
+msgid "Recording starts by itself when you start a game. A closed window hides next to the clock."
+msgstr "Η καταγραφή ξεκινά μόνη της όταν ξεκινάτε ένα παιχνίδι. Το κλειστό παράθυρο κρύβεται δίπλα στο ρολόι."
+
+msgid "The test records a few seconds of what is on the screen now. You can delete the clip later."
+msgstr "Η δοκιμή καταγράφει λίγα δευτερόλεπτα από όσα φαίνονται τώρα στην οθόνη. Μετά μπορείτε να διαγράψετε το κλιπ."
+
+msgid "Finish"
+msgstr "Τέλος"
+
+msgid "Skip the test"
+msgstr "Παράλειψη της δοκιμής"
+
+msgid "Recording starts when you press the button."
+msgstr "Η καταγραφή ξεκινά όταν πατήσετε το κουμπί."
+
+msgid "Recording. A few more seconds."
+msgstr "Γίνεται καταγραφή. Λίγα δευτερόλεπτα ακόμη."
+
+msgid "Now press {} or “Save clip”."
+msgstr "Τώρα πατήστε {} ή «Αποθήκευση κλιπ»."
+
+msgid "Now press “Save clip”."
+msgstr "Τώρα πατήστε «Αποθήκευση κλιπ»."
+
+msgid "Saving."
+msgstr "Αποθήκευση."
+
+msgid "The clip is in the library."
+msgstr "Το κλιπ είναι στη βιβλιοθήκη."
+
+msgid "Start the test"
+msgstr "Έναρξη δοκιμής"
+
+msgid "Watch the clip"
+msgstr "Προβολή του κλιπ"
+
+msgid "Preparing the file. It is copied by itself."
+msgstr "Προετοιμασία του αρχείου. Θα αντιγραφεί μόνο του."
+
+msgid "Recording unavailable"
+msgstr "Η καταγραφή δεν είναι διαθέσιμη"
+
+msgid "Copy picture"
+msgstr "Αντιγραφή εικόνας"
+
+msgid "Copy link"
+msgstr "Αντιγραφή συνδέσμου"
+
+msgid "Upload and copy link"
+msgstr "Μεταφόρτωση και αντιγραφή συνδέσμου"
+
+msgid "On the disk"
+msgstr "Στον δίσκο"
+
+msgid "{now} of {all} s, {size}"
+msgstr "{now} από {all} δ, {size}"
+
+msgid "Saving the clip"
+msgstr "Αποθήκευση του κλιπ"
+
+msgid "Selected: {items}"
+msgstr "Επιλογή: {items}"
+
+msgid "All games"
+msgstr "Όλα τα παιχνίδια"
+
+msgid "All time"
+msgstr "Οποτεδήποτε"
+
+msgid "Today"
+msgstr "Σήμερα"
+
+msgid "Last 7 days"
+msgstr "Τελευταίες 7 ημέρες"
+
+msgid "Last 30 days"
+msgstr "Τελευταίες 30 ημέρες"
+
+msgid "Oldest"
+msgstr "Παλαιότερα"
+
+msgid "Longest"
+msgstr "Μεγαλύτερης διάρκειας"
+
+msgid "Largest"
+msgstr "Μεγαλύτερου μεγέθους"
+
+msgid "Picture copied. Paste it with Ctrl+V."
+msgstr "Η εικόνα αντιγράφηκε. Επικολλήστε την με Ctrl+V."
+
+msgid "Clip saved: {title}"
+msgstr "Το κλιπ αποθηκεύτηκε: {title}"
+
+msgid "Link copied. Paste it in a chat."
+msgstr "Ο σύνδεσμος αντιγράφηκε. Επικολλήστε τον σε μια συνομιλία."
+
+msgid "Game detected: {game}"
+msgstr "Εντοπίστηκε παιχνίδι: {game}"
+
+msgid "Clip not saved: {why}"
+msgstr "Το κλιπ δεν αποθηκεύτηκε: {why}"
+
+msgid "Screenshot moved to the trash."
+msgstr "Το στιγμιότυπο μετακινήθηκε στον κάδο."
+
+msgid "Clip moved to the trash."
+msgstr "Το κλιπ μετακινήθηκε στον κάδο."
+
+msgid "Moved to the trash: {items}."
+msgstr "Μετακινήθηκαν στον κάδο: {items}."
+
+msgid "Recording stopped: {why}"
+msgstr "Η καταγραφή σταμάτησε: {why}"
+
+msgid "Screenshot saved: {title}"
+msgstr "Το στιγμιότυπο αποθηκεύτηκε: {title}"
+
+msgid "Screenshot not saved: {why}"
+msgstr "Το στιγμιότυπο δεν αποθηκεύτηκε: {why}"
+
+msgid "Long recording started."
+msgstr "Η μεγάλη καταγραφή ξεκίνησε."
+
+msgid "Marker added: {time}."
+msgstr "Προστέθηκε δείκτης: {time}."
+
+msgid "The recording ended, because the disk is running out of space."
+msgstr "Η καταγραφή τελείωσε, επειδή ο χώρος στον δίσκο εξαντλείται."
+
+msgid "Recording saved: {title}"
+msgstr "Η καταγραφή αποθηκεύτηκε: {title}"
+
+msgid "File copied. Paste it in a chat with Ctrl+V."
+msgstr "Το αρχείο αντιγράφηκε. Επικολλήστε το σε μια συνομιλία με Ctrl+V."
+
+msgid "See the details in MedalCraft"
+msgstr "Δείτε λεπτομέρειες στο MedalCraft"
+
+msgid "saves the last {seconds} s of the whole screen"
+msgstr "αποθηκεύει τα τελευταία {seconds} δ όλης της οθόνης"
+
+msgid "saves the last {seconds} s"
+msgstr "αποθηκεύει τα τελευταία {seconds} δ"
+
+msgid "Recording is off"
+msgstr "Η καταγραφή είναι ανενεργή"
+
+msgid "Starting the recording…"
+msgstr "Έναρξη καταγραφής…"
+
+msgid "Recording: {game}"
+msgstr "Καταγραφή: {game}"
+
+msgid "Recording is on"
+msgstr "Η καταγραφή είναι ενεργή"
+
+msgid "Whole screen"
+msgstr "Όλη η οθόνη"
+
+msgid "Recording the game"
+msgstr "Καταγράφεται το παιχνίδι"
+
+msgid "Recording does not work"
+msgstr "Η καταγραφή δεν λειτουργεί"
+
+msgid "Clip saved, {time}"
+msgstr "Το κλιπ αποθηκεύτηκε, {time}"
+
+msgid "It is in the Library"
+msgstr "Βρίσκεται στη Βιβλιοθήκη"
+
+msgid "Clip not saved"
+msgstr "Το κλιπ δεν αποθηκεύτηκε"
+
+msgid "Long recording started"
+msgstr "Η μεγάλη καταγραφή ξεκίνησε"
+
+msgid "Stop it in MedalCraft"
+msgstr "Σταματήστε την στο MedalCraft"
+
+msgid "stops the recording"
+msgstr "σταματά την καταγραφή"
+
+msgid "Long recording finished"
+msgstr "Η μεγάλη καταγραφή ολοκληρώθηκε"
+
+msgid "It will be in the Library"
+msgstr "Θα είναι στη Βιβλιοθήκη"
+
+msgid "Long recording interrupted"
+msgstr "Η μεγάλη καταγραφή διακόπηκε"
+
+msgid "Marker added"
+msgstr "Προστέθηκε δείκτης"
+
+msgid "Marker not added"
+msgstr "Δεν προστέθηκε δείκτης"
+
+msgid "Start a long recording first"
+msgstr "Ξεκινήστε πρώτα μια μεγάλη καταγραφή"
+
+msgid "Long recording does not work"
+msgstr "Η μεγάλη καταγραφή δεν λειτουργεί"
+
+msgid "Screenshot saved"
+msgstr "Το στιγμιότυπο αποθηκεύτηκε"
+
+msgid "Screenshot not saved"
+msgstr "Το στιγμιότυπο δεν αποθηκεύτηκε"
+
+msgid "Is this a game? {program}"
+msgstr "Είναι παιχνίδι; {program}"
+
+msgid "Answer in MedalCraft"
+msgstr "Απαντήστε στο MedalCraft"
+
+msgid "The disk is running out of space"
+msgstr "Ο χώρος στον δίσκο τελειώνει"
+
+msgid "Automatic"
+msgstr "Αυτόματα"
+
+msgid "Not saved: {why}"
+msgstr "Δεν αποθηκεύτηκε: {why}"
+
+msgid "The clip folder takes {size}."
+msgstr "Ο φάκελος των κλιπ καταλαμβάνει {size}."
+
+msgid "Settings saved."
+msgstr "Οι ρυθμίσεις αποθηκεύτηκαν."
+
+msgid "Needs Windows 11 or Server 2022."
+msgstr "Απαιτεί Windows 11 ή Server 2022."
+
+msgid "{display}, main"
+msgstr "{display}, κύρια"
+
+msgid "Desktop"
+msgstr "Επιφάνεια εργασίας"
+
+msgid "{n} clip"
+msgid_plural "{n} clips"
+msgstr[0] "{n} κλιπ"
+msgstr[1] "{n} κλιπ"
+
+msgid "{n} screenshot"
+msgid_plural "{n} screenshots"
+msgstr[0] "{n} στιγμιότυπο"
+msgstr[1] "{n} στιγμιότυπα"
+
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} στοιχείο"
+msgstr[1] "{n} στοιχεία"
+
+msgctxt "after"
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} ημέρα"
+msgstr[1] "{n} ημέρες"
+
+msgid "Free: {free} of {all}."
+msgstr "Ελεύθερα: {free} από {all}."
+
+msgid "New clips may not be saved."
+msgstr "Τα νέα κλιπ ίσως δεν αποθηκευτούν."
+
+msgid "Only {free} left on the disk."
+msgstr "Απομένουν μόνο {free} στον δίσκο."
+
+msgid "With the current settings this is enough for about {minutes} min of recording."
+msgstr "Με τις τρέχουσες ρυθμίσεις αρκούν για περίπου {minutes} λεπτά καταγραφής."
+
+msgid "With the current settings this is enough for about {hours} h of recording."
+msgstr "Με τις τρέχουσες ρυθμίσεις αρκούν για περίπου {hours} ώρες καταγραφής."
+
+msgid "Clips in the trash are deleted permanently after {time}."
+msgstr "Τα κλιπ στον κάδο διαγράφονται οριστικά μετά από {time}."
+
+msgid "Clips in the trash stay on the disk until you delete them permanently."
+msgstr "Τα κλιπ στον κάδο μένουν στον δίσκο μέχρι να τα διαγράψετε οριστικά."
+
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] "{n} κανάλι ήχου"
+msgstr[1] "{n} κανάλια ήχου"
+
+msgid "The shortcut {hotkey} is used by another program."
+msgstr "Η συντόμευση {hotkey} χρησιμοποιείται από άλλο πρόγραμμα."
+
+msgid "The shortcut {hotkey} does not work: {why}"
+msgstr "Η συντόμευση {hotkey} δεν λειτουργεί: {why}"
+
+msgid "The shortcut does not work: {why}"
+msgstr "Η συντόμευση δεν λειτουργεί: {why}"
+
+msgid "Yesterday"
+msgstr "Χθες"
+
+msgctxt "date"
+msgid "{month} {day}"
+msgstr "{day} {month}"
+
+msgctxt "date"
+msgid "{month} {day}, {year}"
+msgstr "{day} {month} {year}"
+
+msgctxt "date"
+msgid "January"
+msgstr "Ιανουαρίου"
+
+msgctxt "date"
+msgid "February"
+msgstr "Φεβρουαρίου"
+
+msgctxt "date"
+msgid "March"
+msgstr "Μαρτίου"
+
+msgctxt "date"
+msgid "April"
+msgstr "Απριλίου"
+
+msgctxt "date"
+msgid "May"
+msgstr "Μαΐου"
+
+msgctxt "date"
+msgid "June"
+msgstr "Ιουνίου"
+
+msgctxt "date"
+msgid "July"
+msgstr "Ιουλίου"
+
+msgctxt "date"
+msgid "August"
+msgstr "Αυγούστου"
+
+msgctxt "date"
+msgid "September"
+msgstr "Σεπτεμβρίου"
+
+msgctxt "date"
+msgid "October"
+msgstr "Οκτωβρίου"
+
+msgctxt "date"
+msgid "November"
+msgstr "Νοεμβρίου"
+
+msgctxt "date"
+msgid "December"
+msgstr "Δεκεμβρίου"
+
+msgid "yesterday {time}"
+msgstr "χθες {time}"
+
+msgctxt "short date"
+msgid "{month}/{day}/{year}"
+msgstr "{day}/{month}/{year}"
+
+msgid "The clip folder is unavailable. Check that the disk is connected."
+msgstr "Ο φάκελος των κλιπ δεν είναι διαθέσιμος. Ελέγξτε αν ο δίσκος είναι συνδεδεμένος."
+
+msgid "There is not enough disk space."
+msgstr "Δεν υπάρχει αρκετός χώρος στον δίσκο."
+
+msgid "Recording did not start: {why}"
+msgstr "Η καταγραφή δεν ξεκίνησε: {why}"
+
+msgid "This clip is no longer in memory."
+msgstr "Αυτό το κλιπ δεν υπάρχει πια στη μνήμη."
+
+msgid "Recording without sound: {why}"
+msgstr "Καταγραφή χωρίς ήχο: {why}"
+
+msgid "The disk or folder is unavailable."
+msgstr "Ο δίσκος ή ο φάκελος δεν είναι διαθέσιμος."
+
+msgid "There is no picture to save. The game window may be minimized."
+msgstr "Δεν υπάρχει εικόνα για αποθήκευση. Ίσως το παράθυρο του παιχνιδιού είναι ελαχιστοποιημένο."
+
+msgid "Nothing is being recorded now."
+msgstr "Τώρα δεν καταγράφεται τίποτα."
+
+msgid "The file is damaged or has no video."
+msgstr "Το αρχείο είναι κατεστραμμένο ή δεν έχει βίντεο."
+
+msgid "This clip is no longer on the disk."
+msgstr "Αυτό το κλιπ δεν υπάρχει πια στον δίσκο."
+
+msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
+msgstr "Λείπει το FFmpeg. Επιλέξτε το στις Ρυθμίσεις → Διαγνωστικά."
+
+msgid "There is no access to the file or folder."
+msgstr "Δεν υπάρχει πρόσβαση στο αρχείο ή στον φάκελο."
+
+msgid "The file is used by another program."
+msgstr "Το αρχείο χρησιμοποιείται από άλλο πρόγραμμα."
+
+msgid "The disk is read-only."
+msgstr "Ο δίσκος είναι μόνο για ανάγνωση."
+
+msgid "Not recording"
+msgstr "Δεν γίνεται καταγραφή"
+
+msgid "Waiting for a game"
+msgstr "Αναμονή για παιχνίδι"
+
+msgid "Starting the recording"
+msgstr "Έναρξη καταγραφής"
+
+msgid "Stopping the recording"
+msgstr "Διακοπή καταγραφής"
+
+msgid "Recording does not work: {why}"
+msgstr "Η καταγραφή δεν λειτουργεί: {why}"
+
+msgid "{state}, long recording in progress"
+msgstr "{state}, μεγάλη καταγραφή σε εξέλιξη"
+
+msgid "Step {step} of {all}"
+msgstr "Βήμα {step} από {all}"
+
+msgid "Start a game. {hotkey} saves its last moments."
+msgstr "Ξεκινήστε ένα παιχνίδι. Το {hotkey} αποθηκεύει τις τελευταίες του στιγμές."

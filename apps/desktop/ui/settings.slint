@@ -55,13 +55,13 @@ export component HotkeyBox inherits Rectangle {
         width: 100%;
         height: 100%;
         horizontal-alignment: center;
-        text: root.listening ? "Naciśnij skrót, Esc anuluje" : root.value == "" ? "Brak skrótu" : root.value;
+        text: root.listening ? @tr("Press a shortcut, Esc cancels") : root.value == "" ? @tr("No shortcut") : root.value;
         color: root.listening ? T.pri-tx : root.value == "" ? T.tx3 : T.tx;
         font-weight: 600;
     }
     keys := FocusScope {
         accessible-role: button;
-        accessible-label: root.listening ? "Naciśnij skrót, Esc anuluje" : root.label + ": " + (root.value == "" ? "brak skrótu" : root.value);
+        accessible-label: root.listening ? @tr("Press a shortcut, Esc cancels") : root.label + ": " + (root.value == "" ? @tr("No shortcut") : root.value);
         accessible-action-default => {
             self.focus();
             root.listening = true;
@@ -110,7 +110,7 @@ export component HotkeyBox inherits Rectangle {
         size: 32px;
         icon-size: 15px;
         icon: Icons.x;
-        tip: "Usuń skrót";
+        tip: @tr("Remove the shortcut");
         clicked => {
             keys.focus();
             root.value = "";
@@ -137,12 +137,12 @@ export component Keys inherits Rectangle {
         border-radius: T.r;
         background: T.up;
         accessible-role: text;
-        accessible-label: root.label + ": " + (root.assigned == "" ? "brak skrótu" : root.assigned);
+        accessible-label: root.label + ": " + (root.assigned == "" ? @tr("No shortcut") : root.assigned);
         Txt {
             width: 100%;
             height: 100%;
             horizontal-alignment: center;
-            text: root.assigned == "" ? "Brak skrótu" : root.assigned;
+            text: root.assigned == "" ? @tr("No shortcut") : root.assigned;
             color: root.assigned == "" ? T.tx3 : T.tx;
             font-weight: 600;
             overflow: elide;
@@ -151,7 +151,7 @@ export component Keys inherits Rectangle {
     if Form.keys-by == "nobody": HorizontalLayout {
         alignment: end;
         Btn {
-            text: "Kopiuj polecenie";
+            text: @tr("Copy the command");
             clicked => { Form.copy-text(root.command); }
         }
     }
@@ -168,7 +168,7 @@ component DiskUse inherits VerticalLayout {
         background: T.up2;
         clip: true;
         accessible-role: image;
-        accessible-label: "Zajęte miejsce na dysku. " + Form.disk-text;
+        accessible-label: @tr("Used disk space.") + " " + Form.disk-text;
         HorizontalLayout {
             alignment: start;
             for s[i] in Form.shares: Rectangle {
@@ -236,8 +236,8 @@ component SpaceLine inherits Rectangle {
             alignment: center;
             Btn {
                 small: true;
-                text: "Pokaż";
-                label: "Pokaż: " + root.entry.name;
+                text: @tr("Show");
+                label: @tr("Show: {}", root.entry.name);
                 clicked => { root.clicked(); }
             }
         }
@@ -292,8 +292,8 @@ component UnsureRow inherits Rectangle {
             Btn {
                 small: true;
                 kind: "pri";
-                text: "Tak, to gra";
-                label: "Tak, " + root.name + " to gra";
+                text: @tr("Yes, it is a game");
+                label: @tr("Yes, {} is a game", root.name);
                 clicked => { root.answered("add"); }
             }
         }
@@ -301,8 +301,8 @@ component UnsureRow inherits Rectangle {
             alignment: center;
             Btn {
                 small: true;
-                text: "Nie";
-                label: "Nie, " + root.name + " to nie gra";
+                text: @tr("No");
+                label: @tr("No, {} is not a game", root.name);
                 clicked => { root.answered("ignore"); }
             }
         }
@@ -322,7 +322,7 @@ component ProgramPicker inherits VerticalLayout {
     HorizontalLayout {
         alignment: start;
         Btn {
-            text: Form.programs-state == "idle" ? "Dodaj z uruchomionych" : Form.programs-state == "loading" ? "Szukam…" : "Ukryj listę";
+            text: Form.programs-state == "idle" ? @tr("Add a running program") : Form.programs-state == "loading" ? @tr("Searching…") : @tr("Hide the list");
             icon: Form.programs-state == "ready" ? Icons.x : Icons.plus;
             enabled: Form.programs-state != "loading";
             clicked => {
@@ -346,7 +346,7 @@ component ProgramPicker inherits VerticalLayout {
             if Form.programs.length == 0: Note { text: root.empty; }
             for name in Form.programs: GameRow {
                 name: name;
-                action: "Dodaj";
+                action: @tr("Add");
                 clicked => { root.picked(name); }
             }
         }
@@ -365,17 +365,17 @@ export component SettingsPanel inherits Rectangle {
         padding-top: 0px;
         alignment: start;
         Txt {
-            text: "  Ustawienia";
+            text: "  " + @tr("Settings");
             font-size: 17px;
             font-weight: 600;
             height: 58px;
         }
         for s in [
-            { id: "record", text: "Nagrywanie", icon: Icons.video },
-            { id: "games", text: "Gry", icon: Icons.gamepad-2 },
-            { id: "audio", text: "Dźwięk", icon: Icons.mic },
-            { id: "keys", text: "Skróty i długość", icon: Icons.keyboard },
-            { id: "storage", text: "Magazyn", icon: Icons.hard-drive },
+            { id: "record", text: @tr("Recording"), icon: Icons.video },
+            { id: "games", text: @tr("Games"), icon: Icons.gamepad-2 },
+            { id: "audio", text: @tr("Audio"), icon: Icons.mic },
+            { id: "keys", text: @tr("Shortcuts and length"), icon: Icons.keyboard },
+            { id: "storage", text: @tr("Storage"), icon: Icons.hard-drive },
         ]: SectionItem {
             text: s.text;
             icon: s.icon;
@@ -387,14 +387,14 @@ export component SettingsPanel inherits Rectangle {
             section: "drive";
         }
         if App.online: SectionItem {
-            text: "Społeczność";
+            text: @tr("Community");
             icon: Icons.users;
             section: "account";
         }
         for s in [
-            { id: "look", text: "Aplikacja", icon: Icons.palette },
-            { id: "probe", text: "Diagnostyka", icon: Icons.gauge },
-            { id: "help", text: "Zgłoś problem", icon: Icons.message-circle },
+            { id: "look", text: @tr("App"), icon: Icons.palette },
+            { id: "probe", text: @tr("Diagnostics"), icon: Icons.gauge },
+            { id: "help", text: @tr("Report a problem"), icon: Icons.message-circle },
         ]: SectionItem {
             text: s.text;
             icon: s.icon;
@@ -435,111 +435,111 @@ export component SettingsView inherits Rectangle {
             padding-bottom: 36px;
             alignment: start;
             Txt {
-                text: Form.section == "record" ? "Nagrywanie" : Form.section == "games" ? "Gry" : Form.section == "audio" ? "Dźwięk" : Form.section == "keys" ? "Skróty i długość" : Form.section == "storage" ? "Magazyn" : Form.section == "drive" ? "Google Drive" : Form.section == "account" ? "Społeczność" : Form.section == "look" ? "Aplikacja" : Form.section == "help" ? "Zgłoś problem" : "Diagnostyka";
+                text: Form.section == "record" ? @tr("Recording") : Form.section == "games" ? @tr("Games") : Form.section == "audio" ? @tr("Audio") : Form.section == "keys" ? @tr("Shortcuts and length") : Form.section == "storage" ? @tr("Storage") : Form.section == "drive" ? "Google Drive" : Form.section == "account" ? @tr("Community") : Form.section == "look" ? @tr("App") : Form.section == "help" ? @tr("Report a problem") : @tr("Diagnostics");
                 font-size: 22px;
                 font-weight: 600;
                 height: 36px;
             }
             if Form.section == "record": VerticalLayout {
-                Head { text: "Kiedy i co nagrywać"; }
+                Head { text: @tr("When and what to record"); }
                 Row {
-                    title: "Tryb";
-                    text: "Bufor działa tylko wtedy, gdy trwa nagrywanie.";
+                    title: @tr("Mode");
+                    text: @tr("The buffer works only while recording is on.");
                     Seg {
-                        title: "Tryb";
-                        model: ["Gdy działa gra", "Zawsze", "Ręcznie"];
+                        title: @tr("Mode");
+                        model: [@tr("While a game runs"), @tr("Always"), @tr("Manually")];
                         index <=> Form.trigger;
                         picked => { Form.changed(); }
                     }
                 }
                 Row {
-                    title: "Źródło obrazu";
+                    title: @tr("Picture source");
                     text: Form.system == "wayland"
-                        ? "Za pierwszym razem system zapyta, który ekran albo które okno pokazać, i zapamięta wybór."
-                        : "Okno gry pomija inne aplikacje i powiadomienia. Gdy gra nie działa, nagrywa się cały ekran.";
+                        ? @tr("The first time, the system asks which screen or window to share and remembers the choice.")
+                        : @tr("The game window leaves out other apps and notifications. When no game runs, the whole screen is recorded.");
                     Seg {
-                        title: "Źródło obrazu";
-                        model: Form.target == 2 ? ["Pełny ekran", "Okno gry", "Obraz testowy"] : ["Pełny ekran", "Okno gry"];
+                        title: @tr("Picture source");
+                        model: Form.target == 2 ? [@tr("Whole screen"), @tr("Game window"), @tr("Test picture")] : [@tr("Whole screen"), @tr("Game window")];
                         index <=> Form.target;
                         picked => { Form.changed(); }
                     }
                 }
                 if Form.system != "wayland": Row {
-                    title: "Monitor";
+                    title: @tr("Monitor");
                     Select {
-                        title: "Monitor";
+                        title: @tr("Monitor");
                         model: Form.displays;
                         index <=> Form.display;
                         picked => { Form.changed(); }
                     }
                 }
                 Row {
-                    title: "Kursor myszy";
-                    text: "Widoczny na nagraniu.";
+                    title: @tr("Mouse cursor");
+                    text: @tr("Visible in the recording.");
                     Switch {
-                        label: "Kursor myszy";
+                        label: @tr("Mouse cursor");
                         on <=> Form.cursor;
                         toggled => { Form.changed(); }
                     }
                 }
-                Head { text: "Jakość"; }
+                Head { text: @tr("Quality"); }
                 Row {
-                    title: "Rozdzielczość";
-                    text: "Obraz nie jest powiększany ponad rozmiar ekranu.";
+                    title: @tr("Resolution");
+                    text: @tr("The picture is never enlarged beyond the size of the screen.");
                     Seg {
-                        title: "Rozdzielczość";
-                        model: Form.resolution == 5 ? ["Natywna", "720p", "1080p", "1440p", "4K", "Własna"] : ["Natywna", "720p", "1080p", "1440p", "4K"];
+                        title: @tr("Resolution");
+                        model: Form.resolution == 5 ? [@tr("Native"), "720p", "1080p", "1440p", "4K", @tr("Custom")] : [@tr("Native"), "720p", "1080p", "1440p", "4K"];
                         index <=> Form.resolution;
                         picked => { Form.changed(); }
                     }
                 }
                 Row {
-                    title: "Klatki na sekundę";
+                    title: @tr("Frames per second");
                     Amount {
-                        label: "Klatki na sekundę";
+                        label: @tr("Frames per second");
                         minimum: 10;
                         maximum: 240;
                         step: 10;
-                        unit: "kl./s";
+                        unit: @tr("fps");
                         value <=> Form.fps;
                     }
                 }
                 Row {
-                    title: "Kodek";
-                    text: "HEVC daje mniejsze pliki, ale nie każda przeglądarka go odtworzy.";
+                    title: @tr("Codec");
+                    text: @tr("HEVC makes smaller files, but not every browser can play it.");
                     Seg {
-                        title: "Kodek";
+                        title: @tr("Codec");
                         model: ["H.264", "HEVC"];
                         index <=> Form.codec;
                         picked => { Form.changed(); }
                     }
                 }
                 Row {
-                    title: "Przepływność";
-                    text: "Więcej oznacza lepszy obraz i większy plik.";
+                    title: @tr("Bitrate");
+                    text: @tr("More means a better picture and a larger file.");
                     Amount {
-                        label: "Przepływność";
+                        label: @tr("Bitrate");
                         minimum: 2;
                         maximum: 80;
-                        unit: "Mb/s";
+                        unit: @tr("Mbps");
                         value <=> Form.bitrate;
                     }
                 }
                 Row {
-                    title: "Enkoder";
-                    text: "Automatyczny wybiera pierwszy działający na karcie graficznej.";
+                    title: @tr("Encoder");
+                    text: @tr("Automatic picks the first one that works on the graphics card.");
                     Select {
-                        title: "Enkoder";
+                        title: @tr("Encoder");
                         model: Form.encoders;
                         index <=> Form.encoder;
                         picked => { Form.changed(); }
                     }
                 }
                 Row {
-                    title: "Procesor jako zapas";
-                    text: "Gdy karta graficzna nie koduje wideo. Obciąża procesor w trakcie gry.";
+                    title: @tr("Processor as a fallback");
+                    text: @tr("For when the graphics card cannot encode video. It loads the processor while you play.");
                     Switch {
-                        label: "Procesor jako zapas";
+                        label: @tr("Processor as a fallback");
                         on <=> Form.software;
                         toggled => { Form.changed(); }
                     }
@@ -547,56 +547,56 @@ export component SettingsView inherits Rectangle {
             }
             if Form.section == "games": VerticalLayout {
                 spacing: 8px;
-                Note { text: "Większość gier MedalCraft rozpoznaje sam. Zmiany na tej stronie działają od razu."; }
-                if App.game != "": Head { text: "Teraz działa"; }
+                Note { text: @tr("MedalCraft recognizes most games by itself. Changes on this page work at once."); }
+                if App.game != "": Head { text: @tr("Running now"); }
                 if App.game != "": Row {
                     title: App.game;
                     text: App.game-why;
                     Btn {
                         small: true;
-                        text: "To nie jest gra";
+                        text: @tr("This is not a game");
                         clicked => { App.not-a-game(); }
                     }
                 }
-                if Form.unsure-games.length > 0: Head { text: "Czy to gra?"; }
-                if Form.unsure-games.length > 0: Note { text: "Te programy wyglądały jak gry. MedalCraft nagra je dopiero, gdy odpowiesz „Tak”."; }
+                if Form.unsure-games.length > 0: Head { text: @tr("Is this a game?"); }
+                if Form.unsure-games.length > 0: Note { text: @tr("These programs looked like games. MedalCraft records them only after you answer “Yes”."); }
                 VerticalLayout {
                     for name in Form.unsure-games: UnsureRow {
                         name: name;
                         answered(action) => { Form.change-game(action, name); }
                     }
                 }
-                Head { text: "Dodane gry"; }
-                if Form.added-games.length == 0: Note { text: "Brak. Dodaj grę, której MedalCraft nie rozpoznał."; }
+                Head { text: @tr("Added games"); }
+                if Form.added-games.length == 0: Note { text: @tr("None. Add a game that MedalCraft did not recognize."); }
                 VerticalLayout {
                     for name in Form.added-games: GameRow {
                         name: name;
-                        action: "Usuń";
+                        action: @tr("Remove");
                         clicked => { Form.change-game("forget", name); }
                     }
                 }
                 ProgramPicker {
-                    empty: "Nie znaleziono nowych programów. Uruchom grę i spróbuj ponownie.";
+                    empty: @tr("No new programs were found. Start the game and try again.");
                     picked(name) => { Form.change-game("add", name); }
                 }
-                Head { text: "Pominięte programy"; }
-                if Form.ignored-games.length == 0: Note { text: "Brak. Gdy MedalCraft weźmie zwykły program za grę, wybierz „To nie jest gra” w menu nagrywania."; }
+                Head { text: @tr("Ignored programs"); }
+                if Form.ignored-games.length == 0: Note { text: @tr("None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."); }
                 VerticalLayout {
                     for name in Form.ignored-games: GameRow {
                         name: name;
-                        action: "Przywróć";
+                        action: @tr("Restore");
                         clicked => { Form.change-game("forget", name); }
                     }
                 }
             }
             if Form.section == "audio": VerticalLayout {
-                Head { text: "Na nagraniu"; }
+                Head { text: @tr("In the recording"); }
                 Row {
-                    title: "Dźwięk gry";
-                    text: "„Tylko gra” pomija muzykę i inne programy. " + Form.game-audio-needs;
+                    title: @tr("Game sound");
+                    text: @tr("“Game only” leaves out music and other programs.") + " " + Form.game-audio-needs;
                     Seg {
-                        title: "Dźwięk gry";
-                        model: ["Cały system", "Tylko gra", "Wyłączony"];
+                        title: @tr("Game sound");
+                        model: [@tr("Whole system"), @tr("Game only"), @tr("Off")];
                         index <=> Form.game-audio;
                         picked(i) => {
                             // The whole system comes with the conversation, unless it is switched off.
@@ -608,17 +608,17 @@ export component SettingsView inherits Rectangle {
                     }
                 }
                 Row {
-                    title: "Rozmowa";
-                    text: Form.voice == 2 || (Form.voice == 1 && Form.game-audio != 0) ? (Form.game-audio == 0 && !Form.voice-separable ? "Ten system nie umie jej pominąć, więc nagra się razem z grą. " + Form.game-audio-needs : "Nie będzie jej na nagraniu.") : !Form.voice-separable ? "Ten system nie umie jej oddzielić. " + Form.game-audio-needs : Form.voice == 1 ? "Zostaje w dźwięku gry. Wybierz, gdy na osobnej ścieżce słychać echo, np. przy Sonar lub VoiceMeeter." : "Głosy z Discorda trafiają na osobną ścieżkę i nie ma ich w dźwięku gry.";
+                    title: @tr("Voice chat");
+                    text: Form.voice == 2 || (Form.voice == 1 && Form.game-audio != 0) ? (Form.game-audio == 0 && !Form.voice-separable ? @tr("This system cannot leave it out, so it is recorded with the game.") + " " + Form.game-audio-needs : @tr("It will not be in the recording.")) : !Form.voice-separable ? @tr("This system cannot separate it.") + " " + Form.game-audio-needs : Form.voice == 1 ? @tr("It stays in the game sound. Choose this when you hear an echo on the separate track, for example with Sonar or VoiceMeeter.") : @tr("Voices from Discord go to a separate track and are not in the game sound.");
                     if Form.game-audio == 0: Seg {
-                        title: "Rozmowa";
-                        model: ["Osobno", "Razem z grą", "Wyłączona"];
+                        title: @tr("Voice chat");
+                        model: [@tr("voice" => "Separate"), @tr("With the game"), @tr("voice" => "Off")];
                         index <=> Form.voice;
                         picked => { Form.changed(); }
                     }
                     if Form.game-audio != 0: Seg {
-                        title: "Rozmowa";
-                        model: ["Osobno", "Wyłączona"];
+                        title: @tr("Voice chat");
+                        model: [@tr("voice" => "Separate"), @tr("voice" => "Off")];
                         index: Form.voice == 0 ? 0 : 1;
                         picked(i) => {
                             Form.voice = i == 0 ? 0 : 2;
@@ -627,41 +627,41 @@ export component SettingsView inherits Rectangle {
                     }
                 }
                 Row {
-                    title: "Mikrofon";
-                    text: "Nagrywany na osobnej ścieżce, więc w edytorze ustawisz jego głośność.";
+                    title: @tr("Microphone");
+                    text: @tr("Recorded on its own track, so you can set its volume in the editor.");
                     Select {
-                        title: "Mikrofon";
+                        title: @tr("Microphone");
                         model: Form.microphones;
                         index <=> Form.microphone;
                         picked => { Form.changed(); }
                     }
                 }
                 Row {
-                    title: "Redukcja szumów";
-                    text: "Tłumi wentylator i klawiaturę. Działa tylko na mikrofonie.";
+                    title: @tr("Noise reduction");
+                    text: @tr("Reduces the noise of fans and the keyboard. It works only on the microphone.");
                     Switch {
-                        label: "Redukcja szumów";
+                        label: @tr("Noise reduction");
                         on <=> Form.noise-reduction;
                         toggled => { Form.changed(); }
                     }
                 }
                 if Form.microphone > 0: Row {
-                    title: "Test mikrofonu";
+                    title: @tr("Microphone test");
                     text: Form.mic-text;
                     HorizontalLayout {
                         spacing: 8px;
                         if Form.mic-test == "ready": Btn {
-                            text: "Bez redukcji";
+                            text: @tr("Without reduction");
                             icon: Form.mic-playing == "before" ? Icons.pause : Icons.play;
                             clicked => { Form.play-microphone("before"); }
                         }
                         if Form.mic-test == "ready": Btn {
-                            text: "Z redukcją";
+                            text: @tr("With reduction");
                             icon: Form.mic-playing == "after" ? Icons.pause : Icons.play;
                             clicked => { Form.play-microphone("after"); }
                         }
                         Btn {
-                            text: Form.mic-test == "idle" ? "Nagraj próbkę" : Form.mic-test == "ready" ? "Od nowa" : "Słucham…";
+                            text: Form.mic-test == "idle" ? @tr("Record a sample") : Form.mic-test == "ready" ? @tr("Again") : @tr("Listening…");
                             icon: Icons.mic;
                             enabled: Form.mic-test != "listening";
                             clicked => { Form.test-microphone(); }
@@ -669,53 +669,53 @@ export component SettingsView inherits Rectangle {
                     }
                 }
                 Row {
-                    title: "Jedna ścieżka w pliku";
-                    text: "Miesza grę, rozmowę i mikrofon przy zapisie. Potem nie da się ich rozdzielić.";
+                    title: @tr("One track in the file");
+                    text: @tr("Mixes the game, the voice chat and the microphone when saving. They cannot be separated later.");
                     Switch {
-                        label: "Jedna ścieżka w pliku";
+                        label: @tr("One track in the file");
                         on <=> Form.mix;
                         toggled => { Form.changed(); }
                     }
                 }
                 Rectangle { height: 14px; }
-                Head { text: "Programy do rozmów"; }
+                Head { text: @tr("Voice chat programs"); }
                 Rectangle { height: 6px; }
-                Note { text: Form.voice-programs.length == 0 ? "Brak, więc rozmowa nie jest oddzielana od gry." : "Ich dźwięk to rozmowa. Zmiany na tej liście działają od razu."; }
+                Note { text: Form.voice-programs.length == 0 ? @tr("None, so the voice chat is not separated from the game.") : @tr("Their sound is the voice chat. Changes to this list work at once."); }
                 VerticalLayout {
                     for name in Form.voice-programs: GameRow {
                         name: name;
-                        action: "Usuń";
+                        action: @tr("Remove");
                         clicked => { Form.change-game("no-voice", name); }
                     }
                 }
                 Rectangle { height: 10px; }
                 ProgramPicker {
-                    empty: "Nie znaleziono nowych programów. Otwórz okno programu do rozmów i spróbuj ponownie.";
+                    empty: @tr("No new programs were found. Open the window of the voice chat program and try again.");
                     picked(name) => { Form.change-game("voice", name); }
                 }
                 Rectangle { height: 14px; }
-                Head { text: "Sygnał zapisu"; }
+                Head { text: @tr("Save sound"); }
                 Row {
-                    title: "Dźwięk po zapisie klipu";
-                    text: Form.save-sound && Form.game-audio == 0 ? "Po błędzie zabrzmi inny. Przy dźwięku „Cały system” sygnał nagrywa się i może trafić do następnego klipu. „Tylko gra” go pomija." : "Po błędzie zabrzmi inny.";
+                    title: @tr("Sound after a clip is saved");
+                    text: Form.save-sound && Form.game-audio == 0 ? @tr("An error has a different sound. With “Whole system” the sound is recorded and may end up in the next clip. “Game only” leaves it out.") : @tr("An error has a different sound.");
                     Switch {
-                        label: "Dźwięk po zapisie klipu";
+                        label: @tr("Sound after a clip is saved");
                         on <=> Form.save-sound;
                         toggled => { Form.changed(); }
                     }
                 }
                 if Form.save-sound: Row {
-                    title: "Głośność sygnału";
+                    title: @tr("Volume of the sound");
                     HorizontalLayout {
                         spacing: 12px;
                         Btn {
-                            text: "Posłuchaj";
+                            text: @tr("Listen");
                             clicked => { Form.try-sound(); }
                         }
                         VerticalLayout {
                             alignment: center;
                             Amount {
-                                label: "Głośność sygnału";
+                                label: @tr("Volume of the sound");
                                 minimum: 5;
                                 maximum: 100;
                                 step: 5;
@@ -747,38 +747,38 @@ export component SettingsView inherits Rectangle {
                     }
                 }
                 if Form.keys-by == "desktop": Row {
-                    title: "Klawisze wybiera system";
-                    text: Form.keys-configurable ? "Ten pulpit sam przydziela skróty i pamięta je. Zmienisz je w jego oknie." : "Ten pulpit sam przydziela skróty i pamięta je. Zmienisz je w ustawieniach systemu, w części o skrótach klawiszowych.";
+                    title: @tr("The system chooses the keys");
+                    text: Form.keys-configurable ? @tr("This desktop assigns the shortcuts and remembers them. Change them in its window.") : @tr("This desktop assigns the shortcuts and remembers them. Change them in the keyboard shortcuts of the system settings.");
                     if Form.keys-configurable: Btn {
-                        text: "Zmień skróty";
+                        text: @tr("Change the shortcuts");
                         clicked => { Form.configure-keys(); }
                     }
                 }
                 if Form.keys-by == "asked": Row {
-                    title: "System pyta o skróty";
-                    text: "Zatwierdź je w jego oknie. Może być schowane pod innymi.";
+                    title: @tr("The system asks about the shortcuts");
+                    text: @tr("Confirm them in its window. It may be hidden behind others.");
                 }
                 if Form.keys-by == "nobody": Row {
-                    title: "Skróty ustawisz w systemie";
-                    text: "Ten pulpit nie daje aplikacjom skrótów. W jego ustawieniach klawiatury dodaj własny skrót i wklej polecenie. Działa, gdy MedalCraft jest uruchomiony.";
+                    title: @tr("Set the shortcuts in the system");
+                    text: @tr("This desktop gives no shortcuts to apps. Add a custom shortcut in its keyboard settings and paste the command. It works while MedalCraft is running.");
                 }
                 Row {
-                    title: "Zapisz klip";
+                    title: @tr("Save clip");
                     text: Form.keys-by == "nobody" ? Form.clip-command
-                        : Form.keys-by == "desktop" && Form.clip-key == "" ? "System nie przydzielił klawiszy, na przykład dlatego, że używa ich coś innego. Wybierz inne."
-                        : "Działa także wtedy, gdy gra jest na pierwszym planie." + (Form.keys-by == "application" ? " Kliknij pole i naciśnij nowy skrót." : "");
+                        : Form.keys-by == "desktop" && Form.clip-key == "" ? @tr("The system assigned no keys, for example because something else uses them. Choose different ones.")
+                        : (Form.keys-by == "application" ? @tr("Works also while the game is in front. Click the box and press a new shortcut.") : @tr("Works also while the game is in front."));
                     Keys {
-                        label: "Skrót zapisu klipu";
+                        label: @tr("Shortcut for saving a clip");
                         assigned: Form.clip-key;
                         command: Form.clip-command;
                         value <=> Form.hotkey;
                     }
                 }
                 Row {
-                    title: "Długie nagranie";
-                    text: Form.keys-by == "nobody" ? Form.recording-command : "Zaczyna i kończy nagranie bez limitu długości.";
+                    title: @tr("Long recording");
+                    text: Form.keys-by == "nobody" ? Form.recording-command : @tr("Starts and stops a recording with no length limit.");
                     Keys {
-                        label: "Skrót długiego nagrania";
+                        label: @tr("Shortcut for a long recording");
                         optional: true;
                         assigned: Form.recording-key;
                         command: Form.recording-command;
@@ -786,10 +786,10 @@ export component SettingsView inherits Rectangle {
                     }
                 }
                 Row {
-                    title: "Zrzut ekranu";
-                    text: Form.keys-by == "nobody" ? Form.screenshot-command : "Zapisuje obraz PNG w pełnej rozdzielczości, także gdy nic się nie nagrywa.";
+                    title: @tr("Screenshot");
+                    text: Form.keys-by == "nobody" ? Form.screenshot-command : @tr("Saves a PNG picture in full resolution, also when nothing is being recorded.");
                     Keys {
-                        label: "Skrót zrzutu ekranu";
+                        label: @tr("Shortcut for a screenshot");
                         optional: true;
                         assigned: Form.screenshot-key;
                         command: Form.screenshot-command;
@@ -797,10 +797,10 @@ export component SettingsView inherits Rectangle {
                     }
                 }
                 Row {
-                    title: "Znacznik";
-                    text: Form.keys-by == "nobody" ? Form.mark-command : "Zaznacza chwilę w długim nagraniu. Potem przejdziesz do niej jednym kliknięciem.";
+                    title: @tr("Marker");
+                    text: Form.keys-by == "nobody" ? Form.mark-command : @tr("Marks a moment in a long recording. Later you can jump to it with one click.");
                     Keys {
-                        label: "Skrót znacznika";
+                        label: @tr("Shortcut for a marker");
                         optional: true;
                         assigned: Form.mark-key;
                         command: Form.mark-command;
@@ -808,26 +808,26 @@ export component SettingsView inherits Rectangle {
                     }
                 }
                 Row {
-                    title: "Bufor powtórek";
-                    text: "Jak daleko wstecz może sięgać klip. Dłuższy zajmuje więcej pamięci.";
+                    title: @tr("Replay buffer");
+                    text: @tr("How far back a clip can reach. A longer one takes more memory.");
                     Amount {
-                        label: "Bufor powtórek";
+                        label: @tr("Replay buffer");
                         minimum: 15;
                         maximum: 600;
                         step: 15;
-                        unit: "s";
+                        unit: @tr("s");
                         value <=> Form.replay;
                     }
                 }
                 Row {
-                    title: "Długość klipu";
-                    text: "Tyle ostatnich sekund zapisuje skrót. Nie więcej niż bufor.";
+                    title: @tr("Clip length");
+                    text: @tr("The shortcut saves this many last seconds, but no more than the buffer.");
                     Amount {
-                        label: "Długość klipu";
+                        label: @tr("Clip length");
                         minimum: 5;
                         maximum: max(10, Form.replay);
                         step: 5;
-                        unit: "s";
+                        unit: @tr("s");
                         value <=> Form.clip;
                     }
                 }
@@ -835,26 +835,26 @@ export component SettingsView inherits Rectangle {
             if Form.section == "storage": VerticalLayout {
                 DiskUse { }
                 Row {
-                    title: "Folder klipów";
+                    title: @tr("Clip folder");
                     text: Form.directory == "" ? Form.clip-dir : Form.directory;
                     HorizontalLayout {
                         spacing: 8px;
                         Btn {
-                            text: "Zmień";
+                            text: @tr("Change");
                             clicked => { Form.pick-folder(); }
                         }
                         Btn {
                             kind: "ghost";
-                            text: "Otwórz";
+                            text: @tr("Open");
                             clicked => { App.open-folder(); }
                         }
                     }
                 }
                 if Form.directory != "": Row {
-                    title: "Folder domyślny";
-                    text: "Wraca do folderu Wideo. Klipy z obecnego folderu zostaną tam, gdzie są.";
+                    title: @tr("Default folder");
+                    text: @tr("Goes back to the Videos folder. The clips in the current folder stay where they are.");
                     Btn {
-                        text: "Przywróć";
+                        text: @tr("Restore");
                         clicked => {
                             Form.directory = "";
                             Form.changed();
@@ -862,63 +862,63 @@ export component SettingsView inherits Rectangle {
                     }
                 }
                 Txt {
-                    text: "Zmiana folderu zacznie działać po ponownym uruchomieniu aplikacji.";
+                    text: @tr("The new folder works after the app is restarted.");
                     font-size: 13px;
                     color: T.tx3;
                     height: 44px;
                 }
-                Head { text: "Limit i sprzątanie"; }
+                Head { text: @tr("Limit and clean-up"); }
                 Row {
-                    title: "Limit miejsca na klipy";
-                    text: Form.auto-delete ? "Liczy wszystko w bibliotece, bez kosza i plików pomocniczych." : "Po przekroczeniu zobaczysz ostrzeżenie. Klipy nie znikną same.";
+                    title: @tr("Space limit for clips");
+                    text: Form.auto-delete ? @tr("Counts everything in the library, without the trash and the work files.") : @tr("You get a warning when it is exceeded. Clips do not disappear by themselves.");
                     Select {
-                        title: "Limit miejsca na klipy";
+                        title: @tr("Space limit for clips");
                         model: Form.limits;
                         index <=> Form.limit;
                         picked => { Form.changed(); }
                     }
                 }
                 Row {
-                    title: "Sprzątaj automatycznie";
-                    text: "Najstarsze klipy ponad limit idą do kosza, a kosz opróżnia się po czasie. Zostają ulubione, klipy w albumach, szkice, " + (App.online ? "klipy w trakcie wysyłania, " : "") + "klipy z ostatniej godziny i pliki spoza aplikacji.";
+                    title: @tr("Clean up automatically");
+                    text: App.online ? @tr("The oldest clips above the limit go to the trash, and the trash empties after a time. Favorites, clips in albums, drafts, clips being uploaded, clips from the last hour and files not made by the app stay.") : @tr("The oldest clips above the limit go to the trash, and the trash empties after a time. Favorites, clips in albums, drafts, clips from the last hour and files not made by the app stay.");
                     Switch {
-                        label: "Sprzątaj automatycznie";
+                        label: @tr("Clean up automatically");
                         on <=> Form.auto-delete;
                         toggled => { Form.changed(); }
                     }
                 }
                 if Form.auto-delete: Row {
-                    title: "Usuwaj z kosza na zawsze po";
+                    title: @tr("Delete from the trash permanently after");
                     text: Form.cleanup;
                     Select {
-                        title: "Usuwaj z kosza na zawsze po";
+                        title: @tr("Delete from the trash permanently after");
                         model: Form.trash-days-model;
                         index <=> Form.trash-days;
                         picked => { Form.changed(); }
                     }
                 }
-                if Form.largest.length > 0: Head { text: "Największe pliki"; }
+                if Form.largest.length > 0: Head { text: @tr("Largest files"); }
                 for row in Form.largest: SpaceLine {
                     entry: row;
                     clicked => { App.act("open", row.id); }
                 }
-                if Form.by-game.length > 0: Head { text: "Według gier"; }
+                if Form.by-game.length > 0: Head { text: @tr("By game"); }
                 for row in Form.by-game: SpaceLine {
                     entry: row;
                     clicked => { Form.show-game(row.id); }
                 }
-                Head { text: "Pliki pomocnicze"; }
+                Head { text: @tr("Work files"); }
                 Row {
-                    title: "Klipy przygotowane do kopiowania";
-                    text: Form.renders == "" ? "Teraz ich nie ma. Powstają, gdy kopiujesz klip po edycji." : "Zajmują " + Form.renders + ". Usunięte powstaną znowu, gdy będą potrzebne.";
+                    title: @tr("Clips prepared for copying");
+                    text: Form.renders == "" ? @tr("There are none now. They are made when you copy an edited clip.") : @tr("They take {}. If deleted, they are made again when needed.", Form.renders);
                     Btn {
-                        text: "Usuń";
+                        text: @tr("Delete");
                         enabled: Form.renders != "";
                         clicked => { Form.clear-renders(); }
                     }
                 }
                 Txt {
-                    text: "Pliki pomocnicze to także miniatury, opisy klipów, szkice i trwające nagranie. Logi programu są w osobnym folderze i zajmują " + Form.logs + ".";
+                    text: @tr("Work files are also thumbnails, clip details, drafts and the recording in progress. The logs of the program are in a separate folder and take {}.", Form.logs);
                     font-size: 13px;
                     color: T.tx3;
                     wrap: word-wrap;
@@ -927,17 +927,17 @@ export component SettingsView inherits Rectangle {
             }
             if Form.section == "drive": VerticalLayout {
                 Row {
-                    title: "Wysyłanie do Google Drive";
-                    text: "Wyłączone: nic nie opuszcza komputera, a „Kopiuj plik” działa bez sieci.";
+                    title: @tr("Upload to Google Drive");
+                    text: @tr("Off: nothing leaves the computer, and “Copy file” works without a network.");
                     Switch {
-                        label: "Wysyłanie do Google Drive";
+                        label: @tr("Upload to Google Drive");
                         on <=> Form.cloud;
                         toggled => { Form.changed(); }
                     }
                 }
                 if Form.cloud: Row {
                     title: "OAuth client ID";
-                    text: "Identyfikator aplikacji typu Desktop z Google Cloud.";
+                    text: @tr("The ID of a Desktop app from Google Cloud.");
                     Field {
                         width: 320px;
                         label: "OAuth client ID";
@@ -948,10 +948,10 @@ export component SettingsView inherits Rectangle {
                     }
                 }
                 Row {
-                    title: "Konto";
+                    title: @tr("Account");
                     text: Form.cloud-text;
                     Btn {
-                        text: Form.signed-in ? "Wyloguj" : "Zaloguj w przeglądarce";
+                        text: Form.signed-in ? @tr("Sign out") : @tr("Sign in in the browser");
                         enabled: Form.cloud-ready;
                         clicked => {
                             if (Form.signed-in) {
@@ -963,7 +963,7 @@ export component SettingsView inherits Rectangle {
                     }
                 }
                 Txt {
-                    text: "„Prześlij i kopiuj link” udostępnia plik każdej osobie, która ma link. Dostęp cofniesz w Google Drive.";
+                    text: @tr("“Upload and copy link” shares the file with everybody who has the link. You can withdraw the access in Google Drive.");
                     font-size: 13px;
                     color: T.tx3;
                     wrap: word-wrap;
@@ -974,47 +974,57 @@ export component SettingsView inherits Rectangle {
             if Form.section == "help": ReportSection { }
             if Form.section == "look": VerticalLayout {
                 if Form.tray-ready: Row {
-                    title: "Zamknięcie okna";
-                    text: Form.on-close == 1 ? "Kończy program razem z nagrywaniem i skrótem." : "Nagrywanie i skrót działają dalej. Okno otworzysz z ikony obok zegara.";
+                    title: @tr("Closing the window");
+                    text: Form.on-close == 1 ? @tr("Quits the program, together with recording and the shortcut.") : @tr("Recording and the shortcut keep working. Open the window from the icon next to the clock.");
                     Seg {
-                        title: "Zamknięcie okna";
-                        model: ["Do zasobnika", "Zakończ"];
+                        title: @tr("Closing the window");
+                        model: [@tr("To the tray"), @tr("Quit")];
                         index <=> Form.on-close;
                         picked => { Form.changed(); }
                     }
                 }
+                Row {
+                    title: @tr("Language");
+                    text: @tr("Changes at once. Texts without a translation are in English.");
+                    Select {
+                        title: @tr("Language");
+                        model: Form.languages;
+                        index <=> Form.language;
+                        picked(i) => { Form.pick-language(i); }
+                    }
+                }
                 if Form.overlay-ready: Row {
-                    title: "Nakładka w grze";
-                    text: "Karta z nazwą wykrytej gry, skrótem i potwierdzeniem zapisu. Nie trafia na nagranie. Gra na wyłącznym pełnym ekranie może go zasłonić: wtedy przełącz ją na okno bez ramek albo zostaw sygnał dźwiękowy.";
+                    title: @tr("In-game overlay");
+                    text: @tr("A card with the name of the detected game, the shortcut and a confirmation of the save. It is not in the recording. A game in exclusive full screen may cover it: then switch the game to a borderless window or keep the save sound on.");
                     Switch {
-                        label: "Nakładka w grze";
+                        label: @tr("In-game overlay");
                         on <=> Form.overlay;
                         toggled => { Form.changed(); }
                     }
                 }
                 if Form.overlay-ready && Form.overlay: Row {
-                    title: "Miejsce nakładki";
-                    text: ["Lewy górny róg", "Góra", "Prawy górny róg", "Lewy dolny róg", "Dół", "Prawy dolny róg"][Form.overlay-place] + " ekranu z grą.";
+                    title: @tr("Overlay position");
+                    text: @tr("On the screen with the game: {}", [@tr("Top left"), @tr("Top"), @tr("Top right"), @tr("Bottom left"), @tr("Bottom"), @tr("Bottom right")][Form.overlay-place]);
                     PlacePicker {
-                        title: "Miejsce nakładki";
+                        title: @tr("Overlay position");
                         index <=> Form.overlay-place;
                         picked => { Form.changed(); }
                     }
                 }
                 if Form.autostart-ready: Row {
-                    title: "Start z systemem";
-                    text: "Po zalogowaniu MedalCraft czeka na grę w zasobniku, bez okna.";
+                    title: @tr("Start with the system");
+                    text: @tr("After you sign in, MedalCraft waits for a game in the tray, without a window.");
                     Switch {
-                        label: "Start z systemem";
+                        label: @tr("Start with the system");
                         on <=> Form.autostart;
                         toggled => { Form.changed(); }
                     }
                 }
                 if App.online: Row {
-                    title: "Podgląd części społecznościowej";
-                    text: "Główna i profil z przykładowymi danymi. Te ekrany nie łączą się jeszcze z żadnym serwerem. Po wyłączeniu główna pokazuje tylko Twoje klipy.";
+                    title: @tr("Preview of the community part");
+                    text: @tr("Home and a profile with sample data. These screens do not connect to any server yet. When off, Home shows only your clips.");
                     Switch {
-                        label: "Podgląd części społecznościowej";
+                        label: @tr("Preview of the community part");
                         on <=> Form.community;
                         toggled => { Form.changed(); }
                     }
@@ -1038,13 +1048,13 @@ export component SettingsView inherits Rectangle {
                             wrap: word-wrap;
                         }
                         if App.pipeline != "": Txt {
-                            text: "Teraz: " + App.pipeline;
+                            text: @tr("Now: {}", App.pipeline);
                             font-size: 13px;
                             color: T.tx2;
                             wrap: word-wrap;
                         }
                         Txt {
-                            text: "Konfiguracja: " + Form.config-path;
+                            text: @tr("Configuration: {}", Form.config-path);
                             font-size: 13px;
                             color: T.tx3;
                             wrap: char-wrap;
@@ -1053,17 +1063,17 @@ export component SettingsView inherits Rectangle {
                 }
                 Row {
                     title: "FFmpeg";
-                    text: (Form.ffmpeg == "" ? "Nagrywa i odtwarza wideo. MedalCraft wybiera go sam." : "Wybrany plik:\n" + Form.ffmpeg) + (App.engine-ready ? "\nZmiana zacznie działać po ponownym uruchomieniu aplikacji." : "");
+                    text: (Form.ffmpeg == "" ? @tr("Records and plays video. MedalCraft chooses it by itself.") : @tr("Chosen file:") + "\n" + Form.ffmpeg) + (App.engine-ready ? "\n" + @tr("The change works after the app is restarted.") : "");
                     HorizontalLayout {
                         spacing: 8px;
                         Btn {
-                            text: "Wskaż plik";
-                            label: "Wskaż plik FFmpeg";
+                            text: @tr("Choose a file");
+                            label: @tr("Choose the FFmpeg file");
                             clicked => { Form.pick-ffmpeg(); }
                         }
                         if Form.ffmpeg != "": Btn {
                             kind: "ghost";
-                            text: "Automatycznie";
+                            text: @tr("Automatically");
                             clicked => {
                                 Form.ffmpeg = "";
                                 Form.changed();
@@ -1091,18 +1101,18 @@ export component SettingsView inherits Rectangle {
             padding-right: 36px;
             spacing: 10px;
             Txt {
-                text: Form.error != "" ? Form.error : "Niezapisane zmiany";
+                text: Form.error != "" ? Form.error : @tr("Unsaved changes");
                 color: Form.error != "" ? T.bad : T.tx2;
                 horizontal-stretch: 1;
             }
             Btn {
                 kind: "ghost";
-                text: "Odrzuć";
+                text: @tr("Discard");
                 clicked => { Form.reset(); }
             }
             Btn {
                 kind: "pri";
-                text: "Zapisz zmiany";
+                text: @tr("Save changes");
                 clicked => { Form.save(); }
             }
         }

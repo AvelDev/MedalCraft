@@ -1,14 +1,16 @@
 //! Library view model: filtering, sorting and packing day groups into rows. Pure code.
-use super::text;
+use super::{lang::tr, text};
 use chrono::{DateTime, Local, NaiveDate};
 use medalcraft_core::library::{ClipKind, ClipRecord};
 use std::collections::HashMap;
 
 /// Label of clips recorded without a detected game.
-pub const NO_GAME: &str = "Pulpit";
+pub fn no_game() -> &'static str {
+    tr!("Desktop")
+}
 
 pub fn game(c: &ClipRecord) -> &str {
-    c.game.as_deref().unwrap_or(NO_GAME)
+    c.game.as_deref().unwrap_or_else(|| no_game())
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -282,7 +284,7 @@ mod tests {
         ];
         let ids: Vec<&str> = largest(&clips, 2).iter().map(|c| c.id.as_str()).collect();
         assert_eq!(ids, ["b", "a"]);
-        assert_eq!(by_game(&clips, 9), [("X", 9), ("Y", 7), (NO_GAME, 1)]);
+        assert_eq!(by_game(&clips, 9), [("X", 9), ("Y", 7), (no_game(), 1)]);
         assert_eq!(by_game(&clips, 1).len(), 1);
     }
 
@@ -302,8 +304,11 @@ mod tests {
         let r = rows(&clips, 3, true, now());
         let shape: Vec<usize> = r.iter().map(Vec::len).collect();
         assert_eq!(shape, [3, 3, 1, 1]);
-        assert_eq!(r[0][1].heading, Some(("Dzisiaj".into(), "Y".into())));
-        assert_eq!(r[1][0].heading, Some(("Wczoraj".into(), NO_GAME.into())));
+        assert_eq!(r[0][1].heading, Some(("Today".into(), "Y".into())));
+        assert_eq!(
+            r[1][0].heading,
+            Some(("Yesterday".into(), no_game().into()))
+        );
         assert_eq!(r[2][0].heading, None);
         assert_eq!(rows(&clips, 3, false, now()).len(), 3);
     }

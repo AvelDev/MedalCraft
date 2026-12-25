@@ -11,7 +11,7 @@ component Terms inherits VerticalLayout {
         alignment: start;
         Btn {
             small: true;
-            text: root.open ? "Ukryj regulamin" : "Pokaż regulamin (projekt)";
+            text: root.open ? @tr("Hide the terms") : @tr("Show the terms (draft)");
             clicked => { root.open = !root.open; }
         }
     }
@@ -41,10 +41,10 @@ component Problem inherits VerticalLayout {
 
 // The same switch in the settings and among friends.
 export component StatusRow inherits Row {
-    title: "Pokazuj znajomym status";
-    text: Friends.sharing ? "Znajomi widzą, że masz otwarte okno MedalCraft albo grasz, oraz nazwę gry." : "Wyłączone: nazwa gry nie opuszcza tego komputera.";
+    title: @tr("Show my status to friends");
+    text: Friends.sharing ? @tr("Friends see that the MedalCraft window is open or that you are playing, and the name of the game.") : @tr("Off: the name of the game does not leave this computer.");
     Switch {
-        label: "Pokazuj znajomym status i nazwę gry";
+        label: @tr("Show my status and game to friends");
         on <=> Friends.sharing;
         toggled => { Friends.toggle-sharing(); }
     }
@@ -53,86 +53,86 @@ export component StatusRow inherits Row {
 export component AccountSection inherits VerticalLayout {
     init => { Account.opened(); }
     Note {
-        text: "Konto jest opcjonalne. Nagrywanie, biblioteka i edytor działają bez niego. Klipy zostają na tym komputerze.";
+        text: @tr("An account is optional. Recording, the library and the editor work without it. Your clips stay on this computer.");
     }
     if Account.problem != "": Problem { }
     if Account.state == "missing": Row {
-        title: "Konto";
-        text: "Ta wersja aplikacji nie zawiera obsługi kont.";
+        title: @tr("Account");
+        text: @tr("This version of the app has no accounts.");
     }
     if Account.state == "out" || Account.state == "browser": VerticalLayout {
         Row {
-            title: "Konto na serwerze " + Account.server;
-            text: Account.state == "browser" ? "Dokończ logowanie w przeglądarce." : "Potrzebujesz konta Discord, zaproszenia i ukończonych 16 lat. Serwer dostanie z Discorda Twój identyfikator, nazwę i adres e‑mail.";
+            title: @tr("Account on the server {}", Account.server);
+            text: Account.state == "browser" ? @tr("Finish signing in in your browser.") : @tr("You need a Discord account and an invitation, and you must be at least 16. Discord gives the server your ID, name and email address.");
             if Account.state == "out": Btn {
                 kind: "pri";
-                text: "Zaloguj przez Discord";
+                text: @tr("Sign in with Discord");
                 clicked => { Account.sign-in(); }
             }
             if Account.state == "browser": Btn {
-                text: "Anuluj";
+                text: @tr("Cancel");
                 clicked => { Account.cancel(); }
             }
         }
         Terms { }
     }
     if Account.state == "loading": Row {
-        title: "Konto na serwerze " + Account.server;
-        text: "Łączę z serwerem…";
+        title: @tr("Account on the server {}", Account.server);
+        text: @tr("Connecting to the server…");
     }
     if Account.state == "problem": Row {
-        title: "Konto na serwerze " + Account.server;
-        text: "Reszta aplikacji działa bez zmian.";
+        title: @tr("Account on the server {}", Account.server);
+        text: @tr("The rest of the app works as usual.");
         HorizontalLayout {
             spacing: 8px;
             Btn {
                 kind: "ghost";
-                text: "Wyloguj";
+                text: @tr("Sign out");
                 enabled: !Account.busy;
                 clicked => { Account.sign-out(); }
             }
             Btn {
-                text: "Spróbuj ponownie";
+                text: @tr("Try again");
                 enabled: !Account.busy;
                 clicked => { Account.retry(); }
             }
         }
     }
     if Account.state == "new": VerticalLayout {
-        Head { text: "Załóż konto"; }
+        Head { text: @tr("Create an account"); }
         Row {
-            title: "Nick";
-            text: "Od 3 do 20 znaków: litery, cyfry, kropka, myślnik i podkreślenie.";
+            title: @tr("Nickname");
+            text: @tr("3 to 20 characters: letters, digits, a dot, a hyphen and an underscore.");
             Field {
                 width: 260px;
-                label: "Nick";
+                label: @tr("Nickname");
                 text <=> Account.new-nick;
                 escaped => { App.release-focus(); }
             }
         }
         Row {
-            title: "Zaproszenie";
-            text: "Kod od osoby, która prowadzi społeczność. Działa raz.";
+            title: @tr("Invitation");
+            text: @tr("A code from the person who runs the community. It works once.");
             Field {
                 width: 260px;
-                label: "Zaproszenie";
+                label: @tr("Invitation");
                 placeholder: "XXXXX-XXXXX-XXXXX-XXXXX";
                 text <=> Account.invite;
                 escaped => { App.release-focus(); }
             }
         }
         Row {
-            title: "Mam ukończone 16 lat";
+            title: @tr("I am at least 16 years old");
             Switch {
-                label: "Mam ukończone 16 lat";
+                label: @tr("I am at least 16 years old");
                 on <=> Account.adult;
             }
         }
         Row {
-            title: "Akceptuję regulamin";
-            text: "To projekt na czas testów, jeszcze bez oceny prawnika.";
+            title: @tr("I accept the terms");
+            text: @tr("This is a draft for the test period, not yet reviewed by a lawyer.");
             Switch {
-                label: "Akceptuję regulamin";
+                label: @tr("I accept the terms");
                 on <=> Account.agreed;
             }
         }
@@ -144,24 +144,24 @@ export component AccountSection inherits VerticalLayout {
             alignment: end;
             Btn {
                 kind: "ghost";
-                text: "Rezygnuję";
-                label: "Rezygnuję i usuwam dane z serwera";
+                text: @tr("Cancel sign-up");
+                label: @tr("Cancel sign-up and delete the data from the server");
                 enabled: !Account.busy;
                 clicked => { Account.remove(); }
             }
             Btn {
                 kind: "pri";
-                text: Account.busy ? "Chwila…" : "Załóż konto";
+                text: Account.busy ? @tr("One moment…") : @tr("Create an account");
                 enabled: !Account.busy && Account.adult && Account.agreed && Account.new-nick != "" && Account.invite != "";
                 clicked => { Account.join(); }
             }
         }
-        Note { text: "„Rezygnuję” od razu usuwa z serwera to, co przekazał Discord."; }
+        Note { text: @tr("“Cancel sign-up” at once deletes from the server what Discord passed on."); }
     }
     if Account.state == "active": VerticalLayout {
         Row {
-            title: "Zdjęcie";
-            text: "Aplikacja zmniejszy je i usunie z niego dane o miejscu i aparacie.";
+            title: @tr("Photo");
+            text: @tr("The app makes it smaller and removes the data about the place and the camera.");
             HorizontalLayout {
                 spacing: 8px;
                 Rectangle {
@@ -182,14 +182,14 @@ export component AccountSection inherits VerticalLayout {
                         height: 100%;
                         source: Account.avatar;
                         accessible-role: image;
-                        accessible-label: "Twoje zdjęcie";
+                        accessible-label: @tr("Your picture");
                     }
                 }
                 VerticalLayout {
                     alignment: center;
                     Btn {
-                        text: "Wybierz";
-                        label: "Wybierz zdjęcie";
+                        text: @tr("Choose");
+                        label: @tr("Choose a picture");
                         min-width: self.preferred-width;
                         enabled: !Account.busy;
                         clicked => { Account.pick-avatar(); }
@@ -199,8 +199,8 @@ export component AccountSection inherits VerticalLayout {
                     alignment: center;
                     Btn {
                         kind: "ghost";
-                        text: "Usuń";
-                        label: "Usuń zdjęcie";
+                        text: @tr("Remove");
+                        label: @tr("Remove the picture");
                         min-width: self.preferred-width;
                         enabled: !Account.busy;
                         clicked => { Account.remove-avatar(); }
@@ -209,20 +209,20 @@ export component AccountSection inherits VerticalLayout {
             }
         }
         Row {
-            title: "Nick";
-            text: "Zmienisz go do pięciu razy dziennie.";
+            title: @tr("Nickname");
+            text: @tr("You can change it up to five times a day.");
             HorizontalLayout {
                 spacing: 8px;
                 Field {
                     width: 200px;
-                    label: "Nick";
+                    label: @tr("Nickname");
                     text <=> Account.new-nick;
                     accepted => { Account.rename(); }
                     escaped => { App.release-focus(); }
                 }
                 Btn {
-                    text: "Zmień";
-                    label: "Zmień nick";
+                    text: @tr("Change");
+                    label: @tr("Change the nickname");
                     enabled: !Account.busy && Account.new-nick != Account.nick && Account.new-nick != "";
                     clicked => { Account.rename(); }
                 }
@@ -230,43 +230,43 @@ export component AccountSection inherits VerticalLayout {
         }
         StatusRow { }
         Row {
-            title: "Zalogowano";
-            text: "Serwer: " + Account.server;
+            title: @tr("Signed in");
+            text: @tr("Server: {}", Account.server);
             Btn {
-                text: "Wyloguj";
+                text: @tr("Sign out");
                 enabled: !Account.busy;
                 clicked => { Account.sign-out(); }
             }
         }
         Row {
-            title: "Twoje dane";
-            text: "Plik JSON ze wszystkim, co serwer wie o koncie. Zawiera adres e‑mail i adresy IP logowań.";
+            title: @tr("Your data");
+            text: @tr("A JSON file with everything the server knows about the account. It contains your email address and the IP addresses you signed in from.");
             Btn {
-                text: "Zapisz plik";
-                label: "Zapisz plik z danymi konta";
+                text: @tr("Save the file");
+                label: @tr("Save the file with the account data");
                 enabled: !Account.busy;
                 clicked => { Account.export(); }
             }
         }
         Row {
-            title: "Usunięcie konta";
-            text: "Profil znika od razu, reszta danych w ciągu 24 godzin.";
+            title: @tr("Delete the account");
+            text: @tr("The profile disappears at once, the rest of the data within 24 hours.");
             Btn {
                 kind: "danger";
-                text: "Usuń konto";
+                text: @tr("Delete account");
                 enabled: !Account.busy;
                 clicked => { Account.remove(); }
             }
         }
         Terms { }
     }
-    Head { text: "Serwer"; }
+    Head { text: @tr("Server"); }
     Row {
-        title: "Adres";
-        text: Form.server == "" ? "Bez adresu społeczność jest wyłączona i aplikacja nie łączy się z żadnym jej serwerem." : "Dostaniesz go od osoby, która prowadzi społeczność.";
+        title: @tr("Address");
+        text: Form.server == "" ? @tr("Without an address the community is off and the app does not connect to any community server.") : @tr("You get it from the person who runs the community.");
         Field {
             width: 320px;
-            label: "Adres serwera";
+            label: @tr("Server address");
             placeholder: "https://…/v1";
             text <=> Form.server;
             edited => { Form.changed(); }
@@ -274,11 +274,11 @@ export component AccountSection inherits VerticalLayout {
         }
     }
     Row {
-        title: "Projekt";
-        text: "Każdy serwer i projekt ma osobne logowanie.";
+        title: @tr("Project");
+        text: @tr("Every server and project has its own sign-in.");
         Field {
             width: 320px;
-            label: "Identyfikator projektu";
+            label: @tr("Project ID");
             text <=> Form.project;
             edited => { Form.changed(); }
             escaped => { App.release-focus(); }

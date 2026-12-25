@@ -1,5 +1,5 @@
 //! What the message above the game says, and when.
-use super::{Gui, text};
+use super::{Gui, lang::tr, text};
 use medalcraft_core::{
     config::{Settings, Trigger},
     hotkey::HotkeyAction,
@@ -32,13 +32,20 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
         picture: None,
         shown: SHOWN,
     };
-    let bad = |title| say(Tone::Bad, title, "Szczegóły są w MedalCraft");
-    // „F8 zapisuje ostatnie 30 s”, or only the state when there is no such key.
-    let recording = |title: &str, state: &str| {
+    let bad = |title| say(Tone::Bad, title, tr!("See the details in MedalCraft"));
+    // “F8 saves the last 30 s”, or only the state when there is no such key.
+    let recording = |title: &str, state: &str, whole_screen: bool| {
         let key = now.status.key(HotkeyAction::SaveClip);
         let seconds = now.settings.clips.clip_seconds;
         let detail = match key {
-            Some(_) => format!("zapisuje ostatnie {seconds} s"),
+            // The player should know that everything else is recorded too.
+            Some(_) if whole_screen => {
+                tr!(
+                    "saves the last {seconds} s of the whole screen",
+                    seconds = seconds
+                )
+            }
+            Some(_) => tr!("saves the last {seconds} s", seconds = seconds),
             None => state.to_owned(),
         };
         Message {
@@ -49,14 +56,14 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
     };
     Some(match event {
         E::GameDetected(game) => {
-            let title = format!("Wykryto grę: {game}");
+            let title = tr!("Game detected: {game}", game = game);
             let manual = now.settings.detection.trigger == Trigger::Manual;
             let mut m = if now.status.is_capturing() {
-                recording(&title, "Nagrywam")
+                recording(&title, tr!("state" => "Recording"), false)
             } else if manual {
-                say(Tone::Bad, &title, "Nagrywanie jest wyłączone")
+                say(Tone::Bad, &title, tr!("Recording is off"))
             } else {
-                say(Tone::Recording, &title, "Zaczynam nagrywać…")
+                say(Tone::Recording, &title, tr!("Starting the recording…"))
             };
             m.shown = SHOWN_GAME;
             m
@@ -65,75 +72,68 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
             game, whole_screen, ..
         } => {
             let title = match game {
-                Some(game) if now.new_game => format!("Wykryto grę: {game}"),
-                Some(game) => format!("Nagrywam: {game}"),
-                None => "Nagrywanie włączone".into(),
+                Some(game) if now.new_game => tr!("Game detected: {game}", game = game),
+                Some(game) => tr!("Recording: {game}", game = game),
+                None => tr!("Recording is on").into(),
             };
-            let mut m = recording(
-                &title,
-                if *whole_screen {
-                    "Cały ekran"
-                } else {
-                    "Nagrywam grę"
-                },
-            );
-            // The player should know that everything else is recorded too.
-            if *whole_screen && m.key.is_some() {
-                m.detail.push_str(" całego ekranu");
-            }
-            m
+            let state = if *whole_screen {
+                tr!("Whole screen")
+            } else {
+                tr!("Recording the game")
+            };
+            recording(&title, state, *whole_screen)
         }
-        E::CaptureFailed(_) => bad("Nagrywanie nie działa"),
+        E::CaptureFailed(_) => bad(tr!("Recording does not work")),
         E::ClipSaved(c) => Message {
             picture: c.thumbnail.clone(),
             ..say(
                 Tone::Good,
-                &format!("Zapisano klip, {}", text::duration(c.duration_ms)),
-                c.game.as_deref().unwrap_or("Jest w Bibliotece"),
+                &tr!("Clip saved, {time}", time = text::duration(c.duration_ms)),
+                c.game.as_deref().unwrap_or(tr!("It is in the Library")),
             )
         },
-        E::SaveFailed(_) => bad("Nie zapisano klipu"),
+        E::SaveFailed(_) => bad(tr!("Clip not saved")),
         E::RecordingStarted => {
             let mut m = say(
                 Tone::Recording,
-                "Długie nagranie trwa",
-                "Zakończysz je w MedalCraft",
+                tr!("Long recording started"),
+                tr!("Stop it in MedalCraft"),
             );
             if let Some(key) = now.status.key(HotkeyAction::ToggleRecording) {
                 m.key = Some(key.into());
-                m.detail = "kończy nagranie".into();
+                m.detail = tr!("stops the recording").into();
             }
             m
         }
         E::RecordingStopped(StopReason::User | StopReason::GameEnded) => say(
             Tone::Good,
-            "Koniec długiego nagrania",
-            "Będzie w Bibliotece",
+            tr!("Long recording finished"),
+            tr!("It will be in the Library"),
         ),
-        E::RecordingStopped(_) => bad("Długie nagranie przerwane"),
-        E::MarkAdded { seconds } => say(Tone::Good, "Dodano znacznik", &text::minutes(*seconds)),
+        E::RecordingStopped(_) => bad(tr!("Long recording interrupted")),
+        E::MarkAdded { seconds } => say(Tone::Good, tr!("Marker added"), &text::minutes(*seconds)),
         E::NothingToMark => say(
             Tone::Bad,
-            "Nie dodano znacznika",
-            "Najpierw zacznij długie nagranie",
+            tr!("Marker not added"),
+            tr!("Start a long recording first"),
         ),
-        E::RecordingFailed(_) => bad("Długie nagranie nie działa"),
+        E::RecordingFailed(_) => bad(tr!("Long recording does not work")),
         E::ScreenshotSaved(c) => Message {
             picture: c.thumbnail.clone(),
             ..say(
                 Tone::Good,
-                "Zapisano zrzut ekranu",
-                c.game.as_deref().unwrap_or("Jest w Bibliotece"),
+                tr!("Screenshot saved"),
+                c.game.as_deref().unwrap_or(tr!("It is in the Library")),
             )
         },
-        E::ScreenshotFailed(_) => bad("Nie zapisano zrzutu ekranu"),
+        E::ScreenshotFailed(_) => bad(tr!("Screenshot not saved")),
         // Answered later, in the window of the application: the program keeps the focus.
         E::GameUnsure(program) => say(
             Tone::Good,
-            &format!("Czy to gra? {}", program.name),
-            "Odpowiedz w MedalCraft",
+            &tr!("Is this a game? {program}", program = program.name),
+            tr!("Answer in MedalCraft"),
         ),
-        E::LowSpace(_) => bad("Kończy się miejsce na dysku"),
+        E::LowSpace(_) => bad(tr!("The disk is running out of space")),
         _ => return None,
     })
 }
@@ -222,25 +222,32 @@ mod tests {
         let (title, _, detail) = say(&detected, &settings, &status, false).unwrap();
         assert_eq!(
             (&*title, &*detail),
-            ("Wykryto grę: Żółw", "Zaczynam nagrywać…")
+            ("Game detected: Żółw", "Starting the recording…")
         );
         let (title, key, detail) = say(&started(false), &settings, &status, true).unwrap();
-        assert_eq!((&*title, key.as_deref()), ("Wykryto grę: Żółw", Some("F9")));
-        assert_eq!(detail, "zapisuje ostatnie 30 s");
+        assert_eq!(
+            (&*title, key.as_deref()),
+            ("Game detected: Żółw", Some("F9"))
+        );
+        assert_eq!(detail, "saves the last 30 s");
         // Started again after a fault: the game is not new.
         let (title, _, detail) = say(&started(true), &settings, &status, false).unwrap();
-        assert_eq!(title, "Nagrywam: Żółw");
-        assert!(detail.ends_with("całego ekranu"));
+        assert_eq!(title, "Recording: Żółw");
+        assert!(detail.ends_with("of the whole screen"));
         settings.detection.trigger = Trigger::Manual;
         let (_, _, detail) = say(&detected, &settings, &status, false).unwrap();
-        assert_eq!(detail, "Nagrywanie jest wyłączone");
+        assert_eq!(detail, "Recording is off");
         status.state = Some(EngineState::Capturing);
         let (_, key, _) = say(&detected, &settings, &status, false).unwrap();
         assert!(key.is_some());
         // Without a working key it does not promise one.
         status.keys.clear();
         let (_, key, detail) = say(&started(false), &settings, &status, true).unwrap();
-        assert_eq!((key, &*detail), (None, "Nagrywam grę"));
+        assert_eq!((key, &*detail), (None, "Recording the game"));
+        // The next message is in the language chosen meanwhile.
+        crate::gui::lang::use_language("pl");
+        let (title, _, detail) = say(&started(false), &settings, &status, true).unwrap();
+        assert_eq!((&*title, &*detail), ("Wykryto grę: Żółw", "Nagrywam grę"));
     }
 
     #[test]
@@ -259,7 +266,7 @@ mod tests {
         let saved = message(&EngineEvent::ClipSaved(clip), &now).unwrap();
         assert_eq!(
             (saved.tone, &*saved.title),
-            (Tone::Good, "Zapisano klip, 0:30")
+            (Tone::Good, "Clip saved, 0:30")
         );
         assert!(saved.picture.is_some());
         let lost = EngineEvent::RecordingStopped(StopReason::LowSpace);

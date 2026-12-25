@@ -1,0 +1,1320 @@
+msgid ""
+msgstr ""
+"Language: ro\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n==1 ? 0 : n==0 || (n%100>=1 && n%100<=19) ? 1 : 2;\n"
+
+msgid "Account"
+msgstr "Cont"
+
+msgid "Cancel"
+msgstr "Anulează"
+
+msgid "Try again"
+msgstr "Încearcă din nou"
+
+msgid "Choose"
+msgstr "Alege"
+
+msgid "Remove"
+msgstr "Elimină"
+
+msgid "Change"
+msgstr "Schimbă"
+
+msgid "Save the file"
+msgstr "Salvează fișierul"
+
+msgid "Home"
+msgstr "Acasă"
+
+msgid "Library"
+msgstr "Bibliotecă"
+
+msgid "Editor"
+msgstr "Editor"
+
+msgid "Friends"
+msgstr "Prieteni"
+
+msgid "Settings"
+msgstr "Setări"
+
+msgid "Game: {}"
+msgstr "Joc: {}"
+
+msgid "This is not a game"
+msgstr "Nu este un joc"
+
+msgid "Buffer: {}"
+msgstr "Buffer: {}"
+
+msgid "Stop recording"
+msgstr "Oprește înregistrarea"
+
+msgid "Start recording"
+msgstr "Pornește înregistrarea"
+
+msgid "A long recording saves everything from start to stop. Clips work next to it."
+msgstr "O înregistrare lungă salvează totul de la început până la sfârșit. Clipurile funcționează în paralel."
+
+msgid "Stop the long recording"
+msgstr "Oprește înregistrarea lungă"
+
+msgid "Start a long recording"
+msgstr "Pornește o înregistrare lungă"
+
+msgid "Take a screenshot"
+msgstr "Fă o captură de ecran"
+
+msgid "Notifications"
+msgstr "Notificări"
+
+msgid "Nothing new."
+msgstr "Nimic nou."
+
+msgid "Back"
+msgstr "Înapoi"
+
+msgid "Forward"
+msgstr "Înainte"
+
+msgid "Recording problem"
+msgstr "Problemă la înregistrare"
+
+msgctxt "state"
+msgid "Recording"
+msgstr "Se înregistrează"
+
+msgid "Long recording"
+msgstr "Înregistrare lungă"
+
+msgid "Search clips and games"
+msgstr "Caută clipuri și jocuri"
+
+msgid "Search"
+msgstr "Caută"
+
+msgid "New clip"
+msgstr "Clip nou"
+
+msgid "Copy with a size limit"
+msgstr "Copiază cu limită de dimensiune"
+
+msgid "Copy as a GIF"
+msgstr "Copiază ca GIF"
+
+msgid "Rename"
+msgstr "Redenumește"
+
+msgid "Add to an album"
+msgstr "Adaugă la un album"
+
+msgid "New album"
+msgstr "Album nou"
+
+msgid "Delete the album?"
+msgstr "Ștergi albumul?"
+
+msgid "Delete permanently?"
+msgstr "Ștergi definitiv?"
+
+msgid "MedalCraft keeps running"
+msgstr "MedalCraft continuă să ruleze"
+
+msgid "Empty the trash?"
+msgstr "Golești coșul de gunoi?"
+
+msgid "The window hides in the system tray, next to the clock. The shortcut still saves clips, and a click on the icon brings the window back. You can change this in Settings → App."
+msgstr "Fereastra se ascunde în bara de sistem, lângă ceas. Scurtătura salvează în continuare clipuri, iar un clic pe pictogramă readuce fereastra. Poți schimba asta în Setări → Aplicație."
+
+msgid "Name"
+msgstr "Nume"
+
+msgid "Quit the program"
+msgstr "Închide programul"
+
+msgid "Hide the window"
+msgstr "Ascunde fereastra"
+
+msgid "Done"
+msgstr "Gata"
+
+msgid "Create"
+msgstr "Creează"
+
+msgid "Copy"
+msgstr "Copiază"
+
+msgid "Delete"
+msgstr "Șterge"
+
+msgid "Save"
+msgstr "Salvează"
+
+msgid "Is “{}” a game?"
+msgstr "„{}” este un joc?"
+
+msgid "{} looks like a game. Recording starts when you answer “Yes”."
+msgstr "{} pare a fi un joc. Înregistrarea pornește când răspunzi „Da”."
+
+msgid "Yes, it is a game"
+msgstr "Da, este un joc"
+
+msgid "No"
+msgstr "Nu"
+
+msgid "Answer later"
+msgstr "Răspund mai târziu"
+
+msgid "Report a problem"
+msgstr "Raportează o problemă"
+
+msgid "Show"
+msgstr "Arată"
+
+msgid "Trim"
+msgstr "Scurtează"
+
+msgid "Close the notification"
+msgstr "Închide notificarea"
+
+msgid "File"
+msgstr "Fișier"
+
+msgid "Problem"
+msgstr "Problemă"
+
+msgid "Saved clips will appear here."
+msgstr "Clipurile salvate vor apărea aici."
+
+msgid "Open the library"
+msgstr "Deschide biblioteca"
+
+msgid "Recent clips"
+msgstr "Clipuri recente"
+
+msgid "No clips yet"
+msgstr "Încă nu ai clipuri"
+
+msgid "During a game use the button in the top bar, and the last moments are saved as a clip."
+msgstr "În timpul jocului folosește butonul din bara de sus, iar ultimele momente se salvează ca un clip."
+
+msgid "During a game press {}, and the last moments are saved as a clip."
+msgstr "În timpul jocului apasă {}, iar ultimele momente se salvează ca un clip."
+
+msgid "All"
+msgstr "Toate"
+
+msgid "Clips"
+msgstr "Clipuri"
+
+msgid "Import a video"
+msgstr "Importă un videoclip"
+
+msgid "Game"
+msgstr "Joc"
+
+msgid "Voice chat"
+msgstr "Chat vocal"
+
+msgid "Microphone"
+msgstr "Microfon"
+
+msgid "Start"
+msgstr "Început"
+
+msgid "End"
+msgstr "Sfârșit"
+
+msgid "Audio"
+msgstr "Audio"
+
+msgid "Mute"
+msgstr "Fără sunet"
+
+msgid "Speed"
+msgstr "Viteză"
+
+msgid "Whole clip"
+msgstr "Tot clipul"
+
+msgid "Crop"
+msgstr "Decupare"
+
+msgid "Original"
+msgstr "Original"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Add text"
+msgstr "Adaugă text"
+
+msgid "Size"
+msgstr "Dimensiune"
+
+msgid "Filters"
+msgstr "Filtre"
+
+msgid "No filter"
+msgstr "Fără filtru"
+
+msgid "Brightness"
+msgstr "Luminozitate"
+
+msgid "Contrast"
+msgstr "Contrast"
+
+msgid "Saturation"
+msgstr "Saturație"
+
+msgid "Start here"
+msgstr "Începe aici"
+
+msgid "End here"
+msgstr "Termină aici"
+
+msgid "Go back"
+msgstr "Înapoi"
+
+msgid "Undo, Ctrl+Z"
+msgstr "Anulează, Ctrl+Z"
+
+msgid "Redo, Ctrl+Y"
+msgstr "Refă, Ctrl+Y"
+
+msgid "Save as a new clip"
+msgstr "Salvează ca un clip nou"
+
+msgid "The original stays unchanged"
+msgstr "Originalul rămâne neschimbat"
+
+msgid "No limit"
+msgstr "Fără limită"
+
+msgid "Trim the clip"
+msgstr "Scurtează clipul"
+
+msgid "Length"
+msgstr "Durată"
+
+msgid "Edited"
+msgstr "Editat"
+
+msgid "Draft"
+msgstr "Ciornă"
+
+msgid "Restore"
+msgstr "Restaurează"
+
+msgid "Delete permanently"
+msgstr "Șterge definitiv"
+
+msgid "Remove from favorites"
+msgstr "Elimină de la favorite"
+
+msgid "Add to favorites"
+msgstr "Adaugă la favorite"
+
+msgid "Show in folder"
+msgstr "Arată în dosar"
+
+msgid "Open in another program"
+msgstr "Deschide în alt program"
+
+msgid "Move to trash"
+msgstr "Mută în coșul de gunoi"
+
+msgid "Play"
+msgstr "Redă"
+
+msgid "Edit"
+msgstr "Editează"
+
+msgctxt "clip"
+msgid "Recording"
+msgstr "Înregistrare"
+
+msgctxt "clip"
+msgid "Screenshot"
+msgstr "Captură"
+
+msgid "More"
+msgstr "Mai mult"
+
+msgid "Screenshot"
+msgstr "Captură de ecran"
+
+msgid "Long recordings"
+msgstr "Înregistrări lungi"
+
+msgid "Screenshots"
+msgstr "Capturi de ecran"
+
+msgid "Drafts"
+msgstr "Ciorne"
+
+msgid "Trash"
+msgstr "Coș de gunoi"
+
+msgid "Collections"
+msgstr "Colecții"
+
+msgid "Favorites"
+msgstr "Favorite"
+
+msgid "Clips take {}"
+msgstr "Clipurile ocupă {}"
+
+msgid "Open the clip folder"
+msgstr "Deschide dosarul cu clipuri"
+
+msgid "Clear"
+msgstr "Golește"
+
+msgid "Empty the trash"
+msgstr "Golește coșul de gunoi"
+
+msgid "Grid"
+msgstr "Grilă"
+
+msgid "List"
+msgstr "Listă"
+
+msgid "The clip folder is unavailable"
+msgstr "Dosarul cu clipuri nu este disponibil"
+
+msgid "Check that the disk is connected. The clips appear by themselves once the folder is back."
+msgstr "Verifică dacă discul este conectat. Clipurile apar singure când dosarul revine."
+
+msgid "Storage settings"
+msgstr "Setări de stocare"
+
+msgid "Nothing matches"
+msgstr "Nimic găsit"
+
+msgid "The trash is empty"
+msgstr "Coșul de gunoi este gol"
+
+msgid "Empty"
+msgstr "Gol"
+
+msgid "Change the filters or the search words."
+msgstr "Schimbă filtrele sau cuvintele căutate."
+
+msgid "Deleted clips go here."
+msgstr "Clipurile șterse ajung aici."
+
+msgid "Clear the filters"
+msgstr "Șterge filtrele"
+
+msgid "Marker {}"
+msgstr "Marcaj {}"
+
+msgid "Previous marker, P"
+msgstr "Marcajul anterior, P"
+
+msgid "Next marker, N"
+msgstr "Marcajul următor, N"
+
+msgid "Add a marker"
+msgstr "Adaugă un marcaj"
+
+msgid "Unmute, M"
+msgstr "Pornește sunetul, M"
+
+msgid "Mute, M"
+msgstr "Dezactivează sunetul, M"
+
+msgid "Volume"
+msgstr "Volum"
+
+msgid "Exit full screen, F"
+msgstr "Ieși din ecranul complet, F"
+
+msgid "Full screen, F"
+msgstr "Ecran complet, F"
+
+msgid "Full screen"
+msgstr "Ecran complet"
+
+msgid "Copy file"
+msgstr "Copiază fișierul"
+
+msgid "Press a shortcut, Esc cancels"
+msgstr "Apasă o scurtătură, Esc anulează"
+
+msgid "No shortcut"
+msgstr "Fără scurtătură"
+
+msgid "Remove the shortcut"
+msgstr "Elimină scurtătura"
+
+msgid "Used disk space."
+msgstr "Spațiu folosit pe disc."
+
+msgid "Add"
+msgstr "Adaugă"
+
+msgid "Recording"
+msgstr "Înregistrare"
+
+msgid "Games"
+msgstr "Jocuri"
+
+msgid "Shortcuts and length"
+msgstr "Scurtături și durată"
+
+msgid "Storage"
+msgstr "Stocare"
+
+msgid "App"
+msgstr "Aplicație"
+
+msgid "Diagnostics"
+msgstr "Diagnosticare"
+
+msgid "When and what to record"
+msgstr "Când și ce se înregistrează"
+
+msgid "Mode"
+msgstr "Mod"
+
+msgid "The buffer works only while recording is on."
+msgstr "Bufferul funcționează doar cât timp înregistrarea este pornită."
+
+msgid "While a game runs"
+msgstr "Cât timp rulează un joc"
+
+msgid "Always"
+msgstr "Întotdeauna"
+
+msgid "Manually"
+msgstr "Manual"
+
+msgid "Picture source"
+msgstr "Sursa imaginii"
+
+msgid "The game window leaves out other apps and notifications. When no game runs, the whole screen is recorded."
+msgstr "Fereastra jocului lasă deoparte alte aplicații și notificările. Când nu rulează niciun joc, se înregistrează tot ecranul."
+
+msgid "Game window"
+msgstr "Fereastra jocului"
+
+msgid "Monitor"
+msgstr "Monitor"
+
+msgid "Mouse cursor"
+msgstr "Cursorul mouse-ului"
+
+msgid "Visible in the recording."
+msgstr "Vizibil în înregistrare."
+
+msgid "Quality"
+msgstr "Calitate"
+
+msgid "Resolution"
+msgstr "Rezoluție"
+
+msgid "The picture is never enlarged beyond the size of the screen."
+msgstr "Imaginea nu este mărită niciodată peste dimensiunea ecranului."
+
+msgid "Native"
+msgstr "Nativă"
+
+msgid "Custom"
+msgstr "Personalizată"
+
+msgid "Frames per second"
+msgstr "Cadre pe secundă"
+
+msgid "fps"
+msgstr "cps"
+
+msgid "Codec"
+msgstr "Codec"
+
+msgid "HEVC makes smaller files, but not every browser can play it."
+msgstr "HEVC creează fișiere mai mici, dar nu orice browser le poate reda."
+
+msgid "Bitrate"
+msgstr "Rată de biți"
+
+msgid "More means a better picture and a larger file."
+msgstr "O valoare mai mare înseamnă o imagine mai bună și un fișier mai mare."
+
+msgid "Encoder"
+msgstr "Codificator"
+
+msgid "Automatic picks the first one that works on the graphics card."
+msgstr "„Automat” alege primul care funcționează pe placa video."
+
+msgid "Processor as a fallback"
+msgstr "Procesorul ca rezervă"
+
+msgid "For when the graphics card cannot encode video. It loads the processor while you play."
+msgstr "Pentru cazul în care placa video nu poate codifica video. Încarcă procesorul în timp ce joci."
+
+msgid "MedalCraft recognizes most games by itself. Changes on this page work at once."
+msgstr "MedalCraft recunoaște singur majoritatea jocurilor. Modificările din această pagină se aplică imediat."
+
+msgid "Running now"
+msgstr "Rulează acum"
+
+msgid "Is this a game?"
+msgstr "Este un joc?"
+
+msgid "Added games"
+msgstr "Jocuri adăugate"
+
+msgid "None. Add a game that MedalCraft did not recognize."
+msgstr "Niciunul. Adaugă un joc pe care MedalCraft nu l-a recunoscut."
+
+msgid "Ignored programs"
+msgstr "Programe ignorate"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
+msgstr "Niciunul. Dacă MedalCraft ia un program obișnuit drept joc, alege „Nu este un joc” în meniul de înregistrare."
+
+msgid "In the recording"
+msgstr "În înregistrare"
+
+msgid "Game sound"
+msgstr "Sunetul jocului"
+
+msgid "“Game only” leaves out music and other programs."
+msgstr "„Doar jocul” lasă deoparte muzica și alte programe."
+
+msgid "Whole system"
+msgstr "Tot sistemul"
+
+msgid "Game only"
+msgstr "Doar jocul"
+
+msgid "Off"
+msgstr "Dezactivat"
+
+msgid "It will not be in the recording."
+msgstr "Nu va fi în înregistrare."
+
+msgid "Voices from Discord go to a separate track and are not in the game sound."
+msgstr "Vocile din Discord ajung pe o pistă separată și nu sunt în sunetul jocului."
+
+msgctxt "voice"
+msgid "Separate"
+msgstr "Separat"
+
+msgid "With the game"
+msgstr "Împreună cu jocul"
+
+msgctxt "voice"
+msgid "Off"
+msgstr "Dezactivat"
+
+msgid "Recorded on its own track, so you can set its volume in the editor."
+msgstr "Se înregistrează pe o pistă proprie, ca să îi poți regla volumul în editor."
+
+msgid "Noise reduction"
+msgstr "Reducerea zgomotului"
+
+msgid "Reduces the noise of fans and the keyboard. It works only on the microphone."
+msgstr "Reduce zgomotul ventilatoarelor și al tastaturii. Acționează doar asupra microfonului."
+
+msgid "Microphone test"
+msgstr "Testul microfonului"
+
+msgid "One track in the file"
+msgstr "O singură pistă în fișier"
+
+msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
+msgstr "Combină jocul, chatul vocal și microfonul la salvare. Mai târziu nu mai pot fi separate."
+
+msgid "Voice chat programs"
+msgstr "Programe de chat vocal"
+
+msgid "Their sound is the voice chat. Changes to this list work at once."
+msgstr "Sunetul lor este chatul vocal. Modificările din această listă se aplică imediat."
+
+msgid "Save sound"
+msgstr "Sunet la salvare"
+
+msgid "Sound after a clip is saved"
+msgstr "Sunet după salvarea unui clip"
+
+msgid "Volume of the sound"
+msgstr "Volumul sunetului"
+
+msgid "Listen"
+msgstr "Ascultă"
+
+msgid "Save clip"
+msgstr "Salvează clipul"
+
+msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
+msgstr "Sistemul nu a atribuit nicio tastă, de exemplu pentru că altceva le folosește. Alege altele."
+
+msgid "Works also while the game is in front. Click the box and press a new shortcut."
+msgstr "Funcționează și când jocul este în prim-plan. Dă clic pe câmp și apasă o scurtătură nouă."
+
+msgid "Shortcut for saving a clip"
+msgstr "Scurtătură pentru salvarea unui clip"
+
+msgid "Starts and stops a recording with no length limit."
+msgstr "Pornește și oprește o înregistrare fără limită de durată."
+
+msgid "Shortcut for a long recording"
+msgstr "Scurtătură pentru o înregistrare lungă"
+
+msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
+msgstr "Salvează o imagine PNG la rezoluție completă, chiar și când nu se înregistrează nimic."
+
+msgid "Shortcut for a screenshot"
+msgstr "Scurtătură pentru o captură de ecran"
+
+msgid "Marker"
+msgstr "Marcaj"
+
+msgid "Marks a moment in a long recording. Later you can jump to it with one click."
+msgstr "Marchează un moment într-o înregistrare lungă. Mai târziu ajungi la el cu un clic."
+
+msgid "Shortcut for a marker"
+msgstr "Scurtătură pentru un marcaj"
+
+msgid "Replay buffer"
+msgstr "Bufferul de reluări"
+
+msgid "How far back a clip can reach. A longer one takes more memory."
+msgstr "Cât de mult în urmă poate ajunge un clip. Unul mai lung ocupă mai multă memorie."
+
+msgid "s"
+msgstr "s"
+
+msgid "Clip length"
+msgstr "Durata clipului"
+
+msgid "The shortcut saves this many last seconds, but no more than the buffer."
+msgstr "Scurtătura salvează atâtea ultime secunde, dar nu mai mult decât bufferul."
+
+msgid "Clip folder"
+msgstr "Dosarul cu clipuri"
+
+msgid "Open"
+msgstr "Deschide"
+
+msgid "Default folder"
+msgstr "Dosarul implicit"
+
+msgid "Goes back to the Videos folder. The clips in the current folder stay where they are."
+msgstr "Revine la dosarul Videoclipuri. Clipurile din dosarul actual rămân unde sunt."
+
+msgid "The new folder works after the app is restarted."
+msgstr "Noul dosar va fi folosit după repornirea aplicației."
+
+msgid "Limit and clean-up"
+msgstr "Limită și curățare"
+
+msgid "Space limit for clips"
+msgstr "Limită de spațiu pentru clipuri"
+
+msgid "Counts everything in the library, without the trash and the work files."
+msgstr "Numără tot ce este în bibliotecă, fără coșul de gunoi și fișierele de lucru."
+
+msgid "You get a warning when it is exceeded. Clips do not disappear by themselves."
+msgstr "Primești un avertisment când este depășită. Clipurile nu dispar singure."
+
+msgid "Clean up automatically"
+msgstr "Curăță automat"
+
+msgid "The oldest clips above the limit go to the trash, and the trash empties after a time. Favorites, clips in albums, drafts, clips from the last hour and files not made by the app stay."
+msgstr "Cele mai vechi clipuri peste limită ajung în coșul de gunoi, care se golește după un timp. Rămân favoritele, clipurile din albume, ciornele, clipurile din ultima oră și fișierele care nu aparțin aplicației."
+
+msgid "Delete from the trash permanently after"
+msgstr "Șterge definitiv din coșul de gunoi după"
+
+msgid "Largest files"
+msgstr "Cele mai mari fișiere"
+
+msgid "By game"
+msgstr "După joc"
+
+msgid "Work files"
+msgstr "Fișiere de lucru"
+
+msgid "Clips prepared for copying"
+msgstr "Clipuri pregătite pentru copiere"
+
+msgid "There are none now. They are made when you copy an edited clip."
+msgstr "Acum nu există. Se creează când copiezi un clip editat."
+
+msgid "Closing the window"
+msgstr "La închiderea ferestrei"
+
+msgid "Quits the program, together with recording and the shortcut."
+msgstr "Închide programul, împreună cu înregistrarea și scurtătura."
+
+msgid "Recording and the shortcut keep working. Open the window from the icon next to the clock."
+msgstr "Înregistrarea și scurtătura funcționează în continuare. Deschide fereastra din pictograma de lângă ceas."
+
+msgid "To the tray"
+msgstr "În bara de sistem"
+
+msgid "Quit"
+msgstr "Ieșire"
+
+msgid "Language"
+msgstr "Limbă"
+
+msgid "Changes at once. Texts without a translation are in English."
+msgstr "Se schimbă imediat. Textele fără traducere sunt în engleză."
+
+msgid "In-game overlay"
+msgstr "Interfață suprapusă în joc"
+
+msgid "A card with the name of the detected game, the shortcut and a confirmation of the save. It is not in the recording. A game in exclusive full screen may cover it: then switch the game to a borderless window or keep the save sound on."
+msgstr "Un card cu numele jocului detectat, scurtătura și confirmarea salvării. Nu apare în înregistrare. Un joc pe ecran complet exclusiv îl poate acoperi: atunci treci jocul într-o fereastră fără margini sau lasă pornit sunetul la salvare."
+
+msgid "Overlay position"
+msgstr "Poziția interfeței suprapuse"
+
+msgid "Top left"
+msgstr "Stânga sus"
+
+msgid "Top"
+msgstr "Sus"
+
+msgid "Top right"
+msgstr "Dreapta sus"
+
+msgid "Bottom left"
+msgstr "Stânga jos"
+
+msgid "Bottom"
+msgstr "Jos"
+
+msgid "Bottom right"
+msgstr "Dreapta jos"
+
+msgid "Start with the system"
+msgstr "Pornește odată cu sistemul"
+
+msgid "After you sign in, MedalCraft waits for a game in the tray, without a window."
+msgstr "După conectarea la sistem, MedalCraft așteaptă un joc în bara de sistem, fără fereastră."
+
+msgid "Choose a file"
+msgstr "Alege un fișier"
+
+msgid "Unsaved changes"
+msgstr "Modificări nesalvate"
+
+msgid "Discard"
+msgstr "Renunță"
+
+msgid "Save changes"
+msgstr "Salvează modificările"
+
+msgid "Date"
+msgstr "Data"
+
+msgid "Status"
+msgstr "Stare"
+
+msgid "Newest"
+msgstr "Cele mai noi"
+
+msgid "Default"
+msgstr "Implicit"
+
+msgid "FFmpeg is missing"
+msgstr "Lipsește FFmpeg"
+
+msgid "Next"
+msgstr "Înainte"
+
+msgid "Skip all"
+msgstr "Sari peste tot"
+
+msgid "Where should clips be saved?"
+msgstr "Unde să fie salvate clipurile?"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you press the shortcut. The files stay on this computer."
+msgstr "MedalCraft păstrează în memorie ultimele minute din joc și salvează un clip când apeși scurtătura. Fișierele rămân pe acest computer."
+
+msgid "How do you want to save a clip?"
+msgstr "Cum vrei să salvezi un clip?"
+
+msgid "Press this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "Apasă această scurtătură în joc imediat după un moment bun. Dă clic pe câmp ca să o schimbi."
+
+msgid "Saves the last {} s of the game."
+msgstr "Salvează ultimele {} s din joc."
+
+msgid "Record your voice?"
+msgstr "Îți înregistrăm vocea?"
+
+msgid "The microphone is off by default. The game sound is recorded either way."
+msgstr "Microfonul este dezactivat în mod implicit. Sunetul jocului se înregistrează oricum."
+
+msgid "You can also turn it on later in Settings → Audio."
+msgstr "Îl poți activa și mai târziu în Setări → Audio."
+
+msgid "What should do the recording?"
+msgstr "Cu ce să se înregistreze?"
+
+msgid "The graphics card is best: the game hardly notices."
+msgstr "Cel mai bine cu placa video: jocul aproape că nu simte."
+
+msgid "Skip this step"
+msgstr "Sari peste acest pas"
+
+msgid "Ready. Recording is done by: {}."
+msgstr "Gata. Înregistrarea este făcută de: {}."
+
+msgid "The graphics card in this computer cannot record video right now. A newer driver may help."
+msgstr "Placa video din acest computer nu poate înregistra video acum. Un driver mai nou ar putea ajuta."
+
+msgid "Checking the graphics card. This takes a few seconds."
+msgstr "Se verifică placa video. Durează câteva secunde."
+
+msgid "Check"
+msgstr "Verifică"
+
+msgid "Your first clip is saved"
+msgstr "Primul tău clip este salvat"
+
+msgid "Save a test clip"
+msgstr "Salvează un clip de probă"
+
+msgid "Recording starts by itself when you start a game. A closed window hides next to the clock."
+msgstr "Înregistrarea pornește singură când pornești un joc. Fereastra închisă se ascunde lângă ceas."
+
+msgid "The test records a few seconds of what is on the screen now. You can delete the clip later."
+msgstr "Proba înregistrează câteva secunde din ce se vede acum pe ecran. Poți șterge clipul după aceea."
+
+msgid "Finish"
+msgstr "Finalizează"
+
+msgid "Skip the test"
+msgstr "Sari peste probă"
+
+msgid "Recording starts when you press the button."
+msgstr "Înregistrarea pornește când apeși butonul."
+
+msgid "Recording. A few more seconds."
+msgstr "Se înregistrează. Încă vreo câteva secunde."
+
+msgid "Now press {} or “Save clip”."
+msgstr "Acum apasă {} sau „Salvează clipul”."
+
+msgid "Now press “Save clip”."
+msgstr "Acum apasă „Salvează clipul”."
+
+msgid "Saving."
+msgstr "Se salvează."
+
+msgid "The clip is in the library."
+msgstr "Clipul este în bibliotecă."
+
+msgid "Start the test"
+msgstr "Începe proba"
+
+msgid "Watch the clip"
+msgstr "Vezi clipul"
+
+msgid "Preparing the file. It is copied by itself."
+msgstr "Se pregătește fișierul. Se va copia singur."
+
+msgid "Recording unavailable"
+msgstr "Înregistrare indisponibilă"
+
+msgid "Copy picture"
+msgstr "Copiază imaginea"
+
+msgid "Copy link"
+msgstr "Copiază linkul"
+
+msgid "Upload and copy link"
+msgstr "Încarcă și copiază linkul"
+
+msgid "On the disk"
+msgstr "Pe disc"
+
+msgid "{now} of {all} s, {size}"
+msgstr "{now} din {all} s, {size}"
+
+msgid "Saving the clip"
+msgstr "Se salvează clipul"
+
+msgid "Selected: {items}"
+msgstr "Selectate: {items}"
+
+msgid "All games"
+msgstr "Toate jocurile"
+
+msgid "All time"
+msgstr "Oricând"
+
+msgid "Today"
+msgstr "Astăzi"
+
+msgid "Last 7 days"
+msgstr "Ultimele 7 zile"
+
+msgid "Last 30 days"
+msgstr "Ultimele 30 de zile"
+
+msgid "Oldest"
+msgstr "Cele mai vechi"
+
+msgid "Longest"
+msgstr "Cele mai lungi"
+
+msgid "Largest"
+msgstr "Cele mai mari"
+
+msgid "Picture copied. Paste it with Ctrl+V."
+msgstr "Imagine copiată. Lipește-o cu Ctrl+V."
+
+msgid "Clip saved: {title}"
+msgstr "Clip salvat: {title}"
+
+msgid "Link copied. Paste it in a chat."
+msgstr "Link copiat. Lipește-l într-un chat."
+
+msgid "Game detected: {game}"
+msgstr "Joc detectat: {game}"
+
+msgid "Clip not saved: {why}"
+msgstr "Clipul nu a fost salvat: {why}"
+
+msgid "Screenshot moved to the trash."
+msgstr "Captura a fost mutată în coșul de gunoi."
+
+msgid "Clip moved to the trash."
+msgstr "Clipul a fost mutat în coșul de gunoi."
+
+msgid "Moved to the trash: {items}."
+msgstr "Mutate în coșul de gunoi: {items}."
+
+msgid "Recording stopped: {why}"
+msgstr "Înregistrarea s-a oprit: {why}"
+
+msgid "Screenshot saved: {title}"
+msgstr "Captură de ecran salvată: {title}"
+
+msgid "Screenshot not saved: {why}"
+msgstr "Captura de ecran nu a fost salvată: {why}"
+
+msgid "Long recording started."
+msgstr "Înregistrarea lungă a pornit."
+
+msgid "Marker added: {time}."
+msgstr "Marcaj adăugat: {time}."
+
+msgid "The recording ended, because the disk is running out of space."
+msgstr "Înregistrarea s-a încheiat, pentru că se termină spațiul pe disc."
+
+msgid "Recording saved: {title}"
+msgstr "Înregistrare salvată: {title}"
+
+msgid "File copied. Paste it in a chat with Ctrl+V."
+msgstr "Fișier copiat. Lipește-l într-un chat cu Ctrl+V."
+
+msgid "See the details in MedalCraft"
+msgstr "Vezi detaliile în MedalCraft"
+
+msgid "saves the last {seconds} s of the whole screen"
+msgstr "salvează ultimele {seconds} s din tot ecranul"
+
+msgid "saves the last {seconds} s"
+msgstr "salvează ultimele {seconds} s"
+
+msgid "Recording is off"
+msgstr "Înregistrarea este oprită"
+
+msgid "Starting the recording…"
+msgstr "Se pornește înregistrarea…"
+
+msgid "Recording: {game}"
+msgstr "Se înregistrează: {game}"
+
+msgid "Recording is on"
+msgstr "Înregistrarea este pornită"
+
+msgid "Whole screen"
+msgstr "Tot ecranul"
+
+msgid "Recording the game"
+msgstr "Se înregistrează jocul"
+
+msgid "Recording does not work"
+msgstr "Înregistrarea nu funcționează"
+
+msgid "Clip saved, {time}"
+msgstr "Clip salvat, {time}"
+
+msgid "It is in the Library"
+msgstr "Se află în Bibliotecă"
+
+msgid "Clip not saved"
+msgstr "Clipul nu a fost salvat"
+
+msgid "Long recording started"
+msgstr "Înregistrarea lungă a pornit"
+
+msgid "Stop it in MedalCraft"
+msgstr "Oprește-o în MedalCraft"
+
+msgid "stops the recording"
+msgstr "oprește înregistrarea"
+
+msgid "Long recording finished"
+msgstr "Înregistrarea lungă s-a încheiat"
+
+msgid "It will be in the Library"
+msgstr "Va fi în Bibliotecă"
+
+msgid "Long recording interrupted"
+msgstr "Înregistrarea lungă s-a întrerupt"
+
+msgid "Marker added"
+msgstr "Marcaj adăugat"
+
+msgid "Marker not added"
+msgstr "Marcajul nu a fost adăugat"
+
+msgid "Start a long recording first"
+msgstr "Pornește mai întâi o înregistrare lungă"
+
+msgid "Long recording does not work"
+msgstr "Înregistrarea lungă nu funcționează"
+
+msgid "Screenshot saved"
+msgstr "Captură de ecran salvată"
+
+msgid "Screenshot not saved"
+msgstr "Captura de ecran nu a fost salvată"
+
+msgid "Is this a game? {program}"
+msgstr "Este un joc? {program}"
+
+msgid "Answer in MedalCraft"
+msgstr "Răspunde în MedalCraft"
+
+msgid "The disk is running out of space"
+msgstr "Se termină spațiul pe disc"
+
+msgid "Automatic"
+msgstr "Automat"
+
+msgid "Not saved: {why}"
+msgstr "Nu s-a salvat: {why}"
+
+msgid "The clip folder takes {size}."
+msgstr "Dosarul cu clipuri ocupă {size}."
+
+msgid "Settings saved."
+msgstr "Setările au fost salvate."
+
+msgid "Needs Windows 11 or Server 2022."
+msgstr "Necesită Windows 11 sau Server 2022."
+
+msgid "{display}, main"
+msgstr "{display}, principal"
+
+msgid "Desktop"
+msgstr "Desktop"
+
+msgid "{n} clip"
+msgid_plural "{n} clips"
+msgstr[0] "{n} clip"
+msgstr[1] "{n} clipuri"
+msgstr[2] "{n} de clipuri"
+
+msgid "{n} screenshot"
+msgid_plural "{n} screenshots"
+msgstr[0] "{n} captură"
+msgstr[1] "{n} capturi"
+msgstr[2] "{n} de capturi"
+
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} element"
+msgstr[1] "{n} elemente"
+msgstr[2] "{n} de elemente"
+
+msgctxt "after"
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} zi"
+msgstr[1] "{n} zile"
+msgstr[2] "{n} de zile"
+
+msgid "Free: {free} of {all}."
+msgstr "Liber: {free} din {all}."
+
+msgid "New clips may not be saved."
+msgstr "Este posibil ca noile clipuri să nu fie salvate."
+
+msgid "Only {free} left on the disk."
+msgstr "Au mai rămas doar {free} pe disc."
+
+msgid "With the current settings this is enough for about {minutes} min of recording."
+msgstr "Cu setările actuale ajunge pentru aproximativ {minutes} min de înregistrare."
+
+msgid "With the current settings this is enough for about {hours} h of recording."
+msgstr "Cu setările actuale ajunge pentru aproximativ {hours} h de înregistrare."
+
+msgid "Clips in the trash are deleted permanently after {time}."
+msgstr "Clipurile din coșul de gunoi se șterg definitiv după {time}."
+
+msgid "Clips in the trash stay on the disk until you delete them permanently."
+msgstr "Clipurile din coșul de gunoi rămân pe disc până le ștergi definitiv."
+
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] "{n} pistă"
+msgstr[1] "{n} piste"
+msgstr[2] "{n} de piste"
+
+msgid "The shortcut {hotkey} is used by another program."
+msgstr "Scurtătura {hotkey} este folosită de alt program."
+
+msgid "The shortcut {hotkey} does not work: {why}"
+msgstr "Scurtătura {hotkey} nu funcționează: {why}"
+
+msgid "The shortcut does not work: {why}"
+msgstr "Scurtătura nu funcționează: {why}"
+
+msgid "Yesterday"
+msgstr "Ieri"
+
+msgctxt "date"
+msgid "{month} {day}"
+msgstr "{day} {month}"
+
+msgctxt "date"
+msgid "{month} {day}, {year}"
+msgstr "{day} {month} {year}"
+
+msgctxt "date"
+msgid "January"
+msgstr "ianuarie"
+
+msgctxt "date"
+msgid "February"
+msgstr "februarie"
+
+msgctxt "date"
+msgid "March"
+msgstr "martie"
+
+msgctxt "date"
+msgid "April"
+msgstr "aprilie"
+
+msgctxt "date"
+msgid "May"
+msgstr "mai"
+
+msgctxt "date"
+msgid "June"
+msgstr "iunie"
+
+msgctxt "date"
+msgid "July"
+msgstr "iulie"
+
+msgctxt "date"
+msgid "August"
+msgstr "august"
+
+msgctxt "date"
+msgid "September"
+msgstr "septembrie"
+
+msgctxt "date"
+msgid "October"
+msgstr "octombrie"
+
+msgctxt "date"
+msgid "November"
+msgstr "noiembrie"
+
+msgctxt "date"
+msgid "December"
+msgstr "decembrie"
+
+msgid "yesterday {time}"
+msgstr "ieri {time}"
+
+msgctxt "short date"
+msgid "{month}/{day}/{year}"
+msgstr "{day}.{month}.{year}"
+
+msgid "The clip folder is unavailable. Check that the disk is connected."
+msgstr "Dosarul cu clipuri nu este disponibil. Verifică dacă discul este conectat."
+
+msgid "There is not enough disk space."
+msgstr "Nu este suficient spațiu pe disc."
+
+msgid "Recording did not start: {why}"
+msgstr "Înregistrarea nu a pornit: {why}"
+
+msgid "This clip is no longer in memory."
+msgstr "Acest clip nu mai este în memorie."
+
+msgid "Recording without sound: {why}"
+msgstr "Se înregistrează fără sunet: {why}"
+
+msgid "The disk or folder is unavailable."
+msgstr "Discul sau dosarul nu este disponibil."
+
+msgid "There is no picture to save. The game window may be minimized."
+msgstr "Nu există nicio imagine de salvat. Poate că fereastra jocului este minimizată."
+
+msgid "Nothing is being recorded now."
+msgstr "Acum nu se înregistrează nimic."
+
+msgid "The file is damaged or has no video."
+msgstr "Fișierul este deteriorat sau nu conține video."
+
+msgid "This clip is no longer on the disk."
+msgstr "Acest clip nu mai este pe disc."
+
+msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
+msgstr "Lipsește FFmpeg. Alege-l în Setări → Diagnosticare."
+
+msgid "There is no access to the file or folder."
+msgstr "Nu există acces la fișier sau la dosar."
+
+msgid "The file is used by another program."
+msgstr "Fișierul este folosit de alt program."
+
+msgid "The disk is read-only."
+msgstr "Discul permite doar citirea."
+
+msgid "Not recording"
+msgstr "Nu se înregistrează"
+
+msgid "Waiting for a game"
+msgstr "Se așteaptă un joc"
+
+msgid "Starting the recording"
+msgstr "Se pornește înregistrarea"
+
+msgid "Stopping the recording"
+msgstr "Se oprește înregistrarea"
+
+msgid "Recording does not work: {why}"
+msgstr "Înregistrarea nu funcționează: {why}"
+
+msgid "{state}, long recording in progress"
+msgstr "{state}, înregistrare lungă în curs"
+
+msgid "Step {step} of {all}"
+msgstr "Pasul {step} din {all}"
+
+msgid "Start a game. {hotkey} saves its last moments."
+msgstr "Pornește un joc. {hotkey} îi salvează ultimele momente."

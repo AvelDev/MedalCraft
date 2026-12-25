@@ -1,0 +1,1315 @@
+msgid ""
+msgstr ""
+"Language: fil\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n>1;\n"
+
+msgid "Account"
+msgstr "Account"
+
+msgid "Cancel"
+msgstr "Kanselahin"
+
+msgid "Try again"
+msgstr "Subukan ulit"
+
+msgid "Choose"
+msgstr "Pumili"
+
+msgid "Remove"
+msgstr "Alisin"
+
+msgid "Change"
+msgstr "Baguhin"
+
+msgid "Save the file"
+msgstr "I-save ang file"
+
+msgid "Home"
+msgstr "Home"
+
+msgid "Library"
+msgstr "Library"
+
+msgid "Editor"
+msgstr "Editor"
+
+msgid "Friends"
+msgstr "Mga kaibigan"
+
+msgid "Settings"
+msgstr "Mga setting"
+
+msgid "Game: {}"
+msgstr "Laro: {}"
+
+msgid "This is not a game"
+msgstr "Hindi ito laro"
+
+msgid "Buffer: {}"
+msgstr "Buffer: {}"
+
+msgid "Stop recording"
+msgstr "Itigil ang pag-record"
+
+msgid "Start recording"
+msgstr "Simulan ang pag-record"
+
+msgid "A long recording saves everything from start to stop. Clips work next to it."
+msgstr "Sine-save ng mahabang recording ang lahat mula simula hanggang ihinto. Gumagana pa rin ang mga clip kasabay nito."
+
+msgid "Stop the long recording"
+msgstr "Itigil ang mahabang recording"
+
+msgid "Start a long recording"
+msgstr "Magsimula ng mahabang recording"
+
+msgid "Take a screenshot"
+msgstr "Kumuha ng screenshot"
+
+msgid "Notifications"
+msgstr "Mga notification"
+
+msgid "Nothing new."
+msgstr "Walang bago."
+
+msgid "Back"
+msgstr "Bumalik"
+
+msgid "Forward"
+msgstr "Sumulong"
+
+msgid "Recording problem"
+msgstr "May problema sa pag-record"
+
+msgctxt "state"
+msgid "Recording"
+msgstr "Nagre-record"
+
+msgid "Long recording"
+msgstr "Mahabang recording"
+
+msgid "Search clips and games"
+msgstr "Maghanap ng mga clip at laro"
+
+msgid "Search"
+msgstr "Maghanap"
+
+msgid "New clip"
+msgstr "Bagong clip"
+
+msgid "Copy with a size limit"
+msgstr "Kopyahin nang may limitasyon sa laki"
+
+msgid "Copy as a GIF"
+msgstr "Kopyahin bilang GIF"
+
+msgid "Rename"
+msgstr "Palitan ang pangalan"
+
+msgid "Add to an album"
+msgstr "Idagdag sa album"
+
+msgid "New album"
+msgstr "Bagong album"
+
+msgid "Delete the album?"
+msgstr "Burahin ang album?"
+
+msgid "Delete permanently?"
+msgstr "Burahin nang tuluyan?"
+
+msgid "MedalCraft keeps running"
+msgstr "Tumatakbo pa rin ang MedalCraft"
+
+msgid "Empty the trash?"
+msgstr "Alisan ng laman ang basurahan?"
+
+msgid "The window hides in the system tray, next to the clock. The shortcut still saves clips, and a click on the icon brings the window back. You can change this in Settings → App."
+msgstr "Magtatago ang window sa system tray, sa tabi ng orasan. Nagse-save pa rin ng mga clip ang shortcut, at ibabalik ng isang click sa icon ang window. Mababago mo ito sa Mga setting → App."
+
+msgid "Name"
+msgstr "Pangalan"
+
+msgid "Quit the program"
+msgstr "Isara ang program"
+
+msgid "Hide the window"
+msgstr "Itago ang window"
+
+msgid "Done"
+msgstr "Tapos na"
+
+msgid "Create"
+msgstr "Gumawa"
+
+msgid "Copy"
+msgstr "Kopyahin"
+
+msgid "Delete"
+msgstr "Burahin"
+
+msgid "Save"
+msgstr "I-save"
+
+msgid "Is “{}” a game?"
+msgstr "Laro ba ang “{}”?"
+
+msgid "{} looks like a game. Recording starts when you answer “Yes”."
+msgstr "Mukhang laro ang {}. Magsisimula ang pag-record kapag sumagot ka ng “Oo”."
+
+msgid "Yes, it is a game"
+msgstr "Oo, laro ito"
+
+msgid "No"
+msgstr "Hindi"
+
+msgid "Answer later"
+msgstr "Sagutin mamaya"
+
+msgid "Report a problem"
+msgstr "Mag-ulat ng problema"
+
+msgid "Show"
+msgstr "Ipakita"
+
+msgid "Trim"
+msgstr "Paikliin"
+
+msgid "Close the notification"
+msgstr "Isara ang notification"
+
+msgid "File"
+msgstr "File"
+
+msgid "Problem"
+msgstr "Problema"
+
+msgid "Saved clips will appear here."
+msgstr "Lalabas dito ang mga na-save na clip."
+
+msgid "Open the library"
+msgstr "Buksan ang library"
+
+msgid "Recent clips"
+msgstr "Mga kamakailang clip"
+
+msgid "No clips yet"
+msgstr "Wala pang mga clip"
+
+msgid "During a game use the button in the top bar, and the last moments are saved as a clip."
+msgstr "Habang naglalaro, gamitin ang button sa itaas na bar at mase-save ang mga huling sandali bilang clip."
+
+msgid "During a game press {}, and the last moments are saved as a clip."
+msgstr "Habang naglalaro, pindutin ang {} at mase-save ang mga huling sandali bilang clip."
+
+msgid "All"
+msgstr "Lahat"
+
+msgid "Clips"
+msgstr "Mga clip"
+
+msgid "Import a video"
+msgstr "Mag-import ng video"
+
+msgid "Game"
+msgstr "Laro"
+
+msgid "Voice chat"
+msgstr "Voice chat"
+
+msgid "Microphone"
+msgstr "Mikropono"
+
+msgid "Start"
+msgstr "Simula"
+
+msgid "End"
+msgstr "Dulo"
+
+msgid "Audio"
+msgstr "Audio"
+
+msgid "Mute"
+msgstr "I-mute"
+
+msgid "Speed"
+msgstr "Bilis"
+
+msgid "Whole clip"
+msgstr "Buong clip"
+
+msgid "Crop"
+msgstr "I-crop"
+
+msgid "Original"
+msgstr "Orihinal"
+
+msgid "Text"
+msgstr "Teksto"
+
+msgid "Add text"
+msgstr "Magdagdag ng teksto"
+
+msgid "Size"
+msgstr "Laki"
+
+msgid "Filters"
+msgstr "Mga filter"
+
+msgid "No filter"
+msgstr "Walang filter"
+
+msgid "Brightness"
+msgstr "Liwanag"
+
+msgid "Contrast"
+msgstr "Contrast"
+
+msgid "Saturation"
+msgstr "Saturation"
+
+msgid "Start here"
+msgstr "Magsimula rito"
+
+msgid "End here"
+msgstr "Magtapos dito"
+
+msgid "Go back"
+msgstr "Bumalik"
+
+msgid "Undo, Ctrl+Z"
+msgstr "I-undo, Ctrl+Z"
+
+msgid "Redo, Ctrl+Y"
+msgstr "I-redo, Ctrl+Y"
+
+msgid "Save as a new clip"
+msgstr "I-save bilang bagong clip"
+
+msgid "The original stays unchanged"
+msgstr "Hindi magbabago ang orihinal"
+
+msgid "No limit"
+msgstr "Walang limitasyon"
+
+msgid "Trim the clip"
+msgstr "Paikliin ang clip"
+
+msgid "Length"
+msgstr "Haba"
+
+msgid "Edited"
+msgstr "Na-edit"
+
+msgid "Draft"
+msgstr "Draft"
+
+msgid "Restore"
+msgstr "Ibalik"
+
+msgid "Delete permanently"
+msgstr "Burahin nang tuluyan"
+
+msgid "Remove from favorites"
+msgstr "Alisin sa mga paborito"
+
+msgid "Add to favorites"
+msgstr "Idagdag sa mga paborito"
+
+msgid "Show in folder"
+msgstr "Ipakita sa folder"
+
+msgid "Open in another program"
+msgstr "Buksan sa ibang program"
+
+msgid "Move to trash"
+msgstr "Ilipat sa basurahan"
+
+msgid "Play"
+msgstr "I-play"
+
+msgid "Edit"
+msgstr "I-edit"
+
+msgctxt "clip"
+msgid "Recording"
+msgstr "Recording"
+
+msgctxt "clip"
+msgid "Screenshot"
+msgstr "Screenshot"
+
+msgid "More"
+msgstr "Higit pa"
+
+msgid "Screenshot"
+msgstr "Screenshot"
+
+msgid "Long recordings"
+msgstr "Mahahabang recording"
+
+msgid "Screenshots"
+msgstr "Mga screenshot"
+
+msgid "Drafts"
+msgstr "Mga draft"
+
+msgid "Trash"
+msgstr "Basurahan"
+
+msgid "Collections"
+msgstr "Mga koleksyon"
+
+msgid "Favorites"
+msgstr "Mga paborito"
+
+msgid "Clips take {}"
+msgstr "Gumagamit ng {} ang mga clip"
+
+msgid "Open the clip folder"
+msgstr "Buksan ang folder ng mga clip"
+
+msgid "Clear"
+msgstr "I-clear"
+
+msgid "Empty the trash"
+msgstr "Alisan ng laman ang basurahan"
+
+msgid "Grid"
+msgstr "Grid"
+
+msgid "List"
+msgstr "Listahan"
+
+msgid "The clip folder is unavailable"
+msgstr "Hindi available ang folder ng mga clip"
+
+msgid "Check that the disk is connected. The clips appear by themselves once the folder is back."
+msgstr "Tingnan kung nakakonekta ang disk. Kusang lalabas ang mga clip kapag bumalik na ang folder."
+
+msgid "Storage settings"
+msgstr "Mga setting ng storage"
+
+msgid "Nothing matches"
+msgstr "Walang tumugma"
+
+msgid "The trash is empty"
+msgstr "Walang laman ang basurahan"
+
+msgid "Empty"
+msgstr "Walang laman"
+
+msgid "Change the filters or the search words."
+msgstr "Baguhin ang mga filter o ang mga salitang hinahanap."
+
+msgid "Deleted clips go here."
+msgstr "Dito napupunta ang mga binurang clip."
+
+msgid "Clear the filters"
+msgstr "I-clear ang mga filter"
+
+msgid "Marker {}"
+msgstr "Marker {}"
+
+msgid "Previous marker, P"
+msgstr "Nakaraang marker, P"
+
+msgid "Next marker, N"
+msgstr "Susunod na marker, N"
+
+msgid "Add a marker"
+msgstr "Magdagdag ng marker"
+
+msgid "Unmute, M"
+msgstr "I-unmute, M"
+
+msgid "Mute, M"
+msgstr "I-mute, M"
+
+msgid "Volume"
+msgstr "Volume"
+
+msgid "Exit full screen, F"
+msgstr "Lumabas sa full screen, F"
+
+msgid "Full screen, F"
+msgstr "Full screen, F"
+
+msgid "Full screen"
+msgstr "Full screen"
+
+msgid "Copy file"
+msgstr "Kopyahin ang file"
+
+msgid "Press a shortcut, Esc cancels"
+msgstr "Pumindot ng shortcut, kanselahin gamit ang Esc"
+
+msgid "No shortcut"
+msgstr "Walang shortcut"
+
+msgid "Remove the shortcut"
+msgstr "Alisin ang shortcut"
+
+msgid "Used disk space."
+msgstr "Nagamit na espasyo sa disk."
+
+msgid "Add"
+msgstr "Idagdag"
+
+msgid "Recording"
+msgstr "Pag-record"
+
+msgid "Games"
+msgstr "Mga laro"
+
+msgid "Shortcuts and length"
+msgstr "Mga shortcut at haba"
+
+msgid "Storage"
+msgstr "Storage"
+
+msgid "App"
+msgstr "App"
+
+msgid "Diagnostics"
+msgstr "Diagnostics"
+
+msgid "When and what to record"
+msgstr "Kailan at ano ang ire-record"
+
+msgid "Mode"
+msgstr "Mode"
+
+msgid "The buffer works only while recording is on."
+msgstr "Gumagana lang ang buffer habang naka-on ang pag-record."
+
+msgid "While a game runs"
+msgstr "Habang may tumatakbong laro"
+
+msgid "Always"
+msgstr "Palagi"
+
+msgid "Manually"
+msgstr "Manwal"
+
+msgid "Picture source"
+msgstr "Pinagmumulan ng larawan"
+
+msgid "The game window leaves out other apps and notifications. When no game runs, the whole screen is recorded."
+msgstr "Hindi isinasama ng window ng laro ang ibang app at mga notification. Kapag walang tumatakbong laro, ang buong screen ang nire-record."
+
+msgid "Game window"
+msgstr "Window ng laro"
+
+msgid "Monitor"
+msgstr "Monitor"
+
+msgid "Mouse cursor"
+msgstr "Cursor ng mouse"
+
+msgid "Visible in the recording."
+msgstr "Makikita sa recording."
+
+msgid "Quality"
+msgstr "Kalidad"
+
+msgid "Resolution"
+msgstr "Resolution"
+
+msgid "The picture is never enlarged beyond the size of the screen."
+msgstr "Hindi kailanman pinapalaki ang larawan nang higit sa laki ng screen."
+
+msgid "Native"
+msgstr "Native"
+
+msgid "Custom"
+msgstr "Custom"
+
+msgid "Frames per second"
+msgstr "Mga frame kada segundo"
+
+msgid "fps"
+msgstr "fps"
+
+msgid "Codec"
+msgstr "Codec"
+
+msgid "HEVC makes smaller files, but not every browser can play it."
+msgstr "Mas maliliit ang file sa HEVC, pero hindi lahat ng browser ay kayang i-play ito."
+
+msgid "Bitrate"
+msgstr "Bitrate"
+
+msgid "More means a better picture and a larger file."
+msgstr "Mas mataas, mas maganda ang larawan at mas malaki ang file."
+
+msgid "Encoder"
+msgstr "Encoder"
+
+msgid "Automatic picks the first one that works on the graphics card."
+msgstr "Pinipili ng “Awtomatiko” ang unang gumagana sa graphics card."
+
+msgid "Processor as a fallback"
+msgstr "Processor bilang reserba"
+
+msgid "For when the graphics card cannot encode video. It loads the processor while you play."
+msgstr "Para sa mga pagkakataong hindi kayang mag-encode ng video ng graphics card. Pinabibigat nito ang trabaho ng processor habang naglalaro ka."
+
+msgid "MedalCraft recognizes most games by itself. Changes on this page work at once."
+msgstr "Kusang nakikilala ng MedalCraft ang karamihan ng mga laro. Agad na gumagana ang mga pagbabago sa page na ito."
+
+msgid "Running now"
+msgstr "Tumatakbo ngayon"
+
+msgid "Is this a game?"
+msgstr "Laro ba ito?"
+
+msgid "Added games"
+msgstr "Mga idinagdag na laro"
+
+msgid "None. Add a game that MedalCraft did not recognize."
+msgstr "Wala. Magdagdag ng larong hindi nakilala ng MedalCraft."
+
+msgid "Ignored programs"
+msgstr "Mga binabalewalang program"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
+msgstr "Wala. Kung napagkamalan ng MedalCraft na laro ang isang karaniwang program, piliin ang “Hindi ito laro” sa menu ng pag-record."
+
+msgid "In the recording"
+msgstr "Sa recording"
+
+msgid "Game sound"
+msgstr "Tunog ng laro"
+
+msgid "“Game only” leaves out music and other programs."
+msgstr "Hindi isinasama ng “Laro lang” ang musika at ibang program."
+
+msgid "Whole system"
+msgstr "Buong system"
+
+msgid "Game only"
+msgstr "Laro lang"
+
+msgid "Off"
+msgstr "Naka-off"
+
+msgid "It will not be in the recording."
+msgstr "Hindi ito isasama sa recording."
+
+msgid "Voices from Discord go to a separate track and are not in the game sound."
+msgstr "Napupunta sa hiwalay na track ang mga boses mula sa Discord at wala sa tunog ng laro."
+
+msgctxt "voice"
+msgid "Separate"
+msgstr "Nakahiwalay"
+
+msgid "With the game"
+msgstr "Kasama ng laro"
+
+msgctxt "voice"
+msgid "Off"
+msgstr "Naka-off"
+
+msgid "Recorded on its own track, so you can set its volume in the editor."
+msgstr "Nire-record sa sarili nitong track, kaya maitatakda mo ang volume nito sa editor."
+
+msgid "Noise reduction"
+msgstr "Pagbabawas ng ingay"
+
+msgid "Reduces the noise of fans and the keyboard. It works only on the microphone."
+msgstr "Binabawasan ang ingay ng mga fan at ng keyboard. Sa mikropono lang ito gumagana."
+
+msgid "Microphone test"
+msgstr "Pagsubok ng mikropono"
+
+msgid "One track in the file"
+msgstr "Isang track sa file"
+
+msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
+msgstr "Pinaghahalo ang laro, voice chat at mikropono sa pag-save. Hindi na mapaghihiwalay ang mga ito pagkatapos."
+
+msgid "Voice chat programs"
+msgstr "Mga program para sa voice chat"
+
+msgid "Their sound is the voice chat. Changes to this list work at once."
+msgstr "Itinuturing na voice chat ang tunog ng mga ito. Agad na gumagana ang mga pagbabago sa listahang ito."
+
+msgid "Save sound"
+msgstr "Tunog sa pag-save"
+
+msgid "Sound after a clip is saved"
+msgstr "Tunog pagkatapos ma-save ang clip"
+
+msgid "Volume of the sound"
+msgstr "Volume ng tunog"
+
+msgid "Listen"
+msgstr "Pakinggan"
+
+msgid "Save clip"
+msgstr "I-save ang clip"
+
+msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
+msgstr "Walang itinakdang key ang system, halimbawa dahil may ibang gumagamit ng mga iyon. Pumili ng iba."
+
+msgid "Works also while the game is in front. Click the box and press a new shortcut."
+msgstr "Gumagana rin habang nasa harap ang laro. I-click ang kahon at pumindot ng bagong shortcut."
+
+msgid "Shortcut for saving a clip"
+msgstr "Shortcut para mag-save ng clip"
+
+msgid "Starts and stops a recording with no length limit."
+msgstr "Sinisimulan at itinitigil ang recording na walang limitasyon sa haba."
+
+msgid "Shortcut for a long recording"
+msgstr "Shortcut para sa mahabang recording"
+
+msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
+msgstr "Nagse-save ng larawang PNG sa buong resolution, kahit walang nire-record."
+
+msgid "Shortcut for a screenshot"
+msgstr "Shortcut para sa screenshot"
+
+msgid "Marker"
+msgstr "Marker"
+
+msgid "Marks a moment in a long recording. Later you can jump to it with one click."
+msgstr "Minamarkahan ang isang sandali sa mahabang recording. Mapupuntahan mo ito mamaya sa isang click."
+
+msgid "Shortcut for a marker"
+msgstr "Shortcut para sa marker"
+
+msgid "Replay buffer"
+msgstr "Replay buffer"
+
+msgid "How far back a clip can reach. A longer one takes more memory."
+msgstr "Kung gaano kalayo pabalik ang maaabot ng clip. Mas maraming memory ang gamit ng mas mahaba."
+
+msgid "s"
+msgstr "s"
+
+msgid "Clip length"
+msgstr "Haba ng clip"
+
+msgid "The shortcut saves this many last seconds, but no more than the buffer."
+msgstr "Ganito karaming huling segundo ang sine-save ng shortcut, pero hindi hihigit sa buffer."
+
+msgid "Clip folder"
+msgstr "Folder ng mga clip"
+
+msgid "Open"
+msgstr "Buksan"
+
+msgid "Default folder"
+msgstr "Default na folder"
+
+msgid "Goes back to the Videos folder. The clips in the current folder stay where they are."
+msgstr "Babalik sa folder na Videos. Mananatili sa kinalalagyan ang mga clip sa kasalukuyang folder."
+
+msgid "The new folder works after the app is restarted."
+msgstr "Gagana ang bagong folder pagkatapos i-restart ang app."
+
+msgid "Limit and clean-up"
+msgstr "Limitasyon at paglilinis"
+
+msgid "Space limit for clips"
+msgstr "Limitasyon sa espasyo para sa mga clip"
+
+msgid "Counts everything in the library, without the trash and the work files."
+msgstr "Binibilang ang lahat ng nasa library, maliban sa basurahan at mga file na pantrabaho."
+
+msgid "You get a warning when it is exceeded. Clips do not disappear by themselves."
+msgstr "Makakatanggap ka ng babala kapag lumampas dito. Hindi kusang nawawala ang mga clip."
+
+msgid "Clean up automatically"
+msgstr "Awtomatikong maglinis"
+
+msgid "The oldest clips above the limit go to the trash, and the trash empties after a time. Favorites, clips in albums, drafts, clips from the last hour and files not made by the app stay."
+msgstr "Napupunta sa basurahan ang mga pinakalumang clip na lampas sa limitasyon, at inaalisan ng laman ang basurahan pagkaraan ng ilang panahon. Mananatili ang mga paborito, mga clip sa album, mga draft, mga clip mula sa huling oras at mga file na hindi gawa ng app."
+
+msgid "Delete from the trash permanently after"
+msgstr "Burahin nang tuluyan mula sa basurahan pagkalipas ng"
+
+msgid "Largest files"
+msgstr "Pinakamalalaking file"
+
+msgid "By game"
+msgstr "Ayon sa laro"
+
+msgid "Work files"
+msgstr "Mga file na pantrabaho"
+
+msgid "Clips prepared for copying"
+msgstr "Mga clip na inihanda para sa pagkopya"
+
+msgid "There are none now. They are made when you copy an edited clip."
+msgstr "Wala pa ngayon. Ginagawa ang mga ito kapag kumopya ka ng na-edit na clip."
+
+msgid "Closing the window"
+msgstr "Pagsasara ng window"
+
+msgid "Quits the program, together with recording and the shortcut."
+msgstr "Isinasara ang program, kasama ang pag-record at ang shortcut."
+
+msgid "Recording and the shortcut keep working. Open the window from the icon next to the clock."
+msgstr "Patuloy na gumagana ang pag-record at ang shortcut. Buksan ang window mula sa icon sa tabi ng orasan."
+
+msgid "To the tray"
+msgstr "Sa tray"
+
+msgid "Quit"
+msgstr "Isara"
+
+msgid "Language"
+msgstr "Wika"
+
+msgid "Changes at once. Texts without a translation are in English."
+msgstr "Agad na magbabago. Nasa Ingles ang mga tekstong walang salin."
+
+msgid "In-game overlay"
+msgstr "Overlay sa laro"
+
+msgid "A card with the name of the detected game, the shortcut and a confirmation of the save. It is not in the recording. A game in exclusive full screen may cover it: then switch the game to a borderless window or keep the save sound on."
+msgstr "Isang card na may pangalan ng nakitang laro, ang shortcut at kumpirmasyon ng pag-save. Hindi ito kasama sa recording. Maaari itong matakpan ng larong nasa exclusive full screen: ilipat ang laro sa borderless window o hayaang naka-on ang tunog sa pag-save."
+
+msgid "Overlay position"
+msgstr "Posisyon ng overlay"
+
+msgid "Top left"
+msgstr "Itaas sa kaliwa"
+
+msgid "Top"
+msgstr "Itaas"
+
+msgid "Top right"
+msgstr "Itaas sa kanan"
+
+msgid "Bottom left"
+msgstr "Ibaba sa kaliwa"
+
+msgid "Bottom"
+msgstr "Ibaba"
+
+msgid "Bottom right"
+msgstr "Ibaba sa kanan"
+
+msgid "Start with the system"
+msgstr "Magsimula kasabay ng system"
+
+msgid "After you sign in, MedalCraft waits for a game in the tray, without a window."
+msgstr "Pagkatapos mong mag-sign in, naghihintay ng laro ang MedalCraft sa tray, nang walang window."
+
+msgid "Choose a file"
+msgstr "Pumili ng file"
+
+msgid "Unsaved changes"
+msgstr "Mga hindi na-save na pagbabago"
+
+msgid "Discard"
+msgstr "Itapon"
+
+msgid "Save changes"
+msgstr "I-save ang mga pagbabago"
+
+msgid "Date"
+msgstr "Petsa"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Newest"
+msgstr "Pinakabago"
+
+msgid "Default"
+msgstr "Default"
+
+msgid "FFmpeg is missing"
+msgstr "Wala ang FFmpeg"
+
+msgid "Next"
+msgstr "Susunod"
+
+msgid "Skip all"
+msgstr "Laktawan lahat"
+
+msgid "Where should clips be saved?"
+msgstr "Saan ise-save ang mga clip?"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you press the shortcut. The files stay on this computer."
+msgstr "Itinatago ng MedalCraft sa memory ang mga huling minuto ng laro mo at nagse-save ng clip kapag pinindot mo ang shortcut. Nananatili sa computer na ito ang mga file."
+
+msgid "How do you want to save a clip?"
+msgstr "Paano mo gustong mag-save ng clip?"
+
+msgid "Press this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "Pindutin ang shortcut na ito sa laro pagkatapos na pagkatapos ng magandang sandali. I-click ang kahon para baguhin ito."
+
+msgid "Saves the last {} s of the game."
+msgstr "Sine-save ang huling {} s ng laro."
+
+msgid "Record your voice?"
+msgstr "I-record ang boses mo?"
+
+msgid "The microphone is off by default. The game sound is recorded either way."
+msgstr "Naka-off ang mikropono bilang default. Nire-record ang tunog ng laro sa alinmang paraan."
+
+msgid "You can also turn it on later in Settings → Audio."
+msgstr "Mabubuksan mo rin ito mamaya sa Mga setting → Audio."
+
+msgid "What should do the recording?"
+msgstr "Ano ang gagamitin sa pag-record?"
+
+msgid "The graphics card is best: the game hardly notices."
+msgstr "Pinakamaganda ang graphics card: halos hindi ito mapapansin ng laro."
+
+msgid "Skip this step"
+msgstr "Laktawan ang hakbang na ito"
+
+msgid "Ready. Recording is done by: {}."
+msgstr "Handa na. Ang nagre-record: {}."
+
+msgid "The graphics card in this computer cannot record video right now. A newer driver may help."
+msgstr "Hindi makapag-record ng video ngayon ang graphics card sa computer na ito. Maaaring makatulong ang mas bagong driver."
+
+msgid "Checking the graphics card. This takes a few seconds."
+msgstr "Sinusuri ang graphics card. Ilang segundo lang ito."
+
+msgid "Check"
+msgstr "Suriin"
+
+msgid "Your first clip is saved"
+msgstr "Na-save na ang una mong clip"
+
+msgid "Save a test clip"
+msgstr "Mag-save ng pansubok na clip"
+
+msgid "Recording starts by itself when you start a game. A closed window hides next to the clock."
+msgstr "Kusang magsisimula ang pag-record kapag nagbukas ka ng laro. Nagtatago sa tabi ng orasan ang isinarang window."
+
+msgid "The test records a few seconds of what is on the screen now. You can delete the clip later."
+msgstr "Nire-record ng pagsubok ang ilang segundo ng nasa screen ngayon. Mabubura mo ang clip pagkatapos."
+
+msgid "Finish"
+msgstr "Tapusin"
+
+msgid "Skip the test"
+msgstr "Laktawan ang pagsubok"
+
+msgid "Recording starts when you press the button."
+msgstr "Magsisimula ang pag-record kapag pinindot mo ang button."
+
+msgid "Recording. A few more seconds."
+msgstr "Nagre-record. Ilang segundo pa."
+
+msgid "Now press {} or “Save clip”."
+msgstr "Ngayon, pindutin ang {} o ang “I-save ang clip”."
+
+msgid "Now press “Save clip”."
+msgstr "Ngayon, pindutin ang “I-save ang clip”."
+
+msgid "Saving."
+msgstr "Sine-save."
+
+msgid "The clip is in the library."
+msgstr "Nasa library na ang clip."
+
+msgid "Start the test"
+msgstr "Simulan ang pagsubok"
+
+msgid "Watch the clip"
+msgstr "Panoorin ang clip"
+
+msgid "Preparing the file. It is copied by itself."
+msgstr "Inihahanda ang file. Kusa itong makokopya."
+
+msgid "Recording unavailable"
+msgstr "Hindi available ang pag-record"
+
+msgid "Copy picture"
+msgstr "Kopyahin ang larawan"
+
+msgid "Copy link"
+msgstr "Kopyahin ang link"
+
+msgid "Upload and copy link"
+msgstr "I-upload at kopyahin ang link"
+
+msgid "On the disk"
+msgstr "Nasa disk"
+
+msgid "{now} of {all} s, {size}"
+msgstr "{now} ng {all} s, {size}"
+
+msgid "Saving the clip"
+msgstr "Sine-save ang clip"
+
+msgid "Selected: {items}"
+msgstr "Napili: {items}"
+
+msgid "All games"
+msgstr "Lahat ng laro"
+
+msgid "All time"
+msgstr "Lahat ng panahon"
+
+msgid "Today"
+msgstr "Ngayong araw"
+
+msgid "Last 7 days"
+msgstr "Huling 7 araw"
+
+msgid "Last 30 days"
+msgstr "Huling 30 araw"
+
+msgid "Oldest"
+msgstr "Pinakaluma"
+
+msgid "Longest"
+msgstr "Pinakamahaba"
+
+msgid "Largest"
+msgstr "Pinakamalaki"
+
+msgid "Picture copied. Paste it with Ctrl+V."
+msgstr "Nakopya ang larawan. I-paste ito gamit ang Ctrl+V."
+
+msgid "Clip saved: {title}"
+msgstr "Na-save ang clip: {title}"
+
+msgid "Link copied. Paste it in a chat."
+msgstr "Nakopya ang link. I-paste ito sa chat."
+
+msgid "Game detected: {game}"
+msgstr "Nakitang laro: {game}"
+
+msgid "Clip not saved: {why}"
+msgstr "Hindi na-save ang clip: {why}"
+
+msgid "Screenshot moved to the trash."
+msgstr "Inilipat sa basurahan ang screenshot."
+
+msgid "Clip moved to the trash."
+msgstr "Inilipat sa basurahan ang clip."
+
+msgid "Moved to the trash: {items}."
+msgstr "Inilipat sa basurahan: {items}."
+
+msgid "Recording stopped: {why}"
+msgstr "Huminto ang pag-record: {why}"
+
+msgid "Screenshot saved: {title}"
+msgstr "Na-save ang screenshot: {title}"
+
+msgid "Screenshot not saved: {why}"
+msgstr "Hindi na-save ang screenshot: {why}"
+
+msgid "Long recording started."
+msgstr "Nagsimula ang mahabang recording."
+
+msgid "Marker added: {time}."
+msgstr "Naidagdag ang marker: {time}."
+
+msgid "The recording ended, because the disk is running out of space."
+msgstr "Natapos ang recording dahil nauubusan na ng espasyo ang disk."
+
+msgid "Recording saved: {title}"
+msgstr "Na-save ang recording: {title}"
+
+msgid "File copied. Paste it in a chat with Ctrl+V."
+msgstr "Nakopya ang file. I-paste ito sa chat gamit ang Ctrl+V."
+
+msgid "See the details in MedalCraft"
+msgstr "Tingnan ang mga detalye sa MedalCraft"
+
+msgid "saves the last {seconds} s of the whole screen"
+msgstr "sine-save ang huling {seconds} s ng buong screen"
+
+msgid "saves the last {seconds} s"
+msgstr "sine-save ang huling {seconds} s"
+
+msgid "Recording is off"
+msgstr "Naka-off ang pag-record"
+
+msgid "Starting the recording…"
+msgstr "Sinisimulan ang pag-record…"
+
+msgid "Recording: {game}"
+msgstr "Nire-record: {game}"
+
+msgid "Recording is on"
+msgstr "Naka-on ang pag-record"
+
+msgid "Whole screen"
+msgstr "Buong screen"
+
+msgid "Recording the game"
+msgstr "Nire-record ang laro"
+
+msgid "Recording does not work"
+msgstr "Hindi gumagana ang pag-record"
+
+msgid "Clip saved, {time}"
+msgstr "Na-save ang clip, {time}"
+
+msgid "It is in the Library"
+msgstr "Nasa Library ito"
+
+msgid "Clip not saved"
+msgstr "Hindi na-save ang clip"
+
+msgid "Long recording started"
+msgstr "Nagsimula ang mahabang recording"
+
+msgid "Stop it in MedalCraft"
+msgstr "Itigil ito sa MedalCraft"
+
+msgid "stops the recording"
+msgstr "itinitigil ang recording"
+
+msgid "Long recording finished"
+msgstr "Tapos na ang mahabang recording"
+
+msgid "It will be in the Library"
+msgstr "Mapupunta ito sa Library"
+
+msgid "Long recording interrupted"
+msgstr "Naputol ang mahabang recording"
+
+msgid "Marker added"
+msgstr "Naidagdag ang marker"
+
+msgid "Marker not added"
+msgstr "Hindi naidagdag ang marker"
+
+msgid "Start a long recording first"
+msgstr "Magsimula muna ng mahabang recording"
+
+msgid "Long recording does not work"
+msgstr "Hindi gumagana ang mahabang recording"
+
+msgid "Screenshot saved"
+msgstr "Na-save ang screenshot"
+
+msgid "Screenshot not saved"
+msgstr "Hindi na-save ang screenshot"
+
+msgid "Is this a game? {program}"
+msgstr "Laro ba ito? {program}"
+
+msgid "Answer in MedalCraft"
+msgstr "Sumagot sa MedalCraft"
+
+msgid "The disk is running out of space"
+msgstr "Nauubusan na ng espasyo ang disk"
+
+msgid "Automatic"
+msgstr "Awtomatiko"
+
+msgid "Not saved: {why}"
+msgstr "Hindi na-save: {why}"
+
+msgid "The clip folder takes {size}."
+msgstr "Gumagamit ng {size} ang folder ng mga clip."
+
+msgid "Settings saved."
+msgstr "Na-save ang mga setting."
+
+msgid "Needs Windows 11 or Server 2022."
+msgstr "Kailangan ng Windows 11 o Server 2022."
+
+msgid "{display}, main"
+msgstr "{display}, pangunahin"
+
+msgid "Desktop"
+msgstr "Desktop"
+
+msgid "{n} clip"
+msgid_plural "{n} clips"
+msgstr[0] "{n} clip"
+msgstr[1] "{n} clip"
+
+msgid "{n} screenshot"
+msgid_plural "{n} screenshots"
+msgstr[0] "{n} screenshot"
+msgstr[1] "{n} screenshot"
+
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} item"
+msgstr[1] "{n} item"
+
+msgctxt "after"
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} araw"
+msgstr[1] "{n} araw"
+
+msgid "Free: {free} of {all}."
+msgstr "Libre: {free} ng {all}."
+
+msgid "New clips may not be saved."
+msgstr "Maaaring hindi ma-save ang mga bagong clip."
+
+msgid "Only {free} left on the disk."
+msgstr "{free} na lang ang natitira sa disk."
+
+msgid "With the current settings this is enough for about {minutes} min of recording."
+msgstr "Sa kasalukuyang mga setting, sapat ito para sa humigit-kumulang {minutes} minuto ng recording."
+
+msgid "With the current settings this is enough for about {hours} h of recording."
+msgstr "Sa kasalukuyang mga setting, sapat ito para sa humigit-kumulang {hours} oras ng recording."
+
+msgid "Clips in the trash are deleted permanently after {time}."
+msgstr "Buburahin nang tuluyan ang mga clip sa basurahan pagkalipas ng {time}."
+
+msgid "Clips in the trash stay on the disk until you delete them permanently."
+msgstr "Mananatili sa disk ang mga clip sa basurahan hanggang burahin mo ang mga ito nang tuluyan."
+
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] "{n} track"
+msgstr[1] "{n} track"
+
+msgid "The shortcut {hotkey} is used by another program."
+msgstr "Ginagamit ng ibang program ang shortcut na {hotkey}."
+
+msgid "The shortcut {hotkey} does not work: {why}"
+msgstr "Hindi gumagana ang shortcut na {hotkey}: {why}"
+
+msgid "The shortcut does not work: {why}"
+msgstr "Hindi gumagana ang shortcut: {why}"
+
+msgid "Yesterday"
+msgstr "Kahapon"
+
+msgctxt "date"
+msgid "{month} {day}"
+msgstr "{month} {day}"
+
+msgctxt "date"
+msgid "{month} {day}, {year}"
+msgstr "{month} {day}, {year}"
+
+msgctxt "date"
+msgid "January"
+msgstr "Enero"
+
+msgctxt "date"
+msgid "February"
+msgstr "Pebrero"
+
+msgctxt "date"
+msgid "March"
+msgstr "Marso"
+
+msgctxt "date"
+msgid "April"
+msgstr "Abril"
+
+msgctxt "date"
+msgid "May"
+msgstr "Mayo"
+
+msgctxt "date"
+msgid "June"
+msgstr "Hunyo"
+
+msgctxt "date"
+msgid "July"
+msgstr "Hulyo"
+
+msgctxt "date"
+msgid "August"
+msgstr "Agosto"
+
+msgctxt "date"
+msgid "September"
+msgstr "Setyembre"
+
+msgctxt "date"
+msgid "October"
+msgstr "Oktubre"
+
+msgctxt "date"
+msgid "November"
+msgstr "Nobyembre"
+
+msgctxt "date"
+msgid "December"
+msgstr "Disyembre"
+
+msgid "yesterday {time}"
+msgstr "kahapon {time}"
+
+msgctxt "short date"
+msgid "{month}/{day}/{year}"
+msgstr "{month}/{day}/{year}"
+
+msgid "The clip folder is unavailable. Check that the disk is connected."
+msgstr "Hindi available ang folder ng mga clip. Tingnan kung nakakonekta ang disk."
+
+msgid "There is not enough disk space."
+msgstr "Kulang ang espasyo sa disk."
+
+msgid "Recording did not start: {why}"
+msgstr "Hindi nagsimula ang pag-record: {why}"
+
+msgid "This clip is no longer in memory."
+msgstr "Wala na sa memory ang clip na ito."
+
+msgid "Recording without sound: {why}"
+msgstr "Nagre-record nang walang tunog: {why}"
+
+msgid "The disk or folder is unavailable."
+msgstr "Hindi available ang disk o folder."
+
+msgid "There is no picture to save. The game window may be minimized."
+msgstr "Walang larawang mase-save. Maaaring naka-minimize ang window ng laro."
+
+msgid "Nothing is being recorded now."
+msgstr "Walang nire-record ngayon."
+
+msgid "The file is damaged or has no video."
+msgstr "Sira ang file o wala itong video."
+
+msgid "This clip is no longer on the disk."
+msgstr "Wala na sa disk ang clip na ito."
+
+msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
+msgstr "Wala ang FFmpeg. Piliin ito sa Mga setting → Diagnostics."
+
+msgid "There is no access to the file or folder."
+msgstr "Walang access sa file o folder."
+
+msgid "The file is used by another program."
+msgstr "Ginagamit ng ibang program ang file."
+
+msgid "The disk is read-only."
+msgstr "Read-only ang disk."
+
+msgid "Not recording"
+msgstr "Hindi nagre-record"
+
+msgid "Waiting for a game"
+msgstr "Naghihintay ng laro"
+
+msgid "Starting the recording"
+msgstr "Sinisimulan ang pag-record"
+
+msgid "Stopping the recording"
+msgstr "Itinitigil ang pag-record"
+
+msgid "Recording does not work: {why}"
+msgstr "Hindi gumagana ang pag-record: {why}"
+
+msgid "{state}, long recording in progress"
+msgstr "{state}, may mahabang recording"
+
+msgid "Step {step} of {all}"
+msgstr "Hakbang {step} ng {all}"
+
+msgid "Start a game. {hotkey} saves its last moments."
+msgstr "Magbukas ng laro. Sine-save ng {hotkey} ang mga huling sandali nito."

@@ -1,0 +1,1310 @@
+msgid ""
+msgstr ""
+"Language: ko\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Account"
+msgstr "계정"
+
+msgid "Cancel"
+msgstr "취소"
+
+msgid "Try again"
+msgstr "다시 시도"
+
+msgid "Choose"
+msgstr "선택"
+
+msgid "Remove"
+msgstr "제거"
+
+msgid "Change"
+msgstr "변경"
+
+msgid "Save the file"
+msgstr "파일 저장"
+
+msgid "Home"
+msgstr "홈"
+
+msgid "Library"
+msgstr "라이브러리"
+
+msgid "Editor"
+msgstr "편집기"
+
+msgid "Friends"
+msgstr "친구"
+
+msgid "Settings"
+msgstr "설정"
+
+msgid "Game: {}"
+msgstr "게임: {}"
+
+msgid "This is not a game"
+msgstr "게임이 아닙니다"
+
+msgid "Buffer: {}"
+msgstr "버퍼: {}"
+
+msgid "Stop recording"
+msgstr "녹화 중지"
+
+msgid "Start recording"
+msgstr "녹화 시작"
+
+msgid "A long recording saves everything from start to stop. Clips work next to it."
+msgstr "긴 녹화는 시작부터 중지까지 모두 저장합니다. 클립도 함께 사용할 수 있습니다."
+
+msgid "Stop the long recording"
+msgstr "긴 녹화 중지"
+
+msgid "Start a long recording"
+msgstr "긴 녹화 시작"
+
+msgid "Take a screenshot"
+msgstr "스크린샷 찍기"
+
+msgid "Notifications"
+msgstr "알림"
+
+msgid "Nothing new."
+msgstr "새로운 알림이 없습니다."
+
+msgid "Back"
+msgstr "뒤로"
+
+msgid "Forward"
+msgstr "앞으로"
+
+msgid "Recording problem"
+msgstr "녹화 문제"
+
+msgctxt "state"
+msgid "Recording"
+msgstr "녹화 중"
+
+msgid "Long recording"
+msgstr "긴 녹화"
+
+msgid "Search clips and games"
+msgstr "클립 및 게임 검색"
+
+msgid "Search"
+msgstr "검색"
+
+msgid "New clip"
+msgstr "새 클립"
+
+msgid "Copy with a size limit"
+msgstr "크기를 제한하여 복사"
+
+msgid "Copy as a GIF"
+msgstr "GIF로 복사"
+
+msgid "Rename"
+msgstr "이름 바꾸기"
+
+msgid "Add to an album"
+msgstr "앨범에 추가"
+
+msgid "New album"
+msgstr "새 앨범"
+
+msgid "Delete the album?"
+msgstr "앨범을 삭제할까요?"
+
+msgid "Delete permanently?"
+msgstr "영구적으로 삭제할까요?"
+
+msgid "MedalCraft keeps running"
+msgstr "MedalCraft가 계속 실행됩니다"
+
+msgid "Empty the trash?"
+msgstr "휴지통을 비울까요?"
+
+msgid "The window hides in the system tray, next to the clock. The shortcut still saves clips, and a click on the icon brings the window back. You can change this in Settings → App."
+msgstr "창은 시계 옆 시스템 트레이로 숨겨집니다. 단축키는 계속 클립을 저장하며, 아이콘을 클릭하면 창이 다시 열립니다. 설정 → 앱에서 바꿀 수 있습니다."
+
+msgid "Name"
+msgstr "이름"
+
+msgid "Quit the program"
+msgstr "프로그램 종료"
+
+msgid "Hide the window"
+msgstr "창 숨기기"
+
+msgid "Done"
+msgstr "완료"
+
+msgid "Create"
+msgstr "만들기"
+
+msgid "Copy"
+msgstr "복사"
+
+msgid "Delete"
+msgstr "삭제"
+
+msgid "Save"
+msgstr "저장"
+
+msgid "Is “{}” a game?"
+msgstr "“{}”은(는) 게임인가요?"
+
+msgid "{} looks like a game. Recording starts when you answer “Yes”."
+msgstr "{}은(는) 게임으로 보입니다. “예”라고 답하면 녹화가 시작됩니다."
+
+msgid "Yes, it is a game"
+msgstr "예, 게임입니다"
+
+msgid "No"
+msgstr "아니요"
+
+msgid "Answer later"
+msgstr "나중에 답하기"
+
+msgid "Report a problem"
+msgstr "문제 신고"
+
+msgid "Show"
+msgstr "표시"
+
+msgid "Trim"
+msgstr "길이 줄이기"
+
+msgid "Close the notification"
+msgstr "알림 닫기"
+
+msgid "File"
+msgstr "파일"
+
+msgid "Problem"
+msgstr "문제"
+
+msgid "Saved clips will appear here."
+msgstr "저장한 클립이 여기에 표시됩니다."
+
+msgid "Open the library"
+msgstr "라이브러리 열기"
+
+msgid "Recent clips"
+msgstr "최근 클립"
+
+msgid "No clips yet"
+msgstr "아직 클립이 없습니다"
+
+msgid "During a game use the button in the top bar, and the last moments are saved as a clip."
+msgstr "게임 중에 상단 막대의 버튼을 누르면 마지막 순간이 클립으로 저장됩니다."
+
+msgid "During a game press {}, and the last moments are saved as a clip."
+msgstr "게임 중에 {}을(를) 누르면 마지막 순간이 클립으로 저장됩니다."
+
+msgid "All"
+msgstr "전체"
+
+msgid "Clips"
+msgstr "클립"
+
+msgid "Import a video"
+msgstr "동영상 가져오기"
+
+msgid "Game"
+msgstr "게임"
+
+msgid "Voice chat"
+msgstr "음성 채팅"
+
+msgid "Microphone"
+msgstr "마이크"
+
+msgid "Start"
+msgstr "시작"
+
+msgid "End"
+msgstr "끝"
+
+msgid "Audio"
+msgstr "오디오"
+
+msgid "Mute"
+msgstr "음소거"
+
+msgid "Speed"
+msgstr "속도"
+
+msgid "Whole clip"
+msgstr "전체 클립"
+
+msgid "Crop"
+msgstr "자르기"
+
+msgid "Original"
+msgstr "원본"
+
+msgid "Text"
+msgstr "텍스트"
+
+msgid "Add text"
+msgstr "텍스트 추가"
+
+msgid "Size"
+msgstr "크기"
+
+msgid "Filters"
+msgstr "필터"
+
+msgid "No filter"
+msgstr "필터 없음"
+
+msgid "Brightness"
+msgstr "밝기"
+
+msgid "Contrast"
+msgstr "대비"
+
+msgid "Saturation"
+msgstr "채도"
+
+msgid "Start here"
+msgstr "여기서 시작"
+
+msgid "End here"
+msgstr "여기서 끝"
+
+msgid "Go back"
+msgstr "돌아가기"
+
+msgid "Undo, Ctrl+Z"
+msgstr "실행 취소, Ctrl+Z"
+
+msgid "Redo, Ctrl+Y"
+msgstr "다시 실행, Ctrl+Y"
+
+msgid "Save as a new clip"
+msgstr "새 클립으로 저장"
+
+msgid "The original stays unchanged"
+msgstr "원본은 그대로 유지됩니다"
+
+msgid "No limit"
+msgstr "한도 없음"
+
+msgid "Trim the clip"
+msgstr "클립 길이 줄이기"
+
+msgid "Length"
+msgstr "길이"
+
+msgid "Edited"
+msgstr "편집됨"
+
+msgid "Draft"
+msgstr "초안"
+
+msgid "Restore"
+msgstr "복원"
+
+msgid "Delete permanently"
+msgstr "영구 삭제"
+
+msgid "Remove from favorites"
+msgstr "즐겨찾기에서 제거"
+
+msgid "Add to favorites"
+msgstr "즐겨찾기에 추가"
+
+msgid "Show in folder"
+msgstr "폴더에서 보기"
+
+msgid "Open in another program"
+msgstr "다른 프로그램에서 열기"
+
+msgid "Move to trash"
+msgstr "휴지통으로 이동"
+
+msgid "Play"
+msgstr "재생"
+
+msgid "Edit"
+msgstr "편집"
+
+msgctxt "clip"
+msgid "Recording"
+msgstr "녹화"
+
+msgctxt "clip"
+msgid "Screenshot"
+msgstr "스크린샷"
+
+msgid "More"
+msgstr "더 보기"
+
+msgid "Screenshot"
+msgstr "스크린샷"
+
+msgid "Long recordings"
+msgstr "긴 녹화"
+
+msgid "Screenshots"
+msgstr "스크린샷"
+
+msgid "Drafts"
+msgstr "초안"
+
+msgid "Trash"
+msgstr "휴지통"
+
+msgid "Collections"
+msgstr "모음"
+
+msgid "Favorites"
+msgstr "즐겨찾기"
+
+msgid "Clips take {}"
+msgstr "클립 사용 공간: {}"
+
+msgid "Open the clip folder"
+msgstr "클립 폴더 열기"
+
+msgid "Clear"
+msgstr "지우기"
+
+msgid "Empty the trash"
+msgstr "휴지통 비우기"
+
+msgid "Grid"
+msgstr "격자"
+
+msgid "List"
+msgstr "목록"
+
+msgid "The clip folder is unavailable"
+msgstr "클립 폴더를 사용할 수 없습니다"
+
+msgid "Check that the disk is connected. The clips appear by themselves once the folder is back."
+msgstr "디스크가 연결되어 있는지 확인하세요. 폴더를 다시 사용할 수 있게 되면 클립이 자동으로 나타납니다."
+
+msgid "Storage settings"
+msgstr "저장 공간 설정"
+
+msgid "Nothing matches"
+msgstr "일치하는 항목이 없습니다"
+
+msgid "The trash is empty"
+msgstr "휴지통이 비어 있습니다"
+
+msgid "Empty"
+msgstr "비어 있음"
+
+msgid "Change the filters or the search words."
+msgstr "필터나 검색어를 바꿔 보세요."
+
+msgid "Deleted clips go here."
+msgstr "삭제한 클립은 여기로 옵니다."
+
+msgid "Clear the filters"
+msgstr "필터 지우기"
+
+msgid "Marker {}"
+msgstr "마커 {}"
+
+msgid "Previous marker, P"
+msgstr "이전 마커, P"
+
+msgid "Next marker, N"
+msgstr "다음 마커, N"
+
+msgid "Add a marker"
+msgstr "마커 추가"
+
+msgid "Unmute, M"
+msgstr "음소거 해제, M"
+
+msgid "Mute, M"
+msgstr "음소거, M"
+
+msgid "Volume"
+msgstr "음량"
+
+msgid "Exit full screen, F"
+msgstr "전체 화면 종료, F"
+
+msgid "Full screen, F"
+msgstr "전체 화면, F"
+
+msgid "Full screen"
+msgstr "전체 화면"
+
+msgid "Copy file"
+msgstr "파일 복사"
+
+msgid "Press a shortcut, Esc cancels"
+msgstr "단축키를 누르세요. Esc를 누르면 취소됩니다"
+
+msgid "No shortcut"
+msgstr "단축키 없음"
+
+msgid "Remove the shortcut"
+msgstr "단축키 제거"
+
+msgid "Used disk space."
+msgstr "사용한 디스크 공간입니다."
+
+msgid "Add"
+msgstr "추가"
+
+msgid "Recording"
+msgstr "녹화"
+
+msgid "Games"
+msgstr "게임"
+
+msgid "Shortcuts and length"
+msgstr "단축키 및 길이"
+
+msgid "Storage"
+msgstr "저장 공간"
+
+msgid "App"
+msgstr "앱"
+
+msgid "Diagnostics"
+msgstr "진단"
+
+msgid "When and what to record"
+msgstr "언제 무엇을 녹화할지"
+
+msgid "Mode"
+msgstr "모드"
+
+msgid "The buffer works only while recording is on."
+msgstr "버퍼는 녹화가 켜져 있을 때만 작동합니다."
+
+msgid "While a game runs"
+msgstr "게임이 실행 중일 때"
+
+msgid "Always"
+msgstr "항상"
+
+msgid "Manually"
+msgstr "수동"
+
+msgid "Picture source"
+msgstr "화면 소스"
+
+msgid "The game window leaves out other apps and notifications. When no game runs, the whole screen is recorded."
+msgstr "게임 창을 선택하면 다른 앱과 알림은 녹화되지 않습니다. 실행 중인 게임이 없으면 전체 화면을 녹화합니다."
+
+msgid "Game window"
+msgstr "게임 창"
+
+msgid "Monitor"
+msgstr "모니터"
+
+msgid "Mouse cursor"
+msgstr "마우스 커서"
+
+msgid "Visible in the recording."
+msgstr "녹화에 표시됩니다."
+
+msgid "Quality"
+msgstr "품질"
+
+msgid "Resolution"
+msgstr "해상도"
+
+msgid "The picture is never enlarged beyond the size of the screen."
+msgstr "화면 크기보다 크게 확대하지 않습니다."
+
+msgid "Native"
+msgstr "기본 해상도"
+
+msgid "Custom"
+msgstr "사용자 지정"
+
+msgid "Frames per second"
+msgstr "초당 프레임 수"
+
+msgid "fps"
+msgstr "fps"
+
+msgid "Codec"
+msgstr "코덱"
+
+msgid "HEVC makes smaller files, but not every browser can play it."
+msgstr "HEVC는 파일이 더 작지만 모든 브라우저에서 재생되지는 않습니다."
+
+msgid "Bitrate"
+msgstr "비트레이트"
+
+msgid "More means a better picture and a larger file."
+msgstr "높을수록 화질이 좋아지고 파일이 커집니다."
+
+msgid "Encoder"
+msgstr "인코더"
+
+msgid "Automatic picks the first one that works on the graphics card."
+msgstr "“자동”은 그래픽 카드에서 작동하는 첫 번째 인코더를 선택합니다."
+
+msgid "Processor as a fallback"
+msgstr "프로세서를 예비로 사용"
+
+msgid "For when the graphics card cannot encode video. It loads the processor while you play."
+msgstr "그래픽 카드가 동영상을 인코딩할 수 없을 때 사용합니다. 게임하는 동안 프로세서에 부하를 줍니다."
+
+msgid "MedalCraft recognizes most games by itself. Changes on this page work at once."
+msgstr "MedalCraft는 대부분의 게임을 스스로 인식합니다. 이 페이지의 변경 사항은 바로 적용됩니다."
+
+msgid "Running now"
+msgstr "현재 실행 중"
+
+msgid "Is this a game?"
+msgstr "게임인가요?"
+
+msgid "Added games"
+msgstr "추가한 게임"
+
+msgid "None. Add a game that MedalCraft did not recognize."
+msgstr "없음. MedalCraft가 인식하지 못한 게임을 추가하세요."
+
+msgid "Ignored programs"
+msgstr "무시하는 프로그램"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
+msgstr "없음. MedalCraft가 일반 프로그램을 게임으로 잘못 인식하면 녹화 메뉴에서 “게임이 아닙니다”를 선택하세요."
+
+msgid "In the recording"
+msgstr "녹화에 포함할 소리"
+
+msgid "Game sound"
+msgstr "게임 소리"
+
+msgid "“Game only” leaves out music and other programs."
+msgstr "“게임만”은 음악과 다른 프로그램의 소리를 제외합니다."
+
+msgid "Whole system"
+msgstr "전체 시스템"
+
+msgid "Game only"
+msgstr "게임만"
+
+msgid "Off"
+msgstr "끔"
+
+msgid "It will not be in the recording."
+msgstr "녹화에 포함되지 않습니다."
+
+msgid "Voices from Discord go to a separate track and are not in the game sound."
+msgstr "Discord의 목소리는 별도 트랙에 들어가며 게임 소리에는 포함되지 않습니다."
+
+msgctxt "voice"
+msgid "Separate"
+msgstr "별도로"
+
+msgid "With the game"
+msgstr "게임과 함께"
+
+msgctxt "voice"
+msgid "Off"
+msgstr "끔"
+
+msgid "Recorded on its own track, so you can set its volume in the editor."
+msgstr "별도 트랙에 녹음되므로 편집기에서 음량을 조절할 수 있습니다."
+
+msgid "Noise reduction"
+msgstr "소음 억제"
+
+msgid "Reduces the noise of fans and the keyboard. It works only on the microphone."
+msgstr "팬과 키보드 소음을 줄입니다. 마이크에만 적용됩니다."
+
+msgid "Microphone test"
+msgstr "마이크 테스트"
+
+msgid "One track in the file"
+msgstr "파일에 트랙 하나만 사용"
+
+msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
+msgstr "저장할 때 게임, 음성 채팅, 마이크 소리를 합칩니다. 나중에 분리할 수 없습니다."
+
+msgid "Voice chat programs"
+msgstr "음성 채팅 프로그램"
+
+msgid "Their sound is the voice chat. Changes to this list work at once."
+msgstr "이 프로그램의 소리를 음성 채팅으로 처리합니다. 이 목록의 변경 사항은 바로 적용됩니다."
+
+msgid "Save sound"
+msgstr "저장 소리"
+
+msgid "Sound after a clip is saved"
+msgstr "클립을 저장한 뒤 나는 소리"
+
+msgid "Volume of the sound"
+msgstr "소리 크기"
+
+msgid "Listen"
+msgstr "듣기"
+
+msgid "Save clip"
+msgstr "클립 저장"
+
+msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
+msgstr "다른 곳에서 이미 사용 중인 경우 등으로 시스템이 키를 지정하지 않았습니다. 다른 키를 선택하세요."
+
+msgid "Works also while the game is in front. Click the box and press a new shortcut."
+msgstr "게임이 앞에 있을 때도 작동합니다. 입력란을 클릭하고 새 단축키를 누르세요."
+
+msgid "Shortcut for saving a clip"
+msgstr "클립 저장 단축키"
+
+msgid "Starts and stops a recording with no length limit."
+msgstr "길이 제한 없는 녹화를 시작하고 중지합니다."
+
+msgid "Shortcut for a long recording"
+msgstr "긴 녹화 단축키"
+
+msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
+msgstr "녹화 중이 아닐 때도 전체 해상도의 PNG 이미지를 저장합니다."
+
+msgid "Shortcut for a screenshot"
+msgstr "스크린샷 단축키"
+
+msgid "Marker"
+msgstr "마커"
+
+msgid "Marks a moment in a long recording. Later you can jump to it with one click."
+msgstr "긴 녹화에서 순간을 표시합니다. 나중에 클릭 한 번으로 이동할 수 있습니다."
+
+msgid "Shortcut for a marker"
+msgstr "마커 단축키"
+
+msgid "Replay buffer"
+msgstr "리플레이 버퍼"
+
+msgid "How far back a clip can reach. A longer one takes more memory."
+msgstr "클립이 얼마나 앞의 순간까지 담을 수 있는지 정합니다. 길수록 메모리를 더 많이 씁니다."
+
+msgid "s"
+msgstr "초"
+
+msgid "Clip length"
+msgstr "클립 길이"
+
+msgid "The shortcut saves this many last seconds, but no more than the buffer."
+msgstr "단축키가 저장하는 마지막 시간(초)입니다. 버퍼보다 길 수 없습니다."
+
+msgid "Clip folder"
+msgstr "클립 폴더"
+
+msgid "Open"
+msgstr "열기"
+
+msgid "Default folder"
+msgstr "기본 폴더"
+
+msgid "Goes back to the Videos folder. The clips in the current folder stay where they are."
+msgstr "동영상 폴더로 되돌립니다. 현재 폴더의 클립은 그대로 남습니다."
+
+msgid "The new folder works after the app is restarted."
+msgstr "새 폴더는 앱을 다시 시작한 뒤에 적용됩니다."
+
+msgid "Limit and clean-up"
+msgstr "한도 및 정리"
+
+msgid "Space limit for clips"
+msgstr "클립 공간 한도"
+
+msgid "Counts everything in the library, without the trash and the work files."
+msgstr "휴지통과 작업 파일을 제외한 라이브러리의 모든 항목을 계산합니다."
+
+msgid "You get a warning when it is exceeded. Clips do not disappear by themselves."
+msgstr "한도를 넘으면 경고가 표시됩니다. 클립이 저절로 사라지지는 않습니다."
+
+msgid "Clean up automatically"
+msgstr "자동으로 정리"
+
+msgid "The oldest clips above the limit go to the trash, and the trash empties after a time. Favorites, clips in albums, drafts, clips from the last hour and files not made by the app stay."
+msgstr "한도를 넘은 가장 오래된 클립은 휴지통으로 이동하고, 휴지통은 일정 기간 후 비워집니다. 즐겨찾기, 앨범의 클립, 초안, 최근 한 시간의 클립, 앱이 만들지 않은 파일은 남습니다."
+
+msgid "Delete from the trash permanently after"
+msgstr "휴지통에서 영구 삭제하기까지의 기간"
+
+msgid "Largest files"
+msgstr "가장 큰 파일"
+
+msgid "By game"
+msgstr "게임별"
+
+msgid "Work files"
+msgstr "작업 파일"
+
+msgid "Clips prepared for copying"
+msgstr "복사용으로 준비된 클립"
+
+msgid "There are none now. They are made when you copy an edited clip."
+msgstr "지금은 없습니다. 편집한 클립을 복사할 때 만들어집니다."
+
+msgid "Closing the window"
+msgstr "창을 닫을 때"
+
+msgid "Quits the program, together with recording and the shortcut."
+msgstr "녹화와 단축키를 포함해 프로그램을 종료합니다."
+
+msgid "Recording and the shortcut keep working. Open the window from the icon next to the clock."
+msgstr "녹화와 단축키는 계속 작동합니다. 시계 옆 아이콘으로 창을 여세요."
+
+msgid "To the tray"
+msgstr "트레이로 숨기기"
+
+msgid "Quit"
+msgstr "종료"
+
+msgid "Language"
+msgstr "언어"
+
+msgid "Changes at once. Texts without a translation are in English."
+msgstr "바로 바뀝니다. 번역이 없는 텍스트는 영어로 표시됩니다."
+
+msgid "In-game overlay"
+msgstr "게임 내 오버레이"
+
+msgid "A card with the name of the detected game, the shortcut and a confirmation of the save. It is not in the recording. A game in exclusive full screen may cover it: then switch the game to a borderless window or keep the save sound on."
+msgstr "감지된 게임의 이름, 단축키, 저장 확인을 보여 주는 카드입니다. 녹화에는 나오지 않습니다. 전용 전체 화면 게임은 카드를 가릴 수 있습니다. 그럴 때는 게임을 테두리 없는 창으로 바꾸거나 저장 소리를 켜 두세요."
+
+msgid "Overlay position"
+msgstr "오버레이 위치"
+
+msgid "Top left"
+msgstr "왼쪽 위"
+
+msgid "Top"
+msgstr "위"
+
+msgid "Top right"
+msgstr "오른쪽 위"
+
+msgid "Bottom left"
+msgstr "왼쪽 아래"
+
+msgid "Bottom"
+msgstr "아래"
+
+msgid "Bottom right"
+msgstr "오른쪽 아래"
+
+msgid "Start with the system"
+msgstr "시스템과 함께 시작"
+
+msgid "After you sign in, MedalCraft waits for a game in the tray, without a window."
+msgstr "로그인하면 MedalCraft가 창 없이 트레이에서 게임을 기다립니다."
+
+msgid "Choose a file"
+msgstr "파일 선택"
+
+msgid "Unsaved changes"
+msgstr "저장하지 않은 변경 사항"
+
+msgid "Discard"
+msgstr "변경 취소"
+
+msgid "Save changes"
+msgstr "변경 사항 저장"
+
+msgid "Date"
+msgstr "날짜"
+
+msgid "Status"
+msgstr "상태"
+
+msgid "Newest"
+msgstr "최신순"
+
+msgid "Default"
+msgstr "기본값"
+
+msgid "FFmpeg is missing"
+msgstr "FFmpeg이 없습니다"
+
+msgid "Next"
+msgstr "다음"
+
+msgid "Skip all"
+msgstr "모두 건너뛰기"
+
+msgid "Where should clips be saved?"
+msgstr "클립을 어디에 저장할까요?"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you press the shortcut. The files stay on this computer."
+msgstr "MedalCraft는 게임의 마지막 몇 분을 메모리에 보관하고, 단축키를 누르면 클립으로 저장합니다. 파일은 이 컴퓨터에 남습니다."
+
+msgid "How do you want to save a clip?"
+msgstr "클립을 어떻게 저장할까요?"
+
+msgid "Press this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "멋진 순간 직후 게임에서 이 단축키를 누르세요. 바꾸려면 입력란을 클릭하세요."
+
+msgid "Saves the last {} s of the game."
+msgstr "게임의 마지막 {}초를 저장합니다."
+
+msgid "Record your voice?"
+msgstr "내 목소리도 녹음할까요?"
+
+msgid "The microphone is off by default. The game sound is recorded either way."
+msgstr "마이크는 기본적으로 꺼져 있습니다. 게임 소리는 어느 쪽이든 녹음됩니다."
+
+msgid "You can also turn it on later in Settings → Audio."
+msgstr "나중에 설정 → 오디오에서 켤 수도 있습니다."
+
+msgid "What should do the recording?"
+msgstr "무엇으로 녹화할까요?"
+
+msgid "The graphics card is best: the game hardly notices."
+msgstr "그래픽 카드가 가장 좋습니다. 게임에 거의 영향을 주지 않습니다."
+
+msgid "Skip this step"
+msgstr "이 단계 건너뛰기"
+
+msgid "Ready. Recording is done by: {}."
+msgstr "준비되었습니다. 녹화에 사용: {}."
+
+msgid "The graphics card in this computer cannot record video right now. A newer driver may help."
+msgstr "이 컴퓨터의 그래픽 카드로는 지금 동영상을 녹화할 수 없습니다. 최신 드라이버가 도움이 될 수 있습니다."
+
+msgid "Checking the graphics card. This takes a few seconds."
+msgstr "그래픽 카드를 확인하고 있습니다. 몇 초 정도 걸립니다."
+
+msgid "Check"
+msgstr "확인"
+
+msgid "Your first clip is saved"
+msgstr "첫 클립을 저장했습니다"
+
+msgid "Save a test clip"
+msgstr "시험 클립 저장"
+
+msgid "Recording starts by itself when you start a game. A closed window hides next to the clock."
+msgstr "게임을 시작하면 녹화가 자동으로 시작됩니다. 닫은 창은 시계 옆에 숨겨집니다."
+
+msgid "The test records a few seconds of what is on the screen now. You can delete the clip later."
+msgstr "지금 화면에 보이는 내용을 몇 초간 시험 녹화합니다. 클립은 나중에 삭제할 수 있습니다."
+
+msgid "Finish"
+msgstr "마침"
+
+msgid "Skip the test"
+msgstr "시험 건너뛰기"
+
+msgid "Recording starts when you press the button."
+msgstr "버튼을 누르면 녹화가 시작됩니다."
+
+msgid "Recording. A few more seconds."
+msgstr "녹화 중입니다. 몇 초만 더 기다려 주세요."
+
+msgid "Now press {} or “Save clip”."
+msgstr "이제 {} 또는 “클립 저장”을 누르세요."
+
+msgid "Now press “Save clip”."
+msgstr "이제 “클립 저장”을 누르세요."
+
+msgid "Saving."
+msgstr "저장 중입니다."
+
+msgid "The clip is in the library."
+msgstr "클립이 라이브러리에 있습니다."
+
+msgid "Start the test"
+msgstr "시험 시작"
+
+msgid "Watch the clip"
+msgstr "클립 보기"
+
+msgid "Preparing the file. It is copied by itself."
+msgstr "파일을 준비하고 있습니다. 준비되면 자동으로 복사됩니다."
+
+msgid "Recording unavailable"
+msgstr "녹화를 사용할 수 없음"
+
+msgid "Copy picture"
+msgstr "이미지 복사"
+
+msgid "Copy link"
+msgstr "링크 복사"
+
+msgid "Upload and copy link"
+msgstr "업로드하고 링크 복사"
+
+msgid "On the disk"
+msgstr "디스크에 있음"
+
+msgid "{now} of {all} s, {size}"
+msgstr "{now} / {all}초, {size}"
+
+msgid "Saving the clip"
+msgstr "클립 저장 중"
+
+msgid "Selected: {items}"
+msgstr "선택됨: {items}"
+
+msgid "All games"
+msgstr "모든 게임"
+
+msgid "All time"
+msgstr "전체 기간"
+
+msgid "Today"
+msgstr "오늘"
+
+msgid "Last 7 days"
+msgstr "지난 7일"
+
+msgid "Last 30 days"
+msgstr "지난 30일"
+
+msgid "Oldest"
+msgstr "오래된순"
+
+msgid "Longest"
+msgstr "긴 순"
+
+msgid "Largest"
+msgstr "큰 순"
+
+msgid "Picture copied. Paste it with Ctrl+V."
+msgstr "이미지를 복사했습니다. Ctrl+V로 붙여 넣으세요."
+
+msgid "Clip saved: {title}"
+msgstr "클립 저장됨: {title}"
+
+msgid "Link copied. Paste it in a chat."
+msgstr "링크를 복사했습니다. 채팅에 붙여 넣으세요."
+
+msgid "Game detected: {game}"
+msgstr "게임 감지됨: {game}"
+
+msgid "Clip not saved: {why}"
+msgstr "클립을 저장하지 못했습니다: {why}"
+
+msgid "Screenshot moved to the trash."
+msgstr "스크린샷을 휴지통으로 옮겼습니다."
+
+msgid "Clip moved to the trash."
+msgstr "클립을 휴지통으로 옮겼습니다."
+
+msgid "Moved to the trash: {items}."
+msgstr "휴지통으로 옮김: {items}."
+
+msgid "Recording stopped: {why}"
+msgstr "녹화가 중지되었습니다: {why}"
+
+msgid "Screenshot saved: {title}"
+msgstr "스크린샷 저장됨: {title}"
+
+msgid "Screenshot not saved: {why}"
+msgstr "스크린샷을 저장하지 못했습니다: {why}"
+
+msgid "Long recording started."
+msgstr "긴 녹화를 시작했습니다."
+
+msgid "Marker added: {time}."
+msgstr "마커 추가됨: {time}."
+
+msgid "The recording ended, because the disk is running out of space."
+msgstr "디스크 공간이 부족해져 녹화를 종료했습니다."
+
+msgid "Recording saved: {title}"
+msgstr "녹화 저장됨: {title}"
+
+msgid "File copied. Paste it in a chat with Ctrl+V."
+msgstr "파일을 복사했습니다. Ctrl+V로 채팅에 붙여 넣으세요."
+
+msgid "See the details in MedalCraft"
+msgstr "자세한 내용은 MedalCraft에서 확인하세요"
+
+msgid "saves the last {seconds} s of the whole screen"
+msgstr "전체 화면의 마지막 {seconds}초를 저장"
+
+msgid "saves the last {seconds} s"
+msgstr "마지막 {seconds}초를 저장"
+
+msgid "Recording is off"
+msgstr "녹화가 꺼져 있습니다"
+
+msgid "Starting the recording…"
+msgstr "녹화 시작 중…"
+
+msgid "Recording: {game}"
+msgstr "녹화 중: {game}"
+
+msgid "Recording is on"
+msgstr "녹화 켜짐"
+
+msgid "Whole screen"
+msgstr "전체 화면"
+
+msgid "Recording the game"
+msgstr "게임 녹화 중"
+
+msgid "Recording does not work"
+msgstr "녹화가 작동하지 않습니다"
+
+msgid "Clip saved, {time}"
+msgstr "클립 저장됨, {time}"
+
+msgid "It is in the Library"
+msgstr "라이브러리에 있습니다"
+
+msgid "Clip not saved"
+msgstr "클립을 저장하지 못했습니다"
+
+msgid "Long recording started"
+msgstr "긴 녹화 시작됨"
+
+msgid "Stop it in MedalCraft"
+msgstr "MedalCraft에서 중지하세요"
+
+msgid "stops the recording"
+msgstr "녹화를 중지"
+
+msgid "Long recording finished"
+msgstr "긴 녹화 완료"
+
+msgid "It will be in the Library"
+msgstr "곧 라이브러리에 표시됩니다"
+
+msgid "Long recording interrupted"
+msgstr "긴 녹화가 중단되었습니다"
+
+msgid "Marker added"
+msgstr "마커 추가됨"
+
+msgid "Marker not added"
+msgstr "마커를 추가하지 못했습니다"
+
+msgid "Start a long recording first"
+msgstr "먼저 긴 녹화를 시작하세요"
+
+msgid "Long recording does not work"
+msgstr "긴 녹화가 작동하지 않습니다"
+
+msgid "Screenshot saved"
+msgstr "스크린샷 저장됨"
+
+msgid "Screenshot not saved"
+msgstr "스크린샷을 저장하지 못했습니다"
+
+msgid "Is this a game? {program}"
+msgstr "게임인가요? {program}"
+
+msgid "Answer in MedalCraft"
+msgstr "MedalCraft에서 답해 주세요"
+
+msgid "The disk is running out of space"
+msgstr "디스크 공간이 얼마 남지 않았습니다"
+
+msgid "Automatic"
+msgstr "자동"
+
+msgid "Not saved: {why}"
+msgstr "저장하지 못했습니다: {why}"
+
+msgid "The clip folder takes {size}."
+msgstr "클립 폴더가 {size}를 사용합니다."
+
+msgid "Settings saved."
+msgstr "설정을 저장했습니다."
+
+msgid "Needs Windows 11 or Server 2022."
+msgstr "Windows 11 또는 Server 2022가 필요합니다."
+
+msgid "{display}, main"
+msgstr "{display}, 주 모니터"
+
+msgid "Desktop"
+msgstr "데스크톱"
+
+msgid "{n} clip"
+msgid_plural "{n} clips"
+msgstr[0] "클립 {n}개"
+
+msgid "{n} screenshot"
+msgid_plural "{n} screenshots"
+msgstr[0] "스크린샷 {n}개"
+
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "항목 {n}개"
+
+msgctxt "after"
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n}일"
+
+msgid "Free: {free} of {all}."
+msgstr "남은 공간: {free} / {all}."
+
+msgid "New clips may not be saved."
+msgstr "새 클립이 저장되지 않을 수 있습니다."
+
+msgid "Only {free} left on the disk."
+msgstr "디스크에 {free}만 남았습니다."
+
+msgid "With the current settings this is enough for about {minutes} min of recording."
+msgstr "현재 설정으로 약 {minutes}분 녹화할 수 있습니다."
+
+msgid "With the current settings this is enough for about {hours} h of recording."
+msgstr "현재 설정으로 약 {hours}시간 녹화할 수 있습니다."
+
+msgid "Clips in the trash are deleted permanently after {time}."
+msgstr "휴지통의 클립은 {time} 후 영구적으로 삭제됩니다."
+
+msgid "Clips in the trash stay on the disk until you delete them permanently."
+msgstr "휴지통의 클립은 영구적으로 삭제할 때까지 디스크에 남아 있습니다."
+
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] "트랙 {n}개"
+
+msgid "The shortcut {hotkey} is used by another program."
+msgstr "다른 프로그램이 단축키 {hotkey}을(를) 사용하고 있습니다."
+
+msgid "The shortcut {hotkey} does not work: {why}"
+msgstr "단축키 {hotkey}이(가) 작동하지 않습니다: {why}"
+
+msgid "The shortcut does not work: {why}"
+msgstr "단축키가 작동하지 않습니다: {why}"
+
+msgid "Yesterday"
+msgstr "어제"
+
+msgctxt "date"
+msgid "{month} {day}"
+msgstr "{month} {day}일"
+
+msgctxt "date"
+msgid "{month} {day}, {year}"
+msgstr "{year}년 {month} {day}일"
+
+msgctxt "date"
+msgid "January"
+msgstr "1월"
+
+msgctxt "date"
+msgid "February"
+msgstr "2월"
+
+msgctxt "date"
+msgid "March"
+msgstr "3월"
+
+msgctxt "date"
+msgid "April"
+msgstr "4월"
+
+msgctxt "date"
+msgid "May"
+msgstr "5월"
+
+msgctxt "date"
+msgid "June"
+msgstr "6월"
+
+msgctxt "date"
+msgid "July"
+msgstr "7월"
+
+msgctxt "date"
+msgid "August"
+msgstr "8월"
+
+msgctxt "date"
+msgid "September"
+msgstr "9월"
+
+msgctxt "date"
+msgid "October"
+msgstr "10월"
+
+msgctxt "date"
+msgid "November"
+msgstr "11월"
+
+msgctxt "date"
+msgid "December"
+msgstr "12월"
+
+msgid "yesterday {time}"
+msgstr "어제 {time}"
+
+msgctxt "short date"
+msgid "{month}/{day}/{year}"
+msgstr "{year}. {month}. {day}."
+
+msgid "The clip folder is unavailable. Check that the disk is connected."
+msgstr "클립 폴더를 사용할 수 없습니다. 디스크가 연결되어 있는지 확인하세요."
+
+msgid "There is not enough disk space."
+msgstr "디스크 공간이 부족합니다."
+
+msgid "Recording did not start: {why}"
+msgstr "녹화를 시작하지 못했습니다: {why}"
+
+msgid "This clip is no longer in memory."
+msgstr "이 클립은 더 이상 메모리에 없습니다."
+
+msgid "Recording without sound: {why}"
+msgstr "소리 없이 녹화 중: {why}"
+
+msgid "The disk or folder is unavailable."
+msgstr "디스크 또는 폴더를 사용할 수 없습니다."
+
+msgid "There is no picture to save. The game window may be minimized."
+msgstr "저장할 화면이 없습니다. 게임 창이 최소화되어 있을 수 있습니다."
+
+msgid "Nothing is being recorded now."
+msgstr "지금은 녹화 중인 것이 없습니다."
+
+msgid "The file is damaged or has no video."
+msgstr "파일이 손상되었거나 동영상이 없습니다."
+
+msgid "This clip is no longer on the disk."
+msgstr "이 클립은 더 이상 디스크에 없습니다."
+
+msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
+msgstr "FFmpeg이 없습니다. 설정 → 진단에서 선택하세요."
+
+msgid "There is no access to the file or folder."
+msgstr "파일 또는 폴더에 접근할 수 없습니다."
+
+msgid "The file is used by another program."
+msgstr "다른 프로그램이 파일을 사용하고 있습니다."
+
+msgid "The disk is read-only."
+msgstr "디스크가 읽기 전용입니다."
+
+msgid "Not recording"
+msgstr "녹화 안 함"
+
+msgid "Waiting for a game"
+msgstr "게임을 기다리는 중"
+
+msgid "Starting the recording"
+msgstr "녹화 시작 중"
+
+msgid "Stopping the recording"
+msgstr "녹화 중지 중"
+
+msgid "Recording does not work: {why}"
+msgstr "녹화가 작동하지 않습니다: {why}"
+
+msgid "{state}, long recording in progress"
+msgstr "{state}, 긴 녹화 진행 중"
+
+msgid "Step {step} of {all}"
+msgstr "{all}단계 중 {step}단계"
+
+msgid "Start a game. {hotkey} saves its last moments."
+msgstr "게임을 시작하세요. {hotkey}을(를) 누르면 마지막 순간이 저장됩니다."

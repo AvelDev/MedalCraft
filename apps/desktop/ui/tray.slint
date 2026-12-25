@@ -19,33 +19,33 @@ export component Tray inherits SystemTrayIcon {
     clicked => { root.open(); }
     Menu {
         MenuItem {
-            title: "Otwórz";
+            title: @tr("Open");
             activated => { root.open(); }
         }
         MenuSeparator { }
         MenuItem {
-            title: "Zapisz klip";
+            title: @tr("Save clip");
             enabled: root.capturing;
             activated => { root.save-clip(); }
         }
         MenuItem {
-            title: root.capturing ? "Zatrzymaj nagrywanie" : "Zacznij nagrywanie";
+            title: root.capturing ? @tr("Stop recording") : @tr("Start recording");
             enabled: root.engine-ready;
             activated => { root.toggle-capture(); }
         }
         MenuItem {
-            title: root.recording ? "Zakończ długie nagranie" : "Zacznij długie nagranie";
+            title: root.recording ? @tr("Stop the long recording") : @tr("Start a long recording");
             enabled: root.engine-ready;
             activated => { root.toggle-recording(); }
         }
         MenuItem {
-            title: "Zrób zrzut ekranu";
+            title: @tr("Take a screenshot");
             enabled: root.engine-ready;
             activated => { root.take-screenshot(); }
         }
         MenuSeparator { }
         MenuItem {
-            title: "Zakończ";
+            title: @tr("Quit");
             activated => { root.finish(); }
         }
     }

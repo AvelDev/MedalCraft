@@ -1,6 +1,8 @@
 //! Settings screen: form values, hotkey capture, device probe and the Google account.
 use super::{
-    App, Form, Gui, Lib, MainWindow, ONLINE, Place, Question, Share, SpaceRow, model, post,
+    App, Form, Gui, Lib, MainWindow, ONLINE, Place, Question, Share, SpaceRow,
+    lang::{self, tr},
+    model, post,
     shelf::{self, Sort},
     sound::{self, Sound},
     text, welcome, with,
@@ -8,7 +10,7 @@ use super::{
 use crate::form::{self, FormValues};
 use chrono::Local;
 use medalcraft_core::{
-    config::{Settings, StorageSettings},
+    config::{EncoderChoice, LANGUAGES, Settings, StorageSettings},
     detection::Unsure,
     hotkey::{Hotkey, HotkeyAction, HotkeyOwner},
     library::{ClipKind, ClipRecord},
@@ -18,6 +20,7 @@ use medalcraft_engine::{
     storage::{self, Cleanup},
 };
 use medalcraft_platform::{autostart::Autostart, instance, overlay};
+use medalcraft_runtime::ProbeReport;
 use slint::{ComponentHandle, Model, SharedString, platform::Key};
 use std::{
     path::{Path, PathBuf},
@@ -161,7 +164,7 @@ impl Gui {
 
     fn copy_command(&mut self, text: &str) {
         if self.clipboard(|c| c.set_text(text)) {
-            self.toast("ok", "Polecenie skopiowane.", None);
+            self.toast("ok", tr!("Command copied."), None);
         }
     }
 
@@ -169,9 +172,8 @@ impl Gui {
         let v = form::from_settings(&self.settings, &self.microphones, self.displays);
         let f = self.ui.global::<Form>();
         f.set_system(system().into());
-        let encoders = form::ENCODERS.iter().map(|(_, name)| (*name).into());
-        f.set_encoders(model(encoders.collect()));
         self.show_commands();
+        self.show_choices();
         f.set_trigger(v.trigger);
         f.set_target(v.target);
         f.set_display(v.display);
@@ -188,14 +190,6 @@ impl Gui {
         f.set_recording_hotkey(v.recording_hotkey.into());
         f.set_screenshot_hotkey(v.screenshot_hotkey.into());
         f.set_mark_hotkey(v.mark_hotkey.into());
-        let s = &self.settings.storage;
-        let limits = form::LIMITS.iter().map(|gb| text::limit(*gb));
-        let own = (v.limit as usize == form::LIMITS.len()).then(|| text::limit(s.limit_gb));
-        f.set_limits(model(limits.chain(own).map(Into::into).collect()));
-        let days = form::TRASH_DAYS.iter().map(|d| text::days(*d));
-        let own =
-            (v.trash_days as usize == form::TRASH_DAYS.len()).then(|| text::days(s.trash_days));
-        f.set_trash_days_model(model(days.chain(own).map(Into::into).collect()));
         f.set_limit(v.limit);
         f.set_auto_delete(v.auto_delete);
         f.set_trash_days(v.trash_days);
@@ -230,6 +224,58 @@ impl Gui {
         f.set_error(SharedString::default());
         f.set_dirty(false);
         self.refresh_storage();
+    }
+
+    /// Names of what can be chosen, without touching the choices.
+    pub(super) fn show_choices(&self) {
+        let f = self.ui.global::<Form>();
+        f.set_languages(model(lang::NAMES.map(Into::into).to_vec()));
+        f.set_language(self.settings.ui.language_index() as i32);
+        let encoders = form::ENCODERS.iter().map(|(choice, name)| match choice {
+            EncoderChoice::AutoHardware => tr!("Automatic").into(),
+            EncoderChoice::Software => tr!("Processor (x264/x265)").into(),
+            _ => (*name).into(),
+        });
+        f.set_encoders(model(encoders.collect()));
+        let s = &self.settings.storage;
+        let limits = form::LIMITS.iter().map(|gb| text::limit(*gb));
+        let own = (!form::LIMITS.contains(&s.limit_gb)).then(|| text::limit(s.limit_gb));
+        f.set_limits(model(limits.chain(own).map(Into::into).collect()));
+        let days = form::TRASH_DAYS.iter().map(|d| text::days(*d));
+        let own = (!form::TRASH_DAYS.contains(&s.trash_days)).then(|| text::days(s.trash_days));
+        f.set_trash_days_model(model(days.chain(own).map(Into::into).collect()));
+    }
+
+    /// Saved and applied at once; other changes in the form keep waiting.
+    fn choose_language(&mut self, index: i32) {
+        let known = usize::try_from(index).ok().and_then(|i| LANGUAGES.get(i));
+        let Some(code) = known.filter(|_| index != self.settings.ui.language_index() as i32) else {
+            return;
+        };
+        let mut updated = self.settings.clone();
+        updated.ui.language = (*code).into();
+        // The first steps write the file themselves: a file would end them after a restart.
+        if !self.first_run || self.config_path.exists() {
+            if let Err(e) = settings_io::save(&self.config_path, &updated) {
+                self.problem(&tr!(
+                    "Not saved: {why}",
+                    why = text::translate(&e.to_string())
+                ));
+                self.show_choices();
+                return;
+            }
+            self.send(Command::ReloadSettings(Box::new(updated.clone())));
+        }
+        let no_game = shelf::no_game();
+        self.settings = updated;
+        lang::choose(&self.settings.ui);
+        lang::show();
+        // The filter holds the name, which has just changed.
+        if self.query.game.as_deref() == Some(no_game) {
+            self.query.game = Some(shelf::no_game().into());
+        }
+        self.relabel();
+        tracing::info!(language = code, "language changed");
     }
 
     pub(super) fn read_form(&self) -> Settings {
@@ -335,15 +381,21 @@ impl Gui {
             same.map(|c| c.size_bytes).sum()
         };
         f.set_shares(model(vec![
-            share("Klipy", of(ClipKind::Clip)),
-            share("Długie nagrania", of(ClipKind::Recording)),
-            share("Zrzuty ekranu", of(ClipKind::Screenshot)),
-            share("Kosz", u.trash),
-            share("Pliki pomocnicze", u.work),
+            share(tr!("Clips"), of(ClipKind::Clip)),
+            share(tr!("Long recordings"), of(ClipKind::Recording)),
+            share(tr!("Screenshots"), of(ClipKind::Screenshot)),
+            share(tr!("Trash"), u.trash),
+            share(tr!("Work files"), u.work),
         ]));
         let all = text::human_size(u.clips + u.trash + u.work);
         let (free, left) = (text::disk(u), text::time_left(u, &self.settings));
-        f.set_disk_text(format!("Folder klipów zajmuje {all}. {free} {left}").into());
+        f.set_disk_text(
+            format!(
+                "{} {free} {left}",
+                tr!("The clip folder takes {size}.", size = all)
+            )
+            .into(),
+        );
         f.set_disk_low(u.is_low());
         f.set_renders(if u.renders > 0 {
             text::human_size(u.renders).into()
@@ -409,7 +461,10 @@ impl Gui {
             updated.community.status = false;
         }
         if let Some(hotkey) = updated.repeated_hotkey() {
-            let text = format!("Skrót {hotkey} jest ustawiony dla dwóch czynności.");
+            let text = tr!(
+                "The shortcut {hotkey} is set for two actions.",
+                hotkey = hotkey
+            );
             self.ui.global::<Form>().set_error(text.into());
             return;
         }
@@ -424,14 +479,14 @@ impl Gui {
             && let Some(entry) = &self.autostart
         {
             if let Err(e) = entry.set(autostart) {
-                let text = format!("Nie zmieniono startu z systemem: {e}");
+                let text = tr!("Start with the system was not changed: {why}", why = e);
                 self.ui.global::<Form>().set_error(text.into());
                 return;
             }
             self.autostart_on = entry.enabled();
         }
         if let Err(e) = settings_io::save(&self.config_path, &updated) {
-            let text = format!("Nie zapisano: {}", text::translate(&e.to_string()));
+            let text = tr!("Not saved: {why}", why = text::translate(&e.to_string()));
             self.ui.global::<Form>().set_error(text.into());
             return;
         }
@@ -462,7 +517,7 @@ impl Gui {
         }
         self.refresh_library();
         self.refresh_cloud();
-        self.toast("ok", "Zapisano ustawienia.", None);
+        self.toast("ok", tr!("Settings saved."), None);
     }
 
     pub(super) fn show_games(&self) {
@@ -485,7 +540,7 @@ impl Gui {
             _ => updated.detection.forget(file),
         }
         if let Err(e) = settings_io::save(&self.config_path, &updated) {
-            let text = format!("Nie zapisano: {}", text::translate(&e.to_string()));
+            let text = tr!("Not saved: {why}", why = text::translate(&e.to_string()));
             self.problem(&text);
             return;
         }
@@ -498,11 +553,14 @@ impl Gui {
         f.set_programs(model(left));
         self.ui.invoke_take_focus();
         let text = match action {
-            "add" => format!("{file} to teraz gra."),
-            "ignore" => format!("{file} nie uruchomi już nagrywania."),
-            "voice" => format!("Dźwięk z {file} to teraz rozmowa."),
-            "no-voice" => format!("Dźwięk z {file} nie jest już oddzielany."),
-            _ => format!("{file}: decyduje MedalCraft."),
+            "add" => tr!("{program} is a game now.", program = file),
+            "ignore" => tr!("{program} no longer starts recording.", program = file),
+            "voice" => tr!("The sound of {program} is voice chat now.", program = file),
+            "no-voice" => tr!(
+                "The sound of {program} is no longer separated.",
+                program = file
+            ),
+            _ => tr!("{program}: MedalCraft decides.", program = file),
         };
         self.toast("ok", &text, None);
     }
@@ -523,16 +581,16 @@ impl Gui {
         self.settings = updated.clone();
         self.send(Command::ReloadSettings(Box::new(updated)));
         self.show_games();
-        let question = format!("Czy „{}” to gra?", program.name);
+        let question = tr!("Is “{program}” a game?", program = program.name);
         self.notice(
             "info",
-            &format!("{question} Odpowiedz w Ustawienia → Gry."),
+            &format!("{question} {}", tr!("Answer in Settings → Games.")),
             "",
         );
         if self.hidden && !self.told {
             self.notify(
                 "ask",
-                &format!("{question} Kliknij, żeby odpowiedzieć."),
+                &format!("{question} {}", tr!("Click to answer.")),
                 None,
             );
         }
@@ -599,7 +657,7 @@ impl Gui {
         self.stop_microphone();
         let f = self.ui.global::<Form>();
         f.set_mic_test("listening".into());
-        f.set_mic_text("Mów normalnie przez 5 sekund.".into());
+        f.set_mic_text(tr!("Speak normally for 5 seconds.").into());
         let settings = self.read_form();
         std::thread::spawn(move || {
             let result = medalcraft_runtime::test_microphone(&settings, MIC_TEST);
@@ -658,7 +716,7 @@ impl Gui {
         self.mic_test = None;
         let f = self.ui.global::<Form>();
         f.set_mic_test("idle".into());
-        f.set_mic_text(text::MICROPHONE_HINT.into());
+        f.set_mic_text(text::microphone_hint().into());
     }
 
     pub(super) fn refresh_cloud(&self) {
@@ -666,21 +724,24 @@ impl Gui {
         let f = self.ui.global::<Form>();
         let active = cloud.uploads.iter().filter(|u| u.is_active()).count();
         let text = if !self.settings.cloud.enabled {
-            "Włącz wysyłanie i zapisz zmiany, aby się zalogować.".to_owned()
+            tr!("Turn on the upload and save the changes to sign in.").to_owned()
         } else if !cloud.available {
             if cfg!(feature = "cloud") {
-                "Podaj OAuth client ID i zapisz zmiany.".to_owned()
+                tr!("Enter the OAuth client ID and save the changes.").to_owned()
             } else {
-                "Ta wersja aplikacji nie zawiera obsługi Google Drive.".to_owned()
+                tr!("This version of the app has no Google Drive support.").to_owned()
             }
         } else if cloud.signing_in {
-            "Dokończ logowanie w przeglądarce.".to_owned()
+            tr!("Finish signing in in your browser.").to_owned()
         } else if !cloud.signed_in {
-            "Nie zalogowano.".to_owned()
+            tr!("Not signed in.").to_owned()
         } else if active > 0 {
-            format!("Zalogowano. W kolejce: {}.", text::clips_label(active))
+            tr!(
+                "Signed in. In the queue: {clips}.",
+                clips = text::clips_label(active)
+            )
         } else {
-            "Zalogowano.".to_owned()
+            tr!("Signed in.").to_owned()
         };
         f.set_cloud_text(text.into());
         f.set_cloud_ready(self.settings.cloud.enabled && cloud.available && !cloud.signing_in);
@@ -704,7 +765,7 @@ fn pick_ffmpeg() {
 fn pick_folder() {
     let task = async {
         let folder = rfd::AsyncFileDialog::new()
-            .set_title("Folder klipów")
+            .set_title(tr!("Clip folder"))
             .pick_folder()
             .await;
         if let Some(folder) = folder {
@@ -750,6 +811,7 @@ pub fn connect(ui: &MainWindow) {
         });
     });
     f.on_change_game(|action, file| with(|g| g.change_game(&action, &file)));
+    f.on_pick_language(|index| with(|g| g.choose_language(index)));
     f.on_try_sound(|| {
         with(|g| {
             let volume = g.ui.global::<Form>().get_save_sound_volume();
@@ -776,61 +838,18 @@ pub fn measure_logs(folder: std::path::PathBuf) {
 pub fn probe(settings: Settings) {
     std::thread::spawn(move || {
         let report = medalcraft_runtime::probe(&settings);
-        let mut lines = vec![match &report.ffmpeg {
-            Ok(v) => format!("FFmpeg: {v}"),
-            Err(e) => format!("FFmpeg jest niedostępny: {e}"),
-        }];
-        for (backend, names, zero_copy) in &report.encoders {
-            let copy = if *zero_copy {
-                ", obraz nie przechodzi przez procesor"
-            } else {
-                ""
-            };
-            lines.push(format!("Enkoder {backend:?}: {}{copy}", names.join(", ")));
-        }
-        if report.encoders.is_empty() {
-            lines.push("Nie znaleziono działającego enkodera.".into());
-        }
-        lines.push(format!(
-            "Dźwięk tylko z gry: {}",
-            if report.per_application_audio {
-                "dostępny"
-            } else {
-                "niedostępny w tym systemie"
-            }
-        ));
-        let needs = if cfg!(windows) {
-            "Wymaga Windows 11 lub Server 2022."
-        } else if report.per_application_audio {
-            ""
-        } else {
-            "Wymaga PipeWire, który odtwarza dźwięk. W tym systemie go nie ma."
-        };
         post(move |g| {
+            let displays = report.displays.len();
             g.probe = Some(Arc::new(report.clone()));
-            let f = g.ui.global::<Form>();
-            f.set_game_audio_needs(needs.into());
-            f.set_voice_separable(report.voice_apart);
-            f.set_probe(lines.join("\n").into());
-            let displays: Vec<SharedString> = report
-                .displays
-                .iter()
-                .map(|d| {
-                    let main = if d.primary { ", główny" } else { "" };
-                    format!("{}: {}×{}{main}", d.index + 1, d.width, d.height).into()
-                })
-                .collect();
-            g.displays = displays.len().max(1);
-            if !displays.is_empty() {
-                f.set_displays(model(displays));
-            }
-            let mut names: Vec<SharedString> = vec!["Wyłączony".into(), "Domyślny".into()];
-            names.extend(report.microphones.iter().map(|m| m.1.as_str().into()));
-            f.set_microphones(model(names));
-            g.show_encoder(report.encoders.iter().map(|e| e.0));
+            g.ui.global::<Form>()
+                .set_voice_separable(report.voice_apart);
+            g.displays = displays.max(1);
             g.microphones = report.microphones;
+            g.show_probe();
+            g.show_encoder();
             // Keep edits made while the probe was running.
             let v = form::from_settings(&g.settings, &g.microphones, g.displays);
+            let f = g.ui.global::<Form>();
             if !f.get_dirty() {
                 g.load_form();
             } else {
@@ -839,6 +858,76 @@ pub fn probe(settings: Settings) {
             }
         });
     });
+}
+
+/// What the diagnostics say about the hardware.
+fn describe_probe(report: &ProbeReport) -> String {
+    let mut lines = vec![match &report.ffmpeg {
+        Ok(v) => format!("FFmpeg: {v}"),
+        Err(e) => tr!("FFmpeg is unavailable: {why}", why = e),
+    }];
+    for (backend, names, zero_copy) in &report.encoders {
+        let mut line = tr!(
+            "Encoder {name}: {codecs}",
+            name = format!("{backend:?}"),
+            codecs = names.join(", ")
+        );
+        if *zero_copy {
+            line = tr!(
+                "{encoder}, the picture does not pass through the processor",
+                encoder = line
+            );
+        }
+        lines.push(line);
+    }
+    if report.encoders.is_empty() {
+        lines.push(tr!("No working encoder was found.").into());
+    }
+    lines.push(
+        if report.per_application_audio {
+            tr!("Sound of the game alone: available")
+        } else {
+            tr!("Sound of the game alone: unavailable in this system")
+        }
+        .into(),
+    );
+    lines.join("\n")
+}
+
+impl Gui {
+    /// Everything that comes from the check of the hardware, once it is done.
+    pub(super) fn show_probe(&self) {
+        let Some(report) = &self.probe else { return };
+        let f = self.ui.global::<Form>();
+        f.set_probe(describe_probe(report).into());
+        let needs = if cfg!(windows) {
+            tr!("Needs Windows 11 or Server 2022.")
+        } else if report.per_application_audio {
+            ""
+        } else {
+            tr!("Needs PipeWire playing the sound. This system does not have it.")
+        };
+        f.set_game_audio_needs(needs.into());
+        let displays = report.displays.iter().map(|d| {
+            let name = format!("{}: {}×{}", d.index + 1, d.width, d.height);
+            let name = if d.primary {
+                tr!("{display}, main", display = name)
+            } else {
+                name
+            };
+            name.into()
+        });
+        // The list resets the choice, so the choice goes back.
+        let (display, microphone) = (f.get_display(), f.get_microphone());
+        if !report.displays.is_empty() {
+            f.set_displays(model(displays.collect()));
+        }
+        let names = [tr!("Off"), tr!("Default")].map(SharedString::from);
+        let found = report.microphones.iter().map(|m| m.1.as_str().into());
+        f.set_microphones(model(names.into_iter().chain(found).collect()));
+        f.set_display(display);
+        f.set_microphone(microphone);
+    }
 }
 
 #[cfg(test)]

@@ -1,0 +1,1315 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n!=1;\n"
+
+msgid "Account"
+msgstr "Cuenta"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Try again"
+msgstr "Reintentar"
+
+msgid "Choose"
+msgstr "Elegir"
+
+msgid "Remove"
+msgstr "Quitar"
+
+msgid "Change"
+msgstr "Cambiar"
+
+msgid "Save the file"
+msgstr "Guardar el archivo"
+
+msgid "Home"
+msgstr "Inicio"
+
+msgid "Library"
+msgstr "Biblioteca"
+
+msgid "Editor"
+msgstr "Editor"
+
+msgid "Friends"
+msgstr "Amigos"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Game: {}"
+msgstr "Juego: {}"
+
+msgid "This is not a game"
+msgstr "No es un juego"
+
+msgid "Buffer: {}"
+msgstr "Búfer: {}"
+
+msgid "Stop recording"
+msgstr "Detener grabación"
+
+msgid "Start recording"
+msgstr "Iniciar grabación"
+
+msgid "A long recording saves everything from start to stop. Clips work next to it."
+msgstr "Una grabación larga guarda todo desde el inicio hasta el final. Los clips funcionan al mismo tiempo."
+
+msgid "Stop the long recording"
+msgstr "Detener la grabación larga"
+
+msgid "Start a long recording"
+msgstr "Iniciar una grabación larga"
+
+msgid "Take a screenshot"
+msgstr "Hacer una captura de pantalla"
+
+msgid "Notifications"
+msgstr "Notificaciones"
+
+msgid "Nothing new."
+msgstr "Nada nuevo."
+
+msgid "Back"
+msgstr "Atrás"
+
+msgid "Forward"
+msgstr "Adelante"
+
+msgid "Recording problem"
+msgstr "Problema con la grabación"
+
+msgctxt "state"
+msgid "Recording"
+msgstr "Grabando"
+
+msgid "Long recording"
+msgstr "Grabación larga"
+
+msgid "Search clips and games"
+msgstr "Buscar clips y juegos"
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "New clip"
+msgstr "Nuevo clip"
+
+msgid "Copy with a size limit"
+msgstr "Copiar con límite de tamaño"
+
+msgid "Copy as a GIF"
+msgstr "Copiar como GIF"
+
+msgid "Rename"
+msgstr "Cambiar nombre"
+
+msgid "Add to an album"
+msgstr "Añadir a un álbum"
+
+msgid "New album"
+msgstr "Nuevo álbum"
+
+msgid "Delete the album?"
+msgstr "¿Eliminar el álbum?"
+
+msgid "Delete permanently?"
+msgstr "¿Eliminar para siempre?"
+
+msgid "MedalCraft keeps running"
+msgstr "MedalCraft sigue funcionando"
+
+msgid "Empty the trash?"
+msgstr "¿Vaciar la papelera?"
+
+msgid "The window hides in the system tray, next to the clock. The shortcut still saves clips, and a click on the icon brings the window back. You can change this in Settings → App."
+msgstr "La ventana se oculta en la bandeja del sistema, junto al reloj. El atajo sigue guardando clips y un clic en el icono vuelve a abrir la ventana. Puedes cambiarlo en Ajustes → Aplicación."
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Quit the program"
+msgstr "Salir del programa"
+
+msgid "Hide the window"
+msgstr "Ocultar la ventana"
+
+msgid "Done"
+msgstr "Hecho"
+
+msgid "Create"
+msgstr "Crear"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Delete"
+msgstr "Eliminar"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Is “{}” a game?"
+msgstr "¿Es «{}» un juego?"
+
+msgid "{} looks like a game. Recording starts when you answer “Yes”."
+msgstr "{} parece un juego. La grabación empieza cuando respondas «Sí»."
+
+msgid "Yes, it is a game"
+msgstr "Sí, es un juego"
+
+msgid "No"
+msgstr "No"
+
+msgid "Answer later"
+msgstr "Responder más tarde"
+
+msgid "Report a problem"
+msgstr "Informar de un problema"
+
+msgid "Show"
+msgstr "Mostrar"
+
+msgid "Trim"
+msgstr "Recortar duración"
+
+msgid "Close the notification"
+msgstr "Cerrar la notificación"
+
+msgid "File"
+msgstr "Archivo"
+
+msgid "Problem"
+msgstr "Problema"
+
+msgid "Saved clips will appear here."
+msgstr "Los clips guardados aparecerán aquí."
+
+msgid "Open the library"
+msgstr "Abrir la biblioteca"
+
+msgid "Recent clips"
+msgstr "Clips recientes"
+
+msgid "No clips yet"
+msgstr "Aún no hay clips"
+
+msgid "During a game use the button in the top bar, and the last moments are saved as a clip."
+msgstr "Durante una partida usa el botón de la barra superior y los últimos momentos se guardarán como clip."
+
+msgid "During a game press {}, and the last moments are saved as a clip."
+msgstr "Durante una partida pulsa {} y los últimos momentos se guardarán como clip."
+
+msgid "All"
+msgstr "Todos"
+
+msgid "Clips"
+msgstr "Clips"
+
+msgid "Import a video"
+msgstr "Importar un vídeo"
+
+msgid "Game"
+msgstr "Juego"
+
+msgid "Voice chat"
+msgstr "Chat de voz"
+
+msgid "Microphone"
+msgstr "Micrófono"
+
+msgid "Start"
+msgstr "Inicio"
+
+msgid "End"
+msgstr "Final"
+
+msgid "Audio"
+msgstr "Audio"
+
+msgid "Mute"
+msgstr "Silenciar"
+
+msgid "Speed"
+msgstr "Velocidad"
+
+msgid "Whole clip"
+msgstr "Clip completo"
+
+msgid "Crop"
+msgstr "Encuadre"
+
+msgid "Original"
+msgstr "Original"
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "Add text"
+msgstr "Añadir texto"
+
+msgid "Size"
+msgstr "Tamaño"
+
+msgid "Filters"
+msgstr "Filtros"
+
+msgid "No filter"
+msgstr "Sin filtro"
+
+msgid "Brightness"
+msgstr "Brillo"
+
+msgid "Contrast"
+msgstr "Contraste"
+
+msgid "Saturation"
+msgstr "Saturación"
+
+msgid "Start here"
+msgstr "Empezar aquí"
+
+msgid "End here"
+msgstr "Terminar aquí"
+
+msgid "Go back"
+msgstr "Volver"
+
+msgid "Undo, Ctrl+Z"
+msgstr "Deshacer, Ctrl+Z"
+
+msgid "Redo, Ctrl+Y"
+msgstr "Rehacer, Ctrl+Y"
+
+msgid "Save as a new clip"
+msgstr "Guardar como clip nuevo"
+
+msgid "The original stays unchanged"
+msgstr "El original no cambia"
+
+msgid "No limit"
+msgstr "Sin límite"
+
+msgid "Trim the clip"
+msgstr "Recortar duración del clip"
+
+msgid "Length"
+msgstr "Duración"
+
+msgid "Edited"
+msgstr "Editado"
+
+msgid "Draft"
+msgstr "Borrador"
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid "Delete permanently"
+msgstr "Eliminar para siempre"
+
+msgid "Remove from favorites"
+msgstr "Quitar de favoritos"
+
+msgid "Add to favorites"
+msgstr "Añadir a favoritos"
+
+msgid "Show in folder"
+msgstr "Mostrar en la carpeta"
+
+msgid "Open in another program"
+msgstr "Abrir en otro programa"
+
+msgid "Move to trash"
+msgstr "Mover a la papelera"
+
+msgid "Play"
+msgstr "Reproducir"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgctxt "clip"
+msgid "Recording"
+msgstr "Grabación"
+
+msgctxt "clip"
+msgid "Screenshot"
+msgstr "Captura"
+
+msgid "More"
+msgstr "Más"
+
+msgid "Screenshot"
+msgstr "Captura de pantalla"
+
+msgid "Long recordings"
+msgstr "Grabaciones largas"
+
+msgid "Screenshots"
+msgstr "Capturas de pantalla"
+
+msgid "Drafts"
+msgstr "Borradores"
+
+msgid "Trash"
+msgstr "Papelera"
+
+msgid "Collections"
+msgstr "Colecciones"
+
+msgid "Favorites"
+msgstr "Favoritos"
+
+msgid "Clips take {}"
+msgstr "Los clips ocupan {}"
+
+msgid "Open the clip folder"
+msgstr "Abrir la carpeta de clips"
+
+msgid "Clear"
+msgstr "Borrar"
+
+msgid "Empty the trash"
+msgstr "Vaciar la papelera"
+
+msgid "Grid"
+msgstr "Cuadrícula"
+
+msgid "List"
+msgstr "Lista"
+
+msgid "The clip folder is unavailable"
+msgstr "La carpeta de clips no está disponible"
+
+msgid "Check that the disk is connected. The clips appear by themselves once the folder is back."
+msgstr "Comprueba que el disco está conectado. Los clips aparecerán solos cuando vuelva la carpeta."
+
+msgid "Storage settings"
+msgstr "Ajustes de almacenamiento"
+
+msgid "Nothing matches"
+msgstr "Sin resultados"
+
+msgid "The trash is empty"
+msgstr "La papelera está vacía"
+
+msgid "Empty"
+msgstr "Vacío"
+
+msgid "Change the filters or the search words."
+msgstr "Cambia los filtros o las palabras de búsqueda."
+
+msgid "Deleted clips go here."
+msgstr "Los clips eliminados van aquí."
+
+msgid "Clear the filters"
+msgstr "Borrar los filtros"
+
+msgid "Marker {}"
+msgstr "Marcador {}"
+
+msgid "Previous marker, P"
+msgstr "Marcador anterior, P"
+
+msgid "Next marker, N"
+msgstr "Marcador siguiente, N"
+
+msgid "Add a marker"
+msgstr "Añadir un marcador"
+
+msgid "Unmute, M"
+msgstr "Activar sonido, M"
+
+msgid "Mute, M"
+msgstr "Silenciar, M"
+
+msgid "Volume"
+msgstr "Volumen"
+
+msgid "Exit full screen, F"
+msgstr "Salir de pantalla completa, F"
+
+msgid "Full screen, F"
+msgstr "Pantalla completa, F"
+
+msgid "Full screen"
+msgstr "Pantalla completa"
+
+msgid "Copy file"
+msgstr "Copiar archivo"
+
+msgid "Press a shortcut, Esc cancels"
+msgstr "Pulsa un atajo, Esc cancela"
+
+msgid "No shortcut"
+msgstr "Sin atajo"
+
+msgid "Remove the shortcut"
+msgstr "Quitar el atajo"
+
+msgid "Used disk space."
+msgstr "Espacio usado en el disco."
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Recording"
+msgstr "Grabación"
+
+msgid "Games"
+msgstr "Juegos"
+
+msgid "Shortcuts and length"
+msgstr "Atajos y duración"
+
+msgid "Storage"
+msgstr "Almacenamiento"
+
+msgid "App"
+msgstr "Aplicación"
+
+msgid "Diagnostics"
+msgstr "Diagnóstico"
+
+msgid "When and what to record"
+msgstr "Cuándo y qué grabar"
+
+msgid "Mode"
+msgstr "Modo"
+
+msgid "The buffer works only while recording is on."
+msgstr "El búfer solo funciona mientras la grabación está activada."
+
+msgid "While a game runs"
+msgstr "Mientras hay un juego en marcha"
+
+msgid "Always"
+msgstr "Siempre"
+
+msgid "Manually"
+msgstr "Manualmente"
+
+msgid "Picture source"
+msgstr "Fuente de imagen"
+
+msgid "The game window leaves out other apps and notifications. When no game runs, the whole screen is recorded."
+msgstr "La ventana del juego deja fuera otras aplicaciones y las notificaciones. Si no hay ningún juego en marcha, se graba toda la pantalla."
+
+msgid "Game window"
+msgstr "Ventana del juego"
+
+msgid "Monitor"
+msgstr "Monitor"
+
+msgid "Mouse cursor"
+msgstr "Cursor del ratón"
+
+msgid "Visible in the recording."
+msgstr "Visible en la grabación."
+
+msgid "Quality"
+msgstr "Calidad"
+
+msgid "Resolution"
+msgstr "Resolución"
+
+msgid "The picture is never enlarged beyond the size of the screen."
+msgstr "La imagen nunca se amplía más allá del tamaño de la pantalla."
+
+msgid "Native"
+msgstr "Nativa"
+
+msgid "Custom"
+msgstr "Personalizada"
+
+msgid "Frames per second"
+msgstr "Fotogramas por segundo"
+
+msgid "fps"
+msgstr "fps"
+
+msgid "Codec"
+msgstr "Códec"
+
+msgid "HEVC makes smaller files, but not every browser can play it."
+msgstr "HEVC crea archivos más pequeños, pero no todos los navegadores pueden reproducirlos."
+
+msgid "Bitrate"
+msgstr "Tasa de bits"
+
+msgid "More means a better picture and a larger file."
+msgstr "Cuanto más alta, mejor imagen y archivo más grande."
+
+msgid "Encoder"
+msgstr "Codificador"
+
+msgid "Automatic picks the first one that works on the graphics card."
+msgstr "«Automático» elige el primero que funciona en la tarjeta gráfica."
+
+msgid "Processor as a fallback"
+msgstr "Procesador como alternativa"
+
+msgid "For when the graphics card cannot encode video. It loads the processor while you play."
+msgstr "Para cuando la tarjeta gráfica no puede codificar vídeo. Carga el procesador mientras juegas."
+
+msgid "MedalCraft recognizes most games by itself. Changes on this page work at once."
+msgstr "MedalCraft reconoce la mayoría de los juegos por sí solo. Los cambios de esta página se aplican al momento."
+
+msgid "Running now"
+msgstr "En marcha ahora"
+
+msgid "Is this a game?"
+msgstr "¿Es un juego?"
+
+msgid "Added games"
+msgstr "Juegos añadidos"
+
+msgid "None. Add a game that MedalCraft did not recognize."
+msgstr "Ninguno. Añade un juego que MedalCraft no haya reconocido."
+
+msgid "Ignored programs"
+msgstr "Programas ignorados"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
+msgstr "Ninguno. Si MedalCraft toma un programa normal por un juego, elige «No es un juego» en el menú de grabación."
+
+msgid "In the recording"
+msgstr "En la grabación"
+
+msgid "Game sound"
+msgstr "Sonido del juego"
+
+msgid "“Game only” leaves out music and other programs."
+msgstr "«Solo el juego» deja fuera la música y otros programas."
+
+msgid "Whole system"
+msgstr "Todo el sistema"
+
+msgid "Game only"
+msgstr "Solo el juego"
+
+msgid "Off"
+msgstr "Desactivado"
+
+msgid "It will not be in the recording."
+msgstr "No estará en la grabación."
+
+msgid "Voices from Discord go to a separate track and are not in the game sound."
+msgstr "Las voces de Discord van a una pista aparte y no están en el sonido del juego."
+
+msgctxt "voice"
+msgid "Separate"
+msgstr "Aparte"
+
+msgid "With the game"
+msgstr "Con el juego"
+
+msgctxt "voice"
+msgid "Off"
+msgstr "Desactivado"
+
+msgid "Recorded on its own track, so you can set its volume in the editor."
+msgstr "Se graba en su propia pista, así puedes ajustar su volumen en el editor."
+
+msgid "Noise reduction"
+msgstr "Reducción de ruido"
+
+msgid "Reduces the noise of fans and the keyboard. It works only on the microphone."
+msgstr "Reduce el ruido de los ventiladores y del teclado. Solo actúa sobre el micrófono."
+
+msgid "Microphone test"
+msgstr "Prueba del micrófono"
+
+msgid "One track in the file"
+msgstr "Una sola pista en el archivo"
+
+msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
+msgstr "Mezcla el juego, el chat de voz y el micrófono al guardar. Después no se podrán separar."
+
+msgid "Voice chat programs"
+msgstr "Programas de chat de voz"
+
+msgid "Their sound is the voice chat. Changes to this list work at once."
+msgstr "Su sonido es el chat de voz. Los cambios de esta lista se aplican al momento."
+
+msgid "Save sound"
+msgstr "Sonido al guardar"
+
+msgid "Sound after a clip is saved"
+msgstr "Sonido después de guardar un clip"
+
+msgid "Volume of the sound"
+msgstr "Volumen del sonido"
+
+msgid "Listen"
+msgstr "Escuchar"
+
+msgid "Save clip"
+msgstr "Guardar clip"
+
+msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
+msgstr "El sistema no ha asignado teclas, por ejemplo porque otra cosa las usa. Elige otras."
+
+msgid "Works also while the game is in front. Click the box and press a new shortcut."
+msgstr "Funciona también con el juego en primer plano. Haz clic en el campo y pulsa un atajo nuevo."
+
+msgid "Shortcut for saving a clip"
+msgstr "Atajo para guardar un clip"
+
+msgid "Starts and stops a recording with no length limit."
+msgstr "Inicia y detiene una grabación sin límite de duración."
+
+msgid "Shortcut for a long recording"
+msgstr "Atajo para una grabación larga"
+
+msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
+msgstr "Guarda una imagen PNG a resolución completa, también cuando no se está grabando nada."
+
+msgid "Shortcut for a screenshot"
+msgstr "Atajo para una captura de pantalla"
+
+msgid "Marker"
+msgstr "Marcador"
+
+msgid "Marks a moment in a long recording. Later you can jump to it with one click."
+msgstr "Marca un momento en una grabación larga. Después podrás ir a él con un clic."
+
+msgid "Shortcut for a marker"
+msgstr "Atajo para un marcador"
+
+msgid "Replay buffer"
+msgstr "Búfer de repetición"
+
+msgid "How far back a clip can reach. A longer one takes more memory."
+msgstr "Hasta dónde puede retroceder un clip. Uno más largo usa más memoria."
+
+msgid "s"
+msgstr "s"
+
+msgid "Clip length"
+msgstr "Duración del clip"
+
+msgid "The shortcut saves this many last seconds, but no more than the buffer."
+msgstr "El atajo guarda estos últimos segundos, pero no más que el búfer."
+
+msgid "Clip folder"
+msgstr "Carpeta de clips"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Default folder"
+msgstr "Carpeta predeterminada"
+
+msgid "Goes back to the Videos folder. The clips in the current folder stay where they are."
+msgstr "Vuelve a la carpeta Vídeos. Los clips de la carpeta actual se quedan donde están."
+
+msgid "The new folder works after the app is restarted."
+msgstr "La carpeta nueva se usará después de reiniciar la aplicación."
+
+msgid "Limit and clean-up"
+msgstr "Límite y limpieza"
+
+msgid "Space limit for clips"
+msgstr "Límite de espacio para clips"
+
+msgid "Counts everything in the library, without the trash and the work files."
+msgstr "Cuenta todo lo que hay en la biblioteca, sin la papelera ni los archivos de trabajo."
+
+msgid "You get a warning when it is exceeded. Clips do not disappear by themselves."
+msgstr "Recibes un aviso cuando se supera. Los clips no desaparecen solos."
+
+msgid "Clean up automatically"
+msgstr "Limpiar automáticamente"
+
+msgid "The oldest clips above the limit go to the trash, and the trash empties after a time. Favorites, clips in albums, drafts, clips from the last hour and files not made by the app stay."
+msgstr "Los clips más antiguos que superan el límite van a la papelera, que se vacía pasado un tiempo. Se conservan los favoritos, los clips de álbumes, los borradores, los clips de la última hora y los archivos ajenos a la aplicación."
+
+msgid "Delete from the trash permanently after"
+msgstr "Eliminar para siempre de la papelera después de"
+
+msgid "Largest files"
+msgstr "Archivos más grandes"
+
+msgid "By game"
+msgstr "Por juego"
+
+msgid "Work files"
+msgstr "Archivos de trabajo"
+
+msgid "Clips prepared for copying"
+msgstr "Clips preparados para copiar"
+
+msgid "There are none now. They are made when you copy an edited clip."
+msgstr "Ahora no hay ninguno. Se crean al copiar un clip editado."
+
+msgid "Closing the window"
+msgstr "Al cerrar la ventana"
+
+msgid "Quits the program, together with recording and the shortcut."
+msgstr "Sale del programa y se detienen la grabación y el atajo."
+
+msgid "Recording and the shortcut keep working. Open the window from the icon next to the clock."
+msgstr "La grabación y el atajo siguen funcionando. Abre la ventana con el icono junto al reloj."
+
+msgid "To the tray"
+msgstr "A la bandeja"
+
+msgid "Quit"
+msgstr "Salir"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Changes at once. Texts without a translation are in English."
+msgstr "Cambia al momento. Los textos sin traducir están en inglés."
+
+msgid "In-game overlay"
+msgstr "Interfaz superpuesta en el juego"
+
+msgid "A card with the name of the detected game, the shortcut and a confirmation of the save. It is not in the recording. A game in exclusive full screen may cover it: then switch the game to a borderless window or keep the save sound on."
+msgstr "Una tarjeta con el nombre del juego detectado, el atajo y la confirmación al guardar. No sale en la grabación. Un juego en pantalla completa exclusiva puede taparla: en ese caso ponlo en ventana sin bordes o deja activado el sonido al guardar."
+
+msgid "Overlay position"
+msgstr "Posición de la interfaz superpuesta"
+
+msgid "Top left"
+msgstr "Arriba a la izquierda"
+
+msgid "Top"
+msgstr "Arriba"
+
+msgid "Top right"
+msgstr "Arriba a la derecha"
+
+msgid "Bottom left"
+msgstr "Abajo a la izquierda"
+
+msgid "Bottom"
+msgstr "Abajo"
+
+msgid "Bottom right"
+msgstr "Abajo a la derecha"
+
+msgid "Start with the system"
+msgstr "Iniciar con el sistema"
+
+msgid "After you sign in, MedalCraft waits for a game in the tray, without a window."
+msgstr "Al iniciar sesión, MedalCraft espera un juego en la bandeja, sin ventana."
+
+msgid "Choose a file"
+msgstr "Elegir un archivo"
+
+msgid "Unsaved changes"
+msgstr "Cambios sin guardar"
+
+msgid "Discard"
+msgstr "Descartar"
+
+msgid "Save changes"
+msgstr "Guardar cambios"
+
+msgid "Date"
+msgstr "Fecha"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Newest"
+msgstr "Más recientes"
+
+msgid "Default"
+msgstr "Predeterminado"
+
+msgid "FFmpeg is missing"
+msgstr "Falta FFmpeg"
+
+msgid "Next"
+msgstr "Siguiente"
+
+msgid "Skip all"
+msgstr "Omitir todo"
+
+msgid "Where should clips be saved?"
+msgstr "¿Dónde guardar los clips?"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you press the shortcut. The files stay on this computer."
+msgstr "MedalCraft mantiene en memoria los últimos minutos de tu partida y guarda un clip cuando pulsas el atajo. Los archivos se quedan en este ordenador."
+
+msgid "How do you want to save a clip?"
+msgstr "¿Cómo quieres guardar un clip?"
+
+msgid "Press this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "Pulsa este atajo en el juego justo después de un buen momento. Haz clic en el campo para cambiarlo."
+
+msgid "Saves the last {} s of the game."
+msgstr "Guarda los últimos {} s del juego."
+
+msgid "Record your voice?"
+msgstr "¿Grabar tu voz?"
+
+msgid "The microphone is off by default. The game sound is recorded either way."
+msgstr "El micrófono está desactivado de forma predeterminada. El sonido del juego se graba igualmente."
+
+msgid "You can also turn it on later in Settings → Audio."
+msgstr "También puedes activarlo más tarde en Ajustes → Audio."
+
+msgid "What should do the recording?"
+msgstr "¿Con qué grabar?"
+
+msgid "The graphics card is best: the game hardly notices."
+msgstr "Lo mejor es la tarjeta gráfica: el juego apenas lo nota."
+
+msgid "Skip this step"
+msgstr "Omitir este paso"
+
+msgid "Ready. Recording is done by: {}."
+msgstr "Listo. Para grabar se usa: {}."
+
+msgid "The graphics card in this computer cannot record video right now. A newer driver may help."
+msgstr "La tarjeta gráfica de este ordenador no puede grabar vídeo ahora mismo. Un controlador más reciente puede ayudar."
+
+msgid "Checking the graphics card. This takes a few seconds."
+msgstr "Comprobando la tarjeta gráfica. Tardará unos segundos."
+
+msgid "Check"
+msgstr "Comprobar"
+
+msgid "Your first clip is saved"
+msgstr "Tu primer clip está guardado"
+
+msgid "Save a test clip"
+msgstr "Guardar un clip de prueba"
+
+msgid "Recording starts by itself when you start a game. A closed window hides next to the clock."
+msgstr "La grabación empieza sola cuando inicias un juego. Al cerrar la ventana, se oculta junto al reloj."
+
+msgid "The test records a few seconds of what is on the screen now. You can delete the clip later."
+msgstr "La prueba graba unos segundos de lo que se ve ahora en la pantalla. Después puedes eliminar el clip."
+
+msgid "Finish"
+msgstr "Finalizar"
+
+msgid "Skip the test"
+msgstr "Omitir la prueba"
+
+msgid "Recording starts when you press the button."
+msgstr "La grabación empieza cuando pulses el botón."
+
+msgid "Recording. A few more seconds."
+msgstr "Grabando. Unos segundos más."
+
+msgid "Now press {} or “Save clip”."
+msgstr "Ahora pulsa {} o «Guardar clip»."
+
+msgid "Now press “Save clip”."
+msgstr "Ahora pulsa «Guardar clip»."
+
+msgid "Saving."
+msgstr "Guardando."
+
+msgid "The clip is in the library."
+msgstr "El clip está en la biblioteca."
+
+msgid "Start the test"
+msgstr "Empezar la prueba"
+
+msgid "Watch the clip"
+msgstr "Ver el clip"
+
+msgid "Preparing the file. It is copied by itself."
+msgstr "Preparando el archivo. Se copiará solo."
+
+msgid "Recording unavailable"
+msgstr "Grabación no disponible"
+
+msgid "Copy picture"
+msgstr "Copiar imagen"
+
+msgid "Copy link"
+msgstr "Copiar enlace"
+
+msgid "Upload and copy link"
+msgstr "Subir y copiar enlace"
+
+msgid "On the disk"
+msgstr "En el disco"
+
+msgid "{now} of {all} s, {size}"
+msgstr "{now} de {all} s, {size}"
+
+msgid "Saving the clip"
+msgstr "Guardando el clip"
+
+msgid "Selected: {items}"
+msgstr "Selección: {items}"
+
+msgid "All games"
+msgstr "Todos los juegos"
+
+msgid "All time"
+msgstr "Todo el tiempo"
+
+msgid "Today"
+msgstr "Hoy"
+
+msgid "Last 7 days"
+msgstr "Últimos 7 días"
+
+msgid "Last 30 days"
+msgstr "Últimos 30 días"
+
+msgid "Oldest"
+msgstr "Más antiguos"
+
+msgid "Longest"
+msgstr "Más largos"
+
+msgid "Largest"
+msgstr "Más grandes"
+
+msgid "Picture copied. Paste it with Ctrl+V."
+msgstr "Imagen copiada. Pégala con Ctrl+V."
+
+msgid "Clip saved: {title}"
+msgstr "Clip guardado: {title}"
+
+msgid "Link copied. Paste it in a chat."
+msgstr "Enlace copiado. Pégalo en un chat."
+
+msgid "Game detected: {game}"
+msgstr "Juego detectado: {game}"
+
+msgid "Clip not saved: {why}"
+msgstr "Clip no guardado: {why}"
+
+msgid "Screenshot moved to the trash."
+msgstr "Captura movida a la papelera."
+
+msgid "Clip moved to the trash."
+msgstr "Clip movido a la papelera."
+
+msgid "Moved to the trash: {items}."
+msgstr "Movido a la papelera: {items}."
+
+msgid "Recording stopped: {why}"
+msgstr "Grabación detenida: {why}"
+
+msgid "Screenshot saved: {title}"
+msgstr "Captura guardada: {title}"
+
+msgid "Screenshot not saved: {why}"
+msgstr "Captura no guardada: {why}"
+
+msgid "Long recording started."
+msgstr "Grabación larga iniciada."
+
+msgid "Marker added: {time}."
+msgstr "Marcador añadido: {time}."
+
+msgid "The recording ended, because the disk is running out of space."
+msgstr "La grabación terminó porque se acaba el espacio en el disco."
+
+msgid "Recording saved: {title}"
+msgstr "Grabación guardada: {title}"
+
+msgid "File copied. Paste it in a chat with Ctrl+V."
+msgstr "Archivo copiado. Pégalo en un chat con Ctrl+V."
+
+msgid "See the details in MedalCraft"
+msgstr "Consulta los detalles en MedalCraft"
+
+msgid "saves the last {seconds} s of the whole screen"
+msgstr "guarda los últimos {seconds} s de toda la pantalla"
+
+msgid "saves the last {seconds} s"
+msgstr "guarda los últimos {seconds} s"
+
+msgid "Recording is off"
+msgstr "La grabación está desactivada"
+
+msgid "Starting the recording…"
+msgstr "Iniciando la grabación…"
+
+msgid "Recording: {game}"
+msgstr "Grabando: {game}"
+
+msgid "Recording is on"
+msgstr "Grabación activada"
+
+msgid "Whole screen"
+msgstr "Pantalla entera"
+
+msgid "Recording the game"
+msgstr "Grabando el juego"
+
+msgid "Recording does not work"
+msgstr "La grabación no funciona"
+
+msgid "Clip saved, {time}"
+msgstr "Clip guardado, {time}"
+
+msgid "It is in the Library"
+msgstr "Está en la Biblioteca"
+
+msgid "Clip not saved"
+msgstr "Clip no guardado"
+
+msgid "Long recording started"
+msgstr "Grabación larga iniciada"
+
+msgid "Stop it in MedalCraft"
+msgstr "Detenla en MedalCraft"
+
+msgid "stops the recording"
+msgstr "detiene la grabación"
+
+msgid "Long recording finished"
+msgstr "Grabación larga terminada"
+
+msgid "It will be in the Library"
+msgstr "Estará en la Biblioteca"
+
+msgid "Long recording interrupted"
+msgstr "Grabación larga interrumpida"
+
+msgid "Marker added"
+msgstr "Marcador añadido"
+
+msgid "Marker not added"
+msgstr "Marcador no añadido"
+
+msgid "Start a long recording first"
+msgstr "Primero inicia una grabación larga"
+
+msgid "Long recording does not work"
+msgstr "La grabación larga no funciona"
+
+msgid "Screenshot saved"
+msgstr "Captura guardada"
+
+msgid "Screenshot not saved"
+msgstr "Captura no guardada"
+
+msgid "Is this a game? {program}"
+msgstr "¿Es un juego? {program}"
+
+msgid "Answer in MedalCraft"
+msgstr "Responde en MedalCraft"
+
+msgid "The disk is running out of space"
+msgstr "Queda poco espacio en el disco"
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Not saved: {why}"
+msgstr "No guardado: {why}"
+
+msgid "The clip folder takes {size}."
+msgstr "La carpeta de clips ocupa {size}."
+
+msgid "Settings saved."
+msgstr "Ajustes guardados."
+
+msgid "Needs Windows 11 or Server 2022."
+msgstr "Requiere Windows 11 o Server 2022."
+
+msgid "{display}, main"
+msgstr "{display}, principal"
+
+msgid "Desktop"
+msgstr "Escritorio"
+
+msgid "{n} clip"
+msgid_plural "{n} clips"
+msgstr[0] "{n} clip"
+msgstr[1] "{n} clips"
+
+msgid "{n} screenshot"
+msgid_plural "{n} screenshots"
+msgstr[0] "{n} captura"
+msgstr[1] "{n} capturas"
+
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} elemento"
+msgstr[1] "{n} elementos"
+
+msgctxt "after"
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} día"
+msgstr[1] "{n} días"
+
+msgid "Free: {free} of {all}."
+msgstr "Libre: {free} de {all}."
+
+msgid "New clips may not be saved."
+msgstr "Puede que los clips nuevos no se guarden."
+
+msgid "Only {free} left on the disk."
+msgstr "Solo quedan {free} en el disco."
+
+msgid "With the current settings this is enough for about {minutes} min of recording."
+msgstr "Con los ajustes actuales alcanza para unos {minutes} min de grabación."
+
+msgid "With the current settings this is enough for about {hours} h of recording."
+msgstr "Con los ajustes actuales alcanza para unas {hours} h de grabación."
+
+msgid "Clips in the trash are deleted permanently after {time}."
+msgstr "Los clips de la papelera se eliminan para siempre después de {time}."
+
+msgid "Clips in the trash stay on the disk until you delete them permanently."
+msgstr "Los clips de la papelera siguen en el disco hasta que los elimines para siempre."
+
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] "{n} pista"
+msgstr[1] "{n} pistas"
+
+msgid "The shortcut {hotkey} is used by another program."
+msgstr "Otro programa usa el atajo {hotkey}."
+
+msgid "The shortcut {hotkey} does not work: {why}"
+msgstr "El atajo {hotkey} no funciona: {why}"
+
+msgid "The shortcut does not work: {why}"
+msgstr "El atajo no funciona: {why}"
+
+msgid "Yesterday"
+msgstr "Ayer"
+
+msgctxt "date"
+msgid "{month} {day}"
+msgstr "{day} de {month}"
+
+msgctxt "date"
+msgid "{month} {day}, {year}"
+msgstr "{day} de {month} de {year}"
+
+msgctxt "date"
+msgid "January"
+msgstr "enero"
+
+msgctxt "date"
+msgid "February"
+msgstr "febrero"
+
+msgctxt "date"
+msgid "March"
+msgstr "marzo"
+
+msgctxt "date"
+msgid "April"
+msgstr "abril"
+
+msgctxt "date"
+msgid "May"
+msgstr "mayo"
+
+msgctxt "date"
+msgid "June"
+msgstr "junio"
+
+msgctxt "date"
+msgid "July"
+msgstr "julio"
+
+msgctxt "date"
+msgid "August"
+msgstr "agosto"
+
+msgctxt "date"
+msgid "September"
+msgstr "septiembre"
+
+msgctxt "date"
+msgid "October"
+msgstr "octubre"
+
+msgctxt "date"
+msgid "November"
+msgstr "noviembre"
+
+msgctxt "date"
+msgid "December"
+msgstr "diciembre"
+
+msgid "yesterday {time}"
+msgstr "ayer {time}"
+
+msgctxt "short date"
+msgid "{month}/{day}/{year}"
+msgstr "{day}/{month}/{year}"
+
+msgid "The clip folder is unavailable. Check that the disk is connected."
+msgstr "La carpeta de clips no está disponible. Comprueba que el disco está conectado."
+
+msgid "There is not enough disk space."
+msgstr "No hay espacio suficiente en el disco."
+
+msgid "Recording did not start: {why}"
+msgstr "La grabación no empezó: {why}"
+
+msgid "This clip is no longer in memory."
+msgstr "Este clip ya no está en la memoria."
+
+msgid "Recording without sound: {why}"
+msgstr "Grabando sin sonido: {why}"
+
+msgid "The disk or folder is unavailable."
+msgstr "El disco o la carpeta no está disponible."
+
+msgid "There is no picture to save. The game window may be minimized."
+msgstr "No hay imagen que guardar. Puede que la ventana del juego esté minimizada."
+
+msgid "Nothing is being recorded now."
+msgstr "Ahora no se está grabando nada."
+
+msgid "The file is damaged or has no video."
+msgstr "El archivo está dañado o no tiene vídeo."
+
+msgid "This clip is no longer on the disk."
+msgstr "Este clip ya no está en el disco."
+
+msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
+msgstr "Falta FFmpeg. Elígelo en Ajustes → Diagnóstico."
+
+msgid "There is no access to the file or folder."
+msgstr "No hay acceso al archivo o a la carpeta."
+
+msgid "The file is used by another program."
+msgstr "Otro programa está usando el archivo."
+
+msgid "The disk is read-only."
+msgstr "El disco es de solo lectura."
+
+msgid "Not recording"
+msgstr "Sin grabar"
+
+msgid "Waiting for a game"
+msgstr "Esperando un juego"
+
+msgid "Starting the recording"
+msgstr "Iniciando la grabación"
+
+msgid "Stopping the recording"
+msgstr "Deteniendo la grabación"
+
+msgid "Recording does not work: {why}"
+msgstr "La grabación no funciona: {why}"
+
+msgid "{state}, long recording in progress"
+msgstr "{state}, grabación larga en curso"
+
+msgid "Step {step} of {all}"
+msgstr "Paso {step} de {all}"
+
+msgid "Start a game. {hotkey} saves its last moments."
+msgstr "Inicia un juego. {hotkey} guarda sus últimos momentos."

@@ -32,7 +32,7 @@ export component Stage inherits Rectangle {
     }
     if Player.error != "": Empty {
         icon: Icons.triangle-alert;
-        title: "Nie można otworzyć tego nagrania";
+        title: @tr("This recording cannot be opened");
         text: Player.error;
     }
     TouchArea {
@@ -52,7 +52,7 @@ export component Volume inherits Rectangle {
         spacing: 4px;
         IconBtn {
             icon: Player.muted || Player.volume == 0 ? Icons.volume-x : Icons.volume-2;
-            tip: Player.muted ? "Włącz dźwięk, M" : "Wycisz, M";
+            tip: Player.muted ? @tr("Unmute, M") : @tr("Mute, M");
             clicked => {
                 Player.muted = !Player.muted;
                 Player.volume-changed();
@@ -61,7 +61,7 @@ export component Volume inherits Rectangle {
         VerticalLayout {
             alignment: center;
             Slide {
-                label: "Głośność";
+                label: @tr("Volume");
                 value <=> Player.volume;
                 step: 5;
                 moved => {
@@ -77,7 +77,7 @@ component Controls inherits Rectangle {
     height: 64px;
     VerticalLayout {
         Slide {
-            label: "Pozycja";
+            label: @tr("Position");
             maximum: max(Player.duration, 0.1);
             step: 0.05;
             value: Player.position;
@@ -95,7 +95,7 @@ component Controls inherits Rectangle {
             IconBtn {
                 icon: Player.playing ? Icons.pause-fill : Icons.play-fill;
                 tint: T.tx;
-                tip: Player.playing ? "Pauza, spacja" : "Odtwórz, spacja";
+                tip: Player.playing ? @tr("Pause, space bar") : @tr("Play, space bar");
                 clicked => { Player.toggle(); }
             }
             Volume { }
@@ -108,22 +108,22 @@ component Controls inherits Rectangle {
             if Marks.at.length > 0: MarkJumps { }
             IconBtn {
                 icon: Icons.step-back;
-                tip: "Klatka wstecz, ←";
+                tip: @tr("Previous frame, ←");
                 clicked => { Player.step(-1); }
             }
             IconBtn {
                 icon: Icons.step-forward;
-                tip: "Klatka naprzód, →";
+                tip: @tr("Next frame, →");
                 clicked => { Player.step(1); }
             }
             IconBtn {
                 icon: Icons.camera;
-                tip: "Zapisz tę klatkę jako zrzut, S";
+                tip: @tr("Save this frame as a screenshot, S");
                 clicked => { App.act("frame", ""); }
             }
             IconBtn {
                 icon: App.fullscreen ? Icons.minimize : Icons.maximize;
-                tip: App.fullscreen ? "Zamknij pełny ekran, F" : "Pełny ekran, F";
+                tip: App.fullscreen ? @tr("Exit full screen, F") : @tr("Full screen, F");
                 clicked => { App.fullscreen = !App.fullscreen; }
             }
         }
@@ -188,7 +188,7 @@ export component ClipView inherits Rectangle {
                             IconBtn {
                                 icon: Icons.pencil;
                                 icon-size: 16px;
-                                tip: "Zmień nazwę";
+                                tip: @tr("Rename");
                                 clicked => { App.act("rename", Player.clip.id); }
                             }
                         }
@@ -207,28 +207,28 @@ export component ClipView inherits Rectangle {
                         clicked => { App.act("primary", Player.clip.id); }
                     }
                     if Player.clip.progress >= 0: Btn {
-                        text: "Anuluj";
+                        text: @tr("Cancel");
                         icon: Icons.x;
                         clicked => { App.act("cancel", Player.clip.id); }
                     }
                     if !root.picture: Btn {
-                        text: "Kopiuj z limitem";
-                        tip: "Na przykład do 10 MB, na czat";
+                        text: @tr("Copy with a limit");
+                        tip: @tr("For example up to 10 MB, for a chat");
                         icon: Icons.gauge;
                         enabled: Player.clip.progress < 0;
                         clicked => { App.act("fit", Player.clip.id); }
                     }
                     if !root.picture: Btn {
-                        text: "Edytuj";
+                        text: @tr("Edit");
                         icon: Icons.scissors;
                         clicked => { App.act("edit", Player.clip.id); }
                     }
                     if !root.picture && Marks.at.length > 0: MarkClip {
-                        text: "Klip ze znacznika";
+                        text: @tr("Clip from the marker");
                         enabled: Player.clip.progress < 0;
                     }
                     if root.picture: Btn {
-                        text: "Pełny ekran";
+                        text: @tr("Full screen");
                         icon: Icons.maximize;
                         clicked => { App.fullscreen = true; }
                     }
@@ -239,28 +239,28 @@ export component ClipView inherits Rectangle {
                         IconBtn {
                             icon: Player.clip.favorite ? Icons.star-fill : Icons.star;
                             tint: Player.clip.favorite ? T.warn : T.tx2;
-                            tip: Player.clip.favorite ? "Usuń z ulubionych" : "Dodaj do ulubionych";
+                            tip: Player.clip.favorite ? @tr("Remove from favorites") : @tr("Add to favorites");
                             clicked => { App.act("favorite", Player.clip.id); }
                         }
                         IconBtn {
                             icon: Icons.folder-plus;
-                            tip: "Dodaj do albumu";
+                            tip: @tr("Add to an album");
                             clicked => { App.act("albums", Player.clip.id); }
                         }
                         IconBtn {
                             icon: Icons.folder-open;
-                            tip: "Pokaż w folderze";
+                            tip: @tr("Show in folder");
                             clicked => { App.act("reveal", Player.clip.id); }
                         }
                         IconBtn {
                             icon: Icons.trash-2;
-                            tip: "Przenieś do kosza";
+                            tip: @tr("Move to trash");
                             clicked => { App.act("trash", Player.clip.id); }
                         }
                         if !root.picture: Btn {
                             kind: "ghost";
                             text: "GIF";
-                            tip: "Kopiuj kilka sekund jako GIF, G";
+                            tip: @tr("Copy a few seconds as a GIF, G");
                             enabled: Player.clip.progress < 0;
                             clicked => { App.act("gif", ""); }
                         }
@@ -287,14 +287,14 @@ export component ClipView inherits Rectangle {
                         spacing: 8px;
                         Btn {
                             small: true;
-                            text: "Nowszy";
+                            text: @tr("Newer");
                             icon: Icons.chevron-left;
                             horizontal-stretch: 1;
                             clicked => { App.act("newer", Player.clip.id); }
                         }
                         Btn {
                             small: true;
-                            text: "Starszy";
+                            text: @tr("Older");
                             icon: Icons.chevron-right;
                             horizontal-stretch: 1;
                             clicked => { App.act("older", Player.clip.id); }

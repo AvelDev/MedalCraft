@@ -3,7 +3,7 @@
 //! The wall clock started with the first picture paces the video; the audio callback drops
 //! samples whenever it falls behind that clock. Single pictures while paused or scrubbing
 //! come from a worker that only ever renders the latest request.
-use super::limiter::Limiter;
+use super::{lang::tr, limiter::Limiter};
 use medalcraft_capture::{
     edit::{self, MediaInfo},
     ffmpeg::Ffmpeg,
@@ -214,8 +214,8 @@ impl Viewer {
         std::thread::spawn(move || {
             let _worker = worker;
             let info = match ffmpeg {
-                None => Err("Brakuje programu FFmpeg. Szczegóły są w ustawieniach.".into()),
-                Some(_) if !path.is_file() => Err("Pliku nie ma już na dysku.".into()),
+                None => Err(tr!("FFmpeg is missing. See the settings for details.").into()),
+                Some(_) if !path.is_file() => Err(tr!("The file is no longer on the disk.").into()),
                 Some(f) => {
                     edit::inspect(&f, &path).map_err(|e| super::text::translate(&e.to_string()))
                 }

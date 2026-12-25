@@ -34,6 +34,8 @@ tempfile.workspace = true
 
 [build-dependencies]
 slint-build = { workspace = true, optional = true }
+# The reader of translations that Slint uses too
+rspolib = { workspace = true, optional = true }
 winresource.workspace = true
 
 [features]
@@ -44,6 +46,7 @@ gui = [
     "dep:image",
     "dep:tokio-util",
     "dep:slint-build",
+    "dep:rspolib",
     "dep:medalcraft-capture",
     "dep:arboard",
     "dep:cpal",

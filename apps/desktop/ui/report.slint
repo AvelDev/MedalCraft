@@ -63,36 +63,36 @@ export component ReportSection inherits VerticalLayout {
     spacing: 14px;
     padding-top: 12px;
     Txt {
-        text: "Przygotuj plik z informacjami o działaniu programu i o sprzęcie. Nie ma w nim nazw klipów, gier i kont ani folderów. Nic nie wysyła się samo.";
+        text: @tr("Prepare a file with information about how the program runs and about your hardware. It has no names of clips, games, accounts or folders. Nothing is sent by itself.");
         color: T.tx2;
         wrap: word-wrap;
     }
     VerticalLayout {
         spacing: 8px;
         Txt {
-            text: "Co się stało? (opcjonalnie)";
+            text: @tr("What happened? (optional)");
             font-weight: 600;
         }
         Area {
             height: 110px;
             text <=> Report.said;
-            placeholder: "Na przykład: po wyjściu z gry klip nie miał dźwięku";
-            label: "Co się stało?";
+            placeholder: @tr("For example: after I left the game, the clip had no sound");
+            label: @tr("What happened?");
             edited => { Report.edited(); }
         }
-        Note { text: "Ten opis trafi do raportu, więc nie wpisuj nic prywatnego."; }
+        Note { text: @tr("This description goes into the report, so do not write anything private."); }
     }
     if Report.state == "idle" || Report.state == "working": HorizontalLayout {
         alignment: start;
         spacing: 12px;
         Btn {
             kind: "pri";
-            text: Report.state == "working" ? "Przygotowuję…" : "Przygotuj raport";
+            text: Report.state == "working" ? @tr("Preparing…") : @tr("Prepare a report");
             enabled: Report.state == "idle";
             clicked => { Report.prepare(); }
         }
         if Report.state == "working": Note {
-            text: "Sprawdzam sprzęt i kodery. To potrwa kilka sekund.";
+            text: @tr("Checking the hardware and the encoders. This takes a few seconds.");
             vertical-alignment: center;
         }
     }
@@ -102,14 +102,14 @@ export component ReportSection inherits VerticalLayout {
             alignment: start;
             Btn {
                 kind: "pri";
-                text: "Zapisz raport";
+                text: @tr("Save the report");
                 clicked => { Report.save(); }
             }
         }
         if Report.state == "saved": VerticalLayout {
             spacing: 10px;
             Txt {
-                text: "Zapisano " + Report.file + ". Wyślij ten plik osobie, od której masz program.";
+                text: @tr("Saved {}. Send this file to the person who gave you the program.", Report.file);
                 wrap: word-wrap;
             }
             HorizontalLayout {
@@ -117,16 +117,16 @@ export component ReportSection inherits VerticalLayout {
                 spacing: 8px;
                 Btn {
                     kind: "pri";
-                    text: "Kopiuj plik";
+                    text: @tr("Copy file");
                     clicked => { Report.copy(); }
                 }
                 Btn {
-                    text: "Pokaż w folderze";
+                    text: @tr("Show in folder");
                     clicked => { Report.reveal(); }
                 }
             }
         }
-        Head { text: "Co jest w raporcie"; }
+        Head { text: @tr("What is in the report"); }
         Rectangle {
             background: T.card;
             border-radius: T.r2;
@@ -162,8 +162,8 @@ export component ReportSection inherits VerticalLayout {
                         alignment: center;
                         Btn {
                             small: true;
-                            text: "Przejrzyj";
-                            label: "Przejrzyj " + f.name;
+                            text: @tr("View");
+                            label: @tr("View {}", f.name);
                             clicked => { Report.show(f.name); }
                         }
                     }
@@ -185,7 +185,7 @@ export component ReportPreview inherits Rectangle {
             spacing: 10px;
             IconBtn {
                 icon: Icons.arrow-left;
-                tip: "Wróć do raportu";
+                tip: @tr("Back to the report");
                 clicked => { Report.shown = ""; }
             }
             Txt {

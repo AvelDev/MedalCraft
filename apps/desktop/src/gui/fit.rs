@@ -1,6 +1,6 @@
 //! Copies of clips and new clips that have to stay below a size: the choice in the dialogs
 //! and what it does to the picture. The work itself is in `medalcraft_capture::edit::fit`.
-use super::{Fit, Gui, MainWindow, text, with};
+use super::{Fit, Gui, MainWindow, lang::tr, text, with};
 use medalcraft_capture::edit::{MediaInfo, fit};
 use medalcraft_core::edit::ClipEdit;
 use medalcraft_engine::Command;
@@ -12,33 +12,37 @@ const LIMITS: [u32; 4] = [0, 10, 25, 50];
 fn note(edit: &ClipEdit, info: Option<&MediaInfo>, bytes: u64, tracks: usize) -> (String, bool) {
     let limit = edit.max_megabytes;
     if limit == 0 {
-        return ("Najlepsza jakość, plik może być duży.".into(), false);
+        return (tr!("Best quality, the file may be large.").into(), false);
     }
     let small = bytes <= fit::limit_bytes(limit);
     if small && info.is_some_and(|i| edit.keeps_picture(i.duration_ms)) {
         return (
-            "Ten klip mieści się w limicie bez utraty jakości.".into(),
+            tr!("This clip fits in the limit without a loss of quality.").into(),
             false,
         );
     }
     let longest = fit::longest_ms(limit, tracks);
     if edit.output_ms() > longest {
         return (
-            format!(
-                "Ten klip trwa {}. Przy {limit} MB obraz będzie wyraźny najwyżej przez {}. \
-                 Przytnij klip albo wybierz większy limit.",
-                text::duration(edit.output_ms()),
-                text::minutes(longest / 1000)
+            tr!(
+                "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit.",
+                length = text::duration(edit.output_ms()),
+                limit = limit,
+                longest = text::minutes(longest / 1000)
             ),
             true,
         );
     }
     let picture = info.and_then(|i| fit::plan(edit, i, tracks)).map(|p| {
-        let fps = p.fps.map_or(String::new(), |f| format!(", {f:.0} kl./s"));
-        format!(" Obraz: {}×{}{fps}.", p.size.0, p.size.1)
+        let fps = p
+            .fps
+            .map_or(String::new(), |f| format!(", {f:.0} {}", tr!("fps")));
+        let size = format!("{}×{}{fps}", p.size.0, p.size.1);
+        format!(" {}", tr!("Picture: {size}.", size = size))
     });
     let picture = picture.unwrap_or_default();
-    (format!("Plik nie przekroczy {limit} MB.{picture}"), false)
+    let text = tr!("The file stays below {limit} MB.", limit = limit);
+    (text + &picture, false)
 }
 
 impl Gui {
@@ -80,7 +84,11 @@ impl Gui {
             self.finish_edit("save");
         }
         let megabytes = self.limit();
-        self.toast("info", "Przygotowuję plik. Skopiuje się sam.", None);
+        self.toast(
+            "info",
+            tr!("Preparing the file. It is copied by itself."),
+            None,
+        );
         self.send(if megabytes == 0 {
             Command::PrepareFile(id)
         } else {
@@ -120,9 +128,9 @@ mod tests {
         };
         assert!(!says(600, 0, 1 << 30).1);
         let (text, too_long) = says(600, 10, 1 << 30);
-        assert!(too_long && text.contains("10:00") && text.contains("Przytnij"));
+        assert!(too_long && text.contains("10:00") && text.contains("Trim"));
         let (text, too_long) = says(30, 10, 1 << 30);
         assert!(!too_long && text.contains("1280×720"), "{text}");
-        assert!(says(600, 10, 9_000_000).0.contains("bez utraty"));
+        assert!(says(600, 10, 9_000_000).0.contains("without a loss"));
     }
 }

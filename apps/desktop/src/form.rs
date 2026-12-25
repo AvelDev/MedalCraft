@@ -71,23 +71,23 @@ const OVERLAY_PLACES: [OverlayPlace; 6] = [
 ];
 const CLOSE_ACTIONS: [CloseAction; 2] = [CloseAction::Tray, CloseAction::Quit];
 
-/// Only what the capture tries on this system.
+/// Only what the capture tries on this system. The window translates the first and the last.
 #[cfg(windows)]
 pub const ENCODERS: &[(EncoderChoice, &str)] = &[
-    (EncoderChoice::AutoHardware, "Automatyczny"),
+    (EncoderChoice::AutoHardware, "Automatic"),
     (EncoderChoice::Nvenc, "NVIDIA NVENC"),
     (EncoderChoice::Amf, "AMD AMF"),
     (EncoderChoice::Qsv, "Intel Quick Sync"),
     (EncoderChoice::MediaFoundation, "Media Foundation"),
-    (EncoderChoice::Software, "Procesor (x264/x265)"),
+    (EncoderChoice::Software, "Processor (x264/x265)"),
 ];
 #[cfg(not(windows))]
 pub const ENCODERS: &[(EncoderChoice, &str)] = &[
-    (EncoderChoice::AutoHardware, "Automatyczny"),
+    (EncoderChoice::AutoHardware, "Automatic"),
     (EncoderChoice::Nvenc, "NVIDIA NVENC"),
     (EncoderChoice::Vaapi, "VAAPI (AMD, Intel)"),
     (EncoderChoice::Qsv, "Intel Quick Sync"),
-    (EncoderChoice::Software, "Procesor (x264/x265)"),
+    (EncoderChoice::Software, "Processor (x264/x265)"),
 ];
 
 fn index_of<T: PartialEq>(items: &[T], value: &T) -> i32 {
@@ -373,17 +373,6 @@ mod tests {
         let back = to_settings(&s, &f, &[]);
         assert_eq!((back.capture.width, back.capture.height), (1600, 900));
         assert_eq!(back.storage, s.storage);
-    }
-
-    #[cfg(feature = "gui")]
-    #[test]
-    fn polish_plurals() {
-        use crate::gui::clips_label;
-        assert_eq!(clips_label(1), "1 klip");
-        assert_eq!(clips_label(3), "3 klipy");
-        assert_eq!(clips_label(5), "5 klipów");
-        assert_eq!(clips_label(12), "12 klipów");
-        assert_eq!(clips_label(22), "22 klipy");
     }
 
     #[test]

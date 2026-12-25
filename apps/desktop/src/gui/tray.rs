@@ -1,5 +1,5 @@
 //! Life without a window: the icon in the notification area, hiding and coming back.
-use super::{App, Gui, MainWindow, Place, Tray, settings_io, text, with};
+use super::{App, Gui, MainWindow, Place, Tray, lang::tr, settings_io, text, with};
 use medalcraft_core::{config::CloseAction, library::ClipRecord};
 use medalcraft_engine::{Command, EngineStatus};
 use medalcraft_platform::tray;
@@ -22,7 +22,7 @@ fn describe(s: &EngineStatus) -> (&'static str, String) {
         text = format!("{text}, {game}");
     }
     if s.recording.is_some() {
-        text = format!("{text}, trwa długie nagranie");
+        text = tr!("{state}, long recording in progress", state = text);
     }
     if let (Some(problem), "idle") = (text::hotkey_problem(s), kind) {
         return tip("error", &problem);
@@ -250,11 +250,14 @@ mod tests {
             game: Some("Hades II".into()),
             ..EngineStatus::default()
         };
-        assert_eq!(describe(&s), ("idle", "MedalCraft: Czekam na grę".into()));
+        assert_eq!(
+            describe(&s),
+            ("idle", "MedalCraft: Waiting for a game".into())
+        );
         s.state = Some(EngineState::Saving);
         assert_eq!(
             describe(&s),
-            ("rec", "MedalCraft: Zapisuję klip, Hades II".into())
+            ("rec", "MedalCraft: Saving the clip, Hades II".into())
         );
         s.state = Some(EngineState::Faulted("x".repeat(300)));
         let (kind, text) = describe(&s);
@@ -263,12 +266,15 @@ mod tests {
         s.state = None;
         let e = "backend failure: hotkey Shift+F8 is taken: x";
         s.hotkey_problems = vec![(HotkeyAction::ToggleRecording, e.into())];
-        let text = "MedalCraft: Skrót Shift+F8 jest zajęty przez inny program.";
+        let text = "MedalCraft: The shortcut Shift+F8 is used by another program.";
         assert_eq!(describe(&s), ("error", text.into()));
-        s.hotkey_error = Some("zajęty".into());
+        s.hotkey_error = Some("busy".into());
         assert_eq!(
             describe(&s),
-            ("error", "MedalCraft: Skrót nie działa: zajęty".into())
+            (
+                "error",
+                "MedalCraft: The shortcut does not work: busy".into()
+            )
         );
     }
 }

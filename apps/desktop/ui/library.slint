@@ -55,12 +55,12 @@ component StatusLine inherits Rectangle {
             color: T.tx3;
         }
         if root.item.edited: Txt {
-            text: "  Po edycji";
+            text: "  " + @tr("Edited");
             font-size: 12.5px;
             color: T.pri-tx;
         }
         if root.item.draft: Txt {
-            text: "  Szkic";
+            text: "  " + @tr("Draft");
             font-size: 12.5px;
             color: T.warn;
         }
@@ -75,7 +75,7 @@ component SelectDot inherits Press {
     checkable: true;
     accessible-role: checkbox;
     checked: on;
-    label: "Zaznacz klip";
+    label: @tr("Select the clip");
     // The space bar on the card does the same, and the dot disappears with its focus.
     tab-stop: false;
     Rectangle {
@@ -98,7 +98,7 @@ component Opener inherits Press {
     in property <ClipItem> item;
     in property <bool> grid: true;
     property <bool> wanted: grid && Lib.wanted == item.id;
-    label: (item.trashed ? "Przywróć: " : item.kind == "screenshot" ? "Pokaż: " : "Odtwórz: ") + item.title;
+    label: item.trashed ? @tr("Restore: {}", item.title) : item.kind == "screenshot" ? @tr("Show: {}", item.title) : @tr("Play: {}", item.title);
     space-clicks: !grid;
     function take() {
         if (self.wanted) {
@@ -127,26 +127,26 @@ component Opener inherits Press {
 component ClipMenu inherits Menu {
     in property <ClipItem> item;
     items: item.trashed ? [
-        { id: "restore", text: "Przywróć" },
-        { id: "purge", text: "Usuń na zawsze", danger: true },
+        { id: "restore", text: @tr("Restore") },
+        { id: "purge", text: @tr("Delete permanently"), danger: true },
     ] : item.kind == "screenshot" ? [
-        { id: "open", text: "Pokaż" },
-        { id: "rename", text: "Zmień nazwę" },
-        { id: "favorite", text: item.favorite ? "Usuń z ulubionych" : "Dodaj do ulubionych" },
-        { id: "albums", text: "Dodaj do albumu" },
-        { id: "reveal", text: "Pokaż w folderze" },
-        { id: "external", text: "Otwórz w innym programie" },
-        { id: "trash", text: "Przenieś do kosza", danger: true },
+        { id: "open", text: @tr("Show") },
+        { id: "rename", text: @tr("Rename") },
+        { id: "favorite", text: item.favorite ? @tr("Remove from favorites") : @tr("Add to favorites") },
+        { id: "albums", text: @tr("Add to an album") },
+        { id: "reveal", text: @tr("Show in folder") },
+        { id: "external", text: @tr("Open in another program") },
+        { id: "trash", text: @tr("Move to trash"), danger: true },
     ] : [
-        { id: "open", text: "Odtwórz" },
-        { id: "edit", text: "Edytuj" },
-        { id: "fit", text: "Kopiuj z limitem rozmiaru" },
-        { id: "rename", text: "Zmień nazwę" },
-        { id: "favorite", text: item.favorite ? "Usuń z ulubionych" : "Dodaj do ulubionych" },
-        { id: "albums", text: "Dodaj do albumu" },
-        { id: "reveal", text: "Pokaż w folderze" },
-        { id: "external", text: "Otwórz w innym programie" },
-        { id: "trash", text: "Przenieś do kosza", danger: true },
+        { id: "open", text: @tr("Play") },
+        { id: "edit", text: @tr("Edit") },
+        { id: "fit", text: @tr("Copy with a size limit") },
+        { id: "rename", text: @tr("Rename") },
+        { id: "favorite", text: item.favorite ? @tr("Remove from favorites") : @tr("Add to favorites") },
+        { id: "albums", text: @tr("Add to an album") },
+        { id: "reveal", text: @tr("Show in folder") },
+        { id: "external", text: @tr("Open in another program") },
+        { id: "trash", text: @tr("Move to trash"), danger: true },
     ];
     picked(id) => {
         App.act(id, self.item.id);
@@ -209,7 +209,7 @@ export component ClipCard inherits Rectangle {
             x: 8px;
             y: parent.height - self.height - 8px;
             width: self.preferred-width;
-            text: root.item.kind == "recording" ? "Nagranie" : "Zrzut";
+            text: root.item.kind == "recording" ? @tr("clip" => "Recording") : @tr("clip" => "Screenshot");
         }
         if root.item.duration != "": Badge {
             x: parent.width - self.width - 8px;
@@ -292,7 +292,7 @@ export component ClipCard inherits Rectangle {
         y: root.pic + 6px;
         size: 32px;
         icon: Icons.ellipsis-vertical;
-        tip: "Więcej";
+        tip: @tr("More");
         clicked => {
             root.menu-by-key = self.by-key;
             menu.show();
@@ -332,7 +332,7 @@ export component ClipCard inherits Rectangle {
         Btn {
             kind: "ghost";
             icon: root.item.trashed ? Icons.undo-2 : root.item.progress >= 0 ? Icons.x : root.item.status == "cloud" ? Icons.link : Icons.copy;
-            text: root.item.trashed ? "Przywróć" : root.item.progress >= 0 ? "Anuluj" : root.item.primary;
+            text: root.item.trashed ? @tr("Restore") : root.item.progress >= 0 ? @tr("Cancel") : root.item.primary;
             clicked => {
                 App.act(root.item.trashed ? "restore" : root.item.progress >= 0 ? "cancel" : "primary", root.item.id);
             }
@@ -340,21 +340,21 @@ export component ClipCard inherits Rectangle {
         Rectangle { }
         if !root.item.trashed && root.item.kind != "screenshot": IconBtn {
             icon: Icons.scissors;
-            tip: "Edytuj";
+            tip: @tr("Edit");
             clicked => {
                 App.act("edit", root.item.id);
             }
         }
         if !root.item.trashed && root.width > 300px: IconBtn {
             icon: Icons.folder-open;
-            tip: "Pokaż w folderze";
+            tip: @tr("Show in folder");
             clicked => {
                 App.act("reveal", root.item.id);
             }
         }
         if root.item.trashed: IconBtn {
             icon: Icons.trash-2;
-            tip: "Usuń na zawsze";
+            tip: @tr("Delete permanently");
             clicked => {
                 App.act("purge", root.item.id);
             }
@@ -421,7 +421,7 @@ component ClipLine inherits Rectangle {
                 source: root.item.kind == "recording" ? Icons.video : Icons.camera;
                 color: T.pri-tx;
                 accessible-role: image;
-                accessible-label: root.item.kind == "recording" ? "Nagranie" : "Zrzut ekranu";
+                accessible-label: root.item.kind == "recording" ? @tr("clip" => "Recording") : @tr("Screenshot");
             }
         }
         Txt {
@@ -432,7 +432,7 @@ component ClipLine inherits Rectangle {
             alignment: center;
             Btn {
                 small: true;
-                text: root.item.trashed ? "Przywróć" : root.item.progress >= 0 ? "Anuluj" : root.item.primary;
+                text: root.item.trashed ? @tr("Restore") : root.item.progress >= 0 ? @tr("Cancel") : root.item.primary;
                 clicked => {
                     App.act(root.item.trashed ? "restore" : root.item.progress >= 0 ? "cancel" : "primary", root.item.id);
                 }
@@ -442,7 +442,7 @@ component ClipLine inherits Rectangle {
             alignment: center;
             more := IconBtn {
                 icon: Icons.ellipsis-vertical;
-                tip: "Więcej";
+                tip: @tr("More");
                 clicked => {
                     menu.show();
                 }
@@ -499,7 +499,7 @@ export component LibraryPanel inherits Rectangle {
         padding: 8px;
         padding-top: 0px;
         Txt {
-            text: "  Biblioteka";
+            text: "  " + @tr("Library");
             font-size: 17px;
             font-weight: 600;
             height: 58px;
@@ -510,55 +510,55 @@ export component LibraryPanel inherits Rectangle {
             list := VerticalLayout {
                 alignment: start;
                 SideItem {
-                    text: "Wszystkie";
+                    text: @tr("All");
                     icon: Icons.layout-grid;
                     count: Lib.count-all;
                     active: Lib.section == "all";
                     clicked => { Lib.open-section("all"); }
                 }
                 SideItem {
-                    text: "Długie nagrania";
+                    text: @tr("Long recordings");
                     icon: Icons.video;
                     count: Lib.count-recordings;
                     active: Lib.section == "recordings";
                     clicked => { Lib.open-section("recordings"); }
                 }
                 SideItem {
-                    text: "Zrzuty ekranu";
+                    text: @tr("Screenshots");
                     icon: Icons.camera;
                     count: Lib.count-screenshots;
                     active: Lib.section == "screenshots";
                     clicked => { Lib.open-section("screenshots"); }
                 }
                 SideItem {
-                    text: "Szkice";
+                    text: @tr("Drafts");
                     icon: Icons.file-pen;
                     count: Lib.count-drafts;
                     active: Lib.section == "drafts";
                     clicked => { Lib.open-section("drafts"); }
                 }
                 SideItem {
-                    text: "Kosz";
+                    text: @tr("Trash");
                     icon: Icons.trash-2;
                     count: Lib.count-trash;
                     active: Lib.section == "trash";
                     clicked => { Lib.open-section("trash"); }
                 }
                 Txt {
-                    text: "   Kolekcje";
+                    text: "   " + @tr("Collections");
                     font-size: 13px;
                     color: T.tx3;
                     height: 44px;
                 }
                 SideItem {
-                    text: "Ulubione";
+                    text: @tr("Favorites");
                     icon: Icons.star;
                     count: Lib.count-favorites;
                     active: Lib.section == "favorites";
                     clicked => { Lib.open-section("favorites"); }
                 }
                 if App.online: SideItem {
-                    text: "Przesłane";
+                    text: @tr("Uploaded");
                     icon: Icons.globe;
                     count: Lib.count-uploaded;
                     active: Lib.section == "uploaded";
@@ -572,7 +572,7 @@ export component LibraryPanel inherits Rectangle {
                     clicked => { Lib.open-section("album:" + a.name); }
                 }
                 SideItem {
-                    text: "Nowy album";
+                    text: @tr("New album");
                     icon: Icons.folder-plus;
                     quiet: true;
                     clicked => { App.act("new-album", ""); }
@@ -588,14 +588,14 @@ export component LibraryPanel inherits Rectangle {
             padding-top: 12px;
             spacing: 10px;
             Btn {
-                text: "Importuj wideo";
+                text: @tr("Import a video");
                 icon: Icons.upload;
                 clicked => { App.import(); }
             }
             HorizontalLayout {
                 spacing: 8px;
                 Txt {
-                    text: "Klipy zajmują " + Lib.total-size;
+                    text: @tr("Clips take {}", Lib.total-size);
                     font-size: 12.5px;
                     color: Lib.over-limit ? T.warn : T.tx3;
                     horizontal-stretch: 1;
@@ -604,7 +604,7 @@ export component LibraryPanel inherits Rectangle {
                     size: 28px;
                     icon-size: 15px;
                     icon: Icons.folder-open;
-                    tip: "Otwórz folder klipów";
+                    tip: @tr("Open the clip folder");
                     clicked => { App.open-folder(); }
                 }
             }
@@ -653,26 +653,26 @@ export component LibraryView inherits Rectangle {
                 text: Lib.game-text;
                 icon: Icons.gamepad-2;
                 items: Lib.games;
-                active: Lib.game-text != "Gra";
+                active: Lib.game-chosen;
                 picked(v) => { Lib.pick("game", v); }
             }
             if Lib.section != "trash": Dropdown {
                 text: Lib.date-text;
                 icon: Icons.calendar;
                 items: Lib.dates;
-                active: Lib.date-text != "Data";
+                active: Lib.date-chosen;
                 picked(v) => { Lib.pick("date", v); }
             }
             if Lib.section != "trash": Dropdown {
                 text: Lib.status-text;
                 icon: App.online ? Icons.cloud : Icons.sliders-horizontal;
                 items: Lib.statuses;
-                active: Lib.status-text != "Status";
+                active: Lib.status-chosen;
                 picked(v) => { Lib.pick("status", v); }
             }
             if Lib.filtered: Btn {
                 kind: "ghost";
-                text: "Wyczyść";
+                text: @tr("Clear");
                 clicked => { Lib.clear-filters(); }
             }
             if Lib.section == "trash": Txt {
@@ -682,7 +682,7 @@ export component LibraryView inherits Rectangle {
             Rectangle { horizontal-stretch: 1; }
             if Lib.section == "trash" && Lib.count-trash > 0: Btn {
                 kind: "danger";
-                text: "Opróżnij kosz";
+                text: @tr("Empty the trash");
                 clicked => { App.act("empty-trash", ""); }
             }
             if Lib.section != "trash": Dropdown {
@@ -695,13 +695,13 @@ export component LibraryView inherits Rectangle {
             Rectangle { width: 6px; }
             IconBtn {
                 icon: Icons.layout-grid;
-                tip: "Siatka";
+                tip: @tr("Grid");
                 checked: !Lib.as-list;
                 clicked => { Lib.as-list = false; }
             }
             IconBtn {
                 icon: Icons.list;
-                tip: "Lista";
+                tip: @tr("List");
                 checked: Lib.as-list;
                 clicked => { Lib.as-list = true; }
             }
@@ -723,7 +723,7 @@ export component LibraryView inherits Rectangle {
             if in-album: Btn {
                 small: true;
                 kind: "ghost";
-                text: "Usuń album";
+                text: @tr("Delete the album");
                 clicked => { App.act("delete-album", ""); }
             }
         }
@@ -744,10 +744,10 @@ export component LibraryView inherits Rectangle {
             }
             if Lib.unavailable && Lib.found == 0: Empty {
                 icon: Icons.triangle-alert;
-                title: "Folder klipów jest niedostępny";
-                text: "Sprawdź, czy dysk jest podłączony. Klipy pojawią się same, gdy folder wróci.";
+                title: @tr("The clip folder is unavailable");
+                text: @tr("Check that the disk is connected. The clips appear by themselves once the folder is back.");
                 Btn {
-                    text: "Ustawienia magazynu";
+                    text: @tr("Storage settings");
                     clicked => {
                         Form.section = "storage";
                         App.go("settings");
@@ -756,21 +756,21 @@ export component LibraryView inherits Rectangle {
             }
             if !Lib.loading && !Lib.unavailable && Lib.found == 0: Empty {
                 icon: Lib.section == "trash" ? Icons.trash-2 : Lib.filtered || Lib.query != "" ? Icons.search : Icons.clapperboard;
-                title: Lib.filtered || Lib.query != "" ? "Nic nie pasuje" : Lib.section == "trash" ? "Kosz jest pusty" : Lib.section == "all" ? "Nie ma jeszcze klipów" : "Pusto";
-                text: Lib.filtered || Lib.query != "" ? "Zmień filtry albo wyszukiwane słowo."
-                    : Lib.section == "trash" ? "Usunięte klipy trafią tutaj."
-                    : Lib.section == "all" ? "W trakcie gry " + (App.hotkey == "" ? "użyj przycisku na górnym pasku" : "naciśnij " + App.hotkey) + ", a ostatnie chwile zapiszą się jako klip."
-                    : Lib.section == "recordings" ? "Zacznij długie nagranie przyciskiem na górnym pasku" + (App.recording-hotkey == "" ? "." : " albo skrótem " + App.recording-hotkey + ".")
-                    : Lib.section == "screenshots" ? (App.screenshot-hotkey == "" ? "Zrób zrzut z menu nagrywania na górnym pasku." : "W trakcie gry naciśnij " + App.screenshot-hotkey + ".")
-                    : Lib.section == "drafts" ? "Niezapisane zmiany z edytora pojawią się tutaj."
-                    : Lib.section == "favorites" ? "Oznacz klip gwiazdką w menu z trzema kropkami."
-                    : Lib.section == "uploaded" ? "Tu będą klipy wysłane do Google Drive." : "Dodaj klipy z menu z trzema kropkami.";
+                title: Lib.filtered || Lib.query != "" ? @tr("Nothing matches") : Lib.section == "trash" ? @tr("The trash is empty") : Lib.section == "all" ? @tr("No clips yet") : @tr("Empty");
+                text: Lib.filtered || Lib.query != "" ? @tr("Change the filters or the search words.")
+                    : Lib.section == "trash" ? @tr("Deleted clips go here.")
+                    : Lib.section == "all" ? (App.hotkey == "" ? @tr("During a game use the button in the top bar, and the last moments are saved as a clip.") : @tr("During a game press {}, and the last moments are saved as a clip.", App.hotkey))
+                    : Lib.section == "recordings" ? (App.recording-hotkey == "" ? @tr("Start a long recording with the button in the top bar.") : @tr("Start a long recording with the button in the top bar or with {}.", App.recording-hotkey))
+                    : Lib.section == "screenshots" ? (App.screenshot-hotkey == "" ? @tr("Take a screenshot from the recording menu in the top bar.") : @tr("During a game press {}.", App.screenshot-hotkey))
+                    : Lib.section == "drafts" ? @tr("Unsaved changes from the editor appear here.")
+                    : Lib.section == "favorites" ? @tr("Add a clip to favorites from its three-dot menu.")
+                    : Lib.section == "uploaded" ? @tr("Clips uploaded to Google Drive will be here.") : @tr("Add clips from their three-dot menu.");
                 if Lib.filtered || Lib.query != "": Btn {
-                    text: "Wyczyść filtry";
+                    text: @tr("Clear the filters");
                     clicked => { Lib.clear-filters(); }
                 }
                 if Lib.section == "all" && !Lib.filtered && Lib.query == "": Btn {
-                    text: "Importuj wideo";
+                    text: @tr("Import a video");
                     icon: Icons.upload;
                     clicked => { App.import(); }
                 }
@@ -845,25 +845,25 @@ export component LibraryView inherits Rectangle {
             Rectangle { width: 8px; }
             Btn {
                 kind: "ghost";
-                text: "Ulubione";
+                text: @tr("Favorites");
                 icon: Icons.star;
                 clicked => { Lib.bulk("favorite"); }
             }
             Btn {
                 kind: "ghost";
-                text: "Do albumu";
+                text: @tr("To an album");
                 icon: Icons.folder-plus;
                 clicked => { Lib.bulk("albums"); }
             }
             Btn {
                 kind: "danger";
-                text: "Do kosza";
+                text: @tr("To the trash");
                 icon: Icons.trash-2;
                 clicked => { Lib.bulk("trash"); }
             }
             IconBtn {
                 icon: Icons.x;
-                tip: "Odznacz";
+                tip: @tr("Clear the selection");
                 clicked => { Lib.bulk("clear"); }
             }
         }

@@ -30,7 +30,7 @@ export component MarkFlags inherits Rectangle {
         height: root.height;
         mouse-cursor: pointer;
         accessible-role: button;
-        accessible-label: "Znacznik " + Player.clock(t);
+        accessible-label: @tr("Marker {}", Player.clock(t));
         accessible-action-default => { Marks.go(t); }
         clicked => {
             App.release-focus();
@@ -52,13 +52,13 @@ export component MarkJumps inherits HorizontalLayout {
     IconBtn {
         size: root.size;
         icon: Icons.chevron-left;
-        tip: "Poprzedni znacznik, P";
+        tip: @tr("Previous marker, P");
         clicked => { Marks.jump(-1); }
     }
     IconBtn {
         size: root.size;
         icon: Icons.chevron-right;
-        tip: "Następny znacznik, N";
+        tip: @tr("Next marker, N");
         clicked => { Marks.jump(1); }
     }
 }
@@ -72,6 +72,6 @@ export component MarkClip inherits Btn {
 export component AddMark inherits IconBtn {
     icon: Marks.count > 0 ? Icons.bookmark-fill : Icons.bookmark;
     tint: Marks.count > 0 ? T.warn : T.tx2;
-    tip: "Dodaj znacznik" + (Marks.hotkey == "" ? "" : " (" + Marks.hotkey + ")") + (Marks.count > 0 ? ", jest " + Marks.count : "");
+    tip: @tr("Add a marker") + (Marks.hotkey == "" ? "" : "  " + Marks.hotkey) + (Marks.count > 0 ? "  (" + Marks.count + ")" : "");
     clicked => { Marks.add(); }
 }

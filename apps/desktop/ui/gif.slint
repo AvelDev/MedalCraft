@@ -15,12 +15,12 @@ export component GifChoice inherits VerticalLayout {
     spacing: 8px;
     init => { Gif.changed(); }
     Txt {
-        text: "Długość";
+        text: @tr("Length");
         font-size: 13px;
         color: T.tx2;
     }
     Seg {
-        title: "Długość";
+        title: @tr("Length");
         model: ["3 s", "5 s", "10 s"];
         index <=> Gif.length;
         picked => { Gif.changed(); }
@@ -32,12 +32,12 @@ export component GifChoice inherits VerticalLayout {
         wrap: word-wrap;
     }
     Txt {
-        text: "Największy rozmiar pliku";
+        text: @tr("Largest file size");
         font-size: 13px;
         color: T.tx2;
     }
     Seg {
-        title: "Największy rozmiar pliku";
+        title: @tr("Largest file size");
         model: ["10 MB", "25 MB", "50 MB"];
         index <=> Gif.limit;
     }

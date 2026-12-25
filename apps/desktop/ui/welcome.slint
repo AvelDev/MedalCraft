@@ -50,8 +50,8 @@ component State inherits HorizontalLayout {
 
 component NoFfmpeg inherits VerticalLayout {
     spacing: 16px;
-    Head { text: "Brakuje FFmpeg"; }
-    Note { text: "Bez tego programu MedalCraft nie nagrywa i nie odtwarza klipów. Twoje pliki są na dysku bez zmian."; }
+    Head { text: @tr("FFmpeg is missing"); }
+    Note { text: @tr("Without this program MedalCraft cannot record or play clips. Your files are on the disk, unchanged."); }
     Card {
         VerticalLayout {
             padding: 16px;
@@ -62,24 +62,24 @@ component NoFfmpeg inherits VerticalLayout {
             }
         }
     }
-    Note { text: "Paczka MedalCraft zawiera FFmpeg, więc najprościej zainstalować program jeszcze raz. Możesz też wskazać własny plik ffmpeg.exe w wersji 8.1 lub nowszej."; }
+    Note { text: @tr("The MedalCraft package contains FFmpeg, so the easiest way is to install the program again. You can also choose your own ffmpeg.exe, version 8.1 or newer."); }
     if Welcome.answer != "": Answer { }
     HorizontalLayout {
         spacing: 10px;
         Btn {
-            text: "Wskaż plik";
+            text: @tr("Choose a file");
             icon: Icons.folder-open;
             kind: "pri";
             clicked => { Welcome.pick-ffmpeg(); }
         }
         Btn {
-            text: "Sprawdź ponownie";
+            text: @tr("Check again");
             clicked => { Welcome.retry-ffmpeg(); }
         }
         Rectangle { horizontal-stretch: 1; }
         Btn {
             kind: "ghost";
-            text: "Na razie bez nagrywania";
+            text: @tr("Without recording for now");
             clicked => { Welcome.finish(); }
         }
     }
@@ -89,7 +89,7 @@ component NoFfmpeg inherits VerticalLayout {
 component Step inherits VerticalLayout {
     in property <string> title;
     in property <string> text;
-    in property <string> next: "Dalej";
+    in property <string> next: @tr("Next");
     // Off when the step has its own main button
     in property <bool> main: true;
     spacing: 16px;
@@ -112,21 +112,31 @@ component Step inherits VerticalLayout {
         }
         if Welcome.can-back: Btn {
             kind: "ghost";
-            text: "Wstecz";
+            text: @tr("Back");
             clicked => { Welcome.back(); }
         }
         Rectangle { horizontal-stretch: 1; }
         if Welcome.step != "test": Btn {
             kind: "ghost";
-            text: "Pomiń wszystko";
+            text: @tr("Skip all");
             clicked => { Welcome.skip-all(); }
         }
     }
 }
 
 component FolderStep inherits Step {
-    title: "Gdzie zapisywać klipy?";
-    text: "MedalCraft trzyma w pamięci ostatnie minuty gry i zapisuje klip, gdy naciśniesz skrót. Pliki zostają na tym komputerze.";
+    title: @tr("Where should clips be saved?");
+    text: @tr("MedalCraft keeps the last minutes of your game in memory and saves a clip when you press the shortcut. The files stay on this computer.");
+    Row {
+        // Also in English: whoever needs this row may not read the rest yet.
+        title: Form.language == 0 ? @tr("Language") : @tr("Language") + " / Language";
+        Select {
+            title: @tr("Language");
+            model: Form.languages;
+            index <=> Form.language;
+            picked(i) => { Form.pick-language(i); }
+        }
+    }
     Card {
         HorizontalLayout {
             padding: 16px;
@@ -142,8 +152,8 @@ component FolderStep inherits Step {
             VerticalLayout {
                 alignment: center;
                 Btn {
-                    text: "Zmień";
-                    label: "Zmień folder klipów";
+                    text: @tr("Change");
+                    label: @tr("Change the clip folder");
                     icon: Icons.folder-open;
                     clicked => { Form.pick-folder(); }
                 }
@@ -153,15 +163,15 @@ component FolderStep inherits Step {
 }
 
 component HotkeyStep inherits Step {
-    title: "Czym zapisywać klip?";
-    text: Form.keys-by == "application" ? "Naciśnij ten skrót w grze zaraz po dobrej akcji. Kliknij pole, żeby go zmienić." + (Form.system == "wayland" ? " System zapyta o zgodę i może przydzielić inne klawisze." : "")
-        : Form.keys-by != "nobody" ? "Naciśnij ten skrót w grze zaraz po dobrej akcji. Klawisze przydzielił system, a zmienisz je w Ustawienia → Skróty i długość."
-        : "Ten pulpit nie daje aplikacjom skrótów. Dodaj własny skrót w jego ustawieniach klawiatury i wklej tam polecenie.";
+    title: @tr("How do you want to save a clip?");
+    text: Form.keys-by == "application" ? @tr("Press this shortcut in the game right after a good moment. Click the box to change it.") + (Form.system == "wayland" ? " " + @tr("The system asks for permission and may assign other keys.") : "")
+        : Form.keys-by != "nobody" ? @tr("Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length.")
+        : @tr("This desktop gives no shortcuts to apps. Add a custom shortcut in its keyboard settings and paste the command there.");
     Row {
-        title: "Skrót zapisu klipu";
-        text: Form.keys-by == "nobody" ? Form.clip-command : "Zapisuje ostatnie " + Form.clip + " s gry.";
+        title: @tr("Shortcut for saving a clip");
+        text: Form.keys-by == "nobody" ? Form.clip-command : @tr("Saves the last {} s of the game.", Form.clip);
         Keys {
-            label: "Skrót zapisu klipu";
+            label: @tr("Shortcut for saving a clip");
             assigned: Form.clip-key;
             command: Form.clip-command;
             value <=> Form.hotkey;
@@ -170,13 +180,13 @@ component HotkeyStep inherits Step {
 }
 
 component MicrophoneStep inherits Step {
-    title: "Nagrywać Twój głos?";
-    text: "Domyślnie mikrofon jest wyłączony. Dźwięk gry nagrywa się niezależnie od niego.";
+    title: @tr("Record your voice?");
+    text: @tr("The microphone is off by default. The game sound is recorded either way.");
     Row {
-        title: "Mikrofon";
-        text: "Możesz go włączyć także później, w Ustawienia → Dźwięk.";
+        title: @tr("Microphone");
+        text: @tr("You can also turn it on later in Settings → Audio.");
         Select {
-            title: "Mikrofon";
+            title: @tr("Microphone");
             model: Form.microphones;
             index <=> Form.microphone;
             picked => { Form.changed(); }
@@ -185,45 +195,45 @@ component MicrophoneStep inherits Step {
 }
 
 component EncoderStep inherits Step {
-    title: "Czym nagrywać?";
-    text: "Najlepiej kartą graficzną: gra prawie tego nie odczuwa.";
+    title: @tr("What should do the recording?");
+    text: @tr("The graphics card is best: the game hardly notices.");
     main: Welcome.encoder != "none";
-    next: Welcome.encoder == "none" ? "Pomiń ten krok" : "Dalej";
+    next: Welcome.encoder == "none" ? @tr("Skip this step") : @tr("Next");
     Card {
         VerticalLayout {
             padding: 16px;
             State {
                 kind: Welcome.encoder == "found" ? "ok" : Welcome.encoder == "none" ? "bad" : "busy";
-                text: Welcome.encoder == "found" ? "Gotowe. Nagrywa " + Welcome.encoder-name + "."
-                    : Welcome.encoder == "none" ? "Karta graficzna w tym komputerze nie potrafi teraz nagrywać wideo. Może pomóc nowszy sterownik."
-                    : "Sprawdzam kartę graficzną. Zajmie to kilka sekund.";
+                text: Welcome.encoder == "found" ? @tr("Ready. Recording is done by: {}.", Welcome.encoder-name)
+                    : Welcome.encoder == "none" ? @tr("The graphics card in this computer cannot record video right now. A newer driver may help.")
+                    : @tr("Checking the graphics card. This takes a few seconds.");
             }
         }
     }
     if Welcome.encoder == "none": VerticalLayout {
         Row {
-            title: "Nagrywaj procesorem";
-            text: "Działa na każdym komputerze, ale gra może chodzić wolniej.";
+            title: @tr("Record with the processor");
+            text: @tr("Works on every computer, but the game may run slower.");
             Btn {
                 kind: "pri";
-                text: "Użyj procesora";
+                text: @tr("Use the processor");
                 clicked => { Welcome.use-processor(); }
             }
         }
         Row {
-            title: "Na razie nie nagrywaj";
-            text: "Biblioteka i edytor będą działać. Nagrywanie włączysz w ustawieniach.";
+            title: @tr("Do not record for now");
+            text: @tr("The library and the editor will work. You can turn recording on in the settings.");
             Btn {
-                text: "Nie nagrywaj";
+                text: @tr("Do not record");
                 clicked => { Welcome.without-recording(); }
             }
         }
         Row {
-            title: "Sprawdź jeszcze raz";
-            text: "Na przykład po zamknięciu innego programu, który nagrywa.";
+            title: @tr("Check once more");
+            text: @tr("For example after closing another program that records.");
             Btn {
-                text: "Sprawdź";
-                label: "Sprawdź kartę graficzną";
+                text: @tr("Check");
+                label: @tr("Check the graphics card");
                 clicked => { Welcome.find-encoder(); }
             }
         }
@@ -231,22 +241,22 @@ component EncoderStep inherits Step {
 }
 
 component TestStep inherits Step {
-    title: Welcome.test == "done" ? "Pierwszy klip zapisany" : "Zapisz próbny klip";
-    text: Welcome.test == "done" ? "Gdy uruchomisz grę, nagrywanie zacznie się samo. Zamknięte okno chowa się obok zegara."
-        : "Próba nagra kilka sekund tego, co widać teraz na ekranie. Klip możesz potem usunąć.";
+    title: Welcome.test == "done" ? @tr("Your first clip is saved") : @tr("Save a test clip");
+    text: Welcome.test == "done" ? @tr("Recording starts by itself when you start a game. A closed window hides next to the clock.")
+        : @tr("The test records a few seconds of what is on the screen now. You can delete the clip later.");
     main: Welcome.test == "done";
-    next: Welcome.test == "done" ? "Zakończ" : "Pomiń próbę";
+    next: Welcome.test == "done" ? @tr("Finish") : @tr("Skip the test");
     Card {
         VerticalLayout {
             padding: 16px;
             spacing: 14px;
             State {
                 kind: Welcome.test == "done" ? "ok" : "busy";
-                text: Welcome.test == "" ? "Nagrywanie zacznie się po naciśnięciu przycisku."
-                    : Welcome.test == "recording" ? "Nagrywam. Jeszcze kilka sekund."
-                    : Welcome.test == "ready" ? "Teraz naciśnij " + (Welcome.hotkey-problem == "" && App.hotkey != "" ? App.hotkey + " albo " : "") + "„Zapisz klip”."
-                    : Welcome.test == "saving" ? "Zapisuję."
-                    : "Klip jest w bibliotece.";
+                text: Welcome.test == "" ? @tr("Recording starts when you press the button.")
+                    : Welcome.test == "recording" ? @tr("Recording. A few more seconds.")
+                    : Welcome.test == "ready" ? (Welcome.hotkey-problem == "" && App.hotkey != "" ? @tr("Now press {} or “Save clip”.", App.hotkey) : @tr("Now press “Save clip”."))
+                    : Welcome.test == "saving" ? @tr("Saving.")
+                    : @tr("The clip is in the library.");
             }
             if Welcome.test == "recording" || Welcome.test == "ready": Rectangle {
                 height: 4px;
@@ -264,18 +274,18 @@ component TestStep inherits Step {
                 if Welcome.test == "": Btn {
                     kind: "pri";
                     icon: Icons.video;
-                    text: "Zacznij próbę";
+                    text: @tr("Start the test");
                     clicked => { Welcome.start-test(); }
                 }
                 if Welcome.test != "" && Welcome.test != "done": Btn {
                     kind: "pri";
                     enabled: Welcome.test == "ready";
-                    text: "Zapisz klip";
+                    text: @tr("Save clip");
                     clicked => { Welcome.save-test(); }
                 }
                 if Welcome.test == "done": Btn {
                     icon: Icons.play;
-                    text: "Obejrzyj klip";
+                    text: @tr("Watch the clip");
                     clicked => { Welcome.watch-test(); }
                 }
             }
@@ -289,7 +299,7 @@ component TestStep inherits Step {
             text: Welcome.hotkey-problem;
         }
         Btn {
-            text: "Zmień skrót";
+            text: @tr("Change the shortcut");
             clicked => { Welcome.change-hotkey(); }
         }
     }

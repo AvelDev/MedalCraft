@@ -32,8 +32,9 @@ impl Gui {
         if self.crashed && quiet {
             self.crashed = false;
             tracing::debug!("a report is offered");
-            let text = "Ostatnio MedalCraft zakończył się niespodziewanie. \
-                Możesz przygotować raport, który pomoże to naprawić.";
+            let text = tr!(
+                "MedalCraft closed unexpectedly the last time. You can prepare a report that helps to fix it."
+            );
             self.push_toast("info", text, None, true);
         }
     }
@@ -105,7 +106,7 @@ impl Gui {
             }
             Err(e) => {
                 tracing::error!(error = %e, "report not saved");
-                self.toast("error", &format!("Nie zapisano raportu: {e}"), None);
+                self.toast("error", &tr!("Report not saved: {why}", why = e), None);
             }
         }
     }
@@ -132,11 +133,11 @@ fn broken_lines<'a>(lines: impl Iterator<Item = &'a str>) -> Vec<SharedString> {
 
 fn about(name: &str) -> String {
     let text = match name {
-        "opis.txt" => "Twój opis",
-        "system.txt" => "Wersja programu i sprzęt",
-        "ustawienia.txt" => "Ustawienia bez nazw i folderów",
-        "stan.txt" => "Co program robi i ile jest klipów",
-        _ => return log_about(name).unwrap_or_else(|| "Dziennik pracy programu".into()),
+        "opis.txt" => tr!("Your description"),
+        "system.txt" => tr!("Program version and hardware"),
+        "ustawienia.txt" => tr!("Settings without names and folders"),
+        "stan.txt" => tr!("What the program does and how many clips there are"),
+        _ => return log_about(name).unwrap_or_else(|| tr!("Log of the program").into()),
     };
     text.into()
 }
@@ -145,7 +146,16 @@ fn about(name: &str) -> String {
 fn log_about(name: &str) -> Option<String> {
     let time = name.strip_prefix("logs/medalcraft-")?.get(..15)?;
     let time = chrono::NaiveDateTime::parse_from_str(time, "%Y%m%d-%H%M%S").ok()?;
-    Some(format!("Dziennik pracy z {}", time.format("%d.%m, %H:%M")))
+    let date = tr!(
+        "short date" => "{month}/{day}",
+        month = time.format("%m"),
+        day = time.format("%d")
+    );
+    Some(tr!(
+        "Log from {date}, {time}",
+        date = date,
+        time = time.format("%H:%M")
+    ))
 }
 
 pub fn connect(ui: &MainWindow) {
@@ -193,8 +203,11 @@ mod tests {
     #[test]
     fn logs_tell_when_they_begin() {
         let name = "logs/medalcraft-20261224-153012-abcdef-01.log";
-        assert_eq!(about(name), "Dziennik pracy z 24.12, 15:30");
-        assert_eq!(about("logs/x"), "Dziennik pracy programu");
-        assert_eq!(about("stan.txt"), "Co program robi i ile jest klipów");
+        assert_eq!(about(name), "Log from 12/24, 15:30");
+        assert_eq!(about("logs/x"), tr!("Log of the program"));
+        assert_eq!(
+            about("stan.txt"),
+            tr!("What the program does and how many clips there are")
+        );
     }
 }

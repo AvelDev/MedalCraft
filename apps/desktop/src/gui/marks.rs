@@ -1,5 +1,5 @@
 //! Moments marked during a long recording, in the player and in the editor.
-use super::{Gui, MainWindow, Marks, model, with};
+use super::{Gui, MainWindow, Marks, lang::tr, model, with};
 use medalcraft_core::{
     edit::{ClipEdit, MIN_LENGTH_MS},
     hotkey::HotkeyAction,
@@ -60,7 +60,10 @@ impl Gui {
         let shown = |mark: f64| ((mark - from) / speed) as f32;
         m.set_at(model(self.marks().into_iter().map(shown).collect()));
         let before = self.settings.clips.clip_seconds;
-        let place = format!("{before} s przed najbliższym znacznikiem i 5 s po nim");
+        let place = tr!(
+            "{seconds} s before the nearest marker and 5 s after it",
+            seconds = before
+        );
         m.set_around_tip(place.into());
     }
 
@@ -101,7 +104,7 @@ impl Gui {
             id: clip.id,
             edit: Box::new(edit),
         });
-        self.toast("info", "Zapisuję nowy klip w tle.", None);
+        self.toast("info", tr!("Saving the new clip in the background."), None);
     }
 }
 

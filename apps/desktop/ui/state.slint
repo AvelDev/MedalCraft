@@ -157,7 +157,7 @@ export global App {
     in property <string> recording-hotkey;
     in property <string> screenshot-hotkey;
     in property <string> message;
-    in property <string> save-text: "Zapisz klip";
+    in property <string> save-text: @tr("Save clip");
     in property <float> buffer-fraction;
     in property <string> buffer-text;
 
@@ -244,7 +244,7 @@ export global Lib {
 
     // all | recordings | screenshots | drafts | trash | favorites | uploaded | album:<name>
     in property <string> section: "all";
-    in property <string> section-title: "Wszystkie";
+    in property <string> section-title: @tr("All");
     in property <int> count-all;
     in property <int> count-recordings;
     in property <int> count-screenshots;
@@ -262,10 +262,13 @@ export global Lib {
     in property <[MenuItem]> dates;
     in property <[MenuItem]> statuses;
     in property <[MenuItem]> sorts;
-    in property <string> game-text: "Gra";
-    in property <string> date-text: "Data";
-    in property <string> status-text: "Status";
-    in property <string> sort-text: "Najnowsze";
+    in property <bool> game-chosen;
+    in property <bool> date-chosen;
+    in property <bool> status-chosen;
+    in property <string> game-text: @tr("Game");
+    in property <string> date-text: @tr("Date");
+    in property <string> status-text: @tr("Status");
+    in property <string> sort-text: @tr("Newest");
     in property <bool> filtered;
     in-out property <bool> as-list;
     in property <int> selected;
@@ -464,6 +467,10 @@ export global Form {
     in-out property <bool> save-sound;
     in-out property <int> save-sound-volume;
     callback try-sound();
+    // Applies at once
+    in property <[string]> languages;
+    in-out property <int> language;
+    callback pick-language(int);
     // Programs by file name; changes to these lists apply at once.
     in property <[string]> added-games;
     in property <[string]> ignored-games;
@@ -483,7 +490,7 @@ export global Form {
     in-out property <int> overlay-place;
 
     in property <[string]> displays: ["0"];
-    in property <[string]> microphones: ["Wyłączony", "Domyślny"];
+    in property <[string]> microphones: [@tr("Off"), @tr("Default")];
     in property <string> clip-dir;
 
     // Limit for the clips and days in the trash, as indices of the offered values
@@ -505,7 +512,7 @@ export global Form {
     // Shows the clips of a game, the largest first
     callback show-game(string);
     callback clear-renders();
-    in property <string> probe: "Sprawdzam FFmpeg i enkodery…";
+    in property <string> probe: @tr("Checking FFmpeg and the encoders…");
     in property <string> cloud-text;
     in property <bool> cloud-ready;
     in property <bool> signed-in;

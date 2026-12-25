@@ -1,7 +1,7 @@
 //! The account in the community. Independent of the recorder: whatever happens to the
 //! server, only this section of the settings shows it. Nothing is sent before the user
 //! opens the section with a session, or signs in.
-use super::{Account as View, App, Form, Gui, MainWindow, post, text, with};
+use super::{Account as View, App, Form, Gui, MainWindow, lang::tr, post, text, with};
 use image::{
     DynamicImage, ImageDecoder, ImageFormat, ImageReader, Limits, codecs::jpeg::JpegEncoder,
     imageops,
@@ -249,7 +249,7 @@ impl Gui {
         };
         self.ask(
             |c| async move { c.join(&application).await },
-            |g, answer| g.changed_account(answer, "Konto jest gotowe."),
+            |g, answer| g.changed_account(answer, tr!("The account is ready.")),
         );
     }
 
@@ -271,7 +271,7 @@ impl Gui {
         }
         self.ask(
             |c| async move { c.rename(&nick).await },
-            |g, answer| g.changed_account(answer, "Nick zmieniony."),
+            |g, answer| g.changed_account(answer, tr!("Nickname changed.")),
         );
     }
 
@@ -295,7 +295,7 @@ impl Gui {
     fn remove_avatar(&mut self) {
         self.ask(
             |c| async move { c.set_avatar(None).await },
-            |g, answer| g.changed_account(answer, "Zdjęcie usunięte."),
+            |g, answer| g.changed_account(answer, tr!("Picture removed.")),
         );
     }
 
@@ -329,7 +329,7 @@ impl Gui {
                     Err(e @ CommunityError::Local(_)) => g.account_problem(&e),
                     Err(_) => g.toast(
                         "info",
-                        "Wylogowano na tym komputerze. Serwer nie odpowiada, więc sesja wygaśnie na nim sama.",
+                        tr!("Signed out on this computer. The server does not answer, so the session there expires by itself."),
                         None,
                     ),
                 }
@@ -342,7 +342,9 @@ impl Gui {
             self.delete_account();
             return;
         }
-        let text = "Profil i zdjęcie znikną od razu, reszta danych w ciągu 24 godzin. Tego nie cofniesz. Klipy na tym komputerze zostaną.";
+        let text = tr!(
+            "The profile and the picture disappear at once, the rest of the data within 24 hours. This cannot be undone. The clips on this computer stay."
+        );
         self.dialog("delete-account", Vec::new(), "", text);
     }
 
@@ -360,7 +362,7 @@ impl Gui {
                 Ok(()) => {
                     g.end_account();
                     g.account_state("out");
-                    g.toast("ok", "Konto usunięte z serwera.", None);
+                    g.toast("ok", tr!("Account deleted from the server."), None);
                 }
                 Err(e) => {
                     g.account_problem(&e);
@@ -415,7 +417,7 @@ fn round(jpeg: &[u8]) -> Option<Image> {
 fn pick_avatar() {
     let task = async {
         let file = rfd::AsyncFileDialog::new()
-            .set_title("Zdjęcie")
+            .set_title(tr!("Photo"))
             .add_filter("Obrazy", &["jpg", "jpeg", "png", "webp"])
             .pick_file()
             .await;
@@ -431,7 +433,7 @@ fn pick_avatar() {
 fn save_export(json: String) {
     let task = async move {
         let file = rfd::AsyncFileDialog::new()
-            .set_title("Dane konta")
+            .set_title(tr!("Account data"))
             .set_file_name("medalcraft-konto.json")
             .add_filter("JSON", &["json"])
             .save_file()
@@ -439,8 +441,8 @@ fn save_export(json: String) {
         let Some(file) = file else { return };
         let saved = std::fs::write(file.path(), json);
         with(|g| match saved {
-            Ok(()) => g.toast("ok", "Zapisano dane konta.", None),
-            Err(e) => g.problem(&format!("Nie zapisano pliku: {e}")),
+            Ok(()) => g.toast("ok", tr!("Account data saved."), None),
+            Err(e) => g.problem(&tr!("File not saved: {why}", why = e)),
         });
     };
     if let Err(e) = slint::spawn_local(task) {

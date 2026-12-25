@@ -1,11 +1,12 @@
 //! Screens shown before the application is ready for work: a missing FFmpeg and the steps
 //! of the first start. The engine starts after the step with the folder, because it opens
 //! the library in it, and after the shortcut, so that it does not take the key being typed.
-use super::{Gui, MainWindow, Place, Welcome, post, settings::probe, settings_io, text, with};
+use super::{
+    Gui, MainWindow, Place, Welcome, lang::tr, post, settings::probe, settings_io, text, with,
+};
 use medalcraft_core::{
     config::{Settings, Trigger},
     hotkey::HotkeyOwner,
-    video::EncoderBackend,
 };
 use medalcraft_engine::{Command, EngineEvent, EngineStatus};
 use medalcraft_runtime::{check_ffmpeg, locate_ffmpeg};
@@ -25,7 +26,7 @@ fn is_first_run(config: &Path, clips: &Path) -> bool {
 /// Lets the user pick a file and checks it; the answer comes on the UI thread.
 pub fn choose_ffmpeg(done: impl FnOnce(&mut Gui, Result<PathBuf, String>) + Send + 'static) {
     let task = async {
-        let dialog = rfd::AsyncFileDialog::new().set_title("Wskaż FFmpeg");
+        let dialog = rfd::AsyncFileDialog::new().set_title(tr!("Choose FFmpeg"));
         let dialog = if cfg!(windows) {
             dialog.add_filter("FFmpeg", &["exe"])
         } else {
@@ -71,7 +72,7 @@ impl Gui {
 
     fn retry_ffmpeg(&mut self) {
         if locate_ffmpeg(&self.settings).is_err() {
-            self.ask_for_ffmpeg("Sprawdzono jeszcze raz. FFmpeg nadal nie ma.");
+            self.ask_for_ffmpeg(tr!("Checked again. FFmpeg is still missing."));
         } else if self.first_run {
             self.open_step(STEPS[0]);
         } else if self.start_engine() {
@@ -107,7 +108,7 @@ impl Gui {
         w.set_step(step.into());
         w.set_answer("".into());
         if let Some(at) = self.step() {
-            w.set_progress(format!("Krok {} z {}", at + 1, STEPS.len()).into());
+            self.show_step();
             // A running engine keeps its folder, see `next_step`.
             w.set_can_back(at > usize::from(self.engine.is_some()));
         }
@@ -127,20 +128,28 @@ impl Gui {
         }
     }
 
+    pub(super) fn show_step(&self) {
+        if let Some(at) = self.step() {
+            let text = tr!("Step {step} of {all}", step = at + 1, all = STEPS.len());
+            self.ui.global::<Welcome>().set_progress(text.into());
+        }
+    }
+
     /// Saves the choices made so far, so a closed window does not bring the steps back.
     fn keep(&mut self, change: impl FnOnce(&mut Settings)) -> bool {
         let mut updated = self.read_form();
         change(&mut updated);
         if let Some(hotkey) = updated.repeated_hotkey() {
-            self.answer(&format!(
-                "Skrót {hotkey} służy już do nagrania albo zrzutu ekranu. Wybierz inny."
+            self.answer(&tr!(
+                "The shortcut {hotkey} is already used for a recording or a screenshot. Choose another one.",
+                hotkey = hotkey
             ));
             return false;
         }
         if let Err(e) = settings_io::save(&self.config_path, &updated) {
-            self.answer(&format!(
-                "Nie zapisano: {}",
-                text::translate(&e.to_string())
+            self.answer(&tr!(
+                "Not saved: {why}",
+                why = text::translate(&e.to_string())
             ));
             return false;
         }
@@ -156,9 +165,10 @@ impl Gui {
         let folder = settings_io::clip_directory(&self.read_form());
         let result = std::fs::create_dir_all(&folder);
         if let Err(e) = &result {
-            self.answer(&format!(
-                "W tym folderze nie da się zapisywać: {}. {e}",
-                folder.display()
+            self.answer(&tr!(
+                "This folder cannot be written to: {folder}. {why}",
+                folder = folder.display(),
+                why = e
             ));
         }
         result.is_ok()
@@ -214,9 +224,12 @@ impl Gui {
             _ => self.status.hotkey.as_ref(),
         };
         let text = match (self.settings.detection.trigger, hotkey) {
-            (Trigger::Manual, _) => "Nagrywanie włączysz na górnym pasku.".to_owned(),
-            (_, Some(hotkey)) => format!("Uruchom grę. {hotkey} zapisze jej ostatnie chwile."),
-            (_, None) => "Uruchom grę. Klip zapiszesz na górnym pasku.".to_owned(),
+            (Trigger::Manual, _) => tr!("Turn on recording in the top bar.").to_owned(),
+            (_, Some(hotkey)) => tr!(
+                "Start a game. {hotkey} saves its last moments.",
+                hotkey = hotkey
+            ),
+            (_, None) => tr!("Start a game. Save a clip in the top bar.").to_owned(),
         };
         self.toast("info", &text, None);
     }
@@ -229,10 +242,12 @@ impl Gui {
         probe(self.settings.clone());
     }
 
-    pub(super) fn show_encoder(&self, found: impl Iterator<Item = EncoderBackend>) {
+    pub(super) fn show_encoder(&self) {
+        let Some(report) = &self.probe else { return };
         let w = self.ui.global::<Welcome>();
         // In the order in which the engine takes them.
-        match found.into_iter().find(|b| b.is_hardware()) {
+        let mut found = report.encoders.iter().map(|e| e.0);
+        match found.find(|b| b.is_hardware()) {
             Some(backend) => {
                 w.set_encoder_name(text::encoder(backend).into());
                 w.set_encoder("found".into());
@@ -315,14 +330,17 @@ impl Gui {
                 w.set_test_clip(clip.id.as_str().into());
             }
             EngineEvent::SaveFailed(m) => {
-                self.answer(&format!("Klip się nie zapisał: {}", text::translate(m)));
+                self.answer(&tr!("Clip not saved: {why}", why = text::translate(m)));
                 if test == "saving" {
                     self.ui.global::<Welcome>().set_test("ready".into());
                 }
             }
             EngineEvent::CaptureFailed(m) => {
                 self.stop_test();
-                self.answer(&format!("Nagrywanie nie ruszyło: {}", text::translate(m)));
+                self.answer(&tr!(
+                    "Recording did not start: {why}",
+                    why = text::translate(m)
+                ));
             }
             _ => {}
         }

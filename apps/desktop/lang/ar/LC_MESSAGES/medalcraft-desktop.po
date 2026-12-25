@@ -1,0 +1,1335 @@
+msgid ""
+msgstr ""
+"Language: ar\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "Account"
+msgstr "الحساب"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Try again"
+msgstr "إعادة المحاولة"
+
+msgid "Choose"
+msgstr "اختيار"
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Change"
+msgstr "تغيير"
+
+msgid "Save the file"
+msgstr "حفظ الملف"
+
+msgid "Home"
+msgstr "الرئيسية"
+
+msgid "Library"
+msgstr "المكتبة"
+
+msgid "Editor"
+msgstr "المحرر"
+
+msgid "Friends"
+msgstr "الأصدقاء"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Game: {}"
+msgstr "اللعبة: {}"
+
+msgid "This is not a game"
+msgstr "هذه ليست لعبة"
+
+msgid "Buffer: {}"
+msgstr "المخزن المؤقت: {}"
+
+msgid "Stop recording"
+msgstr "إيقاف التسجيل"
+
+msgid "Start recording"
+msgstr "بدء التسجيل"
+
+msgid "A long recording saves everything from start to stop. Clips work next to it."
+msgstr "يحفظ التسجيل الطويل كل شيء من البداية حتى الإيقاف. تعمل المقاطع إلى جانبه."
+
+msgid "Stop the long recording"
+msgstr "إيقاف التسجيل الطويل"
+
+msgid "Start a long recording"
+msgstr "بدء تسجيل طويل"
+
+msgid "Take a screenshot"
+msgstr "التقاط لقطة شاشة"
+
+msgid "Notifications"
+msgstr "الإشعارات"
+
+msgid "Nothing new."
+msgstr "لا جديد."
+
+msgid "Back"
+msgstr "رجوع"
+
+msgid "Forward"
+msgstr "تقدم"
+
+msgid "Recording problem"
+msgstr "مشكلة في التسجيل"
+
+msgctxt "state"
+msgid "Recording"
+msgstr "جارٍ التسجيل"
+
+msgid "Long recording"
+msgstr "تسجيل طويل"
+
+msgid "Search clips and games"
+msgstr "البحث في المقاطع والألعاب"
+
+msgid "Search"
+msgstr "بحث"
+
+msgid "New clip"
+msgstr "مقطع جديد"
+
+msgid "Copy with a size limit"
+msgstr "نسخ بحجم محدود"
+
+msgid "Copy as a GIF"
+msgstr "نسخ بتنسيق GIF"
+
+msgid "Rename"
+msgstr "إعادة تسمية"
+
+msgid "Add to an album"
+msgstr "إضافة إلى ألبوم"
+
+msgid "New album"
+msgstr "ألبوم جديد"
+
+msgid "Delete the album?"
+msgstr "هل تريد حذف الألبوم؟"
+
+msgid "Delete permanently?"
+msgstr "هل تريد الحذف نهائيًا؟"
+
+msgid "MedalCraft keeps running"
+msgstr "يستمر MedalCraft في العمل"
+
+msgid "Empty the trash?"
+msgstr "هل تريد إفراغ المهملات؟"
+
+msgid "The window hides in the system tray, next to the clock. The shortcut still saves clips, and a click on the icon brings the window back. You can change this in Settings → App."
+msgstr "تختفي النافذة في منطقة الإشعارات بجانب الساعة. يظل الاختصار يحفظ المقاطع، والنقر على الأيقونة يعيد فتح النافذة. يمكن تغيير ذلك في الإعدادات ← التطبيق."
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Quit the program"
+msgstr "إغلاق البرنامج"
+
+msgid "Hide the window"
+msgstr "إخفاء النافذة"
+
+msgid "Done"
+msgstr "تم"
+
+msgid "Create"
+msgstr "إنشاء"
+
+msgid "Copy"
+msgstr "نسخ"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Is “{}” a game?"
+msgstr "هل \"{}\" لعبة؟"
+
+msgid "{} looks like a game. Recording starts when you answer “Yes”."
+msgstr "يبدو أن {} لعبة. يبدأ التسجيل عند الإجابة بـ\"نعم\"."
+
+msgid "Yes, it is a game"
+msgstr "نعم، هذه لعبة"
+
+msgid "No"
+msgstr "لا"
+
+msgid "Answer later"
+msgstr "الإجابة لاحقًا"
+
+msgid "Report a problem"
+msgstr "الإبلاغ عن مشكلة"
+
+msgid "Show"
+msgstr "عرض"
+
+msgid "Trim"
+msgstr "تقصير"
+
+msgid "Close the notification"
+msgstr "إغلاق الإشعار"
+
+msgid "File"
+msgstr "ملف"
+
+msgid "Problem"
+msgstr "مشكلة"
+
+msgid "Saved clips will appear here."
+msgstr "ستظهر المقاطع المحفوظة هنا."
+
+msgid "Open the library"
+msgstr "فتح المكتبة"
+
+msgid "Recent clips"
+msgstr "أحدث المقاطع"
+
+msgid "No clips yet"
+msgstr "لا توجد مقاطع بعد"
+
+msgid "During a game use the button in the top bar, and the last moments are saved as a clip."
+msgstr "أثناء اللعب استخدم الزر في الشريط العلوي، وستُحفظ اللحظات الأخيرة كمقطع."
+
+msgid "During a game press {}, and the last moments are saved as a clip."
+msgstr "أثناء اللعب اضغط {}، وستُحفظ اللحظات الأخيرة كمقطع."
+
+msgid "All"
+msgstr "الكل"
+
+msgid "Clips"
+msgstr "المقاطع"
+
+msgid "Import a video"
+msgstr "استيراد فيديو"
+
+msgid "Game"
+msgstr "اللعبة"
+
+msgid "Voice chat"
+msgstr "الدردشة الصوتية"
+
+msgid "Microphone"
+msgstr "الميكروفون"
+
+msgid "Start"
+msgstr "البداية"
+
+msgid "End"
+msgstr "النهاية"
+
+msgid "Audio"
+msgstr "الصوت"
+
+msgid "Mute"
+msgstr "كتم الصوت"
+
+msgid "Speed"
+msgstr "السرعة"
+
+msgid "Whole clip"
+msgstr "المقطع كاملًا"
+
+msgid "Crop"
+msgstr "قص الإطار"
+
+msgid "Original"
+msgstr "الأصل"
+
+msgid "Text"
+msgstr "نص"
+
+msgid "Add text"
+msgstr "إضافة نص"
+
+msgid "Size"
+msgstr "الحجم"
+
+msgid "Filters"
+msgstr "المرشحات"
+
+msgid "No filter"
+msgstr "بلا مرشح"
+
+msgid "Brightness"
+msgstr "السطوع"
+
+msgid "Contrast"
+msgstr "التباين"
+
+msgid "Saturation"
+msgstr "التشبع"
+
+msgid "Start here"
+msgstr "البدء هنا"
+
+msgid "End here"
+msgstr "الانتهاء هنا"
+
+msgid "Go back"
+msgstr "العودة"
+
+msgid "Undo, Ctrl+Z"
+msgstr "تراجع، Ctrl+Z"
+
+msgid "Redo, Ctrl+Y"
+msgstr "إعادة، Ctrl+Y"
+
+msgid "Save as a new clip"
+msgstr "حفظ كمقطع جديد"
+
+msgid "The original stays unchanged"
+msgstr "يبقى الأصل دون تغيير"
+
+msgid "No limit"
+msgstr "بلا حد"
+
+msgid "Trim the clip"
+msgstr "تقصير المقطع"
+
+msgid "Length"
+msgstr "المدة"
+
+msgid "Edited"
+msgstr "معدّل"
+
+msgid "Draft"
+msgstr "مسودة"
+
+msgid "Restore"
+msgstr "استعادة"
+
+msgid "Delete permanently"
+msgstr "حذف نهائي"
+
+msgid "Remove from favorites"
+msgstr "إزالة من المفضلة"
+
+msgid "Add to favorites"
+msgstr "إضافة إلى المفضلة"
+
+msgid "Show in folder"
+msgstr "عرض في المجلد"
+
+msgid "Open in another program"
+msgstr "فتح في برنامج آخر"
+
+msgid "Move to trash"
+msgstr "نقل إلى المهملات"
+
+msgid "Play"
+msgstr "تشغيل"
+
+msgid "Edit"
+msgstr "تحرير"
+
+msgctxt "clip"
+msgid "Recording"
+msgstr "تسجيل"
+
+msgctxt "clip"
+msgid "Screenshot"
+msgstr "لقطة"
+
+msgid "More"
+msgstr "المزيد"
+
+msgid "Screenshot"
+msgstr "لقطة شاشة"
+
+msgid "Long recordings"
+msgstr "التسجيلات الطويلة"
+
+msgid "Screenshots"
+msgstr "لقطات الشاشة"
+
+msgid "Drafts"
+msgstr "المسودات"
+
+msgid "Trash"
+msgstr "المهملات"
+
+msgid "Collections"
+msgstr "المجموعات"
+
+msgid "Favorites"
+msgstr "المفضلة"
+
+msgid "Clips take {}"
+msgstr "تشغل المقاطع {}"
+
+msgid "Open the clip folder"
+msgstr "فتح مجلد المقاطع"
+
+msgid "Clear"
+msgstr "مسح"
+
+msgid "Empty the trash"
+msgstr "إفراغ المهملات"
+
+msgid "Grid"
+msgstr "شبكة"
+
+msgid "List"
+msgstr "قائمة"
+
+msgid "The clip folder is unavailable"
+msgstr "مجلد المقاطع غير متاح"
+
+msgid "Check that the disk is connected. The clips appear by themselves once the folder is back."
+msgstr "تحقق من توصيل القرص. ستظهر المقاطع تلقائيًا عندما يعود المجلد."
+
+msgid "Storage settings"
+msgstr "إعدادات التخزين"
+
+msgid "Nothing matches"
+msgstr "لا توجد نتائج مطابقة"
+
+msgid "The trash is empty"
+msgstr "المهملات فارغة"
+
+msgid "Empty"
+msgstr "فارغ"
+
+msgid "Change the filters or the search words."
+msgstr "غيّر عوامل التصفية أو كلمات البحث."
+
+msgid "Deleted clips go here."
+msgstr "تنتقل المقاطع المحذوفة إلى هنا."
+
+msgid "Clear the filters"
+msgstr "مسح عوامل التصفية"
+
+msgid "Marker {}"
+msgstr "العلامة {}"
+
+msgid "Previous marker, P"
+msgstr "العلامة السابقة، P"
+
+msgid "Next marker, N"
+msgstr "العلامة التالية، N"
+
+msgid "Add a marker"
+msgstr "إضافة علامة"
+
+msgid "Unmute, M"
+msgstr "إلغاء كتم الصوت، M"
+
+msgid "Mute, M"
+msgstr "كتم الصوت، M"
+
+msgid "Volume"
+msgstr "مستوى الصوت"
+
+msgid "Exit full screen, F"
+msgstr "الخروج من ملء الشاشة، F"
+
+msgid "Full screen, F"
+msgstr "ملء الشاشة، F"
+
+msgid "Full screen"
+msgstr "ملء الشاشة"
+
+msgid "Copy file"
+msgstr "نسخ الملف"
+
+msgid "Press a shortcut, Esc cancels"
+msgstr "اضغط اختصارًا، Esc للإلغاء"
+
+msgid "No shortcut"
+msgstr "بلا اختصار"
+
+msgid "Remove the shortcut"
+msgstr "إزالة الاختصار"
+
+msgid "Used disk space."
+msgstr "مساحة القرص المستخدمة."
+
+msgid "Add"
+msgstr "إضافة"
+
+msgid "Recording"
+msgstr "التسجيل"
+
+msgid "Games"
+msgstr "الألعاب"
+
+msgid "Shortcuts and length"
+msgstr "الاختصارات والمدة"
+
+msgid "Storage"
+msgstr "التخزين"
+
+msgid "App"
+msgstr "التطبيق"
+
+msgid "Diagnostics"
+msgstr "التشخيص"
+
+msgid "When and what to record"
+msgstr "متى يتم التسجيل وماذا يُسجَّل"
+
+msgid "Mode"
+msgstr "الوضع"
+
+msgid "The buffer works only while recording is on."
+msgstr "لا يعمل المخزن المؤقت إلا عندما يكون التسجيل مفعّلًا."
+
+msgid "While a game runs"
+msgstr "أثناء تشغيل لعبة"
+
+msgid "Always"
+msgstr "دائمًا"
+
+msgid "Manually"
+msgstr "يدويًا"
+
+msgid "Picture source"
+msgstr "مصدر الصورة"
+
+msgid "The game window leaves out other apps and notifications. When no game runs, the whole screen is recorded."
+msgstr "لا تشمل نافذة اللعبة التطبيقات الأخرى ولا الإشعارات. عندما لا تعمل أي لعبة، تُسجَّل الشاشة بأكملها."
+
+msgid "Game window"
+msgstr "نافذة اللعبة"
+
+msgid "Monitor"
+msgstr "الشاشة"
+
+msgid "Mouse cursor"
+msgstr "مؤشر الفأرة"
+
+msgid "Visible in the recording."
+msgstr "يظهر في التسجيل."
+
+msgid "Quality"
+msgstr "الجودة"
+
+msgid "Resolution"
+msgstr "الدقة"
+
+msgid "The picture is never enlarged beyond the size of the screen."
+msgstr "لا يتم تكبير الصورة أبدًا إلى أكثر من حجم الشاشة."
+
+msgid "Native"
+msgstr "الأصلية"
+
+msgid "Custom"
+msgstr "مخصصة"
+
+msgid "Frames per second"
+msgstr "الإطارات في الثانية"
+
+msgid "fps"
+msgstr "إطار/ث"
+
+msgid "Codec"
+msgstr "الترميز"
+
+msgid "HEVC makes smaller files, but not every browser can play it."
+msgstr "ينتج HEVC ملفات أصغر، لكن لا تستطيع كل المتصفحات تشغيلها."
+
+msgid "Bitrate"
+msgstr "معدل البت"
+
+msgid "More means a better picture and a larger file."
+msgstr "القيمة الأعلى تعني صورة أفضل وملفًا أكبر."
+
+msgid "Encoder"
+msgstr "المرمّز"
+
+msgid "Automatic picks the first one that works on the graphics card."
+msgstr "يختار \"تلقائي\" أول مرمّز يعمل على بطاقة الرسومات."
+
+msgid "Processor as a fallback"
+msgstr "المعالج كبديل احتياطي"
+
+msgid "For when the graphics card cannot encode video. It loads the processor while you play."
+msgstr "يُستخدم عندما لا تستطيع بطاقة الرسومات ترميز الفيديو. يزيد الحمل على المعالج أثناء اللعب."
+
+msgid "MedalCraft recognizes most games by itself. Changes on this page work at once."
+msgstr "يتعرف MedalCraft على معظم الألعاب تلقائيًا. تسري التغييرات في هذه الصفحة فورًا."
+
+msgid "Running now"
+msgstr "قيد التشغيل الآن"
+
+msgid "Is this a game?"
+msgstr "هل هذه لعبة؟"
+
+msgid "Added games"
+msgstr "الألعاب المضافة"
+
+msgid "None. Add a game that MedalCraft did not recognize."
+msgstr "لا يوجد. أضف لعبة لم يتعرف عليها MedalCraft."
+
+msgid "Ignored programs"
+msgstr "البرامج المتجاهلة"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
+msgstr "لا يوجد. إذا اعتبر MedalCraft برنامجًا عاديًا لعبة، فاختر \"هذه ليست لعبة\" في قائمة التسجيل."
+
+msgid "In the recording"
+msgstr "في التسجيل"
+
+msgid "Game sound"
+msgstr "صوت اللعبة"
+
+msgid "“Game only” leaves out music and other programs."
+msgstr "لا يشمل خيار \"اللعبة فقط\" الموسيقى والبرامج الأخرى."
+
+msgid "Whole system"
+msgstr "النظام بأكمله"
+
+msgid "Game only"
+msgstr "اللعبة فقط"
+
+msgid "Off"
+msgstr "إيقاف"
+
+msgid "It will not be in the recording."
+msgstr "لن يكون في التسجيل."
+
+msgid "Voices from Discord go to a separate track and are not in the game sound."
+msgstr "تُحفظ الأصوات من Discord في مسار منفصل ولا تكون ضمن صوت اللعبة."
+
+msgctxt "voice"
+msgid "Separate"
+msgstr "منفصل"
+
+msgid "With the game"
+msgstr "مع اللعبة"
+
+msgctxt "voice"
+msgid "Off"
+msgstr "إيقاف"
+
+msgid "Recorded on its own track, so you can set its volume in the editor."
+msgstr "يُسجَّل في مسار خاص به، لذا يمكنك ضبط مستوى صوته في المحرر."
+
+msgid "Noise reduction"
+msgstr "تقليل الضوضاء"
+
+msgid "Reduces the noise of fans and the keyboard. It works only on the microphone."
+msgstr "يقلل ضوضاء المراوح ولوحة المفاتيح. يعمل على الميكروفون فقط."
+
+msgid "Microphone test"
+msgstr "اختبار الميكروفون"
+
+msgid "One track in the file"
+msgstr "مسار واحد في الملف"
+
+msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
+msgstr "يمزج صوت اللعبة والدردشة الصوتية والميكروفون عند الحفظ. لا يمكن فصلها لاحقًا."
+
+msgid "Voice chat programs"
+msgstr "برامج الدردشة الصوتية"
+
+msgid "Their sound is the voice chat. Changes to this list work at once."
+msgstr "صوت هذه البرامج هو الدردشة الصوتية. تسري التغييرات في هذه القائمة فورًا."
+
+msgid "Save sound"
+msgstr "صوت الحفظ"
+
+msgid "Sound after a clip is saved"
+msgstr "صوت بعد حفظ مقطع"
+
+msgid "Volume of the sound"
+msgstr "مستوى صوت التنبيه"
+
+msgid "Listen"
+msgstr "استماع"
+
+msgid "Save clip"
+msgstr "حفظ المقطع"
+
+msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
+msgstr "لم يعيّن النظام أي مفاتيح، ربما لأنها مستخدمة بالفعل. اختر مفاتيح أخرى."
+
+msgid "Works also while the game is in front. Click the box and press a new shortcut."
+msgstr "يعمل أيضًا عندما تكون اللعبة في المقدمة. انقر على الحقل واضغط اختصارًا جديدًا."
+
+msgid "Shortcut for saving a clip"
+msgstr "اختصار حفظ مقطع"
+
+msgid "Starts and stops a recording with no length limit."
+msgstr "يبدأ ويوقف تسجيلًا بلا حد للمدة."
+
+msgid "Shortcut for a long recording"
+msgstr "اختصار التسجيل الطويل"
+
+msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
+msgstr "يحفظ صورة PNG بالدقة الكاملة، حتى عند عدم وجود تسجيل."
+
+msgid "Shortcut for a screenshot"
+msgstr "اختصار لقطة الشاشة"
+
+msgid "Marker"
+msgstr "علامة"
+
+msgid "Marks a moment in a long recording. Later you can jump to it with one click."
+msgstr "يضع علامة على لحظة في تسجيل طويل. يمكنك الانتقال إليها لاحقًا بنقرة واحدة."
+
+msgid "Shortcut for a marker"
+msgstr "اختصار العلامة"
+
+msgid "Replay buffer"
+msgstr "المخزن المؤقت لإعادة العرض"
+
+msgid "How far back a clip can reach. A longer one takes more memory."
+msgstr "المدة التي يمكن أن يعود إليها المقطع. المدة الأطول تستخدم ذاكرة أكبر."
+
+msgid "s"
+msgstr "ث"
+
+msgid "Clip length"
+msgstr "مدة المقطع"
+
+msgid "The shortcut saves this many last seconds, but no more than the buffer."
+msgstr "يحفظ الاختصار هذا العدد من الثواني الأخيرة، على ألا يتجاوز المخزن المؤقت."
+
+msgid "Clip folder"
+msgstr "مجلد المقاطع"
+
+msgid "Open"
+msgstr "فتح"
+
+msgid "Default folder"
+msgstr "المجلد الافتراضي"
+
+msgid "Goes back to the Videos folder. The clips in the current folder stay where they are."
+msgstr "يعود إلى مجلد الفيديو. تبقى المقاطع الموجودة في المجلد الحالي في مكانها."
+
+msgid "The new folder works after the app is restarted."
+msgstr "يُستخدم المجلد الجديد بعد إعادة تشغيل التطبيق."
+
+msgid "Limit and clean-up"
+msgstr "الحد والتنظيف"
+
+msgid "Space limit for clips"
+msgstr "حد المساحة للمقاطع"
+
+msgid "Counts everything in the library, without the trash and the work files."
+msgstr "يشمل كل ما في المكتبة، دون المهملات وملفات العمل."
+
+msgid "You get a warning when it is exceeded. Clips do not disappear by themselves."
+msgstr "يصلك تحذير عند تجاوز الحد. لا تختفي المقاطع من تلقاء نفسها."
+
+msgid "Clean up automatically"
+msgstr "التنظيف تلقائيًا"
+
+msgid "The oldest clips above the limit go to the trash, and the trash empties after a time. Favorites, clips in albums, drafts, clips from the last hour and files not made by the app stay."
+msgstr "تنتقل أقدم المقاطع التي تتجاوز الحد إلى المهملات، وتُفرَّغ المهملات بعد مدة. تبقى المفضلة ومقاطع الألبومات والمسودات ومقاطع الساعة الأخيرة والملفات التي لم ينشئها التطبيق."
+
+msgid "Delete from the trash permanently after"
+msgstr "الحذف النهائي من المهملات بعد"
+
+msgid "Largest files"
+msgstr "أكبر الملفات"
+
+msgid "By game"
+msgstr "حسب اللعبة"
+
+msgid "Work files"
+msgstr "ملفات العمل"
+
+msgid "Clips prepared for copying"
+msgstr "مقاطع مُعدّة للنسخ"
+
+msgid "There are none now. They are made when you copy an edited clip."
+msgstr "لا توجد الآن. تُنشأ عند نسخ مقطع معدّل."
+
+msgid "Closing the window"
+msgstr "عند إغلاق النافذة"
+
+msgid "Quits the program, together with recording and the shortcut."
+msgstr "يغلق البرنامج مع إيقاف التسجيل والاختصار."
+
+msgid "Recording and the shortcut keep working. Open the window from the icon next to the clock."
+msgstr "يستمر التسجيل والاختصار في العمل. افتح النافذة من الأيقونة بجانب الساعة."
+
+msgid "To the tray"
+msgstr "إلى منطقة الإشعارات"
+
+msgid "Quit"
+msgstr "إغلاق"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Changes at once. Texts without a translation are in English."
+msgstr "يتغير فورًا. النصوص غير المترجمة تظهر بالإنجليزية."
+
+msgid "In-game overlay"
+msgstr "الواجهة فوق اللعبة"
+
+msgid "A card with the name of the detected game, the shortcut and a confirmation of the save. It is not in the recording. A game in exclusive full screen may cover it: then switch the game to a borderless window or keep the save sound on."
+msgstr "بطاقة تعرض اسم اللعبة المكتشفة والاختصار وتأكيد الحفظ. لا تظهر في التسجيل. قد تحجبها لعبة تعمل بملء الشاشة الحصري: عندها حوّل اللعبة إلى نافذة بلا حدود أو أبقِ صوت الحفظ مفعّلًا."
+
+msgid "Overlay position"
+msgstr "موضع الواجهة فوق اللعبة"
+
+msgid "Top left"
+msgstr "أعلى اليسار"
+
+msgid "Top"
+msgstr "أعلى"
+
+msgid "Top right"
+msgstr "أعلى اليمين"
+
+msgid "Bottom left"
+msgstr "أسفل اليسار"
+
+msgid "Bottom"
+msgstr "أسفل"
+
+msgid "Bottom right"
+msgstr "أسفل اليمين"
+
+msgid "Start with the system"
+msgstr "التشغيل مع النظام"
+
+msgid "After you sign in, MedalCraft waits for a game in the tray, without a window."
+msgstr "بعد تسجيل الدخول ينتظر MedalCraft لعبةً في منطقة الإشعارات دون نافذة."
+
+msgid "Choose a file"
+msgstr "اختيار ملف"
+
+msgid "Unsaved changes"
+msgstr "تغييرات غير محفوظة"
+
+msgid "Discard"
+msgstr "تجاهل"
+
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+msgid "Date"
+msgstr "التاريخ"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Newest"
+msgstr "الأحدث"
+
+msgid "Default"
+msgstr "افتراضي"
+
+msgid "FFmpeg is missing"
+msgstr "FFmpeg غير موجود"
+
+msgid "Next"
+msgstr "التالي"
+
+msgid "Skip all"
+msgstr "تخطي الكل"
+
+msgid "Where should clips be saved?"
+msgstr "أين تُحفظ المقاطع؟"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you press the shortcut. The files stay on this computer."
+msgstr "يحتفظ MedalCraft بآخر دقائق لعبك في الذاكرة ويحفظ مقطعًا عند الضغط على الاختصار. تبقى الملفات على هذا الكمبيوتر."
+
+msgid "How do you want to save a clip?"
+msgstr "كيف تريد حفظ المقاطع؟"
+
+msgid "Press this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "اضغط هذا الاختصار في اللعبة مباشرة بعد لحظة مميزة. انقر على الحقل لتغييره."
+
+msgid "Saves the last {} s of the game."
+msgstr "يحفظ آخر {} ث من اللعبة."
+
+msgid "Record your voice?"
+msgstr "هل تريد تسجيل صوتك؟"
+
+msgid "The microphone is off by default. The game sound is recorded either way."
+msgstr "الميكروفون متوقف افتراضيًا. يُسجَّل صوت اللعبة في كل الأحوال."
+
+msgid "You can also turn it on later in Settings → Audio."
+msgstr "يمكنك أيضًا تشغيله لاحقًا في الإعدادات ← الصوت."
+
+msgid "What should do the recording?"
+msgstr "بماذا يتم التسجيل؟"
+
+msgid "The graphics card is best: the game hardly notices."
+msgstr "بطاقة الرسومات هي الأفضل: لا تكاد اللعبة تتأثر."
+
+msgid "Skip this step"
+msgstr "تخطي هذه الخطوة"
+
+msgid "Ready. Recording is done by: {}."
+msgstr "جاهز. يتم التسجيل بواسطة: {}."
+
+msgid "The graphics card in this computer cannot record video right now. A newer driver may help."
+msgstr "لا تستطيع بطاقة الرسومات في هذا الكمبيوتر تسجيل الفيديو الآن. قد يساعد برنامج تشغيل أحدث."
+
+msgid "Checking the graphics card. This takes a few seconds."
+msgstr "جارٍ فحص بطاقة الرسومات. يستغرق ذلك بضع ثوانٍ."
+
+msgid "Check"
+msgstr "فحص"
+
+msgid "Your first clip is saved"
+msgstr "تم حفظ مقطعك الأول"
+
+msgid "Save a test clip"
+msgstr "احفظ مقطعًا تجريبيًا"
+
+msgid "Recording starts by itself when you start a game. A closed window hides next to the clock."
+msgstr "يبدأ التسجيل تلقائيًا عند تشغيل لعبة. تختفي النافذة المغلقة بجانب الساعة."
+
+msgid "The test records a few seconds of what is on the screen now. You can delete the clip later."
+msgstr "تسجل التجربة بضع ثوانٍ مما يظهر على الشاشة الآن. يمكنك حذف المقطع بعد ذلك."
+
+msgid "Finish"
+msgstr "إنهاء"
+
+msgid "Skip the test"
+msgstr "تخطي التجربة"
+
+msgid "Recording starts when you press the button."
+msgstr "يبدأ التسجيل عند الضغط على الزر."
+
+msgid "Recording. A few more seconds."
+msgstr "جارٍ التسجيل. بضع ثوانٍ أخرى."
+
+msgid "Now press {} or “Save clip”."
+msgstr "اضغط الآن {} أو \"حفظ المقطع\"."
+
+msgid "Now press “Save clip”."
+msgstr "اضغط الآن \"حفظ المقطع\"."
+
+msgid "Saving."
+msgstr "جارٍ الحفظ."
+
+msgid "The clip is in the library."
+msgstr "المقطع في المكتبة."
+
+msgid "Start the test"
+msgstr "بدء التجربة"
+
+msgid "Watch the clip"
+msgstr "مشاهدة المقطع"
+
+msgid "Preparing the file. It is copied by itself."
+msgstr "جارٍ تحضير الملف. سيُنسخ تلقائيًا."
+
+msgid "Recording unavailable"
+msgstr "التسجيل غير متاح"
+
+msgid "Copy picture"
+msgstr "نسخ الصورة"
+
+msgid "Copy link"
+msgstr "نسخ الرابط"
+
+msgid "Upload and copy link"
+msgstr "الرفع ونسخ الرابط"
+
+msgid "On the disk"
+msgstr "على القرص"
+
+msgid "{now} of {all} s, {size}"
+msgstr "{now} من {all} ث، {size}"
+
+msgid "Saving the clip"
+msgstr "جارٍ حفظ المقطع"
+
+msgid "Selected: {items}"
+msgstr "المحدد: {items}"
+
+msgid "All games"
+msgstr "كل الألعاب"
+
+msgid "All time"
+msgstr "كل الأوقات"
+
+msgid "Today"
+msgstr "اليوم"
+
+msgid "Last 7 days"
+msgstr "آخر 7 أيام"
+
+msgid "Last 30 days"
+msgstr "آخر 30 يومًا"
+
+msgid "Oldest"
+msgstr "الأقدم"
+
+msgid "Longest"
+msgstr "الأطول"
+
+msgid "Largest"
+msgstr "الأكبر"
+
+msgid "Picture copied. Paste it with Ctrl+V."
+msgstr "تم نسخ الصورة. الصقها باستخدام Ctrl+V."
+
+msgid "Clip saved: {title}"
+msgstr "تم حفظ المقطع: {title}"
+
+msgid "Link copied. Paste it in a chat."
+msgstr "تم نسخ الرابط. الصقه في محادثة."
+
+msgid "Game detected: {game}"
+msgstr "تم اكتشاف لعبة: {game}"
+
+msgid "Clip not saved: {why}"
+msgstr "لم يُحفظ المقطع: {why}"
+
+msgid "Screenshot moved to the trash."
+msgstr "نُقلت لقطة الشاشة إلى المهملات."
+
+msgid "Clip moved to the trash."
+msgstr "نُقل المقطع إلى المهملات."
+
+msgid "Moved to the trash: {items}."
+msgstr "نُقل إلى المهملات: {items}."
+
+msgid "Recording stopped: {why}"
+msgstr "توقف التسجيل: {why}"
+
+msgid "Screenshot saved: {title}"
+msgstr "تم حفظ لقطة الشاشة: {title}"
+
+msgid "Screenshot not saved: {why}"
+msgstr "لم تُحفظ لقطة الشاشة: {why}"
+
+msgid "Long recording started."
+msgstr "بدأ التسجيل الطويل."
+
+msgid "Marker added: {time}."
+msgstr "تمت إضافة العلامة: {time}."
+
+msgid "The recording ended, because the disk is running out of space."
+msgstr "انتهى التسجيل لأن مساحة القرص على وشك النفاد."
+
+msgid "Recording saved: {title}"
+msgstr "تم حفظ التسجيل: {title}"
+
+msgid "File copied. Paste it in a chat with Ctrl+V."
+msgstr "تم نسخ الملف. الصقه في محادثة باستخدام Ctrl+V."
+
+msgid "See the details in MedalCraft"
+msgstr "راجع التفاصيل في MedalCraft"
+
+msgid "saves the last {seconds} s of the whole screen"
+msgstr "يحفظ آخر {seconds} ث من الشاشة بأكملها"
+
+msgid "saves the last {seconds} s"
+msgstr "يحفظ آخر {seconds} ث"
+
+msgid "Recording is off"
+msgstr "التسجيل متوقف"
+
+msgid "Starting the recording…"
+msgstr "جارٍ بدء التسجيل…"
+
+msgid "Recording: {game}"
+msgstr "جارٍ تسجيل: {game}"
+
+msgid "Recording is on"
+msgstr "التسجيل مفعّل"
+
+msgid "Whole screen"
+msgstr "الشاشة بأكملها"
+
+msgid "Recording the game"
+msgstr "جارٍ تسجيل اللعبة"
+
+msgid "Recording does not work"
+msgstr "التسجيل لا يعمل"
+
+msgid "Clip saved, {time}"
+msgstr "تم حفظ المقطع، {time}"
+
+msgid "It is in the Library"
+msgstr "موجود في المكتبة"
+
+msgid "Clip not saved"
+msgstr "لم يُحفظ المقطع"
+
+msgid "Long recording started"
+msgstr "بدأ التسجيل الطويل"
+
+msgid "Stop it in MedalCraft"
+msgstr "أوقفه في MedalCraft"
+
+msgid "stops the recording"
+msgstr "يوقف التسجيل"
+
+msgid "Long recording finished"
+msgstr "انتهى التسجيل الطويل"
+
+msgid "It will be in the Library"
+msgstr "سيظهر في المكتبة"
+
+msgid "Long recording interrupted"
+msgstr "انقطع التسجيل الطويل"
+
+msgid "Marker added"
+msgstr "تمت إضافة العلامة"
+
+msgid "Marker not added"
+msgstr "لم تُضَف العلامة"
+
+msgid "Start a long recording first"
+msgstr "ابدأ تسجيلًا طويلًا أولًا"
+
+msgid "Long recording does not work"
+msgstr "التسجيل الطويل لا يعمل"
+
+msgid "Screenshot saved"
+msgstr "تم حفظ لقطة الشاشة"
+
+msgid "Screenshot not saved"
+msgstr "لم تُحفظ لقطة الشاشة"
+
+msgid "Is this a game? {program}"
+msgstr "هل هذه لعبة؟ {program}"
+
+msgid "Answer in MedalCraft"
+msgstr "أجب في MedalCraft"
+
+msgid "The disk is running out of space"
+msgstr "مساحة القرص على وشك النفاد"
+
+msgid "Automatic"
+msgstr "تلقائي"
+
+msgid "Not saved: {why}"
+msgstr "لم يُحفظ: {why}"
+
+msgid "The clip folder takes {size}."
+msgstr "يشغل مجلد المقاطع {size}."
+
+msgid "Settings saved."
+msgstr "تم حفظ الإعدادات."
+
+msgid "Needs Windows 11 or Server 2022."
+msgstr "يتطلب Windows 11 أو Server 2022."
+
+msgid "{display}, main"
+msgstr "{display}، الرئيسية"
+
+msgid "Desktop"
+msgstr "سطح المكتب"
+
+msgid "{n} clip"
+msgid_plural "{n} clips"
+msgstr[0] "{n} مقطع"
+msgstr[1] "مقطع واحد"
+msgstr[2] "مقطعان"
+msgstr[3] "{n} مقاطع"
+msgstr[4] "{n} مقطعًا"
+msgstr[5] "{n} مقطع"
+
+msgid "{n} screenshot"
+msgid_plural "{n} screenshots"
+msgstr[0] "{n} لقطة"
+msgstr[1] "لقطة واحدة"
+msgstr[2] "لقطتان"
+msgstr[3] "{n} لقطات"
+msgstr[4] "{n} لقطة"
+msgstr[5] "{n} لقطة"
+
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} عنصر"
+msgstr[1] "عنصر واحد"
+msgstr[2] "عنصران"
+msgstr[3] "{n} عناصر"
+msgstr[4] "{n} عنصرًا"
+msgstr[5] "{n} عنصر"
+
+msgctxt "after"
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} يوم"
+msgstr[1] "يوم واحد"
+msgstr[2] "يومان"
+msgstr[3] "{n} أيام"
+msgstr[4] "{n} يومًا"
+msgstr[5] "{n} يوم"
+
+msgid "Free: {free} of {all}."
+msgstr "المتاح: {free} من {all}."
+
+msgid "New clips may not be saved."
+msgstr "قد لا تُحفظ المقاطع الجديدة."
+
+msgid "Only {free} left on the disk."
+msgstr "لم يتبقَّ سوى {free} على القرص."
+
+msgid "With the current settings this is enough for about {minutes} min of recording."
+msgstr "بالإعدادات الحالية يكفي ذلك لنحو {minutes} دقيقة من التسجيل."
+
+msgid "With the current settings this is enough for about {hours} h of recording."
+msgstr "بالإعدادات الحالية يكفي ذلك لنحو {hours} ساعة من التسجيل."
+
+msgid "Clips in the trash are deleted permanently after {time}."
+msgstr "تُحذف المقاطع الموجودة في المهملات نهائيًا بعد {time}."
+
+msgid "Clips in the trash stay on the disk until you delete them permanently."
+msgstr "تبقى المقاطع الموجودة في المهملات على القرص حتى تحذفها نهائيًا."
+
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] "{n} مسار"
+msgstr[1] "مسار واحد"
+msgstr[2] "مساران"
+msgstr[3] "{n} مسارات"
+msgstr[4] "{n} مسارًا"
+msgstr[5] "{n} مسار"
+
+msgid "The shortcut {hotkey} is used by another program."
+msgstr "الاختصار {hotkey} يستخدمه برنامج آخر."
+
+msgid "The shortcut {hotkey} does not work: {why}"
+msgstr "الاختصار {hotkey} لا يعمل: {why}"
+
+msgid "The shortcut does not work: {why}"
+msgstr "الاختصار لا يعمل: {why}"
+
+msgid "Yesterday"
+msgstr "أمس"
+
+msgctxt "date"
+msgid "{month} {day}"
+msgstr "{day} {month}"
+
+msgctxt "date"
+msgid "{month} {day}, {year}"
+msgstr "{day} {month} {year}"
+
+msgctxt "date"
+msgid "January"
+msgstr "يناير"
+
+msgctxt "date"
+msgid "February"
+msgstr "فبراير"
+
+msgctxt "date"
+msgid "March"
+msgstr "مارس"
+
+msgctxt "date"
+msgid "April"
+msgstr "أبريل"
+
+msgctxt "date"
+msgid "May"
+msgstr "مايو"
+
+msgctxt "date"
+msgid "June"
+msgstr "يونيو"
+
+msgctxt "date"
+msgid "July"
+msgstr "يوليو"
+
+msgctxt "date"
+msgid "August"
+msgstr "أغسطس"
+
+msgctxt "date"
+msgid "September"
+msgstr "سبتمبر"
+
+msgctxt "date"
+msgid "October"
+msgstr "أكتوبر"
+
+msgctxt "date"
+msgid "November"
+msgstr "نوفمبر"
+
+msgctxt "date"
+msgid "December"
+msgstr "ديسمبر"
+
+msgid "yesterday {time}"
+msgstr "أمس {time}"
+
+msgctxt "short date"
+msgid "{month}/{day}/{year}"
+msgstr "{day}/{month}/{year}"
+
+msgid "The clip folder is unavailable. Check that the disk is connected."
+msgstr "مجلد المقاطع غير متاح. تحقق من توصيل القرص."
+
+msgid "There is not enough disk space."
+msgstr "لا توجد مساحة كافية على القرص."
+
+msgid "Recording did not start: {why}"
+msgstr "لم يبدأ التسجيل: {why}"
+
+msgid "This clip is no longer in memory."
+msgstr "لم يعد هذا المقطع في الذاكرة."
+
+msgid "Recording without sound: {why}"
+msgstr "التسجيل بلا صوت: {why}"
+
+msgid "The disk or folder is unavailable."
+msgstr "القرص أو المجلد غير متاح."
+
+msgid "There is no picture to save. The game window may be minimized."
+msgstr "لا توجد صورة لحفظها. ربما تكون نافذة اللعبة مصغّرة."
+
+msgid "Nothing is being recorded now."
+msgstr "لا يُسجَّل أي شيء الآن."
+
+msgid "The file is damaged or has no video."
+msgstr "الملف تالف أو لا يحتوي على فيديو."
+
+msgid "This clip is no longer on the disk."
+msgstr "لم يعد هذا المقطع على القرص."
+
+msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
+msgstr "FFmpeg غير موجود. اختره في الإعدادات ← التشخيص."
+
+msgid "There is no access to the file or folder."
+msgstr "لا يمكن الوصول إلى الملف أو المجلد."
+
+msgid "The file is used by another program."
+msgstr "الملف يستخدمه برنامج آخر."
+
+msgid "The disk is read-only."
+msgstr "القرص للقراءة فقط."
+
+msgid "Not recording"
+msgstr "لا يوجد تسجيل"
+
+msgid "Waiting for a game"
+msgstr "في انتظار لعبة"
+
+msgid "Starting the recording"
+msgstr "جارٍ بدء التسجيل"
+
+msgid "Stopping the recording"
+msgstr "جارٍ إيقاف التسجيل"
+
+msgid "Recording does not work: {why}"
+msgstr "التسجيل لا يعمل: {why}"
+
+msgid "{state}, long recording in progress"
+msgstr "{state}، تسجيل طويل قيد التنفيذ"
+
+msgid "Step {step} of {all}"
+msgstr "الخطوة {step} من {all}"
+
+msgid "Start a game. {hotkey} saves its last moments."
+msgstr "شغّل لعبة. يحفظ {hotkey} لحظاتها الأخيرة."

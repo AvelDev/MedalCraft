@@ -1,0 +1,1315 @@
+msgid ""
+msgstr ""
+"Language: bg\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n!=1;\n"
+
+msgid "Account"
+msgstr "Акаунт"
+
+msgid "Cancel"
+msgstr "Отказ"
+
+msgid "Try again"
+msgstr "Опитай отново"
+
+msgid "Choose"
+msgstr "Избери"
+
+msgid "Remove"
+msgstr "Премахни"
+
+msgid "Change"
+msgstr "Промени"
+
+msgid "Save the file"
+msgstr "Запази файла"
+
+msgid "Home"
+msgstr "Начало"
+
+msgid "Library"
+msgstr "Библиотека"
+
+msgid "Editor"
+msgstr "Редактор"
+
+msgid "Friends"
+msgstr "Приятели"
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Game: {}"
+msgstr "Игра: {}"
+
+msgid "This is not a game"
+msgstr "Това не е игра"
+
+msgid "Buffer: {}"
+msgstr "Буфер: {}"
+
+msgid "Stop recording"
+msgstr "Спри записа"
+
+msgid "Start recording"
+msgstr "Започни запис"
+
+msgid "A long recording saves everything from start to stop. Clips work next to it."
+msgstr "Дългият запис запазва всичко от началото до края. Клиповете работят успоредно с него."
+
+msgid "Stop the long recording"
+msgstr "Спри дългия запис"
+
+msgid "Start a long recording"
+msgstr "Започни дълъг запис"
+
+msgid "Take a screenshot"
+msgstr "Направи екранна снимка"
+
+msgid "Notifications"
+msgstr "Известия"
+
+msgid "Nothing new."
+msgstr "Нищо ново."
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Forward"
+msgstr "Напред"
+
+msgid "Recording problem"
+msgstr "Проблем със записа"
+
+msgctxt "state"
+msgid "Recording"
+msgstr "Записва се"
+
+msgid "Long recording"
+msgstr "Дълъг запис"
+
+msgid "Search clips and games"
+msgstr "Търсене на клипове и игри"
+
+msgid "Search"
+msgstr "Търсене"
+
+msgid "New clip"
+msgstr "Нов клип"
+
+msgid "Copy with a size limit"
+msgstr "Копирай с ограничен размер"
+
+msgid "Copy as a GIF"
+msgstr "Копирай като GIF"
+
+msgid "Rename"
+msgstr "Преименувай"
+
+msgid "Add to an album"
+msgstr "Добави в албум"
+
+msgid "New album"
+msgstr "Нов албум"
+
+msgid "Delete the album?"
+msgstr "Да се изтрие ли албумът?"
+
+msgid "Delete permanently?"
+msgstr "Да се изтрие ли завинаги?"
+
+msgid "MedalCraft keeps running"
+msgstr "MedalCraft продължава да работи"
+
+msgid "Empty the trash?"
+msgstr "Да се изпразни ли кошчето?"
+
+msgid "The window hides in the system tray, next to the clock. The shortcut still saves clips, and a click on the icon brings the window back. You can change this in Settings → App."
+msgstr "Прозорецът се скрива в системната област до часовника. Клавишната комбинация продължава да запазва клипове, а щракване върху иконата връща прозореца. Можете да промените това в Настройки → Приложение."
+
+msgid "Name"
+msgstr "Име"
+
+msgid "Quit the program"
+msgstr "Затвори програмата"
+
+msgid "Hide the window"
+msgstr "Скрий прозореца"
+
+msgid "Done"
+msgstr "Готово"
+
+msgid "Create"
+msgstr "Създай"
+
+msgid "Copy"
+msgstr "Копирай"
+
+msgid "Delete"
+msgstr "Изтрий"
+
+msgid "Save"
+msgstr "Запази"
+
+msgid "Is “{}” a game?"
+msgstr "„{}“ игра ли е?"
+
+msgid "{} looks like a game. Recording starts when you answer “Yes”."
+msgstr "{} прилича на игра. Записът започва, когато отговорите с „Да“."
+
+msgid "Yes, it is a game"
+msgstr "Да, това е игра"
+
+msgid "No"
+msgstr "Не"
+
+msgid "Answer later"
+msgstr "Отговори по-късно"
+
+msgid "Report a problem"
+msgstr "Докладвай проблем"
+
+msgid "Show"
+msgstr "Покажи"
+
+msgid "Trim"
+msgstr "Скъси"
+
+msgid "Close the notification"
+msgstr "Затвори известието"
+
+msgid "File"
+msgstr "Файл"
+
+msgid "Problem"
+msgstr "Проблем"
+
+msgid "Saved clips will appear here."
+msgstr "Запазените клипове ще се появят тук."
+
+msgid "Open the library"
+msgstr "Отвори библиотеката"
+
+msgid "Recent clips"
+msgstr "Последни клипове"
+
+msgid "No clips yet"
+msgstr "Все още няма клипове"
+
+msgid "During a game use the button in the top bar, and the last moments are saved as a clip."
+msgstr "Докато играете, използвайте бутона в горната лента и последните моменти ще се запазят като клип."
+
+msgid "During a game press {}, and the last moments are saved as a clip."
+msgstr "Докато играете, натиснете {} и последните моменти ще се запазят като клип."
+
+msgid "All"
+msgstr "Всички"
+
+msgid "Clips"
+msgstr "Клипове"
+
+msgid "Import a video"
+msgstr "Импортирай видео"
+
+msgid "Game"
+msgstr "Игра"
+
+msgid "Voice chat"
+msgstr "Гласов чат"
+
+msgid "Microphone"
+msgstr "Микрофон"
+
+msgid "Start"
+msgstr "Начало"
+
+msgid "End"
+msgstr "Край"
+
+msgid "Audio"
+msgstr "Звук"
+
+msgid "Mute"
+msgstr "Заглуши"
+
+msgid "Speed"
+msgstr "Скорост"
+
+msgid "Whole clip"
+msgstr "Целият клип"
+
+msgid "Crop"
+msgstr "Изрязване"
+
+msgid "Original"
+msgstr "Оригинал"
+
+msgid "Text"
+msgstr "Текст"
+
+msgid "Add text"
+msgstr "Добави текст"
+
+msgid "Size"
+msgstr "Размер"
+
+msgid "Filters"
+msgstr "Филтри"
+
+msgid "No filter"
+msgstr "Без филтър"
+
+msgid "Brightness"
+msgstr "Яркост"
+
+msgid "Contrast"
+msgstr "Контраст"
+
+msgid "Saturation"
+msgstr "Наситеност"
+
+msgid "Start here"
+msgstr "Начало тук"
+
+msgid "End here"
+msgstr "Край тук"
+
+msgid "Go back"
+msgstr "Върни се"
+
+msgid "Undo, Ctrl+Z"
+msgstr "Отмени, Ctrl+Z"
+
+msgid "Redo, Ctrl+Y"
+msgstr "Повтори, Ctrl+Y"
+
+msgid "Save as a new clip"
+msgstr "Запази като нов клип"
+
+msgid "The original stays unchanged"
+msgstr "Оригиналът остава непроменен"
+
+msgid "No limit"
+msgstr "Без ограничение"
+
+msgid "Trim the clip"
+msgstr "Скъси клипа"
+
+msgid "Length"
+msgstr "Дължина"
+
+msgid "Edited"
+msgstr "Редактиран"
+
+msgid "Draft"
+msgstr "Чернова"
+
+msgid "Restore"
+msgstr "Възстанови"
+
+msgid "Delete permanently"
+msgstr "Изтрий завинаги"
+
+msgid "Remove from favorites"
+msgstr "Премахни от любими"
+
+msgid "Add to favorites"
+msgstr "Добави в любими"
+
+msgid "Show in folder"
+msgstr "Покажи в папката"
+
+msgid "Open in another program"
+msgstr "Отвори в друга програма"
+
+msgid "Move to trash"
+msgstr "Премести в кошчето"
+
+msgid "Play"
+msgstr "Пусни"
+
+msgid "Edit"
+msgstr "Редактирай"
+
+msgctxt "clip"
+msgid "Recording"
+msgstr "Запис"
+
+msgctxt "clip"
+msgid "Screenshot"
+msgstr "Снимка"
+
+msgid "More"
+msgstr "Още"
+
+msgid "Screenshot"
+msgstr "Екранна снимка"
+
+msgid "Long recordings"
+msgstr "Дълги записи"
+
+msgid "Screenshots"
+msgstr "Екранни снимки"
+
+msgid "Drafts"
+msgstr "Чернови"
+
+msgid "Trash"
+msgstr "Кошче"
+
+msgid "Collections"
+msgstr "Колекции"
+
+msgid "Favorites"
+msgstr "Любими"
+
+msgid "Clips take {}"
+msgstr "Клиповете заемат {}"
+
+msgid "Open the clip folder"
+msgstr "Отвори папката с клипове"
+
+msgid "Clear"
+msgstr "Изчисти"
+
+msgid "Empty the trash"
+msgstr "Изпразни кошчето"
+
+msgid "Grid"
+msgstr "Мрежа"
+
+msgid "List"
+msgstr "Списък"
+
+msgid "The clip folder is unavailable"
+msgstr "Папката с клипове не е достъпна"
+
+msgid "Check that the disk is connected. The clips appear by themselves once the folder is back."
+msgstr "Проверете дали дискът е свързан. Клиповете ще се появят сами, когато папката отново е достъпна."
+
+msgid "Storage settings"
+msgstr "Настройки на хранилището"
+
+msgid "Nothing matches"
+msgstr "Няма съвпадения"
+
+msgid "The trash is empty"
+msgstr "Кошчето е празно"
+
+msgid "Empty"
+msgstr "Празно"
+
+msgid "Change the filters or the search words."
+msgstr "Променете филтрите или думите за търсене."
+
+msgid "Deleted clips go here."
+msgstr "Изтритите клипове отиват тук."
+
+msgid "Clear the filters"
+msgstr "Изчисти филтрите"
+
+msgid "Marker {}"
+msgstr "Маркер {}"
+
+msgid "Previous marker, P"
+msgstr "Предишен маркер, P"
+
+msgid "Next marker, N"
+msgstr "Следващ маркер, N"
+
+msgid "Add a marker"
+msgstr "Добави маркер"
+
+msgid "Unmute, M"
+msgstr "Включи звука, M"
+
+msgid "Mute, M"
+msgstr "Заглуши, M"
+
+msgid "Volume"
+msgstr "Сила на звука"
+
+msgid "Exit full screen, F"
+msgstr "Изход от цял екран, F"
+
+msgid "Full screen, F"
+msgstr "Цял екран, F"
+
+msgid "Full screen"
+msgstr "Цял екран"
+
+msgid "Copy file"
+msgstr "Копирай файла"
+
+msgid "Press a shortcut, Esc cancels"
+msgstr "Натиснете комбинация, Esc отказва"
+
+msgid "No shortcut"
+msgstr "Няма комбинация"
+
+msgid "Remove the shortcut"
+msgstr "Премахни комбинацията"
+
+msgid "Used disk space."
+msgstr "Използвано място на диска."
+
+msgid "Add"
+msgstr "Добави"
+
+msgid "Recording"
+msgstr "Запис"
+
+msgid "Games"
+msgstr "Игри"
+
+msgid "Shortcuts and length"
+msgstr "Клавиши и дължина"
+
+msgid "Storage"
+msgstr "Хранилище"
+
+msgid "App"
+msgstr "Приложение"
+
+msgid "Diagnostics"
+msgstr "Диагностика"
+
+msgid "When and what to record"
+msgstr "Кога и какво да се записва"
+
+msgid "Mode"
+msgstr "Режим"
+
+msgid "The buffer works only while recording is on."
+msgstr "Буферът работи само докато записът е включен."
+
+msgid "While a game runs"
+msgstr "Докато работи игра"
+
+msgid "Always"
+msgstr "Винаги"
+
+msgid "Manually"
+msgstr "Ръчно"
+
+msgid "Picture source"
+msgstr "Източник на картината"
+
+msgid "The game window leaves out other apps and notifications. When no game runs, the whole screen is recorded."
+msgstr "Прозорецът на играта оставя настрана другите приложения и известията. Когато не работи игра, се записва целият екран."
+
+msgid "Game window"
+msgstr "Прозорец на играта"
+
+msgid "Monitor"
+msgstr "Монитор"
+
+msgid "Mouse cursor"
+msgstr "Курсор на мишката"
+
+msgid "Visible in the recording."
+msgstr "Вижда се в записа."
+
+msgid "Quality"
+msgstr "Качество"
+
+msgid "Resolution"
+msgstr "Разделителна способност"
+
+msgid "The picture is never enlarged beyond the size of the screen."
+msgstr "Картината никога не се увеличава над размера на екрана."
+
+msgid "Native"
+msgstr "Естествена"
+
+msgid "Custom"
+msgstr "По избор"
+
+msgid "Frames per second"
+msgstr "Кадри в секунда"
+
+msgid "fps"
+msgstr "кадъра/с"
+
+msgid "Codec"
+msgstr "Кодек"
+
+msgid "HEVC makes smaller files, but not every browser can play it."
+msgstr "HEVC прави по-малки файлове, но не всеки браузър може да ги пусне."
+
+msgid "Bitrate"
+msgstr "Битрейт"
+
+msgid "More means a better picture and a larger file."
+msgstr "По-високата стойност означава по-добра картина и по-голям файл."
+
+msgid "Encoder"
+msgstr "Енкодер"
+
+msgid "Automatic picks the first one that works on the graphics card."
+msgstr "„Автоматично“ избира първия, който работи на видеокартата."
+
+msgid "Processor as a fallback"
+msgstr "Процесорът като резерва"
+
+msgid "For when the graphics card cannot encode video. It loads the processor while you play."
+msgstr "За случаите, когато видеокартата не може да кодира видео. Натоварва процесора, докато играете."
+
+msgid "MedalCraft recognizes most games by itself. Changes on this page work at once."
+msgstr "MedalCraft сам разпознава повечето игри. Промените на тази страница важат веднага."
+
+msgid "Running now"
+msgstr "Работи в момента"
+
+msgid "Is this a game?"
+msgstr "Това игра ли е?"
+
+msgid "Added games"
+msgstr "Добавени игри"
+
+msgid "None. Add a game that MedalCraft did not recognize."
+msgstr "Няма. Добавете игра, която MedalCraft не е разпознал."
+
+msgid "Ignored programs"
+msgstr "Пренебрегнати програми"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
+msgstr "Няма. Ако MedalCraft приеме обикновена програма за игра, изберете „Това не е игра“ в менюто за запис."
+
+msgid "In the recording"
+msgstr "В записа"
+
+msgid "Game sound"
+msgstr "Звук от играта"
+
+msgid "“Game only” leaves out music and other programs."
+msgstr "„Само играта“ оставя настрана музиката и другите програми."
+
+msgid "Whole system"
+msgstr "Цялата система"
+
+msgid "Game only"
+msgstr "Само играта"
+
+msgid "Off"
+msgstr "Изключено"
+
+msgid "It will not be in the recording."
+msgstr "Няма да е в записа."
+
+msgid "Voices from Discord go to a separate track and are not in the game sound."
+msgstr "Гласовете от Discord отиват на отделна пътечка и не са в звука от играта."
+
+msgctxt "voice"
+msgid "Separate"
+msgstr "Отделно"
+
+msgid "With the game"
+msgstr "Заедно с играта"
+
+msgctxt "voice"
+msgid "Off"
+msgstr "Изключено"
+
+msgid "Recorded on its own track, so you can set its volume in the editor."
+msgstr "Записва се на отделна пътечка, за да можете да настроите силата ѝ в редактора."
+
+msgid "Noise reduction"
+msgstr "Намаляване на шума"
+
+msgid "Reduces the noise of fans and the keyboard. It works only on the microphone."
+msgstr "Намалява шума от вентилатори и клавиатура. Действа само върху микрофона."
+
+msgid "Microphone test"
+msgstr "Проба на микрофона"
+
+msgid "One track in the file"
+msgstr "Една пътечка във файла"
+
+msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
+msgstr "Смесва играта, гласовия чат и микрофона при запазване. След това не могат да се разделят."
+
+msgid "Voice chat programs"
+msgstr "Програми за гласов чат"
+
+msgid "Their sound is the voice chat. Changes to this list work at once."
+msgstr "Звукът им е гласовият чат. Промените в този списък важат веднага."
+
+msgid "Save sound"
+msgstr "Звук при запазване"
+
+msgid "Sound after a clip is saved"
+msgstr "Звук след запазване на клип"
+
+msgid "Volume of the sound"
+msgstr "Сила на звука при запазване"
+
+msgid "Listen"
+msgstr "Чуй"
+
+msgid "Save clip"
+msgstr "Запази клип"
+
+msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
+msgstr "Системата не е задала клавиши, например защото нещо друго ги използва. Изберете други."
+
+msgid "Works also while the game is in front. Click the box and press a new shortcut."
+msgstr "Работи и когато играта е на преден план. Щракнете върху полето и натиснете нова комбинация."
+
+msgid "Shortcut for saving a clip"
+msgstr "Комбинация за запазване на клип"
+
+msgid "Starts and stops a recording with no length limit."
+msgstr "Започва и спира запис без ограничение на дължината."
+
+msgid "Shortcut for a long recording"
+msgstr "Комбинация за дълъг запис"
+
+msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
+msgstr "Запазва PNG изображение в пълна разделителна способност, дори когато нищо не се записва."
+
+msgid "Shortcut for a screenshot"
+msgstr "Комбинация за екранна снимка"
+
+msgid "Marker"
+msgstr "Маркер"
+
+msgid "Marks a moment in a long recording. Later you can jump to it with one click."
+msgstr "Отбелязва момент в дълъг запис. После стигате до него с едно щракване."
+
+msgid "Shortcut for a marker"
+msgstr "Комбинация за маркер"
+
+msgid "Replay buffer"
+msgstr "Буфер за повторение"
+
+msgid "How far back a clip can reach. A longer one takes more memory."
+msgstr "Колко назад може да стига клипът. По-дългият буфер заема повече памет."
+
+msgid "s"
+msgstr "с"
+
+msgid "Clip length"
+msgstr "Дължина на клипа"
+
+msgid "The shortcut saves this many last seconds, but no more than the buffer."
+msgstr "Комбинацията запазва толкова последни секунди, но не повече от буфера."
+
+msgid "Clip folder"
+msgstr "Папка с клипове"
+
+msgid "Open"
+msgstr "Отвори"
+
+msgid "Default folder"
+msgstr "Папка по подразбиране"
+
+msgid "Goes back to the Videos folder. The clips in the current folder stay where they are."
+msgstr "Връща папката „Видеоклипове“. Клиповете в сегашната папка остават на мястото си."
+
+msgid "The new folder works after the app is restarted."
+msgstr "Новата папка важи след рестартиране на приложението."
+
+msgid "Limit and clean-up"
+msgstr "Ограничение и почистване"
+
+msgid "Space limit for clips"
+msgstr "Ограничение на мястото за клипове"
+
+msgid "Counts everything in the library, without the trash and the work files."
+msgstr "Брои всичко в библиотеката, без кошчето и помощните файлове."
+
+msgid "You get a warning when it is exceeded. Clips do not disappear by themselves."
+msgstr "Получавате предупреждение, когато е надхвърлено. Клиповете не изчезват сами."
+
+msgid "Clean up automatically"
+msgstr "Почиствай автоматично"
+
+msgid "The oldest clips above the limit go to the trash, and the trash empties after a time. Favorites, clips in albums, drafts, clips from the last hour and files not made by the app stay."
+msgstr "Най-старите клипове над ограничението отиват в кошчето, а то се изпразва след известно време. Любимите, клиповете в албуми, черновите, клиповете от последния час и файловете, които не са от приложението, остават."
+
+msgid "Delete from the trash permanently after"
+msgstr "Изтривай завинаги от кошчето след"
+
+msgid "Largest files"
+msgstr "Най-големи файлове"
+
+msgid "By game"
+msgstr "По игри"
+
+msgid "Work files"
+msgstr "Помощни файлове"
+
+msgid "Clips prepared for copying"
+msgstr "Клипове, подготвени за копиране"
+
+msgid "There are none now. They are made when you copy an edited clip."
+msgstr "В момента няма. Създават се, когато копирате редактиран клип."
+
+msgid "Closing the window"
+msgstr "При затваряне на прозореца"
+
+msgid "Quits the program, together with recording and the shortcut."
+msgstr "Затваря програмата заедно със записа и клавишната комбинация."
+
+msgid "Recording and the shortcut keep working. Open the window from the icon next to the clock."
+msgstr "Записът и клавишната комбинация продължават да работят. Отворете прозореца от иконата до часовника."
+
+msgid "To the tray"
+msgstr "В системната област"
+
+msgid "Quit"
+msgstr "Изход"
+
+msgid "Language"
+msgstr "Език"
+
+msgid "Changes at once. Texts without a translation are in English."
+msgstr "Променя се веднага. Текстовете без превод са на английски."
+
+msgid "In-game overlay"
+msgstr "Наслагване в играта"
+
+msgid "A card with the name of the detected game, the shortcut and a confirmation of the save. It is not in the recording. A game in exclusive full screen may cover it: then switch the game to a borderless window or keep the save sound on."
+msgstr "Карта с името на откритата игра, клавишната комбинация и потвърждение при запазване. Не се вижда в записа. Игра в изключителен цял екран може да я закрие: тогава я превключете към прозорец без рамка или оставете звука при запазване."
+
+msgid "Overlay position"
+msgstr "Място на наслагването"
+
+msgid "Top left"
+msgstr "Горе вляво"
+
+msgid "Top"
+msgstr "Горе"
+
+msgid "Top right"
+msgstr "Горе вдясно"
+
+msgid "Bottom left"
+msgstr "Долу вляво"
+
+msgid "Bottom"
+msgstr "Долу"
+
+msgid "Bottom right"
+msgstr "Долу вдясно"
+
+msgid "Start with the system"
+msgstr "Стартирай със системата"
+
+msgid "After you sign in, MedalCraft waits for a game in the tray, without a window."
+msgstr "След влизане в системата MedalCraft чака игра в системната област, без прозорец."
+
+msgid "Choose a file"
+msgstr "Избери файл"
+
+msgid "Unsaved changes"
+msgstr "Незапазени промени"
+
+msgid "Discard"
+msgstr "Отхвърли"
+
+msgid "Save changes"
+msgstr "Запази промените"
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "Status"
+msgstr "Състояние"
+
+msgid "Newest"
+msgstr "Най-нови"
+
+msgid "Default"
+msgstr "По подразбиране"
+
+msgid "FFmpeg is missing"
+msgstr "FFmpeg липсва"
+
+msgid "Next"
+msgstr "Напред"
+
+msgid "Skip all"
+msgstr "Пропусни всичко"
+
+msgid "Where should clips be saved?"
+msgstr "Къде да се запазват клиповете?"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you press the shortcut. The files stay on this computer."
+msgstr "MedalCraft пази в паметта последните минути от играта и запазва клип, когато натиснете клавишната комбинация. Файловете остават на този компютър."
+
+msgid "How do you want to save a clip?"
+msgstr "Как искате да запазвате клипове?"
+
+msgid "Press this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "Натиснете тази комбинация в играта веднага след хубав момент. Щракнете върху полето, за да я смените."
+
+msgid "Saves the last {} s of the game."
+msgstr "Запазва последните {} с от играта."
+
+msgid "Record your voice?"
+msgstr "Да се записва ли гласът ви?"
+
+msgid "The microphone is off by default. The game sound is recorded either way."
+msgstr "Микрофонът е изключен по подразбиране. Звукът от играта се записва и без него."
+
+msgid "You can also turn it on later in Settings → Audio."
+msgstr "Можете да го включите и по-късно в Настройки → Звук."
+
+msgid "What should do the recording?"
+msgstr "С какво да се записва?"
+
+msgid "The graphics card is best: the game hardly notices."
+msgstr "Най-добре с видеокартата: играта почти не го усеща."
+
+msgid "Skip this step"
+msgstr "Пропусни тази стъпка"
+
+msgid "Ready. Recording is done by: {}."
+msgstr "Готово. Записът се прави от: {}."
+
+msgid "The graphics card in this computer cannot record video right now. A newer driver may help."
+msgstr "Видеокартата в този компютър в момента не може да записва видео. По-нов драйвер може да помогне."
+
+msgid "Checking the graphics card. This takes a few seconds."
+msgstr "Проверка на видеокартата. Отнема няколко секунди."
+
+msgid "Check"
+msgstr "Провери"
+
+msgid "Your first clip is saved"
+msgstr "Първият ви клип е запазен"
+
+msgid "Save a test clip"
+msgstr "Запазете пробен клип"
+
+msgid "Recording starts by itself when you start a game. A closed window hides next to the clock."
+msgstr "Записът започва сам, когато пуснете игра. Затвореният прозорец се скрива до часовника."
+
+msgid "The test records a few seconds of what is on the screen now. You can delete the clip later."
+msgstr "Пробата записва няколко секунди от това, което е на екрана сега. После можете да изтриете клипа."
+
+msgid "Finish"
+msgstr "Завърши"
+
+msgid "Skip the test"
+msgstr "Пропусни пробата"
+
+msgid "Recording starts when you press the button."
+msgstr "Записът започва, когато натиснете бутона."
+
+msgid "Recording. A few more seconds."
+msgstr "Записва се. Още няколко секунди."
+
+msgid "Now press {} or “Save clip”."
+msgstr "Сега натиснете {} или „Запази клип“."
+
+msgid "Now press “Save clip”."
+msgstr "Сега натиснете „Запази клип“."
+
+msgid "Saving."
+msgstr "Запазва се."
+
+msgid "The clip is in the library."
+msgstr "Клипът е в библиотеката."
+
+msgid "Start the test"
+msgstr "Започни пробата"
+
+msgid "Watch the clip"
+msgstr "Гледай клипа"
+
+msgid "Preparing the file. It is copied by itself."
+msgstr "Файлът се подготвя. Ще се копира сам."
+
+msgid "Recording unavailable"
+msgstr "Записът не е достъпен"
+
+msgid "Copy picture"
+msgstr "Копирай изображението"
+
+msgid "Copy link"
+msgstr "Копирай връзката"
+
+msgid "Upload and copy link"
+msgstr "Качи и копирай връзката"
+
+msgid "On the disk"
+msgstr "На диска"
+
+msgid "{now} of {all} s, {size}"
+msgstr "{now} от {all} с, {size}"
+
+msgid "Saving the clip"
+msgstr "Клипът се запазва"
+
+msgid "Selected: {items}"
+msgstr "Избрано: {items}"
+
+msgid "All games"
+msgstr "Всички игри"
+
+msgid "All time"
+msgstr "За цялото време"
+
+msgid "Today"
+msgstr "Днес"
+
+msgid "Last 7 days"
+msgstr "Последните 7 дни"
+
+msgid "Last 30 days"
+msgstr "Последните 30 дни"
+
+msgid "Oldest"
+msgstr "Най-стари"
+
+msgid "Longest"
+msgstr "Най-дълги"
+
+msgid "Largest"
+msgstr "Най-големи"
+
+msgid "Picture copied. Paste it with Ctrl+V."
+msgstr "Изображението е копирано. Поставете го с Ctrl+V."
+
+msgid "Clip saved: {title}"
+msgstr "Клипът е запазен: {title}"
+
+msgid "Link copied. Paste it in a chat."
+msgstr "Връзката е копирана. Поставете я в чат."
+
+msgid "Game detected: {game}"
+msgstr "Открита игра: {game}"
+
+msgid "Clip not saved: {why}"
+msgstr "Клипът не е запазен: {why}"
+
+msgid "Screenshot moved to the trash."
+msgstr "Снимката е преместена в кошчето."
+
+msgid "Clip moved to the trash."
+msgstr "Клипът е преместен в кошчето."
+
+msgid "Moved to the trash: {items}."
+msgstr "Преместено в кошчето: {items}."
+
+msgid "Recording stopped: {why}"
+msgstr "Записът спря: {why}"
+
+msgid "Screenshot saved: {title}"
+msgstr "Екранната снимка е запазена: {title}"
+
+msgid "Screenshot not saved: {why}"
+msgstr "Екранната снимка не е запазена: {why}"
+
+msgid "Long recording started."
+msgstr "Дългият запис започна."
+
+msgid "Marker added: {time}."
+msgstr "Маркерът е добавен: {time}."
+
+msgid "The recording ended, because the disk is running out of space."
+msgstr "Записът приключи, защото мястото на диска свършва."
+
+msgid "Recording saved: {title}"
+msgstr "Записът е запазен: {title}"
+
+msgid "File copied. Paste it in a chat with Ctrl+V."
+msgstr "Файлът е копиран. Поставете го в чат с Ctrl+V."
+
+msgid "See the details in MedalCraft"
+msgstr "Вижте подробностите в MedalCraft"
+
+msgid "saves the last {seconds} s of the whole screen"
+msgstr "запазва последните {seconds} с от целия екран"
+
+msgid "saves the last {seconds} s"
+msgstr "запазва последните {seconds} с"
+
+msgid "Recording is off"
+msgstr "Записът е изключен"
+
+msgid "Starting the recording…"
+msgstr "Записът се стартира…"
+
+msgid "Recording: {game}"
+msgstr "Записва се: {game}"
+
+msgid "Recording is on"
+msgstr "Записът е включен"
+
+msgid "Whole screen"
+msgstr "Целият екран"
+
+msgid "Recording the game"
+msgstr "Записва се играта"
+
+msgid "Recording does not work"
+msgstr "Записът не работи"
+
+msgid "Clip saved, {time}"
+msgstr "Клипът е запазен, {time}"
+
+msgid "It is in the Library"
+msgstr "Намира се в Библиотеката"
+
+msgid "Clip not saved"
+msgstr "Клипът не е запазен"
+
+msgid "Long recording started"
+msgstr "Дългият запис започна"
+
+msgid "Stop it in MedalCraft"
+msgstr "Спрете го в MedalCraft"
+
+msgid "stops the recording"
+msgstr "спира записа"
+
+msgid "Long recording finished"
+msgstr "Дългият запис приключи"
+
+msgid "It will be in the Library"
+msgstr "Ще бъде в Библиотеката"
+
+msgid "Long recording interrupted"
+msgstr "Дългият запис е прекъснат"
+
+msgid "Marker added"
+msgstr "Маркерът е добавен"
+
+msgid "Marker not added"
+msgstr "Маркерът не е добавен"
+
+msgid "Start a long recording first"
+msgstr "Първо започнете дълъг запис"
+
+msgid "Long recording does not work"
+msgstr "Дългият запис не работи"
+
+msgid "Screenshot saved"
+msgstr "Екранната снимка е запазена"
+
+msgid "Screenshot not saved"
+msgstr "Екранната снимка не е запазена"
+
+msgid "Is this a game? {program}"
+msgstr "Това игра ли е? {program}"
+
+msgid "Answer in MedalCraft"
+msgstr "Отговорете в MedalCraft"
+
+msgid "The disk is running out of space"
+msgstr "Мястото на диска свършва"
+
+msgid "Automatic"
+msgstr "Автоматично"
+
+msgid "Not saved: {why}"
+msgstr "Не е запазено: {why}"
+
+msgid "The clip folder takes {size}."
+msgstr "Папката с клипове заема {size}."
+
+msgid "Settings saved."
+msgstr "Настройките са запазени."
+
+msgid "Needs Windows 11 or Server 2022."
+msgstr "Изисква Windows 11 или Server 2022."
+
+msgid "{display}, main"
+msgstr "{display}, основен"
+
+msgid "Desktop"
+msgstr "Работен плот"
+
+msgid "{n} clip"
+msgid_plural "{n} clips"
+msgstr[0] "{n} клип"
+msgstr[1] "{n} клипа"
+
+msgid "{n} screenshot"
+msgid_plural "{n} screenshots"
+msgstr[0] "{n} снимка"
+msgstr[1] "{n} снимки"
+
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} елемент"
+msgstr[1] "{n} елемента"
+
+msgctxt "after"
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} ден"
+msgstr[1] "{n} дни"
+
+msgid "Free: {free} of {all}."
+msgstr "Свободни: {free} от {all}."
+
+msgid "New clips may not be saved."
+msgstr "Новите клипове може да не се запазят."
+
+msgid "Only {free} left on the disk."
+msgstr "На диска остават само {free}."
+
+msgid "With the current settings this is enough for about {minutes} min of recording."
+msgstr "С текущите настройки това стига за около {minutes} мин запис."
+
+msgid "With the current settings this is enough for about {hours} h of recording."
+msgstr "С текущите настройки това стига за около {hours} ч запис."
+
+msgid "Clips in the trash are deleted permanently after {time}."
+msgstr "Клиповете в кошчето се изтриват завинаги след {time}."
+
+msgid "Clips in the trash stay on the disk until you delete them permanently."
+msgstr "Клиповете в кошчето остават на диска, докато не ги изтриете завинаги."
+
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] "{n} пътечка"
+msgstr[1] "{n} пътечки"
+
+msgid "The shortcut {hotkey} is used by another program."
+msgstr "Комбинацията {hotkey} се използва от друга програма."
+
+msgid "The shortcut {hotkey} does not work: {why}"
+msgstr "Комбинацията {hotkey} не работи: {why}"
+
+msgid "The shortcut does not work: {why}"
+msgstr "Комбинацията не работи: {why}"
+
+msgid "Yesterday"
+msgstr "Вчера"
+
+msgctxt "date"
+msgid "{month} {day}"
+msgstr "{day} {month}"
+
+msgctxt "date"
+msgid "{month} {day}, {year}"
+msgstr "{day} {month} {year} г."
+
+msgctxt "date"
+msgid "January"
+msgstr "януари"
+
+msgctxt "date"
+msgid "February"
+msgstr "февруари"
+
+msgctxt "date"
+msgid "March"
+msgstr "март"
+
+msgctxt "date"
+msgid "April"
+msgstr "април"
+
+msgctxt "date"
+msgid "May"
+msgstr "май"
+
+msgctxt "date"
+msgid "June"
+msgstr "юни"
+
+msgctxt "date"
+msgid "July"
+msgstr "юли"
+
+msgctxt "date"
+msgid "August"
+msgstr "август"
+
+msgctxt "date"
+msgid "September"
+msgstr "септември"
+
+msgctxt "date"
+msgid "October"
+msgstr "октомври"
+
+msgctxt "date"
+msgid "November"
+msgstr "ноември"
+
+msgctxt "date"
+msgid "December"
+msgstr "декември"
+
+msgid "yesterday {time}"
+msgstr "вчера {time}"
+
+msgctxt "short date"
+msgid "{month}/{day}/{year}"
+msgstr "{day}.{month}.{year}"
+
+msgid "The clip folder is unavailable. Check that the disk is connected."
+msgstr "Папката с клипове не е достъпна. Проверете дали дискът е свързан."
+
+msgid "There is not enough disk space."
+msgstr "Няма достатъчно място на диска."
+
+msgid "Recording did not start: {why}"
+msgstr "Записът не започна: {why}"
+
+msgid "This clip is no longer in memory."
+msgstr "Този клип вече не е в паметта."
+
+msgid "Recording without sound: {why}"
+msgstr "Запис без звук: {why}"
+
+msgid "The disk or folder is unavailable."
+msgstr "Дискът или папката не са достъпни."
+
+msgid "There is no picture to save. The game window may be minimized."
+msgstr "Няма картина за запазване. Прозорецът на играта може да е свит."
+
+msgid "Nothing is being recorded now."
+msgstr "В момента нищо не се записва."
+
+msgid "The file is damaged or has no video."
+msgstr "Файлът е повреден или няма видео."
+
+msgid "This clip is no longer on the disk."
+msgstr "Този клип вече не е на диска."
+
+msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
+msgstr "FFmpeg липсва. Изберете го в Настройки → Диагностика."
+
+msgid "There is no access to the file or folder."
+msgstr "Няма достъп до файла или папката."
+
+msgid "The file is used by another program."
+msgstr "Файлът се използва от друга програма."
+
+msgid "The disk is read-only."
+msgstr "Дискът е само за четене."
+
+msgid "Not recording"
+msgstr "Не се записва"
+
+msgid "Waiting for a game"
+msgstr "Изчаква се игра"
+
+msgid "Starting the recording"
+msgstr "Записът се стартира"
+
+msgid "Stopping the recording"
+msgstr "Записът спира"
+
+msgid "Recording does not work: {why}"
+msgstr "Записът не работи: {why}"
+
+msgid "{state}, long recording in progress"
+msgstr "{state}, тече дълъг запис"
+
+msgid "Step {step} of {all}"
+msgstr "Стъпка {step} от {all}"
+
+msgid "Start a game. {hotkey} saves its last moments."
+msgstr "Пуснете игра. {hotkey} запазва последните ѝ моменти."

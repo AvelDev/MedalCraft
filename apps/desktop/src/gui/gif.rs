@@ -1,5 +1,5 @@
 //! A few seconds of a clip as a GIF: the choice in the dialog and what it covers.
-use super::{Gif, Gui, MainWindow, text, with};
+use super::{Gif, Gui, MainWindow, lang::tr, text, with};
 use medalcraft_core::edit::{ClipEdit, MIN_LENGTH_MS};
 use medalcraft_engine::Command;
 use slint::ComponentHandle;
@@ -39,10 +39,10 @@ impl Gui {
         let (start, end) = self.gif_part();
         let (from, speed) = (self.viewer.range().0, self.viewer.shown_speed());
         let shown = |ms: u64| text::clock(((ms as f64 / 1000.0 - from) / speed) as f32);
-        let note = format!(
-            "Od {} do {}. Miejsce wybierasz na osi czasu. GIF nie ma dźwięku.",
-            shown(start),
-            shown(end)
+        let note = tr!(
+            "From {start} to {end}. Choose the place on the timeline. A GIF has no sound.",
+            start = shown(start),
+            end = shown(end)
         );
         self.ui.global::<Gif>().set_note(note.into());
     }
@@ -60,7 +60,11 @@ impl Gui {
             end_ms,
             megabytes,
         });
-        self.toast("info", "Przygotowuję GIF. Skopiuje się sam.", None);
+        self.toast(
+            "info",
+            tr!("Preparing the GIF. It is copied by itself."),
+            None,
+        );
     }
 }
 

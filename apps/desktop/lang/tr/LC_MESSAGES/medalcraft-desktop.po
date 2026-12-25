@@ -1,0 +1,1315 @@
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n!=1;\n"
+
+msgid "Account"
+msgstr "Hesap"
+
+msgid "Cancel"
+msgstr "İptal"
+
+msgid "Try again"
+msgstr "Yeniden dene"
+
+msgid "Choose"
+msgstr "Seç"
+
+msgid "Remove"
+msgstr "Kaldır"
+
+msgid "Change"
+msgstr "Değiştir"
+
+msgid "Save the file"
+msgstr "Dosyayı kaydet"
+
+msgid "Home"
+msgstr "Ana Sayfa"
+
+msgid "Library"
+msgstr "Kitaplık"
+
+msgid "Editor"
+msgstr "Düzenleyici"
+
+msgid "Friends"
+msgstr "Arkadaşlar"
+
+msgid "Settings"
+msgstr "Ayarlar"
+
+msgid "Game: {}"
+msgstr "Oyun: {}"
+
+msgid "This is not a game"
+msgstr "Bu bir oyun değil"
+
+msgid "Buffer: {}"
+msgstr "Arabellek: {}"
+
+msgid "Stop recording"
+msgstr "Kaydı durdur"
+
+msgid "Start recording"
+msgstr "Kaydı başlat"
+
+msgid "A long recording saves everything from start to stop. Clips work next to it."
+msgstr "Uzun kayıt, başlangıçtan bitişe her şeyi kaydeder. Klipler bununla birlikte çalışır."
+
+msgid "Stop the long recording"
+msgstr "Uzun kaydı durdur"
+
+msgid "Start a long recording"
+msgstr "Uzun kayıt başlat"
+
+msgid "Take a screenshot"
+msgstr "Ekran görüntüsü al"
+
+msgid "Notifications"
+msgstr "Bildirimler"
+
+msgid "Nothing new."
+msgstr "Yeni bir şey yok."
+
+msgid "Back"
+msgstr "Geri"
+
+msgid "Forward"
+msgstr "İleri"
+
+msgid "Recording problem"
+msgstr "Kayıt sorunu"
+
+msgctxt "state"
+msgid "Recording"
+msgstr "Kaydediliyor"
+
+msgid "Long recording"
+msgstr "Uzun kayıt"
+
+msgid "Search clips and games"
+msgstr "Klip ve oyun ara"
+
+msgid "Search"
+msgstr "Ara"
+
+msgid "New clip"
+msgstr "Yeni klip"
+
+msgid "Copy with a size limit"
+msgstr "Boyut sınırıyla kopyala"
+
+msgid "Copy as a GIF"
+msgstr "GIF olarak kopyala"
+
+msgid "Rename"
+msgstr "Yeniden adlandır"
+
+msgid "Add to an album"
+msgstr "Albüme ekle"
+
+msgid "New album"
+msgstr "Yeni albüm"
+
+msgid "Delete the album?"
+msgstr "Albüm silinsin mi?"
+
+msgid "Delete permanently?"
+msgstr "Kalıcı olarak silinsin mi?"
+
+msgid "MedalCraft keeps running"
+msgstr "MedalCraft çalışmaya devam ediyor"
+
+msgid "Empty the trash?"
+msgstr "Çöp kutusu boşaltılsın mı?"
+
+msgid "The window hides in the system tray, next to the clock. The shortcut still saves clips, and a click on the icon brings the window back. You can change this in Settings → App."
+msgstr "Pencere, saatin yanındaki sistem tepsisine gizlenir. Kısayol klip kaydetmeye devam eder, simgeye tıklayınca pencere geri gelir. Bunu Ayarlar → Uygulama bölümünden değiştirebilirsiniz."
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "Quit the program"
+msgstr "Programdan çık"
+
+msgid "Hide the window"
+msgstr "Pencereyi gizle"
+
+msgid "Done"
+msgstr "Tamam"
+
+msgid "Create"
+msgstr "Oluştur"
+
+msgid "Copy"
+msgstr "Kopyala"
+
+msgid "Delete"
+msgstr "Sil"
+
+msgid "Save"
+msgstr "Kaydet"
+
+msgid "Is “{}” a game?"
+msgstr "“{}” bir oyun mu?"
+
+msgid "{} looks like a game. Recording starts when you answer “Yes”."
+msgstr "{} bir oyuna benziyor. “Evet” yanıtını verdiğinizde kayıt başlar."
+
+msgid "Yes, it is a game"
+msgstr "Evet, bu bir oyun"
+
+msgid "No"
+msgstr "Hayır"
+
+msgid "Answer later"
+msgstr "Sonra yanıtla"
+
+msgid "Report a problem"
+msgstr "Sorun bildir"
+
+msgid "Show"
+msgstr "Göster"
+
+msgid "Trim"
+msgstr "Kısalt"
+
+msgid "Close the notification"
+msgstr "Bildirimi kapat"
+
+msgid "File"
+msgstr "Dosya"
+
+msgid "Problem"
+msgstr "Sorun"
+
+msgid "Saved clips will appear here."
+msgstr "Kaydedilen klipler burada görünecek."
+
+msgid "Open the library"
+msgstr "Kitaplığı aç"
+
+msgid "Recent clips"
+msgstr "Son klipler"
+
+msgid "No clips yet"
+msgstr "Henüz klip yok"
+
+msgid "During a game use the button in the top bar, and the last moments are saved as a clip."
+msgstr "Oyun sırasında üst çubuktaki düğmeyi kullanın, son anlar klip olarak kaydedilir."
+
+msgid "During a game press {}, and the last moments are saved as a clip."
+msgstr "Oyun sırasında {} tuşuna basın, son anlar klip olarak kaydedilir."
+
+msgid "All"
+msgstr "Tümü"
+
+msgid "Clips"
+msgstr "Klipler"
+
+msgid "Import a video"
+msgstr "Video içe aktar"
+
+msgid "Game"
+msgstr "Oyun"
+
+msgid "Voice chat"
+msgstr "Sesli sohbet"
+
+msgid "Microphone"
+msgstr "Mikrofon"
+
+msgid "Start"
+msgstr "Başlangıç"
+
+msgid "End"
+msgstr "Bitiş"
+
+msgid "Audio"
+msgstr "Ses"
+
+msgid "Mute"
+msgstr "Sesi kapat"
+
+msgid "Speed"
+msgstr "Hız"
+
+msgid "Whole clip"
+msgstr "Klibin tamamı"
+
+msgid "Crop"
+msgstr "Kırp"
+
+msgid "Original"
+msgstr "Orijinal"
+
+msgid "Text"
+msgstr "Metin"
+
+msgid "Add text"
+msgstr "Metin ekle"
+
+msgid "Size"
+msgstr "Boyut"
+
+msgid "Filters"
+msgstr "Filtreler"
+
+msgid "No filter"
+msgstr "Filtre yok"
+
+msgid "Brightness"
+msgstr "Parlaklık"
+
+msgid "Contrast"
+msgstr "Kontrast"
+
+msgid "Saturation"
+msgstr "Doygunluk"
+
+msgid "Start here"
+msgstr "Buradan başla"
+
+msgid "End here"
+msgstr "Burada bitir"
+
+msgid "Go back"
+msgstr "Geri dön"
+
+msgid "Undo, Ctrl+Z"
+msgstr "Geri al, Ctrl+Z"
+
+msgid "Redo, Ctrl+Y"
+msgstr "Yinele, Ctrl+Y"
+
+msgid "Save as a new clip"
+msgstr "Yeni klip olarak kaydet"
+
+msgid "The original stays unchanged"
+msgstr "Orijinal değişmeden kalır"
+
+msgid "No limit"
+msgstr "Sınır yok"
+
+msgid "Trim the clip"
+msgstr "Klibi kısalt"
+
+msgid "Length"
+msgstr "Süre"
+
+msgid "Edited"
+msgstr "Düzenlendi"
+
+msgid "Draft"
+msgstr "Taslak"
+
+msgid "Restore"
+msgstr "Geri yükle"
+
+msgid "Delete permanently"
+msgstr "Kalıcı olarak sil"
+
+msgid "Remove from favorites"
+msgstr "Sık kullanılanlardan kaldır"
+
+msgid "Add to favorites"
+msgstr "Sık kullanılanlara ekle"
+
+msgid "Show in folder"
+msgstr "Klasörde göster"
+
+msgid "Open in another program"
+msgstr "Başka bir programda aç"
+
+msgid "Move to trash"
+msgstr "Çöp kutusuna taşı"
+
+msgid "Play"
+msgstr "Oynat"
+
+msgid "Edit"
+msgstr "Düzenle"
+
+msgctxt "clip"
+msgid "Recording"
+msgstr "Kayıt"
+
+msgctxt "clip"
+msgid "Screenshot"
+msgstr "Görüntü"
+
+msgid "More"
+msgstr "Daha fazla"
+
+msgid "Screenshot"
+msgstr "Ekran görüntüsü"
+
+msgid "Long recordings"
+msgstr "Uzun kayıtlar"
+
+msgid "Screenshots"
+msgstr "Ekran görüntüleri"
+
+msgid "Drafts"
+msgstr "Taslaklar"
+
+msgid "Trash"
+msgstr "Çöp kutusu"
+
+msgid "Collections"
+msgstr "Koleksiyonlar"
+
+msgid "Favorites"
+msgstr "Sık kullanılanlar"
+
+msgid "Clips take {}"
+msgstr "Kliplerin kapladığı alan: {}"
+
+msgid "Open the clip folder"
+msgstr "Klip klasörünü aç"
+
+msgid "Clear"
+msgstr "Temizle"
+
+msgid "Empty the trash"
+msgstr "Çöp kutusunu boşalt"
+
+msgid "Grid"
+msgstr "Izgara"
+
+msgid "List"
+msgstr "Liste"
+
+msgid "The clip folder is unavailable"
+msgstr "Klip klasörü kullanılamıyor"
+
+msgid "Check that the disk is connected. The clips appear by themselves once the folder is back."
+msgstr "Diskin bağlı olduğunu denetleyin. Klasör geri geldiğinde klipler kendiliğinden görünür."
+
+msgid "Storage settings"
+msgstr "Depolama ayarları"
+
+msgid "Nothing matches"
+msgstr "Eşleşme yok"
+
+msgid "The trash is empty"
+msgstr "Çöp kutusu boş"
+
+msgid "Empty"
+msgstr "Boş"
+
+msgid "Change the filters or the search words."
+msgstr "Filtreleri veya arama sözcüklerini değiştirin."
+
+msgid "Deleted clips go here."
+msgstr "Silinen klipler buraya gelir."
+
+msgid "Clear the filters"
+msgstr "Filtreleri temizle"
+
+msgid "Marker {}"
+msgstr "İşaret {}"
+
+msgid "Previous marker, P"
+msgstr "Önceki işaret, P"
+
+msgid "Next marker, N"
+msgstr "Sonraki işaret, N"
+
+msgid "Add a marker"
+msgstr "İşaret ekle"
+
+msgid "Unmute, M"
+msgstr "Sesi aç, M"
+
+msgid "Mute, M"
+msgstr "Sesi kapat, M"
+
+msgid "Volume"
+msgstr "Ses düzeyi"
+
+msgid "Exit full screen, F"
+msgstr "Tam ekrandan çık, F"
+
+msgid "Full screen, F"
+msgstr "Tam ekran, F"
+
+msgid "Full screen"
+msgstr "Tam ekran"
+
+msgid "Copy file"
+msgstr "Dosyayı kopyala"
+
+msgid "Press a shortcut, Esc cancels"
+msgstr "Bir kısayola basın, Esc iptal eder"
+
+msgid "No shortcut"
+msgstr "Kısayol yok"
+
+msgid "Remove the shortcut"
+msgstr "Kısayolu kaldır"
+
+msgid "Used disk space."
+msgstr "Kullanılan disk alanı."
+
+msgid "Add"
+msgstr "Ekle"
+
+msgid "Recording"
+msgstr "Kayıt"
+
+msgid "Games"
+msgstr "Oyunlar"
+
+msgid "Shortcuts and length"
+msgstr "Kısayollar ve süre"
+
+msgid "Storage"
+msgstr "Depolama"
+
+msgid "App"
+msgstr "Uygulama"
+
+msgid "Diagnostics"
+msgstr "Tanılama"
+
+msgid "When and what to record"
+msgstr "Ne zaman ve ne kaydedilir"
+
+msgid "Mode"
+msgstr "Mod"
+
+msgid "The buffer works only while recording is on."
+msgstr "Arabellek yalnızca kayıt açıkken çalışır."
+
+msgid "While a game runs"
+msgstr "Bir oyun çalışırken"
+
+msgid "Always"
+msgstr "Her zaman"
+
+msgid "Manually"
+msgstr "Elle"
+
+msgid "Picture source"
+msgstr "Görüntü kaynağı"
+
+msgid "The game window leaves out other apps and notifications. When no game runs, the whole screen is recorded."
+msgstr "Oyun penceresi seçeneği diğer uygulamaları ve bildirimleri dışarıda bırakır. Çalışan oyun yoksa tüm ekran kaydedilir."
+
+msgid "Game window"
+msgstr "Oyun penceresi"
+
+msgid "Monitor"
+msgstr "Monitör"
+
+msgid "Mouse cursor"
+msgstr "Fare imleci"
+
+msgid "Visible in the recording."
+msgstr "Kayıtta görünür."
+
+msgid "Quality"
+msgstr "Kalite"
+
+msgid "Resolution"
+msgstr "Çözünürlük"
+
+msgid "The picture is never enlarged beyond the size of the screen."
+msgstr "Görüntü hiçbir zaman ekran boyutunun üzerine büyütülmez."
+
+msgid "Native"
+msgstr "Doğal"
+
+msgid "Custom"
+msgstr "Özel"
+
+msgid "Frames per second"
+msgstr "Saniyedeki kare sayısı"
+
+msgid "fps"
+msgstr "fps"
+
+msgid "Codec"
+msgstr "Codec"
+
+msgid "HEVC makes smaller files, but not every browser can play it."
+msgstr "HEVC daha küçük dosyalar oluşturur, ancak her tarayıcı bunları oynatamaz."
+
+msgid "Bitrate"
+msgstr "Bit hızı"
+
+msgid "More means a better picture and a larger file."
+msgstr "Daha yüksek değer, daha iyi görüntü ve daha büyük dosya demektir."
+
+msgid "Encoder"
+msgstr "Kodlayıcı"
+
+msgid "Automatic picks the first one that works on the graphics card."
+msgstr "“Otomatik”, ekran kartında çalışan ilk kodlayıcıyı seçer."
+
+msgid "Processor as a fallback"
+msgstr "Yedek olarak işlemci"
+
+msgid "For when the graphics card cannot encode video. It loads the processor while you play."
+msgstr "Ekran kartı video kodlayamadığında kullanılır. Siz oynarken işlemciyi yükler."
+
+msgid "MedalCraft recognizes most games by itself. Changes on this page work at once."
+msgstr "MedalCraft çoğu oyunu kendiliğinden tanır. Bu sayfadaki değişiklikler hemen geçerli olur."
+
+msgid "Running now"
+msgstr "Şu anda çalışan"
+
+msgid "Is this a game?"
+msgstr "Bu bir oyun mu?"
+
+msgid "Added games"
+msgstr "Eklenen oyunlar"
+
+msgid "None. Add a game that MedalCraft did not recognize."
+msgstr "Yok. MedalCraft’ın tanımadığı bir oyunu ekleyin."
+
+msgid "Ignored programs"
+msgstr "Yok sayılan programlar"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
+msgstr "Yok. MedalCraft sıradan bir programı oyun sanırsa kayıt menüsünden “Bu bir oyun değil” seçeneğini seçin."
+
+msgid "In the recording"
+msgstr "Kayıtta"
+
+msgid "Game sound"
+msgstr "Oyun sesi"
+
+msgid "“Game only” leaves out music and other programs."
+msgstr "“Yalnızca oyun”, müziği ve diğer programları dışarıda bırakır."
+
+msgid "Whole system"
+msgstr "Tüm sistem"
+
+msgid "Game only"
+msgstr "Yalnızca oyun"
+
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "It will not be in the recording."
+msgstr "Kayıtta yer almayacak."
+
+msgid "Voices from Discord go to a separate track and are not in the game sound."
+msgstr "Discord’daki sesler ayrı bir parçaya kaydedilir, oyun sesinde yer almaz."
+
+msgctxt "voice"
+msgid "Separate"
+msgstr "Ayrı"
+
+msgid "With the game"
+msgstr "Oyunla birlikte"
+
+msgctxt "voice"
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "Recorded on its own track, so you can set its volume in the editor."
+msgstr "Kendi parçasına kaydedilir, böylece ses düzeyini düzenleyicide ayarlayabilirsiniz."
+
+msgid "Noise reduction"
+msgstr "Gürültü azaltma"
+
+msgid "Reduces the noise of fans and the keyboard. It works only on the microphone."
+msgstr "Fan ve klavye gürültüsünü azaltır. Yalnızca mikrofonda çalışır."
+
+msgid "Microphone test"
+msgstr "Mikrofon testi"
+
+msgid "One track in the file"
+msgstr "Dosyada tek ses parçası"
+
+msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
+msgstr "Kaydederken oyunu, sesli sohbeti ve mikrofonu birleştirir. Bunlar sonradan ayrılamaz."
+
+msgid "Voice chat programs"
+msgstr "Sesli sohbet programları"
+
+msgid "Their sound is the voice chat. Changes to this list work at once."
+msgstr "Bunların sesi sesli sohbet sayılır. Bu listedeki değişiklikler hemen geçerli olur."
+
+msgid "Save sound"
+msgstr "Kayıt sesi"
+
+msgid "Sound after a clip is saved"
+msgstr "Klip kaydedildikten sonra ses"
+
+msgid "Volume of the sound"
+msgstr "Sesin düzeyi"
+
+msgid "Listen"
+msgstr "Dinle"
+
+msgid "Save clip"
+msgstr "Klibi kaydet"
+
+msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
+msgstr "Sistem hiçbir tuş atamadı, örneğin başka bir şey bunları kullanıyor olabilir. Başka tuşlar seçin."
+
+msgid "Works also while the game is in front. Click the box and press a new shortcut."
+msgstr "Oyun öndeyken de çalışır. Kutuya tıklayıp yeni bir kısayola basın."
+
+msgid "Shortcut for saving a clip"
+msgstr "Klip kaydetme kısayolu"
+
+msgid "Starts and stops a recording with no length limit."
+msgstr "Süre sınırı olmayan bir kaydı başlatır ve durdurur."
+
+msgid "Shortcut for a long recording"
+msgstr "Uzun kayıt kısayolu"
+
+msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
+msgstr "Hiçbir şey kaydedilmiyorken bile tam çözünürlükte bir PNG resmi kaydeder."
+
+msgid "Shortcut for a screenshot"
+msgstr "Ekran görüntüsü kısayolu"
+
+msgid "Marker"
+msgstr "İşaret"
+
+msgid "Marks a moment in a long recording. Later you can jump to it with one click."
+msgstr "Uzun kayıtta bir anı işaretler. Sonra tek tıklamayla o ana gidebilirsiniz."
+
+msgid "Shortcut for a marker"
+msgstr "İşaret kısayolu"
+
+msgid "Replay buffer"
+msgstr "Tekrar oynatma arabelleği"
+
+msgid "How far back a clip can reach. A longer one takes more memory."
+msgstr "Bir klibin ne kadar geriye gidebileceği. Daha uzunu daha çok bellek kullanır."
+
+msgid "s"
+msgstr "sn"
+
+msgid "Clip length"
+msgstr "Klip süresi"
+
+msgid "The shortcut saves this many last seconds, but no more than the buffer."
+msgstr "Kısayol son bu kadar saniyeyi kaydeder, ancak arabellekten uzun olamaz."
+
+msgid "Clip folder"
+msgstr "Klip klasörü"
+
+msgid "Open"
+msgstr "Aç"
+
+msgid "Default folder"
+msgstr "Varsayılan klasör"
+
+msgid "Goes back to the Videos folder. The clips in the current folder stay where they are."
+msgstr "Videolar klasörüne döner. Geçerli klasördeki klipler yerinde kalır."
+
+msgid "The new folder works after the app is restarted."
+msgstr "Yeni klasör, uygulama yeniden başlatıldıktan sonra kullanılır."
+
+msgid "Limit and clean-up"
+msgstr "Sınır ve temizlik"
+
+msgid "Space limit for clips"
+msgstr "Klipler için alan sınırı"
+
+msgid "Counts everything in the library, without the trash and the work files."
+msgstr "Çöp kutusu ve çalışma dosyaları dışında kitaplıktaki her şeyi sayar."
+
+msgid "You get a warning when it is exceeded. Clips do not disappear by themselves."
+msgstr "Sınır aşıldığında uyarı alırsınız. Klipler kendiliğinden kaybolmaz."
+
+msgid "Clean up automatically"
+msgstr "Otomatik temizle"
+
+msgid "The oldest clips above the limit go to the trash, and the trash empties after a time. Favorites, clips in albums, drafts, clips from the last hour and files not made by the app stay."
+msgstr "Sınırı aşan en eski klipler çöp kutusuna gider, çöp kutusu da bir süre sonra boşaltılır. Sık kullanılanlar, albümlerdeki klipler, taslaklar, son bir saatin klipleri ve uygulamaya ait olmayan dosyalar kalır."
+
+msgid "Delete from the trash permanently after"
+msgstr "Çöp kutusundan kalıcı silme süresi"
+
+msgid "Largest files"
+msgstr "En büyük dosyalar"
+
+msgid "By game"
+msgstr "Oyuna göre"
+
+msgid "Work files"
+msgstr "Çalışma dosyaları"
+
+msgid "Clips prepared for copying"
+msgstr "Kopyalama için hazırlanan klipler"
+
+msgid "There are none now. They are made when you copy an edited clip."
+msgstr "Şu anda yok. Düzenlenmiş bir klibi kopyaladığınızda oluşturulur."
+
+msgid "Closing the window"
+msgstr "Pencere kapatıldığında"
+
+msgid "Quits the program, together with recording and the shortcut."
+msgstr "Kayıt ve kısayolla birlikte programdan çıkar."
+
+msgid "Recording and the shortcut keep working. Open the window from the icon next to the clock."
+msgstr "Kayıt ve kısayol çalışmaya devam eder. Pencereyi saatin yanındaki simgeden açın."
+
+msgid "To the tray"
+msgstr "Tepsiye gizle"
+
+msgid "Quit"
+msgstr "Çıkış"
+
+msgid "Language"
+msgstr "Dil"
+
+msgid "Changes at once. Texts without a translation are in English."
+msgstr "Hemen değişir. Çevirisi olmayan metinler İngilizcedir."
+
+msgid "In-game overlay"
+msgstr "Oyun içi arayüz"
+
+msgid "A card with the name of the detected game, the shortcut and a confirmation of the save. It is not in the recording. A game in exclusive full screen may cover it: then switch the game to a borderless window or keep the save sound on."
+msgstr "Algılanan oyunun adını, kısayolu ve kayıt onayını gösteren bir kart. Kayıtta görünmez. Özel tam ekrandaki bir oyun kartı kapatabilir: bu durumda oyunu kenarlıksız pencereye alın veya kayıt sesini açık bırakın."
+
+msgid "Overlay position"
+msgstr "Oyun içi arayüzün konumu"
+
+msgid "Top left"
+msgstr "Sol üst"
+
+msgid "Top"
+msgstr "Üst"
+
+msgid "Top right"
+msgstr "Sağ üst"
+
+msgid "Bottom left"
+msgstr "Sol alt"
+
+msgid "Bottom"
+msgstr "Alt"
+
+msgid "Bottom right"
+msgstr "Sağ alt"
+
+msgid "Start with the system"
+msgstr "Sistemle birlikte başlat"
+
+msgid "After you sign in, MedalCraft waits for a game in the tray, without a window."
+msgstr "Oturum açtıktan sonra MedalCraft, pencere açmadan tepside oyun bekler."
+
+msgid "Choose a file"
+msgstr "Dosya seç"
+
+msgid "Unsaved changes"
+msgstr "Kaydedilmemiş değişiklikler"
+
+msgid "Discard"
+msgstr "Vazgeç"
+
+msgid "Save changes"
+msgstr "Değişiklikleri kaydet"
+
+msgid "Date"
+msgstr "Tarih"
+
+msgid "Status"
+msgstr "Durum"
+
+msgid "Newest"
+msgstr "En yeni"
+
+msgid "Default"
+msgstr "Varsayılan"
+
+msgid "FFmpeg is missing"
+msgstr "FFmpeg eksik"
+
+msgid "Next"
+msgstr "İleri"
+
+msgid "Skip all"
+msgstr "Tümünü atla"
+
+msgid "Where should clips be saved?"
+msgstr "Klipler nereye kaydedilsin?"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you press the shortcut. The files stay on this computer."
+msgstr "MedalCraft oyununuzun son dakikalarını bellekte tutar ve kısayola bastığınızda bir klip kaydeder. Dosyalar bu bilgisayarda kalır."
+
+msgid "How do you want to save a clip?"
+msgstr "Klipleri nasıl kaydetmek istersiniz?"
+
+msgid "Press this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "Oyunda güzel bir andan hemen sonra bu kısayola basın. Değiştirmek için kutuya tıklayın."
+
+msgid "Saves the last {} s of the game."
+msgstr "Oyunun son {} sn’sini kaydeder."
+
+msgid "Record your voice?"
+msgstr "Sesiniz kaydedilsin mi?"
+
+msgid "The microphone is off by default. The game sound is recorded either way."
+msgstr "Mikrofon varsayılan olarak kapalıdır. Oyun sesi her durumda kaydedilir."
+
+msgid "You can also turn it on later in Settings → Audio."
+msgstr "Bunu daha sonra Ayarlar → Ses bölümünden de açabilirsiniz."
+
+msgid "What should do the recording?"
+msgstr "Kaydı ne yapsın?"
+
+msgid "The graphics card is best: the game hardly notices."
+msgstr "En iyisi ekran kartı: oyun bunu neredeyse hissetmez."
+
+msgid "Skip this step"
+msgstr "Bu adımı atla"
+
+msgid "Ready. Recording is done by: {}."
+msgstr "Hazır. Kaydı yapan: {}."
+
+msgid "The graphics card in this computer cannot record video right now. A newer driver may help."
+msgstr "Bu bilgisayardaki ekran kartı şu anda video kaydedemiyor. Daha yeni bir sürücü yardımcı olabilir."
+
+msgid "Checking the graphics card. This takes a few seconds."
+msgstr "Ekran kartı denetleniyor. Bu birkaç saniye sürer."
+
+msgid "Check"
+msgstr "Denetle"
+
+msgid "Your first clip is saved"
+msgstr "İlk klibiniz kaydedildi"
+
+msgid "Save a test clip"
+msgstr "Deneme klibi kaydedin"
+
+msgid "Recording starts by itself when you start a game. A closed window hides next to the clock."
+msgstr "Bir oyun başlattığınızda kayıt kendiliğinden başlar. Kapatılan pencere saatin yanına gizlenir."
+
+msgid "The test records a few seconds of what is on the screen now. You can delete the clip later."
+msgstr "Deneme, şu anda ekranda olanı birkaç saniye kaydeder. Klibi sonra silebilirsiniz."
+
+msgid "Finish"
+msgstr "Bitir"
+
+msgid "Skip the test"
+msgstr "Denemeyi atla"
+
+msgid "Recording starts when you press the button."
+msgstr "Düğmeye bastığınızda kayıt başlar."
+
+msgid "Recording. A few more seconds."
+msgstr "Kaydediliyor. Birkaç saniye daha."
+
+msgid "Now press {} or “Save clip”."
+msgstr "Şimdi {} tuşuna veya “Klibi kaydet” düğmesine basın."
+
+msgid "Now press “Save clip”."
+msgstr "Şimdi “Klibi kaydet” düğmesine basın."
+
+msgid "Saving."
+msgstr "Kaydediliyor."
+
+msgid "The clip is in the library."
+msgstr "Klip kitaplıkta."
+
+msgid "Start the test"
+msgstr "Denemeyi başlat"
+
+msgid "Watch the clip"
+msgstr "Klibi izle"
+
+msgid "Preparing the file. It is copied by itself."
+msgstr "Dosya hazırlanıyor. Kendiliğinden kopyalanacak."
+
+msgid "Recording unavailable"
+msgstr "Kayıt kullanılamıyor"
+
+msgid "Copy picture"
+msgstr "Resmi kopyala"
+
+msgid "Copy link"
+msgstr "Bağlantıyı kopyala"
+
+msgid "Upload and copy link"
+msgstr "Yükle ve bağlantıyı kopyala"
+
+msgid "On the disk"
+msgstr "Diskte"
+
+msgid "{now} of {all} s, {size}"
+msgstr "{now} / {all} sn, {size}"
+
+msgid "Saving the clip"
+msgstr "Klip kaydediliyor"
+
+msgid "Selected: {items}"
+msgstr "Seçilen: {items}"
+
+msgid "All games"
+msgstr "Tüm oyunlar"
+
+msgid "All time"
+msgstr "Tüm zamanlar"
+
+msgid "Today"
+msgstr "Bugün"
+
+msgid "Last 7 days"
+msgstr "Son 7 gün"
+
+msgid "Last 30 days"
+msgstr "Son 30 gün"
+
+msgid "Oldest"
+msgstr "En eski"
+
+msgid "Longest"
+msgstr "En uzun"
+
+msgid "Largest"
+msgstr "En büyük"
+
+msgid "Picture copied. Paste it with Ctrl+V."
+msgstr "Resim kopyalandı. Ctrl+V ile yapıştırın."
+
+msgid "Clip saved: {title}"
+msgstr "Klip kaydedildi: {title}"
+
+msgid "Link copied. Paste it in a chat."
+msgstr "Bağlantı kopyalandı. Bir sohbete yapıştırın."
+
+msgid "Game detected: {game}"
+msgstr "Oyun algılandı: {game}"
+
+msgid "Clip not saved: {why}"
+msgstr "Klip kaydedilemedi: {why}"
+
+msgid "Screenshot moved to the trash."
+msgstr "Ekran görüntüsü çöp kutusuna taşındı."
+
+msgid "Clip moved to the trash."
+msgstr "Klip çöp kutusuna taşındı."
+
+msgid "Moved to the trash: {items}."
+msgstr "Çöp kutusuna taşındı: {items}."
+
+msgid "Recording stopped: {why}"
+msgstr "Kayıt durdu: {why}"
+
+msgid "Screenshot saved: {title}"
+msgstr "Ekran görüntüsü kaydedildi: {title}"
+
+msgid "Screenshot not saved: {why}"
+msgstr "Ekran görüntüsü kaydedilemedi: {why}"
+
+msgid "Long recording started."
+msgstr "Uzun kayıt başladı."
+
+msgid "Marker added: {time}."
+msgstr "İşaret eklendi: {time}."
+
+msgid "The recording ended, because the disk is running out of space."
+msgstr "Diskte yer bittiği için kayıt sonlandırıldı."
+
+msgid "Recording saved: {title}"
+msgstr "Kayıt kaydedildi: {title}"
+
+msgid "File copied. Paste it in a chat with Ctrl+V."
+msgstr "Dosya kopyalandı. Ctrl+V ile bir sohbete yapıştırın."
+
+msgid "See the details in MedalCraft"
+msgstr "Ayrıntılar MedalCraft’ta"
+
+msgid "saves the last {seconds} s of the whole screen"
+msgstr "tüm ekranın son {seconds} sn’sini kaydeder"
+
+msgid "saves the last {seconds} s"
+msgstr "son {seconds} sn’yi kaydeder"
+
+msgid "Recording is off"
+msgstr "Kayıt kapalı"
+
+msgid "Starting the recording…"
+msgstr "Kayıt başlatılıyor…"
+
+msgid "Recording: {game}"
+msgstr "Kaydediliyor: {game}"
+
+msgid "Recording is on"
+msgstr "Kayıt açık"
+
+msgid "Whole screen"
+msgstr "Tüm ekran"
+
+msgid "Recording the game"
+msgstr "Oyun kaydediliyor"
+
+msgid "Recording does not work"
+msgstr "Kayıt çalışmıyor"
+
+msgid "Clip saved, {time}"
+msgstr "Klip kaydedildi, {time}"
+
+msgid "It is in the Library"
+msgstr "Kitaplıkta"
+
+msgid "Clip not saved"
+msgstr "Klip kaydedilemedi"
+
+msgid "Long recording started"
+msgstr "Uzun kayıt başladı"
+
+msgid "Stop it in MedalCraft"
+msgstr "MedalCraft’ta durdurun"
+
+msgid "stops the recording"
+msgstr "kaydı durdurur"
+
+msgid "Long recording finished"
+msgstr "Uzun kayıt bitti"
+
+msgid "It will be in the Library"
+msgstr "Kitaplıkta olacak"
+
+msgid "Long recording interrupted"
+msgstr "Uzun kayıt kesildi"
+
+msgid "Marker added"
+msgstr "İşaret eklendi"
+
+msgid "Marker not added"
+msgstr "İşaret eklenemedi"
+
+msgid "Start a long recording first"
+msgstr "Önce uzun bir kayıt başlatın"
+
+msgid "Long recording does not work"
+msgstr "Uzun kayıt çalışmıyor"
+
+msgid "Screenshot saved"
+msgstr "Ekran görüntüsü kaydedildi"
+
+msgid "Screenshot not saved"
+msgstr "Ekran görüntüsü kaydedilemedi"
+
+msgid "Is this a game? {program}"
+msgstr "Bu bir oyun mu? {program}"
+
+msgid "Answer in MedalCraft"
+msgstr "MedalCraft’ta yanıtlayın"
+
+msgid "The disk is running out of space"
+msgstr "Diskte yer bitiyor"
+
+msgid "Automatic"
+msgstr "Otomatik"
+
+msgid "Not saved: {why}"
+msgstr "Kaydedilemedi: {why}"
+
+msgid "The clip folder takes {size}."
+msgstr "Klip klasörü {size} yer kaplıyor."
+
+msgid "Settings saved."
+msgstr "Ayarlar kaydedildi."
+
+msgid "Needs Windows 11 or Server 2022."
+msgstr "Windows 11 veya Server 2022 gerektirir."
+
+msgid "{display}, main"
+msgstr "{display}, ana ekran"
+
+msgid "Desktop"
+msgstr "Masaüstü"
+
+msgid "{n} clip"
+msgid_plural "{n} clips"
+msgstr[0] "{n} klip"
+msgstr[1] "{n} klip"
+
+msgid "{n} screenshot"
+msgid_plural "{n} screenshots"
+msgstr[0] "{n} ekran görüntüsü"
+msgstr[1] "{n} ekran görüntüsü"
+
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} öğe"
+msgstr[1] "{n} öğe"
+
+msgctxt "after"
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} gün"
+msgstr[1] "{n} gün"
+
+msgid "Free: {free} of {all}."
+msgstr "Boş: {free} / {all}."
+
+msgid "New clips may not be saved."
+msgstr "Yeni klipler kaydedilemeyebilir."
+
+msgid "Only {free} left on the disk."
+msgstr "Diskte yalnızca {free} kaldı."
+
+msgid "With the current settings this is enough for about {minutes} min of recording."
+msgstr "Geçerli ayarlarla bu, yaklaşık {minutes} dakikalık kayda yeter."
+
+msgid "With the current settings this is enough for about {hours} h of recording."
+msgstr "Geçerli ayarlarla bu, yaklaşık {hours} saatlik kayda yeter."
+
+msgid "Clips in the trash are deleted permanently after {time}."
+msgstr "Çöp kutusundaki klipler {time} sonra kalıcı olarak silinir."
+
+msgid "Clips in the trash stay on the disk until you delete them permanently."
+msgstr "Çöp kutusundaki klipler, siz kalıcı olarak silene kadar diskte kalır."
+
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] "{n} parça"
+msgstr[1] "{n} parça"
+
+msgid "The shortcut {hotkey} is used by another program."
+msgstr "{hotkey} kısayolunu başka bir program kullanıyor."
+
+msgid "The shortcut {hotkey} does not work: {why}"
+msgstr "{hotkey} kısayolu çalışmıyor: {why}"
+
+msgid "The shortcut does not work: {why}"
+msgstr "Kısayol çalışmıyor: {why}"
+
+msgid "Yesterday"
+msgstr "Dün"
+
+msgctxt "date"
+msgid "{month} {day}"
+msgstr "{day} {month}"
+
+msgctxt "date"
+msgid "{month} {day}, {year}"
+msgstr "{day} {month} {year}"
+
+msgctxt "date"
+msgid "January"
+msgstr "Ocak"
+
+msgctxt "date"
+msgid "February"
+msgstr "Şubat"
+
+msgctxt "date"
+msgid "March"
+msgstr "Mart"
+
+msgctxt "date"
+msgid "April"
+msgstr "Nisan"
+
+msgctxt "date"
+msgid "May"
+msgstr "Mayıs"
+
+msgctxt "date"
+msgid "June"
+msgstr "Haziran"
+
+msgctxt "date"
+msgid "July"
+msgstr "Temmuz"
+
+msgctxt "date"
+msgid "August"
+msgstr "Ağustos"
+
+msgctxt "date"
+msgid "September"
+msgstr "Eylül"
+
+msgctxt "date"
+msgid "October"
+msgstr "Ekim"
+
+msgctxt "date"
+msgid "November"
+msgstr "Kasım"
+
+msgctxt "date"
+msgid "December"
+msgstr "Aralık"
+
+msgid "yesterday {time}"
+msgstr "dün {time}"
+
+msgctxt "short date"
+msgid "{month}/{day}/{year}"
+msgstr "{day}.{month}.{year}"
+
+msgid "The clip folder is unavailable. Check that the disk is connected."
+msgstr "Klip klasörü kullanılamıyor. Diskin bağlı olduğunu denetleyin."
+
+msgid "There is not enough disk space."
+msgstr "Diskte yeterli yer yok."
+
+msgid "Recording did not start: {why}"
+msgstr "Kayıt başlamadı: {why}"
+
+msgid "This clip is no longer in memory."
+msgstr "Bu klip artık bellekte değil."
+
+msgid "Recording without sound: {why}"
+msgstr "Ses olmadan kaydediliyor: {why}"
+
+msgid "The disk or folder is unavailable."
+msgstr "Disk veya klasör kullanılamıyor."
+
+msgid "There is no picture to save. The game window may be minimized."
+msgstr "Kaydedilecek görüntü yok. Oyun penceresi simge durumuna küçültülmüş olabilir."
+
+msgid "Nothing is being recorded now."
+msgstr "Şu anda hiçbir şey kaydedilmiyor."
+
+msgid "The file is damaged or has no video."
+msgstr "Dosya bozuk veya video içermiyor."
+
+msgid "This clip is no longer on the disk."
+msgstr "Bu klip artık diskte değil."
+
+msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
+msgstr "FFmpeg eksik. Ayarlar → Tanılama bölümünden seçin."
+
+msgid "There is no access to the file or folder."
+msgstr "Dosyaya veya klasöre erişim yok."
+
+msgid "The file is used by another program."
+msgstr "Dosyayı başka bir program kullanıyor."
+
+msgid "The disk is read-only."
+msgstr "Disk salt okunur."
+
+msgid "Not recording"
+msgstr "Kayıt yapılmıyor"
+
+msgid "Waiting for a game"
+msgstr "Oyun bekleniyor"
+
+msgid "Starting the recording"
+msgstr "Kayıt başlatılıyor"
+
+msgid "Stopping the recording"
+msgstr "Kayıt durduruluyor"
+
+msgid "Recording does not work: {why}"
+msgstr "Kayıt çalışmıyor: {why}"
+
+msgid "{state}, long recording in progress"
+msgstr "{state}, uzun kayıt sürüyor"
+
+msgid "Step {step} of {all}"
+msgstr "Adım {step} / {all}"
+
+msgid "Start a game. {hotkey} saves its last moments."
+msgstr "Bir oyun başlatın. {hotkey} oyunun son anlarını kaydeder."
