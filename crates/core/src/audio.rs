@@ -11,6 +11,9 @@ use tokio_util::sync::CancellationToken;
 /// default one. A device that is missing means an error and silence, never the default.
 pub const ENV_TEST_OUTPUT: &str = "MEDALCRAFT_TEST_AUDIO_OUTPUT";
 
+/// In `ENV_TEST_OUTPUT`: everything plays as usual, but no device gets the sound.
+pub const SILENT_OUTPUT: &str = "silent";
+
 /// `Some` whenever the variable is there: a mistake in it must not reach the speakers.
 pub fn test_output() -> Option<String> {
     std::env::var_os(ENV_TEST_OUTPUT).map(|id| id.to_string_lossy().trim().to_owned())
