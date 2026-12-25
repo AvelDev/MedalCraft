@@ -218,6 +218,7 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Znajomi | Działa z serwerem społeczności: zaproszenia po nicku, lista, blokady, status i nazwa gry (domyślnie wyłączone). Bez wiadomości, aktywności i ostatniego klipu |
 | Zgłoś problem | Działa: Ustawienia → Zgłoś problem, przycisk w komunikacie o błędzie i jedna propozycja po awarii. Opis, lista plików, podgląd całej treści, zapis, „Pokaż w folderze”, „Kopiuj plik” |
 | Główna, profil | Podgląd z przykładowymi danymi; potrzebny osobny serwer |
+| Ikony gier | Działa: ikona i nazwa gry w filtrze, na kartach i liście, przy klipie, w pasku nagrywania, w Ustawienia → Gry, Drugi ekran i Magazyn oraz przy dźwięku gry. Bez ikony kafelek z literą; klip bez gry ma symbol monitora |
 | Limit dysku i sprzątanie | Działa: Ustawienia → Magazyn, domyślnie bez limitu i bez usuwania |
 | Miejsce na dysku | Działa: Ustawienia → Magazyn. Klipy, długie nagrania, zrzuty, kosz i pliki pomocnicze na jednym pasku, wolne miejsce i czas nagrywania, na jaki wystarczy, 5 największych plików i 5 gier |
 | Nieudany zapis klipu | Komunikat z przyczyną i „Spróbuj ponownie” (przez 10 minut); po schowanym oknie czeka na jego powrót |

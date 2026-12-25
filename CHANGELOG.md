@@ -22,10 +22,14 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
   Program włączony w trakcie gry dostaje ścieżkę bez przerywania nagrania, a ścieżek, na których była sama cisza, w klipie nie ma.
 - Edytor i odtwarzacz pokazują krótką listę z ikonami programów: „Gra”, „Rozmowa”, „Przeglądarka #1”, „Muzyka”. Po rozwinięciu każdy program ma własną głośność, wyciszenie i „tylko ta ścieżka”.
   Ikony są brane z plików programów na tym komputerze i zostają z klipami także po odinstalowaniu programu.
+- Ikony gier obok ich nazw: w filtrze, na kartach klipów, przy nagrywaniu i w ustawieniach. Pochodzą z plików gier i sklepów na tym komputerze i zostają z klipami także po odinstalowaniu gry.
+  Gry ze starszych klipów program odszukuje raz w tle. Gra bez ikony ma kolorowy kafelek z pierwszą literą.
+- Ustawienia → Gry i wybór dla gry w Drugim ekranie pokazują nazwę gry, a nie tylko nazwę pliku.
 - Ustawienia → Dźwięk: muzyka, przeglądarki i inne programy osobno, razem albo wcale, z wyjątkami dla wybranych programów.
 
 ### Zmienione
 
+- Karta klipu ma osobny wiersz z grą, więc jest odrobinę wyższa.
 - Przy „Cały system” programy trafiają teraz na osobne ścieżki, także z ustawieniami z poprzednich wersji. Tak jak dotąd nagrywa się dźwięk wszystkich programów, ale bez sygnałów samego Windows. „Tylko gra” dalej nagrywa tylko grę.
   Wyłącza się to w Ustawienia → Dźwięk → „Programy na osobnych ścieżkach”.
 

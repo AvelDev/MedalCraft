@@ -129,8 +129,31 @@ Bez nagrywania prawdziwego dźwięku i bez otwierania okien: zmyślone programy 
 
 ## 9.4 Ikony gier
 
-- [ ] Widok gier, filtry, karty klipów i lista gier w ustawieniach pokazują ikonę i nazwę gry.
-- [ ] Ikona pochodzi z pliku exe albo z lokalnych plików sklepu, bez pobierania z sieci, i jest zapamiętywana. Bez ikony jest czytelny zastępnik.
+- [x] Widok gier, filtry, karty klipów i lista gier w ustawieniach pokazują ikonę i nazwę gry.
+- [x] Ikona pochodzi z pliku exe albo z lokalnych plików sklepu, bez pobierania z sieci, i jest zapamiętywana. Bez ikony jest czytelny zastępnik.
+
+**Decyzje w trakcie** (łatwe do zmiany)
+
+- Ikona należy do nazwy gry, nie do pliku. Gra, której sklep zmieni nazwę, jest nową grą z własną ikoną; zmiana tytułu klipu niczego nie zmienia.
+- Ikona ze sklepu ma pierwszeństwo przed ikoną z exe, bo exe często ma obrazek silnika. Pierwsza dobra (od 48 px) zostaje na zawsze.
+- Java, Electron, Python i podobne nie dają swojej ikony: gra ma wtedy ikonę ze sklepu, Minecraft własną, a reszta kafelek z literą.
+- Gry ze starszych klipów są szukane raz. Nieznaleziona dostaje ikonę, gdy znów zostanie uruchomiona.
+- Karta klipu ma osobny wiersz z grą i jest o 22 px wyższa.
+- Listy programów do wyboru i programów głosowych oraz nakładka w grze są bez ikon gier.
+
+**Próby, które czekają** (za zgodą osoby przy komputerze):
+
+- [ ] Ręcznie: prawdziwe gry ze Steam, Epic, GOG, Xbox, Ubisoft, EA, Battle.net i Riot, Minecraft Java, gra bez sklepu; ikony gier ze starszych klipów po pierwszym uruchomieniu.
+- [ ] Ręcznie: czytnik ekranu na kartach, liście i w filtrze; przewijanie dużej biblioteki na prawdziwym ekranie.
+- [ ] Linux: Steam z ikonami w `hicolor`, gry przez Wine i Proton.
+
+**Wyniki (26.12.2026)**
+
+Bez uruchamiania aplikacji i gier: zmyślone sklepy, pliki i ikony, okno rysowane w pamięci.
+
+- Sprawdzone: kolejność źródeł, stały klucz mimo innej ścieżki, dwie gry z takim samym exe, przeniesiony folder biblioteki, jednorazowe szukanie dla starszych klipów, uszkodzone i za duże pliki ICO, PNG, JPG i PE.
+- Obejrzane: karty, lista, filtr, menu nagrywania, klip, Gry, Magazyn i Drugi ekran po angielsku, polsku i japońsku w skali 100, 150 i 200%, z ikonami i bez.
+- 6000 klipów z sześcioma grami: 4 obrazy w pamięci, odczyt ikon około 8 ms, w programie poza wątkiem okna, 6000 pytań o ikonę około 45 ms. Klatka trwa tyle samo co przy 12 klipach (103 i 102 ms). To wersja debug rysowana procesorem, więc liczy się porównanie, a nie sama wartość.
 
 ## 9.5 Własna długość klipu
 

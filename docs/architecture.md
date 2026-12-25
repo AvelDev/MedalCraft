@@ -206,8 +206,16 @@ nie wywołują systemu, więc testy sprawdzają je na zmyślonych programach; `w
   Nazwy programów nie trafiają do logów ani raportu.
 - Gdy rozdzielić się nie da (starszy Windows, Linux), zostaje podział na grę i rozmowę, a ustawienia to mówią.
 
-**Ikony programów.** `platform/src/icons.rs` bierze ikonę z pliku exe na osobnym wątku i zapisuje PNG 64 px w `.medalcraft/icons` w bibliotece.
+**Ikony programów.** `platform/src/icons.rs` bierze ikonę z pliku exe na osobnym wątku i zapisuje PNG do 128 px w `.medalcraft/icons` w bibliotece.
 Klip pokazuje ją także po odinstalowaniu programu. Bez ikony jest symbol rodzaju: nuta, przeglądarka, rozmowa. Nic nie jest pobierane z sieci.
+
+**Ikony gier.** Kluczem jest nazwa gry (`game_icon_key`), bo tak samo gra nazywa się w klipach i folderach: inna ścieżka albo wersja exe niczego nie zmienia, a dwie gry z takim samym plikiem mają dwie ikony.
+Silnik zapisuje ikonę przy wykryciu gry (`IconStore::keep_game`). Kolejność: ikona ze sklepu (Steam, Xbox, GOG, Epic, Riot, Battle.net), plik exe gry, małe 32 px z pamięci Steam. Pierwsza o boku 48 px lub większa zostaje na zawsze, mniejsza ustępuje lepszej.
+Java, Electron, Python, DOSBox i inne programy, które tylko uruchamiają gry (`is_runtime`), nie dają swojej ikony. Minecraft bierze blok trawy z plików gry albo z launchera.
+Gry ze starszych klipów są szukane raz, po pierwszym odczycie biblioteki; `icons/games.json` pamięta, czego już szukano (same skróty nazw), i które programy to które gry (nazwa pliku i gry, bez ścieżek).
+
+`platform/src/pictures.rs` czyta ICO, PNG, JPG i ikony z plików PE jako obce dane: limity rozmiaru, wymiarów i pamięci, a zły plik to brak ikony. Działa tak samo w Linuksie, więc gry z Wine i Protona też mają ikony.
+Okno pyta o ikonę przez `Games.look` (`gui/games.rs`, element `GameMark`). Pliki czyta osobny wątek, a obraz w rozmiarze dokładnie co do piksela jest jeden dla wszystkich kart. Bez ikony jest kafelek z pierwszą literą i stałym kolorem; prawie czarne ikony dostają jasne tło.
 
 **Edycja dźwięku.** `part_gain` w `core/src/edit.rs` liczy głośność fragmentów z przejściem 20 ms. Podgląd (`gui/player.rs`, `limiter.rs`) i zapis
 (`capture/src/edit.rs`) stosują ten sam wzór i ogranicznik; test `the_preview_sounds_like_the_finished_file` porównuje wynik.
