@@ -257,7 +257,9 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                 | EngineEvent::ClipImported(_)
                 | EngineEvent::CopySaved(_)
                 | EngineEvent::FileReady { .. }
-                | EngineEvent::LinkReady { .. } => {}
+                | EngineEvent::LinkReady { .. }
+                | EngineEvent::MarkAdded { .. }
+                | EngineEvent::NothingToMark => {}
             }
         }
     });

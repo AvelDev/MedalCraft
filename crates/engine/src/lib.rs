@@ -118,6 +118,24 @@ pub enum Command {
     },
     /// Ask for the finished file of a clip; answered with `EngineEvent::FileReady`.
     PrepareFile(String),
+    /// The same with a limit of the size.
+    PrepareLimited {
+        id: String,
+        megabytes: u32,
+    },
+    /// A part of the clip as a GIF, also answered with `EngineEvent::FileReady`.
+    PrepareGif {
+        id: String,
+        start_ms: u64,
+        end_ms: u64,
+        megabytes: u32,
+    },
+    /// Save the picture at a time of the source as a screenshot, as this edit shows it.
+    SaveFrame {
+        id: String,
+        edit: Box<ClipEdit>,
+        at_ms: u64,
+    },
     /// Ask for a public link, uploading first if needed (`EngineEvent::LinkReady`).
     ShareClip(String),
     /// Cancel rendering and uploading of a clip.
@@ -164,6 +182,12 @@ pub enum EngineEvent {
         purged: usize,
     },
     RecordingStarted,
+    /// A moment of the recording was marked, this long after its start.
+    MarkAdded {
+        seconds: u64,
+    },
+    /// Only a long recording can have marks and none is being made.
+    NothingToMark,
     /// The file is being finished.
     RecordingStopped(StopReason),
     /// A change of the picture format on the way makes more than one file.
@@ -673,6 +697,16 @@ impl Engine {
             Command::ImportClips(paths) => self.import(paths),
             Command::SaveCopy { id, edit } => self.save_copy(&id, *edit),
             Command::PrepareFile(id) => self.prepare(&id, Purpose::File),
+            Command::PrepareLimited { id, megabytes } => {
+                self.prepare_within(&id, Purpose::File, megabytes);
+            }
+            Command::PrepareGif {
+                id,
+                start_ms,
+                end_ms,
+                megabytes,
+            } => self.prepare_gif(&id, (start_ms, end_ms), megabytes),
+            Command::SaveFrame { id, edit, at_ms } => self.save_frame(&id, *edit, at_ms),
             Command::ShareClip(id) => self.share(&id),
             Command::CancelTransfer(id) => self.cancel_upload(&id).await,
             Command::RenameClip { id, title } => {
@@ -796,6 +830,7 @@ impl Engine {
         let more = [
             (&keys.recording, HotkeyAction::ToggleRecording),
             (&keys.screenshot, HotkeyAction::TakeScreenshot),
+            (&keys.mark, HotkeyAction::AddMark),
         ];
         // An unreadable one was already rejected by the validation.
         bindings.extend(
@@ -873,6 +908,7 @@ impl Engine {
         match action {
             HotkeyAction::SaveClip => self.save_clip(None),
             HotkeyAction::TakeScreenshot => self.take_screenshot(),
+            HotkeyAction::AddMark => self.add_mark(),
             HotkeyAction::ToggleRecording => {
                 self.toggle_recording().await;
                 self.publish();
@@ -1538,6 +1574,7 @@ impl Engine {
             game: game.map(|g| g.name.clone()),
             created_unix_ms: now_unix_ms(),
             kind: ClipKind::Screenshot,
+            ..ClipMetadata::default()
         };
         let cursor = self.settings.capture.draw_cursor;
         let consent = self.screen.for_a_moment(&self.settings, &target);

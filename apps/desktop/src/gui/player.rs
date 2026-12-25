@@ -289,6 +289,15 @@ impl Viewer {
         }
     }
 
+    /// How much faster the time runs in the finished clip; the editor shows the source.
+    pub fn shown_speed(&self) -> f64 {
+        if self.trimmed {
+            self.edit.speed_factor()
+        } else {
+            1.0
+        }
+    }
+
     pub fn set_viewport(&mut self, size: (u32, u32)) {
         if self.viewport != size {
             self.viewport = size;
@@ -418,6 +427,8 @@ impl Viewer {
             path: source.path.clone(),
             from: self.position,
             to: end,
+            speed: self.edit.speed_factor(),
+            tempo: edit::tempo_filter(&self.edit),
             shared: Arc::clone(&shared),
             _worker: Arc::clone(&self.workers),
         };
@@ -426,10 +437,16 @@ impl Viewer {
             let output = Arc::clone(&self.output);
             std::thread::spawn(move || task.keep_audio(output.as_ref(), &tracks));
         }
+        let fps = info.fps.clamp(1.0, MAX_FPS);
         let filters = edit::video_filters(&self.edit, &info, size, (self.position * 1000.0) as u64);
+        let filters = if self.edit.speed == 100 {
+            format!("fps={fps:.3},{filters}")
+        } else {
+            // Texts follow the time of the source, so the speed changes after them.
+            filters + &edit::speed_filter(&self.edit, fps)
+        };
         let (epoch, sink, busy) = (self.epoch, Arc::clone(&self.sink), Arc::clone(&self.busy));
         std::thread::spawn(move || {
-            let fps = info.fps.clamp(1.0, MAX_FPS);
             if let Err(e) = task.play_video(&filters, fps, size, epoch, &sink, &busy) {
                 tracing::warn!(error = %e, "playback stopped");
             }
@@ -487,11 +504,15 @@ struct Task {
     path: PathBuf,
     from: f64,
     to: f64,
+    /// Seconds of the source in one second of playing.
+    speed: f64,
+    tempo: &'static str,
     shared: Arc<Shared>,
     _worker: Arc<()>,
 }
 
 impl Task {
+    /// `skipped` and the ends are times in the source, what comes out is played.
     fn decode(&self, skipped: f64, args: &[&str]) -> std::io::Result<Decoder> {
         self.ffmpeg
             .command()
@@ -500,7 +521,10 @@ impl Task {
             .arg("-i")
             .arg(&self.path)
             .arg("-t")
-            .arg(format!("{:.3}", (self.to - self.from - skipped).max(0.05)))
+            .arg(format!(
+                "{:.3}",
+                ((self.to - self.from - skipped) / self.speed).max(0.05)
+            ))
             .args(args)
             .arg("-")
             .stdin(Stdio::null())
@@ -519,11 +543,10 @@ impl Task {
         sink: &Sink,
         busy: &AtomicBool,
     ) -> Result<(), BoxError> {
-        let filters = format!("fps={fps:.3},{filters}");
         let mut decoder = self.decode(
             0.0,
             &[
-                "-map", "0:v:0", "-vf", &filters, "-f", "rawvideo", "-pix_fmt", "rgb24",
+                "-map", "0:v:0", "-vf", filters, "-f", "rawvideo", "-pix_fmt", "rgb24",
             ],
         )?;
         let mut out = decoder.0.stdout.take().ok_or("no pipe")?;
@@ -556,7 +579,7 @@ impl Task {
             if !busy.swap(true, Ordering::AcqRel) {
                 sink(Signal::Frame {
                     epoch,
-                    at: Some(self.from + time),
+                    at: Some(self.from + time * self.speed),
                     picture,
                 });
             }
@@ -569,7 +592,7 @@ impl Task {
     fn keep_audio(&self, output: &dyn Output, tracks: &[Sound]) {
         let mut reported = false;
         while !self.shared.stopped() {
-            let skipped = self.shared.elapsed().unwrap_or(0.0);
+            let skipped = self.shared.elapsed().unwrap_or(0.0) * self.speed;
             if skipped >= self.to - self.from {
                 break;
             }
@@ -603,8 +626,8 @@ impl Task {
         let per_frame = tracks.len() * 2;
         let shared = Arc::clone(&self.shared);
         lock(&shared.queue).clear();
-        let mut consumed = (skipped * f64::from(rate)) as u64;
-        let (from, sounds) = (self.from, tracks.to_vec());
+        let mut consumed = (skipped / self.speed * f64::from(rate)) as u64;
+        let (from, speed, sounds) = (self.from, self.speed, tracks.to_vec());
         let mut limiter = Limiter::new(rate);
         let fill = move |data: &mut [f32]| {
             data.fill(0.0);
@@ -630,7 +653,7 @@ impl Task {
                     break;
                 }
                 let mut mix = [0.0f32; 2];
-                let ms = (from + consumed as f64 / f64::from(rate)) * 1000.0;
+                let ms = (from + consumed as f64 / f64::from(rate) * speed) * 1000.0;
                 for gain in &gains {
                     let g = gain.at(ms);
                     for side in &mut mix {
@@ -653,13 +676,14 @@ impl Task {
 
         let rate_text = rate.to_string();
         let tidy = "aresample=async=1:first_pts=0,aformat=channel_layouts=stereo";
+        let tempo = self.tempo;
         let graph = if tracks.len() == 1 {
-            format!("[0:a:0]{tidy}[m]")
+            format!("[0:a:0]{tidy}{tempo}[m]")
         } else {
             let each = |i| format!("[0:a:{i}]{tidy},apad[t{i}];");
             let names: String = (0..tracks.len()).map(|i| format!("[t{i}]")).collect();
             let each: String = (0..tracks.len()).map(each).collect();
-            format!("{each}{names}amerge=inputs={}[m]", tracks.len())
+            format!("{each}{names}amerge=inputs={}{tempo}[m]", tracks.len())
         };
         let mut decoder = self.decode(
             skipped,
@@ -1180,6 +1204,52 @@ mod tests {
             worst = worst.max(difference);
         }
         assert!(worst < -20.0, "{worst} dB");
+    }
+
+    #[test]
+    fn plays_at_another_speed_with_the_same_pitch() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            eprintln!("skipped: no ffmpeg");
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let path = tones(&ffmpeg, dir.path());
+        for (speed, wanted) in [(50, 4.0), (200, 1.0)] {
+            let output = Arc::new(FakeOutput::default());
+            let (mut v, rx) = viewer(Some(ffmpeg.clone()));
+            v.output = Arc::clone(&output) as Arc<dyn Output>;
+            v.set_volume(100.0);
+            v.set_viewport((160, 160));
+            let edit = ClipEdit {
+                start_ms: 500,
+                end_ms: 2500,
+                speed,
+                ..ClipEdit::whole(3000)
+            };
+            v.load(&path, edit, true, true);
+            let (mut begin, mut last) = (None, (0.0, 0.0));
+            loop {
+                let s = rx.recv_timeout(Duration::from_secs(20)).unwrap();
+                assert!(v.accept(&s));
+                match s {
+                    Signal::Frame { at: Some(at), .. } => {
+                        let begin = *begin.get_or_insert_with(Instant::now);
+                        last = (begin.elapsed().as_secs_f64(), at);
+                    }
+                    Signal::Ended { .. } => break,
+                    _ => {}
+                }
+            }
+            // The time of the source runs faster or slower than the clock.
+            let (wall, at) = last;
+            assert!((wall - wanted).abs() < 0.4, "{speed}: {wall} s");
+            let from = at - wall * f64::from(speed) / 100.0;
+            assert!((from - 0.5).abs() < 0.4, "{speed}: {at} after {wall}");
+            let begin = begin.unwrap() + Duration::from_millis(300);
+            let end = begin + Duration::from_secs_f64(wanted - 0.5);
+            let [game, wrong] = [440.0, 220.0].map(|hz| output.tone(begin, end, hz));
+            assert!(game > 0.05 && wrong < game / 3.0, "{speed}: {game} {wrong}");
+        }
     }
 
     #[test]

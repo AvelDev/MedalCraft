@@ -384,6 +384,27 @@ impl ClipEditor for CopyEditor {
             tracks: vec![TrackId::VIDEO],
         })
     }
+    async fn frame(
+        &self,
+        _: PathBuf,
+        edit: ClipEdit,
+        at_ms: u64,
+        destination: PathBuf,
+    ) -> Result<()> {
+        std::fs::write(&destination, format!("{at_ms}-{}", edit.pan))?;
+        Ok(())
+    }
+    async fn gif(
+        &self,
+        source: PathBuf,
+        edit: ClipEdit,
+        destination: PathBuf,
+        progress: medalcraft_core::edit::RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<()> {
+        let made = self.render(source, edit, destination, progress, cancel);
+        made.await.map(|_| ())
+    }
 }
 
 struct Harness {
@@ -1095,8 +1116,36 @@ async fn edits_are_rendered_for_files_copies_and_links() {
         unreachable!()
     };
     assert_ne!(path, clip.path);
-    assert_eq!(std::fs::read_to_string(path).unwrap(), "7-9");
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "7-9");
     assert!(clip.path.is_file(), "the original stays");
+
+    // With a limit it is another file, so the first one can still be used.
+    let id = clip.id.clone();
+    send(Command::PrepareLimited { id, megabytes: 10 }).await;
+    let e = next_event(&mut events, |e| matches!(e, EngineEvent::FileReady { .. })).await;
+    let EngineEvent::FileReady { path: small, .. } = e else {
+        unreachable!()
+    };
+    assert_ne!(small, path);
+    assert!(small.to_string_lossy().ends_with("(10 MB).mp4"));
+
+    let gif = Command::PrepareGif {
+        id: clip.id.clone(),
+        start_ms: 100,
+        end_ms: 1_100,
+        megabytes: 25,
+    };
+    // The second time the file is already there.
+    for _ in 0..2 {
+        send(gif.clone()).await;
+        let e = next_event(&mut events, |e| matches!(e, EngineEvent::FileReady { .. })).await;
+        let EngineEvent::FileReady { path, .. } = e else {
+            unreachable!()
+        };
+        assert!(path.is_file() && path != small);
+        let name = path.to_string_lossy();
+        assert!(name.ends_with("0.1-1.1 s (25 MB).gif"), "{name}");
+    }
 
     let (id, edit) = (clip.id.clone(), Box::new(edit));
     send(Command::SaveCopy { id, edit }).await;
@@ -1192,6 +1241,47 @@ async fn a_hotkey_records_while_clips_are_saved() {
     assert!(times.windows(2).all(|w| w[1] - w[0] < 100_000), "{times:?}");
     let work = h.dir.path().join(".medalcraft/recordings");
     assert_eq!(std::fs::read_dir(work).unwrap().count(), 0);
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn moments_of_a_recording_are_marked() {
+    let h = harness(always());
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "buffer", |s| {
+        s.buffered > Duration::from_millis(300)
+    })
+    .await;
+    press(&h, HotkeyAction::AddMark).await;
+    next_event(&mut events, |e| matches!(e, EngineEvent::NothingToMark)).await;
+    press(&h, HotkeyAction::ToggleRecording).await;
+    wait_for(&h.handle, "recording", |s| {
+        s.recording.as_ref().is_some_and(|r| r.bytes > 5000)
+    })
+    .await;
+    for _ in 0..2 {
+        press(&h, HotkeyAction::AddMark).await;
+        next_event(&mut events, |e| matches!(e, EngineEvent::MarkAdded { .. })).await;
+        tokio::time::sleep(Duration::from_millis(300)).await;
+    }
+    let marks = h.handle.status().recording.map(|r| r.marks);
+    assert_eq!(marks, Some(2));
+    // A crash now would keep them.
+    let work = h.dir.path().join(".medalcraft/recordings");
+    let note = std::fs::read_dir(work).unwrap().flatten().map(|e| e.path());
+    let note = note.filter(|p| p.extension().is_some_and(|e| e == "json"));
+    let note = std::fs::read_to_string(note.last().unwrap()).unwrap();
+    let note: ClipMetadata = serde_json::from_str(&note).unwrap();
+    assert_eq!(note.marks.len(), 2);
+
+    press(&h, HotkeyAction::ToggleRecording).await;
+    let record = recorded(&mut events).await;
+    assert_eq!(record.marks, note.marks);
+    let [first, second] = record.marks[..] else {
+        panic!("two marks")
+    };
+    assert!((250..2000).contains(&(second - first)), "{first} {second}");
+    assert!(second <= record.duration_ms);
     finish(h).await;
 }
 
@@ -1464,6 +1554,7 @@ async fn recordings_of_a_killed_application_are_recovered() {
             game: Some(name.into()),
             created_unix_ms: 1_700_000_000_000,
             kind: ClipKind::Recording,
+            marks: vec![700],
         };
         let path = library.recording_path(&metadata).unwrap();
         std::fs::write(&path, data).unwrap();
@@ -1521,6 +1612,26 @@ async fn screenshots_need_no_capture_and_leave_a_running_one_alone() {
     assert_eq!(h.video.starts.load(Ordering::SeqCst), 0);
     assert!(!h.handle.status().is_capturing());
 
+    // A picture of something in the library goes the same way.
+    let save_frame = Command::SaveFrame {
+        id: first.id.clone(),
+        edit: Box::default(),
+        at_ms: 1_234,
+    };
+    h.handle.send(save_frame).await.unwrap();
+    let e = next_event(&mut events, |e| {
+        matches!(e, EngineEvent::ScreenshotSaved(_))
+    });
+    let EngineEvent::ScreenshotSaved(frame) = e.await else {
+        unreachable!()
+    };
+    assert!(frame.id != first.id && frame.kind == ClipKind::Screenshot);
+    assert!(
+        std::fs::read_to_string(&frame.path)
+            .unwrap()
+            .starts_with("1234-")
+    );
+
     h.games
         .send(GameEvent::GameStarted(game(5, "Hades II")))
         .await
@@ -1547,7 +1658,7 @@ async fn screenshots_need_no_capture_and_leave_a_running_one_alone() {
         shot(&mut events).await,
         EngineEvent::ScreenshotFailed(_)
     ));
-    let s = wait_for(&h.handle, "library", |s| s.clips.len() == 2).await;
+    let s = wait_for(&h.handle, "library", |s| s.clips.len() == 3).await;
     assert!(s.clips.iter().all(|c| c.kind == ClipKind::Screenshot));
     finish(h).await;
 }

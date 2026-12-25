@@ -7,8 +7,12 @@ mod account;
 mod broken;
 mod demo;
 mod editor;
+mod fit;
+mod frame;
 mod friends;
+mod gif;
 mod limiter;
+mod marks;
 mod overlay;
 mod player;
 mod presence;
@@ -546,7 +550,7 @@ impl Gui {
             ("disk", "Na dysku".into(), -1.0)
         };
         let length = c.edit.as_ref().map_or(c.duration_ms, |e| {
-            e.clone().clamped(c.duration_ms).length_ms()
+            e.clone().clamped(c.duration_ms).output_ms()
         });
         let item = ClipItem {
             id: c.id.clone().into(),
@@ -648,6 +652,7 @@ impl Gui {
         app.set_message(problem.into());
         self.follow_test(&s);
         self.follow_keys(&s);
+        self.follow_marks(&s);
 
         let old = std::mem::replace(&mut self.status, s);
         self.refresh_status();
@@ -945,6 +950,7 @@ impl Gui {
             return;
         };
         let (item, _) = self.item(c, false);
+        self.show_marks();
         let edit = self.ui.global::<Edit>();
         edit.set_title(item.title.clone());
         edit.set_share_text(item.primary.clone());
@@ -1094,7 +1100,7 @@ impl Gui {
             .clamped(c.duration_ms);
         self.ui
             .global::<crate::gui::Player>()
-            .set_duration(edit.length_ms() as f32 / 1000.0);
+            .set_duration(edit.output_ms() as f32 / 1000.0);
         self.viewer.load(&c.path, edit, true, true);
     }
 
@@ -1164,14 +1170,16 @@ impl Gui {
     fn show_position(&self) {
         let player = self.ui.global::<crate::gui::Player>();
         let (from, to) = self.viewer.range();
-        player.set_position((self.viewer.position - from) as f32);
-        player.set_duration((to - from) as f32);
+        let speed = self.viewer.shown_speed();
+        player.set_position(((self.viewer.position - from) / speed) as f32);
+        player.set_duration(((to - from) / speed) as f32);
         player.set_playing(self.viewer.is_playing());
     }
 
     fn seek(&mut self, position: f64) {
         let from = self.viewer.range().0;
-        self.viewer.seek(from + position);
+        self.viewer
+            .seek(from + position * self.viewer.shown_speed());
         self.show_position();
     }
 
@@ -1328,6 +1336,17 @@ impl Gui {
             EngineEvent::RecordingStarted => {
                 self.toast("info", "Zaczęto długie nagranie.", None);
             }
+            EngineEvent::MarkAdded { seconds } => {
+                let text = format!("Znacznik dodany: {}.", text::minutes(seconds));
+                self.toast("ok", &text, None);
+            }
+            EngineEvent::NothingToMark => {
+                self.toast(
+                    "info",
+                    "Znaczniki działają w długim nagraniu. Teraz go nie ma.",
+                    None,
+                );
+            }
             EngineEvent::RecordingStopped(StopReason::LowSpace) => {
                 self.problem("Nagranie zakończone, bo na dysku kończy się miejsce.");
             }
@@ -1457,6 +1476,15 @@ impl Gui {
                 self.go(Place::new("editor", id))
             }
             "primary" => self.share(id),
+            "fit" => self.ask_about_size(id),
+            "frame" => self.save_frame(),
+            "gif" => self.ask_about_gif(),
+            "trim-subject" => {
+                self.ui.global::<App>().set_dialog(SharedString::default());
+                if let Some(id) = std::mem::take(&mut self.subject).pop() {
+                    self.go(Place::new("editor", &id));
+                }
+            }
             "cancel" => self.send(Command::CancelTransfer(id.into())),
             "select" => {
                 if !self.selected.remove(id) {
@@ -1704,6 +1732,16 @@ impl Gui {
             }
             "tray" => self.close_to_tray(),
             "copy-sound" => self.save_copy(),
+            "gif" => {
+                if let Some(id) = subject.into_iter().next() {
+                    self.copy_gif(id);
+                }
+            }
+            "fit" => {
+                if let Some(id) = subject.into_iter().next() {
+                    self.copy_limited(id);
+                }
+            }
             _ => {}
         }
     }
@@ -1927,6 +1965,10 @@ impl Gui {
                 }
                 "f" if !editing => app.set_fullscreen(!app.get_fullscreen()),
                 "e" if !editing => self.act("edit", &place.clip),
+                "s" => self.save_frame(),
+                "g" => self.ask_about_gif(),
+                "n" => return self.jump_to_mark(1),
+                "p" => return self.jump_to_mark(-1),
                 "i" if editing => self.mark(true),
                 "o" if editing => self.mark(false),
                 _ => return false,
@@ -2111,6 +2153,9 @@ fn connect(ui: &MainWindow) {
     demo.on_comment(|t| with(|g| g.community.comment(&g.ui, &t)));
 
     editor::connect(ui);
+    fit::connect(ui);
+    gif::connect(ui);
+    marks::connect(ui);
     settings::connect(ui);
     account::connect(ui);
     friends::connect(ui);

@@ -103,6 +103,7 @@ mod imp {
             Request::Press(HotkeyAction::SaveClip) => b'c',
             Request::Press(HotkeyAction::ToggleRecording) => b'r',
             Request::Press(HotkeyAction::TakeScreenshot) => b's',
+            Request::Press(HotkeyAction::AddMark) => b'm',
         }
     }
 
@@ -314,7 +315,8 @@ mod tests {
             r != Request::Press(HotkeyAction::TakeScreenshot)
         });
         let answers = all.map(|a| press(&key, a).unwrap());
-        assert_eq!(answers, [Pressed::Done, Pressed::Done, Pressed::NoAnswer]);
+        use Pressed::{Done, NoAnswer};
+        assert_eq!(answers, [Done, Done, NoAnswer, Done]);
         let heard: Vec<_> = requests.try_iter().collect();
         assert_eq!(heard, all.map(Request::Press));
         drop(first);

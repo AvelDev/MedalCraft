@@ -778,6 +778,17 @@ export component SettingsView inherits Rectangle {
                     }
                 }
                 Row {
+                    title: "Znacznik";
+                    text: Form.keys-by == "nobody" ? Form.mark-command : "Zaznacza chwilę w długim nagraniu. Potem przejdziesz do niej jednym kliknięciem.";
+                    Keys {
+                        label: "Skrót znacznika";
+                        optional: true;
+                        assigned: Form.mark-key;
+                        command: Form.mark-command;
+                        value <=> Form.mark-hotkey;
+                    }
+                }
+                Row {
                     title: "Bufor powtórek";
                     text: "Jak daleko wstecz może sięgać klip. Dłuższy zajmuje więcej pamięci.";
                     Amount {

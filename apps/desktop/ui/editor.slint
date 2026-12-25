@@ -4,6 +4,7 @@ import { Icons } from "icons.slint";
 import { App, Lib, Player, Edit, TextItem, VolumeItem, AudioLane } from "state.slint";
 import { Txt, Icon, Press, Btn, IconBtn, Slide, Seg, Field, Empty } from "widgets.slint";
 import { Stage, Volume } from "player.slint";
+import { Marks, MarkFlags, MarkJumps, MarkClip } from "marks.slint";
 import { ClipCard } from "library.slint";
 
 component Picker inherits Rectangle {
@@ -345,6 +346,17 @@ component Tools inherits Rectangle {
                                 font-weight: 600;
                             }
                         }
+                    }
+                }
+                Labeled {
+                    text: "Prędkość";
+                    Seg {
+                        width: 100%;
+                        title: "Prędkość";
+                        tight: true;
+                        model: ["0,25×", "0,5×", "1×", "1,5×", "2×"];
+                        index <=> Edit.speed;
+                        picked => { Edit.commit(); }
                     }
                 }
                 if Edit.duration > 10: Btn {
@@ -974,6 +986,11 @@ component Timeline inherits Rectangle {
             color: T.tx2;
             horizontal-stretch: 1;
         }
+        if Marks.at.length > 0: MarkClip {
+            small: true;
+            text: "Wokół znacznika";
+        }
+        if Marks.at.length > 0: MarkJumps { size: 30px; }
         IconBtn {
             size: 30px;
             icon: Icons.zoom-out;
@@ -1161,6 +1178,11 @@ component Timeline inherits Rectangle {
                 border-color: T.pri-h;
                 border-radius: 4px;
             }
+            MarkFlags {
+                y: 10px;
+                height: 12px;
+                length: Edit.duration;
+            }
             Handle {
                 label: "Początek przycięcia";
                 x: Edit.start / Edit.duration * root.lane - 14px;
@@ -1251,6 +1273,11 @@ export component EditorView inherits Rectangle {
                 text: "Zapisz jako nowy klip";
                 clicked => { Edit.finish("copy"); }
             }
+            IconBtn {
+                icon: Icons.gauge;
+                tip: "Zapisz i kopiuj z limitem rozmiaru";
+                clicked => { App.act("fit", Edit.clip-id); }
+            }
             Btn {
                 text: "Zapisz";
                 enabled: Edit.dirty;
@@ -1332,6 +1359,17 @@ export component EditorView inherits Rectangle {
                         clicked => { Player.step(1); }
                     }
                     Rectangle { horizontal-stretch: 1; }
+                    IconBtn {
+                        icon: Icons.camera;
+                        tip: "Zapisz tę klatkę jako zrzut, S";
+                        clicked => { App.act("frame", ""); }
+                    }
+                    Btn {
+                        kind: "ghost";
+                        text: "GIF";
+                        tip: "Zapisz i kopiuj kilka sekund jako GIF, G";
+                        clicked => { App.act("gif", ""); }
+                    }
                     Volume { }
                 }
             }

@@ -26,6 +26,8 @@ pub struct ClipMetadata {
     pub game: Option<String>,
     pub created_unix_ms: u64,
     pub kind: ClipKind,
+    /// Moments marked by the player, in milliseconds from the start of the file.
+    pub marks: Vec<u64>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -66,6 +68,9 @@ pub struct ClipRecord {
     /// The id it had before; empty when it is not in the trash, where `id` is another one.
     #[serde(default)]
     pub trashed_id: String,
+    /// See `ClipMetadata::marks`.
+    #[serde(default)]
+    pub marks: Vec<u64>,
 }
 
 /// One metadata change.
@@ -90,6 +95,8 @@ pub trait ClipLibrary: Send + Sync {
     async fn add(&self, clip: &Clip, metadata: ClipMetadata) -> Result<ClipRecord>;
     /// File for a recording in progress, hidden from the listing until `adopt`.
     fn recording_path(&self, metadata: &ClipMetadata) -> Result<PathBuf>;
+    /// Keep new metadata of a recording in progress, in case no one finishes it.
+    fn note_recording(&self, recording: &Path, metadata: &ClipMetadata) -> Result<()>;
     /// Move a finished recording among the clips.
     async fn adopt(&self, recording: Clip, metadata: ClipMetadata) -> Result<ClipRecord>;
     /// Recordings that no one finished, for example after a crash.

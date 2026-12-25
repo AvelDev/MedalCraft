@@ -1,10 +1,11 @@
 //! Library work that outlives one command: rendering edits, imports and share links.
 //! Everything slow runs in its own task and reports back through `Wake::Job`.
-use crate::{Engine, EngineEvent, library::Listed, uploads::UploadPhase};
+use crate::{Engine, EngineEvent, Saved, library::Listed, uploads::UploadPhase};
 use medalcraft_core::{
     Error, Result,
     edit::{ClipEdit, RenderProgress},
-    library::{ClipMetadata, ClipPatch, ClipRecord},
+    library::{ClipKind, ClipMetadata, ClipPatch, ClipRecord},
+    media::{Clip, TrackId},
 };
 use std::{
     path::PathBuf,
@@ -12,6 +13,7 @@ use std::{
         Arc,
         atomic::{AtomicU32, Ordering},
     },
+    time::Duration,
 };
 use tokio_util::sync::CancellationToken;
 
@@ -71,6 +73,19 @@ fn pending_edit(clip: &ClipRecord) -> Option<ClipEdit> {
     edit.separate_tracks = false;
     let changed = clip.edit.is_some() && (clip.duration_ms == 0 || !edit.is_noop(clip.duration_ms));
     (changed || clip.sounds.len() > 1).then_some(edit)
+}
+
+/// The same for a file that has to stay below a size. A small file with one track is fine.
+fn limited_edit(clip: &ClipRecord, megabytes: u32) -> Option<ClipEdit> {
+    let edit = pending_edit(clip);
+    if edit.is_none() && clip.size_bytes > 0 && clip.size_bytes <= u64::from(megabytes) * 1_000_000
+    {
+        return None;
+    }
+    Some(ClipEdit {
+        max_megabytes: megabytes,
+        ..edit.unwrap_or_else(|| ClipEdit::whole(clip.duration_ms))
+    })
 }
 
 impl Engine {
@@ -181,8 +196,52 @@ impl Engine {
         });
     }
 
+    /// A picture of a clip goes the same way as one of the screen.
+    pub(crate) fn save_frame(&mut self, id: &str, edit: ClipEdit, at_ms: u64) {
+        let Some(clip) = self.clip(id) else {
+            self.warn(format!("clip \"{id}\" not found"));
+            return;
+        };
+        if !self.has_space(0) {
+            let message = "not enough free disk space to save".to_owned();
+            self.emit(EngineEvent::ScreenshotFailed(message));
+            return;
+        }
+        let metadata = ClipMetadata {
+            game: clip.game,
+            created_unix_ms: crate::now_unix_ms(),
+            kind: ClipKind::Screenshot,
+            ..ClipMetadata::default()
+        };
+        let (editor, library, tx) = (
+            Arc::clone(&self.editor),
+            Arc::clone(&self.library),
+            self.save_tx.clone(),
+        );
+        self.grabbing += 1;
+        tokio::spawn(async move {
+            let result = async {
+                let path = library.allocate(&metadata)?;
+                editor.frame(clip.path, edit, at_ms, path.clone()).await?;
+                let picture = Clip {
+                    path,
+                    duration: Duration::ZERO,
+                    tracks: vec![TrackId::VIDEO],
+                };
+                library.add(&picture, metadata).await
+            }
+            .await;
+            let _ = tx.send(Saved::Screenshot(result)).await;
+        });
+    }
+
     /// Produce the file that represents the clip outside the library.
     pub(crate) fn prepare(&mut self, id: &str, purpose: Purpose) {
+        self.prepare_within(id, purpose, 0);
+    }
+
+    /// `megabytes` is the limit of the size; 0 = any.
+    pub(crate) fn prepare_within(&mut self, id: &str, purpose: Purpose, megabytes: u32) {
         let Some(clip) = self.clip(id) else {
             self.warn(format!("clip \"{id}\" not found"));
             return;
@@ -192,10 +251,18 @@ impl Engine {
             return;
         }
         let tx = self.jobs_tx.clone();
-        let edit = pending_edit(&clip);
+        let mut destination = self.library.render_path(id);
+        let edit = if megabytes == 0 {
+            pending_edit(&clip)
+        } else {
+            let stem = destination.file_stem().unwrap_or_default();
+            let name = format!("{} ({megabytes} MB).mp4", stem.to_string_lossy());
+            destination.set_file_name(name);
+            limited_edit(&clip, megabytes)
+        };
         let ready = match edit {
             None => Some(clip.path.clone()),
-            Some(_) => Some(self.library.render_path(id)).filter(|p| p.is_file()),
+            Some(_) => Some(destination.clone()).filter(|p| p.is_file()),
         };
         let clip_id = clip.id.clone();
         if let Some(path) = ready {
@@ -213,7 +280,6 @@ impl Engine {
         }
         let (progress, cancel) = self.track_render(&clip);
         let editor = Arc::clone(&self.editor);
-        let destination = self.library.render_path(id);
         if let Some(Err(e)) = destination.parent().map(std::fs::create_dir_all) {
             self.renders.retain(|r| r.clip_id != id);
             self.warn(format!("cannot prepare the clip: {e}"));
@@ -225,6 +291,57 @@ impl Engine {
                 .render(clip.path, edit, destination, progress, cancel)
                 .await
                 .map(|c| c.path);
+            let _ = tx
+                .send(Job::Prepared {
+                    clip_id,
+                    purpose,
+                    result,
+                })
+                .await;
+        });
+    }
+
+    /// A part of the finished clip as a GIF.
+    pub(crate) fn prepare_gif(&mut self, id: &str, (start, end): (u64, u64), megabytes: u32) {
+        let Some(clip) = self.clip(id) else {
+            self.warn(format!("clip \"{id}\" not found"));
+            return;
+        };
+        if self.is_rendering(id) {
+            self.warn("the clip is already being prepared".into());
+            return;
+        }
+        let edit = ClipEdit {
+            start_ms: start,
+            end_ms: end,
+            max_megabytes: megabytes,
+            ..clip.edit.clone().unwrap_or_default()
+        };
+        // A saved edit empties the folder, so the name need not tell about it.
+        let mut destination = self.library.render_path(id);
+        let stem = destination.file_stem().unwrap_or_default();
+        let (from, to) = (start as f64 / 1000.0, end as f64 / 1000.0);
+        let name = format!(
+            "{} {from:.1}-{to:.1} s ({megabytes} MB).gif",
+            stem.to_string_lossy()
+        );
+        destination.set_file_name(name);
+        let clip_id = clip.id.clone();
+        if destination.is_file() {
+            let path = destination;
+            self.emit(EngineEvent::FileReady { clip_id, path });
+            return;
+        }
+        if let Some(Err(e)) = destination.parent().map(std::fs::create_dir_all) {
+            self.warn(format!("cannot prepare the clip: {e}"));
+            return;
+        }
+        let (progress, cancel) = self.track_render(&clip);
+        let (editor, tx) = (Arc::clone(&self.editor), self.jobs_tx.clone());
+        tokio::spawn(async move {
+            let made = editor.gif(clip.path, edit, destination.clone(), progress, cancel);
+            let result = made.await.map(|()| destination);
+            let purpose = Purpose::File;
             let _ = tx
                 .send(Job::Prepared {
                     clip_id,

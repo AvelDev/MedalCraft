@@ -44,6 +44,7 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
         ("clips.mix_audio_on_export", v(s.clips.mix_audio_on_export)),
         ("hotkeys.recording", s.hotkeys.recording.clone()),
         ("hotkeys.screenshot", s.hotkeys.screenshot.clone()),
+        ("hotkeys.mark", s.hotkeys.mark.clone()),
         ("storage.limit_gb", v(s.storage.limit_gb)),
         ("storage.auto_delete", v(s.storage.auto_delete)),
         ("storage.trash_days", v(s.storage.trash_days)),

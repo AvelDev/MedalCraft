@@ -2,6 +2,7 @@ import { T } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Player } from "state.slint";
 import { Txt, Icon, Press, Btn, IconBtn, Slide, Empty } from "widgets.slint";
+import { Marks, MarkFlags, MarkJumps, MarkClip } from "marks.slint";
 
 // Picture area shared by the player and the editor.
 export component Stage inherits Rectangle {
@@ -81,6 +82,12 @@ component Controls inherits Rectangle {
             step: 0.05;
             value: Player.position;
             moved(v) => { Player.seek(v); }
+            MarkFlags {
+                y: -3px;
+                height: 12px;
+                length: Player.duration;
+                margin: 7px;
+            }
         }
         HorizontalLayout {
             height: 40px;
@@ -98,6 +105,7 @@ component Controls inherits Rectangle {
                 color: T.tx2;
                 horizontal-stretch: 1;
             }
+            if Marks.at.length > 0: MarkJumps { }
             IconBtn {
                 icon: Icons.step-back;
                 tip: "Klatka wstecz, ←";
@@ -107,6 +115,11 @@ component Controls inherits Rectangle {
                 icon: Icons.step-forward;
                 tip: "Klatka naprzód, →";
                 clicked => { Player.step(1); }
+            }
+            IconBtn {
+                icon: Icons.camera;
+                tip: "Zapisz tę klatkę jako zrzut, S";
+                clicked => { App.act("frame", ""); }
             }
             IconBtn {
                 icon: App.fullscreen ? Icons.minimize : Icons.maximize;
@@ -199,9 +212,20 @@ export component ClipView inherits Rectangle {
                         clicked => { App.act("cancel", Player.clip.id); }
                     }
                     if !root.picture: Btn {
+                        text: "Kopiuj z limitem";
+                        tip: "Na przykład do 10 MB, na czat";
+                        icon: Icons.gauge;
+                        enabled: Player.clip.progress < 0;
+                        clicked => { App.act("fit", Player.clip.id); }
+                    }
+                    if !root.picture: Btn {
                         text: "Edytuj";
                         icon: Icons.scissors;
                         clicked => { App.act("edit", Player.clip.id); }
+                    }
+                    if !root.picture && Marks.at.length > 0: MarkClip {
+                        text: "Klip ze znacznika";
+                        enabled: Player.clip.progress < 0;
                     }
                     if root.picture: Btn {
                         text: "Pełny ekran";
@@ -232,6 +256,13 @@ export component ClipView inherits Rectangle {
                             icon: Icons.trash-2;
                             tip: "Przenieś do kosza";
                             clicked => { App.act("trash", Player.clip.id); }
+                        }
+                        if !root.picture: Btn {
+                            kind: "ghost";
+                            text: "GIF";
+                            tip: "Kopiuj kilka sekund jako GIF, G";
+                            enabled: Player.clip.progress < 0;
+                            clicked => { App.act("gif", ""); }
                         }
                     }
                     Rectangle { height: 10px; }

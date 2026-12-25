@@ -19,6 +19,11 @@ fn message(event: &EngineEvent) -> Option<(Tone, String)> {
             (Tone::Good, "Koniec długiego nagrania".into())
         }
         E::RecordingStopped(_) => (Tone::Bad, "Długie nagranie przerwane".into()),
+        E::MarkAdded { seconds } => {
+            let at = text::minutes(*seconds);
+            (Tone::Good, format!("Znacznik, {at}"))
+        }
+        E::NothingToMark => (Tone::Bad, "Znacznik wymaga długiego nagrania".into()),
         E::RecordingFailed(_) => (Tone::Bad, "Długie nagranie nie działa".into()),
         E::ScreenshotSaved(_) => (Tone::Good, "Zapisano zrzut ekranu".into()),
         E::ScreenshotFailed(_) => (Tone::Bad, "Nie zapisano zrzutu ekranu".into()),

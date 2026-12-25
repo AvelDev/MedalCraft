@@ -89,6 +89,8 @@ pub struct VolumePart {
 /// The volume changes this long before and after a part: a sudden change clicks.
 pub const FADE_MS: u64 = 20;
 pub const MAX_VOLUME: u16 = 150;
+/// Percent. FFmpeg gets the sound right for these, see `medalcraft_capture::edit`.
+pub const SPEEDS: [u16; 5] = [25, 50, 100, 150, 200];
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -115,6 +117,10 @@ pub struct ClipEdit {
     pub volume_parts: Vec<VolumePart>,
     /// The new file keeps the tracks apart instead of one mix.
     pub separate_tracks: bool,
+    /// Largest size of the finished file; 0 = any.
+    pub max_megabytes: u32,
+    /// Percent, 100 = unchanged. Every other time in an edit is a time in the source.
+    pub speed: u16,
 }
 
 impl Default for ClipEdit {
@@ -137,6 +143,8 @@ impl Default for ClipEdit {
             solo: None,
             volume_parts: Vec::new(),
             separate_tracks: false,
+            max_megabytes: 0,
+            speed: 100,
         }
     }
 }
@@ -170,6 +178,7 @@ impl ClipEdit {
             contrast: self.contrast,
             saturation: self.saturation,
             texts: self.texts.clone(),
+            speed: self.speed,
             ..Self::default()
         };
         sound_only.is_noop(duration_ms)
@@ -225,6 +234,16 @@ impl ClipEdit {
         self.end_ms.saturating_sub(self.start_ms)
     }
 
+    /// Length of the finished file, which a changed speed makes shorter or longer.
+    pub fn output_ms(&self) -> u64 {
+        self.length_ms() * 100 / u64::from(self.speed.max(1))
+    }
+
+    /// 1.0 = unchanged.
+    pub fn speed_factor(&self) -> f64 {
+        f64::from(self.speed.max(1)) / 100.0
+    }
+
     /// Force values read from disk or the UI into the range valid for this clip.
     pub fn clamped(mut self, duration_ms: u64) -> Self {
         if self.end_ms == 0 || self.end_ms > duration_ms {
@@ -237,6 +256,8 @@ impl ClipEdit {
         self.brightness = self.brightness.clamp(50, 150);
         self.contrast = self.contrast.clamp(50, 150);
         self.saturation = self.saturation.min(200);
+        let far = |s: &u16| s.abs_diff(self.speed);
+        self.speed = SPEEDS.into_iter().min_by_key(far).unwrap_or(100);
         for sound in Sound::ALL {
             self.set_volume(sound, self.volume(sound).min(MAX_VOLUME));
         }
@@ -270,6 +291,9 @@ pub fn part_gain<'a>(parts: impl Iterator<Item = &'a VolumePart>, ms: f64) -> f6
     })
 }
 
+/// Longest GIF, in its own time.
+pub const MAX_GIF_MS: u64 = 10_000;
+
 /// Fraction in 0.0..=1.0.
 pub type RenderProgress = Arc<dyn Fn(f32) + Send + Sync>;
 
@@ -284,6 +308,27 @@ pub trait ClipEditor: Send + Sync {
         progress: RenderProgress,
         cancel: CancellationToken,
     ) -> Result<Clip>;
+
+    /// Saves one picture as PNG, as it looks in the finished clip. `at_ms` is a time in the
+    /// source.
+    async fn frame(
+        &self,
+        source: PathBuf,
+        edit: ClipEdit,
+        at_ms: u64,
+        destination: PathBuf,
+    ) -> Result<()>;
+
+    /// Renders a part of at most `MAX_GIF_MS` as an animated GIF of at most
+    /// `edit.max_megabytes`.
+    async fn gif(
+        &self,
+        source: PathBuf,
+        edit: ClipEdit,
+        destination: PathBuf,
+        progress: RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<()>;
 }
 
 #[cfg(test)]
@@ -302,6 +347,15 @@ mod tests {
         .clamped(10_000);
         assert_eq!((e.start_ms, e.end_ms), (9_500, 10_000));
         assert_eq!((e.pan, e.brightness), (100, 150));
+        let odd = |speed| {
+            ClipEdit {
+                speed,
+                ..ClipEdit::default()
+            }
+            .clamped(200)
+            .speed
+        };
+        assert_eq!([0, 60, 101, 900].map(odd), [25, 50, 100, 200]);
         let short = ClipEdit::default().clamped(200);
         assert_eq!((short.start_ms, short.end_ms), (0, 200));
     }
@@ -312,6 +366,9 @@ mod tests {
         let mut e = ClipEdit::whole(5_000);
         e.mic_muted = true;
         assert!(!e.is_noop(5_000) && e.keeps_picture(5_000));
+        e.speed = 25;
+        assert!(!e.keeps_picture(5_000) && e.output_ms() == 20_000);
+        e.speed = 100;
         e.start_ms = 10;
         assert!(!e.keeps_picture(5_000));
     }
@@ -322,6 +379,7 @@ mod tests {
         let e: ClipEdit = serde_json::from_str(old).unwrap();
         assert_eq!(Sound::ALL.map(|s| e.gain(s)), [0.4, 1.0, 0.0]);
         assert!(e.volume_parts.is_empty() && !e.separate_tracks);
+        assert_eq!((e.speed, e.output_ms()), (100, 800));
     }
 
     #[test]
