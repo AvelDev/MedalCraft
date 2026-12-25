@@ -102,7 +102,7 @@ impl Entry {
     pub fn enable(&self) -> io::Result<()> {
         let text: Vec<u16> = self.command.encode_utf16().chain([0]).collect();
         if text.len() > MAX_COMMAND {
-            return Err(io::Error::other("ścieżka programu jest za długa"));
+            return Err(io::Error::other("the path of the program is too long"));
         }
         // SAFETY: the data pointer and its size in bytes describe `text`.
         check(unsafe {

@@ -102,19 +102,60 @@ const PLAY: [Corner; 3] = [
     [(14.04, 21.29), (13.0, 21.9), (13.0, 20.7)],
 ];
 
+/// Whether the first letter belongs to a script written from right to left.
+fn right_to_left(text: &str) -> bool {
+    let first = text.chars().find(|c| c.is_alphabetic());
+    first.is_some_and(|c| matches!(c, '\u{590}'..='\u{8ff}' | '\u{fb1d}'..='\u{feff}'))
+}
+
+/// The font Windows itself uses for scripts that Segoe UI lacks. Left alone, GDI+ mixes
+/// several fonts in one word.
+fn font_of_script(text: &str) -> Option<PCWSTR> {
+    let has = |from, to| text.chars().any(|c| (from..=to).contains(&c));
+    if has('\u{e00}', '\u{e7f}') {
+        Some(w!("Leelawadee UI"))
+    } else if has('\u{3040}', '\u{30ff}') {
+        Some(w!("Yu Gothic UI"))
+    } else if has('\u{ac00}', '\u{d7a3}') {
+        Some(w!("Malgun Gothic"))
+    } else if has('\u{4e00}', '\u{9fff}') {
+        Some(w!("Microsoft YaHei UI"))
+    } else {
+        None
+    }
+}
+
 struct Font(Object<GpFont>);
 
 impl Font {
-    fn new(size: f32, name: PCWSTR) -> Self {
+    fn new(size: f32, name: PCWSTR, style: FontStyle) -> Self {
         // SAFETY: the names are static; the font keeps what it needs of its family.
         unsafe {
             let family = Object::new(GdipDeleteFontFamily, |f| {
                 GdipCreateFontFamilyFromName(name, ptr::null_mut(), f)
             });
             Self(Object::new(GdipDeleteFont, |f| {
-                GdipCreateFont(family.0, size, 0, UnitPixel, f)
+                GdipCreateFont(family.0, size, style.0, UnitPixel, f)
             }))
         }
+    }
+
+    /// The font of the script, or Segoe UI where Windows came without it.
+    fn of(script: Option<PCWSTR>, size: f32, strong: bool) -> Self {
+        let style = if strong {
+            FontStyleBold
+        } else {
+            FontStyleRegular
+        };
+        let own = script.map(|name| Self::new(size, name, style));
+        own.filter(|f| !f.0.0.is_null()).unwrap_or_else(|| {
+            let name = if strong {
+                w!("Segoe UI Semibold")
+            } else {
+                w!("Segoe UI")
+            };
+            Self::new(size, name, FontStyleRegular)
+        })
     }
 }
 
@@ -154,7 +195,6 @@ impl Canvas {
             let mut shared = ptr::null_mut();
             GdipStringFormatGetGenericTypographic(&mut shared);
             let format = Object::new(GdipDeleteStringFormat, |f| GdipCloneStringFormat(shared, f));
-            GdipSetStringFormatFlags(format.0, StringFormatFlagsNoWrap.0);
             GdipSetStringFormatTrimming(format.0, StringTrimmingEllipsisCharacter);
             Self {
                 graphics,
@@ -279,8 +319,25 @@ impl Canvas {
         }
     }
 
+    /// Arabic keeps its own order of words, but starts where every other text does:
+    /// the far side of a line that runs to the left is the left one.
+    fn direct(&self, text: &str) {
+        let (flags, side) = if right_to_left(text) {
+            let flags = StringFormatFlagsNoWrap.0 | StringFormatFlagsDirectionRightToLeft.0;
+            (flags, StringAlignmentFar)
+        } else {
+            (StringFormatFlagsNoWrap.0, StringAlignmentNear)
+        };
+        // SAFETY: the format is live and only plain values are passed.
+        unsafe {
+            GdipSetStringFormatFlags(self.format.0, flags);
+            GdipSetStringFormatAlign(self.format.0, side);
+        }
+    }
+
     /// Width and height of a line.
     fn measure(&self, text: &str, font: &Font) -> (f32, f32) {
+        self.direct(text);
         let text = HSTRING::from(text);
         let mut size = RectF::default();
         let room = RectF::default();
@@ -329,9 +386,11 @@ impl Canvas {
 /// `_library` proves that GDI+ was started.
 pub fn draw(_library: &Library, message: &Message, scale: f32) -> Card {
     let px = |v: f32| (v * scale).round();
-    let title = Font::new(px(TITLE), w!("Segoe UI Semibold"));
-    let detail = Font::new(px(DETAIL), w!("Segoe UI"));
-    let key_font = Font::new(px(KEY), w!("Segoe UI Semibold"));
+    // One font for both lines: a line of the two may have no kana of its own.
+    let script = font_of_script(&message.detail).or_else(|| font_of_script(&message.title));
+    let title = Font::of(script, px(TITLE), true);
+    let detail = Font::of(script, px(DETAIL), false);
+    let key_font = Font::of(None, px(KEY), true);
 
     let mut one = [0u32];
     let ruler = Canvas::new(&mut one, 1, 1);
@@ -416,10 +475,18 @@ mod tests {
     use medalcraft_core::config::OverlayPlace;
     use std::time::Duration;
 
+    #[test]
+    fn arabic_runs_to_the_left() {
+        assert!(right_to_left("تم حفظ المقطع، 0:30"));
+        assert!(!right_to_left("Clip saved, 0:30"));
+        assert!(!right_to_left("ゲームを検出: Zone 9"));
+        assert!(!right_to_left("0:30"));
+    }
+
     fn message(title: &str, key: Option<&str>) -> Message {
         Message {
             title: title.into(),
-            detail: "zapisuje ostatnie 30 s".into(),
+            detail: "saves the last 30 s".into(),
             key: key.map(Into::into),
             tone: Tone::Recording,
             place: OverlayPlace::TopRight,

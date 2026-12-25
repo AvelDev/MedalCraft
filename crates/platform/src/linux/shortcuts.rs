@@ -33,10 +33,10 @@ fn id(action: HotkeyAction) -> &'static str {
 /// The desktop shows it in its own settings.
 fn description(action: HotkeyAction) -> &'static str {
     match action {
-        HotkeyAction::SaveClip => "Zapisz klip",
-        HotkeyAction::ToggleRecording => "Zacznij lub zakończ długie nagranie",
-        HotkeyAction::TakeScreenshot => "Zrób zrzut ekranu",
-        HotkeyAction::AddMark => "Dodaj znacznik w długim nagraniu",
+        HotkeyAction::SaveClip => "Save clip",
+        HotkeyAction::ToggleRecording => "Start or stop a long recording",
+        HotkeyAction::TakeScreenshot => "Take a screenshot",
+        HotkeyAction::AddMark => "Add a marker to a long recording",
     }
 }
 
