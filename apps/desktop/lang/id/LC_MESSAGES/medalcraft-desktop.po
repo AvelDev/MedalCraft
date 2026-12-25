@@ -628,9 +628,6 @@ msgstr "Uji mikrofon"
 msgid "One track in the file"
 msgstr "Satu trek dalam file"
 
-msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
-msgstr "Mencampur game, obrolan suara, dan mikrofon saat menyimpan. Setelah itu tidak dapat dipisahkan lagi."
-
 msgid "Voice chat programs"
 msgstr "Program obrolan suara"
 
@@ -1695,3 +1692,99 @@ msgstr "Klip ini muat dalam batas tanpa penurunan kualitas."
 
 msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
 msgstr "Klip ini berdurasi {length}. Dengan {limit} MB, gambar jelas hingga {longest}. Pangkas klip atau pilih batas yang lebih besar."
+
+msgid "Music"
+msgstr "Musik"
+
+msgid "Browser"
+msgstr "Browser"
+
+msgid "Browser #{number}"
+msgstr "Browser #{number}"
+
+msgid "Other programs"
+msgstr "Program lain"
+
+msgid "Several programs"
+msgstr "Beberapa program"
+
+msgid "Program {number}"
+msgstr "Program {number}"
+
+msgctxt "heard"
+msgid "music"
+msgstr "musik"
+
+msgctxt "heard"
+msgid "browser"
+msgstr "browser"
+
+msgctxt "heard"
+msgid "other programs"
+msgstr "program lain"
+
+msgid "Show every program"
+msgstr "Tampilkan setiap program"
+
+msgid "Show the short list"
+msgstr "Tampilkan daftar singkat"
+
+msgid "This clip has a link. Change its sound in the editor."
+msgstr "Klip ini memiliki tautan. Ubah suaranya di editor."
+
+msgid "Programs on separate tracks"
+msgstr "Program di trek terpisah"
+
+msgid "Only with “Whole system”. “Game only” never records other programs."
+msgstr "Hanya dengan “Seluruh sistem”. “Hanya game” tidak pernah merekam program lain."
+
+msgid "Not with the voice chat in the game sound."
+msgstr "Tidak bisa jika obrolan suara ada di suara game."
+
+msgid "This system cannot separate programs, so all of them are in one track."
+msgstr "Sistem ini tidak dapat memisahkan program, jadi semuanya ada di satu trek."
+
+msgid "Every program is recorded. The game, each browser, music and others get their own tracks."
+msgstr "Suara semua program direkam. Game, setiap browser, musik, dan lainnya mendapat trek sendiri."
+
+msgid "Every program is recorded in one track. Only the voice chat is separate."
+msgstr "Suara semua program direkam di satu trek. Hanya obrolan suara yang terpisah."
+
+msgid "Music players"
+msgstr "Pemutar musik"
+
+msgid "“Together” is one track for all programs with this choice. “Off” is not recorded at all."
+msgstr "“Bersama” adalah satu trek untuk semua program dengan pilihan ini. “Nonaktif” sama sekali tidak direkam."
+
+msgid "Browsers"
+msgstr "Browser"
+
+msgctxt "program"
+msgid "Separate"
+msgstr "Terpisah"
+
+msgctxt "program"
+msgid "Together"
+msgstr "Bersama"
+
+msgctxt "program"
+msgid "Off"
+msgstr "Nonaktif"
+
+msgid "Mixes all tracks when saving. They cannot be separated later."
+msgstr "Mencampur semua trek saat menyimpan. Setelah itu tidak dapat dipisahkan lagi."
+
+msgid "Programs with their own choice"
+msgstr "Program dengan pilihan sendiri"
+
+msgid "The choices above do not apply to them. Changes to this list work at once."
+msgstr "Pilihan di atas tidak berlaku untuk program ini. Perubahan pada daftar ini langsung berlaku."
+
+msgid "No programs were found."
+msgstr "Tidak ada program yang ditemukan."
+
+msgid "These programs share one track, because one of them started the other: {programs}."
+msgstr "Program ini berbagi satu trek karena salah satunya menjalankan yang lain: {programs}."
+
+msgid "A part of the sound of the computer is not in any track."
+msgstr "Sebagian suara komputer tidak ada di trek mana pun."

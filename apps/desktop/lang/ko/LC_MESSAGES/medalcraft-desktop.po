@@ -628,9 +628,6 @@ msgstr "마이크 테스트"
 msgid "One track in the file"
 msgstr "파일에 트랙 하나만 사용"
 
-msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
-msgstr "저장할 때 게임, 음성 채팅, 마이크 소리를 합칩니다. 나중에 분리할 수 없습니다."
-
 msgid "Voice chat programs"
 msgstr "음성 채팅 프로그램"
 
@@ -1695,3 +1692,99 @@ msgstr "이 클립은 화질 손실 없이 한도 안에 들어갑니다."
 
 msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
 msgstr "이 클립의 길이는 {length}입니다. {limit} MB에서는 {longest}까지 화면이 선명합니다. 클립 길이를 줄이거나 더 큰 한도를 선택하세요."
+
+msgid "Music"
+msgstr "음악"
+
+msgid "Browser"
+msgstr "브라우저"
+
+msgid "Browser #{number}"
+msgstr "브라우저 #{number}"
+
+msgid "Other programs"
+msgstr "다른 프로그램"
+
+msgid "Several programs"
+msgstr "여러 프로그램"
+
+msgid "Program {number}"
+msgstr "프로그램 {number}"
+
+msgctxt "heard"
+msgid "music"
+msgstr "음악"
+
+msgctxt "heard"
+msgid "browser"
+msgstr "브라우저"
+
+msgctxt "heard"
+msgid "other programs"
+msgstr "다른 프로그램"
+
+msgid "Show every program"
+msgstr "모든 프로그램 보기"
+
+msgid "Show the short list"
+msgstr "간단한 목록 보기"
+
+msgid "This clip has a link. Change its sound in the editor."
+msgstr "이 클립에는 링크가 있습니다. 소리는 편집기에서 변경하세요."
+
+msgid "Programs on separate tracks"
+msgstr "프로그램별 트랙"
+
+msgid "Only with “Whole system”. “Game only” never records other programs."
+msgstr "“전체 시스템”에서만 사용할 수 있습니다. “게임만”은 다른 프로그램을 녹음하지 않습니다."
+
+msgid "Not with the voice chat in the game sound."
+msgstr "음성 채팅이 게임 소리에 포함되면 사용할 수 없습니다."
+
+msgid "This system cannot separate programs, so all of them are in one track."
+msgstr "이 시스템에서는 프로그램을 분리할 수 없어 모두 한 트랙에 들어갑니다."
+
+msgid "Every program is recorded. The game, each browser, music and others get their own tracks."
+msgstr "모든 프로그램의 소리를 녹음합니다. 게임, 각 브라우저, 음악 등이 각자의 트랙에 들어갑니다."
+
+msgid "Every program is recorded in one track. Only the voice chat is separate."
+msgstr "모든 프로그램의 소리를 한 트랙에 녹음합니다. 음성 채팅만 분리됩니다."
+
+msgid "Music players"
+msgstr "음악 플레이어"
+
+msgid "“Together” is one track for all programs with this choice. “Off” is not recorded at all."
+msgstr "“함께”를 선택한 프로그램은 모두 한 트랙에 들어갑니다. “끔”은 전혀 녹음하지 않습니다."
+
+msgid "Browsers"
+msgstr "브라우저"
+
+msgctxt "program"
+msgid "Separate"
+msgstr "별도로"
+
+msgctxt "program"
+msgid "Together"
+msgstr "함께"
+
+msgctxt "program"
+msgid "Off"
+msgstr "끔"
+
+msgid "Mixes all tracks when saving. They cannot be separated later."
+msgstr "저장할 때 모든 트랙을 합칩니다. 나중에 분리할 수 없습니다."
+
+msgid "Programs with their own choice"
+msgstr "따로 설정한 프로그램"
+
+msgid "The choices above do not apply to them. Changes to this list work at once."
+msgstr "위의 설정이 적용되지 않습니다. 이 목록의 변경 사항은 바로 적용됩니다."
+
+msgid "No programs were found."
+msgstr "프로그램을 찾지 못했습니다."
+
+msgid "These programs share one track, because one of them started the other: {programs}."
+msgstr "한 프로그램이 다른 프로그램을 실행해 같은 트랙을 사용합니다: {programs}."
+
+msgid "A part of the sound of the computer is not in any track."
+msgstr "컴퓨터 소리의 일부가 어느 트랙에도 없습니다."

@@ -1,8 +1,8 @@
 // Parts shared by the sections of the settings.
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
-import { Form } from "state.slint";
-import { Txt, Btn, Slide, Note } from "widgets.slint";
+import { Form, ProgramChoice } from "state.slint";
+import { Txt, Btn, Slide, Note, Seg } from "widgets.slint";
 
 export component Amount inherits Rectangle {
     in property <float> minimum;
@@ -34,6 +34,45 @@ export component Amount inherits Rectangle {
             horizontal-alignment: right;
             color: T.tx2;
         }
+    }
+}
+
+// What happens with the sound of a program.
+export component RuleSeg inherits Seg {
+    model: [@tr("program" => "Separate"), @tr("program" => "Together"), @tr("program" => "Off")];
+}
+
+export component RuleRow inherits Rectangle {
+    in property <ProgramChoice> item;
+    height: 48px;
+    HorizontalLayout {
+        spacing: 16px;
+        Txt {
+            text: root.item.file;
+            horizontal-stretch: 1;
+        }
+        VerticalLayout {
+            alignment: center;
+            RuleSeg {
+                title: root.item.file;
+                index: root.item.rule;
+                picked(i) => { Form.change-rule(root.item.file, i); }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            Btn {
+                small: true;
+                text: @tr("Remove");
+                label: self.text + ": " + root.item.file;
+                clicked => { Form.change-rule(root.item.file, -1); }
+            }
+        }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: T.line;
     }
 }
 

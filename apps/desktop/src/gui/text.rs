@@ -2,13 +2,17 @@
 use super::lang::{self, text_id, tr, trn};
 use chrono::{DateTime, Datelike, Local, NaiveDate, TimeZone};
 use medalcraft_core::{
-    audio::{NO_GAME_SOUND, NO_VOICE_TRACK, VOICE_IN_GAME},
+    audio::{
+        NO_GAME_SOUND, NO_PROGRAM_TRACKS, NO_VOICE_TRACK, SHARED_SOUND, SOUND_IS_MISSING,
+        VOICE_IN_GAME,
+    },
     community::CommunityError,
     config::{SIZE_RANGE, Settings, StorageSettings},
     detection::Evidence,
     hotkey::{HotkeyAction, HotkeyOwner},
     library::{ClipKind, ClipRecord},
     media::Sound,
+    programs::Category,
     video::EncoderBackend,
 };
 use medalcraft_engine::{
@@ -205,7 +209,17 @@ pub fn clock(seconds: f32) -> String {
 
 /// What can be heard in a clip.
 pub fn tracks(c: &ClipRecord) -> String {
-    let names: Vec<&str> = c.sounds.iter().map(|s| heard(*s)).collect();
+    let mut names: Vec<&str> = Vec::new();
+    for sound in &c.sounds {
+        let category = match sound {
+            Sound::Program(n) => c.programs.get(usize::from(*n)).map(|p| p.category),
+            _ => None,
+        };
+        let name = heard(*sound, category.unwrap_or_default());
+        if !names.contains(&name) {
+            names.push(name);
+        }
+    }
     match (&names[..], c.audio_tracks) {
         (_, 0) => tr!("heard" => "none").into(),
         ([], n) => trn!("{n} track", "{n} tracks", n as usize),
@@ -219,11 +233,14 @@ pub fn tracks(c: &ClipRecord) -> String {
 }
 
 /// Inside a sentence. `Sound::title` is written into files, so it is never translated.
-fn heard(sound: Sound) -> &'static str {
-    match sound {
-        Sound::Game => tr!("heard" => "game"),
-        Sound::Voice => tr!("heard" => "voice chat"),
-        Sound::Microphone => tr!("heard" => "microphone"),
+fn heard(sound: Sound, program: Category) -> &'static str {
+    match (sound, program) {
+        (Sound::Microphone, _) => tr!("heard" => "microphone"),
+        (Sound::Game, _) | (_, Category::Game) => tr!("heard" => "game"),
+        (Sound::Voice, _) | (_, Category::Voice) => tr!("heard" => "voice chat"),
+        (_, Category::Music) => tr!("heard" => "music"),
+        (_, Category::Browser) => tr!("heard" => "browser"),
+        (_, Category::Other) => tr!("heard" => "other programs"),
     }
 }
 
@@ -233,6 +250,8 @@ pub fn sound(sound: Sound) -> &'static str {
         Sound::Game => tr!("Game"),
         Sound::Voice => tr!("Voice chat"),
         Sound::Microphone => tr!("Microphone"),
+        // The lanes know its name.
+        Sound::Program(_) => tr!("Other programs"),
     }
 }
 
@@ -509,7 +528,9 @@ pub fn translate(message: &str) -> String {
             why = translate(rest)
         );
     }
-    if let Some(playing) = message.strip_prefix(NO_GAME_SOUND) {
+    // Names stand in quotes, so that they stay out of the logs.
+    let names = |start: &str| Some(message.strip_prefix(start)?.trim_matches('"'));
+    if let Some(playing) = names(NO_GAME_SOUND) {
         return if playing.is_empty() {
             tr!("The sound of the game was not found, so it is not recorded. Nothing is playing now.")
                 .into()
@@ -520,7 +541,13 @@ pub fn translate(message: &str) -> String {
             )
         };
     }
-    if let Some(others) = message.strip_prefix(VOICE_IN_GAME) {
+    if let Some(programs) = names(SHARED_SOUND) {
+        return tr!(
+            "These programs share one track, because one of them started the other: {programs}.",
+            programs = programs
+        );
+    }
+    if let Some(others) = names(VOICE_IN_GAME) {
         return tr!(
             "Only one voice chat program can be left out of the game sound. Also recorded with it: {programs}.",
             programs = others
@@ -856,6 +883,14 @@ fn translate_cause(message: &str) -> String {
             ),
         ),
         (
+            NO_PROGRAM_TRACKS,
+            text_id!("This system cannot separate programs, so all of them are in one track."),
+        ),
+        (
+            SOUND_IS_MISSING,
+            text_id!("A part of the sound of the computer is not in any track."),
+        ),
+        (
             NO_VOICE_TRACK,
             text_id!(
                 "The voice chat is recorded with the game, because it cannot be separated here."
@@ -1117,14 +1152,20 @@ mod tests {
                 .starts_with("The graphics card does not encode")
         );
         assert_eq!(
-            translate(&format!("{NO_GAME_SOUND}Discord, Firefox")),
+            translate(&format!("{NO_GAME_SOUND}\"Discord, Firefox\"")),
             "The sound of the game was not found, so it is not recorded. Playing now: Discord, Firefox. \
              You can choose “Whole system” in Settings → Audio."
         );
         assert_eq!(
-            translate(&format!("{VOICE_IN_GAME}Zoom")),
+            translate(&format!("{VOICE_IN_GAME}\"Zoom\"")),
             "Only one voice chat program can be left out of the game sound. Also recorded with it: Zoom."
         );
+        assert_eq!(
+            translate(&format!("{SHARED_SOUND}\"a.exe, b.exe\"")),
+            "These programs share one track, because one of them started the other: a.exe, b.exe."
+        );
+        assert!(translate(NO_PROGRAM_TRACKS).starts_with("This system cannot separate programs"));
+        assert!(translate(SOUND_IS_MISSING).starts_with("A part of the sound"));
         assert!(translate(NO_VOICE_TRACK).starts_with("The voice chat is recorded with the game"));
         let silent = medalcraft_core::Error::backend("the microphone gave no sound");
         assert_eq!(

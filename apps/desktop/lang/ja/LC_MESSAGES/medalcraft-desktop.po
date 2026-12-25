@@ -628,9 +628,6 @@ msgstr "マイクのテスト"
 msgid "One track in the file"
 msgstr "ファイル内の音声を 1 トラックにする"
 
-msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
-msgstr "保存時にゲーム、ボイスチャット、マイクの音をまとめます。あとで分けることはできません。"
-
 msgid "Voice chat programs"
 msgstr "ボイスチャットのプログラム"
 
@@ -1695,3 +1692,99 @@ msgstr "このクリップは画質を落とさずに上限に収まります。
 
 msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
 msgstr "このクリップの長さは {length} です。{limit} MB で鮮明なのは {longest} までです。クリップを短くするか、上限を大きくしてください。"
+
+msgid "Music"
+msgstr "音楽"
+
+msgid "Browser"
+msgstr "ブラウザ"
+
+msgid "Browser #{number}"
+msgstr "ブラウザ #{number}"
+
+msgid "Other programs"
+msgstr "ほかのプログラム"
+
+msgid "Several programs"
+msgstr "複数のプログラム"
+
+msgid "Program {number}"
+msgstr "プログラム {number}"
+
+msgctxt "heard"
+msgid "music"
+msgstr "音楽"
+
+msgctxt "heard"
+msgid "browser"
+msgstr "ブラウザ"
+
+msgctxt "heard"
+msgid "other programs"
+msgstr "ほかのプログラム"
+
+msgid "Show every program"
+msgstr "すべてのプログラムを表示"
+
+msgid "Show the short list"
+msgstr "簡単な一覧を表示"
+
+msgid "This clip has a link. Change its sound in the editor."
+msgstr "このクリップにはリンクがあります。音声はエディターで変更してください。"
+
+msgid "Programs on separate tracks"
+msgstr "プログラムごとに別のトラック"
+
+msgid "Only with “Whole system”. “Game only” never records other programs."
+msgstr "「システム全体」でのみ使えます。「ゲームのみ」ではほかのプログラムを録音しません。"
+
+msgid "Not with the voice chat in the game sound."
+msgstr "ボイスチャットをゲームの音に含めているときは使えません。"
+
+msgid "This system cannot separate programs, so all of them are in one track."
+msgstr "このシステムではプログラムを分けられないため、すべて 1 つのトラックに入ります。"
+
+msgid "Every program is recorded. The game, each browser, music and others get their own tracks."
+msgstr "すべてのプログラムの音を録音します。ゲーム、各ブラウザ、音楽、その他がそれぞれのトラックに入ります。"
+
+msgid "Every program is recorded in one track. Only the voice chat is separate."
+msgstr "すべてのプログラムの音を 1 つのトラックに録音します。別になるのはボイスチャットだけです。"
+
+msgid "Music players"
+msgstr "音楽プレーヤー"
+
+msgid "“Together” is one track for all programs with this choice. “Off” is not recorded at all."
+msgstr "「まとめる」を選んだプログラムは 1 つのトラックに入ります。「オフ」はまったく録音しません。"
+
+msgid "Browsers"
+msgstr "ブラウザ"
+
+msgctxt "program"
+msgid "Separate"
+msgstr "別々"
+
+msgctxt "program"
+msgid "Together"
+msgstr "まとめる"
+
+msgctxt "program"
+msgid "Off"
+msgstr "オフ"
+
+msgid "Mixes all tracks when saving. They cannot be separated later."
+msgstr "保存時にすべてのトラックをまとめます。あとで分けることはできません。"
+
+msgid "Programs with their own choice"
+msgstr "個別に設定するプログラム"
+
+msgid "The choices above do not apply to them. Changes to this list work at once."
+msgstr "上の設定は適用されません。この一覧の変更はすぐに反映されます。"
+
+msgid "No programs were found."
+msgstr "プログラムが見つかりません。"
+
+msgid "These programs share one track, because one of them started the other: {programs}."
+msgstr "一方がもう一方を起動したため、次のプログラムは同じトラックに入ります: {programs}"
+
+msgid "A part of the sound of the computer is not in any track."
+msgstr "パソコンの音の一部がどのトラックにも入っていません。"

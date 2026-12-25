@@ -628,9 +628,6 @@ msgstr "Проверка микрофона"
 msgid "One track in the file"
 msgstr "Одна дорожка в файле"
 
-msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
-msgstr "Смешивает игру, голосовой чат и микрофон при сохранении. Потом разделить их нельзя."
-
 msgid "Voice chat programs"
 msgstr "Программы для голосового чата"
 
@@ -1705,3 +1702,99 @@ msgstr "Этот клип укладывается в ограничение б�
 
 msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
 msgstr "Этот клип длится {length}. При {limit} МБ изображение чёткое до {longest}. Обрежьте клип или выберите большее ограничение."
+
+msgid "Music"
+msgstr "Музыка"
+
+msgid "Browser"
+msgstr "Браузер"
+
+msgid "Browser #{number}"
+msgstr "Браузер #{number}"
+
+msgid "Other programs"
+msgstr "Другие программы"
+
+msgid "Several programs"
+msgstr "Несколько программ"
+
+msgid "Program {number}"
+msgstr "Программа {number}"
+
+msgctxt "heard"
+msgid "music"
+msgstr "музыка"
+
+msgctxt "heard"
+msgid "browser"
+msgstr "браузер"
+
+msgctxt "heard"
+msgid "other programs"
+msgstr "другие программы"
+
+msgid "Show every program"
+msgstr "Показать все программы"
+
+msgid "Show the short list"
+msgstr "Показать краткий список"
+
+msgid "This clip has a link. Change its sound in the editor."
+msgstr "У этого клипа есть ссылка. Измените его звук в редакторе."
+
+msgid "Programs on separate tracks"
+msgstr "Программы на отдельных дорожках"
+
+msgid "Only with “Whole system”. “Game only” never records other programs."
+msgstr "Только при выборе «Вся система». «Только игра» никогда не записывает другие программы."
+
+msgid "Not with the voice chat in the game sound."
+msgstr "Недоступно, когда голосовой чат в звуке игры."
+
+msgid "This system cannot separate programs, so all of them are in one track."
+msgstr "Эта система не может разделить программы, поэтому все они на одной дорожке."
+
+msgid "Every program is recorded. The game, each browser, music and others get their own tracks."
+msgstr "Записывается звук всех программ. У игры, каждого браузера, музыки и остальных свои дорожки."
+
+msgid "Every program is recorded in one track. Only the voice chat is separate."
+msgstr "Звук всех программ записывается на одну дорожку. Отдельно только голосовой чат."
+
+msgid "Music players"
+msgstr "Музыкальные плееры"
+
+msgid "“Together” is one track for all programs with this choice. “Off” is not recorded at all."
+msgstr "«Вместе» — одна дорожка для всех программ с этим выбором. «Выключено» не записывается совсем."
+
+msgid "Browsers"
+msgstr "Браузеры"
+
+msgctxt "program"
+msgid "Separate"
+msgstr "Отдельно"
+
+msgctxt "program"
+msgid "Together"
+msgstr "Вместе"
+
+msgctxt "program"
+msgid "Off"
+msgstr "Выключено"
+
+msgid "Mixes all tracks when saving. They cannot be separated later."
+msgstr "Смешивает все дорожки при сохранении. Потом разделить их нельзя."
+
+msgid "Programs with their own choice"
+msgstr "Программы со своим выбором"
+
+msgid "The choices above do not apply to them. Changes to this list work at once."
+msgstr "Настройки выше на них не действуют. Изменения в этом списке действуют сразу."
+
+msgid "No programs were found."
+msgstr "Программы не найдены."
+
+msgid "These programs share one track, because one of them started the other: {programs}."
+msgstr "У этих программ общая дорожка, потому что одна запустила другую: {programs}."
+
+msgid "A part of the sound of the computer is not in any track."
+msgstr "Части звука компьютера нет ни на одной дорожке."

@@ -1358,9 +1358,6 @@ msgstr "Słucham…"
 msgid "One track in the file"
 msgstr "Jedna ścieżka w pliku"
 
-msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
-msgstr "Miesza grę, rozmowę i mikrofon przy zapisie. Potem nie da się ich rozdzielić."
-
 msgid "Voice chat programs"
 msgstr "Programy do rozmów"
 
@@ -3392,3 +3389,99 @@ msgstr "Zmniejszaj także podczas gry"
 
 msgid "Off: the work waits until no game is running. On: the game may run slower."
 msgstr "Wyłączone: praca czeka, aż żadna gra nie będzie działać. Włączone: gra może działać wolniej."
+
+msgid "Music"
+msgstr "Muzyka"
+
+msgid "Browser"
+msgstr "Przeglądarka"
+
+msgid "Browser #{number}"
+msgstr "Przeglądarka #{number}"
+
+msgid "Other programs"
+msgstr "Inne programy"
+
+msgid "Several programs"
+msgstr "Kilka programów"
+
+msgid "Program {number}"
+msgstr "Program {number}"
+
+msgctxt "heard"
+msgid "music"
+msgstr "muzyka"
+
+msgctxt "heard"
+msgid "browser"
+msgstr "przeglądarka"
+
+msgctxt "heard"
+msgid "other programs"
+msgstr "inne programy"
+
+msgid "Show every program"
+msgstr "Pokaż każdy program"
+
+msgid "Show the short list"
+msgstr "Pokaż krótką listę"
+
+msgid "This clip has a link. Change its sound in the editor."
+msgstr "Ten klip ma link. Dźwięk zmienisz w edytorze."
+
+msgid "Programs on separate tracks"
+msgstr "Programy na osobnych ścieżkach"
+
+msgid "Only with “Whole system”. “Game only” never records other programs."
+msgstr "Tylko przy „Cały system”. „Tylko gra” nigdy nie nagrywa innych programów."
+
+msgid "Not with the voice chat in the game sound."
+msgstr "Nie działa, gdy rozmowa jest w dźwięku gry."
+
+msgid "This system cannot separate programs, so all of them are in one track."
+msgstr "Ten system nie umie rozdzielić programów, więc wszystkie są na jednej ścieżce."
+
+msgid "Every program is recorded. The game, each browser, music and others get their own tracks."
+msgstr "Nagrywa się dźwięk wszystkich programów. Gra, każda przeglądarka, muzyka i inne mają własne ścieżki."
+
+msgid "Every program is recorded in one track. Only the voice chat is separate."
+msgstr "Nagrywa się dźwięk wszystkich programów, na jednej ścieżce. Osobno jest tylko rozmowa."
+
+msgid "Music players"
+msgstr "Odtwarzacze muzyki"
+
+msgid "“Together” is one track for all programs with this choice. “Off” is not recorded at all."
+msgstr "„Razem” to jedna ścieżka dla wszystkich programów z tym wyborem. „Wyłączone” w ogóle się nie nagrywa."
+
+msgid "Browsers"
+msgstr "Przeglądarki"
+
+msgctxt "program"
+msgid "Separate"
+msgstr "Osobno"
+
+msgctxt "program"
+msgid "Together"
+msgstr "Razem"
+
+msgctxt "program"
+msgid "Off"
+msgstr "Wyłączone"
+
+msgid "Mixes all tracks when saving. They cannot be separated later."
+msgstr "Miesza wszystkie ścieżki przy zapisie. Potem nie da się ich rozdzielić."
+
+msgid "Programs with their own choice"
+msgstr "Programy z własnym wyborem"
+
+msgid "The choices above do not apply to them. Changes to this list work at once."
+msgstr "Nie dotyczą ich wybory powyżej. Zmiany na tej liście działają od razu."
+
+msgid "No programs were found."
+msgstr "Nie znaleziono programów."
+
+msgid "These programs share one track, because one of them started the other: {programs}."
+msgstr "Te programy mają wspólną ścieżkę, bo jeden uruchomił drugi: {programs}."
+
+msgid "A part of the sound of the computer is not in any track."
+msgstr "Części dźwięku komputera nie ma na żadnej ścieżce."

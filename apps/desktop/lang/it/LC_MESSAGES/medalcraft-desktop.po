@@ -628,9 +628,6 @@ msgstr "Test del microfono"
 msgid "One track in the file"
 msgstr "Una sola traccia nel file"
 
-msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
-msgstr "Unisce gioco, chat vocale e microfono durante il salvataggio. Dopo non si potranno più separare."
-
 msgid "Voice chat programs"
 msgstr "Programmi di chat vocale"
 
@@ -1700,3 +1697,99 @@ msgstr "Questa clip rientra nel limite senza perdita di qualità."
 
 msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
 msgstr "Questa clip dura {length}. Con {limit} MB l’immagine è nitida fino a {longest}. Accorcia la clip o scegli un limite più alto."
+
+msgid "Music"
+msgstr "Musica"
+
+msgid "Browser"
+msgstr "Browser"
+
+msgid "Browser #{number}"
+msgstr "Browser #{number}"
+
+msgid "Other programs"
+msgstr "Altri programmi"
+
+msgid "Several programs"
+msgstr "Più programmi"
+
+msgid "Program {number}"
+msgstr "Programma {number}"
+
+msgctxt "heard"
+msgid "music"
+msgstr "musica"
+
+msgctxt "heard"
+msgid "browser"
+msgstr "browser"
+
+msgctxt "heard"
+msgid "other programs"
+msgstr "altri programmi"
+
+msgid "Show every program"
+msgstr "Mostra ogni programma"
+
+msgid "Show the short list"
+msgstr "Mostra l’elenco breve"
+
+msgid "This clip has a link. Change its sound in the editor."
+msgstr "Questa clip ha un link. Modifica il suo audio nell’editor."
+
+msgid "Programs on separate tracks"
+msgstr "Programmi su tracce separate"
+
+msgid "Only with “Whole system”. “Game only” never records other programs."
+msgstr "Solo con “Tutto il sistema”. “Solo il gioco” non registra mai altri programmi."
+
+msgid "Not with the voice chat in the game sound."
+msgstr "Non con la chat vocale nell’audio del gioco."
+
+msgid "This system cannot separate programs, so all of them are in one track."
+msgstr "Questo sistema non può separare i programmi, quindi sono tutti in una sola traccia."
+
+msgid "Every program is recorded. The game, each browser, music and others get their own tracks."
+msgstr "Vengono registrati tutti i programmi. Il gioco, ogni browser, la musica e gli altri hanno tracce proprie."
+
+msgid "Every program is recorded in one track. Only the voice chat is separate."
+msgstr "Vengono registrati tutti i programmi in una sola traccia. Solo la chat vocale è separata."
+
+msgid "Music players"
+msgstr "Lettori musicali"
+
+msgid "“Together” is one track for all programs with this choice. “Off” is not recorded at all."
+msgstr "“Insieme” è una traccia per tutti i programmi con questa scelta. “Disattivati” non viene registrato affatto."
+
+msgid "Browsers"
+msgstr "Browser"
+
+msgctxt "program"
+msgid "Separate"
+msgstr "Separati"
+
+msgctxt "program"
+msgid "Together"
+msgstr "Insieme"
+
+msgctxt "program"
+msgid "Off"
+msgstr "Disattivati"
+
+msgid "Mixes all tracks when saving. They cannot be separated later."
+msgstr "Unisce tutte le tracce durante il salvataggio. Dopo non si potranno più separare."
+
+msgid "Programs with their own choice"
+msgstr "Programmi con una scelta propria"
+
+msgid "The choices above do not apply to them. Changes to this list work at once."
+msgstr "Le scelte qui sopra non valgono per loro. Le modifiche a questo elenco valgono subito."
+
+msgid "No programs were found."
+msgstr "Nessun programma trovato."
+
+msgid "These programs share one track, because one of them started the other: {programs}."
+msgstr "Questi programmi condividono una traccia, perché uno ha avviato l’altro: {programs}."
+
+msgid "A part of the sound of the computer is not in any track."
+msgstr "Una parte dell’audio del computer non è in nessuna traccia."

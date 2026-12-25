@@ -628,9 +628,6 @@ msgstr "Testul microfonului"
 msgid "One track in the file"
 msgstr "O singură pistă în fișier"
 
-msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
-msgstr "Combină jocul, chatul vocal și microfonul la salvare. Mai târziu nu mai pot fi separate."
-
 msgid "Voice chat programs"
 msgstr "Programe de chat vocal"
 
@@ -1705,3 +1702,99 @@ msgstr "Acest clip încape în limită fără pierdere de calitate."
 
 msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
 msgstr "Acest clip durează {length}. Cu {limit} MB imaginea este clară până la {longest}. Scurtează clipul sau alege o limită mai mare."
+
+msgid "Music"
+msgstr "Muzică"
+
+msgid "Browser"
+msgstr "Browser"
+
+msgid "Browser #{number}"
+msgstr "Browser #{number}"
+
+msgid "Other programs"
+msgstr "Alte programe"
+
+msgid "Several programs"
+msgstr "Mai multe programe"
+
+msgid "Program {number}"
+msgstr "Program {number}"
+
+msgctxt "heard"
+msgid "music"
+msgstr "muzică"
+
+msgctxt "heard"
+msgid "browser"
+msgstr "browser"
+
+msgctxt "heard"
+msgid "other programs"
+msgstr "alte programe"
+
+msgid "Show every program"
+msgstr "Arată fiecare program"
+
+msgid "Show the short list"
+msgstr "Arată lista scurtă"
+
+msgid "This clip has a link. Change its sound in the editor."
+msgstr "Acest clip are un link. Modifică-i sunetul în editor."
+
+msgid "Programs on separate tracks"
+msgstr "Programe pe piste separate"
+
+msgid "Only with “Whole system”. “Game only” never records other programs."
+msgstr "Numai cu „Tot sistemul”. „Doar jocul” nu înregistrează niciodată alte programe."
+
+msgid "Not with the voice chat in the game sound."
+msgstr "Nu și când chatul vocal este în sunetul jocului."
+
+msgid "This system cannot separate programs, so all of them are in one track."
+msgstr "Acest sistem nu poate separa programele, așa că toate sunt pe o singură pistă."
+
+msgid "Every program is recorded. The game, each browser, music and others get their own tracks."
+msgstr "Se înregistrează toate programele. Jocul, fiecare browser, muzica și celelalte au piste proprii."
+
+msgid "Every program is recorded in one track. Only the voice chat is separate."
+msgstr "Toate programele se înregistrează pe o singură pistă. Doar chatul vocal este separat."
+
+msgid "Music players"
+msgstr "Playere de muzică"
+
+msgid "“Together” is one track for all programs with this choice. “Off” is not recorded at all."
+msgstr "„Împreună” înseamnă o pistă pentru toate programele cu această opțiune. „Dezactivat” nu se înregistrează deloc."
+
+msgid "Browsers"
+msgstr "Browsere"
+
+msgctxt "program"
+msgid "Separate"
+msgstr "Separat"
+
+msgctxt "program"
+msgid "Together"
+msgstr "Împreună"
+
+msgctxt "program"
+msgid "Off"
+msgstr "Dezactivat"
+
+msgid "Mixes all tracks when saving. They cannot be separated later."
+msgstr "Combină toate pistele la salvare. Mai târziu nu mai pot fi separate."
+
+msgid "Programs with their own choice"
+msgstr "Programe cu opțiune proprie"
+
+msgid "The choices above do not apply to them. Changes to this list work at once."
+msgstr "Opțiunile de mai sus nu li se aplică. Modificările din această listă se aplică imediat."
+
+msgid "No programs were found."
+msgstr "Nu s-au găsit programe."
+
+msgid "These programs share one track, because one of them started the other: {programs}."
+msgstr "Aceste programe au o pistă comună, pentru că unul l-a pornit pe celălalt: {programs}."
+
+msgid "A part of the sound of the computer is not in any track."
+msgstr "O parte din sunetul computerului nu este pe nicio pistă."

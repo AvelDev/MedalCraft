@@ -628,9 +628,6 @@ msgstr "اختبار الميكروفون"
 msgid "One track in the file"
 msgstr "مسار واحد في الملف"
 
-msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
-msgstr "يمزج صوت اللعبة والدردشة الصوتية والميكروفون عند الحفظ. لا يمكن فصلها لاحقًا."
-
 msgid "Voice chat programs"
 msgstr "برامج الدردشة الصوتية"
 
@@ -1720,3 +1717,99 @@ msgstr "هذا المقطع ضمن الحد دون فقدان الجودة."
 
 msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
 msgstr "مدة هذا المقطع {length}. مع {limit} MB تكون الصورة واضحة حتى {longest}. قصّر المقطع أو اختر حدًا أكبر."
+
+msgid "Music"
+msgstr "الموسيقى"
+
+msgid "Browser"
+msgstr "المتصفح"
+
+msgid "Browser #{number}"
+msgstr "المتصفح #{number}"
+
+msgid "Other programs"
+msgstr "برامج أخرى"
+
+msgid "Several programs"
+msgstr "عدة برامج"
+
+msgid "Program {number}"
+msgstr "البرنامج {number}"
+
+msgctxt "heard"
+msgid "music"
+msgstr "الموسيقى"
+
+msgctxt "heard"
+msgid "browser"
+msgstr "المتصفح"
+
+msgctxt "heard"
+msgid "other programs"
+msgstr "برامج أخرى"
+
+msgid "Show every program"
+msgstr "عرض كل البرامج"
+
+msgid "Show the short list"
+msgstr "عرض القائمة المختصرة"
+
+msgid "This clip has a link. Change its sound in the editor."
+msgstr "لهذا المقطع رابط. غيّر صوته في المحرر."
+
+msgid "Programs on separate tracks"
+msgstr "البرامج في مسارات منفصلة"
+
+msgid "Only with “Whole system”. “Game only” never records other programs."
+msgstr "مع خيار \"النظام بأكمله\" فقط. لا يسجل خيار \"اللعبة فقط\" البرامج الأخرى أبدًا."
+
+msgid "Not with the voice chat in the game sound."
+msgstr "غير متاح عندما تكون الدردشة الصوتية ضمن صوت اللعبة."
+
+msgid "This system cannot separate programs, so all of them are in one track."
+msgstr "لا يستطيع هذا النظام فصل البرامج، لذلك تكون كلها في مسار واحد."
+
+msgid "Every program is recorded. The game, each browser, music and others get their own tracks."
+msgstr "يُسجَّل صوت كل البرامج. للعبة ولكل متصفح وللموسيقى وللبرامج الأخرى مسارات خاصة."
+
+msgid "Every program is recorded in one track. Only the voice chat is separate."
+msgstr "يُسجَّل صوت كل البرامج في مسار واحد. الدردشة الصوتية وحدها منفصلة."
+
+msgid "Music players"
+msgstr "مشغلات الموسيقى"
+
+msgid "“Together” is one track for all programs with this choice. “Off” is not recorded at all."
+msgstr "خيار \"معًا\" هو مسار واحد لكل البرامج التي لها هذا الخيار. أما \"إيقاف\" فلا يُسجَّل إطلاقًا."
+
+msgid "Browsers"
+msgstr "المتصفحات"
+
+msgctxt "program"
+msgid "Separate"
+msgstr "منفصل"
+
+msgctxt "program"
+msgid "Together"
+msgstr "معًا"
+
+msgctxt "program"
+msgid "Off"
+msgstr "إيقاف"
+
+msgid "Mixes all tracks when saving. They cannot be separated later."
+msgstr "يمزج كل المسارات عند الحفظ. لا يمكن فصلها لاحقًا."
+
+msgid "Programs with their own choice"
+msgstr "برامج لها خيار خاص"
+
+msgid "The choices above do not apply to them. Changes to this list work at once."
+msgstr "لا تنطبق عليها الخيارات أعلاه. تسري التغييرات في هذه القائمة فورًا."
+
+msgid "No programs were found."
+msgstr "لم يُعثر على برامج."
+
+msgid "These programs share one track, because one of them started the other: {programs}."
+msgstr "تشترك هذه البرامج في مسار واحد لأن أحدها شغّل الآخر: {programs}."
+
+msgid "A part of the sound of the computer is not in any track."
+msgstr "جزء من صوت الكمبيوتر ليس في أي مسار."

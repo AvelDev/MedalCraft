@@ -628,9 +628,6 @@ msgstr "ทดสอบไมโครโฟน"
 msgid "One track in the file"
 msgstr "แทร็กเสียงเดียวในไฟล์"
 
-msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
-msgstr "รวมเสียงเกม แชทด้วยเสียง และไมโครโฟนเมื่อบันทึก แยกออกจากกันภายหลังไม่ได้"
-
 msgid "Voice chat programs"
 msgstr "โปรแกรมแชทด้วยเสียง"
 
@@ -1695,3 +1692,99 @@ msgstr "คลิปนี้อยู่ในขนาดที่จำกั
 
 msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
 msgstr "คลิปนี้ยาว {length} ที่ {limit} MB ภาพจะคมชัดได้ถึง {longest} ตัดคลิปให้สั้นหรือเลือกขนาดที่ใหญ่ขึ้น"
+
+msgid "Music"
+msgstr "เพลง"
+
+msgid "Browser"
+msgstr "เบราว์เซอร์"
+
+msgid "Browser #{number}"
+msgstr "เบราว์เซอร์ #{number}"
+
+msgid "Other programs"
+msgstr "โปรแกรมอื่น"
+
+msgid "Several programs"
+msgstr "หลายโปรแกรม"
+
+msgid "Program {number}"
+msgstr "โปรแกรม {number}"
+
+msgctxt "heard"
+msgid "music"
+msgstr "เพลง"
+
+msgctxt "heard"
+msgid "browser"
+msgstr "เบราว์เซอร์"
+
+msgctxt "heard"
+msgid "other programs"
+msgstr "โปรแกรมอื่น"
+
+msgid "Show every program"
+msgstr "แสดงทุกโปรแกรม"
+
+msgid "Show the short list"
+msgstr "แสดงรายการแบบสั้น"
+
+msgid "This clip has a link. Change its sound in the editor."
+msgstr "คลิปนี้มีลิงก์ เปลี่ยนเสียงได้ในตัวแก้ไข"
+
+msgid "Programs on separate tracks"
+msgstr "แยกแทร็กเสียงตามโปรแกรม"
+
+msgid "Only with “Whole system”. “Game only” never records other programs."
+msgstr "ใช้ได้กับ “ทั้งระบบ” เท่านั้น “เฉพาะเกม” จะไม่บันทึกโปรแกรมอื่นเลย"
+
+msgid "Not with the voice chat in the game sound."
+msgstr "ใช้ไม่ได้เมื่อแชทด้วยเสียงอยู่ในเสียงเกม"
+
+msgid "This system cannot separate programs, so all of them are in one track."
+msgstr "ระบบนี้แยกโปรแกรมไม่ได้ ทุกโปรแกรมจึงอยู่ในแทร็กเดียว"
+
+msgid "Every program is recorded. The game, each browser, music and others get their own tracks."
+msgstr "บันทึกเสียงของทุกโปรแกรม เกม แต่ละเบราว์เซอร์ เพลง และโปรแกรมอื่นมีแทร็กของตัวเอง"
+
+msgid "Every program is recorded in one track. Only the voice chat is separate."
+msgstr "บันทึกเสียงของทุกโปรแกรมในแทร็กเดียว แยกเฉพาะแชทด้วยเสียง"
+
+msgid "Music players"
+msgstr "โปรแกรมเล่นเพลง"
+
+msgid "“Together” is one track for all programs with this choice. “Off” is not recorded at all."
+msgstr "“รวมกัน” คือแทร็กเดียวสำหรับทุกโปรแกรมที่เลือกแบบนี้ “ปิด” จะไม่บันทึกเลย"
+
+msgid "Browsers"
+msgstr "เบราว์เซอร์"
+
+msgctxt "program"
+msgid "Separate"
+msgstr "แยกต่างหาก"
+
+msgctxt "program"
+msgid "Together"
+msgstr "รวมกัน"
+
+msgctxt "program"
+msgid "Off"
+msgstr "ปิด"
+
+msgid "Mixes all tracks when saving. They cannot be separated later."
+msgstr "รวมทุกแทร็กเมื่อบันทึก แยกออกจากกันภายหลังไม่ได้"
+
+msgid "Programs with their own choice"
+msgstr "โปรแกรมที่ตั้งค่าเอง"
+
+msgid "The choices above do not apply to them. Changes to this list work at once."
+msgstr "ตัวเลือกด้านบนไม่มีผลกับโปรแกรมเหล่านี้ การเปลี่ยนแปลงในรายการนี้มีผลทันที"
+
+msgid "No programs were found."
+msgstr "ไม่พบโปรแกรม"
+
+msgid "These programs share one track, because one of them started the other: {programs}."
+msgstr "โปรแกรมเหล่านี้ใช้แทร็กเดียวกัน เพราะโปรแกรมหนึ่งเปิดอีกโปรแกรมหนึ่ง: {programs}"
+
+msgid "A part of the sound of the computer is not in any track."
+msgstr "เสียงบางส่วนของคอมพิวเตอร์ไม่อยู่ในแทร็กใด"

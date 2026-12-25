@@ -628,9 +628,6 @@ msgstr "Δοκιμή μικροφώνου"
 msgid "One track in the file"
 msgstr "Ένα κανάλι ήχου στο αρχείο"
 
-msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
-msgstr "Συνδυάζει το παιχνίδι, τη φωνητική συνομιλία και το μικρόφωνο κατά την αποθήκευση. Μετά δεν μπορούν να διαχωριστούν."
-
 msgid "Voice chat programs"
 msgstr "Προγράμματα φωνητικής συνομιλίας"
 
@@ -1700,3 +1697,99 @@ msgstr "Αυτό το κλιπ χωράει στο όριο χωρίς απώλ�
 
 msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
 msgstr "Αυτό το κλιπ διαρκεί {length}. Με {limit} MB η εικόνα είναι καθαρή έως {longest}. Κόψτε το κλιπ ή επιλέξτε μεγαλύτερο όριο."
+
+msgid "Music"
+msgstr "Μουσική"
+
+msgid "Browser"
+msgstr "Πρόγραμμα περιήγησης"
+
+msgid "Browser #{number}"
+msgstr "Πρ. περιήγησης #{number}"
+
+msgid "Other programs"
+msgstr "Άλλα προγράμματα"
+
+msgid "Several programs"
+msgstr "Διάφορα προγράμματα"
+
+msgid "Program {number}"
+msgstr "Πρόγραμμα {number}"
+
+msgctxt "heard"
+msgid "music"
+msgstr "μουσική"
+
+msgctxt "heard"
+msgid "browser"
+msgstr "πρόγραμμα περιήγησης"
+
+msgctxt "heard"
+msgid "other programs"
+msgstr "άλλα προγράμματα"
+
+msgid "Show every program"
+msgstr "Εμφάνιση όλων"
+
+msgid "Show the short list"
+msgstr "Σύντομη λίστα"
+
+msgid "This clip has a link. Change its sound in the editor."
+msgstr "Αυτό το κλιπ έχει σύνδεσμο. Αλλάξτε τον ήχο του στο πρόγραμμα επεξεργασίας."
+
+msgid "Programs on separate tracks"
+msgstr "Προγράμματα σε ξεχωριστά κανάλια"
+
+msgid "Only with “Whole system”. “Game only” never records other programs."
+msgstr "Μόνο με το «Όλο το σύστημα». Το «Μόνο το παιχνίδι» δεν καταγράφει ποτέ άλλα προγράμματα."
+
+msgid "Not with the voice chat in the game sound."
+msgstr "Όχι όταν η φωνητική συνομιλία είναι στον ήχο του παιχνιδιού."
+
+msgid "This system cannot separate programs, so all of them are in one track."
+msgstr "Αυτό το σύστημα δεν μπορεί να ξεχωρίσει τα προγράμματα, οπότε είναι όλα σε ένα κανάλι."
+
+msgid "Every program is recorded. The game, each browser, music and others get their own tracks."
+msgstr "Καταγράφονται όλα τα προγράμματα. Το παιχνίδι, κάθε πρόγραμμα περιήγησης, η μουσική και τα άλλα έχουν δικά τους κανάλια."
+
+msgid "Every program is recorded in one track. Only the voice chat is separate."
+msgstr "Όλα τα προγράμματα καταγράφονται σε ένα κανάλι. Μόνο η φωνητική συνομιλία είναι ξεχωριστή."
+
+msgid "Music players"
+msgstr "Προγράμματα μουσικής"
+
+msgid "“Together” is one track for all programs with this choice. “Off” is not recorded at all."
+msgstr "Το «Μαζί» είναι ένα κανάλι για όλα τα προγράμματα με αυτή την επιλογή. Το «Ανενεργά» δεν καταγράφεται καθόλου."
+
+msgid "Browsers"
+msgstr "Προγράμματα περιήγησης"
+
+msgctxt "program"
+msgid "Separate"
+msgstr "Ξεχωριστά"
+
+msgctxt "program"
+msgid "Together"
+msgstr "Μαζί"
+
+msgctxt "program"
+msgid "Off"
+msgstr "Ανενεργά"
+
+msgid "Mixes all tracks when saving. They cannot be separated later."
+msgstr "Συνδυάζει όλα τα κανάλια κατά την αποθήκευση. Μετά δεν μπορούν να διαχωριστούν."
+
+msgid "Programs with their own choice"
+msgstr "Προγράμματα με δική τους επιλογή"
+
+msgid "The choices above do not apply to them. Changes to this list work at once."
+msgstr "Οι παραπάνω επιλογές δεν ισχύουν για αυτά. Οι αλλαγές στη λίστα ισχύουν αμέσως."
+
+msgid "No programs were found."
+msgstr "Δεν βρέθηκαν προγράμματα."
+
+msgid "These programs share one track, because one of them started the other: {programs}."
+msgstr "Αυτά τα προγράμματα έχουν κοινό κανάλι, επειδή το ένα ξεκίνησε το άλλο: {programs}."
+
+msgid "A part of the sound of the computer is not in any track."
+msgstr "Ένα μέρος του ήχου του υπολογιστή δεν βρίσκεται σε κανένα κανάλι."

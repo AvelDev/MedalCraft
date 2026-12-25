@@ -109,19 +109,36 @@ export struct TextItem {
 
 // One track of sound in the editor; `sound`: 0 game, 1 conversation, 2 microphone.
 export struct AudioLane {
-    sound: int,
     name: string,
+    // The programs behind a short name
+    detail: string,
+    // 0 game, 1 conversation, 2 microphone, 3 music, 4 browser, 5 others
+    kind: int,
+    has-icon: bool,
+    icon: image,
     volume: float,
     muted: bool,
-    wave: image,
+    // Only this lane is heard.
+    only: bool,
+    // Not heard now, for whatever reason
+    quiet: bool,
+    waves: [image],
 }
 
 // Another volume in a part of a track.
 export struct VolumeItem {
-    sound: int,
+    lane: int,
+    // One track of the lane, -1 = all of them
+    member: int,
     start: float,
     end: float,
     volume: float,
+}
+
+// A program with its own choice; 0 own track, 1 together, 2 not recorded
+export struct ProgramChoice {
+    file: string,
+    rule: int,
 }
 
 export struct CheckItem {
@@ -323,6 +340,24 @@ export global Player {
     callback viewport(int, int);
 }
 
+// Lanes of sound of the open clip, in the editor and next to the player.
+export global Mix {
+    in-out property <[AudioLane]> lanes;
+    in property <[string]> names;
+    // Tracks in the file
+    in property <int> tracks;
+    in property <bool> has-programs;
+    // Every program instead of the short list; `switch-view` changes it.
+    in-out property <bool> every-program;
+    // The clip was sent somewhere, so the player does not change it.
+    in property <bool> locked;
+    callback touch();
+    callback commit();
+    callback mute(int);
+    callback only(int);
+    callback switch-view();
+}
+
 export global Edit {
     in property <bool> open;
     in property <string> clip-id;
@@ -351,11 +386,8 @@ export global Edit {
     in property <string> point: ".";
     // 0.25, 0.5, 1, 1.5, 2
     in-out property <int> speed: 2;
-    in-out property <[AudioLane]> lanes;
     // The lane that the sound tool changes.
     in-out property <int> lane;
-    // `sound` of the only track that is heard.
-    in-out property <int> solo: -1;
     in-out property <[VolumeItem]> parts;
     in-out property <int> part: -1;
     // Marked on the lane `lane`; nothing while both are the same.
@@ -365,6 +397,7 @@ export global Edit {
     in property <bool> no-voice;
     // Tracks of a new clip, asked for before it is made.
     in-out property <[CheckItem]> outputs;
+    in-out property <int> outputs-on;
     in-out property <bool> separate;
     in-out property <[TextItem]> texts;
     in-out property <int> selected: -1;
@@ -478,6 +511,15 @@ export global Form {
     // The system can keep it out of the track of the game.
     in property <bool> voice-separable: true;
     in property <[string]> voice-programs;
+    in-out property <bool> programs-apart: true;
+    in property <bool> programs-separable: true;
+    // 0 own track, 1 together, 2 not recorded
+    in-out property <int> music;
+    in-out property <int> browsers;
+    in-out property <int> other-programs;
+    in property <[ProgramChoice]> own-rules;
+    // Applies at once: program, one of the three, 3 to add it or -1 to forget
+    callback change-rule(string, int);
     in-out property <int> microphone;
     in-out property <bool> noise-reduction;
     // idle | listening | ready

@@ -4,7 +4,7 @@ import { Icons } from "icons.slint";
 import { App, Form, Report, SpaceRow } from "state.slint";
 import { Txt, Icon, Press, Btn, Seg, Select, PlacePicker, IconBtn, Switch, Field, Row, Head, Note } from "widgets.slint";
 import { SideItem } from "library.slint";
-import { Amount, GameRow, ProgramPicker } from "rows.slint";
+import { Amount, GameRow, ProgramPicker, RuleRow, RuleSeg } from "rows.slint";
 import { SecondSection } from "second.slint";
 import { AccountSection } from "account.slint";
 import { ReportSection, ReportPreview } from "report.slint";
@@ -337,6 +337,8 @@ export component SettingsPanel inherits Rectangle {
 }
 
 export component SettingsView inherits Rectangle {
+    // Everything is recorded, and the system can say whose sound it is.
+    property <bool> programs-can: Form.game-audio == 0 && Form.voice != 1 && Form.programs-separable;
     property <bool> preview: Form.section == "help" && Report.shown != "";
     if root.preview: ReportPreview {
         width: 100%;
@@ -553,6 +555,44 @@ export component SettingsView inherits Rectangle {
                     }
                 }
                 Row {
+                    title: @tr("Programs on separate tracks");
+                    text: Form.game-audio != 0 ? @tr("Only with “Whole system”. “Game only” never records other programs.") : Form.voice == 1 ? @tr("Not with the voice chat in the game sound.") : !Form.programs-separable ? @tr("This system cannot separate programs, so all of them are in one track.") + " " + Form.game-audio-needs : Form.programs-apart ? @tr("Every program is recorded. The game, each browser, music and others get their own tracks.") : @tr("Every program is recorded in one track. Only the voice chat is separate.");
+                    Switch {
+                        enabled: root.programs-can;
+                        opacity: self.enabled ? 1 : 0.45;
+                        label: @tr("Programs on separate tracks");
+                        on <=> Form.programs-apart;
+                        toggled => { Form.changed(); }
+                    }
+                }
+                if root.programs-can && Form.programs-apart: VerticalLayout {
+                    Row {
+                        title: @tr("Music players");
+                        text: @tr("“Together” is one track for all programs with this choice. “Off” is not recorded at all.");
+                        RuleSeg {
+                            title: @tr("Music players");
+                            index <=> Form.music;
+                            picked => { Form.changed(); }
+                        }
+                    }
+                    Row {
+                        title: @tr("Browsers");
+                        RuleSeg {
+                            title: @tr("Browsers");
+                            index <=> Form.browsers;
+                            picked => { Form.changed(); }
+                        }
+                    }
+                    Row {
+                        title: @tr("Other programs");
+                        RuleSeg {
+                            title: @tr("Other programs");
+                            index <=> Form.other-programs;
+                            picked => { Form.changed(); }
+                        }
+                    }
+                }
+                Row {
                     title: @tr("Microphone");
                     text: @tr("Recorded on its own track, so you can set its volume in the editor.");
                     Select {
@@ -596,7 +636,7 @@ export component SettingsView inherits Rectangle {
                 }
                 Row {
                     title: @tr("One track in the file");
-                    text: @tr("Mixes the game, the voice chat and the microphone when saving. They cannot be separated later.");
+                    text: @tr("Mixes all tracks when saving. They cannot be separated later.");
                     Switch {
                         label: @tr("One track in the file");
                         on <=> Form.mix;
@@ -618,6 +658,20 @@ export component SettingsView inherits Rectangle {
                 ProgramPicker {
                     empty: @tr("No new programs were found. Open the window of the voice chat program and try again.");
                     picked(name) => { Form.change-game("voice", name); }
+                }
+                if root.programs-can && Form.programs-apart: VerticalLayout {
+                    padding-top: 14px;
+                    Head { text: @tr("Programs with their own choice"); }
+                    Rectangle { height: 6px; }
+                    Note { text: @tr("The choices above do not apply to them. Changes to this list work at once."); }
+                    for own in Form.own-rules: RuleRow { item: own; }
+                    Rectangle { height: 10px; }
+                    ProgramPicker {
+                        purpose: "rule";
+                        found: Form.running;
+                        empty: @tr("No programs were found.");
+                        picked(name) => { Form.change-rule(name, 3); }
+                    }
                 }
                 Rectangle { height: 14px; }
                 Head { text: @tr("Save sound"); }

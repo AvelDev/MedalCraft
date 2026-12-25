@@ -628,9 +628,6 @@ msgstr "麥克風測試"
 msgid "One track in the file"
 msgstr "檔案中只保留一條音軌"
 
-msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
-msgstr "儲存時混合遊戲、語音聊天和麥克風的聲音。之後無法再分開。"
-
 msgid "Voice chat programs"
 msgstr "語音聊天程式"
 
@@ -1695,3 +1692,99 @@ msgstr "這個剪輯不需損失畫質即可符合上限。"
 
 msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
 msgstr "這個剪輯長 {length}。{limit} MB 時，畫面清晰的最長時間為 {longest}。請縮短剪輯或選擇更大的上限。"
+
+msgid "Music"
+msgstr "音樂"
+
+msgid "Browser"
+msgstr "瀏覽器"
+
+msgid "Browser #{number}"
+msgstr "瀏覽器 #{number}"
+
+msgid "Other programs"
+msgstr "其他程式"
+
+msgid "Several programs"
+msgstr "多個程式"
+
+msgid "Program {number}"
+msgstr "程式 {number}"
+
+msgctxt "heard"
+msgid "music"
+msgstr "音樂"
+
+msgctxt "heard"
+msgid "browser"
+msgstr "瀏覽器"
+
+msgctxt "heard"
+msgid "other programs"
+msgstr "其他程式"
+
+msgid "Show every program"
+msgstr "顯示每個程式"
+
+msgid "Show the short list"
+msgstr "顯示簡短清單"
+
+msgid "This clip has a link. Change its sound in the editor."
+msgstr "此剪輯有連結。請在編輯器中變更它的聲音。"
+
+msgid "Programs on separate tracks"
+msgstr "程式使用個別音軌"
+
+msgid "Only with “Whole system”. “Game only” never records other programs."
+msgstr "僅適用於「整個系統」。「僅遊戲」絕不會錄製其他程式。"
+
+msgid "Not with the voice chat in the game sound."
+msgstr "語音聊天在遊戲聲音中時無法使用。"
+
+msgid "This system cannot separate programs, so all of them are in one track."
+msgstr "此系統無法分開各個程式，因此它們都在一條音軌中。"
+
+msgid "Every program is recorded. The game, each browser, music and others get their own tracks."
+msgstr "錄製所有程式的聲音。遊戲、每個瀏覽器、音樂和其他程式各有自己的音軌。"
+
+msgid "Every program is recorded in one track. Only the voice chat is separate."
+msgstr "所有程式的聲音錄在一條音軌中。只有語音聊天是分開的。"
+
+msgid "Music players"
+msgstr "音樂播放器"
+
+msgid "“Together” is one track for all programs with this choice. “Off” is not recorded at all."
+msgstr "「合併」表示選擇此項的所有程式共用一條音軌。「關閉」則完全不錄製。"
+
+msgid "Browsers"
+msgstr "瀏覽器"
+
+msgctxt "program"
+msgid "Separate"
+msgstr "分開"
+
+msgctxt "program"
+msgid "Together"
+msgstr "合併"
+
+msgctxt "program"
+msgid "Off"
+msgstr "關閉"
+
+msgid "Mixes all tracks when saving. They cannot be separated later."
+msgstr "儲存時混合所有音軌。之後無法再分開。"
+
+msgid "Programs with their own choice"
+msgstr "個別設定的程式"
+
+msgid "The choices above do not apply to them. Changes to this list work at once."
+msgstr "上面的選項不適用於這些程式。此清單的變更會立即生效。"
+
+msgid "No programs were found."
+msgstr "沒有找到程式。"
+
+msgid "These programs share one track, because one of them started the other: {programs}."
+msgstr "這些程式共用一條音軌，因為其中一個啟動了另一個：{programs}。"
+
+msgid "A part of the sound of the computer is not in any track."
+msgstr "電腦的部分聲音不在任何音軌中。"

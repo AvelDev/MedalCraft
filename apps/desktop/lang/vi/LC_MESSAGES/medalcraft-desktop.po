@@ -628,9 +628,6 @@ msgstr "Kiểm tra micrô"
 msgid "One track in the file"
 msgstr "Một rãnh âm thanh trong tệp"
 
-msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
-msgstr "Trộn trò chơi, trò chuyện thoại và micrô khi lưu. Sau đó không thể tách chúng ra nữa."
-
 msgid "Voice chat programs"
 msgstr "Chương trình trò chuyện thoại"
 
@@ -1695,3 +1692,99 @@ msgstr "Clip này nằm trong giới hạn mà không giảm chất lượng."
 
 msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
 msgstr "Clip này dài {length}. Với {limit} MB, hình ảnh rõ nét tối đa {longest}. Hãy cắt ngắn clip hoặc chọn giới hạn lớn hơn."
+
+msgid "Music"
+msgstr "Nhạc"
+
+msgid "Browser"
+msgstr "Trình duyệt"
+
+msgid "Browser #{number}"
+msgstr "Trình duyệt #{number}"
+
+msgid "Other programs"
+msgstr "Chương trình khác"
+
+msgid "Several programs"
+msgstr "Nhiều chương trình"
+
+msgid "Program {number}"
+msgstr "Chương trình {number}"
+
+msgctxt "heard"
+msgid "music"
+msgstr "nhạc"
+
+msgctxt "heard"
+msgid "browser"
+msgstr "trình duyệt"
+
+msgctxt "heard"
+msgid "other programs"
+msgstr "chương trình khác"
+
+msgid "Show every program"
+msgstr "Hiện từng chương trình"
+
+msgid "Show the short list"
+msgstr "Hiện danh sách ngắn"
+
+msgid "This clip has a link. Change its sound in the editor."
+msgstr "Clip này có liên kết. Hãy đổi âm thanh của nó trong trình chỉnh sửa."
+
+msgid "Programs on separate tracks"
+msgstr "Chương trình ở rãnh riêng"
+
+msgid "Only with “Whole system”. “Game only” never records other programs."
+msgstr "Chỉ với “Toàn hệ thống”. “Chỉ trò chơi” không bao giờ ghi chương trình khác."
+
+msgid "Not with the voice chat in the game sound."
+msgstr "Không dùng được khi trò chuyện thoại nằm trong âm thanh trò chơi."
+
+msgid "This system cannot separate programs, so all of them are in one track."
+msgstr "Hệ thống này không thể tách các chương trình, nên tất cả nằm trong một rãnh."
+
+msgid "Every program is recorded. The game, each browser, music and others get their own tracks."
+msgstr "Âm thanh của mọi chương trình đều được ghi. Trò chơi, từng trình duyệt, nhạc và các chương trình khác có rãnh riêng."
+
+msgid "Every program is recorded in one track. Only the voice chat is separate."
+msgstr "Âm thanh của mọi chương trình được ghi vào một rãnh. Chỉ trò chuyện thoại là riêng."
+
+msgid "Music players"
+msgstr "Trình phát nhạc"
+
+msgid "“Together” is one track for all programs with this choice. “Off” is not recorded at all."
+msgstr "“Chung” là một rãnh cho mọi chương trình có lựa chọn này. “Tắt” thì hoàn toàn không ghi."
+
+msgid "Browsers"
+msgstr "Trình duyệt"
+
+msgctxt "program"
+msgid "Separate"
+msgstr "Riêng"
+
+msgctxt "program"
+msgid "Together"
+msgstr "Chung"
+
+msgctxt "program"
+msgid "Off"
+msgstr "Tắt"
+
+msgid "Mixes all tracks when saving. They cannot be separated later."
+msgstr "Trộn mọi rãnh khi lưu. Sau đó không thể tách chúng ra nữa."
+
+msgid "Programs with their own choice"
+msgstr "Chương trình có lựa chọn riêng"
+
+msgid "The choices above do not apply to them. Changes to this list work at once."
+msgstr "Các lựa chọn ở trên không áp dụng cho chúng. Thay đổi trong danh sách này có hiệu lực ngay."
+
+msgid "No programs were found."
+msgstr "Không tìm thấy chương trình nào."
+
+msgid "These programs share one track, because one of them started the other: {programs}."
+msgstr "Các chương trình này dùng chung một rãnh vì chương trình này đã mở chương trình kia: {programs}."
+
+msgid "A part of the sound of the computer is not in any track."
+msgstr "Một phần âm thanh của máy tính không nằm trong rãnh nào."

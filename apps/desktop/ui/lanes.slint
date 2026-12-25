@@ -1,0 +1,87 @@
+// Lanes of sound: shared by the editor and the player.
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Mix, AudioLane } from "state.slint";
+import { Txt, Btn, IconBtn, Slide } from "widgets.slint";
+
+export global Sounds {
+    // Where the program has no icon of its own
+    public pure function icon(kind: int) -> image {
+        return kind == 0 ? Icons.gamepad-2 : kind == 1 ? Icons.message-circle : kind == 2 ? Icons.mic : kind == 3 ? Icons.music : kind == 4 ? Icons.globe : Icons.layout-grid;
+    }
+    public pure function percent(volume: float) -> string {
+        return volume == 0 ? @tr("silence") : round(volume) + "%";
+    }
+}
+
+// Between the short list and every program.
+export component LaneView inherits Btn {
+    small: true;
+    text: Mix.every-program ? @tr("Show the short list") : @tr("Show every program");
+    clicked => { Mix.switch-view(); }
+}
+
+export component Lane inherits Rectangle {
+    in-out property <AudioLane> item;
+    in property <int> index;
+    // For a screen reader and the tips: "Browser #1, Google Chrome"
+    property <string> full: item.detail == "" || item.detail == item.name ? item.name : item.name + ", " + item.detail;
+    out property <bool> focused: mute.focused || slide.focused || only.focused;
+    height: 46px;
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 6px;
+        spacing: 6px;
+        VerticalLayout {
+            alignment: center;
+            mute := IconBtn {
+                size: 30px;
+                icon-size: 16px;
+                icon: root.item.quiet ? Icons.volume-x : root.item.has-icon ? Icons.none : Mix.lanes.length == 1 ? Icons.volume-2 : Sounds.icon(root.item.kind);
+                tip: root.item.muted ? @tr("Unmute: {}", root.full) : @tr("Mute: {}", root.full);
+                clicked => { Mix.mute(root.index); }
+                if root.item.has-icon && !root.item.quiet: Image {
+                    width: 20px;
+                    height: 20px;
+                    source: root.item.icon;
+                    image-fit: contain;
+                    image-rendering: smooth;
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Txt {
+                text: root.item.name;
+                font-size: 12.5px;
+                color: root.item.quiet ? T.tx3 : T.tx;
+            }
+            slide := Slide {
+                label: @tr("Volume: {}", root.full);
+                maximum: 150;
+                step: 5;
+                value <=> root.item.volume;
+                height: 18px;
+                moved => { Mix.touch(); }
+                released => { Mix.commit(); }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            only := IconBtn {
+                visible: Mix.lanes.length > 1;
+                tab-stop: Mix.lanes.length > 1;
+                size: 30px;
+                icon-size: 16px;
+                icon: Icons.headphones;
+                checkable: true;
+                accessible-role: checkbox;
+                checked: root.item.only;
+                tint: self.checked ? T.pri-tx : T.tx2;
+                tip: @tr("Only this track: {}", root.full);
+                clicked => { Mix.only(root.index); }
+            }
+        }
+    }
+}

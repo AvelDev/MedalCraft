@@ -1,6 +1,6 @@
 //! Settings screen: form values, hotkey capture, device probe and the Google account.
 use super::{
-    App, Form, Gui, Lib, MainWindow, ONLINE, Place, Question, Share, SpaceRow,
+    App, Form, Gui, Lib, MainWindow, ONLINE, Place, ProgramChoice, Question, Share, SpaceRow,
     lang::{self, tr},
     model, post, second,
     shelf::{self, Sort},
@@ -206,6 +206,10 @@ impl Gui {
         f.set_trash_days(v.trash_days);
         f.set_game_audio(v.game_audio);
         f.set_voice(v.voice);
+        f.set_programs_apart(v.programs_apart);
+        f.set_music(v.music);
+        f.set_browsers(v.browsers);
+        f.set_other_programs(v.other_programs);
         f.set_microphone(v.microphone);
         f.set_noise_reduction(v.noise_reduction);
         f.set_mix(v.mix_audio);
@@ -358,6 +362,10 @@ impl Gui {
             trash_days: f.get_trash_days(),
             game_audio: f.get_game_audio(),
             voice: f.get_voice(),
+            programs_apart: f.get_programs_apart(),
+            music: f.get_music(),
+            browsers: f.get_browsers(),
+            other_programs: f.get_other_programs(),
             microphone: f.get_microphone(),
             noise_reduction: f.get_noise_reduction(),
             mix_audio: f.get_mix(),
@@ -601,6 +609,35 @@ impl Gui {
         f.set_ignored_games(names(&self.settings.detection.ignored));
         f.set_unsure_games(names(&self.settings.detection.unsure));
         f.set_voice_programs(names(&self.settings.audio.voice_programs));
+        let own = self.settings.audio.programs.own.iter();
+        let own = own.map(|(file, rule)| ProgramChoice {
+            file: file.into(),
+            rule: form::RULES.iter().position(|r| r == rule).unwrap_or(0) as i32,
+        });
+        f.set_own_rules(model(own.collect()));
+    }
+
+    /// Saved and applied at once. `rule` is a place in `RULES`, the number after them adds the
+    /// program to the list, and -1 is as its kind.
+    fn change_rule(&mut self, file: &str, rule: i32) {
+        let mut updated = self.settings.clone();
+        let mut own = updated.audio.programs.own.keys();
+        let rule = match usize::try_from(rule) {
+            Ok(i) if i < form::RULES.len() => Some(form::RULES[i]),
+            Ok(_) if own.any(|f| f.eq_ignore_ascii_case(file)) => return,
+            Ok(_) => Some(form::RULES[0]),
+            Err(_) => None,
+        };
+        updated.audio.programs.set_own(file, rule);
+        if let Err(e) = settings_io::save(&self.config_path, &updated) {
+            let text = tr!("Not saved: {why}", why = text::translate(&e.to_string()));
+            self.problem(&text);
+            return;
+        }
+        self.settings = updated.clone();
+        self.send(Command::ReloadSettings(Box::new(updated)));
+        self.show_games();
+        self.toast("ok", tr!("Settings saved."), None);
     }
 
     /// Saved and applied at once; other changes in the form keep waiting.
@@ -889,6 +926,7 @@ pub fn connect(ui: &MainWindow) {
         });
     });
     f.on_change_game(|action, file| with(|g| g.change_game(&action, &file)));
+    f.on_change_rule(|file, rule| with(|g| g.change_rule(&file, rule)));
     f.on_pick_language(|index| with(|g| g.choose_language(index)));
     f.on_try_sound(|| {
         with(|g| {
@@ -921,6 +959,8 @@ pub fn probe(settings: Settings) {
             g.probe = Some(Arc::new(report.clone()));
             g.ui.global::<Form>()
                 .set_voice_separable(report.voice_apart);
+            g.ui.global::<Form>()
+                .set_programs_separable(report.programs_apart);
             g.displays = displays.max(1);
             g.microphones = report.microphones;
             g.show_probe();

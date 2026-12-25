@@ -628,9 +628,6 @@ msgstr "Pagsubok ng mikropono"
 msgid "One track in the file"
 msgstr "Isang track sa file"
 
-msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
-msgstr "Pinaghahalo ang laro, voice chat at mikropono sa pag-save. Hindi na mapaghihiwalay ang mga ito pagkatapos."
-
 msgid "Voice chat programs"
 msgstr "Mga program para sa voice chat"
 
@@ -1700,3 +1697,99 @@ msgstr "Kasya ang clip na ito sa limitasyon nang walang nawawalang kalidad."
 
 msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
 msgstr "{length} ang haba ng clip na ito. Sa {limit} MB, malinaw ang larawan hanggang {longest}. Paikliin ang clip o pumili ng mas malaking limitasyon."
+
+msgid "Music"
+msgstr "Musika"
+
+msgid "Browser"
+msgstr "Browser"
+
+msgid "Browser #{number}"
+msgstr "Browser #{number}"
+
+msgid "Other programs"
+msgstr "Ibang program"
+
+msgid "Several programs"
+msgstr "Ilang program"
+
+msgid "Program {number}"
+msgstr "Program {number}"
+
+msgctxt "heard"
+msgid "music"
+msgstr "musika"
+
+msgctxt "heard"
+msgid "browser"
+msgstr "browser"
+
+msgctxt "heard"
+msgid "other programs"
+msgstr "ibang program"
+
+msgid "Show every program"
+msgstr "Ipakita ang bawat program"
+
+msgid "Show the short list"
+msgstr "Ipakita ang maikling listahan"
+
+msgid "This clip has a link. Change its sound in the editor."
+msgstr "May link ang clip na ito. Baguhin ang tunog nito sa editor."
+
+msgid "Programs on separate tracks"
+msgstr "Mga program sa hiwalay na track"
+
+msgid "Only with “Whole system”. “Game only” never records other programs."
+msgstr "Sa “Buong system” lang. Hindi kailanman nagre-record ng ibang program ang “Laro lang”."
+
+msgid "Not with the voice chat in the game sound."
+msgstr "Hindi puwede kapag nasa tunog ng laro ang voice chat."
+
+msgid "This system cannot separate programs, so all of them are in one track."
+msgstr "Hindi mapaghihiwalay ng system na ito ang mga program, kaya nasa iisang track ang lahat."
+
+msgid "Every program is recorded. The game, each browser, music and others get their own tracks."
+msgstr "Nire-record ang tunog ng lahat ng program. May sariling track ang laro, bawat browser, musika at iba pa."
+
+msgid "Every program is recorded in one track. Only the voice chat is separate."
+msgstr "Nire-record ang tunog ng lahat ng program sa iisang track. Ang voice chat lang ang nakahiwalay."
+
+msgid "Music players"
+msgstr "Mga music player"
+
+msgid "“Together” is one track for all programs with this choice. “Off” is not recorded at all."
+msgstr "Ang “Magkasama” ay iisang track para sa lahat ng program na may ganitong pili. Hindi nire-record ang “Naka-off”."
+
+msgid "Browsers"
+msgstr "Mga browser"
+
+msgctxt "program"
+msgid "Separate"
+msgstr "Nakahiwalay"
+
+msgctxt "program"
+msgid "Together"
+msgstr "Magkasama"
+
+msgctxt "program"
+msgid "Off"
+msgstr "Naka-off"
+
+msgid "Mixes all tracks when saving. They cannot be separated later."
+msgstr "Pinaghahalo ang lahat ng track sa pag-save. Hindi na mapaghihiwalay ang mga ito pagkatapos."
+
+msgid "Programs with their own choice"
+msgstr "Mga program na may sariling pili"
+
+msgid "The choices above do not apply to them. Changes to this list work at once."
+msgstr "Hindi saklaw ng mga pili sa itaas ang mga ito. Agad na gumagana ang mga pagbabago sa listahang ito."
+
+msgid "No programs were found."
+msgstr "Walang nakitang program."
+
+msgid "These programs share one track, because one of them started the other: {programs}."
+msgstr "Iisang track ang gamit ng mga program na ito dahil binuksan ng isa ang isa pa: {programs}."
+
+msgid "A part of the sound of the computer is not in any track."
+msgstr "Wala sa anumang track ang bahagi ng tunog ng computer."

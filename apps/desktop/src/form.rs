@@ -1,8 +1,9 @@
 //! Mapping between `Settings` and the settings form (indices of combo boxes etc.).
 //! Pure code so it is unit-tested without building the GUI.
 use medalcraft_core::config::{
-    AudioSettings, CloseAction, CodecChoice, EncoderChoice, GameAudio, OverlayPlace, SIZE_RANGE,
-    SIZES, SaveScreens, SecondChoice, SecondGame, Settings, TargetMode, Trigger, VoiceAudio,
+    AudioSettings, CloseAction, CodecChoice, EncoderChoice, GameAudio, OverlayPlace, ProgramRule,
+    SIZE_RANGE, SIZES, SaveScreens, SecondChoice, SecondGame, Settings, TargetMode, Trigger,
+    VoiceAudio,
 };
 use std::path::PathBuf;
 
@@ -46,6 +47,11 @@ pub struct FormValues {
     pub game_audio: i32,
     /// 0 own track, 1 with the game, 2 left out
     pub voice: i32,
+    pub programs_apart: bool,
+    /// Places in `RULES`
+    pub music: i32,
+    pub browsers: i32,
+    pub other_programs: i32,
     pub microphone: i32,
     pub noise_reduction: bool,
     pub mix_audio: bool,
@@ -160,6 +166,13 @@ fn voice(s: &AudioSettings) -> i32 {
     }
 }
 
+/// What can happen with the sound of a program, as in the lists of the settings.
+pub const RULES: [ProgramRule; 3] = [
+    ProgramRule::Separate,
+    ProgramRule::Together,
+    ProgramRule::Off,
+];
+
 fn clamp_i32(v: u32) -> i32 {
     i32::try_from(v).unwrap_or(i32::MAX)
 }
@@ -241,6 +254,10 @@ pub fn from_settings(
             &s.audio.game_audio,
         ),
         voice: voice(&s.audio),
+        programs_apart: s.audio.programs.separate,
+        music: index_of(&RULES, &s.audio.programs.music),
+        browsers: index_of(&RULES, &s.audio.programs.browsers),
+        other_programs: index_of(&RULES, &s.audio.programs.others),
         microphone,
         noise_reduction: s.audio.noise_reduction,
         mix_audio: s.clips.mix_audio_on_export,
@@ -342,6 +359,11 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
             VoiceAudio::Auto,
         );
     }
+    let programs = &mut s.audio.programs;
+    programs.separate = f.programs_apart;
+    programs.music = pick(&RULES, f.music, programs.music);
+    programs.browsers = pick(&RULES, f.browsers, programs.browsers);
+    programs.others = pick(&RULES, f.other_programs, programs.others);
     s.audio.microphone = match f.microphone {
         0 => "off".into(),
         1 => "default".into(),
@@ -402,6 +424,9 @@ mod tests {
         s.audio.microphone = "{id-2}".into();
         s.audio.noise_reduction = true;
         s.audio.voice_audio = VoiceAudio::Separate;
+        s.audio.programs.separate = false;
+        s.audio.programs.music = ProgramRule::Off;
+        s.audio.programs.browsers = ProgramRule::Together;
         s.community.server = "https://example.com/v1".into();
         s.community.project = "medalcraft".into();
         s.ui.community_preview = false;

@@ -11,6 +11,7 @@ mod fit;
 mod frame;
 mod friends;
 mod gif;
+mod lanes;
 mod lang;
 mod limiter;
 mod marks;
@@ -348,6 +349,7 @@ struct Gui {
     at: usize,
     viewer: Viewer,
     editing: Option<Editing>,
+    lanes: lanes::Lanes,
     community: demo::Community,
     account: account::Session,
     friends: friends::Friends,
@@ -1181,6 +1183,7 @@ impl Gui {
         player.set_error(SharedString::default());
         player.set_playing(false);
         player.set_position(0.0);
+        self.ui.global::<Mix>().set_tracks(0);
     }
 
     fn open_player(&mut self, id: &str) {
@@ -1251,7 +1254,11 @@ impl Gui {
         match signal {
             Signal::Loaded { info: Err(e), .. } => player.set_error(e.into()),
             Signal::Loaded { info: Ok(_), .. } => {
-                self.start_editing();
+                if self.editing.is_some() {
+                    self.start_editing();
+                } else {
+                    self.show_player_lanes();
+                }
                 self.refresh_open_clip();
             }
             Signal::Frame { picture, .. } => {
@@ -2329,6 +2336,7 @@ fn connect(ui: &MainWindow) {
     demo.on_comment(|t| with(|g| g.community.comment(&g.ui, &t)));
 
     editor::connect(ui);
+    lanes::connect(ui);
     fit::connect(ui);
     gif::connect(ui);
     marks::connect(ui);
@@ -2554,6 +2562,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         at: 0,
         viewer,
         editing: None,
+        lanes: lanes::Lanes::default(),
         later: HashSet::new(),
         toasts,
         next_toast: 0,

@@ -628,9 +628,6 @@ msgstr "Microfoontest"
 msgid "One track in the file"
 msgstr "Eén spoor in het bestand"
 
-msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
-msgstr "Mengt het spel, de voicechat en de microfoon bij het opslaan. Later zijn ze niet meer te scheiden."
-
 msgid "Voice chat programs"
 msgstr "Voicechatprogramma’s"
 
@@ -1700,3 +1697,99 @@ msgstr "Deze clip past zonder kwaliteitsverlies binnen de limiet."
 
 msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
 msgstr "Deze clip duurt {length}. Met {limit} MB is het beeld scherp tot {longest}. Kort de clip in of kies een hogere limiet."
+
+msgid "Music"
+msgstr "Muziek"
+
+msgid "Browser"
+msgstr "Browser"
+
+msgid "Browser #{number}"
+msgstr "Browser #{number}"
+
+msgid "Other programs"
+msgstr "Andere programma’s"
+
+msgid "Several programs"
+msgstr "Meerdere programma’s"
+
+msgid "Program {number}"
+msgstr "Programma {number}"
+
+msgctxt "heard"
+msgid "music"
+msgstr "muziek"
+
+msgctxt "heard"
+msgid "browser"
+msgstr "browser"
+
+msgctxt "heard"
+msgid "other programs"
+msgstr "andere programma’s"
+
+msgid "Show every program"
+msgstr "Elk programma tonen"
+
+msgid "Show the short list"
+msgstr "Korte lijst tonen"
+
+msgid "This clip has a link. Change its sound in the editor."
+msgstr "Deze clip heeft een link. Wijzig het geluid in de editor."
+
+msgid "Programs on separate tracks"
+msgstr "Programma’s op aparte sporen"
+
+msgid "Only with “Whole system”. “Game only” never records other programs."
+msgstr "Alleen met “Hele systeem”. “Alleen spel” neemt nooit andere programma’s op."
+
+msgid "Not with the voice chat in the game sound."
+msgstr "Niet met de voicechat in het spelgeluid."
+
+msgid "This system cannot separate programs, so all of them are in one track."
+msgstr "Dit systeem kan programma’s niet scheiden, dus staan ze allemaal op één spoor."
+
+msgid "Every program is recorded. The game, each browser, music and others get their own tracks."
+msgstr "Alle programma’s worden opgenomen. Het spel, elke browser, muziek en andere krijgen een eigen spoor."
+
+msgid "Every program is recorded in one track. Only the voice chat is separate."
+msgstr "Alle programma’s worden op één spoor opgenomen. Alleen de voicechat is apart."
+
+msgid "Music players"
+msgstr "Muziekspelers"
+
+msgid "“Together” is one track for all programs with this choice. “Off” is not recorded at all."
+msgstr "“Samen” is één spoor voor alle programma’s met deze keuze. “Uit” wordt helemaal niet opgenomen."
+
+msgid "Browsers"
+msgstr "Browsers"
+
+msgctxt "program"
+msgid "Separate"
+msgstr "Apart"
+
+msgctxt "program"
+msgid "Together"
+msgstr "Samen"
+
+msgctxt "program"
+msgid "Off"
+msgstr "Uit"
+
+msgid "Mixes all tracks when saving. They cannot be separated later."
+msgstr "Mengt alle sporen bij het opslaan. Later zijn ze niet meer te scheiden."
+
+msgid "Programs with their own choice"
+msgstr "Programma’s met een eigen keuze"
+
+msgid "The choices above do not apply to them. Changes to this list work at once."
+msgstr "De keuzes hierboven gelten niet voor deze programma’s. Wijzigingen in deze lijst werken meteen."
+
+msgid "No programs were found."
+msgstr "Geen programma’s gevonden."
+
+msgid "These programs share one track, because one of them started the other: {programs}."
+msgstr "Deze programma’s delen één spoor, omdat het ene het andere heeft gestart: {programs}."
+
+msgid "A part of the sound of the computer is not in any track."
+msgstr "Een deel van het geluid van de computer staat op geen enkel spoor."

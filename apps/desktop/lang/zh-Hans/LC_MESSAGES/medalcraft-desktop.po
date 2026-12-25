@@ -628,9 +628,6 @@ msgstr "麦克风测试"
 msgid "One track in the file"
 msgstr "文件中只保留一条音轨"
 
-msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
-msgstr "保存时混合游戏、语音聊天和麦克风的声音。之后无法再分开。"
-
 msgid "Voice chat programs"
 msgstr "语音聊天程序"
 
@@ -1695,3 +1692,99 @@ msgstr "此剪辑无需损失画质即可符合上限。"
 
 msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
 msgstr "此剪辑长 {length}。{limit} MB 时，画面清晰的最长时长为 {longest}。请缩短剪辑或选择更大的上限。"
+
+msgid "Music"
+msgstr "音乐"
+
+msgid "Browser"
+msgstr "浏览器"
+
+msgid "Browser #{number}"
+msgstr "浏览器 #{number}"
+
+msgid "Other programs"
+msgstr "其他程序"
+
+msgid "Several programs"
+msgstr "多个程序"
+
+msgid "Program {number}"
+msgstr "程序 {number}"
+
+msgctxt "heard"
+msgid "music"
+msgstr "音乐"
+
+msgctxt "heard"
+msgid "browser"
+msgstr "浏览器"
+
+msgctxt "heard"
+msgid "other programs"
+msgstr "其他程序"
+
+msgid "Show every program"
+msgstr "显示每个程序"
+
+msgid "Show the short list"
+msgstr "显示简短列表"
+
+msgid "This clip has a link. Change its sound in the editor."
+msgstr "此剪辑有链接。请在编辑器中更改它的声音。"
+
+msgid "Programs on separate tracks"
+msgstr "程序使用单独音轨"
+
+msgid "Only with “Whole system”. “Game only” never records other programs."
+msgstr "仅适用于“整个系统”。“仅游戏”绝不会录制其他程序。"
+
+msgid "Not with the voice chat in the game sound."
+msgstr "语音聊天在游戏声音中时不可用。"
+
+msgid "This system cannot separate programs, so all of them are in one track."
+msgstr "此系统无法分开各个程序，因此它们都在一条音轨中。"
+
+msgid "Every program is recorded. The game, each browser, music and others get their own tracks."
+msgstr "录制所有程序的声音。游戏、每个浏览器、音乐和其他程序各有自己的音轨。"
+
+msgid "Every program is recorded in one track. Only the voice chat is separate."
+msgstr "所有程序的声音录在一条音轨中。只有语音聊天是单独的。"
+
+msgid "Music players"
+msgstr "音乐播放器"
+
+msgid "“Together” is one track for all programs with this choice. “Off” is not recorded at all."
+msgstr "“合并”表示选择此项的所有程序共用一条音轨。“关闭”则完全不录制。"
+
+msgid "Browsers"
+msgstr "浏览器"
+
+msgctxt "program"
+msgid "Separate"
+msgstr "单独"
+
+msgctxt "program"
+msgid "Together"
+msgstr "合并"
+
+msgctxt "program"
+msgid "Off"
+msgstr "关闭"
+
+msgid "Mixes all tracks when saving. They cannot be separated later."
+msgstr "保存时混合所有音轨。之后无法再分开。"
+
+msgid "Programs with their own choice"
+msgstr "单独设置的程序"
+
+msgid "The choices above do not apply to them. Changes to this list work at once."
+msgstr "上面的选项不适用于这些程序。此列表的更改立即生效。"
+
+msgid "No programs were found."
+msgstr "没有找到程序。"
+
+msgid "These programs share one track, because one of them started the other: {programs}."
+msgstr "这些程序共用一条音轨，因为其中一个启动了另一个：{programs}。"
+
+msgid "A part of the sound of the computer is not in any track."
+msgstr "电脑的部分声音不在任何音轨中。"

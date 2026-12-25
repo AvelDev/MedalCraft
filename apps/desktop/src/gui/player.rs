@@ -1119,44 +1119,28 @@ mod tests {
         assert!(output.tone(at(2.0), at(2.8), 880.0) < 0.002, "muted track");
     }
 
-    /// Three loud tracks of different noise, with parts and a cut: what is heard here is
-    /// what the finished file has.
-    #[test]
-    fn the_preview_sounds_like_the_finished_file() {
-        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
-            eprintln!("skipped: no ffmpeg");
-            return;
-        };
+    /// Loud tracks of different noise: how far what is heard here is from what the finished
+    /// file has, in dB.
+    fn difference_from_the_file(ffmpeg: Ffmpeg, titles: &[&str], edit: ClipEdit) -> f32 {
         let dir = tempfile::tempdir().unwrap();
         let (path, made) = (dir.path().join("in.mp4"), dir.path().join("out.mp4"));
-        let noise = "-f lavfi -i anoisesrc=d=5:r=48000:a=0.5:c=brown:seed=";
-        let command = format!(
-            "-loglevel error -y -f lavfi -i testsrc2=s=320x180:r=30:d=5 {noise}1 {noise}2 {noise}3 \
-             -map 0 -map 1 -map 2 -map 3 -af aformat=channel_layouts=stereo \
-             -metadata:s:a:0 handler_name=Gra -metadata:s:a:1 handler_name=Rozmowa \
-             -metadata:s:a:2 handler_name=Mikrofon -c:v mpeg4 -pix_fmt yuv420p -b:a 256k"
-        );
-        let mut args: Vec<OsString> = command.split_whitespace().map(Into::into).collect();
+        let picture = "-loglevel error -y -f lavfi -i testsrc2=s=320x180:r=30:d=5";
+        let mut args: Vec<OsString> = picture.split(' ').map(Into::into).collect();
+        for seed in 1..=titles.len() {
+            let noise = format!("anoisesrc=d=5:r=48000:a=0.5:c=brown:seed={seed}");
+            args.extend(["-f", "lavfi", "-i", &noise].map(Into::into));
+        }
+        for i in 0..=titles.len() {
+            args.extend(["-map".into(), i.to_string().into()]);
+        }
+        for (i, title) in titles.iter().enumerate() {
+            args.push(format!("-metadata:s:a:{i}").into());
+            args.push(format!("handler_name={title}").into());
+        }
+        let coding = "-af aformat=channel_layouts=stereo -c:v mpeg4 -pix_fmt yuv420p -b:a 256k";
+        args.extend(coding.split(' ').map(OsString::from));
         args.push(path.clone().into());
         ffmpeg.run(args).unwrap();
-        let part = |sound, start_ms, end_ms, volume| VolumePart {
-            sound,
-            start_ms,
-            end_ms,
-            volume,
-        };
-        let edit = ClipEdit {
-            start_ms: 500,
-            game_volume: 150,
-            voice_volume: 150,
-            mic_volume: 60,
-            volume_parts: vec![
-                part(Sound::Game, 1000, 2000, 0),
-                part(Sound::Voice, 1500, 2500, 30),
-                part(Sound::Microphone, 3000, 3500, 150),
-            ],
-            ..ClipEdit::whole(5000)
-        };
         let editor = medalcraft_capture::edit::FfmpegClipEditor::new(ffmpeg.clone());
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()
@@ -1223,6 +1207,71 @@ mod tests {
             let difference = 10.0 * (least / energy.max(1e-9)).log10();
             worst = worst.max(difference);
         }
+        worst
+    }
+
+    fn part(sound: Sound, start_ms: u64, end_ms: u64, volume: u16) -> VolumePart {
+        VolumePart {
+            sound,
+            start_ms,
+            end_ms,
+            volume,
+        }
+    }
+
+    #[test]
+    fn the_preview_sounds_like_the_finished_file() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            eprintln!("skipped: no ffmpeg");
+            return;
+        };
+        let edit = ClipEdit {
+            start_ms: 500,
+            game_volume: 150,
+            voice_volume: 150,
+            mic_volume: 60,
+            volume_parts: vec![
+                part(Sound::Game, 1000, 2000, 0),
+                part(Sound::Voice, 1500, 2500, 30),
+                part(Sound::Microphone, 3000, 3500, 150),
+            ],
+            ..ClipEdit::whole(5000)
+        };
+        let titles = ["Gra", "Rozmowa", "Mikrofon"];
+        let worst = difference_from_the_file(ffmpeg, &titles, edit);
+        assert!(worst < -20.0, "{worst} dB");
+    }
+
+    /// The same with as many tracks as a recording can have.
+    #[test]
+    fn the_preview_of_many_programs_sounds_like_the_finished_file() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            eprintln!("skipped: no ffmpeg");
+            return;
+        };
+        let mut titles: Vec<String> = (0..12).map(|n| format!("Inne: P{n} [p{n}.exe]")).collect();
+        titles[0] = "Gra: Hades II [Hades2.exe]".into();
+        titles[3] = "Przeglądarka: Google Chrome [chrome.exe]".into();
+        titles.push("Mikrofon".into());
+        let titles: Vec<&str> = titles.iter().map(String::as_str).collect();
+        let mut edit = ClipEdit {
+            start_ms: 500,
+            volume_parts: vec![
+                part(Sound::Program(3), 1000, 2000, 0),
+                part(Sound::Program(11), 2500, 3500, 150),
+            ],
+            ..ClipEdit::whole(5000)
+        };
+        for n in 0..12 {
+            edit.set_volume(Sound::Program(n), 20 + 5 * u16::from(n));
+        }
+        edit.set_muted(Sound::Program(5), true);
+        let worst = difference_from_the_file(ffmpeg.clone(), &titles, edit.clone());
+        assert!(worst < -20.0, "{worst} dB");
+        // Two programs alone.
+        edit.hear_only(&[Sound::Program(3), Sound::Program(5)]);
+        edit.set_volume(Sound::Program(5), 100);
+        let worst = difference_from_the_file(ffmpeg, &titles, edit);
         assert!(worst < -20.0, "{worst} dB");
     }
 

@@ -628,9 +628,6 @@ msgstr "Mikrofon testi"
 msgid "One track in the file"
 msgstr "Dosyada tek ses parçası"
 
-msgid "Mixes the game, the voice chat and the microphone when saving. They cannot be separated later."
-msgstr "Kaydederken oyunu, sesli sohbeti ve mikrofonu birleştirir. Bunlar sonradan ayrılamaz."
-
 msgid "Voice chat programs"
 msgstr "Sesli sohbet programları"
 
@@ -1700,3 +1697,99 @@ msgstr "Bu klip kalite kaybı olmadan sınıra sığıyor."
 
 msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
 msgstr "Bu klip {length} sürüyor. {limit} MB ile görüntü en fazla {longest} için net olur. Klibi kısaltın veya daha büyük bir sınır seçin."
+
+msgid "Music"
+msgstr "Müzik"
+
+msgid "Browser"
+msgstr "Tarayıcı"
+
+msgid "Browser #{number}"
+msgstr "Tarayıcı #{number}"
+
+msgid "Other programs"
+msgstr "Diğer programlar"
+
+msgid "Several programs"
+msgstr "Birkaç program"
+
+msgid "Program {number}"
+msgstr "Program {number}"
+
+msgctxt "heard"
+msgid "music"
+msgstr "müzik"
+
+msgctxt "heard"
+msgid "browser"
+msgstr "tarayıcı"
+
+msgctxt "heard"
+msgid "other programs"
+msgstr "diğer programlar"
+
+msgid "Show every program"
+msgstr "Her programı göster"
+
+msgid "Show the short list"
+msgstr "Kısa listeyi göster"
+
+msgid "This clip has a link. Change its sound in the editor."
+msgstr "Bu klibin bir bağlantısı var. Sesini düzenleyicide değiştirin."
+
+msgid "Programs on separate tracks"
+msgstr "Programlar ayrı ses parçalarında"
+
+msgid "Only with “Whole system”. “Game only” never records other programs."
+msgstr "Yalnızca “Tüm sistem” ile. “Yalnızca oyun” diğer programları asla kaydetmez."
+
+msgid "Not with the voice chat in the game sound."
+msgstr "Sesli sohbet oyun sesindeyken kullanılamaz."
+
+msgid "This system cannot separate programs, so all of them are in one track."
+msgstr "Bu sistem programları ayıramıyor, bu yüzden hepsi tek ses parçasında."
+
+msgid "Every program is recorded. The game, each browser, music and others get their own tracks."
+msgstr "Tüm programların sesi kaydedilir. Oyun, her tarayıcı, müzik ve diğerleri kendi ses parçasını alır."
+
+msgid "Every program is recorded in one track. Only the voice chat is separate."
+msgstr "Tüm programların sesi tek ses parçasına kaydedilir. Yalnızca sesli sohbet ayrıdır."
+
+msgid "Music players"
+msgstr "Müzik çalarlar"
+
+msgid "“Together” is one track for all programs with this choice. “Off” is not recorded at all."
+msgstr "“Birlikte”, bu seçimi yapan tüm programlar için tek ses parçasıdır. “Kapalı” hiç kaydedilmez."
+
+msgid "Browsers"
+msgstr "Tarayıcılar"
+
+msgctxt "program"
+msgid "Separate"
+msgstr "Ayrı"
+
+msgctxt "program"
+msgid "Together"
+msgstr "Birlikte"
+
+msgctxt "program"
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "Mixes all tracks when saving. They cannot be separated later."
+msgstr "Kaydederken tüm ses parçalarını birleştirir. Bunlar sonradan ayrılamaz."
+
+msgid "Programs with their own choice"
+msgstr "Kendi seçimi olan programlar"
+
+msgid "The choices above do not apply to them. Changes to this list work at once."
+msgstr "Yukarıdaki seçimler bunlar için geçerli değildir. Bu listedeki değişiklikler hemen geçerli olur."
+
+msgid "No programs were found."
+msgstr "Program bulunamadı."
+
+msgid "These programs share one track, because one of them started the other: {programs}."
+msgstr "Biri diğerini başlattığı için bu programlar aynı ses parçasını kullanıyor: {programs}."
+
+msgid "A part of the sound of the computer is not in any track."
+msgstr "Bilgisayar sesinin bir kısmı hiçbir ses parçasında yok."

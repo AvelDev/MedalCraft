@@ -4,7 +4,7 @@ import "../../../assets/fonts/Inter-SemiBold.ttf";
 import "../../../assets/fonts/Inter-Bold.ttf";
 import { T, Tip } from "theme.slint";
 import { Icons } from "icons.slint";
-import { App, Lib, Player, Edit, Form, Demo, Welcome, Account, Friends, Report } from "state.slint";
+import { App, Lib, Player, Edit, Mix, Form, Demo, Welcome, Account, Friends, Report } from "state.slint";
 import { Txt, Icon, Press, Btn, IconBtn, Field, Seg, Switch } from "widgets.slint";
 import { LibraryPanel, LibraryView } from "library.slint";
 import { ClipView } from "player.slint";
@@ -19,7 +19,7 @@ import { Fit, SizeChoice, RememberSize } from "fit.slint";
 import { Marks, AddMark } from "marks.slint";
 import { Gif, GifChoice } from "gif.slint";
 import { RegionPicker } from "second.slint";
-export { RegionPicker, BrokenSettings, Welcome, App, Lib, Player, Edit, Form, Demo, Account, Friends, Report, Icons, Tray, Fit, Marks, Gif }
+export { RegionPicker, BrokenSettings, Welcome, App, Lib, Player, Edit, Mix, Form, Demo, Account, Friends, Report, Icons, Tray, Fit, Marks, Gif }
 
 component RailItem inherits Press {
     in property <image> icon;
@@ -510,7 +510,7 @@ component Dialog inherits PopupWindow {
     property <bool> fits: App.dialog == "fit";
     property <bool> gif: App.dialog == "gif";
     property <bool> named: !root.asks && !root.explains && !root.sounds && !root.fits && !root.gif && App.dialog != "albums";
-    property <int> heard: (Edit.outputs.length > 0 && Edit.outputs[0].on ? 1 : 0) + (Edit.outputs.length > 1 && Edit.outputs[1].on ? 1 : 0) + (Edit.outputs.length > 2 && Edit.outputs[2].on ? 1 : 0);
+    property <int> heard: Edit.outputs-on;
     property <string> problem: (App.dialog == "rename" || App.dialog == "new-album") && App.dialog-text == "" ? "empty" : ((root.sounds || root.fits) && (Fit.too-long || Fit.error != "")) || (root.gif && Gif.error != "") ? "size" : "";
     // The choice of a size is quick with the keyboard: arrows and Enter.
     property <bool> quick: root.sounds || root.fits || root.gif;
@@ -606,7 +606,10 @@ component Dialog inherits PopupWindow {
                         Switch {
                             label: @tr("Track in the new clip: {}", o.name);
                             on: o.on;
-                            toggled => { Edit.outputs[i].on = !o.on; }
+                            toggled => {
+                                Edit.outputs-on += o.on ? -1 : 1;
+                                Edit.outputs[i].on = !o.on;
+                            }
                         }
                     }
                 }

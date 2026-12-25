@@ -1,8 +1,9 @@
 import { ScrollView } from "std-widgets.slint";
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
-import { App, Lib, Player, Edit, TextItem, VolumeItem, AudioLane } from "state.slint";
-import { Txt, Icon, Press, Btn, IconBtn, Slide, Seg, Switch, Field, Empty } from "widgets.slint";
+import { App, Lib, Player, Edit, Mix, TextItem, VolumeItem } from "state.slint";
+import { Txt, Icon, Press, Btn, IconBtn, Slide, Seg, Select, Switch, Field, Empty } from "widgets.slint";
+import { Lane, LaneView, Sounds } from "lanes.slint";
 import { Stage, Volume, ScreenSwitch } from "player.slint";
 import { Marks, MarkFlags, MarkJumps, MarkClip } from "marks.slint";
 import { ClipCard } from "library.slint";
@@ -193,19 +194,6 @@ component RatioTile inherits Press {
     }
 }
 
-// 0 game, 1 conversation, 2 microphone
-global Sounds {
-    public pure function icon(sound: int) -> image {
-        return sound == 0 ? Icons.gamepad-2 : sound == 1 ? Icons.message-circle : Icons.mic;
-    }
-    public pure function name(sound: int) -> string {
-        return sound == 0 ? @tr("Game") : sound == 1 ? @tr("Voice chat") : @tr("Microphone");
-    }
-    public pure function percent(volume: float) -> string {
-        return volume == 0 ? @tr("silence") : round(volume) + "%";
-    }
-}
-
 component PartTool inherits VerticalLayout {
     in-out property <VolumeItem> item;
     spacing: 10px;
@@ -260,15 +248,24 @@ component PartTool inherits VerticalLayout {
 
 component SoundTool inherits VerticalLayout {
     property <bool> marked: Edit.pick-end > Edit.pick-start;
-    property <int> sound: Edit.lane < Edit.lanes.length ? Edit.lanes[Edit.lane].sound : -1;
     spacing: 10px;
     Head { text: @tr("Audio"); }
-    if Edit.lanes.length == 0: Note { text: @tr("This clip has no sound."); }
-    if Edit.lanes.length > 0 && Edit.part < 0: VerticalLayout {
+    if Mix.lanes.length == 0: Note { text: @tr("This clip has no sound."); }
+    if Mix.lanes.length > 0 && Edit.part < 0: VerticalLayout {
         spacing: 10px;
-        if Edit.lanes.length > 1: Seg {
+        if Mix.has-programs: LaneView { }
+        if Mix.lanes.length > 1 && !Mix.has-programs: Seg {
             title: @tr("Track");
-            model: Edit.lanes.length == 2 ? [Edit.lanes[0].name, Edit.lanes[1].name] : [Edit.lanes[0].name, Edit.lanes[1].name, Edit.lanes[2].name];
+            model: Mix.names;
+            index <=> Edit.lane;
+            picked => {
+                Edit.pick-end = Edit.pick-start;
+            }
+        }
+        if Mix.lanes.length > 1 && Mix.has-programs: Select {
+            title: @tr("Track");
+            width: 220px;
+            model: Mix.names;
             index <=> Edit.lane;
             picked => {
                 Edit.pick-end = Edit.pick-start;
@@ -294,8 +291,8 @@ component SoundTool inherits VerticalLayout {
         }
         VerticalLayout {
             for p[i] in Edit.parts: VerticalLayout {
-            padding-bottom: p.sound == root.sound ? 8px : 0px;
-            if p.sound == root.sound: Btn {
+            padding-bottom: p.lane == Edit.lane ? 8px : 0px;
+            if p.lane == Edit.lane: Btn {
                 small: true;
                 text: Player.clock(p.start) + " – " + Player.clock(p.end) + ", " + Sounds.percent(p.volume);
                 tip: @tr("Edit this part");
@@ -696,73 +693,6 @@ component Handle inherits TouchArea {
     }
 }
 
-component Lane inherits Rectangle {
-    in-out property <AudioLane> item;
-    property <bool> quiet: Edit.solo >= 0 ? Edit.solo != item.sound : item.muted;
-    out property <bool> focused: mute.focused || slide.focused || only.focused;
-    height: 46px;
-    HorizontalLayout {
-        padding-left: 12px;
-        padding-right: 6px;
-        spacing: 6px;
-        VerticalLayout {
-            alignment: center;
-            mute := IconBtn {
-                size: 30px;
-                icon-size: 16px;
-                icon: root.quiet ? Icons.volume-x : Edit.lanes.length == 1 ? Icons.volume-2 : Sounds.icon(root.item.sound);
-                tip: root.item.muted ? @tr("Unmute: {}", root.item.name) : @tr("Mute: {}", root.item.name);
-                clicked => {
-                    // The other tracks come back too: what is seen is what is heard.
-                    if (Edit.solo >= 0) {
-                        Edit.solo = -1;
-                    } else {
-                        root.item.muted = !root.item.muted;
-                    }
-                    Edit.commit();
-                }
-            }
-        }
-        VerticalLayout {
-            alignment: center;
-            horizontal-stretch: 1;
-            Txt {
-                text: root.item.name;
-                font-size: 12.5px;
-                color: root.quiet ? T.tx3 : T.tx;
-            }
-            slide := Slide {
-                label: @tr("Volume: {}", root.item.name);
-                maximum: 150;
-                step: 5;
-                value <=> root.item.volume;
-                height: 18px;
-                moved => { Edit.touch(); }
-                released => { Edit.commit(); }
-            }
-        }
-        VerticalLayout {
-            alignment: center;
-            only := IconBtn {
-                visible: Edit.lanes.length > 1;
-                tab-stop: Edit.lanes.length > 1;
-                size: 30px;
-                icon-size: 16px;
-                icon: Icons.headphones;
-                checkable: true;
-                accessible-role: checkbox;
-                checked: Edit.solo == root.item.sound;
-                tint: self.checked ? T.pri-tx : T.tx2;
-                tip: @tr("Only this track: {}", root.item.name);
-                clicked => {
-                    Edit.solo = self.checked ? -1 : root.item.sound;
-                    Edit.commit();
-                }
-            }
-        }
-    }
-}
-
 component PartBlock inherits TouchArea {
     in property <VolumeItem> item;
     in property <int> index;
@@ -824,17 +754,16 @@ component PartBlock inherits TouchArea {
 component Track inherits Rectangle {
     in property <int> index;
     in property <length> lane;
-    property <int> sound: Edit.lanes[index].sound;
     callback wheel(length, length, bool);
     background: T.card;
     border-radius: 6px;
     clip: true;
-    Image {
+    for wave in Mix.lanes[root.index].waves: Image {
         width: 100%;
-        height: parent.height * clamp(Edit.lanes[root.index].volume / 100, 0.06, 1);
-        source: Edit.lanes[root.index].wave;
+        height: parent.height * clamp(Mix.lanes[root.index].volume / 100, 0.06, 1);
+        source: wave;
         image-fit: fill;
-        opacity: (Edit.solo >= 0 ? Edit.solo != root.sound : Edit.lanes[root.index].muted) ? 0.2 : 1;
+        opacity: Mix.lanes[root.index].quiet ? 0.2 : 1;
     }
     // A click moves the playhead, dragging marks a place.
     TouchArea {
@@ -878,7 +807,7 @@ component Track inherits Rectangle {
         background: T.focus.with-alpha(0.25);
     }
     for p[i] in Edit.parts: Rectangle {
-        if p.sound == root.sound: PartBlock {
+        if p.lane == root.index: PartBlock {
             y: 0px;
             height: root.height;
             item: p;
@@ -944,7 +873,7 @@ component TextBlock inherits TouchArea {
 }
 
 component Timeline inherits Rectangle {
-    // Two lanes of sound at a time; the wheel or the focus shows the others.
+    // A few lanes of sound at a time; the wheel or the focus shows the others.
     in property <bool> short;
     property <float> zoom: 1;
     property <length> lane: (view.width - 32px) * zoom;
@@ -957,8 +886,8 @@ component Timeline inherits Rectangle {
         root.zoom = clamp(z, 1, self.max-zoom);
         view.content-x = clamp(-(Player.position / Edit.duration * root.lane) + view.width / 2, min(view.width - root.lane - 32px, 0px), 0px);
     }
-    property <length> lanes-h: Edit.lanes.length * 46px;
-    property <length> seen-h: root.short ? min(lanes-h, 92px) : lanes-h;
+    property <length> lanes-h: Mix.lanes.length * 46px;
+    property <length> seen-h: min(lanes-h, root.short ? 92px : 138px);
     property <length> up;
     property <length> hidden-h: clamp(self.up, 0px, self.lanes-h - self.seen-h);
     function wheel(dx: length, dy: length, control: bool) {
@@ -1083,11 +1012,12 @@ component Timeline inherits Rectangle {
                 return accept;
             }
         }
-        for lane[i] in Edit.lanes: Lane {
+        for lane[i] in Mix.lanes: Lane {
             x: 0;
             y: i * 46px - root.hidden-h;
             width: 180px;
             item <=> lane;
+            index: i;
             changed focused => {
                 if (self.focused) {
                     root.up = clamp(root.hidden-h, (i + 1) * 46px - root.seen-h, i * 46px);
@@ -1164,7 +1094,7 @@ component Timeline inherits Rectangle {
                 y: root.audio-y;
                 height: root.seen-h;
                 clip: true;
-                for lane[i] in Edit.lanes: Track {
+                for lane[i] in Mix.lanes: Track {
                     y: i * 46px + 2px - root.hidden-h;
                     height: 42px;
                     index: i;

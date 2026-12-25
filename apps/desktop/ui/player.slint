@@ -1,7 +1,8 @@
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
-import { App, Player } from "state.slint";
-import { Txt, Icon, Press, Btn, IconBtn, Slide, Empty, Seg, Dropdown } from "widgets.slint";
+import { App, Mix, Player } from "state.slint";
+import { Txt, Icon, Press, Btn, IconBtn, Slide, Empty, Seg, Dropdown, Note } from "widgets.slint";
+import { Lane, LaneView } from "lanes.slint";
 import { Marks, MarkFlags, MarkJumps, MarkClip } from "marks.slint";
 
 // Picture area shared by the player and the editor.
@@ -299,6 +300,26 @@ export component ClipView inherits Rectangle {
                             tip: @tr("Copy a few seconds as a GIF, G");
                             enabled: Player.clip.progress < 0;
                             clicked => { App.act("gif", ""); }
+                        }
+                    }
+                    if !root.picture && Mix.tracks > 1: VerticalLayout {
+                        padding-top: 10px;
+                        spacing: 4px;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Txt {
+                                text: @tr("Audio");
+                                font-weight: 600;
+                                horizontal-stretch: 1;
+                            }
+                            if Mix.has-programs && !Mix.locked: LaneView { }
+                        }
+                        if Mix.locked: Note { text: @tr("This clip has a link. Change its sound in the editor."); }
+                        if !Mix.locked: VerticalLayout {
+                            for lane[i] in Mix.lanes: Lane {
+                                item <=> lane;
+                                index: i;
+                            }
                         }
                     }
                     Rectangle { height: 10px; }
