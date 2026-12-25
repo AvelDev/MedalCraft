@@ -26,7 +26,7 @@ prawdziwego konta.
 - Odtwarzacz z dźwiękiem, pełnym ekranem i przewijaniem po klatce.
 - Edytor: przycinanie, kadr 9:16, 1:1 i 4:5, teksty, filtry i głośność. Oryginał zostaje bez zmian.
 - Gra, rozmowa z Discorda i mikrofon na osobnych ścieżkach. W edytorze ściszysz lub wyciszysz każdą z nich, także tylko we fragmencie.
-- „Kopiuj plik” wkłada gotowy klip do schowka, więc na czacie wystarczy Ctrl+V.
+- „Kopiuj plik” wkłada gotowy klip do schowka, więc na czacie wystarczy Ctrl+V. Może zmieścić go w 10, 20, 25, 50 MB albo w rozmiarze, który wpiszesz.
 - Zamknięte okno chowa się do zasobnika, a nagrywanie i skrót działają dalej. Program może też startować z systemem (Ustawienia → Aplikacja).
 - Długie nagranie (Shift+F8) zapisuje cały mecz obok klipów. Potem można z niego wyciąć klipy w edytorze.
 - Nakładka w grze z potwierdzeniem zapisu, bez wstrzykiwania kodu do gry (Windows).

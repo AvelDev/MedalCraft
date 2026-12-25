@@ -205,9 +205,10 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Znaczniki | Działa: przycisk przy liczniku długiego nagrania i skrót, chorągiewki na osi czasu odtwarzacza i edytora, „Klip ze znacznika”, „Wokół znacznika” |
 | Prędkość | Działa: edytor → Przytnij, 0,25× do 2× dla całego klipu; oś czasu pokazuje czas oryginału, a napis obok długość po zmianie |
 | Klatka z klipu | Działa: ikona aparatu w odtwarzaczu i edytorze, klawisz S; plik PNG trafia do „Zrzuty ekranu” |
-| GIF | Działa: przycisk „GIF” w odtwarzaczu i edytorze, klawisz G; 3, 5 lub 10 s od głowicy, limit 10, 25 lub 50 MB, plik trafia do schowka |
+| GIF | Działa: przycisk „GIF” w odtwarzaczu i edytorze, klawisz G; 3, 5 lub 10 s od głowicy, limit 10, 20, 25, 50 MB albo własny, plik trafia do schowka |
 | Drugi ekran | Działa: Ustawienia → Drugi ekran (kafle monitorów z podglądem, lista otwartych programów, rysowanie wycinka na ekranie, wybór dla każdej gry). Karta ma napis „Dwa ekrany”, a odtwarzacz i edytor przełącznik u góry (klawisz V). Główny przycisk kopiuje na karcie oba pliki, a w odtwarzaczu i edytorze ten, który widać; reszta jest w menu |
-| Limit rozmiaru | Działa: „Kopiuj z limitem” przy klipie, w menu karty i w edytorze oraz wybór w oknie „Nowy klip”: 10, 25, 50 MB |
+| Limit rozmiaru | Działa: bez limitu, 10, 20, 25, 50 MB albo własna liczba od 1 do 4000. „Kopiuj” od razu pyta (strzałki zmieniają, Enter potwierdza ostatni wybór) i może zapamiętać odpowiedź; „Kopiuj z limitem” w menu karty, przy klipie i w edytorze pyta zawsze i zmienia rozmiar tylko na ten raz. Za długi klip: wyjaśnienie i „Przytnij klip”. Ten sam wybór jest w oknach „Nowy klip” i „Kopiuj jako GIF” (GIF zawsze ma limit) |
+| Zmniejszanie nowych klipów | Działa: Ustawienia → Magazyn, domyślnie wyłączone. Karta i lista mają stan „Do zmniejszenia” albo „Zmniejszam 45%”, a krzyżyk obok zostawia pełny rozmiar; w odtwarzaczu robi to przycisk |
 | Link do klipu | Przez Google Drive, na polecenie użytkownika |
 | Zasobnik | Działa: ikona ze stanem (nagrywa, czeka, błąd) i menu. Zamknięcie okna chowa je tam albo kończy program. Start z systemem od razu do zasobnika |
 | Sygnał zapisu | Działa: dźwięk po zapisie i inny po błędzie, z głośnością; powiadomienie przy schowanym oknie |

@@ -62,11 +62,35 @@ Jedna klatka drugiego obrazu to 33 ms. Prawdziwe monitory mierzyła wcześniejsz
 
 ## 9.2 Kopiowanie z limitem
 
-- [ ] Limit 20 MB obok 10, 25 i 50 oraz własna wartość.
-- [ ] Kliknięcie „Kopiuj klip” od razu pyta o rozmiar. Pole „Zapamiętaj i nie pytaj” zapisuje wybór; następne kopiowanie idzie bez pytania.
-- [ ] Zapamiętany wybór można zmienić i cofnąć w ustawieniach. Inny rozmiar da się wybrać jednorazowo z menu klipu.
-- [ ] Automatyczne zmniejszanie nowych klipów do rozmiaru z ustawień, domyślnie wyłączone. Działa w tle i nie w trakcie gry, jeśli mogłoby ją spowolnić. Oryginał znika dopiero po sprawdzeniu gotowego pliku; ustawienia mówią, że jakości nie da się odzyskać.
-- [ ] Klip z dwóch ekranów: limit dotyczy każdego pliku.
+- [x] Limit 20 MB obok 10, 25 i 50 oraz własna wartość.
+- [x] Kliknięcie „Kopiuj klip” od razu pyta o rozmiar. Pole „Zapamiętaj i nie pytaj” zapisuje wybór; następne kopiowanie idzie bez pytania.
+- [x] Zapamiętany wybór można zmienić i cofnąć w ustawieniach. Inny rozmiar da się wybrać jednorazowo z menu klipu.
+- [x] Automatyczne zmniejszanie nowych klipów do rozmiaru z ustawień, domyślnie wyłączone. Działa w tle i nie w trakcie gry, jeśli mogłoby ją spowolnić. Oryginał znika dopiero po sprawdzeniu gotowego pliku; ustawienia mówią, że jakości nie da się odzyskać.
+- [x] Klip z dwóch ekranów: limit dotyczy każdego pliku.
+
+**Decyzje w trakcie** (łatwe do zmiany)
+
+- Zmniejszane są tylko klipy zapisane z bufora, oba pliki pary. Długie nagrania, importy, zrzuty i klipy z edytora nie.
+- Domyślnie praca czeka także na koniec długiego nagrania. Włączenie jej podczas gry jest osobnym przełącznikiem.
+- GIF ma te same rozmiary, ale bez „Bez limitu”: jego obraz dobiera się do limitu.
+- Link z Google Drive działa jak dotąd i nie pyta o rozmiar.
+
+**Próby, które czekają** (za zgodą osoby przy komputerze, nigdy podczas gry):
+
+- [ ] `python scripts/trial-second-screen.py --yes --part sizes`, około 2 minut: pytanie o rozmiar, zapamiętany limit i zmniejszanie w uruchomionym programie.
+- [ ] Ręcznie: wklejenie dwóch plików z limitem na Discordzie, czytnik ekranu w oknie z rozmiarem, zmniejszanie podczas prawdziwej gry i jego wpływ na FPS.
+
+**Wyniki (25.12.2026)**
+
+Prawdziwe pliki z FFmpeg, kodowanie na procesorze, bez otwierania okien. Rozmiary w bajtach.
+
+- Zmniejszanie klipu 1280×720, 14 s, 3 ścieżki: 120 966 906 → 2 690 801 (limit 3 MB), 9 045 319 (10 MB), 18 985 238 (20 MB). Za każdym razem 14 000 ms i 3 ścieżki. Limit 1 MB: odmowa jako za długi, oryginał bez zmian.
+- Zmniejszanie pary przez silnik, limit 1 MB: oba pliki 31 432 935 → 951 103, 6000 ms i 2 ścieżki w każdym, nadal jeden klip w bibliotece.
+- Film z dwóch obrazów, 8 s, limit 1 MB: mały obraz w rogu 918 305, obok siebie 935 867, jeden nad drugim 916 787.
+- Uszkodzony gotowy plik, krótszy, bez ścieżki, za duży albo nie mniejszy od oryginału nie zajmuje jego miejsca. Sprawdzone też: błąd zapisu, pełny dysk, zmiana klipu w trakcie, otwarty, wysyłany i wyrzucony klip, start gry i restart.
+- Okno z rozmiarem, jego klawisze, ustawienia i karty narysowane tylko w pamięci, po angielsku, polsku i niemiecku.
+
+Nie sprawdzono w uruchomionym programie; czekają na to próby wyżej.
 
 ## 9.3 Osobny dźwięk każdego programu
 

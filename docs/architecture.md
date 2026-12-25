@@ -263,6 +263,17 @@ podaje `output_ms`. Podgląd używa tych samych filtrów.
 
 Plik z limitem rozmiaru robi `capture/src/edit/fit.rs`: z długości wychodzi bitrate, z bitrate’u rozmiar obrazu i liczba klatek. x264 koduje w dwóch
 przebiegach, a za duży wynik powstaje jeszcze raz z mniejszym bitrate’em. MB to milion bajtów, bo część serwisów tak liczy. Poniżej 640×360 plik nie powstaje.
+Film z dwóch obrazów liczy się tak samo. Klip bez edycji, który mieści się w limicie, jest kopiowany bez ponownego kodowania obrazu. O rozmiar pyta i zapamiętuje go `gui/fit.rs`.
+
+**Zmniejszanie nowych klipów** (`engine/src/shrink.rs`, `capture/src/edit/shrink.rs`). Dotyczy klipów zapisanych z bufora, także obu plików pary. Nie dotyczy długich nagrań (zwykle są za długie na taki rozmiar
+i służą do dalszej pracy), zrzutów, importów i klipów z edytora, dla których rozmiar wybiera się w oknie.
+
+- Zapisany klip dostaje w metadanych `shrink: true`, więc lista oczekujących przeżywa restart. Liczy się rozmiar z ustawień w chwili pracy; wyłączenie opcji usuwa klipy z listy.
+- Jeden plik naraz, od najstarszego, FFmpeg z priorytetem Idle i kodowaniem na procesorze. Praca nie zaczyna się podczas gry, długiego nagrania i innego kodowania ani przy pełnym dysku. Start gry ją przerywa, a potem zaczyna się od nowa.
+- Nowy plik powstaje w `.medalcraft/smaller`, na tym samym dysku. Program dekoduje go całego i porównuje długość, liczbę i rodzaj ścieżek oraz rozmiar z limitem.
+- `ClipLibrary::replace` podmienia plik jedną zmianą nazwy i tylko wtedy, gdy klip ma tę samą datę i rozmiar co przed pracą, a nowy plik jest mniejszy. Nazwa, data, znaczniki, albumy i powiązanie pary zostają.
+- Klip otwarty w odtwarzaczu lub edytorze, ze szkicem, kopiowany albo wysyłany nie jest podmieniany; gotowy plik czeka. Kosz, zmiana nazwy i zapis edycji przerywają pracę. Klip z zapisaną edycją schodzi z listy, bo potrzebuje pełnej jakości.
+- Błąd zostawia oryginał. Praca jest powtarzana do 3 razy co 10 minut, potem klip schodzi z listy z komunikatem. Za długi klip schodzi od razu.
 
 Kosz to przeniesienie w obrębie folderu klipów. Klip w koszu ma własny klucz `<czas w ms>~<gra>~<plik>` z własnym opisem
 i miniaturą, bo jego dawną nazwę może w tym czasie dostać inny klip. Pliki `.json` są zapisywane przez plik tymczasowy.

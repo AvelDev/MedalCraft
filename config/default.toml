@@ -50,6 +50,13 @@ region = { x = 0, y = 0, width = 0, height = 0 }  # pixels of the monitor, at le
 # game = "mygame.exe"
 # choice = { source = "off" }
 
+[sizes]                      # of files; MB is a million bytes, 0 = no limit, otherwise 1-4000
+# copy_mb = 20               # of copied files, each of the two of a pair; without this line the application asks
+last_mb = 0                  # what the question offers first; the application remembers it here
+shrink_mb = 0                # replaces new clips with files up to this size in the background, 0 = never;
+                             # the lost quality cannot be brought back
+shrink_during_games = false  # false = that work waits until no game is running
+
 [storage]
 limit_gb = 0                 # space for the clips in the library, 0 = no limit
 auto_delete = false          # true = oldest clips over the limit go to the trash and

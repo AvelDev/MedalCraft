@@ -11,6 +11,11 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
   Każda gra może mieć własny wybór albo żaden. Nagrywa się wszystko, co widać na wybranym ekranie, także prywatne wiadomości i powiadomienia.
 - Klip z drugim ekranem to dwa pliki tej samej długości z tym samym dźwiękiem i jedna karta w bibliotece. W odtwarzaczu i edytorze przełącznik „Gra / Drugi ekran” (klawisz `V`) zachowuje chwilę.
 - „Kopiuj” na karcie bierze oba pliki, a w odtwarzaczu i edytorze tylko ten, który widać. Z menu można też skopiować samą grę, sam drugi ekran albo jeden film: z małym obrazem w rogu, obok siebie lub jeden nad drugim.
+- Kopiowanie klipu pyta o największy rozmiar pliku: bez limitu, 10, 20, 25, 50 MB albo własna liczba. Enter potwierdza ostatni wybór.
+  „Zapamiętaj i nie pytaj więcej” wyłącza pytanie; zmienia się to w Ustawienia → Magazyn. W menu klipu można jednorazowo wybrać inny rozmiar. Komunikat po skopiowaniu mówi, jaki był limit.
+- Przy klipie z drugim ekranem limit dotyczy każdego z dwóch plików, a także jednego filmu z obu obrazów. Gdy któryś jest za długi, program mówi który.
+- Automatyczne zmniejszanie nowych klipów do wybranego rozmiaru: Ustawienia → Magazyn, domyślnie wyłączone. Działa w tle, gdy nie jest włączona żadna gra. Utraconej jakości nie da się odzyskać.
+  Długie nagrania, zrzuty ekranu i zaimportowane filmy zostają bez zmian. Karta pokazuje, że klip czeka albo jest zmniejszany; krzyżyk obok zostawia pełny rozmiar.
 - `Ctrl+C` kopiuje klip w odtwarzaczu, edytorze i na zaznaczonej karcie.
 - Skróty „tylko gra” i „tylko drugi ekran”, na początku puste.
 

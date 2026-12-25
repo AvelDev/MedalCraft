@@ -107,8 +107,11 @@ Schowek jest wspólny także dla ukrytego pulpitu i osobnej stacji okien.
 
 Drugi obraz z prawdziwych monitorów sprawdza się dwoma oknami z zegarem: `cargo build -p medalcraft-platform --example trial_clock`. Paski w oknie to milisekundy zapisane bitami,
 więc przesunięcie między plikami da się policzyć z klatek bez oglądania ekranu.
-Robi to `python scripts/trial-second-screen.py --yes`, około 5 minut. Pokazuje dwa małe okna z paskami i nagrywa oba monitory, więc uruchamiaj go tylko za zgodą osoby przy komputerze i nigdy, gdy gra.
-Bez `--yes` sprawdza same ustawienia i niczego nie pokazuje. Opis kroków jest na początku pliku.
+Robi to `python scripts/trial-second-screen.py --yes`, około 7 minut. Pokazuje dwa małe okna z paskami i nagrywa oba monitory, więc uruchamiaj go tylko za zgodą osoby przy komputerze i nigdy, gdy gra.
+Bez `--yes` sprawdza same ustawienia i niczego nie pokazuje. Opis kroków jest na początku pliku. `--part sizes` sprawdza pytanie o rozmiar, zapamiętany limit i zmniejszanie nowych klipów na pulpicie, którego nikt nie widzi, ale też uruchamia program.
+
+Wygląd i klawisze okna da się sprawdzić bez uruchamiania programu: `gui/offscreen.rs` rysuje je w pamięci, bez okna, karty graficznej i schowka.
+Z `MEDALCRAFT_TEST_PICTURES=<folder>` testy zapisują tam obrazy PNG do obejrzenia: `cargo test -p medalcraft-desktop --features gui gui::fit`.
 
 Tylko gdy próba musi nagrać dźwięk systemu, ustaw `MEDALCRAFT_TEST_AUDIO_OUTPUT` na identyfikator urządzenia wyjściowego Windows, najlepiej wirtualnego
 (`{0.0.0.00000000}.{…}`, w Menedżerze urządzeń: „Wejścia i wyjścia audio” → Ścieżka wystąpienia urządzenia, bez `SWD\MMDEVAPI\`).
