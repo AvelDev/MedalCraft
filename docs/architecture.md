@@ -67,6 +67,18 @@ sesja przechwytywania. Przerwę widać jako stojący obraz i ciszę, a inny form
 Kończy je użytkownik, koniec gry, mniej niż 1 GB wolnego miejsca albo minuta bez obrazu. Pliki po zabitym
 programie naprawia i dodaje do biblioteki następny start.
 
+Drugi obraz (`engine/src/second.rs`) ma własny proces FFmpeg, własny bufor z osobnym limitem pamięci i własne błędy; żaden z nich nie zatrzymuje nagrywania gry.
+Gdy nic nie jest wybrane, nie powstaje ani proces, ani bufor. Oba procesy biorą czasy klatek z jednego zegara monotonicznego systemu w chwili ich pobrania
+(`VideoConfig::paired`), więc nie trzeba ich potem zgrywać. Źródłem jest `gfxcapture`, które daje klatkę tylko po zmianie obrazu: koder drugiego strumienia
+nie czeka na następne, a plik ma zmienną liczbę klatek i znacznik w `handler_name`, po którym podgląd, edytor i render wiedzą, że trzymać ostatnią klatkę (`edit::held_filter`).
+Zapis (`second::fit`) rozciąga obraz dokładnie na granice klipu z gry. Drugi obraz, który zaczął się później, stoi na początku; w długim nagraniu jego plik zaczyna się później, a różnicę trzyma `Pair::offset_ms`.
+
+Co 2 s silnik sprawdza monitory i okna przez `Screens`. Monitor pamiętany jest po modelu i gnieździe, nie po numerze. Zamknięte lub zminimalizowane okno programu, odłączony monitor, wycinek poza ekranem
+i gra na tym samym ekranie dają stan `NoSecond` i jeden komunikat; nigdy nie nagrywa się wtedy czegoś innego. Pod Waylandem drugi obraz jest niedostępny.
+
+W bibliotece para to dwa pliki z tym samym `Pair::id` w metadanych. `library::join_pairs` składa je w jeden rekord (`ClipRecord::second`), a kosz, przywracanie, nazwa, ulubione, albumy i limit miejsca działają na obu.
+Edycje i szkice należą do plików. Gdy jednego pliku brakuje, drugi jest zwykłym klipem. Film z dwóch obrazów robi `capture/src/edit/compose.rs` z zapisanych edycji obu.
+
 Instalator nie zabija programu. Każda kopia trzyma nazwane zdarzenie sesji `Local\MedalCraft-quit-<skrót ścieżki exe>`
 (`crates/platform/src/closing.rs`). `--quit` sygnalizuje je i czeka, aż nazwa zniknie, czyli aż ostatni proces tego pliku się skończy.
 Program robi wtedy to samo co po „Zakończ”: domyka nagranie i czeka na zapisywane klipy. Działa to też w oknie o odrzuconych ustawieniach.
@@ -238,6 +250,10 @@ Znaczniki długiego nagrania to milisekundy od początku pliku w metadanych (`ma
 do notatki obok pliku roboczego, więc przeżywają awarię. Gdy nagranie dzieli się na pliki, znacznik należy do tego, który wtedy powstawał.
 
 Klatka z klipu (`ClipEditor::frame`) przechodzi przez te same filtry co podgląd, ale w pełnym rozmiarze, i trafia do biblioteki jak zrzut ekranu.
+
+Klip z dwoma obrazami otwiera się po identyfikatorze pliku, nie karty: `Gui::clip` znajduje plik, `Gui::card` cały klip. O tym, co kopiuje przycisk, decyduje `gui/pair.rs`.
+Wycinek monitora rysuje się w osobnym oknie na zdjęciu tego monitora (`gui/region.rs`), w jego pikselach, więc skala Windows nie ma znaczenia. Zdjęcia monitorów w ustawieniach są tylko w pamięci i znikają po wyjściu z nich;
+przy `test-pattern` zastępuje je wzorzec.
 
 GIF (`capture/src/edit/gif.rs`) ma własną paletę kolorów. Jego rozmiaru nie da się przewidzieć, więc program go mierzy i w razie potrzeby zmniejsza najpierw
 liczbę klatek, potem obraz. Poniżej 192×108 plik nie powstaje.

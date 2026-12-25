@@ -27,6 +27,28 @@ mix_audio_on_export = false  # true = one mixed audio track instead of game + mi
 [hotkeys]                    # next to clips.hotkey; empty = no hotkey
 recording = "Shift+F8"       # starts and finishes a long recording
 screenshot = "Ctrl+F8"       # full-size PNG in the folder of the game
+mark = ""                    # marks a moment of a long recording
+game_only = ""               # saves only the game, whatever second.save says
+second_only = ""             # saves only the second picture
+
+[second]                     # another picture recorded next to the game, in a file of its own
+save = "both"                # what clips.hotkey saves: "both" | "game" | "second"
+fps = 30
+width = 1920                 # bounding box, like in [capture]
+height = 1080
+bitrate = 6000000
+max_bytes = 134217728        # memory cap of its own buffer
+
+[second.choice]              # the application fills it in; identities of monitors are not meant for typing
+source = "off"               # "off" | "monitor" | "window" (one program) | "region" (a part of a monitor)
+monitor = ""                 # identity from the system, the same after a restart
+program = ""                 # file name, e.g. "Discord.exe"
+region = { x = 0, y = 0, width = 0, height = 0 }  # pixels of the monitor, at least 160 x 160
+
+# Another choice for one game:
+# [[second.games]]
+# game = "mygame.exe"
+# choice = { source = "off" }
 
 [storage]
 limit_gb = 0                 # space for the clips in the library, 0 = no limit

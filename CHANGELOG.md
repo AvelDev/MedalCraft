@@ -5,6 +5,15 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
 
 ## [Niewydane]
 
+### Dodane
+
+- Drugi ekran: obok gry nagrywa się cały monitor, okno jednego programu albo zaznaczony kawałek ekranu. Włącza się go w Ustawienia → Drugi ekran, domyślnie jest wyłączony.
+  Każda gra może mieć własny wybór albo żaden. Nagrywa się wszystko, co widać na wybranym ekranie, także prywatne wiadomości i powiadomienia.
+- Klip z drugim ekranem to dwa pliki tej samej długości z tym samym dźwiękiem i jedna karta w bibliotece. W odtwarzaczu i edytorze przełącznik „Gra / Drugi ekran” (klawisz `V`) zachowuje chwilę.
+- „Kopiuj” na karcie bierze oba pliki, a w odtwarzaczu i edytorze tylko ten, który widać. Z menu można też skopiować samą grę, sam drugi ekran albo jeden film: z małym obrazem w rogu, obok siebie lub jeden nad drugim.
+- `Ctrl+C` kopiuje klip w odtwarzaczu, edytorze i na zaznaczonej karcie.
+- Skróty „tylko gra” i „tylko drugi ekran”, na początku puste.
+
 ## [0.1.0-alpha.3]
 
 ### Dodane

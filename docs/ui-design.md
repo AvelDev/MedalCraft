@@ -206,6 +206,7 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Prędkość | Działa: edytor → Przytnij, 0,25× do 2× dla całego klipu; oś czasu pokazuje czas oryginału, a napis obok długość po zmianie |
 | Klatka z klipu | Działa: ikona aparatu w odtwarzaczu i edytorze, klawisz S; plik PNG trafia do „Zrzuty ekranu” |
 | GIF | Działa: przycisk „GIF” w odtwarzaczu i edytorze, klawisz G; 3, 5 lub 10 s od głowicy, limit 10, 25 lub 50 MB, plik trafia do schowka |
+| Drugi ekran | Działa: Ustawienia → Drugi ekran (kafle monitorów z podglądem, lista otwartych programów, rysowanie wycinka na ekranie, wybór dla każdej gry). Karta ma napis „Dwa ekrany”, a odtwarzacz i edytor przełącznik u góry (klawisz V). Główny przycisk kopiuje na karcie oba pliki, a w odtwarzaczu i edytorze ten, który widać; reszta jest w menu |
 | Limit rozmiaru | Działa: „Kopiuj z limitem” przy klipie, w menu karty i w edytorze oraz wybór w oknie „Nowy klip”: 10, 25, 50 MB |
 | Link do klipu | Przez Google Drive, na polecenie użytkownika |
 | Zasobnik | Działa: ikona ze stanem (nagrywa, czeka, błąd) i menu. Zamknięcie okna chowa je tam albo kończy program. Start z systemem od razu do zasobnika |

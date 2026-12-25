@@ -18,24 +18,47 @@ Jeden skrót zapisuje grę i drugi obraz z tej samej chwili.
 - Oba obrazy są zapisywane osobno i zsynchronizowane.
 - Drugim obrazem może być cały monitor, okno jednego programu albo wycinek monitora. Każda gra może mieć własny wybór.
 - Domyślnie to dwa oddzielne klipy. W bibliotece jest jedna karta, a w niej dwa klipy, między którymi się przełącza.
-- „Kopiuj klip” wkleja dwa pliki naraz. Usunięcie karty usuwa oba.
+- „Kopiuj klip” na karcie w bibliotece wkleja dwa pliki naraz. W widoku klipu i w edytorze kopiuje tylko obraz, który właśnie widać; przełącznik „Gra / Drugi ekran” jest tam u góry. To samo robi `Ctrl+C`.
+- Komunikat mówi, co trafiło do schowka. „Oba pliki”, „tylko gra”, „tylko drugi ekran” i film z dwóch obrazów są osobnymi pozycjami w menu.
+- Usunięcie karty usuwa oba pliki.
 - Klip z drugiego ekranu ma te same ścieżki dźwięku co klip z gry.
 - F8 zapisuje to, co ustawiono jako domyślne. Skróty „tylko gra” i „tylko drugi ekran” są dodatkowe i na początku puste.
 
 **Do zrobienia**
 
-- [ ] Ustawienia: źródło drugiego obrazu (wyłączony, monitor, okno programu, wycinek), monitor wybierany z podglądem, jakość i FPS osobne od gry (domyślnie do 1080p, 30 FPS), co zapisuje główny skrót. Domyślnie wyłączone.
-- [ ] Wyjątki dla gier: własne źródło drugiego obrazu albo jego brak.
-- [ ] Drugi strumień wideo z własnym procesem, własnym buforem i wspólnym zegarem sesji. Awaria drugiego obrazu nie przerywa nagrywania gry.
-- [ ] Zapis pary: te same granice czasu, dźwięk w obu plikach, powiązanie w metadanych. Gdy drugi plik się nie zapisze, klip z gry zostaje, a aplikacja o tym mówi.
-- [ ] Długie nagranie i znaczniki działają dla obu obrazów.
-- [ ] Biblioteka: jedna karta, przełącznik „Gra / Drugi ekran” w odtwarzaczu i edytorze z zachowaniem chwili. Kosz, przywracanie, ulubione, albumy i limit miejsca traktują parę jako całość.
-- [ ] Kopiowanie: oba pliki (domyślnie), tylko gra, tylko drugi ekran albo jeden film z układem: mały obraz w rogu, obok siebie, jeden nad drugim.
+- [x] Ustawienia: źródło drugiego obrazu (wyłączony, monitor, okno programu, wycinek), monitor wybierany z podglądem, jakość i FPS osobne od gry (domyślnie do 1080p, 30 FPS), co zapisuje główny skrót. Domyślnie wyłączone.
+- [x] Wyjątki dla gier: własne źródło drugiego obrazu albo jego brak.
+- [x] Drugi strumień wideo z własnym procesem, własnym buforem i wspólnym zegarem sesji. Awaria drugiego obrazu nie przerywa nagrywania gry.
+- [x] Zapis pary: te same granice czasu, dźwięk w obu plikach, powiązanie w metadanych. Gdy drugi plik się nie zapisze, klip z gry zostaje, a aplikacja o tym mówi.
+- [x] Długie nagranie i znaczniki działają dla obu obrazów.
+- [x] Biblioteka: jedna karta, przełącznik „Gra / Drugi ekran” w odtwarzaczu i edytorze z zachowaniem chwili. Kosz, przywracanie, ulubione, albumy i limit miejsca traktują parę jako całość.
+- [ ] Kopiowanie: z karty oba pliki (domyślnie), z odtwarzacza i edytora ten, który widać; do tego jawny wybór: oba, tylko gra, tylko drugi ekran albo jeden film z układem: mały obraz w rogu, obok siebie, jeden nad drugim.
 - [ ] Przypadki brzegowe: odłączony monitor, zamknięte lub zminimalizowane okno programu, gra na tym samym monitorze co drugi obraz, inny DPI, ujemne współrzędne, brak drugiego monitora, klip krótszy, bo drugi obraz zaczął się później.
-- [ ] Prywatność: ustawienia mówią wprost, że nagrywa się wszystko, co widać na wybranym ekranie.
+- [x] Prywatność: ustawienia mówią wprost, że nagrywa się wszystko, co widać na wybranym ekranie.
 - [ ] Linux: to, czego nie da się tam zrobić, jest ukryte albo opisane; nic nie udaje, że działa.
 
+**Próby, które czekają** (pokazują okna i używają karty graficznej, więc tylko za zgodą osoby przy komputerze):
+
+- [ ] `python scripts/trial-second-screen.py --yes`, około 5 minut: czas i długość plików z dwóch prawdziwych monitorów dla wycinka, całego monitora i okna, zamknięcie i powrót okna, kopiowanie z karty, odtwarzacza i edytora, film z dwóch obrazów, wygląd po polsku, rosyjsku i niemiecku.
+- [ ] Ręcznie: odłączony monitor, gra na całym wybranym monitorze, monitory o różnym skalowaniu, podgląd prawdziwych monitorów w ustawieniach, karty AMD i Intel, Linux.
+
 **Gotowe, gdy** próba na wzorcu testowym i na dwóch prawdziwych monitorach daje dwa pliki tej samej długości, których obrazy nie różnią się w czasie o więcej niż jedną klatkę drugiego obrazu.
+
+**Wyniki (25.12.2026)**
+
+| Próba | Długość gry i drugiego ekranu | Różnica czasu obrazów |
+| --- | --- | --- |
+| Wzorzec testowy, klip | po 4,01 s | od 16 do 32 ms w kolejnych przebiegach, średnia 9–16 ms |
+| Wzorzec testowy, długie nagranie | po 5,90 s | od 16 do 32 ms, średnia 9–17 ms |
+| Prawdziwe monitory, wycinek | po 6,62 s | 6 ms |
+| Prawdziwe monitory, cały monitor | po 6,57 s | 15 ms |
+| Prawdziwe monitory, okno programu | po 6,52 s | 7 ms |
+
+Jedna klatka drugiego obrazu to 33 ms. Prawdziwe monitory mierzyła wcześniejsza wersja próby (3440×1440 i 1920×1080 z ujemnym położeniem, NVENC); skrypt z listy powyżej ją powtarza i nie był jeszcze uruchomiony w całości.
+
+- Zamknięcie okna drugiego programu daje komunikat, gra nagrywa się dalej, a po powrocie okna drugi obraz wraca sam.
+- W oknie programu na wzorcu testowym: jedna karta „Dwa ekrany”, przełącznik i klawisz V, wspólne przycięcie, rysowanie wycinka, z karty kopiują się dwa pliki, a z odtwarzacza ten, który widać. Film z dwóch obrazów i kopiowanie z edytora są sprawdzone testami, ale nie do końca w oknie.
+- Drugi ekran bez zmian w edytorze ma zmienną liczbę klatek; po edycji, zmniejszeniu i w filmie jest stała.
 
 ## 9.2 Kopiowanie z limitem
 
