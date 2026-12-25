@@ -64,7 +64,7 @@ Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
 | 7.1 Osobne ścieżki dźwięku i ich edycja | L | 1.2 | [ ] |
 | 7.2 Wykrywanie gier | M | 3.6 | [ ] |
 | 8.1 Logi i raport | L | – | [ ] |
-| 8.2 Dopracowane podstawy | L | 8.1 | [ ] |
+| 8.2 Dopracowane podstawy | L | 8.1 | [x] |
 | 8.3 Wydanie alfa | M | 8.1, 8.2 | [ ] |
 
 ## Decyzje do podjęcia

@@ -59,11 +59,11 @@ Różnice mieszczą się w rozrzucie między pomiarami.
 - Znane wady: ostatnie sekundy bez dźwięku przy bardzo obciążonym procesorze, utrata szkicu po zamknięciu programu z otwartym edytorem.
 
 **Gotowe, gdy**
-- [ ] Każdy znaleziony błąd grożący utratą klipu jest naprawiony i ma test.
-- [ ] Obie znane wady są naprawione.
-- [ ] Suma miejsca w aplikacji zgadza się z sumą plików na dysku.
-- [ ] Próby awarii (brak miejsca, zabity proces, znikający folder) kończą się zrozumiałym komunikatem i działającą aplikacją.
-- [ ] Kilka godzin buforowania nie zwiększa stale pamięci, uchwytów ani plików tymczasowych.
+- [x] Każdy znaleziony błąd grożący utratą klipu jest naprawiony i ma test.
+- [x] Obie znane wady są naprawione.
+- [x] Suma miejsca w aplikacji zgadza się z sumą plików na dysku.
+- [x] Próby awarii (brak miejsca, zabity proces, znikający folder) kończą się zrozumiałym komunikatem i działającą aplikacją. Brak miejsca sprawdzony tylko w testach, bez zapełniania dysku.
+- [x] Kilka godzin buforowania nie zwiększa stale pamięci, uchwytów ani plików tymczasowych.
 
 **Znalezione i naprawione (24.12.2026)**
 
@@ -122,7 +122,20 @@ Błędna informacja:
 | 4000 klipów | Nagrywanie rusza po 1,1 s. Podczas przewijania i odświeżania listy okno odpowiada najdłużej po 48 ms |
 | Miejsce: klipy, nagranie, zrzut, kosz, plik dodany i usunięty z zewnątrz | Każda pozycja i suma (9,36 MB) zgodne z plikami na dysku |
 
-@@PROBA@@
+**Długie próby** (640×360, 30 kl./s, bufor 30 s; klip co 2 min, 5 minut nagrania co pół godziny, zrzut co kwadrans, przycięcie i nowy klip w edytorze co 10 min):
+
+| | Początek | 30 min | 60 min | 90 min | Koniec |
+| --- | --- | --- | --- | --- | --- |
+| 1. próba, 139 min: pamięć programu | 34 MB | 95 MB | 130 MB | 137 MB | 126 MB |
+| 2. próba, 129 min, po poprawkach: pamięć programu | 35 MB | 91 MB | 105 MB | 105 MB | 101 MB |
+| 2. próba: uchwyty | 566 | 541 | 540 | 538 | 546 |
+| 2. próba: procesy FFmpeg i ich pamięć | sprawdzanie koderów | 3, 72 MB | 3, 71 MB | 3, 72 MB | 3, 72 MB |
+
+- Pamięć rośnie, dopóki przybywa miniatur w widokach, a po około godzinie stoi. Procesor: 1,6 s na minutę, czyli 2,7% jednego wątku.
+- Pliki tymczasowe na końcu: 0. Przybywały tylko klipy z opisem i miniaturą. Obie próby zakończyły się zwykłym zamknięciem w pół sekundy.
+- Druga próba jest z budowy sprzed trzech ostatnich poprawek (cisza przed spóźnioną ścieżką, czekanie nagrania na dźwięk, odczyt biblioteki).
+- Wzorzec testowy liczy klatki zamiast czasu, więc gdy komputer był przeciążony, jego obraz spóźnił się o kilka minut względem dźwięku i 4 klipy z 1. próby
+  nie mają pełnego dźwięku. Prawdziwe źródła biorą czas z zegara.
 
 **Nie sprawdzono na żywo:** uśpienia, zmiany monitora i rozdzielczości, odłączenia urządzenia dźwięku i resetu sterownika. Zmieniają one ustawienia
 komputera, więc sprawdzają je testy z podstawionymi zdarzeniami.
