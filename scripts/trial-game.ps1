@@ -95,6 +95,7 @@ try {
 
     $watch = [Diagnostics.Stopwatch]::StartNew()
     $playing = Start-Process $Game 40 -PassThru
+    if ($playing.WaitForExit(1000)) { throw "the game ended at once; build it with: cargo build -p medalcraft-platform --features windows-native --example trial_game" }
     [void](Wait-For "message about the game" 15 { [Trial.Win]::IsWindowVisible($overlay) })
     "message about the game after $([math]::Round($watch.Elapsed.TotalSeconds, 1)) s"
     [void](Wait-For "recording" 45 { (Get-Content $log -Raw) -match "capture started" })

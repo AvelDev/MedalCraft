@@ -246,5 +246,6 @@ Pierwszy krok startowy obejrzano w budowie deweloperskiej z innym folderem domy�
 | Ustawienia po niemiecku, rosyjsku, japońsku, arabsku, koreańsku i grecku | Nic nie jest obcięte |
 | Pierwsze kroki po niemiecku i rosyjsku w najmniejszym oknie | Mieszczą się |
 | 80 kart nakładki w 20 językach | Wszystkie znaki są, najdłuższa ma 418 px przy skali 100% |
+| `scripts/trial-game.ps1` na wydaniu z paczki alpha.3, po angielsku | Karta po 2,1 s, nagrywanie po 3,1 s, klip i zrzut 640×480 tylko z grą, koniec razem z grą |
 
 Nie sprawdzono: karty nakładki na ekranie w trakcie prawdziwej gry po zmianie języka, Linuksa, widoków konta, znajomych i społeczności w innych językach.
