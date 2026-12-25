@@ -1,6 +1,7 @@
 # MedalCraft, zamknięta alfa: instrukcja dla testera
 
 MedalCraft trzyma w pamięci ostatnie minuty gry. Naciskasz F8, a ostatnie 30 sekund zapisuje się jako klip na Twoim dysku.
+Program startuje po angielsku. Polski wybierzesz w pierwszym kroku albo w Settings → App → Language; nazwy przycisków w tej instrukcji są po polsku.
 To wczesna wersja dla kilku osób. Nie przekazuj jej dalej i nie licz na nią przy czymś, czego nie da się powtórzyć.
 
 ## Czego potrzebujesz

@@ -210,3 +210,41 @@ Pierwszy krok startowy obejrzano w budowie deweloperskiej z innym folderem domy�
 | Zrzut | 640×480, sam kolor gry |
 | Okno nakładki | `WDA_EXCLUDEFROMCAPTURE`, nie jest oknem na wierzchu z fokusem |
 | Koniec gry | Nagrywanie się skończyło |
+
+## 8.5 Języki
+
+**Stan:** cały interfejs był po polsku, z tekstami wpisanymi w kod.
+
+**Gotowe, gdy**
+- [x] Angielski jest źródłem i językiem domyślnym, także ze starym plikiem ustawień. Polski jest pełny.
+- [x] 22 języki do wyboru w Ustawienia → Aplikacja i w pierwszym kroku po instalacji.
+- [x] Zmiana działa od razu w oknie, zasobniku i następnych powiadomieniach.
+- [ ] Karta nakładki w nowym języku zobaczona na ekranie po zmianie w trakcie pracy (kod czyta język przy każdej karcie).
+- [x] Brak tłumaczenia i nieznany kod języka dają angielski.
+- [x] Arabski, tajski, chiński, japoński, koreański, grecki, cyrylica i wietnamski mają wszystkie znaki w oknie i na karcie nakładki.
+- [ ] Tłumaczenia przeczytały osoby, dla których to język ojczysty.
+- [ ] Pozostałe języki są pełne: mają 426 z 990 tekstów.
+
+**Decyzje**
+- Pliki gettext `.po` w `apps/desktop/lang`, wspólne dla Slinta i Rusta, wbudowane w exe. Slint nie ma liczby mnogiej w tłumaczeniach wbudowanych, więc odmienia ją kod w Ruście.
+- Logi, CLI, nazwy plików i raport zostają bez zmian.
+- Terminy i źródła: [tlumaczenia.md](../tlumaczenia.md).
+- Slint daje dla wszystkich znaków chińskich jedną czcionkę systemu i nie wie, jaki to język. Kolejność czcionek ustawia więc program (`unstable-fontique-012`, dlatego Slint jest przypięty do 1.19).
+
+**Ograniczenia**
+- Slint nie odwraca układu okna. Po arabsku litery łączą się, a kolejność słów jest dobra, też z nazwą gry w środku, ale tekst stoi przy lewej krawędzi, a menu jest po lewej.
+- Powiadomienia już pokazane zostają w poprzednim języku. Jednostki (MB, GB) i nazwy klawiszy są wszędzie takie same.
+
+**Wyniki (25.12.2026)**, budowa debug, Windows 11, obraz testowy, bez dźwięku:
+
+| Próba | Wynik |
+| --- | --- |
+| Wybór kolejno 22 języków w jednym uruchomieniu | Okno zmienia się od razu, kod trafia do pliku ustawień |
+| Menu zasobnika po zmianie: niemiecki, polski, arabski, w trakcie nagrywania | Od razu w nowym języku |
+| Nagranie, zapis klipu i biblioteka po niemiecku, polsku i arabsku | Działa; daty, liczba klipów i przecinek według języka |
+| Dwa klipy zapisane po zmianie języka w trakcie nagrywania: polski, rosyjski | Powiadomienie w nowym języku |
+| Ustawienia po niemiecku, rosyjsku, japońsku, arabsku, koreańsku i grecku | Nic nie jest obcięte |
+| Pierwsze kroki po niemiecku i rosyjsku w najmniejszym oknie | Mieszczą się |
+| 80 kart nakładki w 20 językach | Wszystkie znaki są, najdłuższa ma 418 px przy skali 100% |
+
+Nie sprawdzono: karty nakładki na ekranie w trakcie prawdziwej gry po zmianie języka, Linuksa, widoków konta, znajomych i społeczności w innych językach.

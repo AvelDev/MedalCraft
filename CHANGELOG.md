@@ -5,6 +5,19 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
 
 ## [Niewydane]
 
+### Dodane
+
+- Interfejs w 22 językach, z wyborem w Ustawienia → Aplikacja i w pierwszym kroku po instalacji. Zmiana działa od razu, także w zasobniku i nakładce.
+  Polski jest pełny, pozostałe mają najważniejsze teksty, a reszta jest po angielsku. Tłumaczenia nie były jeszcze czytane przez osoby, dla których to język ojczysty.
+
+### Zmienione
+
+- Domyślnym językiem jest angielski, także z ustawieniami z poprzednich wersji. Polski wybiera się w Settings → App → Language.
+
+### Naprawione
+
+- Uproszczone chińskie znaki w nazwach klipów i gier nie znikają.
+
 ## [0.1.0-alpha.2]
 
 ### Zmienione

@@ -330,6 +330,7 @@ MedalCraft/
 │   ├── references.md
 │   ├── repository-tree.txt
 │   ├── server.md
+│   ├── tlumaczenia.md
 │   └── ui-design.md
 ├── installer/
 │   └── medalcraft.iss

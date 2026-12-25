@@ -117,6 +117,20 @@ i `--remove-autostart` (usuwa wpis startu z systemem i kończy). Dla instalatora
 `--quit` (kończy działające kopie tego samego pliku; kod 0: nic nie działało, 10: zakończono, 1: nadal działa)
 i `--remove-data` (usuwa ustawienia, listę wysyłania, logi i logowanie, nigdy klipy).
 
+### Teksty i języki
+
+Tekst źródłowy jest po angielsku, w kodzie: `@tr("Save")` w Slincie, `tr!("Clip saved: {title}", title = t)` w Ruście,
+`trn!("{n} clip", "{n} clips", n)` dla liczby mnogiej. Oba czytają te same pliki `apps/desktop/lang/<kod>/LC_MESSAGES/medalcraft-desktop.po`,
+wbudowane w exe: dla Slinta robi to `slint-build`, dla Rusta `build.rs`. Brak wpisu oznacza tekst angielski.
+
+- **Nowy tekst:** wpisz go po angielsku w kodzie, dopisz do pliku `pl` (jest pełny i pilnuje tego test), a w innych językach, jeśli umiesz.
+  Tekst zapisany w stałej oznacz `text_id!`. Liczba mnoga działa tylko w Ruście. Słowo o dwóch znaczeniach dostaje kontekst: `@tr("after" => "…")`.
+- **Tekst trzymany w Ruście** (nie w `@tr`) musi się odświeżyć po zmianie języka: robi to `Gui::relabel`.
+- **Nowy język:** plik `.po` z nagłówkiem `Plural-Forms`, kod i nazwa w `LANGUAGES` w `crates/core/src/config.rs`, kod w komentarzu `config/default.toml`.
+  Warunki liczby mnogiej pisz jako `a ? 0 : b ? 1 : 2`, bez zewnętrznych nawiasów.
+- Słownik i źródła: [tlumaczenia.md](tlumaczenia.md). Logi, CLI, nazwy plików i raport nie są tłumaczone.
+- Sprawdza to `cargo test -p medalcraft-desktop --features gui lang`.
+
 ## Logi
 
 Aplikacja okienkowa pisze na terminal (`RUST_LOG`, domyślnie `warn,medalcraft=info`) i do pliku (`MEDALCRAFT_LOG`, domyślnie
