@@ -13,6 +13,7 @@ Tu jest to, co zostało. Szczegóły tasków są w plikach etapów.
 | 6. Społeczność | [06-spolecznosc.md](06-spolecznosc.md) | Serwer, konta, feed, znajomi |
 | 7. Dźwięk i gry | [07-dzwiek-i-gry.md](07-dzwiek-i-gry.md) | Osobne ścieżki dźwięku i pewniejsze wykrywanie gier |
 | 8. Zamknięta alfa | [08-alfa.md](08-alfa.md) | Dopracowane podstawy i pierwsza wersja dla testerów, z logami do wysłania |
+| 9. Drugi ekran i wygoda | [09-drugi-ekran-i-wygoda.md](09-drugi-ekran-i-wygoda.md) | Dwa obrazy naraz, kopiowanie z limitem, osobny dźwięk programów, ikony, lista zmian |
 
 ## Kolejność
 
@@ -68,6 +69,12 @@ Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
 | 8.3 Wydanie alfa | M | 8.1, 8.2 | [ ] |
 | 8.4 Nagrywanie gry i nakładka | M | 8.3 | [ ] |
 | 8.5 Języki | L | 8.4 | [ ] |
+| 9.1 Drugi ekran | L | 8.5 | [ ] |
+| 9.2 Kopiowanie z limitem | M | 9.1 | [ ] |
+| 9.3 Osobny dźwięk każdego programu | L | 9.2 | [ ] |
+| 9.4 Ikony gier | M | 9.3 | [ ] |
+| 9.5 Własna długość klipu | S | 9.4 | [ ] |
+| 9.6 Lista zmian w aplikacji | M | 9.5 | [ ] |
 
 ## Decyzje do podjęcia
 
