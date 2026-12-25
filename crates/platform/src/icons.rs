@@ -8,6 +8,7 @@ use std::{
 };
 
 /// Large enough for a list on a screen scaled twice.
+#[cfg(all(target_os = "windows", feature = "windows-native"))]
 const SIZE: u32 = 64;
 
 /// The icon of a program from its own file; `None` where the system keeps none there.
