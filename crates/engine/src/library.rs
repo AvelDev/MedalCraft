@@ -5,6 +5,7 @@ use medalcraft_core::{
     library::{ClipLibrary, ClipPatch, ClipRecord},
 };
 use std::{
+    collections::BTreeSet,
     sync::Arc,
     time::{Duration, Instant},
 };
@@ -109,12 +110,24 @@ impl Engine {
         if at == self.library_watch.shown {
             if let (false, Ok(listed)) = (self.status.library_ready, &listed) {
                 tracing::info!(clips = listed.clips.len(), "library read");
+                self.find_older_icons(&listed.clips);
             }
             self.show_library(listed);
         }
         if std::mem::take(&mut self.library_watch.again) {
             self.library_watch.last = None;
         }
+    }
+
+    /// Clips from before icons were kept; what was looked for once costs only a look at a list.
+    fn find_older_icons(&self, clips: &[ClipRecord]) {
+        let games: BTreeSet<&String> = clips.iter().filter_map(|c| c.game.as_ref()).collect();
+        let games: Vec<String> = games.into_iter().cloned().collect();
+        self.with_icons(move |icons| {
+            let found = icons.find_games(&games);
+            // The names from earlier days have to be told at every start.
+            found || !icons.game_names().is_empty()
+        });
     }
 
     /// A clip that fails does not stop the others. Returns those that were changed.

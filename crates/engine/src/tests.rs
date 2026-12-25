@@ -580,6 +580,32 @@ impl medalcraft_core::video::Screens for FakeScreens {
     }
 }
 
+/// Remembers what it was asked for and finds everything.
+#[derive(Clone, Default)]
+struct FakeIcons {
+    played: Arc<Mutex<Vec<String>>>,
+    searched: Arc<Mutex<Vec<Vec<String>>>>,
+}
+
+impl IconStore for FakeIcons {
+    fn keep(&self, _: &str, _: &std::path::Path) {}
+    fn keep_game(&self, game: &ProcessInfo) -> bool {
+        self.played.lock().unwrap().push(game.name.clone());
+        true
+    }
+    fn find_games(&self, names: &[String]) -> bool {
+        self.searched.lock().unwrap().push(names.to_vec());
+        !names.is_empty()
+    }
+    fn game_names(&self) -> HashMap<String, String> {
+        let played = self.played.lock().unwrap();
+        played
+            .iter()
+            .map(|n| (n.to_lowercase(), n.clone()))
+            .collect()
+    }
+}
+
 struct Harness {
     handle: EngineHandle,
     task: tokio::task::JoinHandle<()>,
@@ -590,6 +616,7 @@ struct Harness {
     audio: AudioControl,
     hotkeys: HotkeyControl,
     editor: EditorControl,
+    icons: FakeIcons,
     /// Free space the library reports.
     free: Arc<AtomicU64>,
     dir: tempfile::TempDir,
@@ -691,6 +718,7 @@ fn harness_with_sound(
     let sound = audio.clone();
     let hotkeys = HotkeyControl::default();
     let editor = EditorControl::default();
+    let icons = FakeIcons::default();
     let (games_tx, games_rx) = mpsc::channel(8);
     let slot = Arc::new(Mutex::new(Some(games_rx)));
     let free = Arc::new(AtomicU64::new(100 << 30));
@@ -730,7 +758,7 @@ fn harness_with_sound(
         }),
         muxer: Arc::new(muxer),
         recorder: Arc::new(LineRecorder),
-        icons: None,
+        icons: Some(Arc::new(icons.clone())),
         grabber: Arc::new(NoteGrabber),
         screen: screen.map(|s| Arc::new(s) as Arc<dyn ScreenAccess>),
         library: Arc::new(library),
@@ -749,6 +777,7 @@ fn harness_with_sound(
         audio,
         hotkeys,
         editor,
+        icons,
         free,
         dir,
     }
@@ -2081,6 +2110,31 @@ fn old_clip(dir: &std::path::Path, name: &str, megabytes: u64, sidecar: &str) {
         let path = dir.join(format!(".medalcraft/meta/Gra~{name}.mp4.json"));
         std::fs::write(path, text).unwrap();
     }
+}
+
+/// Older games once after the first look at the library, a new one as soon as it starts.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn icons_of_games_are_kept_and_looked_for() {
+    let dir = tempfile::tempdir().unwrap();
+    old_clip(dir.path(), "a", 1, r#","game":"Stara Gra""#);
+    old_clip(dir.path(), "b", 1, r#","game":"Stara Gra""#);
+    old_clip(dir.path(), "c", 1, "");
+    let mut settings = Settings::default();
+    settings.detection.trigger = Trigger::Manual;
+    let h = harness_in(dir, settings, FileMuxer::default());
+    let s = wait_for(&h.handle, "icons", |s| s.icons == 1).await;
+    assert!(s.library_ready && s.game_names.is_empty());
+    let found = game(10, "Nowa");
+    h.games.send(GameEvent::GameStarted(found)).await.unwrap();
+    let s = wait_for(&h.handle, "a new icon", |s| s.icons == 2).await;
+    assert_eq!(s.game_names["nowa"], "Nowa");
+    // The next looks at the folder ask for nothing.
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+    let searched = h.icons.searched.lock().unwrap().clone();
+    assert_eq!(searched.len(), 1, "{searched:?}");
+    assert!(searched[0].contains(&"Stara Gra".to_owned()));
+    assert_eq!(*h.icons.played.lock().unwrap(), ["Nowa"]);
+    finish(h).await;
 }
 
 fn tidy_settings(auto_delete: bool) -> Settings {

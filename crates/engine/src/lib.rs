@@ -45,7 +45,7 @@ pub use screen::Consent;
 pub use second::{NoSecond, SecondServices, SecondStatus, same_monitor};
 use second::{Second, SecondWake};
 use std::{
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     path::PathBuf,
     sync::Arc,
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
@@ -304,6 +304,10 @@ pub struct EngineStatus {
     pub renders: Vec<RenderStatus>,
     /// The new clip that is being made smaller. Those that wait have `ClipRecord::shrink`.
     pub shrinking: Option<RenderStatus>,
+    /// Grows when there are new icons of games.
+    pub icons: u64,
+    /// Names of games by the plain names of their programs.
+    pub game_names: Arc<HashMap<String, String>>,
     pub settings: Settings,
     pub cloud: CloudState,
 }
@@ -1305,6 +1309,25 @@ impl Engine {
         }
     }
 
+    /// Before anything is recorded, so that the icon is there with the first clip.
+    fn keep_game_icon(&self, game: &ProcessInfo) {
+        let game = game.clone();
+        self.with_icons(move |icons| icons.keep_game(&game));
+    }
+
+    /// Reads files of others, so nothing waits for it.
+    pub(crate) fn with_icons(&self, work: impl FnOnce(&dyn IconStore) -> bool + Send + 'static) {
+        let Some(icons) = self.icons.clone() else {
+            return;
+        };
+        let tx = self.jobs_tx.clone();
+        tokio::task::spawn_blocking(move || {
+            if work(&*icons) {
+                let _ = tx.blocking_send(Job::Icons(icons.game_names()));
+            }
+        });
+    }
+
     fn audio_caps(&mut self) -> Option<&AudioCapabilities> {
         if self.audio_caps.is_none() {
             self.audio_caps = self.audio.capabilities().ok();
@@ -1613,6 +1636,7 @@ impl Engine {
                     "game detected"
                 );
                 self.emit(EngineEvent::GameDetected(game.name.clone()));
+                self.keep_game_icon(&game);
                 self.games.retain(|g| g.identity != game.identity);
                 self.games.push(game.clone());
                 self.last_game = Some(game.clone());

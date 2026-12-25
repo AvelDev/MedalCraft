@@ -8,6 +8,7 @@ use medalcraft_core::{
     media::{Clip, TrackId},
 };
 use std::{
+    collections::HashMap,
     path::PathBuf,
     sync::{
         Arc,
@@ -73,6 +74,8 @@ pub(crate) enum Job {
     },
     /// The library as it was at this number of changes.
     Listed(u64, Result<Listed>),
+    /// There are new icons or names of games; these are all names.
+    Icons(HashMap<String, String>),
 }
 
 /// Edit applied to files that leave the library; `None` = the original is fine. Players and
@@ -643,6 +646,10 @@ impl Engine {
                 Err(e) => self.warn(format!("cannot create the link: {e}")),
             },
             Job::Listed(at, listed) => self.on_listed(at, listed),
+            Job::Icons(names) => {
+                self.status.icons += 1;
+                self.status.game_names = Arc::new(names);
+            }
         }
         self.publish();
     }
