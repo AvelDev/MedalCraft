@@ -145,6 +145,7 @@ pwsh scripts/package.ps1 -Out dist/0.1.0-alpha.1 -Iscc <folder>/ISCC.exe
 
 Skrypt buduje program, pobiera FFmpeg, zbiera licencje i tworzy instalator, ZIP oraz `SHA256SUMS.txt`. Każde wydanie ma własny folder
 (np. `dist/0.1.0-alpha.1`), a gdy leży w nim AppImage tej wersji, jego suma też trafia do pliku.
+Obok paczek jest `Instrukcja.txt` dla testera (`docs/alfa.md`), bo ostrzeżenie SmartScreen przychodzi przed instalacją.
 Paczki powstają bez funkcji `cloud`: społeczność, konta i Google Drive nie mają jeszcze publicznego serwera. Bez niej interfejs nie pokazuje ich
 wcale, także gdy włącza je stary plik ustawień (`App.online`, `ONLINE` w `gui/mod.rs`). Wartości w pliku zostają.
 Ścieżki źródeł w programie zamienia na `cargo` i `medalcraft`, a gdy mimo to zostałby w nim folder użytkownika, kończy się błędem. Zwykłe `cargo build --release` tego nie robi, więc takiego pliku nie rozdawaj.

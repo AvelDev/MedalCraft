@@ -139,6 +139,7 @@ Błędna informacja:
 
 **Nie sprawdzono na żywo:** uśpienia, zmiany monitora i rozdzielczości, odłączenia urządzenia dźwięku i resetu sterownika. Zmieniają one ustawienia
 komputera, więc sprawdzają je testy z podstawionymi zdarzeniami.
+
 ## 8.3 Wydanie alfa
 
 **Zakres**
@@ -148,7 +149,38 @@ komputera, więc sprawdzają je testy z podstawionymi zdarzeniami.
 - Krótka instrukcja dla testera: instalacja, pierwszy klip, co sprawdzić, jak wysłać raport, co raport zawiera, znane ograniczenia.
 
 **Gotowe, gdy**
-- [ ] Paczki powstają jednym poleceniem i przechodzą próbę dymną na czystym profilu.
-- [ ] W alfie nie widać funkcji, które nie działają bez serwera.
+- [x] Paczki powstają jednym poleceniem i przechodzą próbę dymną na czystym profilu. Dotyczy Windows, na osobnych ustawieniach i bibliotece, a nie na nowym koncie systemu.
+- [x] W alfie nie widać funkcji, które nie działają bez serwera.
 - [ ] Tester instaluje program i wysyła raport, mając tylko instrukcję.
 - [ ] Użytkownik sprawdził alfę na swoim komputerze i zgodził się ją rozdać.
+
+**Decyzje**
+- Paczki powstają bez funkcji `cloud`. Bez niej interfejs nie pokazuje społeczności, kont, znajomych, Google Drive ani linków, także gdy włącza je
+  stary plik ustawień. Wartości w pliku zostają, więc późniejsza wersja z serwerem je odczyta.
+- Pole numeryczne wersji w Windows to `0.1.0.0`, a tekstowe `0.1.0-alpha.1`. Instalator podmienia pliki zawsze, bez porównywania wersji.
+- Każde wydanie ma własny folder w `dist/`, z instrukcją, sumami i `symbols/`.
+
+**Znaleziony błąd:** automatyczne sprzątanie nie ruszało, gdy stary plik ustawień włączał Google Drive, a budowa go nie zawiera. Naprawiony, z testem.
+
+**Wyniki (25.12.2026)**, niewidoczny pulpit, wzorzec testowy, dźwięk wyciszony. Próby, w których instalator zastępuje inną wersję, szły na budowie z `-Test`:
+
+| Próba | Wynik |
+| --- | --- |
+| Instalacja bez okna, gotowy instalator wydania | Kod 0, program sam się nie uruchamia, pliki takie same jak w ZIP-ie |
+| Klip, przycięcie, zapis jako nowy klip | Pliki da się odtworzyć, dźwięk jest w obu ścieżkach i w miksie |
+| Raport | Wersja `0.1.0-alpha.1`, bez nazwy konta, komputera, klipów, folderów, serwera i programów |
+| Ustawienia ze społecznością i Google Drive włączonymi w starej wersji | Program startuje, nic z tego nie widać, wartości w pliku zostają po zapisie |
+| alpha.1 → alpha.2 w trakcie długiego nagrania | 5 s, nagranie zapisane, program wraca do zasobnika, ustawienia i klipy bez zmian |
+| alpha.2 → 0.1.0 przy działającym programie | Ustawienia i klipy bez zmian |
+| 0.1.0 z 23.12 → alpha.1 | Pliki podmienione, ustawienia i klipy bez zmian. Starego programu nie uruchamiano, bo nie znał jeszcze wyciszenia prób |
+| Odinstalowanie przy działającym programie | Program kończy się sam; znika folder, wpis i skrót, zostają klipy i ustawienia |
+| Wersja przenośna, okno 960×620 | Działa, nic nie zostawia w systemie |
+| Ekrany | Główna, biblioteka z menu, odtwarzacz, edytor, wszystkie ustawienia, zasobnik i pierwszy krok startowy bez śladu serwera i zmyślonych danych |
+
+Pierwszy krok startowy obejrzano w budowie deweloperskiej z innym folderem domyślnym.
+
+**Nie sprawdzono**
+- Linuksa: Docker był wyłączony, więc nie ma AppImage alfy, a kod z nowych funkcji (skrót znacznika) nie był tam kompilowany.
+- Okna SmartScreen, instalacji klikanej w oknie, nowego konta Windows, komputera bez karty z koderem.
+- „Kopiuj plik” i „Pokaż w folderze”, bo zmieniają schowek i otwierają okno użytkownika.
+- Rzeczy z listy dla testera w [instrukcji](../alfa.md): prawdziwe gry, Discord, mikrofon włączany w trakcie gry, słuchawki, uśpienie, monitory.

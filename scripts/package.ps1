@@ -85,6 +85,9 @@ try {
         Copy-Item $symbols "$Out/symbols/$name.pdb"
     }
 
+    # For the testers, who need it before the installation.
+    Copy-Item docs/alfa.md "$Out/Instrukcja.txt"
+
     # The format of sha256sum, with bare names.
     $sums = "$name-portable.zip", "$name-setup.exe", "$name-x86_64.AppImage" |
         Where-Object { Test-Path (Join-Path $Out $_) } | ForEach-Object {
