@@ -27,6 +27,8 @@ fn id(action: HotkeyAction) -> &'static str {
         HotkeyAction::ToggleRecording => "toggle-recording",
         HotkeyAction::TakeScreenshot => "take-screenshot",
         HotkeyAction::AddMark => "add-mark",
+        HotkeyAction::SaveGame => "save-game",
+        HotkeyAction::SaveSecond => "save-second-screen",
     }
 }
 
@@ -37,6 +39,8 @@ fn description(action: HotkeyAction) -> &'static str {
         HotkeyAction::ToggleRecording => "Start or stop a long recording",
         HotkeyAction::TakeScreenshot => "Take a screenshot",
         HotkeyAction::AddMark => "Add a marker to a long recording",
+        HotkeyAction::SaveGame => "Save clip of the game only",
+        HotkeyAction::SaveSecond => "Save clip of the second screen only",
     }
 }
 

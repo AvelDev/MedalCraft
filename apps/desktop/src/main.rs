@@ -50,11 +50,13 @@ struct Options {
 }
 
 #[cfg(any(feature = "gui", test))]
-const COMMANDS: [(HotkeyAction, &str); 4] = [
+const COMMANDS: [(HotkeyAction, &str); 6] = [
     (HotkeyAction::SaveClip, "--save-clip"),
     (HotkeyAction::ToggleRecording, "--toggle-recording"),
     (HotkeyAction::TakeScreenshot, "--screenshot"),
     (HotkeyAction::AddMark, "--add-mark"),
+    (HotkeyAction::SaveGame, "--save-game"),
+    (HotkeyAction::SaveSecond, "--save-second-screen"),
 ];
 
 #[cfg(any(feature = "gui", test))]

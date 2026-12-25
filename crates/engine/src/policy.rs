@@ -49,15 +49,17 @@ fn window_selector(w: GameWindow) -> String {
     }
 }
 
+pub fn window_handle(target: &CaptureTarget) -> Option<u64> {
+    let CaptureTarget::Window(selector) = target else {
+        return None;
+    };
+    let handle = selector.strip_prefix("id:")?.split(':').next()?;
+    handle.parse().ok()
+}
+
 /// The same window, perhaps of another size.
 pub fn same_window(a: &CaptureTarget, b: &CaptureTarget) -> bool {
-    fn handle(target: &CaptureTarget) -> Option<&str> {
-        let CaptureTarget::Window(selector) = target else {
-            return None;
-        };
-        selector.strip_prefix("id:")?.split(':').next()
-    }
-    handle(a).is_some_and(|h| handle(b) == Some(h))
+    window_handle(a).is_some_and(|h| window_handle(b) == Some(h))
 }
 
 pub fn display_target(settings: &Settings) -> CaptureTarget {
@@ -165,6 +167,7 @@ pub fn mux_options(settings: &Settings) -> MuxOptions {
     MuxOptions {
         mix_audio: settings.clips.mix_audio_on_export,
         track_titles: Sound::ALL.map(|s| (s.track(), s.title().into())).into(),
+        held_fps: None,
     }
 }
 
@@ -174,6 +177,8 @@ pub fn capture_changed(old: &Settings, new: &Settings) -> bool {
         || old.audio != new.audio
         || old.replay != new.replay
         || old.ffmpeg != new.ffmpeg
+        // The game is recorded with another clock next to a second picture.
+        || old.second.is_used() != new.second.is_used()
 }
 
 #[cfg(test)]
@@ -324,7 +329,11 @@ mod tests {
         let a = Settings::default();
         let mut b = a.clone();
         b.clips.hotkey = "F9".into();
+        b.second.fps = 25;
         assert!(!capture_changed(&a, &b));
+        b.second.choice.source = medalcraft_core::config::SecondSource::Monitor;
+        assert!(capture_changed(&a, &b));
+        b.second = a.second.clone();
         b.capture.fps = 30;
         assert!(capture_changed(&a, &b));
     }

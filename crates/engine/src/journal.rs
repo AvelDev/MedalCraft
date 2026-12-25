@@ -1,6 +1,6 @@
 //! What the engine writes to the logs: commands without the names in them, and now and then
 //! a summary of the capture instead of an entry for every picture.
-use crate::{Command, Engine};
+use crate::{Command, Engine, NoSecond};
 use medalcraft_core::{
     audio::{AudioSource, TrackRoute},
     clock::SessionClock,
@@ -53,6 +53,10 @@ pub(crate) fn command(c: &Command) -> String {
         Command::ImportClips(files) => format!("import {} files", files.len()),
         Command::SaveCopy { id, .. } => clip("save copy of", id),
         Command::PrepareFile(id) => clip("prepare file of", id),
+        Command::PrepareBoth(id) => clip("prepare both files of", id),
+        Command::PrepareFilm { id, layout } => {
+            format!("{} as {layout:?}", clip("prepare one film of", id))
+        }
         Command::PrepareLimited { id, megabytes } => {
             format!("{} up to {megabytes} MB", clip("prepare file of", id))
         }
@@ -86,7 +90,22 @@ pub(crate) fn target(target: &CaptureTarget) -> String {
         CaptureTarget::PortalSelection { window } => format!("portal window={window}"),
         CaptureTarget::Display(index) => format!("display {index}"),
         CaptureTarget::Window(_) => "window".into(),
+        CaptureTarget::Monitor { part, .. } => format!("monitor part={}", part.is_some()),
         CaptureTarget::TestPattern => "test pattern".into(),
+        CaptureTarget::SecondPattern => "second test pattern".into(),
+    }
+}
+
+pub(crate) fn no_second(why: &NoSecond) -> String {
+    match why {
+        NoSecond::Monitor => "the monitor is not connected".into(),
+        NoSecond::Window => "the program has no window".into(),
+        NoSecond::Minimized => "the window is minimized".into(),
+        NoSecond::Region => "the region is not on the monitor".into(),
+        NoSecond::SameAsGame => "the game is there".into(),
+        NoSecond::Encoder => "the encoder has no free session".into(),
+        NoSecond::Unsupported(why) => format!("not supported: {why}"),
+        NoSecond::Failed(e) => label::without_names(e).to_string(),
     }
 }
 
@@ -179,6 +198,10 @@ impl Engine {
             buffer_mb = stats.bytes / 1_000_000,
             dropped_packets = stats.dropped_packets,
             sound = sound.join(" "),
+            second = ?self.second.as_ref().map(|s| {
+                let stats = s.buffer.stats();
+                (s.is_running(), stats.packets, stats.bytes / 1_000_000)
+            }),
             sound_problem = self.status.audio_problem.is_some(),
             recording = self.recording.is_some(),
             "capture"

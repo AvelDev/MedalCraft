@@ -75,7 +75,8 @@ impl Cleanup {
 
 /// Clips the user cares about and files this program did not make.
 pub fn is_protected(c: &ClipRecord) -> bool {
-    c.favorite || !c.albums.is_empty() || c.draft.is_some() || c.foreign
+    c.files()
+        .any(|c| c.favorite || !c.albums.is_empty() || c.draft.is_some() || c.foreign)
 }
 
 /// What the clean-up would do now. `busy` = being uploaded or rendered.
@@ -91,7 +92,7 @@ pub fn plan(
         return plan;
     }
     if let Some(limit) = limit_bytes(settings) {
-        let mut used: u64 = clips.iter().map(|c| c.size_bytes).sum();
+        let mut used: u64 = clips.iter().map(ClipRecord::bytes).sum();
         let mut oldest: Vec<&ClipRecord> = clips.iter().collect();
         oldest.sort_by_key(|c| c.created_unix_ms);
         for c in oldest {
@@ -99,10 +100,10 @@ pub fn plan(
                 break;
             }
             let fresh = c.created_unix_ms.saturating_add(FRESH.as_millis() as u64) > now_ms;
-            if is_protected(c) || fresh || busy(&c.id) {
+            if is_protected(c) || fresh || c.files().any(|f| busy(&f.id)) {
                 continue;
             }
-            used -= c.size_bytes;
+            used = used.saturating_sub(c.bytes());
             plan.to_trash.push(c.id.clone());
         }
     }
@@ -111,7 +112,7 @@ pub fn plan(
         .iter()
         // Without a date nobody knows how long the file has been there.
         .filter(|c| c.trashed_unix_ms > 0 && c.trashed_unix_ms.saturating_add(keep) <= now_ms)
-        .filter(|c| !is_protected(c) && !busy(&c.trashed_id))
+        .filter(|c| !is_protected(c) && !c.files().any(|f| busy(&f.trashed_id)))
         .collect();
     old.sort_by_key(|c| c.trashed_unix_ms);
     plan.to_purge = old.into_iter().map(|c| c.id.clone()).collect();
@@ -147,7 +148,7 @@ impl Engine {
 
     /// Sizes after a change in the library.
     pub(crate) fn refresh_usage(&mut self) {
-        let sum = |clips: &[ClipRecord]| clips.iter().map(|c| c.size_bytes).sum();
+        let sum = |clips: &[ClipRecord]| clips.iter().map(ClipRecord::bytes).sum();
         self.status.usage.clips = sum(&self.status.clips);
         self.status.usage.trash = sum(&self.status.trash);
         self.refresh_space();
@@ -251,7 +252,8 @@ impl Engine {
 
     /// Delete the files prepared for sharing; they are made again when needed.
     pub(crate) async fn clear_renders(&mut self) {
-        let clips = self.status.clips.iter().map(|c| c.id.clone());
+        let files = self.status.clips.iter().flat_map(ClipRecord::files);
+        let clips = files.map(|c| c.id.clone());
         let keep: Vec<String> = clips
             .filter(|id| self.is_busy(id) || self.share_wanted.contains(id))
             .collect();

@@ -15,6 +15,7 @@ use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
     clock::{OffsetEstimator, SessionClock},
+    config::Region,
     media::{Codec, EncodedPacket, TrackId},
     video::{
         Area, CaptureHealth, CaptureTarget, EncoderBackend, HardwareEncoder, Picture, Pictures,
@@ -26,7 +27,7 @@ use std::{
     process::{Child, ChildStdin, Stdio},
     sync::{Arc, Mutex, atomic::Ordering},
     thread::JoinHandle,
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 use tokio::sync::{mpsc, oneshot};
 use tokio_util::sync::CancellationToken;
@@ -114,26 +115,82 @@ struct Source {
     scale_filter: Option<String>,
 }
 
+/// The time of the computer in the corner of the test pictures, in milliseconds: 16 squares
+/// in a row, the lowest bit first. Shows how far apart two recordings are. In the Gray code a
+/// picture taken between two values shows one of them.
+fn drawn_clock() -> String {
+    let mut filters = vec!["drawbox=x=0:y=0:w=iw/2:h=iw/32:color=black:t=fill".to_owned()];
+    filters.extend((0..CLOCK_BITS).map(|k| {
+        let (shift, period) = (1u64 << k, 1u64 << (k + 1));
+        // Whole numbers of this size need care: the milliseconds since 1970 have 41 bits.
+        format!(
+            "drawbox=x=iw/32*{k}:y=0:w=iw/32:h=iw/32:color=white:t=fill:\
+             enable='mod(floor((floor(time(0)*1000)+{shift})/{period}),2)'"
+        )
+    }));
+    filters.join(",")
+}
+
+/// Bits of the clock in the test pictures: it starts again after about 65 seconds.
+pub const CLOCK_BITS: u32 = 16;
+
+#[allow(clippy::too_many_arguments)]
 fn build_source(
     target: &CaptureTarget,
     bound: (u32, u32),
     fps: u32,
     draw_cursor: bool,
+    paired: bool,
     os: HostOs,
     display: Option<Area>,
     first: Option<&Picture>,
 ) -> Result<Source> {
     let cursor = u8::from(draw_cursor);
     match (target, os) {
-        (CaptureTarget::TestPattern, _) => {
+        (CaptureTarget::TestPattern | CaptureTarget::SecondPattern, _) => {
             let (w, h) = if bound.0 == 0 { (1280, 720) } else { bound };
-            // `-re` paces the synthetic source like a live capture device.
-            let mut args = vec!["-re".to_string()];
-            args.extend(graph_input(format!("testsrc2=size={w}x{h}:rate={fps}")));
+            let name = match target {
+                CaptureTarget::SecondPattern => "testsrc",
+                _ => "testsrc2",
+            };
+            let mut graph = format!("{name}=size={w}x{h}:rate={fps}");
+            let mut args = Vec::new();
+            if paired {
+                // `-re` hands out half a second at once in the beginning, and the time when a
+                // picture is taken matters here.
+                graph.push_str(&format!(",realtime,{}", drawn_clock()));
+            } else {
+                // `-re` paces the synthetic source like a live capture device.
+                args.push("-re".to_string());
+            }
+            args.extend(graph_input(graph));
             Ok(Source {
                 args,
                 frames: Frames::Cpu,
-                label: "testsrc2".into(),
+                label: name.into(),
+                scale_filter: None,
+            })
+        }
+        (CaptureTarget::Monitor { handle, area, part }, HostOs::Windows) => {
+            let whole = Region {
+                x: 0,
+                y: 0,
+                width: area.width,
+                height: area.height,
+            };
+            let part = part.unwrap_or(whole);
+            let (w, h) = fit_within((part.width, part.height), bound);
+            let right = area.width.saturating_sub(part.x + part.width);
+            let bottom = area.height.saturating_sub(part.y + part.height);
+            Ok(Source {
+                args: graph_input(format!(
+                    "gfxcapture=hmonitor={handle}:max_framerate={fps}:capture_cursor={cursor}\
+                     :crop_left={}:crop_top={}:crop_right={right}:crop_bottom={bottom}\
+                     :width={w}:height={h}:resize_mode=scale_aspect",
+                    part.x, part.y
+                )),
+                frames: Frames::D3d11,
+                label: "gfxcapture(monitor)".into(),
                 scale_filter: None,
             })
         }
@@ -199,7 +256,19 @@ fn build_source(
                 scale_filter: None,
             })
         }
-        (CaptureTarget::Display(_) | CaptureTarget::Window(_), HostOs::Linux) => {
+        (
+            CaptureTarget::Display(_) | CaptureTarget::Window(_) | CaptureTarget::Monitor { .. },
+            HostOs::Linux,
+        ) => {
+            let placed = match target {
+                CaptureTarget::Monitor { area, part, .. } => Some(part.map_or(*area, |p| Area {
+                    x: area.x + p.x as i32,
+                    y: area.y + p.y as i32,
+                    width: p.width,
+                    height: p.height,
+                })),
+                _ => None,
+            };
             let mut args: Vec<String> = vec![
                 "-f".into(),
                 "x11grab".into(),
@@ -212,7 +281,7 @@ fn build_source(
                 let id = id.strip_prefix("id:").unwrap_or(id);
                 let id = id.split_once(':').map_or(id, |(id, _size)| id);
                 args.extend(["-window_id".into(), parse_handle(id)?.to_string()]);
-            } else if let Some(d) = display {
+            } else if let Some(d) = placed.or(display) {
                 // Without it all the monitors make one picture.
                 args.extend(["-video_size".into(), format!("{}x{}", d.width, d.height)]);
                 args.extend(["-grab_x".into(), d.x.to_string()]);
@@ -229,9 +298,10 @@ fn build_source(
                 scale_filter,
             })
         }
-        (CaptureTarget::Display(_) | CaptureTarget::Window(_), HostOs::Wayland) => {
-            Err(Error::unsupported("recording the screen under Wayland"))
-        }
+        (
+            CaptureTarget::Display(_) | CaptureTarget::Window(_) | CaptureTarget::Monitor { .. },
+            HostOs::Wayland,
+        ) => Err(Error::unsupported("recording the screen under Wayland")),
         (CaptureTarget::Process(_), _) => Err(Error::unsupported(
             "resolve the process to a window selector before starting capture",
         )),
@@ -259,6 +329,19 @@ fn parse_handle(text: &str) -> Result<u64> {
     parsed.map_err(|_| Error::config(format!("invalid window handle \"{text}\"")))
 }
 
+/// Gives every picture its time on the session clock while it is being taken. Otherwise the
+/// time comes from the arrival of the packets, which adds the delay of the encoder, and that is
+/// not the same for two of them. The smallest distance of the first pictures is the right one:
+/// the others waited for something.
+fn session_time() -> String {
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default();
+    let zero = now.saturating_sub(SessionClock::now()).as_micros();
+    let away = format!("(RTCTIME-{zero})/1000000/TB-PTS");
+    format!("setpts='if(lt(N,30),st(0,if(N,min(ld(0),{away}),{away})));PTS+ld(0)'")
+}
+
 fn encoder_args(
     config: &VideoConfig,
     frames: Frames,
@@ -270,8 +353,13 @@ fn encoder_args(
     })?;
     let bitrate = enc.bitrate;
     let keyint_s = enc.keyframe_interval.as_secs().max(1);
-    let gop = (u64::from(config.fps) * keyint_s).to_string();
+    // The encoder must not add its own keyframes between those of the common clock.
+    let spare = if config.paired { 2 } else { 1 };
+    let gop = (u64::from(config.fps) * keyint_s * spare).to_string();
     let mut filters: Vec<String> = Vec::new();
+    if config.paired {
+        filters.push(session_time());
+    }
     match (enc.backend, frames) {
         (EncoderBackend::Nvenc | EncoderBackend::Amf, Frames::D3d11) => {}
         (EncoderBackend::QuickSync, Frames::D3d11) => {
@@ -328,6 +416,9 @@ fn encoder_args(
             ]);
             args.extend(rate);
             args.extend([s("-forced-idr"), s("1")]);
+            if config.sparse {
+                args.extend([s("-delay"), s("0")]);
+            }
         }
         EncoderBackend::Amf => {
             args.extend([
@@ -342,9 +433,15 @@ fn encoder_args(
             if enc.codec == Codec::H264 {
                 args.extend([s("-forced_idr"), s("1")]);
             }
+            if config.sparse {
+                args.extend([s("-async_depth"), s("1")]);
+            }
         }
         EncoderBackend::QuickSync => {
             args.extend([s("-preset"), s("medium"), s("-look_ahead"), s("0")]);
+            if config.sparse {
+                args.extend([s("-async_depth"), s("1")]);
+            }
             args.extend(rate);
             args.extend([s("-forced_idr"), s("1")]);
         }
@@ -376,7 +473,15 @@ fn encoder_args(
         s("-force_key_frames"),
         // Counted from the previous one: a pause in the picture (minimized game) must not be
         // followed by a burst of keyframes that catches up.
-        format!("expr:isnan(prev_forced_t)+gte(t,prev_forced_t+{keyint_s})"),
+        if config.paired {
+            // The times are those of the session, so both pictures get theirs together.
+            format!(
+                "expr:if(isnan(prev_forced_t),1,\
+                 gt(floor(t/{keyint_s}),floor(prev_forced_t/{keyint_s})))"
+            )
+        } else {
+            format!("expr:isnan(prev_forced_t)+gte(t,prev_forced_t+{keyint_s})")
+        },
     ]);
     Ok(args)
 }
@@ -393,6 +498,7 @@ pub fn build_args(
         (config.width, config.height),
         config.fps,
         config.draw_cursor,
+        config.paired,
         os,
         display,
         first,
@@ -443,7 +549,7 @@ pub(crate) fn picture_args(
     os: HostOs,
     display: Option<Area>,
 ) -> Result<Vec<String>> {
-    let source = build_source(target, (0, 0), 60, draw_cursor, os, display, None)?;
+    let source = build_source(target, (0, 0), 60, draw_cursor, false, os, display, None)?;
     let filter = match source.frames {
         Frames::D3d11 => "hwdownload,format=bgra,format=rgb24",
         Frames::Cpu => "format=rgb24",
@@ -470,6 +576,8 @@ fn without_program(args: &[String]) -> String {
 
 /// Converts demuxed PES packets into session-clock `EncodedPacket`s.
 struct PacketMapper {
+    /// The times are those of the session already, see `session_time`.
+    paired: bool,
     pts: TimestampUnwrapper,
     dts: TimestampUnwrapper,
     estimator: OffsetEstimator,
@@ -477,9 +585,22 @@ struct PacketMapper {
     frame: Duration,
 }
 
+/// The moment closest to `now` with these last 33 bits: the counter starts again after a day.
+fn near(raw: u64, now: Duration) -> Duration {
+    let ticks = ts::duration_to_ticks(now);
+    let half = ts::TIMESTAMP_MODULO / 2;
+    let ahead = (raw + ts::TIMESTAMP_MODULO - ticks % ts::TIMESTAMP_MODULO) % ts::TIMESTAMP_MODULO;
+    ts::ticks_to_duration(if ahead < half {
+        ticks + ahead
+    } else {
+        (ticks + ahead).saturating_sub(ts::TIMESTAMP_MODULO)
+    })
+}
+
 impl PacketMapper {
-    fn new(fps: u32) -> Self {
+    fn new(fps: u32, paired: bool) -> Self {
         Self {
+            paired,
             pts: TimestampUnwrapper::default(),
             dts: TimestampUnwrapper::default(),
             estimator: OffsetEstimator::new(30),
@@ -496,6 +617,18 @@ impl PacketMapper {
         let (Some(raw_pts), Some(raw_dts)) = (pes.pts, pes.dts) else {
             return Vec::new();
         };
+        if self.paired {
+            let keyframe = pes.random_access || crate::bitstream::is_keyframe(codec, &pes.data);
+            return vec![EncodedPacket {
+                track: TrackId::VIDEO,
+                codec,
+                pts: near(raw_pts, arrival),
+                dts: near(raw_dts, arrival),
+                duration: self.frame,
+                keyframe,
+                data: pes.data.into(),
+            }];
+        }
         let pts = ts::ticks_to_duration(self.pts.unwrap(raw_pts));
         let dts = ts::ticks_to_duration(self.dts.unwrap(raw_dts));
         let keyframe = pes.random_access || crate::bitstream::is_keyframe(codec, &pes.data);
@@ -680,7 +813,7 @@ fn terminate(child: &Arc<Mutex<Option<Child>>>, stdin: Option<ChildStdin>, grace
 #[allow(clippy::too_many_arguments)]
 fn reader_loop(
     mut stdout: impl Read,
-    fps: u32,
+    (fps, paired): (u32, bool),
     tx: mpsc::Sender<EncodedPacket>,
     started: oneshot::Sender<()>,
     health: Arc<Mutex<CaptureHealth>>,
@@ -688,8 +821,12 @@ fn reader_loop(
     child: Arc<Mutex<Option<Child>>>,
     tail: StderrTail,
 ) {
-    let mut demux = TsDemuxer::new();
-    let mut mapper = PacketMapper::new(fps);
+    let mut demux = if paired {
+        TsDemuxer::without_waiting()
+    } else {
+        TsDemuxer::new()
+    };
+    let mut mapper = PacketMapper::new(fps, paired);
     let mut forwarder = Forwarder {
         tx,
         waiting_for_keyframe: false,
@@ -838,7 +975,7 @@ impl VideoCapturer for FfmpegVideoCapturer {
                 Arc::clone(&child),
                 tail.clone(),
             );
-            let fps = config.fps;
+            let fps = (config.fps, config.paired);
             std::thread::Builder::new()
                 .name("video-reader".into())
                 .spawn(move || {
@@ -950,6 +1087,8 @@ mod tests {
                 keyframe_interval: Duration::from_secs(2),
             },
             draw_cursor: true,
+            paired: false,
+            sparse: false,
         }
     }
 
@@ -1207,9 +1346,94 @@ mod tests {
         ));
     }
 
+    fn second(target: CaptureTarget) -> String {
+        let c = VideoConfig {
+            paired: true,
+            sparse: true,
+            fps: 30,
+            ..config(target, EncoderBackend::Nvenc, 1920, 1080)
+        };
+        joined(&c, HostOs::Windows, None)
+    }
+
+    #[test]
+    fn a_part_of_a_monitor_is_cut_out_by_its_edges() {
+        // To the left of the main monitor.
+        let monitor = |part| CaptureTarget::Monitor {
+            handle: 65_541,
+            area: Area {
+                x: -2560,
+                y: 351,
+                width: 2560,
+                height: 1440,
+            },
+            part,
+        };
+        let whole = second(monitor(None));
+        let expected = "gfxcapture=hmonitor=65541:max_framerate=30:capture_cursor=1\
+                        :crop_left=0:crop_top=0:crop_right=0:crop_bottom=0\
+                        :width=1920:height=1080:resize_mode=scale_aspect";
+        assert!(whole.contains(expected), "{whole}");
+        let part = second(monitor(Some(Region {
+            x: 60,
+            y: 40,
+            width: 800,
+            height: 600,
+        })));
+        let expected = ":crop_left=60:crop_top=40:crop_right=1700:crop_bottom=800\
+                        :width=800:height=600";
+        assert!(part.contains(expected), "{part}");
+        // A standing picture must not wait in the encoder.
+        assert!(whole.contains("-delay 0"));
+    }
+
+    #[test]
+    fn only_a_pair_changes_the_command() {
+        let game = CaptureTarget::Display("0".into());
+        let alone = config(game.clone(), EncoderBackend::Nvenc, 0, 0);
+        let size = Some((2560, 1440));
+        let plain = joined(&alone, HostOs::Windows, size);
+        assert!(!plain.contains("setpts") && !plain.contains("-delay"));
+        assert!(plain.contains("-g 120"));
+        let paired = VideoConfig {
+            paired: true,
+            ..alone
+        };
+        let paired = joined(&paired, HostOs::Windows, size);
+        assert!(paired.contains("RTCTIME") && paired.contains("-g 240"));
+        let test = second(CaptureTarget::SecondPattern);
+        assert!(test.contains("testsrc=size") && test.contains("realtime"));
+    }
+
+    #[test]
+    fn times_of_the_session_survive_the_end_of_the_counter() {
+        let day = 24 * 3600;
+        for now in [100, day, 2 * day, 3 * day + 5].map(Duration::from_secs) {
+            for taken in [now, now - Duration::from_millis(40)] {
+                let raw = ts::duration_to_ticks(taken) % ts::TIMESTAMP_MODULO;
+                assert!(near(raw, now).abs_diff(taken) < Duration::from_millis(1));
+            }
+        }
+    }
+
+    #[test]
+    fn a_pair_keeps_its_times_from_the_first_picture() {
+        let mut m = PacketMapper::new(30, true);
+        let pes = ts::demux::PesPacket {
+            pid: 256,
+            stream_type: ts::STREAM_TYPE_H264,
+            pts: Some(9_000_000),
+            dts: Some(9_000_000),
+            random_access: true,
+            data: vec![0, 0, 1, 0x65, 0],
+        };
+        let out = m.map(pes, Duration::from_millis(100_060));
+        assert_eq!((out.len(), out[0].pts), (1, Duration::from_secs(100)));
+    }
+
     #[test]
     fn mapper_buffers_until_offset_is_frozen() {
-        let mut m = PacketMapper::new(60);
+        let mut m = PacketMapper::new(60, false);
         let mut out = Vec::new();
         for i in 0..40u64 {
             let ticks = 126_000 + i * 1500; // 1.4 s start, 60 fps

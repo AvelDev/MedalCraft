@@ -6,6 +6,12 @@ use medalcraft_core::video::Area;
 pub struct DisplayInfo {
     pub index: u32,
     pub name: String,
+    /// What the monitor calls itself, for people; empty when it does not say.
+    pub title: String,
+    /// The same after a restart and in another order: the monitor and its socket.
+    pub id: String,
+    /// Native handle; 0 where there is none.
+    pub handle: u64,
     /// Place on the virtual screen.
     pub x: i32,
     pub y: i32,
@@ -32,16 +38,22 @@ pub fn list_displays() -> Vec<DisplayInfo> {
     }
 }
 
+impl DisplayInfo {
+    pub fn area(&self) -> Area {
+        Area {
+            x: self.x,
+            y: self.y,
+            width: self.width,
+            height: self.height,
+        }
+    }
+}
+
 /// Where a display index is on the virtual screen and how big it is.
 pub fn display_area(index: &str) -> Option<Area> {
     let index: u32 = index.parse().ok()?;
     list_displays()
         .into_iter()
         .find(|d| d.index == index)
-        .map(|d| Area {
-            x: d.x,
-            y: d.y,
-            width: d.width,
-            height: d.height,
-        })
+        .map(|d| d.area())
 }

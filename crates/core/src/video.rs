@@ -1,5 +1,6 @@
 use crate::{
     Result,
+    config::Region,
     media::{Clip, Codec, EncodedPacket, MuxOptions, ProcessIdentity},
 };
 use async_trait::async_trait;
@@ -108,8 +109,49 @@ pub enum CaptureTarget {
     Display(String),
     /// Backend-specific window selector (Windows: executable name, X11: window id).
     Window(String),
+    /// A monitor found by its identity, or a part of it.
+    Monitor {
+        /// Native handle; 0 where the system has none.
+        handle: u64,
+        /// Place of the whole monitor on the virtual screen.
+        area: Area,
+        /// In the pixels of the monitor.
+        part: Option<Region>,
+    },
     /// Synthetic moving pattern; for diagnostics and headless tests, no capture permission.
     TestPattern,
+    /// Another pattern in place of the second picture.
+    SecondPattern,
+}
+
+/// A connected monitor.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Monitor {
+    /// The same after a restart and in another order of the monitors.
+    pub id: String,
+    pub handle: u64,
+    pub area: Area,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProgramWindow {
+    pub handle: u64,
+    /// Only a window that shows pictures has a size.
+    pub size: Option<(u16, u16)>,
+}
+
+/// Finds what the second picture is taken from. The answers change while the program runs:
+/// monitors are unplugged and windows are closed.
+pub trait Screens: Send + Sync {
+    fn monitors(&self) -> Vec<Monitor>;
+    /// The biggest visible window of a program, by its file name.
+    fn window_of(&self, program: &str) -> Option<ProgramWindow>;
+    /// Identity of the monitor that the window covers from edge to edge.
+    fn filled_by(&self, window: u64) -> Option<String>;
+    /// Why the second picture cannot be recorded on this system.
+    fn unsupported(&self) -> Option<&'static str> {
+        None
+    }
 }
 
 /// A part of the virtual screen in pixels.
@@ -130,6 +172,12 @@ pub struct VideoConfig {
     pub fps: u32,
     pub encoder: EncoderConfig,
     pub draw_cursor: bool,
+    /// Two pictures are recorded together: their times come from one clock when they are
+    /// taken, and their keyframes come at the same moments.
+    pub paired: bool,
+    /// The source gives a picture only when something changes, so the encoder must not wait
+    /// for the next ones.
+    pub sparse: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -248,6 +296,10 @@ pub trait ReplayBuffer: Send {
     /// Copy (cheap `Arc` clones) of a decodable GOP-aligned range ending at the newest
     /// packet. Callers mux the result off the capture path.
     fn snapshot(&self, duration: Duration) -> Result<Vec<EncodedPacket>>;
+    /// The video that covers this time, from the last keyframe before it. The caller deals with
+    /// the pictures from before `start`.
+    fn video_between(&self, start: Duration, end: Duration) -> Vec<EncodedPacket>;
+    fn sound_from(&self, start: Duration) -> Vec<EncodedPacket>;
     /// Snapshot a decodable GOP-aligned range; mux off the capture thread.
     async fn save_last(&mut self, duration: Duration, destination: PathBuf) -> Result<Clip>;
     fn clear(&mut self);

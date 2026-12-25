@@ -429,6 +429,7 @@ impl Viewer {
             to: end,
             speed: self.edit.speed_factor(),
             tempo: edit::tempo_filter(&self.edit),
+            held: info.held,
             shared: Arc::clone(&shared),
             _worker: Arc::clone(&self.workers),
         };
@@ -445,6 +446,8 @@ impl Viewer {
             // Texts follow the time of the source, so the speed changes after them.
             filters + &edit::speed_filter(&self.edit, fps)
         };
+        let length = ((end - self.position).max(0.05) * 1000.0) as u64;
+        let filters = edit::held_filter(&info, length) + &filters;
         let (epoch, sink, busy) = (self.epoch, Arc::clone(&self.sink), Arc::clone(&self.busy));
         std::thread::spawn(move || {
             if let Err(e) = task.play_video(&filters, fps, size, epoch, &sink, &busy) {
@@ -507,16 +510,18 @@ struct Task {
     /// Seconds of the source in one second of playing.
     speed: f64,
     tempo: &'static str,
+    held: bool,
     shared: Arc<Shared>,
     _worker: Arc<()>,
 }
 
 impl Task {
     /// `skipped` and the ends are times in the source, what comes out is played.
-    fn decode(&self, skipped: f64, args: &[&str]) -> std::io::Result<Decoder> {
+    fn decode(&self, skipped: f64, seek: &[&str], args: &[&str]) -> std::io::Result<Decoder> {
         self.ffmpeg
             .command()
-            .args(["-loglevel", "error", "-nostdin", "-ss"])
+            .args(["-loglevel", "error", "-nostdin"])
+            .args(seek)
             .arg(format!("{:.3}", self.from + skipped))
             .arg("-i")
             .arg(&self.path)
@@ -543,8 +548,14 @@ impl Task {
         sink: &Sink,
         busy: &AtomicBool,
     ) -> Result<(), BoxError> {
+        // Between two pictures the one before is shown, see `edit::held_input`.
+        let seek: &[&str] = match self.held {
+            true => &["-noaccurate_seek", "-ss"],
+            false => &["-ss"],
+        };
         let mut decoder = self.decode(
             0.0,
+            seek,
             &[
                 "-map", "0:v:0", "-vf", filters, "-f", "rawvideo", "-pix_fmt", "rgb24",
             ],
@@ -687,6 +698,7 @@ impl Task {
         };
         let mut decoder = self.decode(
             skipped,
+            &["-ss"],
             &[
                 "-filter_complex",
                 &graph,

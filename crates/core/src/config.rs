@@ -7,6 +7,9 @@ use std::path::PathBuf;
 #[serde(default, deny_unknown_fields)]
 pub struct Settings {
     pub capture: CaptureSettings,
+    /// Older versions refuse unknown keys, so it stays out of the file until it is used.
+    #[serde(skip_serializing_if = "SecondSettings::is_default")]
+    pub second: SecondSettings,
     pub replay: ReplaySettings,
     pub clips: ClipSettings,
     pub hotkeys: HotkeySettings,
@@ -100,6 +103,184 @@ impl Default for CaptureSettings {
     }
 }
 
+/// What is recorded next to the game, as a second picture.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SecondSource {
+    #[default]
+    Off,
+    /// A whole monitor.
+    Monitor,
+    /// The window of one program, and never anything else in its place.
+    Window,
+    /// A part of a monitor.
+    Region,
+}
+
+/// A rectangle in the pixels of its monitor.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Region {
+    pub x: u32,
+    pub y: u32,
+    pub width: u32,
+    pub height: u32,
+}
+
+impl Region {
+    /// Encoders do not take smaller pictures.
+    pub const MIN_SIDE: u32 = 160;
+
+    /// The part of it that lies on a monitor of this size, with even sides.
+    pub fn within(self, (width, height): (u32, u32)) -> Option<Self> {
+        let (x, y) = (self.x.min(width), self.y.min(height));
+        let fitted = Self {
+            x,
+            y,
+            width: self.width.min(width - x) & !1,
+            height: self.height.min(height - y) & !1,
+        };
+        (fitted.width >= Self::MIN_SIDE && fitted.height >= Self::MIN_SIDE).then_some(fitted)
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct SecondChoice {
+    pub source: SecondSource,
+    /// Identity of the monitor that stays after a restart, see `video::Monitor::id`.
+    pub monitor: String,
+    /// File name of the program.
+    pub program: String,
+    pub region: Region,
+}
+
+impl SecondChoice {
+    /// Everything that its source needs has been chosen.
+    pub fn is_complete(&self) -> bool {
+        match self.source {
+            SecondSource::Off => true,
+            SecondSource::Monitor => !self.monitor.is_empty(),
+            SecondSource::Window => !self.program.trim().is_empty(),
+            SecondSource::Region => {
+                let small = self.region.width.min(self.region.height) < Region::MIN_SIDE;
+                !self.monitor.is_empty() && !small
+            }
+        }
+    }
+}
+
+/// A game with its own choice of the second picture.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct SecondGame {
+    /// File name of the game.
+    pub game: String,
+    pub choice: SecondChoice,
+}
+
+/// What the main hotkey saves while two pictures are recorded.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SaveScreens {
+    #[default]
+    Both,
+    Game,
+    Second,
+}
+
+/// The second picture: another monitor, a program or a part of the screen, recorded together
+/// with the game into a file of its own.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct SecondSettings {
+    pub save: SaveScreens,
+    pub fps: u32,
+    /// Bounding box, like in `CaptureSettings`.
+    pub width: u32,
+    pub height: u32,
+    pub bitrate: u32,
+    /// The most memory for the last moments of the second picture.
+    pub max_bytes: u64,
+    pub choice: SecondChoice,
+    pub games: Vec<SecondGame>,
+}
+
+impl Default for SecondSettings {
+    fn default() -> Self {
+        Self {
+            save: SaveScreens::Both,
+            fps: 30,
+            width: 1920,
+            height: 1080,
+            bitrate: 6_000_000,
+            max_bytes: 128 * 1024 * 1024,
+            choice: SecondChoice::default(),
+            games: Vec::new(),
+        }
+    }
+}
+
+impl SecondSettings {
+    fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+
+    /// What is recorded next to this game, or without one.
+    pub fn choice_for(&self, game: Option<&str>) -> &SecondChoice {
+        let own = game.and_then(|file| {
+            let mut games = self.games.iter();
+            games.find(|g| plain_name(&g.game) == plain_name(file))
+        });
+        own.map_or(&self.choice, |g| &g.choice)
+    }
+
+    /// Whether a second picture may ever be recorded.
+    pub fn is_used(&self) -> bool {
+        let all = self.games.iter().map(|g| &g.choice).chain([&self.choice]);
+        all.into_iter().any(|c| c.source != SecondSource::Off)
+    }
+
+    /// `None` takes the exception of the game away.
+    pub fn set_game(&mut self, file: &str, choice: Option<SecondChoice>) {
+        self.games
+            .retain(|g| plain_name(&g.game) != plain_name(file));
+        if let Some(choice) = choice {
+            self.games.push(SecondGame {
+                game: file.trim().to_owned(),
+                choice,
+            });
+        }
+    }
+
+    fn validate(&self) -> Result<()> {
+        if !(1..=120).contains(&self.fps) {
+            return Err(Error::config("second.fps must be in 1..=120"));
+        }
+        for (name, v) in [("width", self.width), ("height", self.height)] {
+            if !(64..=8192).contains(&v) || !v.is_multiple_of(2) {
+                return Err(Error::config(format!(
+                    "second.{name} must be an even value in 64..=8192"
+                )));
+            }
+        }
+        if !(500_000..=100_000_000).contains(&self.bitrate) {
+            return Err(Error::config("second.bitrate must be in 0.5..=100 Mbit/s"));
+        }
+        if self.max_bytes < 16 * 1024 * 1024 {
+            return Err(Error::config("second.max_bytes must be at least 16 MiB"));
+        }
+        for choice in self.games.iter().map(|g| &g.choice).chain([&self.choice]) {
+            if !choice.is_complete() {
+                return Err(Error::config(
+                    "second: the monitor, the program or the region is not chosen",
+                ));
+            }
+        }
+        Ok(())
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ReplaySettings {
@@ -171,14 +352,25 @@ pub struct HotkeySettings {
     pub screenshot: String,
     /// Marks a moment of a long recording.
     pub mark: String,
+    /// Saves only the game, also when a second picture is recorded.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub game_only: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub second_only: String,
 }
 
 impl HotkeySettings {
     fn all(&self) -> impl Iterator<Item = &str> {
-        [&self.recording, &self.screenshot, &self.mark]
-            .into_iter()
-            .map(|h| h.trim())
-            .filter(|h| !h.is_empty())
+        [
+            &self.recording,
+            &self.screenshot,
+            &self.mark,
+            &self.game_only,
+            &self.second_only,
+        ]
+        .into_iter()
+        .map(|h| h.trim())
+        .filter(|h| !h.is_empty())
     }
 }
 
@@ -188,6 +380,8 @@ impl Default for HotkeySettings {
             recording: "Shift+F8".into(),
             screenshot: "Ctrl+F8".into(),
             mark: String::new(),
+            game_only: String::new(),
+            second_only: String::new(),
         }
     }
 }
@@ -564,6 +758,7 @@ impl Settings {
                 "capture.keyframe_interval_seconds must be in 1..=10",
             ));
         }
+        self.second.validate()?;
         // An explicit `encoder = "software"` is allowed; the flag only governs automatic fallback.
         let r = &self.replay;
         if !(5..=3600).contains(&r.duration_seconds) {
@@ -584,6 +779,8 @@ impl Settings {
             ("hotkeys.recording", &h.recording, true),
             ("hotkeys.screenshot", &h.screenshot, true),
             ("hotkeys.mark", &h.mark, true),
+            ("hotkeys.game_only", &h.game_only, true),
+            ("hotkeys.second_only", &h.second_only, true),
         ] {
             if !(optional && text.trim().is_empty()) {
                 Hotkey::parse(text).map_err(|e| match e {
@@ -703,6 +900,51 @@ mod tests {
         assert_eq!(s.repeated_hotkey(), Some(Hotkey::parse("F8").unwrap()));
         s.hotkeys.recording = "F".into();
         assert!(s.validate().is_err());
+    }
+
+    #[test]
+    fn the_second_picture_is_off_and_out_of_the_file_until_it_is_chosen() {
+        let s: Settings = toml::from_str("").unwrap();
+        assert!(!s.second.is_used());
+        let text = toml::to_string(&s).unwrap();
+        assert!(!text.contains("[second") && !text.contains("game_only"));
+
+        let monitor = SecondChoice {
+            source: SecondSource::Monitor,
+            monitor: "id".into(),
+            ..SecondChoice::default()
+        };
+        let mut s = s;
+        s.second.choice = monitor.clone();
+        s.second
+            .set_game("Hades.exe", Some(SecondChoice::default()));
+        s.hotkeys.second_only = "Alt+F8".into();
+        s.validate().unwrap();
+        assert_eq!(s.second.choice_for(None), &monitor);
+        assert_eq!(s.second.choice_for(Some("other.exe")), &monitor);
+        let own = s.second.choice_for(Some("hades"));
+        assert_eq!(own.source, SecondSource::Off);
+        let read: Settings = toml::from_str(&toml::to_string(&s).unwrap()).unwrap();
+        assert_eq!(read, s);
+        s.second.set_game("HADES.EXE", None);
+        assert!(s.second.games.is_empty());
+        s.second.choice.monitor.clear();
+        assert!(s.validate().is_err(), "nothing would be recorded");
+    }
+
+    #[test]
+    fn a_region_stays_on_its_monitor() {
+        let region = Region {
+            x: 1800,
+            y: 100,
+            width: 501,
+            height: 301,
+        };
+        let on = |size| region.within(size).map(|r| (r.x, r.width, r.height));
+        assert_eq!(on((2560, 1440)), Some((1800, 500, 300)));
+        assert_eq!(on((2000, 1440)), Some((1800, 200, 300)));
+        assert_eq!(on((1920, 1080)), None, "too narrow to record");
+        assert_eq!(on((1280, 720)), None);
     }
 
     #[test]

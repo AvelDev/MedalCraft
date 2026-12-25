@@ -4,11 +4,11 @@ use async_trait::async_trait;
 use medalcraft_capture::{library::FsClipLibrary, replay::GopReplayBuffer};
 use medalcraft_core::{
     audio::{AudioPacket, AudioSource, AudioStream},
-    config::{DetectionSettings, Trigger},
+    config::{DetectionSettings, Region, SecondChoice, SecondSource, TargetMode, Trigger},
     detection::{Evidence, GameWindow, GraphicsApi, Runtime},
     library::{ClipKind, DiskSpace},
     media::{Clip, Codec, MuxOptions, ProcessIdentity, RecordingRequest, TrackId},
-    video::{CaptureHealth, HardwareEncoder, ReplayBuffer, ScreenPermit, ScreenRequest},
+    video::{Area, CaptureHealth, HardwareEncoder, ReplayBuffer, ScreenPermit, ScreenRequest},
 };
 use std::{
     path::PathBuf,
@@ -251,9 +251,9 @@ impl GameDetector for ScriptedDetector {
     }
 }
 
-/// Takes the given time to write a clip, which says when its video and its sound end.
+/// Takes the given time to write a clip and may fail once. The file says when its video and its sound end.
 #[derive(Default)]
-struct FileMuxer(Duration);
+struct FileMuxer(Duration, Arc<AtomicUsize>);
 #[async_trait]
 impl ClipMuxer for FileMuxer {
     async fn write(
@@ -264,6 +264,11 @@ impl ClipMuxer for FileMuxer {
     ) -> Result<Clip> {
         assert!(packets.first().is_some_and(|p| p.keyframe));
         tokio::time::sleep(self.0).await;
+        // The number says which of the next files fails; 0 = none.
+        let count = |n: usize| n.checked_sub(1);
+        if self.1.try_update(Ordering::SeqCst, Ordering::SeqCst, count) == Ok(1) {
+            return Err(Error::Storage("no room".into()));
+        }
         let end = |video| {
             let of_kind = packets.iter().filter(|p| p.codec.is_video() == video);
             of_kind.map(|p| p.end().as_micros()).max().unwrap_or(0)
@@ -384,6 +389,21 @@ impl ClipEditor for CopyEditor {
             tracks: vec![TrackId::VIDEO],
         })
     }
+    async fn compose(
+        &self,
+        parts: medalcraft_core::edit::Composition,
+        destination: PathBuf,
+        _: medalcraft_core::edit::RenderProgress,
+        _: CancellationToken,
+    ) -> Result<Clip> {
+        assert!(parts.game.0.is_file() && parts.second.0.is_file());
+        std::fs::write(&destination, format!("{:?}", parts.layout))?;
+        Ok(Clip {
+            path: destination,
+            duration: Duration::from_secs(1),
+            tracks: vec![TrackId::VIDEO],
+        })
+    }
     async fn frame(
         &self,
         _: PathBuf,
@@ -407,11 +427,57 @@ impl ClipEditor for CopyEditor {
     }
 }
 
+/// Two monitors, of which the second one is 1920x1080 to the left, and one program.
+#[derive(Clone)]
+struct FakeScreens {
+    monitors: Arc<Mutex<Vec<medalcraft_core::video::Monitor>>>,
+    window: Arc<Mutex<Option<medalcraft_core::video::ProgramWindow>>>,
+    filled: Arc<Mutex<Option<String>>>,
+}
+
+impl Default for FakeScreens {
+    fn default() -> Self {
+        let monitor = |id: &str, handle, x, width, height| medalcraft_core::video::Monitor {
+            id: id.into(),
+            handle,
+            area: medalcraft_core::video::Area {
+                x,
+                y: 0,
+                width,
+                height,
+            },
+        };
+        let monitors = vec![
+            monitor("BIG#1", 1, 0, 3440, 1440),
+            monitor("SMALL#2", 2, -1920, 1920, 1080),
+        ];
+        Self {
+            monitors: Arc::new(Mutex::new(monitors)),
+            window: Arc::default(),
+            filled: Arc::default(),
+        }
+    }
+}
+
+impl medalcraft_core::video::Screens for FakeScreens {
+    fn monitors(&self) -> Vec<medalcraft_core::video::Monitor> {
+        self.monitors.lock().unwrap().clone()
+    }
+    fn window_of(&self, _: &str) -> Option<medalcraft_core::video::ProgramWindow> {
+        self.window.lock().unwrap().clone()
+    }
+    fn filled_by(&self, _: u64) -> Option<String> {
+        self.filled.lock().unwrap().clone()
+    }
+}
+
 struct Harness {
     handle: EngineHandle,
     task: tokio::task::JoinHandle<()>,
     games: mpsc::Sender<GameEvent>,
     video: VideoControl,
+    second: VideoControl,
+    screens: FakeScreens,
     audio: AudioControl,
     hotkeys: HotkeyControl,
     /// Free space the library reports.
@@ -492,6 +558,7 @@ fn harness_on(
     screen: Option<FakeScreen>,
 ) -> Harness {
     let video = VideoControl::default();
+    let (second, screens) = (VideoControl::default(), FakeScreens::default());
     let audio = AudioControl::default();
     let sound = audio.clone();
     let hotkeys = HotkeyControl::default();
@@ -508,6 +575,16 @@ fn harness_on(
             })
         }));
     let services = EngineServices {
+        second: Some(SecondServices {
+            video: Box::new(FakeVideo {
+                control: second.clone(),
+                replay: GopReplayBuffer::default(),
+                probe: Probe::default(),
+                task: None,
+            }),
+            buffer: Box::new(GopReplayBuffer::default()),
+            screens: Arc::new(screens.clone()),
+        }),
         video: Box::new(FakeVideo {
             control: video.clone(),
             replay: GopReplayBuffer::default(),
@@ -537,6 +614,8 @@ fn harness_on(
         task,
         games: games_tx,
         video,
+        second,
+        screens,
         audio,
         hotkeys,
         free,
@@ -710,7 +789,10 @@ async fn manual_commands_override_always_trigger() {
 async fn shutdown_waits_for_a_clip_that_is_being_written() {
     let mut settings = Settings::default();
     settings.detection.trigger = Trigger::Always;
-    let h = harness_with(settings, FileMuxer(Duration::from_millis(1500)));
+    let h = harness_with(
+        settings,
+        FileMuxer(Duration::from_millis(1500), Arc::default()),
+    );
     let mut events = h.handle.events();
     wait_for(&h.handle, "buffer", |s| {
         s.buffered > Duration::from_millis(300)
@@ -1591,6 +1673,7 @@ async fn recordings_of_a_killed_application_are_recovered() {
             created_unix_ms: 1_700_000_000_000,
             kind: ClipKind::Recording,
             marks: vec![700],
+            pair: None,
         };
         let path = library.recording_path(&metadata).unwrap();
         std::fs::write(&path, data).unwrap();
@@ -2112,4 +2195,294 @@ async fn a_new_clip_from_the_editor_is_finished_before_the_end() {
     h.handle.send(Command::SaveCopy { id, edit }).await.unwrap();
     finish(h).await;
     next_event(&mut events, |e| matches!(e, EngineEvent::CopySaved(_))).await;
+}
+
+/// Records another monitor next to the game.
+fn two_pictures() -> Settings {
+    let mut settings = always();
+    settings.clips.clip_seconds = 1;
+    settings.capture.target = TargetMode::Display;
+    settings.second.choice = SecondChoice {
+        source: SecondSource::Monitor,
+        monitor: "SMALL#2".into(),
+        ..SecondChoice::default()
+    };
+    settings
+}
+
+async fn with_both(h: &Harness) {
+    wait_for(&h.handle, "both pictures", |s| {
+        s.second == SecondStatus::Recording && s.buffered > Duration::from_millis(500)
+    })
+    .await;
+}
+
+/// The end of the video in a clip of `FileMuxer`.
+fn end_of(clip: &ClipRecord) -> u64 {
+    let text = std::fs::read_to_string(&clip.path).unwrap();
+    text.split_once(' ').unwrap().0.parse().unwrap()
+}
+
+async fn saved(events: &mut broadcast::Receiver<EngineEvent>) -> ClipRecord {
+    match next_event(events, |e| matches!(e, EngineEvent::ClipSaved(_))).await {
+        EngineEvent::ClipSaved(record) => record,
+        _ => unreachable!(),
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_clip_has_two_files_on_one_card() {
+    let h = harness(two_pictures());
+    let mut events = h.handle.events();
+    with_both(&h).await;
+    assert!(matches!(
+        h.second.targets.lock().unwrap()[0],
+        CaptureTarget::Monitor {
+            handle: 2,
+            area: Area { x: -1920, .. },
+            part: None
+        }
+    ));
+    press(&h, HotkeyAction::SaveClip).await;
+    let clip = saved(&mut events).await;
+    let second = clip.second.as_deref().expect("the second picture");
+    assert!(clip.path.is_file() && second.path.is_file());
+    assert_eq!(end_of(&clip), end_of(second), "the same interval");
+    assert_eq!(second.offset_ms(), 0);
+    let s = wait_for(&h.handle, "one card", |s| !s.clips.is_empty()).await;
+    assert_eq!((s.clips.len(), s.clips[0].files().count()), (1, 2));
+
+    // Copying: the viewed one, both, and one film of them.
+    let send = |c| h.handle.send(c);
+    send(Command::PrepareFile(second.id.clone())).await.unwrap();
+    let ready = next_event(&mut events, |e| matches!(e, EngineEvent::FileReady { .. })).await;
+    assert!(matches!(ready, EngineEvent::FileReady { clip_id, .. } if clip_id == second.id));
+    send(Command::PrepareBoth(clip.id.clone())).await.unwrap();
+    let ready = next_event(&mut events, |e| matches!(e, EngineEvent::BothReady { .. })).await;
+    let EngineEvent::BothReady {
+        game,
+        second: other,
+        ..
+    } = ready
+    else {
+        unreachable!()
+    };
+    assert!(game != other && game.is_file() && other.is_file());
+    let film = Command::PrepareFilm {
+        id: clip.id.clone(),
+        layout: Layout::Stacked,
+    };
+    send(film).await.unwrap();
+    let ready = next_event(&mut events, |e| matches!(e, EngineEvent::FilmReady { .. })).await;
+    let EngineEvent::FilmReady { path, .. } = ready else {
+        unreachable!()
+    };
+    assert_eq!(std::fs::read_to_string(path).unwrap(), "Stacked");
+
+    send(Command::TrashClips(vec![clip.id.clone()]))
+        .await
+        .unwrap();
+    wait_for(&h.handle, "no card", |s| s.clips.is_empty()).await;
+    assert!(!clip.path.exists() && !second.path.exists());
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn hotkeys_save_one_of_the_pictures() {
+    let mut settings = two_pictures();
+    settings.hotkeys.game_only = "Alt+F8".into();
+    settings.hotkeys.second_only = "Alt+F9".into();
+    let h = harness(settings);
+    let mut events = h.handle.events();
+    with_both(&h).await;
+    let keys = h.hotkeys.registered.lock().unwrap().clone();
+    assert!(keys.contains(&"Alt+F8".into()) && keys.contains(&"Alt+F9".into()));
+    press(&h, HotkeyAction::SaveGame).await;
+    let game = saved(&mut events).await;
+    assert!(game.pair.is_none() && game.second.is_none());
+    press(&h, HotkeyAction::SaveSecond).await;
+    let second = saved(&mut events).await;
+    assert!(second.path.is_file() && second.second.is_none());
+    let s = wait_for(&h.handle, "two cards", |s| s.clips.len() == 2).await;
+    assert!(s.clips.iter().all(|c| c.second.is_none()));
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn problems_of_the_second_picture_do_not_touch_the_game() {
+    let h = harness(two_pictures());
+    let mut events = h.handle.events();
+    with_both(&h).await;
+    let starts = h.video.starts.load(Ordering::SeqCst);
+    let monitors = std::mem::take(&mut *h.screens.monitors.lock().unwrap());
+    let missing = next_event(&mut events, |e| matches!(e, EngineEvent::SecondMissing(_))).await;
+    assert!(matches!(
+        missing,
+        EngineEvent::SecondMissing(NoSecond::Monitor)
+    ));
+    let s = h.handle.status();
+    assert!(s.is_capturing());
+
+    // The monitor is back in another socket.
+    let mut back = monitors;
+    back[1].id = "SMALL#9".into();
+    *h.screens.monitors.lock().unwrap() = back;
+    wait_for(&h.handle, "the monitor", |s| {
+        s.second == SecondStatus::Recording
+    })
+    .await;
+    // FFmpeg of the second picture dies and comes back.
+    let before = h.second.starts.load(Ordering::SeqCst);
+    h.second.running.store(false, Ordering::SeqCst);
+    eventually("a restart", || {
+        h.second.starts.load(Ordering::SeqCst) > before
+    })
+    .await;
+    assert_eq!(h.video.starts.load(Ordering::SeqCst), starts);
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_screen_of_the_game_is_not_recorded_twice() {
+    let mut settings = two_pictures();
+    settings.second.choice.monitor = "BIG#1".into();
+    let h = harness(settings.clone());
+    let mut events = h.handle.events();
+    let missing = next_event(&mut events, |e| matches!(e, EngineEvent::SecondMissing(_))).await;
+    assert!(matches!(
+        missing,
+        EngineEvent::SecondMissing(NoSecond::SameAsGame)
+    ));
+    // A part of it is something else.
+    settings.second.choice.source = SecondSource::Region;
+    settings.second.choice.region = Region {
+        x: 100,
+        y: 100,
+        width: 640,
+        height: 360,
+    };
+    h.handle
+        .send(Command::ReloadSettings(Box::new(settings)))
+        .await
+        .unwrap();
+    wait_for(&h.handle, "the region", |s| {
+        s.second == SecondStatus::Recording
+    })
+    .await;
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_missing_program_never_becomes_the_whole_screen() {
+    let mut settings = two_pictures();
+    settings.second.choice = SecondChoice {
+        source: SecondSource::Window,
+        program: "discord.exe".into(),
+        monitor: "SMALL#2".into(),
+        ..SecondChoice::default()
+    };
+    let h = harness(settings);
+    wait_for(&h.handle, "no window", |s| {
+        s.second == SecondStatus::Missing(NoSecond::Window)
+    })
+    .await;
+    let window = |size| medalcraft_core::video::ProgramWindow { handle: 77, size };
+    *h.screens.window.lock().unwrap() = Some(window(None));
+    wait_for(&h.handle, "minimised", |s| {
+        s.second == SecondStatus::Missing(NoSecond::Minimized)
+    })
+    .await;
+    *h.screens.window.lock().unwrap() = Some(window(Some((800, 600))));
+    wait_for(&h.handle, "the window", |s| {
+        s.second == SecondStatus::Recording
+    })
+    .await;
+    *h.screens.window.lock().unwrap() = None;
+    wait_for(&h.handle, "closed", |s| {
+        s.second == SecondStatus::Missing(NoSecond::Window)
+    })
+    .await;
+    let targets = h.second.targets.lock().unwrap().clone();
+    let windows = targets
+        .iter()
+        .all(|t| matches!(t, CaptureTarget::Window(_)));
+    assert!(windows && !targets.is_empty(), "{targets:?}");
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn without_a_choice_nothing_more_runs() {
+    let mut settings = two_pictures();
+    settings
+        .second
+        .set_game("cichy.exe", Some(SecondChoice::default()));
+    settings.detection.trigger = Trigger::Games;
+    let h = harness(settings);
+    let mut quiet = game(5, "Cichy");
+    quiet.file = "cichy.exe".into();
+    h.games.send(GameEvent::GameStarted(quiet)).await.unwrap();
+    wait_for(&h.handle, "capture", |s| s.is_capturing()).await;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!(h.second.starts.load(Ordering::SeqCst), 0);
+    assert_eq!(h.handle.status().second, SecondStatus::Off);
+    finish(h).await;
+
+    let h = harness(always());
+    wait_for(&h.handle, "capture", |s| s.is_capturing()).await;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!(h.second.starts.load(Ordering::SeqCst), 0);
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_recording_has_both_pictures_and_their_marks() {
+    let h = harness(two_pictures());
+    let mut events = h.handle.events();
+    with_both(&h).await;
+    h.handle.send(Command::StartRecording).await.unwrap();
+    wait_for(&h.handle, "recording", |s| s.recording.is_some()).await;
+    tokio::time::sleep(Duration::from_millis(400)).await;
+    press(&h, HotkeyAction::AddMark).await;
+    next_event(&mut events, |e| matches!(e, EngineEvent::MarkAdded { .. })).await;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    h.handle.send(Command::StopRecording).await.unwrap();
+    let s = wait_for(&h.handle, "both files", |s| {
+        s.recording.is_none() && s.saving == 0 && s.clips.iter().any(|c| c.second.is_some())
+    })
+    .await;
+    assert_eq!(s.clips.len(), 1);
+    let clip = &s.clips[0];
+    let second = clip.second.as_deref().unwrap();
+    assert_eq!((clip.marks.len(), second.marks.len()), (1, 1));
+    let same_moment = clip.marks[0].abs_diff(second.marks[0] + second.offset_ms());
+    assert!(same_moment <= 5, "{same_moment}");
+    let ends = [clip, second].map(|c| {
+        let text = std::fs::read_to_string(&c.path).unwrap();
+        let mut pictures = text.lines().filter(|l| !l.ends_with("sound"));
+        pictures.next_back().unwrap().parse::<u64>().unwrap()
+    });
+    assert!(ends[0].abs_diff(ends[1]) < 20_000, "{ends:?}");
+    finish(h).await;
+}
+
+/// A second file that cannot be written: the folder takes the first one only.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_failed_second_file_leaves_the_clip_and_can_be_saved_again() {
+    let muxer = FileMuxer(Duration::ZERO, Arc::new(AtomicUsize::new(2)));
+    let h = harness_with(two_pictures(), muxer);
+    let mut events = h.handle.events();
+    with_both(&h).await;
+    press(&h, HotkeyAction::SaveClip).await;
+    let clip = saved(&mut events).await;
+    assert!(clip.path.is_file() && clip.second.is_none());
+    let e = next_event(&mut events, |e| matches!(e, EngineEvent::SecondNotSaved(_))).await;
+    assert!(matches!(e, EngineEvent::SecondNotSaved(m) if m.contains("no room")));
+    h.handle.send(Command::RetryClip).await.unwrap();
+    let s = wait_for(&h.handle, "the pair", |s| {
+        s.clips.first().is_some_and(|c| c.second.is_some())
+    })
+    .await;
+    assert_eq!(s.clips.len(), 1);
+    assert_eq!(s.clips[0].id, clip.id);
+    finish(h).await;
 }

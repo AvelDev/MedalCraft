@@ -3,8 +3,8 @@
 //! The length decides about the bit rate, the bit rate about the picture: a smaller one looks
 //! better than a large one made of blocks. Below the smallest picture nothing is made.
 use super::{
-    FfmpegClipEditor, MediaInfo, audio_filters, crop_size, fit, os, seconds, speed_filter,
-    video_filters,
+    FfmpegClipEditor, MediaInfo, audio_filters, crop_size, fit, held_filter, held_input, os,
+    seconds, speed_filter, video_filters,
 };
 use crate::ffmpeg::Ffmpeg;
 use medalcraft_core::{
@@ -125,16 +125,21 @@ fn arguments(
 ) -> Vec<OsString> {
     let mut args = os(["-loglevel", "error", "-nostdin", "-y"]);
     let mut graph = Vec::new();
+    let mut held = None;
     if !matches!(picture, Picture::Keep) {
+        held = held_input(info, source, edit.start_ms);
         args.extend(os(["-ss", &seconds(edit.start_ms)]));
         args.extend(os(["-t", &seconds(edit.length_ms())]));
         let filters = video_filters(edit, info, plan.size, edit.start_ms);
         let fps = plan.fps.map_or(String::new(), |f| format!(",fps={f}"));
         let speed = speed_filter(edit, info.fps);
-        graph.push(format!("[0:v:0]{filters}{speed}{fps}[v]"));
+        let first = held_filter(info, edit.length_ms());
+        let input = u8::from(held.is_some());
+        graph.push(format!("[{input}:v:0]{first}{filters}{speed}{fps}[v]"));
     }
     args.push("-i".into());
     args.push(source.into());
+    args.extend(held.into_iter().flatten());
     let sound = audio_filters(edit, &info.sounds);
     let quiet = matches!(picture, Picture::Measure(_));
     if !quiet && !sound.filters.is_empty() {
@@ -315,6 +320,7 @@ mod tests {
             audio_tracks: 1,
             sounds: vec![Sound::Game],
             named: false,
+            held: false,
             codec: "h264".into(),
         }
     }

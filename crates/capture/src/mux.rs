@@ -247,9 +247,33 @@ pub(crate) fn put_in_place(temp: &Path, destination: &Path) -> Result<()> {
     Ok(())
 }
 
-fn ffmpeg_args(tracks: &[(TrackId, Codec)], options: &MuxOptions, output: &Path) -> Vec<String> {
-    stream_args(tracks, options, output, &[], "+faststart")
+fn ffmpeg_args(
+    tracks: &[(TrackId, Codec)],
+    options: &MuxOptions,
+    last: Option<Duration>,
+    output: &Path,
+) -> Vec<String> {
+    let mut args = stream_args(tracks, options, output, &[], "+faststart");
+    if let Some(last) = last {
+        let ticks = ts::duration_to_ticks(last);
+        let bsf = format!("setts=duration=if(eq(NEXT_PTS\\,NOPTS)\\,{ticks}\\,DURATION)");
+        let file = args.len() - 1;
+        args.splice(file..file, ["-bsf:v".into(), bsf]);
+    }
+    args
 }
+
+/// How long the last picture stays: it may not have changed until the end of the clip, and a
+/// transport stream cannot say it.
+fn last_held(packets: &[EncodedPacket], options: &MuxOptions) -> Option<Duration> {
+    options.held_fps?;
+    let last = packets.iter().rfind(|p| p.codec.is_video())?;
+    Some(last.duration)
+}
+
+/// Name of the picture whose frames stay until the next one, before their usual number in a
+/// second.
+pub(crate) const HELD: &str = "MedalCraft second screen, fps: ";
 
 /// Transport stream on stdin to MP4; `input` holds more options for the input.
 pub(crate) fn stream_args(
@@ -305,6 +329,10 @@ pub(crate) fn stream_args(
             audio_index += 1;
         }
     }
+    if let Some(fps) = options.held_fps {
+        args.push("-metadata:s:v:0".into());
+        args.push(format!("handler_name={HELD}{fps}"));
+    }
     args.extend([
         "-movflags".into(),
         movflags.into(),
@@ -348,7 +376,12 @@ fn mux_blocking(
     let temp = temp_path(destination);
     let mut child = ffmpeg
         .command()
-        .args(ffmpeg_args(&tracks, options, &temp))
+        .args(ffmpeg_args(
+            &tracks,
+            options,
+            last_held(packets, options),
+            &temp,
+        ))
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
@@ -486,8 +519,12 @@ mod tests {
         let titled = MuxOptions {
             mix_audio: false,
             track_titles: vec![(TrackId(2), "Mikrofon".into())],
+            held_fps: None,
         };
-        let args = ffmpeg_args(&tracks, &titled, Path::new("out.mp4"));
+        let args = ffmpeg_args(&tracks, &titled, None, Path::new("out.mp4"));
+        let held = Some(Duration::from_secs(2));
+        let long = ffmpeg_args(&tracks, &titled, held, Path::new("out.mp4")).join(" ");
+        assert!(long.contains("180000") && long.ends_with("out.mp4"));
         let joined = args.join(" ");
         assert!(joined.contains(
             "-map 0:a -c copy -metadata:s:a:1 title=Mikrofon -metadata:s:a:1 handler_name=Mikrofon"
@@ -495,8 +532,9 @@ mod tests {
         let mixed = MuxOptions {
             mix_audio: true,
             track_titles: vec![],
+            held_fps: Some(30),
         };
-        let joined = ffmpeg_args(&tracks, &mixed, Path::new("out.mp4")).join(" ");
+        let joined = ffmpeg_args(&tracks, &mixed, None, Path::new("out.mp4")).join(" ");
         assert!(joined.contains("[a0][a1]amix=inputs=2"));
         assert!(joined.ends_with("-y out.mp4"));
     }

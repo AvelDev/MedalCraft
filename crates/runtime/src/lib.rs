@@ -12,6 +12,7 @@ use medalcraft_capture::{
     library::FsClipLibrary,
     mux::FfmpegClipMuxer,
     record::FfmpegRecorder,
+    replay::GopReplayBuffer,
     screenshot::FfmpegFrameGrabber,
     video::FfmpegVideoCapturer,
 };
@@ -24,9 +25,10 @@ use medalcraft_core::{
     config::{GameAudio, Settings, TargetMode},
     video::{EncoderBackend, HardwareEncoder, Pictures, ScreenAccess},
 };
-use medalcraft_engine::{EngineServices, config::clip_directory};
+use medalcraft_engine::{EngineServices, SecondServices, config::clip_directory};
 use medalcraft_platform::{
     catalog::GameCatalog, detection::ProcessGameDetector, displays, hotkeys::default_hotkeys,
+    screens::SystemScreens,
 };
 use std::{path::Path, sync::Arc, time::Duration};
 
@@ -136,6 +138,11 @@ pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
     let encoder_ffmpeg = ffmpeg.clone();
     Ok(EngineServices {
         video: Box::new(video),
+        second: Some(SecondServices {
+            video: Box::new(FfmpegVideoCapturer::new(ffmpeg.clone())),
+            buffer: Box::new(GopReplayBuffer::default()),
+            screens: Arc::new(SystemScreens),
+        }),
         audio: audio_capturer(settings, &ffmpeg),
         audio_encoder: Box::new(move |s: &Settings| {
             let encoder = FfmpegAudioEncoder::new(encoder_ffmpeg.clone(), s.audio.bitrate);

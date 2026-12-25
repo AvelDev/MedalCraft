@@ -294,6 +294,31 @@ pub fn part_gain<'a>(parts: impl Iterator<Item = &'a VolumePart>, ms: f64) -> f6
 /// Longest GIF, in its own time.
 pub const MAX_GIF_MS: u64 = 10_000;
 
+/// How the two pictures of a clip share one film.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Layout {
+    /// The second one small in the lower right corner of the game.
+    Corner,
+    SideBySide,
+    /// The game above the second one.
+    Stacked,
+}
+
+impl Layout {
+    pub const ALL: [Self; 3] = [Self::Corner, Self::SideBySide, Self::Stacked];
+}
+
+/// One film of two files. The edit of the game decides about the time and the sound; the look
+/// of each picture comes from its own edit.
+#[derive(Clone, Debug)]
+pub struct Composition {
+    pub game: (PathBuf, ClipEdit),
+    pub second: (PathBuf, ClipEdit),
+    /// How much later than the game the second file begins.
+    pub offset_ms: u64,
+    pub layout: Layout,
+}
+
 /// Fraction in 0.0..=1.0.
 pub type RenderProgress = Arc<dyn Fn(f32) + Send + Sync>;
 
@@ -304,6 +329,14 @@ pub trait ClipEditor: Send + Sync {
         &self,
         source: PathBuf,
         edit: ClipEdit,
+        destination: PathBuf,
+        progress: RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<Clip>;
+
+    async fn compose(
+        &self,
+        parts: Composition,
         destination: PathBuf,
         progress: RenderProgress,
         cancel: CancellationToken,

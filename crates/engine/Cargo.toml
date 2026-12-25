@@ -12,6 +12,7 @@ workspace = true
 medalcraft-core.workspace = true
 async-trait.workspace = true
 directories.workspace = true
+getrandom.workspace = true
 serde.workspace = true
 toml.workspace = true
 tokio.workspace = true

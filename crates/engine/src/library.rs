@@ -42,6 +42,8 @@ pub(crate) struct Watch {
     last: Option<Instant>,
 }
 
+const BUSY: Error = Error::InvalidState("the clip is being prepared or uploaded");
+
 pub(crate) enum Change {
     Trash,
     Restore,
@@ -121,9 +123,8 @@ impl Engine {
         for id in ids {
             let library = &self.library;
             let result = match &change {
-                Change::Trash | Change::Patch(ClipPatch::Edit(_)) if self.is_busy(id) => Err(
-                    Error::InvalidState("the clip is being prepared or uploaded"),
-                ),
+                Change::Trash if self.is_clip_busy(id) => Err(BUSY),
+                Change::Patch(ClipPatch::Edit(_)) if self.is_busy(id) => Err(BUSY),
                 Change::Trash => library.trash(id).await,
                 Change::Restore => library.restore(id).await,
                 Change::Patch(patch) => library.patch(id, patch.clone()).await,

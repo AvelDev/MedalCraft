@@ -104,6 +104,8 @@ mod imp {
             Request::Press(HotkeyAction::ToggleRecording) => b'r',
             Request::Press(HotkeyAction::TakeScreenshot) => b's',
             Request::Press(HotkeyAction::AddMark) => b'm',
+            Request::Press(HotkeyAction::SaveGame) => b'g',
+            Request::Press(HotkeyAction::SaveSecond) => b'2',
         }
     }
 

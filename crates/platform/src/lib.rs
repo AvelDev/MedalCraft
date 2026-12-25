@@ -10,6 +10,7 @@ pub mod instance;
 pub mod linux;
 pub mod overlay;
 mod processes;
+pub mod screens;
 pub mod stores;
 pub mod system;
 pub mod traces;

@@ -20,6 +20,18 @@ pub enum ClipKind {
     Screenshot,
 }
 
+/// Two files recorded together: the game and the second picture.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Pair {
+    /// The same in both files.
+    pub id: String,
+    /// This is the file of the second picture.
+    pub second: bool,
+    /// How much later than the game this file begins.
+    pub offset_ms: u64,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ClipMetadata {
@@ -28,6 +40,8 @@ pub struct ClipMetadata {
     pub kind: ClipKind,
     /// Moments marked by the player, in milliseconds from the start of the file.
     pub marks: Vec<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pair: Option<Pair>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -71,9 +85,61 @@ pub struct ClipRecord {
     /// See `ClipMetadata::marks`.
     #[serde(default)]
     pub marks: Vec<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pair: Option<Pair>,
+    /// The second picture recorded with this clip. It is a file of its own, but the user sees
+    /// one clip. Without it, or without the game, the other file is an ordinary clip.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub second: Option<Box<ClipRecord>>,
 }
 
-/// One metadata change.
+impl ClipRecord {
+    /// This clip and its second picture.
+    pub fn files(&self) -> impl Iterator<Item = &ClipRecord> {
+        std::iter::once(self).chain(self.second.as_deref())
+    }
+
+    /// Space taken on the disk.
+    pub fn bytes(&self) -> u64 {
+        self.files().map(|c| c.size_bytes).sum()
+    }
+
+    /// The file with this id: this one or the second picture.
+    pub fn file(&self, id: &str) -> Option<&ClipRecord> {
+        self.files().find(|c| c.id == id)
+    }
+
+    /// How much later than the game this file begins.
+    pub fn offset_ms(&self) -> u64 {
+        self.pair.as_ref().map_or(0, |p| p.offset_ms)
+    }
+}
+
+/// Puts the second pictures into the clips they were recorded with.
+pub fn join_pairs(records: Vec<ClipRecord>) -> Vec<ClipRecord> {
+    let is_second = |r: &ClipRecord| r.pair.as_ref().is_some_and(|p| p.second);
+    let (seconds, mut clips): (Vec<_>, Vec<_>) = records.into_iter().partition(is_second);
+    if seconds.is_empty() {
+        return clips;
+    }
+    let mut places: std::collections::HashMap<String, usize> = clips
+        .iter()
+        .enumerate()
+        .filter_map(|(i, c)| Some((c.pair.as_ref()?.id.clone(), i)))
+        .collect();
+    for second in seconds {
+        let place = second.pair.as_ref().and_then(|p| places.remove(&p.id));
+        match place {
+            Some(i) => clips[i].second = Some(Box::new(second)),
+            // The game was deleted from outside, or this is a copy of the file.
+            None => clips.push(second),
+        }
+    }
+    clips
+}
+
+/// One metadata change. For two files recorded together, favourites and albums change in both;
+/// the rest belongs to one file.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ClipPatch {
     Favorite(bool),
@@ -105,7 +171,8 @@ pub trait ClipLibrary: Send + Sync {
     fn give_up(&self, recording: &Path);
     /// Space on the disk of the library.
     fn space(&self) -> Result<DiskSpace>;
-    /// Newest first.
+    /// Newest first. Two files recorded together are one clip, here and in the operations
+    /// below: `trash`, `restore`, `purge`, `delete` and `rename` take the other file along.
     async fn list(&self) -> Result<Vec<ClipRecord>>;
     /// Delete permanently, without the trash.
     async fn delete(&self, id: &str) -> Result<()>;
@@ -137,4 +204,39 @@ pub trait ClipLibrary: Send + Sync {
     async fn create_album(&self, name: &str) -> Result<()>;
     /// Removes the album only; its clips stay.
     async fn delete_album(&self, name: &str) -> Result<()>;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn two_files_recorded_together_are_one_clip() {
+        let file = |id: &str, pair: Option<(&str, bool)>| ClipRecord {
+            id: id.into(),
+            size_bytes: 10,
+            pair: pair.map(|(id, second)| Pair {
+                id: id.into(),
+                second,
+                offset_ms: 0,
+            }),
+            ..ClipRecord::default()
+        };
+        let clips = join_pairs(vec![
+            file("b", Some(("1", true))),
+            file("alone", None),
+            file("a", Some(("1", false))),
+            file("lost game", Some(("2", true))),
+            file("lost second", Some(("3", false))),
+            file("copy of b", Some(("1", true))),
+        ]);
+        let ids: Vec<_> = clips.iter().map(|c| c.id.as_str()).collect();
+        assert_eq!(ids, ["alone", "a", "lost second", "lost game", "copy of b"]);
+        assert_eq!(clips[1].bytes(), 20);
+        assert_eq!(clips[1].file("b").unwrap().id, "b");
+        assert!(clips[2..].iter().all(|c| c.second.is_none()));
+        // Clips of the older versions and those without a pair look the same as before.
+        let text = serde_json::to_string(&clips[0]).unwrap();
+        assert!(!text.contains("pair") && !text.contains("second"));
+    }
 }

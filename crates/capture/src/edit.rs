@@ -12,7 +12,7 @@ use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
     config::EncoderChoice,
-    edit::{ClipEdit, ClipEditor, FADE_MS, RenderProgress, TextStyle},
+    edit::{ClipEdit, ClipEditor, Composition, FADE_MS, RenderProgress, TextStyle},
     label,
     media::{Clip, Codec, Sound, TrackId},
     video::{EncoderBackend, HardwareEncoder, select_encoder},
@@ -30,6 +30,7 @@ use std::{
 };
 use tokio_util::sync::CancellationToken;
 
+mod compose;
 pub mod fit;
 mod gif;
 
@@ -48,6 +49,9 @@ pub struct MediaInfo {
     /// What the tracks of sound hold, in the order of the file. Tracks that nobody can tell
     /// apart are left out at the end.
     pub sounds: Vec<Sound>,
+    /// A picture stays until the next one, which may be long after: the source gives one only
+    /// when something changes. See `held_input`.
+    pub held: bool,
     /// `sounds` comes from the names in the file.
     pub named: bool,
     pub codec: String,
@@ -125,6 +129,9 @@ fn parse_info(text: &str) -> Option<MediaInfo> {
             if let Some(t) = titles.last_mut().filter(|t| t.is_empty()) {
                 *t = name.trim().to_owned();
             }
+        } else if let Some((_, fps)) = line.split_once(crate::mux::HELD).filter(|_| in_video) {
+            info.held = true;
+            info.fps = fps.trim().parse().unwrap_or(30.0);
         } else if line.starts_with("Stream #") {
             in_video = false;
             in_audio = line.contains(" Audio: ");
@@ -156,6 +163,29 @@ fn parse_info(text: &str) -> Option<MediaInfo> {
     }
     (info.sounds, info.named) = Sound::from_titles(&titles);
     (info.width > 0 && info.height > 0).then_some(info)
+}
+
+/// The input with the picture of a file whose pictures may stay for long. A place in it can be
+/// between two of them, so reading begins with the last keyframe before.
+pub fn held_input(info: &MediaInfo, source: &Path, start_ms: u64) -> Option<Vec<OsString>> {
+    info.held.then(|| {
+        let mut args = os(["-noaccurate_seek", "-ss", &seconds(start_ms), "-i"]);
+        args.push(source.into());
+        args
+    })
+}
+
+/// Has to come before all other filters of such an input: the usual number of pictures from
+/// the place on, for this time.
+pub fn held_filter(info: &MediaInfo, length_ms: u64) -> String {
+    if !info.held {
+        return String::new();
+    }
+    format!(
+        "tpad=stop=-1:stop_mode=clone,fps={:.3}:start_time=0,trim=end={},",
+        info.fps,
+        seconds(length_ms)
+    )
 }
 
 fn even(v: u32) -> u32 {
@@ -391,14 +421,23 @@ fn last_picture(info: &MediaInfo) -> u64 {
     info.duration_ms.saturating_sub(2 * interval)
 }
 
+fn one_picture_input(info: &MediaInfo, source: &Path, at_ms: u64) -> Vec<OsString> {
+    held_input(info, source, at_ms).unwrap_or_else(|| {
+        let mut args = os(["-ss", &seconds(at_ms), "-i"]);
+        args.push(source.into());
+        args
+    })
+}
+
 /// The same picture as `frame`, but in the full size and as a file.
 fn save_frame(ffmpeg: &Ffmpeg, source: &Path, edit: ClipEdit, at_ms: u64, to: &Path) -> Result<()> {
     let info = inspect(ffmpeg, source)?;
     let edit = edit.clamped(info.duration_ms);
     let at = last_picture(&info).min(at_ms);
-    let mut args = os(["-loglevel", "error", "-nostdin", "-ss", &seconds(at), "-i"]);
-    args.push(source.into());
-    let filters = video_filters(&edit, &info, crop_size(&edit, &info), at);
+    let mut args = os(["-loglevel", "error", "-nostdin"]);
+    args.extend(one_picture_input(&info, source, at));
+    let filters =
+        held_filter(&info, 1000) + &video_filters(&edit, &info, crop_size(&edit, &info), at);
     args.extend(os(["-an", "-frames:v", "1", "-vf"]));
     args.push(format!("{filters},format=rgb24").into());
     args.extend(os(["-c:v", "png", "-f", "image2pipe", "-"]));
@@ -419,12 +458,10 @@ pub fn frame(
     size: (u32, u32),
 ) -> Result<Vec<u8>> {
     let at = last_picture(info).min(at_ms);
-    let mut args = os(["-loglevel", "error", "-nostdin", "-ss"]);
-    args.push(seconds(at).into());
-    args.push("-i".into());
-    args.push(path.into());
+    let mut args = os(["-loglevel", "error", "-nostdin"]);
+    args.extend(one_picture_input(info, path, at));
     args.extend(os(["-an", "-frames:v", "1", "-vf"]));
-    args.push(video_filters(edit, info, size, at).into());
+    args.push((held_filter(info, 1000) + &video_filters(edit, info, size, at)).into());
     args.extend(os(["-f", "rawvideo", "-pix_fmt", "rgb24", "-"]));
     raw_picture(ffmpeg, args, size, 3)
 }
@@ -499,7 +536,8 @@ fn whole_strip(
     args.extend(os(["-an", "-frames:v", "1", "-vf"]));
     args.push(
         format!(
-            "fps={rate:.6}:start_time=0,scale={width}:{},tile={count}x1",
+            "{}fps={rate:.6}:start_time=0,scale={width}:{},tile={count}x1",
+            held_filter(info, info.duration_ms),
             size.1
         )
         .into(),
@@ -572,17 +610,21 @@ impl FfmpegClipEditor {
         let sound = audio_filters(edit, &info.sounds);
         let mut args = os(["-loglevel", "error", "-nostdin", "-y"]);
         let mut graph = Vec::new();
+        let held = encoder.and_then(|_| held_input(info, source, edit.start_ms));
         if encoder.is_some() {
             args.extend(os(["-ss", &seconds(edit.start_ms)]));
             args.extend(os(["-t", &seconds(edit.length_ms())]));
             graph.push(format!(
-                "[0:v:0]{}{}[v]",
+                "[{}:v:0]{}{}{}[v]",
+                u8::from(held.is_some()),
+                held_filter(info, edit.length_ms()),
                 video_filters(edit, info, crop_size(edit, info), edit.start_ms),
                 speed_filter(edit, info.fps)
             ));
         }
         args.push("-i".into());
         args.push(source.into());
+        args.extend(held.into_iter().flatten());
         graph.extend(Some(sound.filters).filter(|f| !f.is_empty()));
         if !graph.is_empty() {
             args.extend(os(["-filter_complex", &graph.join(";")]));
@@ -759,6 +801,41 @@ impl ClipEditor for FfmpegClipEditor {
         .map_err(|e| Error::backend(e.to_string()))?
     }
 
+    async fn compose(
+        &self,
+        parts: Composition,
+        destination: PathBuf,
+        progress: RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<Clip> {
+        let ffmpeg = self.ffmpeg.clone();
+        let probe = Arc::clone(&self.probe);
+        tokio::task::spawn_blocking(move || {
+            let encoder = Self::encoder(&probe)?;
+            let begun = Instant::now();
+            let part = temp_path(&destination);
+            let made = compose::render(&ffmpeg, encoder, &parts, &part, &progress, &cancel)
+                .and_then(|length| put_in_place(&part, &destination).map(|()| length));
+            if made.is_err() {
+                let _ = std::fs::remove_file(&part);
+            }
+            tracing::info!(
+                clip = %label::clip(&parts.game.0),
+                layout = ?parts.layout,
+                ms = begun.elapsed().as_millis() as u64,
+                done = made.is_ok(),
+                "two pictures composed"
+            );
+            Ok(Clip {
+                duration: Duration::from_millis(made?),
+                path: destination,
+                tracks: vec![TrackId::VIDEO, TrackId::MIXED],
+            })
+        })
+        .await
+        .map_err(|e| Error::backend(e.to_string()))?
+    }
+
     async fn frame(
         &self,
         source: PathBuf,
@@ -811,6 +888,70 @@ mod tests {
     use super::*;
     use medalcraft_core::edit::{Ratio, TextOverlay};
 
+    /// Red, then nothing new for a second and a half, then blue; the file ends a second after
+    /// the last picture.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_picture_that_stays_is_there_until_the_next_one() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("drugi.mp4");
+        let picture = "color=red:s=320x240:r=30:d=4,\
+                       drawbox=color=blue:t=fill:enable='gte(t,2.5)',\
+                       select='lt(t,1)+between(t,2.5,3)'";
+        let mut args = os(["-loglevel", "error", "-y", "-f", "lavfi", "-i", picture]);
+        args.extend(os(["-f", "lavfi", "-i", "sine=440:r=48000:d=4"]));
+        args.extend(os([
+            "-fps_mode",
+            "passthrough",
+            "-c:v",
+            "libx264",
+            "-g",
+            "60",
+        ]));
+        let name = format!("handler_name={}30", crate::mux::HELD);
+        args.extend(os(["-bf", "0", "-c:a", "aac", "-metadata:s:v:0", &name]));
+        args.push((&source).into());
+        ffmpeg.run(args).unwrap();
+        let info = inspect(&ffmpeg, &source).unwrap();
+        assert!(info.held && info.fps == 30.0, "{info:?}");
+
+        let is_red = |path: &Path, info: &MediaInfo, at| {
+            let whole = ClipEdit::whole(info.duration_ms);
+            let data = frame(&ffmpeg, path, &whole, info, at, (32, 24)).unwrap();
+            data[0] > data[2]
+        };
+        let red = [0, 900, 1500, 2400].map(|at| is_red(&source, &info, at));
+        let blue = [2600, 3500, 4000].map(|at| !is_red(&source, &info, at));
+        assert_eq!((red, blue), ([true; 4], [true; 3]));
+
+        // The finished file has every picture, with and without a limit of the size.
+        let editor = FfmpegClipEditor::new(ffmpeg.clone());
+        for max_megabytes in [0, 10] {
+            let edit = ClipEdit {
+                start_ms: 1500,
+                end_ms: 3800,
+                max_megabytes,
+                ..ClipEdit::default()
+            };
+            let to = dir.path().join(format!("{max_megabytes}.mp4"));
+            let progress: RenderProgress = Arc::new(|_| {});
+            let cancel = CancellationToken::new();
+            let made = editor.render(source.clone(), edit, to.clone(), progress, cancel);
+            made.await.unwrap();
+            let info = inspect(&ffmpeg, &to).unwrap();
+            assert!(
+                info.duration_ms.abs_diff(2300) < 60 && !info.held,
+                "{info:?}"
+            );
+            assert!((info.fps - 30.0).abs() < 0.5, "{info:?}");
+            let red = [0, 500, 900].map(|at| is_red(&to, &info, at));
+            assert_eq!(red, [true; 3]);
+            assert!(!is_red(&to, &info, 1100) && !is_red(&to, &info, 2200));
+        }
+    }
+
     fn hd() -> MediaInfo {
         MediaInfo {
             duration_ms: 10_000,
@@ -820,6 +961,7 @@ mod tests {
             audio_tracks: 2,
             sounds: Sound::unnamed(2),
             named: false,
+            held: false,
             codec: "h264".into(),
         }
     }

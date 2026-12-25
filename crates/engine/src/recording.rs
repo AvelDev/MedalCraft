@@ -2,14 +2,15 @@
 //! outlives the capture session, so a restarted source continues it.
 use crate::{
     Engine, EngineEvent, Saved, now_unix_ms, policy,
-    saving::{Tail, note},
+    saving::{Tail, new_pair_id, note},
 };
 use medalcraft_core::{
     Error, Result,
     clock::SessionClock,
+    config::SaveScreens,
     label,
-    library::{ClipKind, ClipLibrary, ClipMetadata},
-    media::{Clip, EncodedPacket, RecordingRequest, StreamRecorder, TrackId},
+    library::{ClipKind, ClipLibrary, ClipMetadata, Pair},
+    media::{Clip, EncodedPacket, MuxOptions, RecordingRequest, StreamRecorder, TrackId},
 };
 use std::{
     collections::HashMap,
@@ -54,22 +55,50 @@ struct Part {
     created_unix_ms: u64,
     /// Its beginning in the time of the session, like that of the marks.
     at: Duration,
+    pair: Option<Pair>,
+    /// A file of the second picture belongs to this one already.
+    taken: bool,
 }
 
 #[derive(Default)]
 struct Moments {
+    /// Files of the game.
     parts: Vec<Part>,
+    /// Those of the second picture, which has the same marks.
+    seconds: Vec<Part>,
     marks: Vec<Duration>,
 }
 
 impl Moments {
+    fn parts(&mut self, second: bool) -> &mut Vec<Part> {
+        if second {
+            &mut self.seconds
+        } else {
+            &mut self.parts
+        }
+    }
+
+    /// The file of the game that a second picture from this time belongs to.
+    fn pair_at(&mut self, at: Duration) -> Option<Pair> {
+        let game = self.parts.iter_mut().rev().find(|p| p.at <= at)?;
+        if std::mem::replace(&mut game.taken, true) {
+            return None;
+        }
+        Some(Pair {
+            second: true,
+            offset_ms: (at - game.at).as_millis() as u64,
+            ..game.pair.clone()?
+        })
+    }
+
     /// Marks of one file, in milliseconds from its beginning. A mark belongs to the file
     /// that was being written then.
-    fn of(&self, part: usize) -> Vec<u64> {
-        let Some(at) = self.parts.get(part).map(|p| p.at) else {
+    fn of(&self, second: bool, part: usize) -> Vec<u64> {
+        let parts = if second { &self.seconds } else { &self.parts };
+        let Some(at) = parts.get(part).map(|p| p.at) else {
             return Vec::new();
         };
-        let next = self.parts.get(part + 1).map_or(Duration::MAX, |p| p.at);
+        let next = parts.get(part + 1).map_or(Duration::MAX, |p| p.at);
         self.marks
             .iter()
             .filter(|m| (at..next).contains(*m))
@@ -80,6 +109,9 @@ impl Moments {
 
 pub(crate) struct Recording {
     id: u64,
+    second: bool,
+    /// The user may want only the game.
+    wants_second: bool,
     packets: mpsc::Sender<EncodedPacket>,
     started: Instant,
     bytes: Arc<AtomicU64>,
@@ -120,13 +152,33 @@ impl Recording {
     }
 }
 
-fn metadata(label: &Mutex<Option<String>>, created_unix_ms: u64) -> ClipMetadata {
+fn metadata(
+    label: &Mutex<Option<String>>,
+    created_unix_ms: u64,
+    pair: Option<Pair>,
+) -> ClipMetadata {
     let game = label.lock().unwrap_or_else(PoisonError::into_inner).clone();
     ClipMetadata {
         game,
         created_unix_ms,
         kind: ClipKind::Recording,
         marks: Vec::new(),
+        pair,
+    }
+}
+
+/// Both writers begin at once, and the file of the game has to be there to be joined. Only the
+/// thread that writes the second picture waits, while its packets wait in the queue.
+fn wait_for_game(moments: &Mutex<Moments>, at: Duration) {
+    for _ in 0..500 {
+        let there = {
+            let m = moments.lock().unwrap_or_else(PoisonError::into_inner);
+            m.parts.iter().any(|p| p.at <= at)
+        };
+        if there {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(10));
     }
 }
 
@@ -142,9 +194,74 @@ impl Engine {
         if let Some(r) = &mut self.recording {
             r.push(&packet);
         }
+        if let Some(r) = &mut self.second_recording
+            && !packet.codec.is_video()
+        {
+            r.push(&packet);
+        }
         if let Err(e) = self.video.replay_buffer().push(packet) {
             tracing::warn!(error = %e, "replay push failed");
         }
+    }
+
+    /// The second picture of a recording begins with the first one that can start a file.
+    pub(crate) fn record_second(&mut self, packet: &EncodedPacket) {
+        for (r, tail) in self.closing.iter_mut().filter(|(r, _)| r.second) {
+            if tail.has_time(packet.pts) {
+                r.push(packet);
+            }
+        }
+        if let Some(r) = &mut self.second_recording {
+            r.push(packet);
+            return;
+        }
+        if !packet.keyframe {
+            return;
+        }
+        // Not from before it, when the game has not given its first picture yet.
+        let start = self.recording.as_ref().filter(|r| r.wants_second);
+        let start = start.and_then(|r| {
+            let moments = r.moments.lock().unwrap_or_else(PoisonError::into_inner);
+            moments.parts.last().map(|p| p.at)
+        });
+        if start.is_some_and(|at| packet.pts >= at) {
+            self.start_second_recording(vec![packet.clone()]);
+        }
+    }
+
+    fn start_second_recording(&mut self, pictures: Vec<EncodedPacket>) {
+        let (Some(game), Some(first)) = (&self.recording, pictures.first()) else {
+            return;
+        };
+        let start = first.pts;
+        let (tx, rx) = mpsc::channel(QUEUE);
+        self.recordings += 1;
+        let mut recording = Recording {
+            id: self.recordings,
+            second: true,
+            wants_second: false,
+            packets: tx,
+            started: Instant::now(),
+            bytes: Arc::default(),
+            label: Arc::clone(&game.label),
+            moments: Arc::clone(&game.moments),
+            game: None,
+            borrowed: None,
+            lost: None,
+            skipping: false,
+            video_end: Duration::ZERO,
+            sound: HashMap::new(),
+            ticks: 0,
+        };
+        let mut packets = self.video.replay_buffer().sound_from(start);
+        packets.extend(pictures);
+        packets.sort_by_key(|p| (p.dts, !p.codec.is_video()));
+        for p in &packets {
+            recording.push(p);
+        }
+        self.spawn_writer(&recording, rx);
+        self.second_recording = Some(recording);
+        tracing::info!("the second picture is recorded too");
     }
 
     pub(crate) async fn toggle_recording(&mut self) {
@@ -188,6 +305,8 @@ impl Engine {
         self.recordings += 1;
         let mut recording = Recording {
             id: self.recordings,
+            second: false,
+            wants_second: self.settings.second.save != SaveScreens::Game,
             packets: tx,
             started: Instant::now(),
             bytes: Arc::default(),
@@ -202,16 +321,23 @@ impl Engine {
             ticks: 0,
         };
         // Begin with the last keyframe, not with the next one.
-        for p in self
+        let begun = self
             .video
             .replay_buffer()
             .snapshot(Duration::ZERO)
-            .unwrap_or_default()
-        {
-            recording.push(&p);
+            .unwrap_or_default();
+        for p in &begun {
+            recording.push(p);
         }
         self.spawn_writer(&recording, rx);
+        let wants_second = recording.wants_second;
         self.recording = Some(recording);
+        if let (true, Some(first), Some(second)) = (wants_second, begun.first(), &self.second) {
+            // Both files begin at the same moment.
+            let end = second.seen.max(first.pts);
+            let pictures = second.pictures(first.pts, end);
+            self.start_second_recording(pictures);
+        }
         self.show_recording();
         self.emit(EngineEvent::RecordingStarted);
         tracing::info!("recording started");
@@ -226,23 +352,41 @@ impl Engine {
             now_unix_ms().saturating_sub(SessionClock::now().saturating_sub(at).as_millis() as u64)
         };
         let moments = Arc::clone(&recording.moments);
+        let second = recording.second;
+        // The game writes its files without a pair when there cannot be a second picture.
+        let paired = self.is_paired() && recording.wants_second;
         let request = RecordingRequest {
             tracks: self
                 .session
                 .as_ref()
                 .map_or_else(Vec::new, |s| s.audio.clone()),
-            options: policy::mux_options(&self.settings),
+            options: MuxOptions {
+                held_fps: second.then_some(self.settings.second.fps),
+                ..policy::mux_options(&self.settings)
+            },
             next_file: {
                 let (library, label) = (Arc::clone(&library), Arc::clone(&recording.label));
                 let moments = Arc::clone(&moments);
                 Box::new(move |at| {
                     let created = calendar(at);
-                    let path = library.recording_path(&metadata(&label, created))?;
+                    if second {
+                        wait_for_game(&moments, at);
+                    }
                     let mut moments = moments.lock().unwrap_or_else(PoisonError::into_inner);
-                    moments.parts.push(Part {
+                    let pair = match second {
+                        true => moments.pair_at(at),
+                        false => paired.then(|| Pair {
+                            id: new_pair_id(),
+                            ..Pair::default()
+                        }),
+                    };
+                    let path = library.recording_path(&metadata(&label, created, pair.clone()))?;
+                    moments.parts(second).push(Part {
                         path: path.clone(),
                         created_unix_ms: created,
                         at,
+                        pair,
+                        taken: false,
                     });
                     Ok(path)
                 })
@@ -261,15 +405,20 @@ impl Engine {
         tokio::spawn(async move {
             let mut files = 0;
             while let Some(clip) = parts.recv().await {
-                let (created, marks) = {
-                    let m = moments.lock().unwrap_or_else(PoisonError::into_inner);
-                    match m.parts.iter().position(|p| p.path == clip.path) {
-                        Some(i) => (m.parts[i].created_unix_ms, m.of(i)),
-                        None => (now_unix_ms(), Vec::new()),
+                let (created, pair, marks) = {
+                    let mut m = moments.lock().unwrap_or_else(PoisonError::into_inner);
+                    let parts = m.parts(second);
+                    match parts.iter().position(|p| p.path == clip.path) {
+                        Some(i) => {
+                            let part = &parts[i];
+                            let (created, pair) = (part.created_unix_ms, part.pair.clone());
+                            (created, pair, m.of(second, i))
+                        }
+                        None => (now_unix_ms(), None, Vec::new()),
                     }
                 };
                 files += 1;
-                let mut metadata = metadata(&label, created);
+                let mut metadata = metadata(&label, created, pair);
                 metadata.marks = marks;
                 let result = library.adopt(clip, metadata).await;
                 let _ = tx.send(Saved::Recording(result)).await;
@@ -299,8 +448,18 @@ impl Engine {
         self.finishing.insert(recording.id);
         self.emit(EngineEvent::RecordingStopped(reason));
         let borrowed = recording.borrowed;
+        let second = self.second_recording.take();
+        if let Some(second) = &second {
+            self.status.saving += 1;
+            self.finishing.insert(second.id);
+        }
         if self.session.is_some() {
-            let tail = Tail::new(recording.video_end, recording.sound.clone());
+            let tail = |r: &Recording| Tail::new(recording.video_end, r.sound.clone());
+            if let Some(second) = second {
+                let tail = tail(&second).with_second_picture();
+                self.closing.push((second, tail));
+            }
+            let tail = tail(&recording);
             self.closing.push((recording, tail));
             self.finish_tails(false);
         }
@@ -385,13 +544,15 @@ impl Engine {
         tokio::task::spawn_blocking(move || {
             // Held to the end: a later mark must not be overwritten by an earlier note.
             let m = moments.lock().unwrap_or_else(PoisonError::into_inner);
-            let Some(part) = m.parts.last() else {
-                return;
-            };
-            let mut metadata = metadata(&label, part.created_unix_ms);
-            metadata.marks = m.of(m.parts.len() - 1);
-            if let Err(e) = library.note_recording(&part.path, &metadata) {
-                tracing::warn!(error = %e, "marks not kept for a crash");
+            for (second, parts) in [(false, &m.parts), (true, &m.seconds)] {
+                let Some(part) = parts.last() else {
+                    continue;
+                };
+                let mut metadata = metadata(&label, part.created_unix_ms, part.pair.clone());
+                metadata.marks = m.of(second, parts.len() - 1);
+                if let Err(e) = library.note_recording(&part.path, &metadata) {
+                    tracing::warn!(error = %e, "marks not kept for a crash");
+                }
             }
         });
         tracing::info!(seconds, "moment marked");
@@ -427,9 +588,20 @@ impl Engine {
     pub(crate) async fn on_recording_ended(&mut self, id: u64, result: Result<()>) {
         if self.finishing.remove(&id) {
             self.status.saving = self.status.saving.saturating_sub(1);
+        } else if self.second_recording.as_ref().is_some_and(|r| r.id == id) {
+            // The game goes on without it. Another try would only fill the same disk.
+            self.second_recording = None;
+            if let Some(r) = &mut self.recording {
+                r.wants_second = false;
+            }
+            if let Err(e) = result {
+                self.warn(format!("the second picture is not recorded any more: {e}"));
+            }
+            return;
         } else if self.recording.as_ref().is_some_and(|r| r.id == id) {
             // The writer gave up on its own.
             self.status.recording = None;
+            self.second_recording = None;
             if let Some(r) = self.recording.take() {
                 self.give_back_capture(r.borrowed).await;
             }
@@ -503,13 +675,29 @@ mod tests {
             path: name.into(),
             created_unix_ms: 0,
             at: Duration::from_secs(seconds),
+            pair: Some(Pair {
+                id: name.into(),
+                ..Pair::default()
+            }),
+            taken: false,
         };
-        let moments = Moments {
+        let mut moments = Moments {
             parts: vec![part("a", 100), part("b", 160)],
+            seconds: vec![part("c", 130)],
             marks: [110, 159, 160, 200].map(Duration::from_secs).to_vec(),
         };
-        assert_eq!(moments.of(0), [10_000, 59_000]);
-        assert_eq!(moments.of(1), [0, 40_000]);
-        assert!(moments.of(2).is_empty());
+        assert_eq!(moments.of(false, 0), [10_000, 59_000]);
+        assert_eq!(moments.of(false, 1), [0, 40_000]);
+        assert!(moments.of(false, 2).is_empty());
+        assert_eq!(moments.of(true, 0), [29_000, 30_000, 70_000]);
+
+        // A second picture belongs to the file that was being written, once.
+        let mut pair = |seconds| moments.pair_at(Duration::from_secs(seconds));
+        assert_eq!(pair(99), None);
+        let first = pair(130).unwrap();
+        assert!(first.second);
+        assert_eq!((first.id.as_str(), first.offset_ms), ("a", 30_000));
+        assert_eq!(pair(140), None);
+        assert_eq!(pair(160).unwrap().offset_ms, 0);
     }
 }

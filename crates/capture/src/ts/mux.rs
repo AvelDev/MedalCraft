@@ -269,6 +269,30 @@ mod tests {
     }
 
     #[test]
+    fn a_standing_picture_does_not_wait_for_the_next_one() {
+        let mut mux = TsMuxer::new(vec![EsConfig {
+            stream_type: STREAM_TYPE_H264,
+            is_video: true,
+        }]);
+        let mut demux = TsDemuxer::without_waiting();
+        for size in [1usize, 5_000, 70_000] {
+            let data = vec![5u8; size];
+            let mut out = Vec::new();
+            let pts = size as u64;
+            let packet = MuxPacket {
+                stream: 0,
+                pts,
+                dts: pts,
+                keyframe: true,
+                data: &data,
+            };
+            mux.write(packet, &mut out);
+            let got = demux.push(&out);
+            assert_eq!((got.len(), got[0].data.len()), (1, size));
+        }
+    }
+
+    #[test]
     fn single_byte_stuffing_is_valid() {
         let mut mux = TsMuxer::new(vec![EsConfig {
             stream_type: STREAM_TYPE_AAC_ADTS,

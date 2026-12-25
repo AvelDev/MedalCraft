@@ -81,6 +81,8 @@ async fn synthetic_capture_to_mp4_clip() {
                     keyframe_interval: Duration::from_secs(1),
                 },
                 draw_cursor: false,
+                paired: false,
+                sparse: false,
             },
             packet_tx.clone(),
             cancel.clone(),
@@ -159,6 +161,7 @@ async fn synthetic_capture_to_mp4_clip() {
                     (TrackId::GAME_AUDIO, "Game".into()),
                     (TrackId::MICROPHONE, "Microphone".into()),
                 ],
+                held_fps: None,
             },
         )
         .await
@@ -215,6 +218,7 @@ async fn synthetic_capture_to_mp4_clip() {
             MuxOptions {
                 mix_audio: true,
                 track_titles: vec![],
+                held_fps: None,
             },
         )
         .await
@@ -248,6 +252,8 @@ async fn start_reports_ffmpeg_errors() {
                     keyframe_interval: Duration::from_secs(1),
                 },
                 draw_cursor: false,
+                paired: false,
+                sparse: false,
             },
             tx,
             CancellationToken::new(),
@@ -273,6 +279,8 @@ fn a_source_faster_than_the_encoder_has_no_two_pictures_at_once() {
             keyframe_interval: Duration::from_secs(1),
         },
         draw_cursor: false,
+        paired: false,
+        sparse: false,
     };
     let (args, _) = build_args(&config, HostOs::current(), None, None).unwrap();
     let mut args: Vec<String> = args

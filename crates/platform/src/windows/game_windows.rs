@@ -98,6 +98,19 @@ unsafe extern "system" fn collect(hwnd: HWND, data: LPARAM) -> BOOL {
     BOOL(1)
 }
 
+/// The monitor that the window covers from edge to edge, by its handle.
+pub fn filled_monitor(window: u64) -> Option<u64> {
+    let hwnd = HWND(window as usize as *mut _);
+    let mut rect = RECT::default();
+    // SAFETY: a stale handle makes the call fail; `rect` is live.
+    unsafe { GetWindowRect(hwnd, &mut rect) }.ok()?;
+    covers_monitor(hwnd, &rect).then(|| {
+        // SAFETY: only reads the state of the window.
+        let monitor = unsafe { MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST) };
+        monitor.0 as usize as u64
+    })
+}
+
 pub fn list() -> Vec<TopWindow> {
     let mut out: Vec<TopWindow> = Vec::new();
     // SAFETY: the callback only dereferences `out` during this synchronous call.

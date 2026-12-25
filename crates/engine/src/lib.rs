@@ -12,6 +12,7 @@ pub mod policy;
 mod recording;
 mod saving;
 mod screen;
+mod second;
 pub mod storage;
 pub mod uploads;
 
@@ -22,9 +23,9 @@ use medalcraft_core::{
     Error, Result,
     audio::{AudioCapabilities, AudioCapturer, AudioEncoder, NO_VOICE_TRACK, TrackRoute},
     clock::SessionClock,
-    config::{DetectionSettings, Settings},
+    config::{DetectionSettings, SaveScreens, Settings},
     detection::{Evidence, GameDetector, GameEvent, ProcessInfo, Unsure},
-    edit::{ClipEdit, ClipEditor},
+    edit::{ClipEdit, ClipEditor, Layout},
     hotkey::{Hotkey, HotkeyAction, HotkeyEvent, HotkeyOwner, HotkeyService},
     label,
     library::{ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord},
@@ -36,8 +37,10 @@ use medalcraft_core::{
 };
 use recording::Recording;
 pub use recording::{RESERVE, RecordingStatus, StopReason};
-use saving::{Tail, Unsaved};
+use saving::{Tail, Written};
 pub use screen::Consent;
+pub use second::{NoSecond, SecondServices, SecondStatus, same_monitor};
+use second::{Second, SecondWake};
 use std::{
     collections::HashSet,
     path::PathBuf,
@@ -53,6 +56,8 @@ pub type AudioEncoderFactory = Box<dyn Fn(&Settings) -> Box<dyn AudioEncoder> + 
 
 pub struct EngineServices {
     pub video: Box<dyn VideoCapturer>,
+    /// For another monitor or program next to the game.
+    pub second: Option<SecondServices>,
     pub audio: Box<dyn AudioCapturer>,
     pub audio_encoder: AudioEncoderFactory,
     pub detector: DetectorFactory,
@@ -118,6 +123,13 @@ pub enum Command {
     },
     /// Ask for the finished file of a clip; answered with `EngineEvent::FileReady`.
     PrepareFile(String),
+    /// Both files of a clip with a second picture (`EngineEvent::BothReady`).
+    PrepareBoth(String),
+    /// One film of the two pictures (`EngineEvent::FilmReady`).
+    PrepareFilm {
+        id: String,
+        layout: Layout,
+    },
     /// The same with a limit of the size.
     PrepareLimited {
         id: String,
@@ -163,6 +175,10 @@ pub enum EngineEvent {
     },
     CaptureStopped,
     CaptureFailed(String),
+    /// The chosen second picture is not recorded; the game is. Told once until it changes.
+    SecondMissing(NoSecond),
+    /// The game was saved without its second picture. `RetryClip` tries it again.
+    SecondNotSaved(String),
     GameDetected(String),
     GameExited(String),
     /// The user has to say whether this program is a game; asked once.
@@ -204,6 +220,15 @@ pub enum EngineEvent {
         clip_id: String,
         path: PathBuf,
     },
+    BothReady {
+        clip_id: String,
+        game: PathBuf,
+        second: PathBuf,
+    },
+    FilmReady {
+        clip_id: String,
+        path: PathBuf,
+    },
     LinkReady {
         clip_id: String,
         url: String,
@@ -226,6 +251,7 @@ pub struct EngineStatus {
     pub unsure: Vec<Unsure>,
     pub pipeline: String,
     pub encoder: Option<EncoderBackend>,
+    pub second: SecondStatus,
     pub audio_tracks: usize,
     /// Why the sound of the game is missing from the recording.
     pub audio_problem: Option<String>,
@@ -326,6 +352,7 @@ enum Wake {
     Game(Option<GameEvent>),
     Hotkey(HotkeyEvent),
     Saved(Saved),
+    Second(SecondWake),
     Uploads(u64, OpenedUploads),
     Job(Job),
     Consent(screen::Answer),
@@ -333,7 +360,7 @@ enum Wake {
 }
 
 pub(crate) enum Saved {
-    Clip(std::result::Result<ClipRecord, (Unsaved, Error)>),
+    Clip(Box<Written>),
     /// One file of a recording.
     Recording(Result<ClipRecord>),
     RecordingEnded(u64, Result<()>),
@@ -357,6 +384,7 @@ type OpenedUploads = Result<Option<Arc<dyn UploadSink>>>;
 
 pub struct Engine {
     video: Box<dyn VideoCapturer>,
+    second: Option<Second>,
     audio: Box<dyn AudioCapturer>,
     audio_encoder_factory: AudioEncoderFactory,
     audio_encoder: Option<Box<dyn AudioEncoder>>,
@@ -371,6 +399,8 @@ pub struct Engine {
     /// The window has another size, but a long recording runs.
     resize_waits: bool,
     recording: Option<Recording>,
+    /// The second picture of the same recording.
+    second_recording: Option<Recording>,
     /// Ended recordings that still wait for their last sound.
     closing: Vec<(Recording, Tail)>,
     waiting: saving::Waiting,
@@ -384,6 +414,8 @@ pub struct Engine {
     library: Arc<dyn ClipLibrary>,
     editor: Arc<dyn ClipEditor>,
     renders: Vec<Render>,
+    /// Clips whose two files are being prepared to go out together.
+    together: Vec<jobs::Together>,
     /// Clips whose link is to be created once their upload ends.
     share_wanted: HashSet<String>,
     jobs_tx: mpsc::Sender<Job>,
@@ -487,6 +519,7 @@ impl Engine {
         let (game_tx, game_rx) = mpsc::channel(64);
         let engine = Self {
             video: services.video,
+            second: services.second.map(Second::new),
             audio: services.audio,
             audio_encoder_factory: services.audio_encoder,
             audio_encoder: None,
@@ -499,6 +532,7 @@ impl Engine {
             grabbing: 0,
             resize_waits: false,
             recording: None,
+            second_recording: None,
             closing: Vec::new(),
             waiting: saving::Waiting::default(),
             counters: journal::Counters::default(),
@@ -509,6 +543,7 @@ impl Engine {
             library: services.library,
             editor: services.editor,
             renders: Vec::new(),
+            together: Vec::new(),
             share_wanted: HashSet::new(),
             jobs_tx,
             jobs_rx,
@@ -589,6 +624,7 @@ impl Engine {
         loop {
             let wake = {
                 let session = &mut self.session;
+                let second = &mut self.second;
                 tokio::select! {
                     c = commands.recv() => Wake::Command(c),
                     p = async {
@@ -602,6 +638,12 @@ impl Engine {
                     Some(r) = self.save_rx.recv() => Wake::Saved(r),
                     Some((g, r)) = self.uploads_rx.recv() => Wake::Uploads(g, r),
                     Some(j) = self.jobs_rx.recv() => Wake::Job(j),
+                    s = async {
+                        match second {
+                            Some(s) => s.next().await,
+                            None => std::future::pending().await,
+                        }
+                    } => Wake::Second(s),
                     a = self.screen.answer() => Wake::Consent(a),
                     _ = tick.tick() => Wake::Tick,
                 }
@@ -615,6 +657,7 @@ impl Engine {
                 Wake::Game(Some(event)) => self.on_game_event(event).await,
                 Wake::Game(None) => {}
                 Wake::Hotkey(e) => self.on_hotkey(e).await,
+                Wake::Second(s) => self.on_second(s),
                 Wake::Saved(result) => self.on_saved(result).await,
                 Wake::Uploads(g, r) => self.on_uploads_opened(g, r),
                 Wake::Job(j) => self.on_job(j).await,
@@ -626,6 +669,9 @@ impl Engine {
         self.set_state(EngineState::Stopping);
         self.hotkeys.stop();
         self.stop_capture("the engine stops").await;
+        if let Some(second) = &mut self.second {
+            second.stop_for_good().await;
+        }
         self.screen.close_for_good();
         self.end_recording_for_good().await;
         self.finish_saves().await;
@@ -656,7 +702,7 @@ impl Engine {
                 self.reconcile().await;
                 self.end_recording(StopReason::User).await;
             }
-            Command::SaveClip { seconds } => self.save_clip(seconds),
+            Command::SaveClip { seconds } => self.save_clip(seconds, None),
             Command::RetryClip => self.retry_clip(),
             Command::StartRecording => self.start_recording().await,
             Command::TakeScreenshot => self.take_screenshot(),
@@ -703,6 +749,8 @@ impl Engine {
             Command::ImportClips(paths) => self.import(paths),
             Command::SaveCopy { id, edit } => self.save_copy(&id, *edit),
             Command::PrepareFile(id) => self.prepare(&id, Purpose::File),
+            Command::PrepareBoth(id) => self.prepare_both(&id),
+            Command::PrepareFilm { id, layout } => self.prepare_film(&id, layout),
             Command::PrepareLimited { id, megabytes } => {
                 self.prepare_within(&id, Purpose::File, megabytes);
             }
@@ -717,7 +765,7 @@ impl Engine {
             Command::CancelTransfer(id) => self.cancel_upload(&id).await,
             Command::RenameClip { id, title } => {
                 // Renaming moves the file that the queued job points to.
-                if self.is_busy(&id) {
+                if self.is_clip_busy(&id) {
                     self.warn("the clip is being uploaded; rename it afterwards".into());
                 } else {
                     let r = self.library.rename(&id, &title).await.map(|new| {
@@ -770,10 +818,14 @@ impl Engine {
         }
     }
 
+    /// Both files of a clip with a second picture, or the one that was asked for.
     fn upload(&mut self, id: &str) {
         if self.uploads.is_none() {
             self.warn("cloud uploads are disabled in settings".into());
-        } else {
+            return;
+        }
+        let second = self.clip(id).and_then(|c| c.second).map(|s| s.id);
+        for id in [id].into_iter().chain(second.as_deref()) {
             self.prepare(id, Purpose::Upload);
         }
     }
@@ -837,6 +889,8 @@ impl Engine {
             (&keys.recording, HotkeyAction::ToggleRecording),
             (&keys.screenshot, HotkeyAction::TakeScreenshot),
             (&keys.mark, HotkeyAction::AddMark),
+            (&keys.game_only, HotkeyAction::SaveGame),
+            (&keys.second_only, HotkeyAction::SaveSecond),
         ];
         // An unreadable one was already rejected by the validation.
         bindings.extend(
@@ -912,7 +966,9 @@ impl Engine {
     async fn press(&mut self, action: HotkeyAction) {
         tracing::info!(?action, "hotkey");
         match action {
-            HotkeyAction::SaveClip => self.save_clip(None),
+            HotkeyAction::SaveClip => self.save_clip(None, None),
+            HotkeyAction::SaveGame => self.save_clip(None, Some(SaveScreens::Game)),
+            HotkeyAction::SaveSecond => self.save_clip(None, Some(SaveScreens::Second)),
             HotkeyAction::TakeScreenshot => self.take_screenshot(),
             HotkeyAction::AddMark => self.add_mark(),
             HotkeyAction::ToggleRecording => {
@@ -1069,6 +1125,8 @@ impl Engine {
                 )),
             },
             draw_cursor: s.capture.draw_cursor,
+            paired: self.is_paired(),
+            sparse: false,
         };
         let replay = ReplayConfig {
             duration: Duration::from_secs(u64::from(s.replay.duration_seconds)),
@@ -1081,6 +1139,9 @@ impl Engine {
             buffer.clear();
             self.stale_at = None;
             buffer.set_mux_options(options);
+        }
+        if let Some(second) = &mut self.second {
+            second.buffer.clear();
         }
         let (tx, rx) = mpsc::channel(PACKET_QUEUE);
         let cancel = self.shutdown.child_token();
@@ -1168,6 +1229,7 @@ impl Engine {
             game,
             whole_screen,
         });
+        self.watch_second();
         Ok(())
     }
 
@@ -1241,6 +1303,7 @@ impl Engine {
             self.on_packet(p);
         }
         self.finish_tails(true);
+        self.stop_second();
         self.status.pipeline.clear();
         self.stale_at = Some(Instant::now() + AFTERGLOW);
         self.refresh_state();
@@ -1380,6 +1443,7 @@ impl Engine {
         }
         self.watch_storage().await;
         self.summary();
+        self.watch_second();
         if let Some(session) = &mut self.session {
             let health = self.video.health();
             if !health.running {
@@ -1410,6 +1474,9 @@ impl Engine {
         if self.session.is_none() && self.stale_at.is_some_and(|t| Instant::now() >= t) {
             self.stale_at = None;
             self.video.replay_buffer().clear();
+            if let Some(second) = &mut self.second {
+                second.buffer.clear();
+            }
         }
         let stats = self.video.replay_buffer().stats();
         self.status.buffered = stats.buffered;
@@ -1539,8 +1606,11 @@ impl Engine {
             Saved::Recording(Ok(record)) => {
                 self.tidy_soon();
                 note_saved("recording", &record);
-                self.status.last_clip = Some(record.clone());
-                self.emit(EngineEvent::RecordingSaved(record));
+                // The other file of the same recording was or will be announced.
+                if record.pair.as_ref().is_none_or(|p| !p.second) {
+                    self.status.last_clip = Some(record.clone());
+                    self.emit(EngineEvent::RecordingSaved(record));
+                }
                 self.refresh_library().await;
                 self.publish();
                 return;
@@ -1573,15 +1643,17 @@ impl Engine {
         };
         self.status.saving = self.status.saving.saturating_sub(1);
         self.tidy_soon();
-        match result {
-            Ok(record) => {
-                self.status.last_clip = Some(record.clone());
-                self.emit(EngineEvent::ClipSaved(record));
-                self.refresh_library().await;
-            }
-            Err((clip, e)) => {
-                self.keep_failed(clip, format!("clip export failed: {e}"));
-            }
+        let Written { record, failed } = *result;
+        let saved = record.is_some();
+        if let Some(record) = record {
+            self.status.last_clip = Some(record.clone());
+            self.emit(EngineEvent::ClipSaved(record));
+            self.refresh_library().await;
+        }
+        match failed {
+            Some((clip, e)) if saved => self.keep_second(clip, e.to_string()),
+            Some((clip, e)) => self.keep_failed(clip, format!("clip export failed: {e}")),
+            None => {}
         }
         self.refresh_state();
         self.publish();

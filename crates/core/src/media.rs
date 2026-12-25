@@ -129,6 +129,9 @@ pub struct MuxOptions {
     pub mix_audio: bool,
     /// Human-readable stream titles stored in the container.
     pub track_titles: Vec<(TrackId, String)>,
+    /// Pictures per second of a source that gives one only when something changes. The file
+    /// says so, because a picture in it may stay for long.
+    pub held_fps: Option<u32>,
 }
 
 /// Initialize codec extradata, rebase timestamps, write a temporary file, then atomic rename.

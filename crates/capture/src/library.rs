@@ -8,7 +8,9 @@ use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
     edit::ClipEdit,
-    library::{ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord, DiskSpace},
+    library::{
+        ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord, DiskSpace, Pair, join_pairs,
+    },
     media::{Clip, Sound},
 };
 use serde::{Deserialize, Serialize};
@@ -25,6 +27,8 @@ const META_DIR: &str = ".medalcraft";
 const CLIP_EXTENSIONS: [&str; 5] = ["mp4", "mkv", "ts", "webm", "mov"];
 /// Only screenshots of this program: other pictures in the folder are not clips.
 const PICTURE_EXTENSION: &str = "png";
+/// Ends the name of the file with the second picture of a clip.
+const SECOND_SUFFIX: &str = " - second screen";
 const RECORDINGS: &str = "recordings";
 const IMPORT_FOLDER: &str = "Zaimportowane";
 /// An unfinished import that nobody has written to for so long was left by a closed
@@ -55,6 +59,8 @@ struct Sidecar {
     trashed_unix_ms: u64,
     trashed_id: String,
     marks: Vec<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pair: Option<Pair>,
 }
 
 pub struct FsClipLibrary {
@@ -269,10 +275,14 @@ fn free_name(
         ClipKind::Screenshot => PICTURE_EXTENSION,
         ClipKind::Clip | ClipKind::Recording => "mp4",
     };
+    let end = match &metadata.pair {
+        Some(pair) if pair.second => SECOND_SUFFIX,
+        _ => "",
+    };
     (1..1000)
         .map(|n| match n {
-            1 => dir.join(format!("{prefix} {stamp}.{extension}")),
-            n => dir.join(format!("{prefix} {stamp} ({n}).{extension}")),
+            1 => dir.join(format!("{prefix} {stamp}{end}.{extension}")),
+            n => dir.join(format!("{prefix} {stamp} ({n}){end}.{extension}")),
         })
         .find(|p| !p.exists() && promised.insert(p.clone()))
         .ok_or_else(|| Error::Storage("could not allocate a unique clip name".into()))
@@ -665,6 +675,8 @@ impl FsClipLibrary {
             edit: sidecar.edit,
             draft: sidecar.draft,
             marks: sidecar.marks,
+            pair: sidecar.pair,
+            second: None,
         }
     }
 
@@ -679,25 +691,27 @@ impl FsClipLibrary {
         } else {
             "0"
         };
-        let status = ffmpeg
-            .command()
-            .args(["-loglevel", "error", "-nostdin"])
+        let make = |seek: &[&str]| {
+            let mut command = ffmpeg.command();
+            command.args(["-loglevel", "error", "-nostdin"]);
             // Read by its content; a "%" in the name would be taken for a pattern.
-            .args(if is_picture(clip) {
-                ["-f", "png_pipe"]
+            command.args(if is_picture(clip) {
+                &["-f", "png_pipe"]
             } else {
-                ["-ss", seek]
-            })
-            .arg("-i")
-            .arg(clip)
-            .args(["-frames:v", "1", "-vf", "scale=640:-2", "-q:v", "5"])
+                seek
+            });
+            command.arg("-i").arg(clip);
+            command.args(["-frames:v", "1", "-vf", "scale=640:-2", "-q:v", "5"]);
             // One file: a "%" in its name is not a pattern either.
-            .args(["-update", "1", "-y"])
-            .arg(thumb)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()?;
+            command.args(["-update", "1", "-y"]).arg(thumb);
+            command.stdin(Stdio::null()).stdout(Stdio::null());
+            command.stderr(Stdio::null()).status()
+        };
+        let mut status = make(&["-ss", seek])?;
+        if !thumb.is_file() {
+            // Nothing changed in the picture since then: the one before is still there.
+            status = make(&["-noaccurate_seek", "-ss", seek])?;
+        }
         if status.success() {
             Ok(())
         } else {
@@ -785,6 +799,182 @@ impl FsClipLibrary {
             })
             .collect();
         Ok(records)
+    }
+
+    /// The file recorded together with this one.
+    fn other_file(&self, id: &str) -> Option<String> {
+        let pair = self.read_sidecar(id).ok().flatten()?.pair?;
+        let records = self.records().ok()?;
+        let clip = join_pairs(records)
+            .into_iter()
+            .find(|c| c.file(id).is_some())?;
+        let other = clip.files().find(|c| c.id != id)?;
+        (other.pair.as_ref()?.id == pair.id).then(|| other.id.clone())
+    }
+
+    /// The same in the trash, by the name there.
+    fn other_trashed(&self, key: &str) -> Option<String> {
+        self.read_sidecar(key).ok().flatten()?.pair?;
+        let clips = join_pairs(self.trashed_files().ok()?);
+        let clip = clips.into_iter().find(|c| c.file(key).is_some())?;
+        clip.files().find(|c| c.id != key).map(|c| c.id.clone())
+    }
+
+    fn delete_file(&self, id: &str) -> Result<()> {
+        let path = self.path_for(id)?;
+        if !path.is_file() {
+            return Err(Error::NotFound(format!("clip \"{id}\"")));
+        }
+        std::fs::remove_file(&path)?;
+        let _ = std::fs::remove_file(self.meta_path(id));
+        let _ = std::fs::remove_file(self.thumb_path(id));
+        let _ = std::fs::remove_dir_all(self.render_dir(id));
+        self.remove_empty_folder(&path);
+        Ok(())
+    }
+
+    fn rename_file(&self, id: &str, title: &str) -> Result<ClipRecord> {
+        let _guard = self.lock();
+        let path = self.path_for(id)?;
+        if !path.is_file() {
+            return Err(Error::NotFound(format!("clip \"{id}\"")));
+        }
+        let ext = path
+            .extension()
+            .map(|e| e.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "mp4".into());
+        let title = sanitize_name(title);
+        let new_path = path.with_file_name(format!("{title}.{ext}"));
+        if new_path == path {
+            return self.record(id.to_owned(), path);
+        }
+        // Only the size of the letters changes.
+        let same = is_same_file(&path, &new_path);
+        if !same && self.is_taken(&new_path) {
+            return Err(Error::Storage(format!(
+                "a clip named \"{title}\" already exists"
+            )));
+        }
+        let new_id = self
+            .id_for(&new_path)
+            .ok_or_else(|| Error::Storage("renamed clip escaped the root".into()))?;
+        let mut sidecar = match self.read_sidecar(id)? {
+            Some(sidecar) => sidecar,
+            None => Self::foreign_sidecar(&path, &std::fs::metadata(&path)?),
+        };
+        sidecar.title = title;
+        if same {
+            std::fs::rename(&path, &new_path)?;
+            let _ = std::fs::rename(self.meta_path(id), self.meta_path(&new_id));
+            let _ = std::fs::rename(self.thumb_path(id), self.thumb_path(&new_id));
+            self.write_sidecar(&new_id, &sidecar)?;
+        } else {
+            // First what is known about the clip: an error half-way must not lose it.
+            self.write_sidecar(&new_id, &sidecar)?;
+            if let Err(e) = std::fs::rename(&path, &new_path) {
+                let _ = std::fs::remove_file(self.meta_path(&new_id));
+                return Err(e.into());
+            }
+            self.move_extras(id, &new_id);
+        }
+        let _ = std::fs::remove_dir_all(self.render_dir(id));
+        self.record(new_id, new_path)
+    }
+
+    fn patch_file(&self, id: &str, patch: ClipPatch) -> Result<()> {
+        if let ClipPatch::Edit(_) = &patch {
+            let _ = std::fs::remove_dir_all(self.render_dir(id));
+        }
+        self.modify(id, |s| match patch {
+            ClipPatch::Favorite(on) => s.favorite = on,
+            ClipPatch::Album { name, member } => {
+                s.albums.retain(|a| *a != name);
+                if member {
+                    s.albums.push(name);
+                }
+            }
+            ClipPatch::Edit(edit) => {
+                if s.edit != edit {
+                    s.remote_id = None;
+                    s.link = None;
+                }
+                s.edit = edit;
+                s.draft = None;
+            }
+            ClipPatch::Draft(draft) => s.draft = draft,
+            ClipPatch::Link(link) => s.link = link,
+        })
+    }
+
+    fn trash_file(&self, id: &str) -> Result<()> {
+        let _guard = self.lock();
+        let path = self.path_for(id)?;
+        let meta =
+            std::fs::metadata(&path).map_err(|_| Error::NotFound(format!("clip \"{id}\"")))?;
+        let mut sidecar = self
+            .read_sidecar(id)?
+            .unwrap_or_else(|| Self::foreign_sidecar(&path, &meta));
+        sidecar.trashed_unix_ms = now_ms();
+        sidecar.trashed_id = id.to_owned();
+        // A name of its own: another clip may get the old one before this one is deleted.
+        let key = self.trash_key(id, sidecar.trashed_unix_ms);
+        self.write_sidecar(&key, &sidecar)?;
+        if let Err(e) = std::fs::rename(&path, self.trash_path(&key)) {
+            let _ = std::fs::remove_file(self.meta_path(&key));
+            return Err(e.into());
+        }
+        self.move_extras(id, &key);
+        let _ = std::fs::remove_dir_all(self.render_dir(id));
+        self.remove_empty_folder(&path);
+        Ok(())
+    }
+
+    fn trashed_files(&self) -> Result<Vec<ClipRecord>> {
+        let mut found: Vec<ClipRecord> = Vec::new();
+        for entry in std::fs::read_dir(self.root.join(META_DIR).join("trash"))?.flatten() {
+            let key = entry.file_name().to_string_lossy().into_owned();
+            match self.record(key, entry.path()) {
+                Ok(record) => found.push(record),
+                Err(e) => tracing::debug!(error = %e, "a trashed clip cannot be read"),
+            }
+        }
+        Ok(found)
+    }
+
+    fn restore_file(&self, id: &str) -> Result<()> {
+        let _guard = self.lock();
+        let key = self.find_trashed(id)?;
+        let mut sidecar = self.read_sidecar(&key)?.unwrap_or_default();
+        let mut old = std::mem::take(&mut sidecar.trashed_id);
+        if old.is_empty() {
+            // The description is lost; the name still tells where the clip was.
+            old = key
+                .split_once('~')
+                .map_or("", |(_, old)| old)
+                .replace('~', "/");
+        }
+        let mut path = self.path_for(&old)?;
+        if self.is_taken(&path) {
+            path = self.free_path(&path);
+            sidecar.title.clear();
+        }
+        if sidecar.title.is_empty() {
+            sidecar.title = stem(&path);
+        }
+        let new_id = self
+            .id_for(&path)
+            .ok_or_else(|| Error::Storage("restored clip escaped the root".into()))?;
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        sidecar.trashed_unix_ms = 0;
+        self.write_sidecar(&new_id, &sidecar)?;
+        if let Err(e) = std::fs::rename(self.trash_path(&key), &path) {
+            let _ = std::fs::remove_file(self.meta_path(&new_id));
+            return Err(e.into());
+        }
+        self.move_extras(&key, &new_id);
+        Ok(())
     }
 }
 
@@ -891,6 +1081,7 @@ impl ClipLibrary for FsClipLibrary {
             duration_ms,
             audio_tracks: clip.tracks.len().saturating_sub(1) as u32,
             sounds: clip.tracks.iter().filter_map(|t| Sound::of(*t)).collect(),
+            pair: metadata.pair,
             // The last pictures of a recording may be missing.
             marks: metadata
                 .marks
@@ -922,22 +1113,15 @@ impl ClipLibrary for FsClipLibrary {
     }
 
     async fn list(&self) -> Result<Vec<ClipRecord>> {
-        let mut records = self.records()?;
+        let mut records = join_pairs(self.records()?);
         records.sort_by_key(|r| std::cmp::Reverse(r.created_unix_ms));
         Ok(records)
     }
 
     async fn delete(&self, id: &str) -> Result<()> {
-        let path = self.path_for(id)?;
-        if !path.is_file() {
-            return Err(Error::NotFound(format!("clip \"{id}\"")));
-        }
-        std::fs::remove_file(&path)?;
-        let _ = std::fs::remove_file(self.meta_path(id));
-        let _ = std::fs::remove_file(self.thumb_path(id));
-        let _ = std::fs::remove_dir_all(self.render_dir(id));
-        self.remove_empty_folder(&path);
-        Ok(())
+        let other = self.other_file(id);
+        self.delete_file(id)?;
+        other.map_or(Ok(()), |other| self.delete_file(&other))
     }
 
     async fn set_remote_id(&self, id: &str, remote_id: &str) -> Result<()> {
@@ -948,78 +1132,38 @@ impl ClipLibrary for FsClipLibrary {
     }
 
     async fn rename(&self, id: &str, title: &str) -> Result<ClipRecord> {
-        let _guard = self.lock();
-        let path = self.path_for(id)?;
-        if !path.is_file() {
-            return Err(Error::NotFound(format!("clip \"{id}\"")));
-        }
-        let ext = path
-            .extension()
-            .map(|e| e.to_string_lossy().into_owned())
-            .unwrap_or_else(|| "mp4".into());
-        let title = sanitize_name(title);
-        let new_path = path.with_file_name(format!("{title}.{ext}"));
-        if new_path == path {
-            return self.record(id.to_owned(), path);
-        }
-        // Only the size of the letters changes.
-        let same = is_same_file(&path, &new_path);
-        if !same && self.is_taken(&new_path) {
-            return Err(Error::Storage(format!(
-                "a clip named \"{title}\" already exists"
-            )));
-        }
-        let new_id = self
-            .id_for(&new_path)
-            .ok_or_else(|| Error::Storage("renamed clip escaped the root".into()))?;
-        let mut sidecar = match self.read_sidecar(id)? {
-            Some(sidecar) => sidecar,
-            None => Self::foreign_sidecar(&path, &std::fs::metadata(&path)?),
+        let Some(other) = self.other_file(id) else {
+            return self.rename_file(id, title);
         };
-        sidecar.title = title;
-        if same {
-            std::fs::rename(&path, &new_path)?;
-            let _ = std::fs::rename(self.meta_path(id), self.meta_path(&new_id));
-            let _ = std::fs::rename(self.thumb_path(id), self.thumb_path(&new_id));
-            self.write_sidecar(&new_id, &sidecar)?;
-        } else {
-            // First what is known about the clip: an error half-way must not lose it.
-            self.write_sidecar(&new_id, &sidecar)?;
-            if let Err(e) = std::fs::rename(&path, &new_path) {
-                let _ = std::fs::remove_file(self.meta_path(&new_id));
-                return Err(e.into());
+        let before = self.record(id.to_owned(), self.path_for(id)?)?;
+        // The name of the second picture ends the same way, whichever of them was renamed.
+        let second = before.pair.as_ref().is_some_and(|p| p.second);
+        let plain = sanitize_name(title.trim_end().trim_end_matches(SECOND_SUFFIX));
+        let named = |second: bool| match second {
+            true => format!("{plain}{SECOND_SUFFIX}"),
+            false => plain.clone(),
+        };
+        let mut renamed = self.rename_file(id, &named(second))?;
+        match self.rename_file(&other, &named(!second)) {
+            Ok(other) if !second => renamed.second = Some(Box::new(other)),
+            Ok(_) => {}
+            Err(e) => {
+                // Both have the new name or none of them.
+                let _ = self.rename_file(&renamed.id, &before.title);
+                return Err(e);
             }
-            self.move_extras(id, &new_id);
         }
-        let _ = std::fs::remove_dir_all(self.render_dir(id));
-        self.record(new_id, new_path)
+        Ok(renamed)
     }
 
     async fn patch(&self, id: &str, patch: ClipPatch) -> Result<()> {
-        if let ClipPatch::Edit(_) = &patch {
-            let _ = std::fs::remove_dir_all(self.render_dir(id));
+        if let ClipPatch::Favorite(_) | ClipPatch::Album { .. } = &patch
+            && let Some(other) = self.other_file(id)
+        {
+            self.patch_file(&other, patch.clone())?;
         }
-        self.modify(id, |s| match patch {
-            ClipPatch::Favorite(on) => s.favorite = on,
-            ClipPatch::Album { name, member } => {
-                s.albums.retain(|a| *a != name);
-                if member {
-                    s.albums.push(name);
-                }
-            }
-            ClipPatch::Edit(edit) => {
-                if s.edit != edit {
-                    s.remote_id = None;
-                    s.link = None;
-                }
-                s.edit = edit;
-                s.draft = None;
-            }
-            ClipPatch::Draft(draft) => s.draft = draft,
-            ClipPatch::Link(link) => s.link = link,
-        })
+        self.patch_file(id, patch)
     }
-
     async fn import(&self, source: &Path) -> Result<ClipRecord> {
         let extension = source
             .extension()
@@ -1091,81 +1235,38 @@ impl ClipLibrary for FsClipLibrary {
     }
 
     async fn trash(&self, id: &str) -> Result<()> {
-        let _guard = self.lock();
-        let path = self.path_for(id)?;
-        let meta =
-            std::fs::metadata(&path).map_err(|_| Error::NotFound(format!("clip \"{id}\"")))?;
-        let mut sidecar = self
-            .read_sidecar(id)?
-            .unwrap_or_else(|| Self::foreign_sidecar(&path, &meta));
-        sidecar.trashed_unix_ms = now_ms();
-        sidecar.trashed_id = id.to_owned();
-        // A name of its own: another clip may get the old one before this one is deleted.
-        let key = self.trash_key(id, sidecar.trashed_unix_ms);
-        self.write_sidecar(&key, &sidecar)?;
-        if let Err(e) = std::fs::rename(&path, self.trash_path(&key)) {
-            let _ = std::fs::remove_file(self.meta_path(&key));
-            return Err(e.into());
+        let other = self.other_file(id);
+        // The other one first: when a player holds it, nothing has happened yet.
+        if let Some(other) = &other {
+            self.trash_file(other)?;
         }
-        self.move_extras(id, &key);
-        let _ = std::fs::remove_dir_all(self.render_dir(id));
-        self.remove_empty_folder(&path);
-        Ok(())
+        let result = self.trash_file(id);
+        if let (Err(_), Some(other)) = (&result, &other) {
+            let _ = self.restore_file(other);
+        }
+        result
     }
 
     async fn trashed(&self) -> Result<Vec<ClipRecord>> {
-        let mut found: Vec<ClipRecord> = Vec::new();
-        for entry in std::fs::read_dir(self.root.join(META_DIR).join("trash"))?.flatten() {
-            let key = entry.file_name().to_string_lossy().into_owned();
-            match self.record(key, entry.path()) {
-                Ok(record) => found.push(record),
-                Err(e) => tracing::debug!(error = %e, "a trashed clip cannot be read"),
-            }
-        }
+        let mut found = join_pairs(self.trashed_files()?);
         found.sort_by_key(|r| std::cmp::Reverse(r.trashed_unix_ms));
         Ok(found)
     }
 
     async fn restore(&self, id: &str) -> Result<()> {
-        let _guard = self.lock();
         let key = self.find_trashed(id)?;
-        let mut sidecar = self.read_sidecar(&key)?.unwrap_or_default();
-        let mut old = std::mem::take(&mut sidecar.trashed_id);
-        if old.is_empty() {
-            // The description is lost; the name still tells where the clip was.
-            old = key
-                .split_once('~')
-                .map_or("", |(_, old)| old)
-                .replace('~', "/");
-        }
-        let mut path = self.path_for(&old)?;
-        if self.is_taken(&path) {
-            path = self.free_path(&path);
-            sidecar.title.clear();
-        }
-        if sidecar.title.is_empty() {
-            sidecar.title = stem(&path);
-        }
-        let new_id = self
-            .id_for(&path)
-            .ok_or_else(|| Error::Storage("restored clip escaped the root".into()))?;
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-        sidecar.trashed_unix_ms = 0;
-        self.write_sidecar(&new_id, &sidecar)?;
-        if let Err(e) = std::fs::rename(self.trash_path(&key), &path) {
-            let _ = std::fs::remove_file(self.meta_path(&new_id));
-            return Err(e.into());
-        }
-        self.move_extras(&key, &new_id);
-        Ok(())
+        let other = self.other_trashed(&key);
+        self.restore_file(&key)?;
+        other.map_or(Ok(()), |other| self.restore_file(&other))
     }
-
     async fn purge(&self, id: Option<&str>) -> Result<()> {
-        let keys = match id {
-            Some(id) => vec![self.find_trashed(id)?],
-            None => self.trashed().await?.into_iter().map(|r| r.id).collect(),
+        let keys: Vec<String> = match id {
+            Some(id) => {
+                let key = self.find_trashed(id)?;
+                let other = self.other_trashed(&key);
+                [key].into_iter().chain(other).collect()
+            }
+            None => self.trashed_files()?.into_iter().map(|r| r.id).collect(),
         };
         let mut failed = None;
         for key in keys {
@@ -1201,13 +1302,13 @@ impl ClipLibrary for FsClipLibrary {
     }
 
     async fn delete_album(&self, name: &str) -> Result<()> {
-        for clip in self.list().await? {
+        for clip in self.records()? {
             if clip.albums.iter().any(|a| a == name) {
                 self.modify(&clip.id, |s| s.albums.retain(|a| a != name))?;
             }
         }
         // A clip that comes back must not bring the album with it.
-        for clip in self.trashed().await? {
+        for clip in self.trashed_files()? {
             let _guard = self.lock();
             if clip.albums.iter().any(|a| a == name)
                 && let Some(mut sidecar) = self.read_sidecar(&clip.id)?
@@ -1300,6 +1401,129 @@ mod tests {
             tracks: vec![medalcraft_core::media::TrackId::VIDEO],
         };
         lib.add(&clip, metadata).await.unwrap()
+    }
+
+    /// Two files recorded together, the way the engine adds them.
+    async fn put_pair(lib: &FsClipLibrary) -> ClipRecord {
+        for second in [false, true] {
+            let metadata = ClipMetadata {
+                game: Some("Gra".into()),
+                created_unix_ms: 1_700_000_000_000,
+                pair: Some(Pair {
+                    id: "para".into(),
+                    second,
+                    offset_ms: 0,
+                }),
+                ..ClipMetadata::default()
+            };
+            let path = lib.allocate(&metadata).unwrap();
+            std::fs::write(&path, if second { "drugi" } else { "gra" }).unwrap();
+            let clip = Clip {
+                path,
+                duration: Duration::from_secs(5),
+                tracks: vec![medalcraft_core::media::TrackId::VIDEO],
+            };
+            lib.add(&clip, metadata).await.unwrap();
+        }
+        let mut list = lib.list().await.unwrap();
+        assert_eq!(list.len(), 1);
+        list.remove(0)
+    }
+
+    #[tokio::test]
+    async fn a_pair_is_one_clip() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = FsClipLibrary::new(dir.path(), None).unwrap();
+        let clip = put_pair(&lib).await;
+        let second = clip.second.clone().unwrap();
+        assert_eq!(second.id, clip.id.replace(".mp4", " - second screen.mp4"));
+        assert_eq!(clip.bytes(), 8);
+
+        lib.patch(&clip.id, ClipPatch::Favorite(true))
+            .await
+            .unwrap();
+        lib.create_album("Album").await.unwrap();
+        let album = ClipPatch::Album {
+            name: "Album".into(),
+            member: true,
+        };
+        lib.patch(&clip.id, album).await.unwrap();
+        // The edits are separate.
+        let edit = ClipPatch::Edit(Some(ClipEdit::whole(3)));
+        lib.patch(&second.id, edit).await.unwrap();
+        let list = lib.list().await.unwrap();
+        let (game, other) = (&list[0], list[0].second.as_ref().unwrap());
+        assert!(game.favorite && other.favorite);
+        assert_eq!((game.albums.len(), other.albums.len()), (1, 1));
+        assert!(game.edit.is_none() && other.edit.is_some());
+
+        let renamed = lib.rename(&clip.id, "Zwycięstwo").await.unwrap();
+        let second = renamed.second.clone().unwrap();
+        assert_eq!(second.title, "Zwycięstwo - second screen");
+        assert!(renamed.path.is_file() && second.path.is_file());
+        // The second name is taken by somebody else, so nothing changes.
+        std::fs::write(dir.path().join("Gra/Nowy - second screen.mp4"), b"x").unwrap();
+        assert!(lib.rename(&renamed.id, "Nowy").await.is_err());
+        let list = lib.list().await.unwrap();
+        let same = list.iter().find(|c| c.id == renamed.id).unwrap();
+        assert_eq!(same.files().count(), 2);
+
+        lib.trash(&renamed.id).await.unwrap();
+        assert!(!renamed.path.exists() && !second.path.exists());
+        let trashed = lib.trashed().await.unwrap();
+        assert_eq!((trashed.len(), trashed[0].files().count()), (1, 2));
+        lib.restore(&renamed.id).await.unwrap();
+        assert!(renamed.path.is_file() && second.path.is_file());
+        assert!(lib.trashed().await.unwrap().is_empty());
+        lib.trash(&renamed.id).await.unwrap();
+        let key = lib.trashed().await.unwrap()[0].id.clone();
+        lib.purge(Some(&key)).await.unwrap();
+        assert!(lib.trashed().await.unwrap().is_empty());
+        let left = std::fs::read_dir(dir.path().join(".medalcraft/trash")).unwrap();
+        assert_eq!(left.count(), 0);
+    }
+
+    #[tokio::test]
+    async fn half_of_a_pair_is_an_ordinary_clip() {
+        for game_is_gone in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let lib = FsClipLibrary::new(dir.path(), None).unwrap();
+            let clip = put_pair(&lib).await;
+            let second = clip.second.clone().unwrap();
+            let (gone, left) = if game_is_gone {
+                (&clip.id, &second.id)
+            } else {
+                (&second.id, &clip.id)
+            };
+            std::fs::remove_file(lib.path_for(gone).unwrap()).unwrap();
+            let list = lib.list().await.unwrap();
+            assert_eq!((list.len(), &list[0].id), (1, left));
+            assert!(list[0].second.is_none());
+            lib.patch(left, ClipPatch::Favorite(true)).await.unwrap();
+            let renamed = lib.rename(left, "Sam").await.unwrap();
+            assert_eq!(renamed.title, "Sam");
+            lib.trash(&renamed.id).await.unwrap();
+            assert_eq!(lib.trashed().await.unwrap().len(), 1);
+        }
+    }
+
+    #[cfg(windows)]
+    #[tokio::test]
+    async fn a_file_in_use_keeps_the_whole_pair() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let lib = FsClipLibrary::new(dir.path(), None).unwrap();
+        let clip = put_pair(&lib).await;
+        for file in clip.files() {
+            let held = std::fs::OpenOptions::new()
+                .read(true)
+                .share_mode(1)
+                .open(&file.path)
+                .unwrap();
+            assert!(lib.trash(&clip.id).await.is_err());
+            assert_eq!(lib.list().await.unwrap()[0].files().count(), 2);
+            drop(held);
+        }
     }
 
     #[tokio::test]

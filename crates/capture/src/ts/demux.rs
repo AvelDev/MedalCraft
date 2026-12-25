@@ -24,6 +24,8 @@ struct PesAssembly {
 
 #[derive(Default)]
 pub struct TsDemuxer {
+    /// See `without_waiting`.
+    eager: bool,
     carry: Vec<u8>,
     pmt_pid: Option<u16>,
     streams: HashMap<u16, u8>,
@@ -35,6 +37,16 @@ pub struct TsDemuxer {
 impl TsDemuxer {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Gives out a PES packet as soon as its last part is here, not with the start of the next
+    /// one, which may be long after when the picture stands still. FFmpeg fills up the last
+    /// part, except when the data ends exactly with it.
+    pub fn without_waiting() -> Self {
+        Self {
+            eager: true,
+            ..Self::default()
+        }
     }
 
     /// Elementary streams announced by the PMT (PID -> stream_type).
@@ -92,11 +104,15 @@ impl TsDemuxer {
         let afc = (p[3] >> 4) & 0x03;
         let mut payload_start = 4;
         let mut random_access = false;
+        let mut filled_up = false;
         if afc & 0x02 != 0 {
             let af_len = usize::from(p[4]);
             if af_len > 0 && 5 + af_len <= PACKET_SIZE {
                 random_access = p[5] & 0x40 != 0;
+                let clock = if p[5] & 0x10 != 0 { 6 } else { 0 };
+                filled_up = af_len > 1 + clock;
             }
+            filled_up |= af_len == 0;
             payload_start = 5 + af_len;
         }
         if afc & 0x01 == 0 || payload_start >= PACKET_SIZE {
@@ -135,7 +151,8 @@ impl TsDemuxer {
                 .assembling
                 .get(&pid)
                 .and_then(|a| a.expected_len.map(|len| a.buffer.len() >= len))
-                .unwrap_or(false);
+                .unwrap_or(false)
+                || (self.eager && filled_up);
             if complete && let Some(pes) = self.finish(pid) {
                 out.push(pes);
             }

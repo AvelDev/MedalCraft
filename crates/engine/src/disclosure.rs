@@ -1,8 +1,8 @@
 //! Which settings may leave the computer in a report. A new field stays out of it until
 //! somebody adds it here.
-use crate::EngineStatus;
+use crate::{EngineStatus, SecondStatus};
 use medalcraft_core::{
-    config::{LANGUAGES, Settings},
+    config::{LANGUAGES, SecondSettings, Settings},
     library::ClipKind,
 };
 use std::{collections::BTreeMap, fmt::Debug, path::Path};
@@ -21,7 +21,8 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
         "" | "off" => "off".into(),
         m => chosen(m != "default"),
     };
-    vec![
+    let second = &s.second;
+    let mut all = vec![
         ("capture.target", v(c.target)),
         ("capture.display", v(c.display)),
         ("capture.fps", v(c.fps)),
@@ -79,12 +80,47 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
         ("ui.overlay_place", v(u.overlay_place)),
         // Never the text from the file: anything could be written there.
         ("ui.language", v(LANGUAGES[u.language_index()])),
-    ]
+    ];
+    // Like in the file: what was never used is not there.
+    for (key, hotkey) in [
+        ("hotkeys.game_only", &s.hotkeys.game_only),
+        ("hotkeys.second_only", &s.hotkeys.second_only),
+    ] {
+        if !hotkey.is_empty() {
+            all.push((key, hotkey.clone()));
+        }
+    }
+    if *second != SecondSettings::default() {
+        let choice = &second.choice;
+        all.extend([
+            ("second.save", v(second.save)),
+            ("second.fps", v(second.fps)),
+            ("second.width", v(second.width)),
+            ("second.height", v(second.height)),
+            ("second.bitrate", v(second.bitrate)),
+            ("second.max_bytes", v(second.max_bytes)),
+            ("second.games", count(second.games.len())),
+            ("second.choice.source", v(choice.source)),
+            ("second.choice.monitor", chosen(!choice.monitor.is_empty())),
+            ("second.choice.program", chosen(!choice.program.is_empty())),
+            ("second.choice.region.x", v(choice.region.x)),
+            ("second.choice.region.y", v(choice.region.y)),
+            ("second.choice.region.width", v(choice.region.width)),
+            ("second.choice.region.height", v(choice.region.height)),
+        ]);
+    }
+    all
 }
 
 /// What the application is doing and how much it holds. No game, clip, album or message.
 pub fn status(s: &EngineStatus) -> Vec<Shown> {
     let clips = |kind| s.clips.iter().filter(|c| c.kind == kind).count();
+    let second = match &s.second {
+        SecondStatus::Off => "off".into(),
+        SecondStatus::Starting => "starting".into(),
+        SecondStatus::Recording => "recorded".into(),
+        SecondStatus::Missing(why) => crate::journal::no_second(why),
+    };
     let mib = |bytes: u64| format!("{} MiB", bytes >> 20);
     let yes = |yes: bool| if yes { "yes" } else { "no" }.to_owned();
     vec![
@@ -92,6 +128,15 @@ pub fn status(s: &EngineStatus) -> Vec<Shown> {
         ("game", yes(s.game.is_some())),
         ("evidence", format!("{:?}", s.game_why)),
         ("encoder", format!("{:?}", s.encoder)),
+        ("second picture", second),
+        (
+            "pairs",
+            s.clips
+                .iter()
+                .filter(|c| c.second.is_some())
+                .count()
+                .to_string(),
+        ),
         ("audio tracks", s.audio_tracks.to_string()),
         ("audio problem", yes(s.audio_problem.is_some())),
         ("buffered", format!("{} s", s.buffered.as_secs())),
@@ -156,6 +201,7 @@ pub fn changes(old: &Settings, new: &Settings) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use medalcraft_core::config::SecondChoice;
 
     /// Fields that never go into a report.
     const PRIVATE: [&str; 7] = [
@@ -181,6 +227,11 @@ mod tests {
         s.cloud.client_id = tajne();
         s.cloud.folder_name = tajne();
         s.ui.language = tajne();
+        s.hotkeys.game_only = "Alt+F8".into();
+        s.hotkeys.second_only = "Alt+F9".into();
+        s.second.choice.monitor = tajne();
+        s.second.choice.program = tajne();
+        s.second.set_game("Tajne", Some(SecondChoice::default()));
         s
     }
 

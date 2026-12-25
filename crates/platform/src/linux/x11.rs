@@ -130,6 +130,10 @@ impl Screen {
             found.push(DisplayInfo {
                 index: 0,
                 name: String::from_utf8_lossy(&name).into_owned(),
+                title: String::new(),
+                // The name of the socket.
+                id: String::from_utf8_lossy(&name).into_owned(),
+                handle: 0,
                 x: m.x.into(),
                 y: m.y.into(),
                 width: m.width.into(),

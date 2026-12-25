@@ -134,14 +134,20 @@ pub enum HotkeyAction {
     TakeScreenshot,
     /// Mark this moment of the long recording.
     AddMark,
+    /// A clip without the second picture.
+    SaveGame,
+    /// A clip of the second picture alone.
+    SaveSecond,
 }
 
 impl HotkeyAction {
-    pub const ALL: [Self; 4] = [
+    pub const ALL: [Self; 6] = [
         Self::SaveClip,
         Self::ToggleRecording,
         Self::TakeScreenshot,
         Self::AddMark,
+        Self::SaveGame,
+        Self::SaveSecond,
     ];
 }
 

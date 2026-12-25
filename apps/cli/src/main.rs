@@ -212,6 +212,12 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                 }
                 EngineEvent::CaptureStopped => println!("■ nagrywanie zatrzymane"),
                 EngineEvent::CaptureFailed(m) => eprintln!("✖ błąd przechwytywania: {m}"),
+                EngineEvent::SecondMissing(why) => {
+                    eprintln!("⚠ drugi ekran nie jest nagrywany: {why:?}");
+                }
+                EngineEvent::SecondNotSaved(m) => {
+                    eprintln!("✖ nie zapisano drugiego ekranu (klip gry jest): {m}");
+                }
                 EngineEvent::GameDetected(g) => println!("🎮 wykryto grę: {g}"),
                 EngineEvent::GameExited(g) => println!("🎮 zamknięto grę: {g}"),
                 EngineEvent::GameUnsure(u) => println!(
@@ -221,8 +227,11 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                 EngineEvent::ClipSaved(r) => println!(
                     "✔ zapisano klip ({:.1} s, {}): {}",
                     r.duration_ms as f64 / 1000.0,
-                    human_size(r.size_bytes),
-                    r.path.display()
+                    human_size(r.bytes()),
+                    r.files()
+                        .map(|f| f.path.display().to_string())
+                        .collect::<Vec<_>>()
+                        .join(" + ")
                 ),
                 EngineEvent::SaveFailed(m) => eprintln!("✖ nie zapisano klipu: {m}"),
                 EngineEvent::ScreenshotSaved(r) => {
@@ -259,6 +268,8 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                 | EngineEvent::ClipImported(_)
                 | EngineEvent::CopySaved(_)
                 | EngineEvent::FileReady { .. }
+                | EngineEvent::BothReady { .. }
+                | EngineEvent::FilmReady { .. }
                 | EngineEvent::LinkReady { .. }
                 | EngineEvent::MarkAdded { .. }
                 | EngineEvent::NothingToMark => {}

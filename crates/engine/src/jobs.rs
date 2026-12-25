@@ -3,7 +3,7 @@
 use crate::{Engine, EngineEvent, Saved, library::Listed, uploads::UploadPhase};
 use medalcraft_core::{
     Error, Result,
-    edit::{ClipEdit, RenderProgress},
+    edit::{ClipEdit, Composition, Layout, RenderProgress},
     library::{ClipKind, ClipMetadata, ClipPatch, ClipRecord},
     media::{Clip, TrackId},
 };
@@ -29,7 +29,17 @@ pub struct RenderStatus {
 pub(crate) enum Purpose {
     /// Hand the finished file to the front-end (`EngineEvent::FileReady`).
     File,
+    /// One of two files that go out together, see `Together`.
+    Both,
+    /// Two pictures in one film (`EngineEvent::FilmReady`).
+    Film,
     Upload,
+}
+
+/// Two files that are handed over when both are ready.
+pub(crate) struct Together {
+    game: (String, Option<PathBuf>),
+    second: (String, Option<PathBuf>),
 }
 
 pub(crate) struct Render {
@@ -90,7 +100,21 @@ fn limited_edit(clip: &ClipRecord, megabytes: u32) -> Option<ClipEdit> {
 
 impl Engine {
     pub(crate) fn clip(&self, id: &str) -> Option<ClipRecord> {
-        self.status.clips.iter().find(|c| c.id == id).cloned()
+        self.status.clips.iter().find_map(|c| c.file(id)).cloned()
+    }
+
+    /// The clip and its second picture, by the id of any of the two.
+    fn ids_of(&self, id: &str) -> Vec<String> {
+        let mut all = self.status.clips.iter().chain(&self.status.trash);
+        match all.find(|c| c.file(id).is_some()) {
+            Some(clip) => clip.files().map(|c| c.id.clone()).collect(),
+            None => vec![id.to_owned()],
+        }
+    }
+
+    /// Something is being done with one of the files of the clip.
+    pub(crate) fn is_clip_busy(&self, id: &str) -> bool {
+        self.ids_of(id).iter().any(|id| self.is_busy(id))
     }
 
     /// Queued or running upload of this clip: its file must stay where it is.
@@ -238,6 +262,91 @@ impl Engine {
     /// Produce the file that represents the clip outside the library.
     pub(crate) fn prepare(&mut self, id: &str, purpose: Purpose) {
         self.prepare_within(id, purpose, 0);
+    }
+
+    /// The second picture of a clip, or a warning.
+    fn with_second(&mut self, id: &str) -> Option<(ClipRecord, ClipRecord)> {
+        let pair = self.clip(id).and_then(|game| {
+            let second = *game.second.clone()?;
+            Some((game, second))
+        });
+        if pair.is_none() {
+            self.warn(format!("clip \"{id}\" not found"));
+        }
+        pair.filter(|(game, second)| {
+            let busy = self.is_rendering(&game.id) || self.is_rendering(&second.id);
+            if busy {
+                self.warn("the clip is already being prepared".into());
+            }
+            !busy
+        })
+    }
+
+    pub(crate) fn prepare_both(&mut self, id: &str) {
+        let Some((game, second)) = self.with_second(id) else {
+            return;
+        };
+        self.together.retain(|t| t.game.0 != game.id);
+        self.together.push(Together {
+            game: (game.id.clone(), None),
+            second: (second.id.clone(), None),
+        });
+        self.prepare(&game.id, Purpose::Both);
+        self.prepare(&second.id, Purpose::Both);
+    }
+
+    fn one_of_both(&mut self, id: &str, path: PathBuf) {
+        for t in &mut self.together {
+            for file in [&mut t.game, &mut t.second] {
+                if file.0 == id {
+                    file.1 = Some(path.clone());
+                }
+            }
+        }
+        let is_ready = |t: &mut Together| t.game.1.is_some() && t.second.1.is_some();
+        for t in self.together.extract_if(.., is_ready).collect::<Vec<_>>() {
+            if let (clip_id, Some(game), Some(second)) = (t.game.0, t.game.1, t.second.1) {
+                self.emit(EngineEvent::BothReady {
+                    clip_id,
+                    game,
+                    second,
+                });
+            }
+        }
+    }
+
+    /// Not kept for later like the other files: it depends on the edits of two clips.
+    pub(crate) fn prepare_film(&mut self, id: &str, layout: Layout) {
+        let Some((game, second)) = self.with_second(id) else {
+            return;
+        };
+        let mut destination = self.library.render_path(&game.id);
+        let stem = destination.file_stem().unwrap_or_default();
+        let name = format!("{} - both screens.mp4", stem.to_string_lossy());
+        destination.set_file_name(name);
+        if let Some(Err(e)) = destination.parent().map(std::fs::create_dir_all) {
+            self.warn(format!("cannot prepare the clip: {e}"));
+            return;
+        }
+        let (progress, cancel) = self.track_render(&game);
+        let (editor, tx) = (Arc::clone(&self.editor), self.jobs_tx.clone());
+        let edit = |c: &ClipRecord| c.edit.clone().unwrap_or_default();
+        let parts = Composition {
+            offset_ms: second.offset_ms(),
+            game: (game.path.clone(), edit(&game)),
+            second: (second.path.clone(), edit(&second)),
+            layout,
+        };
+        tokio::spawn(async move {
+            let made = editor.compose(parts, destination, progress, cancel).await;
+            let _ = tx
+                .send(Job::Prepared {
+                    clip_id: game.id,
+                    purpose: Purpose::Film,
+                    result: made.map(|c| c.path),
+                })
+                .await;
+        });
     }
 
     /// `megabytes` is the limit of the size; 0 = any.
@@ -458,9 +567,15 @@ impl Engine {
                     (Purpose::File, Ok(path)) => {
                         self.emit(EngineEvent::FileReady { clip_id, path });
                     }
+                    (Purpose::Both, Ok(path)) => self.one_of_both(&clip_id, path),
+                    (Purpose::Film, Ok(path)) => {
+                        self.emit(EngineEvent::FilmReady { clip_id, path });
+                    }
                     (Purpose::Upload, Ok(path)) => self.enqueue(&clip_id, path).await,
                     (_, Err(e)) => {
                         self.share_wanted.remove(&clip_id);
+                        self.together
+                            .retain(|t| t.game.0 != clip_id && t.second.0 != clip_id);
                         if !matches!(e, Error::Cancelled) {
                             self.warn(format!("cannot prepare the clip: {e}"));
                         }

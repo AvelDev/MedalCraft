@@ -193,6 +193,22 @@ impl ReplayBuffer for GopReplayBuffer {
         Ok(packets)
     }
 
+    fn video_between(&self, start: Duration, end: Duration) -> Vec<EncodedPacket> {
+        let first = self.gops.iter().rposition(|g| g.start <= start);
+        self.gops
+            .iter()
+            .skip(first.unwrap_or(0))
+            .flat_map(|g| &g.packets)
+            .filter(|p| p.pts < end)
+            .cloned()
+            .collect()
+    }
+
+    fn sound_from(&self, start: Duration) -> Vec<EncodedPacket> {
+        let sound = self.audio.iter().filter(|a| a.pts >= start);
+        sound.cloned().collect()
+    }
+
     async fn save_last(&mut self, duration: Duration, destination: PathBuf) -> Result<Clip> {
         let muxer = self
             .muxer
