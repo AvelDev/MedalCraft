@@ -140,10 +140,13 @@ Potrzebny jest [Inno Setup](https://jrsoftware.org/isinfo.php) 7.1 lub nowszy; m
 (`innosetup-7.1.1-x64.exe /PORTABLE=1 /CURRENTUSER /DIR=<folder>`).
 
 ```powershell
-pwsh scripts/package.ps1 -Out dist -Iscc <folder>/ISCC.exe
+pwsh scripts/package.ps1 -Out dist/0.1.0-alpha.1 -Iscc <folder>/ISCC.exe
 ```
 
-Skrypt buduje program, pobiera FFmpeg, zbiera licencje i tworzy instalator, ZIP oraz `SHA256SUMS.txt`.
+Skrypt buduje program, pobiera FFmpeg, zbiera licencje i tworzy instalator, ZIP oraz `SHA256SUMS.txt`. Każde wydanie ma własny folder
+(np. `dist/0.1.0-alpha.1`), a gdy leży w nim AppImage tej wersji, jego suma też trafia do pliku.
+Paczki powstają bez funkcji `cloud`: społeczność, konta i Google Drive nie mają jeszcze publicznego serwera. Bez niej interfejs nie pokazuje ich
+wcale, także gdy włącza je stary plik ustawień (`App.online`, `ONLINE` w `gui/mod.rs`). Wartości w pliku zostają.
 Ścieżki źródeł w programie zamienia na `cargo` i `medalcraft`, a gdy mimo to zostałby w nim folder użytkownika, kończy się błędem. Zwykłe `cargo build --release` tego nie robi, więc takiego pliku nie rozdawaj.
 `-Test` robi instalator z osobnym identyfikatorem, nazwą i folderem, bez skrótu, więc nie dotyka prawdziwej instalacji.
 Przy próbach ustaw `MEDALCRAFT_CONFIG` na plik testowy: dziedziczy go także program uruchamiany przez instalator.
@@ -151,7 +154,7 @@ Przy próbach ustaw `MEDALCRAFT_CONFIG` na plik testowy: dziedziczy go także pr
 ## Paczka dla Linuksa
 
 ```sh
-scripts/package-linux.sh dist
+scripts/package-linux.sh dist/0.1.0-alpha.1
 ```
 
 Skrypt buduje program, pobiera FFmpeg, zbiera licencje i tworzy `MedalCraft-<wersja>-x86_64.AppImage` z sumą SHA-256.
@@ -174,7 +177,7 @@ Ikona Windows, ikony zasobnika (`apps/desktop/ui/tray/`) i pozostałe postacie z
 
 Tag `v<wersja>` uruchamia `.github/workflows/release.yml`: sprawdzenia, testy z przypiętym FFmpeg, paczki, próbną instalację
 i szkic wydania z sumami oraz kodem źródłowym FFmpeg. Publikuje go człowiek. Wersja musi zgadzać się z `Cargo.toml` i mieć sekcję w `CHANGELOG.md`.
-Tag z dopiskiem, np. `v0.1.0-test1`, robi próbną paczkę tej samej wersji. Workflow sprawdza [actionlint](https://github.com/rhysd/actionlint).
+Tag z dopiskiem, np. `v0.1.0-alpha.1-test1`, robi próbną paczkę tej samej wersji. Workflow sprawdza [actionlint](https://github.com/rhysd/actionlint).
 
 ## Nowy adapter
 

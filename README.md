@@ -2,7 +2,10 @@
 
 Otwarty, lokalny rejestrator klipów z gier. Bez reklam, płatności i telemetrii.
 Trzyma w pamięci ostatnie minuty rozgrywki i zapisuje klip po naciśnięciu skrótu
-(domyślnie F8). Klipy zostają na dysku; chmura jest opcjonalna i domyślnie wyłączona.
+(domyślnie F8). Klipy zostają na dysku.
+
+Pierwsze wydanie to zamknięta alfa 0.1.0-alpha.1: [instrukcja dla testera](docs/alfa.md). Paczki powstają bez funkcji `cloud`, więc nie ma w nich
+społeczności, kont ani Google Drive.
 
 | Funkcja | Windows | Linux |
 | --- | --- | --- |
@@ -34,8 +37,8 @@ prawdziwego konta.
 - Zrzut ekranu (Ctrl+F8) zapisuje PNG w pełnej rozdzielczości, także bez włączonego nagrywania.
 - Dźwięk potwierdza zapis klipu w grze, a inny oznacza błąd. Przy schowanym oknie przychodzi też powiadomienie.
 - Raport o problemie (Ustawienia → Zgłoś problem): plik ZIP z dziennikami pracy i opisem sprzętu, bez nazw i ścieżek. Najpierw widzisz całą jego treść, a program sam nic nie wysyła.
-- Strona główna i profil to podgląd z przykładowymi danymi. Wyłącza go Ustawienia → Aplikacja.
-- Opcjonalne konto społeczności, ze znajomymi i statusem „w grze”, jest w budowie i działa na razie tylko z [lokalnym serwerem](docs/server-local.md).
+- W budowie z `cloud`: strona główna i profil to podgląd z przykładowymi danymi. Wyłącza go Ustawienia → Aplikacja.
+- W budowie z `cloud`: opcjonalne konto społeczności, ze znajomymi i statusem „w grze”, jest w budowie i działa na razie tylko z [lokalnym serwerem](docs/server-local.md).
 
 ## Instalacja w Linuksie
 

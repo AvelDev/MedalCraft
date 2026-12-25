@@ -23,6 +23,6 @@ Gdy system zgłasza brak FUSE, zainstaluj pakiet `fuse3` albo uruchom plik z opc
 
 Zakończ MedalCraft i podmień plik. Ustawienia i klipy zostają.
 
-Aby usunąć program, uruchom `~/Programy/MedalCraft.AppImage --remove-data` i skasuj plik. Znikają ustawienia, lista wysyłania,
-logowanie do Google Drive i wpis w menu. **Klipów, nagrań i zrzutów ekranu to nie rusza.** Aby zachować ustawienia, skasuj tylko
+Aby usunąć program, uruchom `~/Programy/MedalCraft.AppImage --remove-data` i skasuj plik. Znikają ustawienia, logi
+i wpis w menu. **Klipów, nagrań i zrzutów ekranu to nie rusza.** Aby zachować ustawienia, skasuj tylko
 AppImage: wpis w menu przestanie się pokazywać.

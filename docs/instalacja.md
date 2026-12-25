@@ -28,7 +28,7 @@ Suma potwierdza, że plik na dysku jest taki sam jak na stronie wydania. W folde
 prawym przyciskiem puste miejsce, wybierz „Otwórz w terminalu” i wpisz (z właściwą nazwą pliku):
 
 ```powershell
-Get-FileHash .\MedalCraft-0.1.0-setup.exe
+Get-FileHash .\MedalCraft-0.1.0-alpha.1-setup.exe
 ```
 
 Porównaj wynik z wierszem tego pliku w `SHA256SUMS.txt`. Wielkość liter nie ma znaczenia.
@@ -36,8 +36,8 @@ Porównaj wynik z wierszem tego pliku w `SHA256SUMS.txt`. Wielkość liter nie m
 ## Aktualizacja
 
 Uruchom nowszy instalator. Sam zamknie działający MedalCraft i poczeka, aż zapisze on trwający klip lub nagranie.
-Jeśli program nie skończy w kilka minut, instalator przerwie pracę i nic nie zmieni. Ustawienia, biblioteka i logowanie
-do Google Drive zostają. Powrót do starszej wersji jest możliwy, ale może ona odrzucić plik ustawień z nowszej i zapytać, co dalej.
+Jeśli program nie skończy w kilka minut, instalator przerwie pracę i nic nie zmieni. Ustawienia
+i biblioteka zostają. Powrót do starszej wersji jest możliwy, ale może ona odrzucić plik ustawień z nowszej i zapytać, co dalej.
 
 W wersji przenośnej zakończ program (ikona obok zegara → „Zakończ”) i podmień cały folder.
 Obie wersje używają tych samych ustawień.
@@ -45,11 +45,11 @@ Obie wersje używają tych samych ustawień.
 ## Odinstalowanie
 
 Ustawienia Windows → Aplikacje → MedalCraft → Odinstaluj. Znika program, skrót w menu Start i start z systemem.
-Deinstalator pyta, czy usunąć też ustawienia, listę wysyłania, logi i logowanie do Google Drive; domyślnie zostają.
+Deinstalator pyta, czy usunąć też ustawienia i logi; domyślnie zostają.
 **Klipy, nagrania i zrzuty ekranu nigdy nie są usuwane.** Leżą w folderze z Ustawienia → Magazyn, zwykle `Wideo\MedalCraft`.
 
 Po wersji przenośnej wyłącz start z systemem w ustawieniach i usuń folder. Ustawienia są w `%APPDATA%\MedalCraft`,
-a lista wysyłania i logi w `%LOCALAPPDATA%\MedalCraft`.
+a logi w `%LOCALAPPDATA%\MedalCraft`.
 
 ## Gdy coś nie działa
 

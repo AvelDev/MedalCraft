@@ -5,7 +5,10 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
 
 ## [Niewydane]
 
-Pierwsza wersja, 0.1.0.
+## [0.1.0-alpha.1]
+
+Pierwsza wersja dla kilku testerów, bez kont, społeczności i Google Drive: nie mają jeszcze publicznego serwera.
+Instrukcja: [docs/alfa.md](docs/alfa.md).
 
 ### Dodane
 
@@ -16,7 +19,6 @@ Pierwsza wersja, 0.1.0.
 - W edytorze pasek każdej ścieżki: głośność, wyciszenie, „tylko ta ścieżka” i głośność wybranego fragmentu.
 - Biblioteka, odtwarzacz i edytor z przycinaniem, kadrem, tekstami i filtrami.
 - Ikona w zasobniku, start z systemem, sygnały zapisu i nakładka w grze.
-- Opcjonalne wysyłanie do Google Drive.
 - Instalator bez uprawnień administratora i wersja przenośna.
 - Linux z X11: nagrywanie okna gry lub monitora, biblioteka, odtwarzacz i edytor.
 - Linux z Waylandem: nagrywanie okna lub monitora za zgodą udzieloną w oknie systemu.
