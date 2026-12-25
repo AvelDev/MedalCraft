@@ -164,6 +164,7 @@ fn metadata(
         kind: ClipKind::Recording,
         marks: Vec::new(),
         pair,
+        shrink: false,
     }
 }
 

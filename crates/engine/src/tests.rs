@@ -367,19 +367,38 @@ impl HotkeyService for FakeHotkeys {
     fn stop(&mut self) {}
 }
 
+/// What the work on smaller clips does.
+#[derive(Clone, Default)]
+struct EditorControl {
+    /// It does not end before this is set.
+    go: Arc<AtomicBool>,
+    /// How many times it began, and how many times it was interrupted.
+    begun: Arc<AtomicUsize>,
+    stopped: Arc<AtomicUsize>,
+    /// Errors for the next of them.
+    errors: Arc<Mutex<Vec<Error>>>,
+    /// The game (false) or the second picture (true) does not get below a limit.
+    too_long: Arc<Mutex<Option<bool>>>,
+}
+
 /// "Renders" by writing the edit range into the destination.
-struct CopyEditor;
+struct CopyEditor(EditorControl);
 
 #[async_trait]
 impl ClipEditor for CopyEditor {
     async fn render(
         &self,
-        _: PathBuf,
+        source: PathBuf,
         edit: ClipEdit,
         destination: PathBuf,
         progress: medalcraft_core::edit::RenderProgress,
         _: CancellationToken,
     ) -> Result<Clip> {
+        let too_long = *self.0.too_long.lock().unwrap();
+        let second = source.to_string_lossy().contains("second screen");
+        if edit.max_megabytes > 0 && too_long == Some(second) {
+            return Err(Error::unsupported(medalcraft_capture::edit::fit::TOO_LONG));
+        }
         progress(0.5);
         tokio::time::sleep(Duration::from_millis(100)).await;
         std::fs::write(&destination, format!("{}-{}", edit.start_ms, edit.end_ms))?;
@@ -397,12 +416,37 @@ impl ClipEditor for CopyEditor {
         _: CancellationToken,
     ) -> Result<Clip> {
         assert!(parts.game.0.is_file() && parts.second.0.is_file());
-        std::fs::write(&destination, format!("{:?}", parts.layout))?;
+        let text = format!("{:?} {}", parts.layout, parts.max_megabytes);
+        std::fs::write(&destination, text)?;
         Ok(Clip {
             path: destination,
             duration: Duration::from_secs(1),
             tracks: vec![TrackId::VIDEO],
         })
+    }
+    async fn shrink(
+        &self,
+        source: PathBuf,
+        megabytes: u32,
+        destination: PathBuf,
+        progress: medalcraft_core::edit::RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<()> {
+        assert!(source.is_file());
+        self.0.begun.fetch_add(1, Ordering::SeqCst);
+        progress(0.5);
+        while !self.0.go.load(Ordering::SeqCst) {
+            if cancel.is_cancelled() {
+                self.0.stopped.fetch_add(1, Ordering::SeqCst);
+                return Err(Error::Cancelled);
+            }
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        if let Some(e) = self.0.errors.lock().unwrap().pop() {
+            return Err(e);
+        }
+        std::fs::write(&destination, format!("{megabytes} MB"))?;
+        Ok(())
     }
     async fn frame(
         &self,
@@ -480,6 +524,7 @@ struct Harness {
     screens: FakeScreens,
     audio: AudioControl,
     hotkeys: HotkeyControl,
+    editor: EditorControl,
     /// Free space the library reports.
     free: Arc<AtomicU64>,
     dir: tempfile::TempDir,
@@ -562,6 +607,7 @@ fn harness_on(
     let audio = AudioControl::default();
     let sound = audio.clone();
     let hotkeys = HotkeyControl::default();
+    let editor = EditorControl::default();
     let (games_tx, games_rx) = mpsc::channel(8);
     let slot = Arc::new(Mutex::new(Some(games_rx)));
     let free = Arc::new(AtomicU64::new(100 << 30));
@@ -604,7 +650,7 @@ fn harness_on(
         grabber: Arc::new(NoteGrabber),
         screen: screen.map(|s| Arc::new(s) as Arc<dyn ScreenAccess>),
         library: Arc::new(library),
-        editor: Arc::new(CopyEditor),
+        editor: Arc::new(CopyEditor(editor.clone())),
         hotkeys: Box::new(FakeHotkeys(hotkeys.clone())),
         uploads: (settings.cloud.client_id != NO_UPLOADS).then(|| Arc::new(FakeUploads) as _),
     };
@@ -618,6 +664,7 @@ fn harness_on(
         screens,
         audio,
         hotkeys,
+        editor,
         free,
         dir,
     }
@@ -1674,6 +1721,7 @@ async fn recordings_of_a_killed_application_are_recovered() {
             kind: ClipKind::Recording,
             marks: vec![700],
             pair: None,
+            shrink: false,
         };
         let path = library.recording_path(&metadata).unwrap();
         std::fs::write(&path, data).unwrap();
@@ -2257,27 +2305,66 @@ async fn a_clip_has_two_files_on_one_card() {
     send(Command::PrepareFile(second.id.clone())).await.unwrap();
     let ready = next_event(&mut events, |e| matches!(e, EngineEvent::FileReady { .. })).await;
     assert!(matches!(ready, EngineEvent::FileReady { clip_id, .. } if clip_id == second.id));
-    send(Command::PrepareBoth(clip.id.clone())).await.unwrap();
-    let ready = next_event(&mut events, |e| matches!(e, EngineEvent::BothReady { .. })).await;
-    let EngineEvent::BothReady {
-        game,
-        second: other,
-        ..
-    } = ready
-    else {
-        unreachable!()
+    let both = |megabytes| Command::PrepareBoth {
+        id: clip.id.clone(),
+        megabytes,
     };
-    assert!(game != other && game.is_file() && other.is_file());
+    // An edited game needs a new file, and a second one for the limit.
+    let edit = Some(ClipEdit::whole(9));
+    let patch = ClipPatch::Edit(edit);
+    let ids = vec![clip.id.clone()];
+    send(Command::PatchClips { ids, patch }).await.unwrap();
+    for megabytes in [0, 20] {
+        send(both(megabytes)).await.unwrap();
+        let ready = next_event(&mut events, |e| matches!(e, EngineEvent::BothReady { .. })).await;
+        let EngineEvent::BothReady {
+            game,
+            second: other,
+            ..
+        } = ready
+        else {
+            unreachable!()
+        };
+        assert!(game != other && game.is_file() && other.is_file());
+        let limited = game.to_string_lossy().ends_with("(20 MB).mp4");
+        assert_eq!(limited, megabytes == 20);
+        assert_eq!(other, second.path, "it is small enough");
+    }
+    // One of them cannot be small enough: nothing is copied and the message says which.
+    let other = ClipPatch::Edit(Some(ClipEdit::whole(8)));
+    let ids = vec![second.id.clone()];
+    let patch = Command::PatchClips { ids, patch: other };
+    send(patch).await.unwrap();
+    for (is_second, megabytes, says) in [
+        (false, 25, "cannot prepare the file with the game: "),
+        (true, 50, "cannot prepare the file with the second screen: "),
+    ] {
+        *h.editor.too_long.lock().unwrap() = Some(is_second);
+        send(both(megabytes)).await.unwrap();
+        let ready =
+            |e: &EngineEvent| matches!(e, EngineEvent::BothReady { .. } | EngineEvent::Warning(_));
+        let EngineEvent::Warning(text) = next_event(&mut events, ready).await else {
+            panic!("copied only one of them");
+        };
+        assert!(
+            text.starts_with(says) && text.contains("too long"),
+            "{text}"
+        );
+        wait_for(&h.handle, "the other one", |s| s.renders.is_empty()).await;
+    }
+    *h.editor.too_long.lock().unwrap() = None;
     let film = Command::PrepareFilm {
         id: clip.id.clone(),
         layout: Layout::Stacked,
+        megabytes: 25,
     };
     send(film).await.unwrap();
     let ready = next_event(&mut events, |e| matches!(e, EngineEvent::FilmReady { .. })).await;
     let EngineEvent::FilmReady { path, .. } = ready else {
         unreachable!()
     };
-    assert_eq!(std::fs::read_to_string(path).unwrap(), "Stacked");
+    assert!(path.to_string_lossy().contains("(25 MB)"));
+    assert_eq!(std::fs::read_to_string(path).unwrap(), "Stacked 25");
 
     send(Command::TrashClips(vec![clip.id.clone()]))
         .await
@@ -2484,5 +2571,328 @@ async fn a_failed_second_file_leaves_the_clip_and_can_be_saved_again() {
     .await;
     assert_eq!(s.clips.len(), 1);
     assert_eq!(s.clips[0].id, clip.id);
+    finish(h).await;
+}
+
+fn shrinking() -> Settings {
+    let mut settings = quiet();
+    settings.sizes.shrink_mb = 20;
+    settings
+}
+
+/// A library with clips of 30 MiB that wait to be made smaller since the last run.
+fn waiting_clips(names: &[&str]) -> tempfile::TempDir {
+    let dir = tempfile::tempdir().unwrap();
+    for name in names {
+        waiting_clip(dir.path(), name, "");
+    }
+    dir
+}
+
+fn waiting_clip(dir: &std::path::Path, name: &str, more: &str) {
+    let sidecar = format!(r#","duration_ms":5000,"game":"Gra","shrink":true{more}"#);
+    old_clip(dir, name, 30, &sidecar);
+}
+
+fn begun(h: &Harness) -> usize {
+    h.editor.begun.load(Ordering::SeqCst)
+}
+
+/// Longer than a few ticks of the engine.
+async fn a_while() {
+    tokio::time::sleep(Duration::from_millis(1600)).await;
+}
+
+const LARGE: u64 = 30 << 20;
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn only_new_clips_wait_to_be_smaller_and_only_when_asked() {
+    for on in [false, true] {
+        let mut settings = two_pictures();
+        settings.sizes.shrink_mb = if on { 20 } else { 0 };
+        // Nothing begins during a game, so the notes stay.
+        let h = harness(settings);
+        let mut events = h.handle.events();
+        h.games
+            .send(GameEvent::GameStarted(game(7, "Hades")))
+            .await
+            .unwrap();
+        with_both(&h).await;
+        press(&h, HotkeyAction::SaveClip).await;
+        let clip = saved(&mut events).await;
+        assert_eq!(clip.files().filter(|c| c.shrink).count(), on as usize * 2);
+        press(&h, HotkeyAction::TakeScreenshot).await;
+        press(&h, HotkeyAction::ToggleRecording).await;
+        tokio::time::sleep(Duration::from_millis(400)).await;
+        press(&h, HotkeyAction::ToggleRecording).await;
+        let recording = recorded(&mut events).await;
+        assert!(recording.files().all(|c| !c.shrink));
+        let s = wait_for(&h.handle, "all three", |s| s.clips.len() == 3).await;
+        let waiting = s.clips.iter().flat_map(ClipRecord::files);
+        assert_eq!(waiting.filter(|c| c.shrink).count(), on as usize * 2);
+        a_while().await;
+        assert_eq!(begun(&h), 0);
+
+        // These files are far below the limit: they need no work.
+        let identity = game(7, "Hades").identity;
+        h.games.send(GameEvent::GameExited(identity)).await.unwrap();
+        wait_for(&h.handle, "no notes", |s| {
+            s.clips
+                .iter()
+                .flat_map(ClipRecord::files)
+                .all(|c| !c.shrink)
+        })
+        .await;
+        assert_eq!(begun(&h), 0);
+        assert!(clip.files().all(|c| c.path.is_file()));
+        finish(h).await;
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn waiting_clips_get_smaller_one_after_another_after_the_game() {
+    let dir = waiting_clips(&["a", "b"]);
+    let pair =
+        |second| format!(r#","favorite":true,"pair":{{"id":"p","second":{second},"offset_ms":0}}"#);
+    waiting_clip(dir.path(), "c", &pair(false));
+    waiting_clip(dir.path(), "c - second screen", &pair(true));
+    let h = harness_in(dir, shrinking(), FileMuxer::default());
+    let hades = game(7, "Hades");
+    h.games
+        .send(GameEvent::GameStarted(hades.clone()))
+        .await
+        .unwrap();
+    let before = wait_for(&h.handle, "library", |s| s.library_ready).await;
+    assert_eq!(before.clips.len(), 3);
+    a_while().await;
+    assert_eq!(begun(&h), 0, "a game runs");
+
+    h.games
+        .send(GameEvent::GameExited(hades.identity.clone()))
+        .await
+        .unwrap();
+    let s = wait_for(&h.handle, "work", |s| s.shrinking.is_some()).await;
+    assert!(s.shrinking.unwrap().percent <= 50);
+    // The next game interrupts it, and it begins again later.
+    h.games
+        .send(GameEvent::GameStarted(hades.clone()))
+        .await
+        .unwrap();
+    wait_for(&h.handle, "a break", |s| s.shrinking.is_none()).await;
+    assert_eq!(h.editor.stopped.load(Ordering::SeqCst), 1);
+    a_while().await;
+    assert_eq!(begun(&h), 1);
+    assert!(
+        h.handle
+            .status()
+            .clips
+            .iter()
+            .all(|c| c.size_bytes == LARGE)
+    );
+    h.games
+        .send(GameEvent::GameExited(hades.identity.clone()))
+        .await
+        .unwrap();
+    wait_for(&h.handle, "work again", |s| s.shrinking.is_some()).await;
+    a_while().await;
+    assert_eq!(begun(&h), 2, "one at a time");
+
+    h.editor.go.store(true, Ordering::SeqCst);
+    let after = wait_for(&h.handle, "small clips", |s| {
+        s.shrinking.is_none()
+            && s.clips
+                .iter()
+                .flat_map(ClipRecord::files)
+                .all(|c| !c.shrink)
+    })
+    .await;
+    assert_eq!(begun(&h), 5);
+    // Only the size is another one.
+    let same = |c: &ClipRecord| ClipRecord {
+        size_bytes: LARGE,
+        shrink: true,
+        second: c.second.as_deref().map(|s| {
+            Box::new(ClipRecord {
+                size_bytes: LARGE,
+                shrink: true,
+                ..s.clone()
+            })
+        }),
+        ..c.clone()
+    };
+    for (now, was) in after.clips.iter().zip(&before.clips) {
+        assert_eq!(&same(now), was);
+        for file in now.files() {
+            assert_eq!(std::fs::read_to_string(&file.path).unwrap(), "20 MB");
+        }
+    }
+    let left = h.dir.path().join(".medalcraft/smaller");
+    assert_eq!(std::fs::read_dir(left).unwrap().count(), 0);
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn what_the_user_does_with_a_clip_goes_first() {
+    let h = harness_in(waiting_clips(&["a"]), shrinking(), FileMuxer::default());
+    let ids = || vec!["Gra/a.mp4".to_owned()];
+    let patch = |patch| Command::PatchClips { ids: ids(), patch };
+    let whole = |s: &EngineStatus| {
+        let c = &s.clips[0];
+        assert_eq!((c.size_bytes, c.path.is_file()), (LARGE, true));
+    };
+    let working = async || wait_for(&h.handle, "work", |s| s.shrinking.is_some()).await;
+    working().await;
+    // To the trash and back: it is not lost and waits again.
+    h.handle.send(Command::TrashClips(ids())).await.unwrap();
+    let s = wait_for(&h.handle, "trash", |s| s.trash.len() == 1).await;
+    assert_eq!(s.trash[0].size_bytes, LARGE);
+    assert_eq!(h.editor.stopped.load(Ordering::SeqCst), 1);
+    a_while().await;
+    assert_eq!(begun(&h), 1, "nothing to do in the trash");
+    h.handle.send(Command::RestoreClips(ids())).await.unwrap();
+    whole(&working().await);
+    // Another name.
+    for title in ["b", "a"] {
+        let id = h.handle.status().clips[0].id.clone();
+        let rename = Command::RenameClip {
+            id,
+            title: title.into(),
+        };
+        h.handle.send(rename).await.unwrap();
+        wait_for(&h.handle, "name", |s| {
+            s.clips.first().is_some_and(|c| c.title == title)
+        })
+        .await;
+        whole(&working().await);
+    }
+
+    // Open in the player, then with a draft: the ready file waits.
+    let hold = |id: Option<&str>| Command::HoldClip(id.map(Into::into));
+    h.handle.send(hold(Some("Gra/a.mp4"))).await.unwrap();
+    h.editor.go.store(true, Ordering::SeqCst);
+    a_while().await;
+    whole(&h.handle.status());
+    let draft = ClipPatch::Draft(Some(ClipEdit::whole(4_000)));
+    h.handle.send(patch(draft)).await.unwrap();
+    h.handle.send(hold(None)).await.unwrap();
+    a_while().await;
+    whole(&h.handle.status());
+    // A saved edit wants the full quality of the clip.
+    let edit = ClipPatch::Edit(Some(ClipEdit::whole(4_000)));
+    h.handle.send(patch(edit)).await.unwrap();
+    let s = wait_for(&h.handle, "no work", |s| {
+        s.shrinking.is_none() && !s.clips[0].shrink
+    })
+    .await;
+    whole(&s);
+
+    // Cancelled by the user.
+    h.editor.go.store(false, Ordering::SeqCst);
+    h.handle.send(patch(ClipPatch::Edit(None))).await.unwrap();
+    h.handle.send(patch(ClipPatch::Shrink(true))).await.unwrap();
+    working().await;
+    h.handle
+        .send(Command::KeepSize("Gra/a.mp4".into()))
+        .await
+        .unwrap();
+    let s = wait_for(&h.handle, "cancelled", |s| {
+        s.shrinking.is_none() && !s.clips[0].shrink
+    })
+    .await;
+    whole(&s);
+
+    // Switched off in the settings.
+    h.handle.send(patch(ClipPatch::Shrink(true))).await.unwrap();
+    working().await;
+    let off = Command::ReloadSettings(Box::new(quiet()));
+    h.handle.send(off).await.unwrap();
+    let s = wait_for(&h.handle, "off", |s| {
+        s.shrinking.is_none() && !s.clips[0].shrink
+    })
+    .await;
+    whole(&s);
+    let left = h.dir.path().join(".medalcraft/smaller");
+    assert_eq!(std::fs::read_dir(left).unwrap().count(), 0);
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_clip_that_cannot_be_smaller_stays_as_it_is() {
+    let dir = waiting_clips(&["a"]);
+    let path = dir.path().join("Gra/a.mp4");
+    let h = harness_in(dir, shrinking(), FileMuxer::default());
+    let mut events = h.handle.events();
+    let whole = || std::fs::metadata(&path).unwrap().len() == LARGE;
+    let warning =
+        async |events: &mut broadcast::Receiver<EngineEvent>| match next_event(events, |e| {
+            matches!(e, EngineEvent::Warning(_))
+        })
+        .await
+        {
+            EngineEvent::Warning(text) => text,
+            _ => unreachable!(),
+        };
+    let again = async || {
+        let patch = ClipPatch::Shrink(true);
+        let ids = vec!["Gra/a.mp4".to_owned()];
+        h.handle
+            .send(Command::PatchClips { ids, patch })
+            .await
+            .unwrap();
+        wait_for(&h.handle, "a note", |s| s.clips[0].shrink).await;
+    };
+    // A full disk: the clip waits, and nothing is written.
+    h.free.store(1 << 20, Ordering::SeqCst);
+    // The first look at the disk may come before that.
+    h.editor
+        .errors
+        .lock()
+        .unwrap()
+        .extend((0..3).map(|_| Error::Storage("no room".into())));
+    h.editor.go.store(true, Ordering::SeqCst);
+    a_while().await;
+    assert!(whole() && h.handle.status().clips[0].shrink);
+    // An error on the way is tried again a few times and told once.
+    h.free.store(100 << 30, Ordering::SeqCst);
+    let text = warning(&mut events).await;
+    assert!(text.starts_with("cannot make \"a\" smaller: ") && text.contains("no room"));
+    let s = wait_for(&h.handle, "the end", |s| !s.clips[0].shrink).await;
+    assert!(whole() && s.shrinking.is_none());
+    assert_eq!(begun(&h), 3);
+
+    // Too long for the limit: no use in trying again.
+    let long = Error::unsupported(medalcraft_capture::edit::fit::TOO_LONG);
+    h.editor.errors.lock().unwrap().push(long);
+    again().await;
+    assert!(warning(&mut events).await.contains("too long"));
+    wait_for(&h.handle, "the end", |s| !s.clips[0].shrink).await;
+    assert!(whole());
+    assert_eq!(begun(&h), 4);
+
+    // Another program reads the clip and does not stop.
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        let mut open = std::fs::OpenOptions::new();
+        let held = open.read(true).share_mode(1).open(&path).unwrap();
+        again().await;
+        warning(&mut events).await;
+        assert!(whole());
+        drop(held);
+        wait_for(&h.handle, "the end", |s| !s.clips[0].shrink).await;
+    }
+
+    // Somebody replaces the file during the work: the new one is not overwritten.
+    h.editor.go.store(false, Ordering::SeqCst);
+    let count = begun(&h) + 1;
+    again().await;
+    eventually("work", || begun(&h) == count).await;
+    std::fs::write(&path, vec![1; 25_000_000]).unwrap();
+    h.editor.go.store(true, Ordering::SeqCst);
+    wait_for(&h.handle, "the new file", |s| {
+        s.clips[0].size_bytes < 100 && !s.clips[0].shrink
+    })
+    .await;
+    assert_eq!(begun(&h), count + 1, "made of the new file");
     finish(h).await;
 }

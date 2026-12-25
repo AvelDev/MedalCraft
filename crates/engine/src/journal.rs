@@ -22,6 +22,10 @@ pub(crate) fn command(c: &Command) -> String {
         [id] => label::clip(id).to_string(),
         many => format!("{} clips", many.len()),
     };
+    let limit = |megabytes: u32| match megabytes {
+        0 => String::new(),
+        mb => format!(" up to {mb} MB"),
+    };
     match c {
         Command::StartCapture => "start capture".into(),
         Command::StopCapture => "stop capture".into(),
@@ -45,6 +49,7 @@ pub(crate) fn command(c: &Command) -> String {
                 ClipPatch::Edit(e) => format!("edit={}", e.is_some()),
                 ClipPatch::Draft(e) => format!("draft={}", e.is_some()),
                 ClipPatch::Link(l) => format!("link={}", l.is_some()),
+                ClipPatch::Shrink(on) => format!("shrink={on}"),
             };
             format!("change {}: {what}", clips(ids))
         }
@@ -53,10 +58,21 @@ pub(crate) fn command(c: &Command) -> String {
         Command::ImportClips(files) => format!("import {} files", files.len()),
         Command::SaveCopy { id, .. } => clip("save copy of", id),
         Command::PrepareFile(id) => clip("prepare file of", id),
-        Command::PrepareBoth(id) => clip("prepare both files of", id),
-        Command::PrepareFilm { id, layout } => {
-            format!("{} as {layout:?}", clip("prepare one film of", id))
+        Command::PrepareBoth { id, megabytes } => {
+            format!("{}{}", clip("prepare both files of", id), limit(*megabytes))
         }
+        Command::PrepareFilm {
+            id,
+            layout,
+            megabytes,
+        } => format!(
+            "{} as {layout:?}{}",
+            clip("prepare one film of", id),
+            limit(*megabytes)
+        ),
+        Command::HoldClip(None) => "no clip is open".into(),
+        Command::HoldClip(Some(id)) => clip("open", id),
+        Command::KeepSize(id) => clip("keep the size of", id),
         Command::PrepareLimited { id, megabytes } => {
             format!("{} up to {megabytes} MB", clip("prepare file of", id))
         }

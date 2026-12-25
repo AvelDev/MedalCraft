@@ -121,6 +121,11 @@ impl Engine {
     pub(crate) async fn change(&mut self, ids: &[String], change: Change) -> Vec<ClipRecord> {
         let (mut done, mut failed) = (Vec::new(), Vec::new());
         for id in ids {
+            // These need the file that is just being read.
+            if let Change::Trash | Change::Patch(ClipPatch::Edit(_)) = &change {
+                let files = self.ids_of(id);
+                self.stop_shrinking(&files).await;
+            }
             let library = &self.library;
             let result = match &change {
                 Change::Trash if self.is_clip_busy(id) => Err(BUSY),

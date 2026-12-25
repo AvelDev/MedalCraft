@@ -311,6 +311,7 @@ impl Engine {
                 }
             }
         }
+        clip.metadata.shrink = self.settings.sizes.shrink_mb > 0;
         // Checked first: a disk that fills up on the way costs the time of the whole clip.
         let bytes = clip.bytes();
         let second_metadata = ClipMetadata {

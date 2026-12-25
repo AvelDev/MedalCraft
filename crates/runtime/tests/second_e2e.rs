@@ -157,6 +157,7 @@ async fn two_pictures_are_saved_as_files_of_one_length_and_time() {
 
     // One film of both.
     let film = Command::PrepareFilm {
+        megabytes: 0,
         id: clip.id.clone(),
         layout: Layout::SideBySide,
     };

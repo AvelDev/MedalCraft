@@ -13,6 +13,7 @@ mod recording;
 mod saving;
 mod screen;
 mod second;
+mod shrink;
 pub mod storage;
 pub mod uploads;
 
@@ -124,13 +125,19 @@ pub enum Command {
     /// Ask for the finished file of a clip; answered with `EngineEvent::FileReady`.
     PrepareFile(String),
     /// Both files of a clip with a second picture (`EngineEvent::BothReady`).
-    PrepareBoth(String),
+    PrepareBoth {
+        id: String,
+        /// Limit for each of the files; 0 = none.
+        megabytes: u32,
+    },
     /// One film of the two pictures (`EngineEvent::FilmReady`).
     PrepareFilm {
         id: String,
         layout: Layout,
+        /// 0 = no limit.
+        megabytes: u32,
     },
-    /// The same with a limit of the size.
+    /// Like `PrepareFile`, with a limit of the size.
     PrepareLimited {
         id: String,
         megabytes: u32,
@@ -152,6 +159,10 @@ pub enum Command {
     ShareClip(String),
     /// Cancel rendering and uploading of a clip.
     CancelTransfer(String),
+    /// Do not make this new clip smaller.
+    KeepSize(String),
+    /// The clip that is open now in the player or in the editor: its file must not change.
+    HoldClip(Option<String>),
     RenameClip {
         id: String,
         title: String,
@@ -283,6 +294,8 @@ pub struct EngineStatus {
     pub usage: storage::Usage,
     pub albums: Vec<String>,
     pub renders: Vec<RenderStatus>,
+    /// The new clip that is being made smaller. Those that wait have `ClipRecord::shrink`.
+    pub shrinking: Option<RenderStatus>,
     pub settings: Settings,
     pub cloud: CloudState,
 }
@@ -414,6 +427,7 @@ pub struct Engine {
     library: Arc<dyn ClipLibrary>,
     editor: Arc<dyn ClipEditor>,
     renders: Vec<Render>,
+    shrinking: shrink::Shrinking,
     /// Clips whose two files are being prepared to go out together.
     together: Vec<jobs::Together>,
     /// Clips whose link is to be created once their upload ends.
@@ -543,6 +557,7 @@ impl Engine {
             library: services.library,
             editor: services.editor,
             renders: Vec::new(),
+            shrinking: shrink::Shrinking::default(),
             together: Vec::new(),
             share_wanted: HashSet::new(),
             jobs_tx,
@@ -584,6 +599,7 @@ impl Engine {
         self.status.game_file = self.current_game().map(|g| g.file.clone());
         self.status.game_why = self.current_game().map(|g| g.why);
         self.status.renders = self.render_status();
+        self.status.shrinking = self.shrink_status();
         self.status.cloud = self.uploads.as_ref().map(|u| u.state()).unwrap_or_default();
         self.status_tx.send_replace(self.status.clone());
     }
@@ -668,6 +684,7 @@ impl Engine {
         tracing::info!("the engine stops");
         self.set_state(EngineState::Stopping);
         self.hotkeys.stop();
+        self.drop_work().await;
         self.stop_capture("the engine stops").await;
         if let Some(second) = &mut self.second {
             second.stop_for_good().await;
@@ -749,8 +766,12 @@ impl Engine {
             Command::ImportClips(paths) => self.import(paths),
             Command::SaveCopy { id, edit } => self.save_copy(&id, *edit),
             Command::PrepareFile(id) => self.prepare(&id, Purpose::File),
-            Command::PrepareBoth(id) => self.prepare_both(&id),
-            Command::PrepareFilm { id, layout } => self.prepare_film(&id, layout),
+            Command::PrepareBoth { id, megabytes } => self.prepare_both(&id, megabytes),
+            Command::PrepareFilm {
+                id,
+                layout,
+                megabytes,
+            } => self.prepare_film(&id, layout, megabytes),
             Command::PrepareLimited { id, megabytes } => {
                 self.prepare_within(&id, Purpose::File, megabytes);
             }
@@ -763,11 +784,15 @@ impl Engine {
             Command::SaveFrame { id, edit, at_ms } => self.save_frame(&id, *edit, at_ms),
             Command::ShareClip(id) => self.share(&id),
             Command::CancelTransfer(id) => self.cancel_upload(&id).await,
+            Command::KeepSize(id) => self.keep_size(&id).await,
+            Command::HoldClip(id) => self.hold_clip(id),
             Command::RenameClip { id, title } => {
                 // Renaming moves the file that the queued job points to.
                 if self.is_clip_busy(&id) {
                     self.warn("the clip is being uploaded; rename it afterwards".into());
                 } else {
+                    let files = self.ids_of(&id);
+                    self.stop_shrinking(&files).await;
                     let r = self.library.rename(&id, &title).await.map(|new| {
                         // The number of a clip belongs to its file.
                         let (old, new) = (label::clip(&id), label::clip(&new.id));
@@ -1442,6 +1467,7 @@ impl Engine {
             self.follow_window().await;
         }
         self.watch_storage().await;
+        self.watch_shrinking().await;
         self.summary();
         self.watch_second();
         if let Some(session) = &mut self.session {
@@ -1749,6 +1775,10 @@ impl Engine {
         if old.storage != self.settings.storage {
             self.storage = storage::Watch::default();
             self.refresh_usage();
+        }
+        // Started for another size.
+        if old.sizes.shrink_mb != self.settings.sizes.shrink_mb {
+            self.drop_work().await;
         }
         if old.cloud != self.settings.cloud {
             self.open_uploads();

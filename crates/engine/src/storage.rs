@@ -221,7 +221,7 @@ impl Engine {
             &self.status.trash,
             &self.settings.storage,
             now_unix_ms(),
-            |id| self.is_busy(id) || self.share_wanted.contains(id),
+            |id| self.is_busy(id) || self.share_wanted.contains(id) || self.is_shrinking(id),
         );
         if plan.is_empty() {
             return;

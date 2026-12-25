@@ -52,6 +52,9 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
         ("storage.limit_gb", v(s.storage.limit_gb)),
         ("storage.auto_delete", v(s.storage.auto_delete)),
         ("storage.trash_days", v(s.storage.trash_days)),
+        ("sizes.last_mb", v(s.sizes.last_mb)),
+        ("sizes.shrink_mb", v(s.sizes.shrink_mb)),
+        ("sizes.shrink_during_games", v(s.sizes.shrink_during_games)),
         ("audio.separate_tracks", v(a.separate_tracks)),
         (
             "audio.include_process_children",
@@ -89,6 +92,9 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
         if !hotkey.is_empty() {
             all.push((key, hotkey.clone()));
         }
+    }
+    if let Some(mb) = s.sizes.copy_mb {
+        all.push(("sizes.copy_mb", v(mb)));
     }
     if *second != SecondSettings::default() {
         let choice = &second.choice;
@@ -134,6 +140,15 @@ pub fn status(s: &EngineStatus) -> Vec<Shown> {
             s.clips
                 .iter()
                 .filter(|c| c.second.is_some())
+                .count()
+                .to_string(),
+        ),
+        (
+            "clips to make smaller",
+            s.clips
+                .iter()
+                .flat_map(|c| c.files())
+                .filter(|c| c.shrink)
                 .count()
                 .to_string(),
         ),
@@ -229,6 +244,7 @@ mod tests {
         s.ui.language = tajne();
         s.hotkeys.game_only = "Alt+F8".into();
         s.hotkeys.second_only = "Alt+F9".into();
+        s.sizes.copy_mb = Some(20);
         s.second.choice.monitor = tajne();
         s.second.choice.program = tajne();
         s.second.set_game("Tajne", Some(SecondChoice::default()));

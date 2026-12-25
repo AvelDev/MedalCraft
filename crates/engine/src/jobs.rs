@@ -98,13 +98,19 @@ fn limited_edit(clip: &ClipRecord, megabytes: u32) -> Option<ClipEdit> {
     })
 }
 
+/// Shows the progress as a number of percent.
+pub(crate) fn percent_of(percent: &Arc<AtomicU32>) -> RenderProgress {
+    let percent = Arc::clone(percent);
+    Arc::new(move |f| percent.store((f * 100.0) as u32, Ordering::Relaxed))
+}
+
 impl Engine {
     pub(crate) fn clip(&self, id: &str) -> Option<ClipRecord> {
         self.status.clips.iter().find_map(|c| c.file(id)).cloned()
     }
 
     /// The clip and its second picture, by the id of any of the two.
-    fn ids_of(&self, id: &str) -> Vec<String> {
+    pub(crate) fn ids_of(&self, id: &str) -> Vec<String> {
         let mut all = self.status.clips.iter().chain(&self.status.trash);
         match all.find(|c| c.file(id).is_some()) {
             Some(clip) => clip.files().map(|c| c.id.clone()).collect(),
@@ -155,9 +161,7 @@ impl Engine {
             percent: Arc::clone(&percent),
             cancel: cancel.clone(),
         });
-        let progress: RenderProgress =
-            Arc::new(move |f| percent.store((f * 100.0) as u32, Ordering::Relaxed));
-        (progress, cancel)
+        (percent_of(&percent), cancel)
     }
 
     pub(crate) fn cancel_renders(&mut self, id: &str) {
@@ -282,7 +286,8 @@ impl Engine {
         })
     }
 
-    pub(crate) fn prepare_both(&mut self, id: &str) {
+    /// `megabytes` is the limit for each of them.
+    pub(crate) fn prepare_both(&mut self, id: &str, megabytes: u32) {
         let Some((game, second)) = self.with_second(id) else {
             return;
         };
@@ -291,8 +296,8 @@ impl Engine {
             game: (game.id.clone(), None),
             second: (second.id.clone(), None),
         });
-        self.prepare(&game.id, Purpose::Both);
-        self.prepare(&second.id, Purpose::Both);
+        self.prepare_within(&game.id, Purpose::Both, megabytes);
+        self.prepare_within(&second.id, Purpose::Both, megabytes);
     }
 
     fn one_of_both(&mut self, id: &str, path: PathBuf) {
@@ -315,14 +320,34 @@ impl Engine {
         }
     }
 
+    /// One of two files failed: nobody waits for the other one either. Says which it was.
+    fn half_of_both(&mut self, id: &str) -> &'static str {
+        let mut what = "the clip";
+        let has = |t: &mut Together| t.game.0 == id || t.second.0 == id;
+        for t in self.together.extract_if(.., has).collect::<Vec<_>>() {
+            let is_game = t.game.0 == id;
+            what = if is_game {
+                "the file with the game"
+            } else {
+                "the file with the second screen"
+            };
+            self.cancel_renders(if is_game { &t.second.0 } else { &t.game.0 });
+        }
+        what
+    }
+
     /// Not kept for later like the other files: it depends on the edits of two clips.
-    pub(crate) fn prepare_film(&mut self, id: &str, layout: Layout) {
+    pub(crate) fn prepare_film(&mut self, id: &str, layout: Layout, megabytes: u32) {
         let Some((game, second)) = self.with_second(id) else {
             return;
         };
         let mut destination = self.library.render_path(&game.id);
         let stem = destination.file_stem().unwrap_or_default();
-        let name = format!("{} - both screens.mp4", stem.to_string_lossy());
+        let limit = match megabytes {
+            0 => String::new(),
+            mb => format!(" ({mb} MB)"),
+        };
+        let name = format!("{} - both screens{limit}.mp4", stem.to_string_lossy());
         destination.set_file_name(name);
         if let Some(Err(e)) = destination.parent().map(std::fs::create_dir_all) {
             self.warn(format!("cannot prepare the clip: {e}"));
@@ -336,6 +361,7 @@ impl Engine {
             game: (game.path.clone(), edit(&game)),
             second: (second.path.clone(), edit(&second)),
             layout,
+            max_megabytes: megabytes,
         };
         tokio::spawn(async move {
             let made = editor.compose(parts, destination, progress, cancel).await;
@@ -574,10 +600,12 @@ impl Engine {
                     (Purpose::Upload, Ok(path)) => self.enqueue(&clip_id, path).await,
                     (_, Err(e)) => {
                         self.share_wanted.remove(&clip_id);
-                        self.together
-                            .retain(|t| t.game.0 != clip_id && t.second.0 != clip_id);
+                        let what = match purpose {
+                            Purpose::Both => self.half_of_both(&clip_id),
+                            _ => "the clip",
+                        };
                         if !matches!(e, Error::Cancelled) {
-                            self.warn(format!("cannot prepare the clip: {e}"));
+                            self.warn(format!("cannot prepare {what}: {e}"));
                         }
                     }
                 }
