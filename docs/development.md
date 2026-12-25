@@ -101,6 +101,14 @@ Każdą próbę uruchamiaj z `MEDALCRAFT_TEST_AUDIO_OUTPUT=silent`: podgląd i s
 `scripts/trial-game.ps1` sprawdza całą drogę na prawdziwym przechwytywaniu: wykrycie gry, nakładkę, klip i zrzut samego okna, koniec z końcem gry.
 Pokazuje na pół minuty zielone okno na głównym ekranie. Grę udaje `cargo build -p medalcraft-platform --example trial_game`.
 Testy jednostkowe mają to domyślnie. Dźwięk w pliku sprawdzaj przez FFmpeg, nie słuchem.
+Ustaw też `MEDALCRAFT_TEST_CLIPBOARD` na plik: skopiowane ścieżki i teksty trafiają wtedy do niego, a nie do schowka osoby przy komputerze.
+Schowek jest wspólny także dla ukrytego pulpitu i osobnej stacji okien.
+`MEDALCRAFT_TEST_ENCODERS=software` pomija próby kodeków karty graficznej, więc testy nie zabierają jej grze, w którą ktoś właśnie gra.
+
+Drugi obraz z prawdziwych monitorów sprawdza się dwoma oknami z zegarem: `cargo build -p medalcraft-platform --example trial_clock`. Paski w oknie to milisekundy zapisane bitami,
+więc przesunięcie między plikami da się policzyć z klatek bez oglądania ekranu.
+Robi to `python scripts/trial-second-screen.py --yes`, około 5 minut. Pokazuje dwa małe okna z paskami i nagrywa oba monitory, więc uruchamiaj go tylko za zgodą osoby przy komputerze i nigdy, gdy gra.
+Bez `--yes` sprawdza same ustawienia i niczego nie pokazuje. Opis kroków jest na początku pliku.
 
 Tylko gdy próba musi nagrać dźwięk systemu, ustaw `MEDALCRAFT_TEST_AUDIO_OUTPUT` na identyfikator urządzenia wyjściowego Windows, najlepiej wirtualnego
 (`{0.0.0.00000000}.{…}`, w Menedżerze urządzeń: „Wejścia i wyjścia audio” → Ścieżka wystąpienia urządzenia, bez `SWD\MMDEVAPI\`).

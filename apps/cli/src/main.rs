@@ -488,7 +488,10 @@ fn real_main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         ["clips"] | ["clips", "list"] => Ok(runtime.block_on(list_clips(&settings))?),
         ["displays"] => {
             for d in medalcraft_platform::displays::list_displays() {
-                println!("{}: {} {}x{}", d.index, d.name, d.width, d.height);
+                println!(
+                    "{}: {} {}x{} ({}, {}) {}",
+                    d.index, d.name, d.width, d.height, d.x, d.y, d.id
+                );
             }
             Ok(())
         }
