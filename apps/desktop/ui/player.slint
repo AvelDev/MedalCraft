@@ -257,6 +257,13 @@ export component ClipView inherits Rectangle {
                             tip: "Przenieś do kosza";
                             clicked => { App.act("trash", Player.clip.id); }
                         }
+                        if !root.picture: Btn {
+                            kind: "ghost";
+                            text: "GIF";
+                            tip: "Kopiuj kilka sekund jako GIF, G";
+                            enabled: Player.clip.progress < 0;
+                            clicked => { App.act("gif", ""); }
+                        }
                     }
                     Rectangle { height: 10px; }
                     for d in Player.details: HorizontalLayout {

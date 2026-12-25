@@ -1364,6 +1364,12 @@ export component EditorView inherits Rectangle {
                         tip: "Zapisz tę klatkę jako zrzut, S";
                         clicked => { App.act("frame", ""); }
                     }
+                    Btn {
+                        kind: "ghost";
+                        text: "GIF";
+                        tip: "Zapisz i kopiuj kilka sekund jako GIF, G";
+                        clicked => { App.act("gif", ""); }
+                    }
                     Volume { }
                 }
             }

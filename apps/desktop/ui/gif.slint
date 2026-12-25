@@ -1,0 +1,44 @@
+// A few seconds of the open clip as a GIF.
+import { T } from "theme.slint";
+import { Txt, Seg } from "widgets.slint";
+
+export global Gif {
+    // 3, 5 or 10 seconds
+    in-out property <int> length: 1;
+    // 10, 25 or 50 MB
+    in-out property <int> limit;
+    in property <string> note;
+    callback changed();
+}
+
+export component GifChoice inherits VerticalLayout {
+    spacing: 8px;
+    init => { Gif.changed(); }
+    Txt {
+        text: "Długość";
+        font-size: 13px;
+        color: T.tx2;
+    }
+    Seg {
+        title: "Długość";
+        model: ["3 s", "5 s", "10 s"];
+        index <=> Gif.length;
+        picked => { Gif.changed(); }
+    }
+    Txt {
+        text: Gif.note;
+        font-size: 13px;
+        color: T.tx2;
+        wrap: word-wrap;
+    }
+    Txt {
+        text: "Największy rozmiar pliku";
+        font-size: 13px;
+        color: T.tx2;
+    }
+    Seg {
+        title: "Największy rozmiar pliku";
+        model: ["10 MB", "25 MB", "50 MB"];
+        index <=> Gif.limit;
+    }
+}

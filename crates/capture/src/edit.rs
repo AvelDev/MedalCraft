@@ -31,6 +31,7 @@ use std::{
 use tokio_util::sync::CancellationToken;
 
 pub mod fit;
+mod gif;
 
 /// Without a sign of life for this long a render has stopped. Moving the index to the start of
 /// a file of many gigabytes is silent work.
@@ -769,6 +770,39 @@ impl ClipEditor for FfmpegClipEditor {
         tokio::task::spawn_blocking(move || save_frame(&ffmpeg, &source, edit, at_ms, &destination))
             .await
             .map_err(|e| Error::backend(e.to_string()))?
+    }
+
+    async fn gif(
+        &self,
+        source: PathBuf,
+        edit: ClipEdit,
+        destination: PathBuf,
+        progress: RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<()> {
+        let ffmpeg = self.ffmpeg.clone();
+        tokio::task::spawn_blocking(move || {
+            let info = inspect(&ffmpeg, &source)?;
+            let edit = edit.clamped(info.duration_ms);
+            let begun = Instant::now();
+            let part = temp_path(&destination);
+            let files = (source.as_path(), part.as_path());
+            let result = gif::render(&ffmpeg, files, &edit, &info, &progress, &cancel)
+                .and_then(|()| put_in_place(&part, &destination));
+            if result.is_err() {
+                let _ = std::fs::remove_file(&part);
+            }
+            tracing::info!(
+                clip = %label::clip(&source),
+                length_ms = edit.output_ms(),
+                ms = begun.elapsed().as_millis() as u64,
+                done = result.is_ok(),
+                "gif rendered"
+            );
+            result
+        })
+        .await
+        .map_err(|e| Error::backend(e.to_string()))?
     }
 }
 

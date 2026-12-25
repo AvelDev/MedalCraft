@@ -235,6 +235,9 @@ do notatki obok pliku roboczego, więc przeżywają awarię. Gdy nagranie dzieli
 
 Klatka z klipu (`ClipEditor::frame`) przechodzi przez te same filtry co podgląd, ale w pełnym rozmiarze, i trafia do biblioteki jak zrzut ekranu.
 
+GIF (`capture/src/edit/gif.rs`) ma własną paletę kolorów. Jego rozmiaru nie da się przewidzieć, więc program go mierzy i w razie potrzeby zmniejsza najpierw
+liczbę klatek, potem obraz. Poniżej 192×108 plik nie powstaje.
+
 Prędkość (`ClipEdit::speed`) zmienia `setpts` i `atempo` na końcu łańcucha filtrów. Wszystkie inne czasy w edycji są czasami oryginału; długość gotowego pliku
 podaje `output_ms`. Podgląd używa tych samych filtrów.
 

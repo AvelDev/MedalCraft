@@ -301,6 +301,57 @@ impl Engine {
         });
     }
 
+    /// A part of the finished clip as a GIF.
+    pub(crate) fn prepare_gif(&mut self, id: &str, (start, end): (u64, u64), megabytes: u32) {
+        let Some(clip) = self.clip(id) else {
+            self.warn(format!("clip \"{id}\" not found"));
+            return;
+        };
+        if self.is_rendering(id) {
+            self.warn("the clip is already being prepared".into());
+            return;
+        }
+        let edit = ClipEdit {
+            start_ms: start,
+            end_ms: end,
+            max_megabytes: megabytes,
+            ..clip.edit.clone().unwrap_or_default()
+        };
+        // A saved edit empties the folder, so the name need not tell about it.
+        let mut destination = self.library.render_path(id);
+        let stem = destination.file_stem().unwrap_or_default();
+        let (from, to) = (start as f64 / 1000.0, end as f64 / 1000.0);
+        let name = format!(
+            "{} {from:.1}-{to:.1} s ({megabytes} MB).gif",
+            stem.to_string_lossy()
+        );
+        destination.set_file_name(name);
+        let clip_id = clip.id.clone();
+        if destination.is_file() {
+            let path = destination;
+            self.emit(EngineEvent::FileReady { clip_id, path });
+            return;
+        }
+        if let Some(Err(e)) = destination.parent().map(std::fs::create_dir_all) {
+            self.warn(format!("cannot prepare the clip: {e}"));
+            return;
+        }
+        let (progress, cancel) = self.track_render(&clip);
+        let (editor, tx) = (Arc::clone(&self.editor), self.jobs_tx.clone());
+        tokio::spawn(async move {
+            let made = editor.gif(clip.path, edit, destination.clone(), progress, cancel);
+            let result = made.await.map(|()| destination);
+            let purpose = Purpose::File;
+            let _ = tx
+                .send(Job::Prepared {
+                    clip_id,
+                    purpose,
+                    result,
+                })
+                .await;
+        });
+    }
+
     /// Public link: reuse it, create it for an uploaded clip, or upload first.
     pub(crate) fn share(&mut self, id: &str) {
         let Some(clip) = self.clip(id) else {

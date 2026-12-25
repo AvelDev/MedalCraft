@@ -536,6 +536,10 @@ fn translate_cause(message: &str) -> String {
             "Nie udało się zmieścić klipu w limicie. Przytnij go albo wybierz większy limit.",
         ),
         (
+            "unsupported capability: the GIF is still larger than the limit",
+            "Nie udało się zmieścić GIF-a w limicie. Wybierz krótszy fragment albo większy limit.",
+        ),
+        (
             "unsupported capability: this program is not FFmpeg",
             if cfg!(windows) {
                 "To nie jest FFmpeg. Wskaż plik ffmpeg.exe."

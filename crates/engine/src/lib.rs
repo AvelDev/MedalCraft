@@ -123,6 +123,13 @@ pub enum Command {
         id: String,
         megabytes: u32,
     },
+    /// A part of the clip as a GIF, also answered with `EngineEvent::FileReady`.
+    PrepareGif {
+        id: String,
+        start_ms: u64,
+        end_ms: u64,
+        megabytes: u32,
+    },
     /// Save the picture at a time of the source as a screenshot, as this edit shows it.
     SaveFrame {
         id: String,
@@ -693,6 +700,12 @@ impl Engine {
             Command::PrepareLimited { id, megabytes } => {
                 self.prepare_within(&id, Purpose::File, megabytes);
             }
+            Command::PrepareGif {
+                id,
+                start_ms,
+                end_ms,
+                megabytes,
+            } => self.prepare_gif(&id, (start_ms, end_ms), megabytes),
             Command::SaveFrame { id, edit, at_ms } => self.save_frame(&id, *edit, at_ms),
             Command::ShareClip(id) => self.share(&id),
             Command::CancelTransfer(id) => self.cancel_upload(&id).await,

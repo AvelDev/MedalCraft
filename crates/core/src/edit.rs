@@ -291,6 +291,9 @@ pub fn part_gain<'a>(parts: impl Iterator<Item = &'a VolumePart>, ms: f64) -> f6
     })
 }
 
+/// Longest GIF, in its own time.
+pub const MAX_GIF_MS: u64 = 10_000;
+
 /// Fraction in 0.0..=1.0.
 pub type RenderProgress = Arc<dyn Fn(f32) + Send + Sync>;
 
@@ -314,6 +317,17 @@ pub trait ClipEditor: Send + Sync {
         edit: ClipEdit,
         at_ms: u64,
         destination: PathBuf,
+    ) -> Result<()>;
+
+    /// Renders a part of at most `MAX_GIF_MS` as an animated GIF of at most
+    /// `edit.max_megabytes`.
+    async fn gif(
+        &self,
+        source: PathBuf,
+        edit: ClipEdit,
+        destination: PathBuf,
+        progress: RenderProgress,
+        cancel: CancellationToken,
     ) -> Result<()>;
 }
 

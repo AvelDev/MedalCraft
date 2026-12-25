@@ -17,7 +17,8 @@ import { BrokenSettings } from "broken.slint";
 import { WelcomeView } from "welcome.slint";
 import { Fit, SizeChoice } from "fit.slint";
 import { Marks, AddMark } from "marks.slint";
-export { BrokenSettings, Welcome, App, Lib, Player, Edit, Form, Demo, Account, Friends, Report, Icons, Tray, Fit, Marks }
+import { Gif, GifChoice } from "gif.slint";
+export { BrokenSettings, Welcome, App, Lib, Player, Edit, Form, Demo, Account, Friends, Report, Icons, Tray, Fit, Marks, Gif }
 
 component RailItem inherits Press {
     in property <image> icon;
@@ -500,7 +501,8 @@ component Dialog inherits PopupWindow {
     property <bool> explains: App.dialog == "tray";
     property <bool> sounds: App.dialog == "copy-sound";
     property <bool> fits: App.dialog == "fit";
-    property <bool> named: !root.asks && !root.explains && !root.sounds && !root.fits && App.dialog != "albums";
+    property <bool> gif: App.dialog == "gif";
+    property <bool> named: !root.asks && !root.explains && !root.sounds && !root.fits && !root.gif && App.dialog != "albums";
     property <int> heard: (Edit.outputs.length > 0 && Edit.outputs[0].on ? 1 : 0) + (Edit.outputs.length > 1 && Edit.outputs[1].on ? 1 : 0) + (Edit.outputs.length > 2 && Edit.outputs[2].on ? 1 : 0);
     property <string> problem: (App.dialog == "rename" || App.dialog == "new-album") && App.dialog-text == "" ? "empty" : (root.sounds || root.fits) && Fit.too-long ? "too long" : "";
     keys := FocusScope {
@@ -533,7 +535,7 @@ component Dialog inherits PopupWindow {
             padding: 22px;
             spacing: 14px;
             heading := Txt {
-                text: root.sounds ? "Nowy klip" : root.fits ? "Kopiuj z limitem rozmiaru" : App.dialog == "rename" ? "Zmień nazwę" : App.dialog == "albums" ? "Dodaj do albumu" : App.dialog == "new-album" ? "Nowy album" : App.dialog == "delete-album" ? "Usunąć album?" : App.dialog == "delete-account" ? "Usunąć konto?" : App.dialog == "remove-friend" ? "Usunąć ze znajomych?" : App.dialog == "block" ? "Zablokować?" : App.dialog == "purge" ? "Usunąć na zawsze?" : App.dialog == "cleanup" ? "Włączyć sprzątanie?" : root.explains ? "MedalCraft działa dalej" : "Opróżnić kosz?";
+                text: root.sounds ? "Nowy klip" : root.fits ? "Kopiuj z limitem rozmiaru" : root.gif ? "Kopiuj jako GIF" : App.dialog == "rename" ? "Zmień nazwę" : App.dialog == "albums" ? "Dodaj do albumu" : App.dialog == "new-album" ? "Nowy album" : App.dialog == "delete-album" ? "Usunąć album?" : App.dialog == "delete-account" ? "Usunąć konto?" : App.dialog == "remove-friend" ? "Usunąć ze znajomych?" : App.dialog == "block" ? "Zablokować?" : App.dialog == "purge" ? "Usunąć na zawsze?" : App.dialog == "cleanup" ? "Włączyć sprzątanie?" : root.explains ? "MedalCraft działa dalej" : "Opróżnić kosz?";
                 font-size: 18px;
                 font-weight: 600;
             }
@@ -593,6 +595,7 @@ component Dialog inherits PopupWindow {
             if root.sounds || root.fits: SizeChoice {
                 tracks: root.sounds && Edit.separate ? root.heard : 1;
             }
+            if root.gif: GifChoice { }
             if App.dialog == "albums": VerticalLayout {
                 for a in App.dialog-albums: HorizontalLayout {
                     height: 40px;
@@ -638,7 +641,7 @@ component Dialog inherits PopupWindow {
                 Btn {
                     kind: root.asks ? "danger" : "pri";
                     enabled: root.problem == "";
-                    text: root.explains ? "Schowaj okno" : App.dialog == "albums" ? "Gotowe" : App.dialog == "new-album" ? "Utwórz" : App.dialog == "cleanup" ? "Zapisz i sprzątaj" : App.dialog == "block" ? "Zablokuj" : root.fits ? "Kopiuj" : root.asks ? "Usuń" : "Zapisz";
+                    text: root.explains ? "Schowaj okno" : App.dialog == "albums" ? "Gotowe" : App.dialog == "new-album" ? "Utwórz" : App.dialog == "cleanup" ? "Zapisz i sprzątaj" : App.dialog == "block" ? "Zablokuj" : root.fits || root.gif ? "Kopiuj" : root.asks ? "Usuń" : "Zapisz";
                     clicked => { App.dialog-accept(); }
                 }
             }

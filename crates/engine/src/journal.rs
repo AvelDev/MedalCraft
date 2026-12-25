@@ -56,6 +56,15 @@ pub(crate) fn command(c: &Command) -> String {
         Command::PrepareLimited { id, megabytes } => {
             format!("{} up to {megabytes} MB", clip("prepare file of", id))
         }
+        Command::PrepareGif {
+            id,
+            start_ms,
+            end_ms,
+            megabytes,
+        } => format!(
+            "{} at {start_ms}-{end_ms} ms up to {megabytes} MB",
+            clip("prepare gif of", id)
+        ),
         Command::SaveFrame { id, at_ms, .. } => {
             format!("{} at {at_ms} ms", clip("save picture of", id))
         }

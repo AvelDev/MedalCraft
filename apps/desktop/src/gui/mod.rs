@@ -10,6 +10,7 @@ mod editor;
 mod fit;
 mod frame;
 mod friends;
+mod gif;
 mod limiter;
 mod marks;
 mod overlay;
@@ -1477,6 +1478,7 @@ impl Gui {
             "primary" => self.share(id),
             "fit" => self.ask_about_size(id),
             "frame" => self.save_frame(),
+            "gif" => self.ask_about_gif(),
             "trim-subject" => {
                 self.ui.global::<App>().set_dialog(SharedString::default());
                 if let Some(id) = std::mem::take(&mut self.subject).pop() {
@@ -1730,6 +1732,11 @@ impl Gui {
             }
             "tray" => self.close_to_tray(),
             "copy-sound" => self.save_copy(),
+            "gif" => {
+                if let Some(id) = subject.into_iter().next() {
+                    self.copy_gif(id);
+                }
+            }
             "fit" => {
                 if let Some(id) = subject.into_iter().next() {
                     self.copy_limited(id);
@@ -1959,6 +1966,7 @@ impl Gui {
                 "f" if !editing => app.set_fullscreen(!app.get_fullscreen()),
                 "e" if !editing => self.act("edit", &place.clip),
                 "s" => self.save_frame(),
+                "g" => self.ask_about_gif(),
                 "n" => return self.jump_to_mark(1),
                 "p" => return self.jump_to_mark(-1),
                 "i" if editing => self.mark(true),
@@ -2146,6 +2154,7 @@ fn connect(ui: &MainWindow) {
 
     editor::connect(ui);
     fit::connect(ui);
+    gif::connect(ui);
     marks::connect(ui);
     settings::connect(ui);
     account::connect(ui);

@@ -394,6 +394,17 @@ impl ClipEditor for CopyEditor {
         std::fs::write(&destination, format!("{at_ms}-{}", edit.pan))?;
         Ok(())
     }
+    async fn gif(
+        &self,
+        source: PathBuf,
+        edit: ClipEdit,
+        destination: PathBuf,
+        progress: medalcraft_core::edit::RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<()> {
+        let made = self.render(source, edit, destination, progress, cancel);
+        made.await.map(|_| ())
+    }
 }
 
 struct Harness {
@@ -1117,6 +1128,24 @@ async fn edits_are_rendered_for_files_copies_and_links() {
     };
     assert_ne!(small, path);
     assert!(small.to_string_lossy().ends_with("(10 MB).mp4"));
+
+    let gif = Command::PrepareGif {
+        id: clip.id.clone(),
+        start_ms: 100,
+        end_ms: 1_100,
+        megabytes: 25,
+    };
+    // The second time the file is already there.
+    for _ in 0..2 {
+        send(gif.clone()).await;
+        let e = next_event(&mut events, |e| matches!(e, EngineEvent::FileReady { .. })).await;
+        let EngineEvent::FileReady { path, .. } = e else {
+            unreachable!()
+        };
+        assert!(path.is_file() && path != small);
+        let name = path.to_string_lossy();
+        assert!(name.ends_with("0.1-1.1 s (25 MB).gif"), "{name}");
+    }
 
     let (id, edit) = (clip.id.clone(), Box::new(edit));
     send(Command::SaveCopy { id, edit }).await;
