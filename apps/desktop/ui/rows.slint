@@ -1,0 +1,112 @@
+// Parts shared by the sections of the settings.
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Form } from "state.slint";
+import { Txt, Btn, Slide, Note } from "widgets.slint";
+
+export component Amount inherits Rectangle {
+    in property <float> minimum;
+    in property <float> maximum;
+    in property <float> step: 1;
+    in property <string> unit;
+    in property <string> label;
+    in-out property <int> value;
+    width: 300px;
+    HorizontalLayout {
+        spacing: 14px;
+        VerticalLayout {
+            alignment: center;
+            Slide {
+                label: root.label;
+                minimum: root.minimum;
+                maximum: root.maximum;
+                step: root.step;
+                value: root.value;
+                moved(v) => {
+                    root.value = v;
+                    Form.changed();
+                }
+            }
+        }
+        Txt {
+            text: root.value + " " + root.unit;
+            width: 72px;
+            horizontal-alignment: right;
+            color: T.tx2;
+        }
+    }
+}
+
+export component GameRow inherits Rectangle {
+    in property <string> name;
+    in property <string> action;
+    callback clicked();
+    height: 48px;
+    HorizontalLayout {
+        spacing: 24px;
+        Txt {
+            text: root.name;
+            horizontal-stretch: 1;
+        }
+        VerticalLayout {
+            alignment: center;
+            Btn {
+                small: true;
+                text: root.action;
+                label: root.action + ": " + root.name;
+                clicked => { root.clicked(); }
+            }
+        }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: T.line;
+    }
+}
+
+// Programs that run now, to pick one of them.
+export component ProgramPicker inherits VerticalLayout {
+    in property <string> empty;
+    // Only the list that was asked for opens.
+    in property <string> purpose;
+    in property <string> add: @tr("Add a running program");
+    in property <string> action: @tr("Add");
+    in property <[string]> found: Form.programs;
+    property <string> state: Form.programs-for == root.purpose ? Form.programs-state : "idle";
+    callback picked(string);
+    spacing: 8px;
+    HorizontalLayout {
+        alignment: start;
+        Btn {
+            text: root.state == "idle" ? root.add : root.state == "loading" ? @tr("Searching…") : @tr("Hide the list");
+            icon: root.state == "ready" ? Icons.x : Icons.plus;
+            enabled: root.state != "loading";
+            clicked => {
+                if (root.state == "ready") {
+                    Form.close-programs();
+                } else {
+                    Form.programs-for = root.purpose;
+                    Form.find-programs();
+                }
+            }
+        }
+    }
+    if root.state == "ready": Rectangle {
+        background: T.card;
+        border-radius: T.r2;
+        border-width: 1px;
+        border-color: T.line;
+        VerticalLayout {
+            padding: 12px;
+            padding-left: 16px;
+            padding-right: 16px;
+            if root.found.length == 0: Note { text: root.empty; }
+            for name in root.found: GameRow {
+                name: name;
+                action: root.action;
+                clicked => { root.picked(name); }
+            }
+        }
+    }
+}

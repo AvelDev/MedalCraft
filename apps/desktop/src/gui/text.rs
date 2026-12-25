@@ -12,7 +12,7 @@ use medalcraft_core::{
     video::EncoderBackend,
 };
 use medalcraft_engine::{
-    Consent, EngineState, EngineStatus,
+    Consent, EngineState, EngineStatus, NoSecond, SecondStatus,
     storage::{self, Usage},
 };
 
@@ -115,7 +115,7 @@ pub fn trash_note(s: &StorageSettings) -> String {
 /// What the automatic clean-up will do, with the names of the first clips.
 pub fn cleanup(to_trash: &[ClipRecord], to_purge: &[ClipRecord]) -> String {
     let list = |clips: &[ClipRecord]| {
-        let bytes = clips.iter().map(|c| c.size_bytes).sum();
+        let bytes = clips.iter().map(ClipRecord::bytes).sum();
         let mut names: Vec<String> = clips.iter().take(3).map(|c| c.title.clone()).collect();
         if clips.len() > names.len() {
             names.push(tr!("and {count} more", count = clips.len() - names.len()));
@@ -368,6 +368,18 @@ pub fn hotkey_problems(s: &EngineStatus) -> Vec<String> {
         Some(HotkeyAction::AddMark) => {
             tr!("The shortcut for a marker does not work: {why}", why = e)
         }
+        Some(HotkeyAction::SaveGame) => {
+            tr!(
+                "The shortcut for saving only the game does not work: {why}",
+                why = e
+            )
+        }
+        Some(HotkeyAction::SaveSecond) => {
+            tr!(
+                "The shortcut for saving only the second screen does not work: {why}",
+                why = e
+            )
+        }
         Some(HotkeyAction::SaveClip) => {
             tr!(
                 "The shortcut for saving a clip does not work: {why}",
@@ -380,6 +392,35 @@ pub fn hotkey_problems(s: &EngineStatus) -> Vec<String> {
     clip.chain(others)
         .map(|(action, e)| known(e).unwrap_or_else(|| other(action, e)))
         .collect()
+}
+
+/// What happens with the second picture, and whether it is missing. Empty when it is off.
+pub fn second(s: &SecondStatus) -> (String, bool) {
+    match s {
+        SecondStatus::Off => (String::new(), false),
+        SecondStatus::Starting => (tr!("starting…").into(), false),
+        SecondStatus::Recording => (tr!("recorded next to the game").into(), false),
+        SecondStatus::Missing(why) => (no_second(why), true),
+    }
+}
+
+pub fn no_second(why: &NoSecond) -> String {
+    match why {
+        NoSecond::Monitor => tr!("the chosen monitor is not connected").into(),
+        NoSecond::Window => tr!("the chosen program has no open window").into(),
+        NoSecond::Minimized => tr!("the window of the chosen program is minimized").into(),
+        NoSecond::Region => {
+            tr!("the chosen part no longer fits on the monitor; draw it again").into()
+        }
+        NoSecond::SameAsGame => {
+            tr!("the game is on the chosen screen, so both pictures would be the same").into()
+        }
+        NoSecond::Encoder => {
+            tr!("the graphics card cannot record another picture at the same time").into()
+        }
+        NoSecond::Unsupported(_) => tr!("this system does not allow it").into(),
+        NoSecond::Failed(e) => translate(e),
+    }
 }
 
 pub fn local(unix_ms: u64) -> Option<DateTime<Local>> {
@@ -624,6 +665,18 @@ pub fn translate(message: &str) -> String {
             text_id!("The album was not deleted: {why}"),
         ),
         ("clip export failed: ", "{why}"),
+        (
+            "the second picture is not recorded any more: ",
+            text_id!("The second screen is no longer recorded: {why}"),
+        ),
+        (
+            "there is no second picture to save",
+            text_id!("There is nothing from the second screen to save."),
+        ),
+        (
+            "there is no second picture; the game was saved instead",
+            text_id!("There is nothing from the second screen, so the game was saved."),
+        ),
     ];
     PREFIXES
         .iter()

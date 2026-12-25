@@ -1318,3 +1318,301 @@ msgstr "Pasul {step} din {all}"
 
 msgid "Start a game. {hotkey} saves its last moments."
 msgstr "Pornește un joc. {hotkey} îi salvează ultimele momente."
+
+msgid "Second screen: {}"
+msgstr "Al doilea ecran: {}"
+
+msgid "Both screens"
+msgstr "Ambele ecrane"
+
+msgid "Save the same start, end and speed in both files."
+msgstr "Salvează același început, același sfârșit și aceeași viteză în ambele fișiere."
+
+msgid "The same start, end and speed on both screens"
+msgstr "Același început, sfârșit și aceeași viteză pe ambele ecrane"
+
+msgid "Two screens"
+msgstr "Două ecrane"
+
+msgid "Copy both files"
+msgstr "Copiază ambele fișiere"
+
+msgid "Copy only the game"
+msgstr "Copiază doar jocul"
+
+msgid "Copy only the second screen"
+msgstr "Copiază doar al doilea ecran"
+
+msgid "Copy one film: second screen in the corner"
+msgstr "Un singur video: al doilea ecran în colț"
+
+msgid "Copy one film: side by side"
+msgstr "Un singur video: alăturate"
+
+msgid "Copy one film: one above the other"
+msgstr "Un singur video: unul deasupra celuilalt"
+
+msgid "Copy the game with a size limit"
+msgstr "Copiază jocul cu limită de dimensiune"
+
+msgid "Picture, V switches"
+msgstr "Imagine, V comută"
+
+msgid "Second screen"
+msgstr "Al doilea ecran"
+
+msgid "Copy in another way"
+msgstr "Copiază altfel"
+
+msgid "Records something else next to the game, for example a stream or a conversation on another monitor. It goes to a separate file of the same length and with the same sound. In the library both files are one card."
+msgstr "Înregistrează și altceva lângă joc, de exemplu un stream sau o conversație pe alt monitor. Ajunge într-un fișier separat, cu aceeași durată și același sunet. În bibliotecă, cele două fișiere sunt un singur card."
+
+msgid "Not available here"
+msgstr "Indisponibil aici"
+
+msgid "Choice for"
+msgstr "Alegere pentru"
+
+msgid "A game can have its own second picture, or none."
+msgstr "Un joc poate avea propria a doua imagine sau niciuna."
+
+msgid "The game goes back to the choice for every game"
+msgstr "Jocul revine la alegerea pentru toate jocurile"
+
+msgid "What to record"
+msgstr "Ce se înregistrează"
+
+msgid "Only the game is recorded."
+msgstr "Se înregistrează doar jocul."
+
+msgid "Only the window of this program. When it is closed or minimized, nothing else is recorded in its place."
+msgstr "Doar fereastra acestui program. Când este închisă sau minimizată, nu se înregistrează nimic altceva în locul ei."
+
+msgid "Everything visible there is recorded, also private messages and notifications."
+msgstr "Se înregistrează tot ce se vede acolo, inclusiv mesaje private și notificări."
+
+msgctxt "second"
+msgid "Nothing"
+msgstr "Nimic"
+
+msgid "Program"
+msgstr "Program"
+
+msgid "Part of a screen"
+msgstr "O parte din ecran"
+
+msgid "Now"
+msgstr "Acum"
+
+msgid "Which monitor"
+msgstr "Care monitor"
+
+msgid "Only one monitor is connected. While the game fills it, there is no second picture, because it would be the same."
+msgstr "Este conectat un singur monitor. Cât timp jocul îl umple, nu există a doua imagine, pentru că ar fi la fel."
+
+msgid "Part of the screen"
+msgstr "Partea de ecran"
+
+msgid "Not chosen yet. The monitor is shown in full size and you draw a rectangle on it."
+msgstr "Încă nealeasă. Monitorul este afișat la dimensiune completă, iar tu desenezi un dreptunghi pe el."
+
+msgid "Draw the part"
+msgstr "Desenează partea"
+
+msgid "Draw again"
+msgstr "Desenează din nou"
+
+msgid "Not chosen yet."
+msgstr "Încă neales."
+
+msgid "Choose a program"
+msgstr "Alege un program"
+
+msgid "Choose another program"
+msgstr "Alege alt program"
+
+msgid "No new programs were found. Start the program and try again."
+msgstr "Nu s-au găsit programe noi. Pornește programul și încearcă din nou."
+
+msgid "Saving"
+msgstr "Salvare"
+
+msgid "“Save clip” saves"
+msgstr "„Salvează clipul” salvează"
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
+msgstr "Scurtăturile doar pentru joc și doar pentru al doilea ecran sunt în „Scurtături și durată”."
+
+msgctxt "save"
+msgid "Both"
+msgstr "Ambele"
+
+msgctxt "save"
+msgid "Game"
+msgstr "Joc"
+
+msgctxt "save"
+msgid "Second screen"
+msgstr "Al doilea ecran"
+
+msgid "Quality of the second screen"
+msgstr "Calitatea celui de-al doilea ecran"
+
+msgid "30 is enough for a stream or a chat and loads the graphics card less."
+msgstr "30 ajung pentru un stream sau un chat și solicită mai puțin placa video."
+
+msgid "Another choice for one game"
+msgstr "Altă alegere pentru un joc"
+
+msgid "For example no second picture in one game, or a different monitor."
+msgstr "De exemplu, un joc fără a doua imagine sau cu alt monitor."
+
+msgid "Add a game"
+msgstr "Adaugă un joc"
+
+msgid "Draw the part of the screen"
+msgstr "Desenează partea de ecran"
+
+msgid "Draw a rectangle with the mouse"
+msgstr "Desenează un dreptunghi cu mouse-ul"
+
+msgid "Too small to record."
+msgstr "Prea mică pentru înregistrare."
+
+msgid "Drag inside to move it, drag a corner to resize it. Arrows move, Shift with arrows resizes."
+msgstr "Trage din interior pentru a o muta sau de un colț pentru a-i schimba dimensiunea. Săgețile mută, Shift cu săgețile schimbă dimensiunea."
+
+msgid "Use this part"
+msgstr "Folosește această parte"
+
+msgid "Save only the game"
+msgstr "Salvează doar jocul"
+
+msgid "Leaves out the second screen, whatever “Save clip” saves."
+msgstr "Lasă deoparte al doilea ecran, orice ar salva „Salvează clipul”."
+
+msgid "Shortcut for saving only the game"
+msgstr "Scurtătură pentru salvarea doar a jocului"
+
+msgid "Save only the second screen"
+msgstr "Salvează doar al doilea ecran"
+
+msgid "Leaves out the game, whatever “Save clip” saves."
+msgstr "Lasă deoparte jocul, orice ar salva „Salvează clipul”."
+
+msgid "Shortcut for saving only the second screen"
+msgstr "Scurtătură pentru salvarea doar a celui de-al doilea ecran"
+
+msgid "Copy the second screen"
+msgstr "Copiază al doilea ecran"
+
+msgid "Copy the game"
+msgstr "Copiază jocul"
+
+msgid "The second screen is not recorded: {why}. The game is."
+msgstr "Al doilea ecran nu se înregistrează: {why}. Jocul se înregistrează."
+
+msgid "The game is saved, but the second screen is not: {why}"
+msgstr "Jocul este salvat, dar al doilea ecran nu: {why}"
+
+msgid "The second screen is not recorded"
+msgstr "Al doilea ecran nu se înregistrează"
+
+msgid "Second screen not saved"
+msgstr "Al doilea ecran nu a fost salvat"
+
+msgid "Copied the clip with the game. Paste it in a chat with Ctrl+V."
+msgstr "Clipul cu jocul a fost copiat. Lipește-l într-un chat cu Ctrl+V."
+
+msgid "Copied the clip with the second screen. Paste it in a chat with Ctrl+V."
+msgstr "Clipul cu al doilea ecran a fost copiat. Lipește-l într-un chat cu Ctrl+V."
+
+msgid "Copied both files: the game and the second screen. Paste them with Ctrl+V."
+msgstr "Ambele fișiere au fost copiate: jocul și al doilea ecran. Lipește-le cu Ctrl+V."
+
+msgid "Copied one film with both screens. Paste it in a chat with Ctrl+V."
+msgstr "A fost copiat un video cu ambele ecrane. Lipește-l într-un chat cu Ctrl+V."
+
+msgid "Preparing the files. They are copied by themselves."
+msgstr "Se pregătesc fișierele. Se vor copia singure."
+
+msgid "Preparing the film. It is copied by itself."
+msgstr "Se pregătește videoul. Se va copia singur."
+
+msgid "Choose the program for the second screen first."
+msgstr "Alege mai întâi programul pentru al doilea ecran."
+
+msgid "Draw the part of the screen that is to be recorded first."
+msgstr "Desenează mai întâi partea de ecran care trebuie înregistrată."
+
+msgid "Choose the monitor for the second screen first."
+msgstr "Alege mai întâi monitorul pentru al doilea ecran."
+
+msgid "Monitor {number}"
+msgstr "Monitor {number}"
+
+msgid "{size} pixels, {left} from the left and {top} from the top"
+msgstr "{size} pixeli, la {left} din stânga și {top} de sus"
+
+msgid "Under Wayland the system does not let the app record a second screen. It works in an X11 session."
+msgstr "Sub Wayland sistemul nu lasă aplicația să înregistreze un al doilea ecran. Funcționează într-o sesiune X11."
+
+msgid "Every game"
+msgstr "Toate jocurile"
+
+msgid "The chosen monitor"
+msgstr "Monitorul ales"
+
+msgid "Not connected"
+msgstr "Neconectat"
+
+msgid "Waits for the recording of a game."
+msgstr "Așteaptă înregistrarea unui joc."
+
+msgid "This monitor is not connected."
+msgstr "Acest monitor nu este conectat."
+
+msgid "The screen cannot be shown: {why}"
+msgstr "Ecranul nu poate fi afișat: {why}"
+
+msgid "The shortcut for saving only the game does not work: {why}"
+msgstr "Scurtătura pentru salvarea doar a jocului nu funcționează: {why}"
+
+msgid "The shortcut for saving only the second screen does not work: {why}"
+msgstr "Scurtătura pentru salvarea doar a celui de-al doilea ecran nu funcționează: {why}"
+
+msgid "starting…"
+msgstr "pornește…"
+
+msgid "recorded next to the game"
+msgstr "se înregistrează lângă joc"
+
+msgid "the chosen monitor is not connected"
+msgstr "monitorul ales nu este conectat"
+
+msgid "the chosen program has no open window"
+msgstr "programul ales nu are nicio fereastră deschisă"
+
+msgid "the window of the chosen program is minimized"
+msgstr "fereastra programului ales este minimizată"
+
+msgid "the chosen part no longer fits on the monitor; draw it again"
+msgstr "partea aleasă nu mai încape pe monitor; desenează-o din nou"
+
+msgid "the game is on the chosen screen, so both pictures would be the same"
+msgstr "jocul este pe ecranul ales, deci ambele imagini ar fi la fel"
+
+msgid "the graphics card cannot record another picture at the same time"
+msgstr "placa video nu poate înregistra încă o imagine în același timp"
+
+msgid "this system does not allow it"
+msgstr "acest sistem nu permite asta"
+
+msgid "The second screen is no longer recorded: {why}"
+msgstr "Al doilea ecran nu se mai înregistrează: {why}"
+
+msgid "There is nothing from the second screen to save."
+msgstr "Nu există nimic de salvat de pe al doilea ecran."
+
+msgid "There is nothing from the second screen, so the game was saved."
+msgstr "Nu există nimic de pe al doilea ecran, așa că a fost salvat jocul."

@@ -1308,3 +1308,301 @@ msgstr "ขั้นตอนที่ {step} จาก {all}"
 
 msgid "Start a game. {hotkey} saves its last moments."
 msgstr "เปิดเกม แล้วกด {hotkey} เพื่อบันทึกช่วงเวลาล่าสุด"
+
+msgid "Second screen: {}"
+msgstr "จอที่สอง: {}"
+
+msgid "Both screens"
+msgstr "ทั้งสองจอ"
+
+msgid "Save the same start, end and speed in both files."
+msgstr "บันทึกจุดเริ่ม จุดจบ และความเร็วเดียวกันในทั้งสองไฟล์"
+
+msgid "The same start, end and speed on both screens"
+msgstr "จุดเริ่ม จุดจบ และความเร็วเดียวกันทั้งสองจอ"
+
+msgid "Two screens"
+msgstr "สองจอ"
+
+msgid "Copy both files"
+msgstr "คัดลอกทั้งสองไฟล์"
+
+msgid "Copy only the game"
+msgstr "คัดลอกเฉพาะเกม"
+
+msgid "Copy only the second screen"
+msgstr "คัดลอกเฉพาะจอที่สอง"
+
+msgid "Copy one film: second screen in the corner"
+msgstr "คัดลอกเป็นวิดีโอเดียว: จอที่สองอยู่ที่มุม"
+
+msgid "Copy one film: side by side"
+msgstr "คัดลอกเป็นวิดีโอเดียว: วางข้างกัน"
+
+msgid "Copy one film: one above the other"
+msgstr "คัดลอกเป็นวิดีโอเดียว: วางบนล่าง"
+
+msgid "Copy the game with a size limit"
+msgstr "คัดลอกเกมแบบจำกัดขนาด"
+
+msgid "Picture, V switches"
+msgstr "ภาพ กด V เพื่อสลับ"
+
+msgid "Second screen"
+msgstr "จอที่สอง"
+
+msgid "Copy in another way"
+msgstr "คัดลอกแบบอื่น"
+
+msgid "Records something else next to the game, for example a stream or a conversation on another monitor. It goes to a separate file of the same length and with the same sound. In the library both files are one card."
+msgstr "บันทึกสิ่งอื่นควบคู่กับเกม เช่น สตรีมหรือการสนทนาบนจออื่น โดยแยกเป็นอีกไฟล์ที่ยาวเท่ากันและมีเสียงเดียวกัน ในคลังทั้งสองไฟล์จะอยู่ในการ์ดเดียว"
+
+msgid "Not available here"
+msgstr "ใช้ไม่ได้ที่นี่"
+
+msgid "Choice for"
+msgstr "ตัวเลือกสำหรับ"
+
+msgid "A game can have its own second picture, or none."
+msgstr "แต่ละเกมมีภาพที่สองของตัวเองหรือไม่มีเลยก็ได้"
+
+msgid "The game goes back to the choice for every game"
+msgstr "เกมกลับไปใช้ตัวเลือกสำหรับทุกเกม"
+
+msgid "What to record"
+msgstr "สิ่งที่บันทึก"
+
+msgid "Only the game is recorded."
+msgstr "บันทึกเฉพาะเกม"
+
+msgid "Only the window of this program. When it is closed or minimized, nothing else is recorded in its place."
+msgstr "เฉพาะหน้าต่างของโปรแกรมนี้ เมื่อปิดหรือย่อหน้าต่าง จะไม่มีการบันทึกสิ่งอื่นแทน"
+
+msgid "Everything visible there is recorded, also private messages and notifications."
+msgstr "ทุกอย่างที่เห็นบนจอนั้นจะถูกบันทึก รวมถึงข้อความส่วนตัวและการแจ้งเตือน"
+
+msgctxt "second"
+msgid "Nothing"
+msgstr "ไม่มี"
+
+msgid "Program"
+msgstr "โปรแกรม"
+
+msgid "Part of a screen"
+msgstr "บางส่วนของจอ"
+
+msgid "Now"
+msgstr "ตอนนี้"
+
+msgid "Which monitor"
+msgstr "จอไหน"
+
+msgid "Only one monitor is connected. While the game fills it, there is no second picture, because it would be the same."
+msgstr "เชื่อมต่ออยู่เพียงจอเดียว ขณะที่เกมเต็มจอจะไม่มีภาพที่สอง เพราะจะเป็นภาพเดียวกัน"
+
+msgid "Part of the screen"
+msgstr "บางส่วนของจอ"
+
+msgid "Not chosen yet. The monitor is shown in full size and you draw a rectangle on it."
+msgstr "ยังไม่ได้เลือก จอจะแสดงขนาดเต็มแล้วคุณวาดกรอบสี่เหลี่ยมบนนั้น"
+
+msgid "Draw the part"
+msgstr "วาดส่วนที่ต้องการ"
+
+msgid "Draw again"
+msgstr "วาดใหม่"
+
+msgid "Not chosen yet."
+msgstr "ยังไม่ได้เลือก"
+
+msgid "Choose a program"
+msgstr "เลือกโปรแกรม"
+
+msgid "Choose another program"
+msgstr "เลือกโปรแกรมอื่น"
+
+msgid "No new programs were found. Start the program and try again."
+msgstr "ไม่พบโปรแกรมใหม่ เปิดโปรแกรมแล้วลองอีกครั้ง"
+
+msgid "Saving"
+msgstr "การบันทึกไฟล์"
+
+msgid "“Save clip” saves"
+msgstr "“บันทึกคลิป” จะบันทึก"
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
+msgstr "ปุ่มลัดสำหรับเฉพาะเกมและเฉพาะจอที่สองอยู่ใน “ปุ่มลัดและความยาว”"
+
+msgctxt "save"
+msgid "Both"
+msgstr "ทั้งคู่"
+
+msgctxt "save"
+msgid "Game"
+msgstr "เกม"
+
+msgctxt "save"
+msgid "Second screen"
+msgstr "จอที่สอง"
+
+msgid "Quality of the second screen"
+msgstr "คุณภาพของจอที่สอง"
+
+msgid "30 is enough for a stream or a chat and loads the graphics card less."
+msgstr "30 ก็พอสำหรับสตรีมหรือแชท และกินแรงการ์ดจอน้อยกว่า"
+
+msgid "Another choice for one game"
+msgstr "ตัวเลือกอื่นสำหรับเกมเดียว"
+
+msgid "For example no second picture in one game, or a different monitor."
+msgstr "เช่น เกมหนึ่งไม่มีภาพที่สอง หรือใช้จออื่น"
+
+msgid "Add a game"
+msgstr "เพิ่มเกม"
+
+msgid "Draw the part of the screen"
+msgstr "วาดส่วนของจอ"
+
+msgid "Draw a rectangle with the mouse"
+msgstr "วาดกรอบสี่เหลี่ยมด้วยเมาส์"
+
+msgid "Too small to record."
+msgstr "เล็กเกินไปที่จะบันทึก"
+
+msgid "Drag inside to move it, drag a corner to resize it. Arrows move, Shift with arrows resizes."
+msgstr "ลากด้านในเพื่อย้าย ลากมุมเพื่อปรับขนาด ปุ่มลูกศรใช้ย้าย กด Shift กับลูกศรเพื่อปรับขนาด"
+
+msgid "Use this part"
+msgstr "ใช้ส่วนนี้"
+
+msgid "Save only the game"
+msgstr "บันทึกเฉพาะเกม"
+
+msgid "Leaves out the second screen, whatever “Save clip” saves."
+msgstr "ไม่รวมจอที่สอง ไม่ว่า “บันทึกคลิป” จะบันทึกอะไร"
+
+msgid "Shortcut for saving only the game"
+msgstr "ปุ่มลัดสำหรับบันทึกเฉพาะเกม"
+
+msgid "Save only the second screen"
+msgstr "บันทึกเฉพาะจอที่สอง"
+
+msgid "Leaves out the game, whatever “Save clip” saves."
+msgstr "ไม่รวมเกม ไม่ว่า “บันทึกคลิป” จะบันทึกอะไร"
+
+msgid "Shortcut for saving only the second screen"
+msgstr "ปุ่มลัดสำหรับบันทึกเฉพาะจอที่สอง"
+
+msgid "Copy the second screen"
+msgstr "คัดลอกจอที่สอง"
+
+msgid "Copy the game"
+msgstr "คัดลอกเกม"
+
+msgid "The second screen is not recorded: {why}. The game is."
+msgstr "จอที่สองไม่ได้ถูกบันทึก: {why} แต่เกมยังบันทึกอยู่"
+
+msgid "The game is saved, but the second screen is not: {why}"
+msgstr "บันทึกเกมแล้ว แต่บันทึกจอที่สองไม่ได้: {why}"
+
+msgid "The second screen is not recorded"
+msgstr "จอที่สองไม่ได้ถูกบันทึก"
+
+msgid "Second screen not saved"
+msgstr "บันทึกจอที่สองไม่ได้"
+
+msgid "Copied the clip with the game. Paste it in a chat with Ctrl+V."
+msgstr "คัดลอกคลิปเกมแล้ว วางในแชทด้วย Ctrl+V"
+
+msgid "Copied the clip with the second screen. Paste it in a chat with Ctrl+V."
+msgstr "คัดลอกคลิปจอที่สองแล้ว วางในแชทด้วย Ctrl+V"
+
+msgid "Copied both files: the game and the second screen. Paste them with Ctrl+V."
+msgstr "คัดลอกทั้งสองไฟล์แล้ว ทั้งเกมและจอที่สอง วางด้วย Ctrl+V"
+
+msgid "Copied one film with both screens. Paste it in a chat with Ctrl+V."
+msgstr "คัดลอกวิดีโอเดียวที่มีทั้งสองจอแล้ว วางในแชทด้วย Ctrl+V"
+
+msgid "Preparing the files. They are copied by themselves."
+msgstr "กำลังเตรียมไฟล์ ไฟล์จะถูกคัดลอกเอง"
+
+msgid "Preparing the film. It is copied by itself."
+msgstr "กำลังเตรียมวิดีโอ วิดีโอจะถูกคัดลอกเอง"
+
+msgid "Choose the program for the second screen first."
+msgstr "เลือกโปรแกรมสำหรับจอที่สองก่อน"
+
+msgid "Draw the part of the screen that is to be recorded first."
+msgstr "วาดส่วนของจอที่จะบันทึกก่อน"
+
+msgid "Choose the monitor for the second screen first."
+msgstr "เลือกจอสำหรับจอที่สองก่อน"
+
+msgid "Monitor {number}"
+msgstr "จอ {number}"
+
+msgid "{size} pixels, {left} from the left and {top} from the top"
+msgstr "{size} พิกเซล ห่างจากซ้าย {left} และจากบน {top}"
+
+msgid "Under Wayland the system does not let the app record a second screen. It works in an X11 session."
+msgstr "บน Wayland ระบบไม่ให้แอปบันทึกจอที่สอง แต่ใช้ได้ในเซสชัน X11"
+
+msgid "Every game"
+msgstr "ทุกเกม"
+
+msgid "The chosen monitor"
+msgstr "จอที่เลือก"
+
+msgid "Not connected"
+msgstr "ไม่ได้เชื่อมต่อ"
+
+msgid "Waits for the recording of a game."
+msgstr "กำลังรอการบันทึกเกม"
+
+msgid "This monitor is not connected."
+msgstr "จอนี้ไม่ได้เชื่อมต่อ"
+
+msgid "The screen cannot be shown: {why}"
+msgstr "แสดงจอไม่ได้: {why}"
+
+msgid "The shortcut for saving only the game does not work: {why}"
+msgstr "ปุ่มลัดสำหรับบันทึกเฉพาะเกมใช้ไม่ได้: {why}"
+
+msgid "The shortcut for saving only the second screen does not work: {why}"
+msgstr "ปุ่มลัดสำหรับบันทึกเฉพาะจอที่สองใช้ไม่ได้: {why}"
+
+msgid "starting…"
+msgstr "กำลังเริ่ม…"
+
+msgid "recorded next to the game"
+msgstr "กำลังบันทึกควบคู่กับเกม"
+
+msgid "the chosen monitor is not connected"
+msgstr "จอที่เลือกไม่ได้เชื่อมต่อ"
+
+msgid "the chosen program has no open window"
+msgstr "โปรแกรมที่เลือกไม่มีหน้าต่างที่เปิดอยู่"
+
+msgid "the window of the chosen program is minimized"
+msgstr "หน้าต่างของโปรแกรมที่เลือกถูกย่ออยู่"
+
+msgid "the chosen part no longer fits on the monitor; draw it again"
+msgstr "ส่วนที่เลือกไม่พอดีกับจอแล้ว วาดใหม่อีกครั้ง"
+
+msgid "the game is on the chosen screen, so both pictures would be the same"
+msgstr "เกมอยู่บนจอที่เลือก ภาพทั้งสองจึงจะเหมือนกัน"
+
+msgid "the graphics card cannot record another picture at the same time"
+msgstr "การ์ดจอบันทึกอีกภาพพร้อมกันไม่ได้"
+
+msgid "this system does not allow it"
+msgstr "ระบบนี้ไม่อนุญาต"
+
+msgid "The second screen is no longer recorded: {why}"
+msgstr "จอที่สองหยุดบันทึกแล้ว: {why}"
+
+msgid "There is nothing from the second screen to save."
+msgstr "ไม่มีอะไรจากจอที่สองให้บันทึก"
+
+msgid "There is nothing from the second screen, so the game was saved."
+msgstr "ไม่มีอะไรจากจอที่สอง จึงบันทึกเกมแทน"

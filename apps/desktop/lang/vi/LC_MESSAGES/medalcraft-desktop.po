@@ -1308,3 +1308,301 @@ msgstr "Bước {step} / {all}"
 
 msgid "Start a game. {hotkey} saves its last moments."
 msgstr "Hãy mở một trò chơi. {hotkey} sẽ lưu những khoảnh khắc gần nhất."
+
+msgid "Second screen: {}"
+msgstr "Màn hình thứ hai: {}"
+
+msgid "Both screens"
+msgstr "Cả hai màn hình"
+
+msgid "Save the same start, end and speed in both files."
+msgstr "Lưu cùng điểm đầu, điểm cuối và tốc độ trong cả hai tệp."
+
+msgid "The same start, end and speed on both screens"
+msgstr "Cùng điểm đầu, điểm cuối và tốc độ trên cả hai màn hình"
+
+msgid "Two screens"
+msgstr "Hai màn hình"
+
+msgid "Copy both files"
+msgstr "Sao chép cả hai tệp"
+
+msgid "Copy only the game"
+msgstr "Chỉ sao chép trò chơi"
+
+msgid "Copy only the second screen"
+msgstr "Chỉ sao chép màn hình thứ hai"
+
+msgid "Copy one film: second screen in the corner"
+msgstr "Một video: màn hình thứ hai ở góc"
+
+msgid "Copy one film: side by side"
+msgstr "Một video: cạnh nhau"
+
+msgid "Copy one film: one above the other"
+msgstr "Một video: trên và dưới"
+
+msgid "Copy the game with a size limit"
+msgstr "Sao chép trò chơi với giới hạn dung lượng"
+
+msgid "Picture, V switches"
+msgstr "Hình, V để chuyển"
+
+msgid "Second screen"
+msgstr "Màn hình thứ hai"
+
+msgid "Copy in another way"
+msgstr "Sao chép cách khác"
+
+msgid "Records something else next to the game, for example a stream or a conversation on another monitor. It goes to a separate file of the same length and with the same sound. In the library both files are one card."
+msgstr "Ghi thêm một thứ khác bên cạnh trò chơi, ví dụ một buổi phát trực tiếp hoặc cuộc trò chuyện trên màn hình khác. Nội dung được lưu vào tệp riêng, cùng thời lượng và cùng âm thanh. Trong thư viện, hai tệp là một thẻ."
+
+msgid "Not available here"
+msgstr "Không dùng được ở đây"
+
+msgid "Choice for"
+msgstr "Lựa chọn cho"
+
+msgid "A game can have its own second picture, or none."
+msgstr "Một trò chơi có thể có hình thứ hai riêng hoặc không có."
+
+msgid "The game goes back to the choice for every game"
+msgstr "Trò chơi dùng lại lựa chọn chung cho mọi trò chơi"
+
+msgid "What to record"
+msgstr "Ghi gì"
+
+msgid "Only the game is recorded."
+msgstr "Chỉ ghi trò chơi."
+
+msgid "Only the window of this program. When it is closed or minimized, nothing else is recorded in its place."
+msgstr "Chỉ cửa sổ của chương trình này. Khi cửa sổ đóng hoặc thu nhỏ, không có gì khác được ghi thay."
+
+msgid "Everything visible there is recorded, also private messages and notifications."
+msgstr "Mọi thứ hiển thị ở đó đều được ghi, kể cả tin nhắn riêng và thông báo."
+
+msgctxt "second"
+msgid "Nothing"
+msgstr "Không gì cả"
+
+msgid "Program"
+msgstr "Chương trình"
+
+msgid "Part of a screen"
+msgstr "Một phần màn hình"
+
+msgid "Now"
+msgstr "Hiện tại"
+
+msgid "Which monitor"
+msgstr "Màn hình nào"
+
+msgid "Only one monitor is connected. While the game fills it, there is no second picture, because it would be the same."
+msgstr "Chỉ có một màn hình được kết nối. Khi trò chơi chiếm hết màn hình thì không có hình thứ hai, vì nó sẽ giống hệt."
+
+msgid "Part of the screen"
+msgstr "Phần màn hình"
+
+msgid "Not chosen yet. The monitor is shown in full size and you draw a rectangle on it."
+msgstr "Chưa chọn. Màn hình được hiển thị ở kích thước đầy đủ và bạn vẽ một hình chữ nhật lên đó."
+
+msgid "Draw the part"
+msgstr "Vẽ phần cần ghi"
+
+msgid "Draw again"
+msgstr "Vẽ lại"
+
+msgid "Not chosen yet."
+msgstr "Chưa chọn."
+
+msgid "Choose a program"
+msgstr "Chọn chương trình"
+
+msgid "Choose another program"
+msgstr "Chọn chương trình khác"
+
+msgid "No new programs were found. Start the program and try again."
+msgstr "Không tìm thấy chương trình mới. Hãy mở chương trình rồi thử lại."
+
+msgid "Saving"
+msgstr "Lưu"
+
+msgid "“Save clip” saves"
+msgstr "“Lưu clip” sẽ lưu"
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
+msgstr "Phím tắt riêng cho chỉ trò chơi và chỉ màn hình thứ hai nằm trong “Phím tắt và thời lượng”."
+
+msgctxt "save"
+msgid "Both"
+msgstr "Cả hai"
+
+msgctxt "save"
+msgid "Game"
+msgstr "Trò chơi"
+
+msgctxt "save"
+msgid "Second screen"
+msgstr "Màn hình thứ hai"
+
+msgid "Quality of the second screen"
+msgstr "Chất lượng của màn hình thứ hai"
+
+msgid "30 is enough for a stream or a chat and loads the graphics card less."
+msgstr "30 là đủ cho buổi phát trực tiếp hoặc trò chuyện và đỡ tốn card đồ họa hơn."
+
+msgid "Another choice for one game"
+msgstr "Lựa chọn khác cho một trò chơi"
+
+msgid "For example no second picture in one game, or a different monitor."
+msgstr "Ví dụ không có hình thứ hai trong một trò chơi, hoặc dùng màn hình khác."
+
+msgid "Add a game"
+msgstr "Thêm trò chơi"
+
+msgid "Draw the part of the screen"
+msgstr "Vẽ phần màn hình"
+
+msgid "Draw a rectangle with the mouse"
+msgstr "Dùng chuột vẽ một hình chữ nhật"
+
+msgid "Too small to record."
+msgstr "Quá nhỏ để ghi."
+
+msgid "Drag inside to move it, drag a corner to resize it. Arrows move, Shift with arrows resizes."
+msgstr "Kéo bên trong để di chuyển, kéo góc để đổi kích thước. Phím mũi tên di chuyển, Shift và phím mũi tên đổi kích thước."
+
+msgid "Use this part"
+msgstr "Dùng phần này"
+
+msgid "Save only the game"
+msgstr "Chỉ lưu trò chơi"
+
+msgid "Leaves out the second screen, whatever “Save clip” saves."
+msgstr "Bỏ qua màn hình thứ hai, bất kể “Lưu clip” lưu gì."
+
+msgid "Shortcut for saving only the game"
+msgstr "Phím tắt để chỉ lưu trò chơi"
+
+msgid "Save only the second screen"
+msgstr "Chỉ lưu màn hình thứ hai"
+
+msgid "Leaves out the game, whatever “Save clip” saves."
+msgstr "Bỏ qua trò chơi, bất kể “Lưu clip” lưu gì."
+
+msgid "Shortcut for saving only the second screen"
+msgstr "Phím tắt để chỉ lưu màn hình thứ hai"
+
+msgid "Copy the second screen"
+msgstr "Sao chép màn hình thứ hai"
+
+msgid "Copy the game"
+msgstr "Sao chép trò chơi"
+
+msgid "The second screen is not recorded: {why}. The game is."
+msgstr "Màn hình thứ hai không được ghi: {why}. Trò chơi vẫn được ghi."
+
+msgid "The game is saved, but the second screen is not: {why}"
+msgstr "Đã lưu trò chơi nhưng chưa lưu được màn hình thứ hai: {why}"
+
+msgid "The second screen is not recorded"
+msgstr "Màn hình thứ hai không được ghi"
+
+msgid "Second screen not saved"
+msgstr "Chưa lưu được màn hình thứ hai"
+
+msgid "Copied the clip with the game. Paste it in a chat with Ctrl+V."
+msgstr "Đã sao chép clip trò chơi. Dán vào cuộc trò chuyện bằng Ctrl+V."
+
+msgid "Copied the clip with the second screen. Paste it in a chat with Ctrl+V."
+msgstr "Đã sao chép clip màn hình thứ hai. Dán vào cuộc trò chuyện bằng Ctrl+V."
+
+msgid "Copied both files: the game and the second screen. Paste them with Ctrl+V."
+msgstr "Đã sao chép cả hai tệp: trò chơi và màn hình thứ hai. Dán bằng Ctrl+V."
+
+msgid "Copied one film with both screens. Paste it in a chat with Ctrl+V."
+msgstr "Đã sao chép một video có cả hai màn hình. Dán vào cuộc trò chuyện bằng Ctrl+V."
+
+msgid "Preparing the files. They are copied by themselves."
+msgstr "Đang chuẩn bị các tệp. Chúng sẽ tự được sao chép."
+
+msgid "Preparing the film. It is copied by itself."
+msgstr "Đang chuẩn bị video. Video sẽ tự được sao chép."
+
+msgid "Choose the program for the second screen first."
+msgstr "Trước tiên hãy chọn chương trình cho màn hình thứ hai."
+
+msgid "Draw the part of the screen that is to be recorded first."
+msgstr "Trước tiên hãy vẽ phần màn hình cần ghi."
+
+msgid "Choose the monitor for the second screen first."
+msgstr "Trước tiên hãy chọn màn hình cho hình thứ hai."
+
+msgid "Monitor {number}"
+msgstr "Màn hình {number}"
+
+msgid "{size} pixels, {left} from the left and {top} from the top"
+msgstr "{size} pixel, cách trái {left} và cách trên {top}"
+
+msgid "Under Wayland the system does not let the app record a second screen. It works in an X11 session."
+msgstr "Trên Wayland, hệ thống không cho ứng dụng ghi màn hình thứ hai. Tính năng này chạy được trong phiên X11."
+
+msgid "Every game"
+msgstr "Mọi trò chơi"
+
+msgid "The chosen monitor"
+msgstr "Màn hình đã chọn"
+
+msgid "Not connected"
+msgstr "Chưa kết nối"
+
+msgid "Waits for the recording of a game."
+msgstr "Đang chờ ghi hình một trò chơi."
+
+msgid "This monitor is not connected."
+msgstr "Màn hình này chưa được kết nối."
+
+msgid "The screen cannot be shown: {why}"
+msgstr "Không thể hiển thị màn hình: {why}"
+
+msgid "The shortcut for saving only the game does not work: {why}"
+msgstr "Phím tắt để chỉ lưu trò chơi không hoạt động: {why}"
+
+msgid "The shortcut for saving only the second screen does not work: {why}"
+msgstr "Phím tắt để chỉ lưu màn hình thứ hai không hoạt động: {why}"
+
+msgid "starting…"
+msgstr "đang khởi động…"
+
+msgid "recorded next to the game"
+msgstr "đang được ghi cùng trò chơi"
+
+msgid "the chosen monitor is not connected"
+msgstr "màn hình đã chọn chưa được kết nối"
+
+msgid "the chosen program has no open window"
+msgstr "chương trình đã chọn không có cửa sổ nào đang mở"
+
+msgid "the window of the chosen program is minimized"
+msgstr "cửa sổ của chương trình đã chọn đang thu nhỏ"
+
+msgid "the chosen part no longer fits on the monitor; draw it again"
+msgstr "phần đã chọn không còn vừa với màn hình; hãy vẽ lại"
+
+msgid "the game is on the chosen screen, so both pictures would be the same"
+msgstr "trò chơi nằm trên màn hình đã chọn nên hai hình sẽ giống nhau"
+
+msgid "the graphics card cannot record another picture at the same time"
+msgstr "card đồ họa không thể ghi thêm một hình cùng lúc"
+
+msgid "this system does not allow it"
+msgstr "hệ thống này không cho phép"
+
+msgid "The second screen is no longer recorded: {why}"
+msgstr "Màn hình thứ hai không còn được ghi: {why}"
+
+msgid "There is nothing from the second screen to save."
+msgstr "Không có gì từ màn hình thứ hai để lưu."
+
+msgid "There is nothing from the second screen, so the game was saved."
+msgstr "Không có gì từ màn hình thứ hai nên trò chơi đã được lưu."

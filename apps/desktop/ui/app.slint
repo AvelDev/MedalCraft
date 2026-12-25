@@ -18,7 +18,8 @@ import { WelcomeView } from "welcome.slint";
 import { Fit, SizeChoice } from "fit.slint";
 import { Marks, AddMark } from "marks.slint";
 import { Gif, GifChoice } from "gif.slint";
-export { BrokenSettings, Welcome, App, Lib, Player, Edit, Form, Demo, Account, Friends, Report, Icons, Tray, Fit, Marks, Gif }
+import { RegionPicker } from "second.slint";
+export { RegionPicker, BrokenSettings, Welcome, App, Lib, Player, Edit, Form, Demo, Account, Friends, Report, Icons, Tray, Fit, Marks, Gif }
 
 component RailItem inherits Press {
     in property <image> icon;
@@ -165,6 +166,12 @@ component RecorderMenu inherits PopupWindow {
                 text: App.pipeline;
                 font-size: 12.5px;
                 color: T.tx3;
+                wrap: word-wrap;
+            }
+            if App.second != "": Txt {
+                text: @tr("Second screen: {}", App.second);
+                font-size: 13px;
+                color: App.second-missing ? T.warn : T.tx2;
                 wrap: word-wrap;
             }
             if App.message != "": Txt {

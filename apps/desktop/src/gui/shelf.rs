@@ -93,9 +93,9 @@ pub fn select(
         .filter(|c| match q.section.as_str() {
             "recordings" => c.kind == ClipKind::Recording,
             "screenshots" => c.kind == ClipKind::Screenshot,
-            "drafts" => c.draft.is_some(),
+            "drafts" => c.files().any(|f| f.draft.is_some()),
             "favorites" => c.favorite,
-            "uploaded" => c.remote_id.is_some(),
+            "uploaded" => c.files().any(|f| f.remote_id.is_some()),
             _ => q
                 .album()
                 .is_none_or(|name| c.albums.iter().any(|a| a == name)),
@@ -115,9 +115,9 @@ pub fn select(
         .filter(|c| {
             in_trash
                 || match q.status.as_deref() {
-                    Some("disk") => c.remote_id.is_none(),
-                    Some("cloud") => c.remote_id.is_some(),
-                    Some("edited") => c.edit.is_some(),
+                    Some("disk") => c.files().all(|f| f.remote_id.is_none()),
+                    Some("cloud") => c.files().any(|f| f.remote_id.is_some()),
+                    Some("edited") => c.files().any(|f| f.edit.is_some()),
                     _ => true,
                 }
         })
@@ -130,7 +130,7 @@ pub fn select(
         Sort::Newest => found.sort_by_key(|c| std::cmp::Reverse(c.created_unix_ms)),
         Sort::Oldest => found.sort_by_key(|c| c.created_unix_ms),
         Sort::Longest => found.sort_by_key(|c| std::cmp::Reverse(c.duration_ms)),
-        Sort::Largest => found.sort_by_key(|c| std::cmp::Reverse(c.size_bytes)),
+        Sort::Largest => found.sort_by_key(|c| std::cmp::Reverse(c.bytes())),
         Sort::Name => found.sort_by_key(|c| fold(&c.title)),
     }
     found
@@ -227,7 +227,7 @@ pub fn step(rows: &[usize], (row, column): (usize, usize), step: Step) -> Option
 /// The biggest files first.
 pub fn largest(clips: &[ClipRecord], count: usize) -> Vec<&ClipRecord> {
     let mut all: Vec<&ClipRecord> = clips.iter().collect();
-    all.sort_by_key(|c| std::cmp::Reverse(c.size_bytes));
+    all.sort_by_key(|c| std::cmp::Reverse(c.bytes()));
     all.truncate(count);
     all
 }
@@ -236,7 +236,7 @@ pub fn largest(clips: &[ClipRecord], count: usize) -> Vec<&ClipRecord> {
 pub fn by_game(clips: &[ClipRecord], count: usize) -> Vec<(&str, u64)> {
     let mut games: HashMap<&str, u64> = HashMap::new();
     for c in clips {
-        *games.entry(game(c)).or_default() += c.size_bytes;
+        *games.entry(game(c)).or_default() += c.bytes();
     }
     let mut games: Vec<_> = games.into_iter().collect();
     games.sort_by_key(|(name, bytes)| (std::cmp::Reverse(*bytes), *name));

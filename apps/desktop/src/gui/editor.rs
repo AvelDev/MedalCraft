@@ -2,7 +2,7 @@
 //! `ClipEdit`, keeps the undo history and stores the result.
 use super::{
     AudioLane, CheckItem, Edit, Fit, Gui, MainWindow, TextItem, VolumeItem, lang, lang::tr, model,
-    player, text, with,
+    pair, player, text, with,
 };
 use medalcraft_capture::edit as media;
 use medalcraft_core::{
@@ -274,7 +274,8 @@ impl Gui {
         let editing = Editing::new(&c);
         let e = self.ui.global::<Edit>();
         e.set_clip_id(id.into());
-        e.set_title(c.title.as_str().into());
+        let title = self.card(id).map_or(c.title, |card| card.title);
+        e.set_title(title.as_str().into());
         e.set_duration(seconds(c.duration_ms).max(0.1));
         let known = !c.sounds.is_empty();
         let sounds = if known {
@@ -293,6 +294,7 @@ impl Gui {
         e.set_selected(-1);
         write(&e, editing.current());
         e.set_open(true);
+        e.set_both(self.card(id).is_some_and(|card| pair::in_step(&card)));
         self.viewer
             .load(&c.path, editing.current().clone(), false, false);
         self.editing = Some(editing);
@@ -439,7 +441,7 @@ impl Gui {
         };
         let e = self.ui.global::<Edit>();
         e.set_point(lang::point().into());
-        e.set_dirty(live != editing.saved);
+        e.set_dirty(live != editing.saved || self.parts_differ());
         e.set_can_undo(editing.at > 0);
         e.set_can_redo(editing.at + 1 < editing.history.len());
         let mut summary = tr!(
@@ -456,6 +458,18 @@ impl Gui {
             );
         }
         e.set_summary(summary.into());
+    }
+
+    /// The other picture is to have the same part, but does not have it yet.
+    fn parts_differ(&self) -> bool {
+        if !self.ui.global::<Edit>().get_both()
+            || !self.ui.global::<super::Player>().get_clip().paired
+        {
+            return false;
+        }
+        let id = self.editing.as_ref().map(|e| e.id.as_str());
+        let card = id.and_then(|id| self.card(id));
+        card.is_some_and(|card| !pair::in_step(&card))
     }
 
     fn commit_edit(&mut self) {
@@ -673,6 +687,7 @@ impl Gui {
         }
         let edit = self.stored(&live);
         let changed = self.editing.as_ref().is_some_and(|e| e.saved != live);
+        let apart = self.parts_differ();
         if changed {
             self.patch(&id, ClipPatch::Edit(edit.clone()));
             if let Some(editing) = &mut self.editing {
@@ -680,14 +695,17 @@ impl Gui {
                 (editing.draft, editing.drafted) = (None, false);
             }
             // `share` below must already see the edit.
-            if let Some(c) = self.status.clips.iter_mut().find(|c| c.id == id) {
+            self.change_file(&id, |c| {
                 (c.edit, c.draft, c.link, c.remote_id) = (edit, None, None, None);
-            }
+            });
+        }
+        if changed || apart {
+            self.save_both(&id);
             self.show_edit_state();
         }
         if how == "share" {
-            self.share(&id);
-        } else if changed {
+            self.share_file(&id);
+        } else if changed || apart {
             self.toast("ok", tr!("Saved. The original stays unchanged."), None);
         }
     }
@@ -708,7 +726,7 @@ impl Gui {
         }
     }
 
-    fn save_draft(&mut self) {
+    pub(super) fn save_draft(&mut self) {
         let Some(live) = self.live() else { return };
         let Some(editing) = &mut self.editing else {
             return;
@@ -721,9 +739,7 @@ impl Gui {
         editing.drafted = true;
         let id = editing.id.clone();
         // Reopening before the engine answers must find the same state.
-        if let Some(c) = self.status.clips.iter_mut().find(|c| c.id == id) {
-            c.draft.clone_from(&draft);
-        }
+        self.change_file(&id, |c| c.draft.clone_from(&draft));
         self.patch(&id, ClipPatch::Draft(draft));
     }
 }

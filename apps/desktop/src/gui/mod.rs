@@ -15,9 +15,12 @@ mod lang;
 mod limiter;
 mod marks;
 mod overlay;
+mod pair;
 mod player;
 mod presence;
+mod region;
 mod report;
+mod second;
 mod settings;
 mod shelf;
 mod sound;
@@ -50,6 +53,7 @@ use medalcraft_platform::{
     instance::{self, Pressed, Request, Start},
     overlay::Overlay,
 };
+use pair::{Copied, Copy};
 use player::{Signal, Viewer};
 use shelf::{Query, Sort};
 use slint::{
@@ -303,6 +307,7 @@ struct Gui {
     /// The steps of the first start are still ahead.
     first_run: bool,
     displays: usize,
+    second: second::Second,
 
     status: EngineStatus,
     /// Only the tray icon is left; the views are not refreshed.
@@ -483,12 +488,8 @@ impl Gui {
 
     fn clip(&self, id: &str) -> Option<ClipRecord> {
         let status = self.latest();
-        status
-            .clips
-            .iter()
-            .chain(&status.trash)
-            .find(|c| c.id == id)
-            .cloned()
+        let mut all = status.clips.iter().chain(&status.trash);
+        all.find_map(|c| c.file(id)).cloned()
     }
 
     fn is_picture(&self, id: &str) -> bool {
@@ -496,7 +497,7 @@ impl Gui {
             .is_some_and(|c| c.kind == ClipKind::Screenshot)
     }
 
-    /// The clips behind these ids.
+    /// The clips behind these ids of cards.
     fn picked<'a>(
         &'a self,
         ids: impl IntoIterator<Item = &'a String>,
@@ -514,27 +515,34 @@ impl Gui {
         self.settings.cloud.enabled && self.status.cloud.available && self.status.cloud.signed_in
     }
 
-    fn primary_text(&self, c: &ClipRecord) -> &'static str {
+    /// `other`: the clip has another picture, which is not copied together with this one.
+    fn primary_text(&self, c: &ClipRecord, other: bool) -> &'static str {
         if c.kind == ClipKind::Screenshot {
             tr!("Copy picture")
         } else if (ONLINE && c.link.is_some()) || (self.cloud_ready() && c.remote_id.is_some()) {
             tr!("Copy link")
         } else if self.cloud_ready() {
             tr!("Upload and copy link")
+        } else if c.second.is_some() && !other {
+            tr!("Copy both files")
+        } else if other && c.pair.as_ref().is_some_and(|p| p.second) {
+            tr!("Copy the second screen")
+        } else if other {
+            tr!("Copy the game")
         } else {
             tr!("Copy file")
         }
     }
 
     fn item(&self, c: &ClipRecord, trashed: bool) -> (ClipItem, Option<PathBuf>) {
-        let upload = self
-            .status
-            .cloud
-            .uploads
-            .iter()
-            .rev()
-            .find(|u| u.clip_id == c.id);
-        let render = self.status.renders.iter().find(|r| r.clip_id == c.id);
+        // Work on any of the two files is work on the clip.
+        let mut uploads = self.status.cloud.uploads.iter().rev();
+        let upload = uploads
+            .clone()
+            .find(|u| u.is_active() && c.file(&u.clip_id).is_some())
+            .or_else(|| uploads.find(|u| c.file(&u.clip_id).is_some()));
+        let mut renders = self.status.renders.iter();
+        let render = renders.find(|r| c.file(&r.clip_id).is_some());
         let (status, status_text, progress) = if let Some(r) = render {
             (
                 "busy",
@@ -582,16 +590,17 @@ impl Gui {
                 ClipKind::Screenshot => "screenshot",
             }
             .into(),
-            size: text::human_size(c.size_bytes).into(),
+            size: text::human_size(c.bytes()).into(),
             favorite: c.favorite,
-            edited: c.edit.is_some(),
-            draft: c.draft.is_some(),
+            edited: c.files().any(|f| f.edit.is_some()),
+            draft: c.files().any(|f| f.draft.is_some()),
+            paired: c.second.is_some(),
             selected: self.selected.contains(&c.id),
             trashed,
             status: status.into(),
             status_text: status_text.into(),
             progress,
-            primary: self.primary_text(c).into(),
+            primary: self.primary_text(c, false).into(),
             ..ClipItem::default()
         };
         (item, c.thumbnail.clone())
@@ -668,6 +677,7 @@ impl Gui {
         self.follow_test(&s);
         self.follow_keys(&s);
         self.follow_marks(&s);
+        self.show_second_status(&s);
 
         let old = std::mem::replace(&mut self.status, s);
         self.refresh_status();
@@ -732,9 +742,9 @@ impl Gui {
         lib.set_count_all(s.clips.len() as i32);
         lib.set_count_recordings(count(&|c| c.kind == ClipKind::Recording) as i32);
         lib.set_count_screenshots(count(&|c| c.kind == ClipKind::Screenshot) as i32);
-        lib.set_count_drafts(count(&|c| c.draft.is_some()) as i32);
+        lib.set_count_drafts(count(&|c| c.files().any(|f| f.draft.is_some())) as i32);
         lib.set_count_favorites(count(&|c| c.favorite) as i32);
-        lib.set_count_uploaded(count(&|c| c.remote_id.is_some()) as i32);
+        lib.set_count_uploaded(count(&|c| c.files().any(|f| f.remote_id.is_some())) as i32);
         lib.set_count_trash(s.trash.len() as i32);
         lib.set_albums(model(
             s.albums
@@ -760,7 +770,7 @@ impl Gui {
 
         let q = &self.query;
         self.shown = shelf::select(&s.clips, &s.trash, q, now.date_naive());
-        let size: u64 = self.shown.iter().map(|c| c.size_bytes).sum();
+        let size: u64 = self.shown.iter().map(ClipRecord::bytes).sum();
         lib.set_section(q.section.as_str().into());
         lib.set_section_title(
             match q.section.as_str() {
@@ -956,7 +966,8 @@ impl Gui {
         if place.view != "clip" && (place.view != "editor" || place.clip.is_empty()) {
             return;
         }
-        let Some(c) = self.status.clips.iter().find(|c| c.id == place.clip) else {
+        let mut cards = self.status.clips.iter();
+        let Some(card) = cards.find(|c| c.file(&place.clip).is_some()).cloned() else {
             if self.status.library_ready {
                 self.viewer.close();
                 self.editing = None;
@@ -969,7 +980,18 @@ impl Gui {
             }
             return;
         };
-        let (item, _) = self.item(c, false);
+        let c = card.file(&place.clip).unwrap_or(&card);
+        let mut item = self.item(&card, false).0;
+        if item.paired {
+            // The name and the work are those of the card, the rest of the viewed file.
+            let alone = ClipRecord {
+                second: None,
+                ..c.clone()
+            };
+            let own = self.item(&alone, false).0;
+            item.primary = self.primary_text(c, true).into();
+            (item.id, item.size, item.duration) = (own.id, own.size, own.duration);
+        }
         self.show_marks();
         let edit = self.ui.global::<Edit>();
         edit.set_title(item.title.clone());
@@ -1016,6 +1038,7 @@ impl Gui {
                 })
                 .collect(),
         ));
+        player.set_screen(i32::from(c.id != card.id));
         player.set_clip(item);
     }
 
@@ -1029,6 +1052,7 @@ impl Gui {
         self.show_encoder();
         self.show_step();
         self.show_questions();
+        self.show_second();
         self.show_edit_state();
         self.show_people(self.ui.global::<Friends>().get_fresh());
         self.refresh_library();
@@ -1076,6 +1100,7 @@ impl Gui {
         if self.place().view == "settings" {
             self.forget_microphone();
             self.ui.global::<Form>().set_programs_state("idle".into());
+            self.forget_previews();
         }
         self.keep_draft();
         self.editing = None;
@@ -1186,7 +1211,7 @@ impl Gui {
                     height: p.height() as usize,
                     bytes: p.as_bytes().into(),
                 };
-                if g.clipboard(|c| c.set_image(data)) {
+                if g.clipboard("picture", |c| c.set_image(data)) {
                     g.toast("ok", tr!("Picture copied. Paste it with Ctrl+V."), None);
                 }
             });
@@ -1273,7 +1298,7 @@ impl Gui {
             kind: kind.into(),
             clip: clip.map(|c| c.id.clone()).unwrap_or_default().into(),
             picture: clip.is_some_and(|c| c.kind == ClipKind::Screenshot),
-            primary: clip.map_or("", |c| self.primary_text(c)).into(),
+            primary: clip.map_or("", |c| self.primary_text(c, false)).into(),
             report,
             retry: false,
         });
@@ -1331,9 +1356,27 @@ impl Gui {
                 self.toast("ok", &text, None);
                 self.notice("ok", &text, &c.id);
             }
-            EngineEvent::FileReady { path, .. } => self.copy_file(&path),
+            EngineEvent::FileReady { clip_id, path } => {
+                let what = Copied::of(self.card(&clip_id).as_ref(), &clip_id);
+                self.copied(&[path], what);
+            }
+            EngineEvent::BothReady { game, second, .. } => {
+                self.copied(&[game, second], Copied::Both);
+            }
+            EngineEvent::FilmReady { path, .. } => self.copied(&[path], Copied::Film),
+            EngineEvent::SecondMissing(why) => {
+                let why = text::no_second(&why);
+                let text = tr!("The second screen is not recorded: {why}. The game is.", why = why);
+                self.toast("info", &text, None);
+                self.notice("info", &text, "");
+            }
+            EngineEvent::SecondNotSaved(m) => {
+                self.signal_sound(Sound::Failed);
+                let why = text::translate(&m);
+                self.unsaved(tr!("The game is saved, but the second screen is not: {why}", why = why));
+            }
             EngineEvent::LinkReady { clip_id, url } => {
-                if self.clipboard(|c| c.set_text(url)) {
+                if self.clipboard(&url, |c| c.set_text(&url)) {
                     self.toast("ok", tr!("Link copied. Paste it in a chat."), None);
                     if let Some(c) = self.clip(&clip_id) {
                         self.notice("ok", &tr!("Link ready: {title}", title = c.title), &clip_id);
@@ -1463,10 +1506,16 @@ impl Gui {
     }
 
     /// The clipboard object stays alive: on Linux it serves the copied data.
+    /// Trials must not take the clipboard from the person at the computer: with
+    /// `MEDALCRAFT_TEST_CLIPBOARD` they write `what` to that file instead.
     fn clipboard(
         &mut self,
+        what: &str,
         f: impl FnOnce(&mut arboard::Clipboard) -> Result<(), arboard::Error>,
     ) -> bool {
+        if let Some(file) = std::env::var_os("MEDALCRAFT_TEST_CLIPBOARD") {
+            return std::fs::write(file, what).is_ok();
+        }
         if self.clipboard.is_none() {
             self.clipboard = arboard::Clipboard::new().ok();
         }
@@ -1478,16 +1527,6 @@ impl Gui {
             self.toast("error", &tr!("Not copied: {why}", why = e), None);
         }
         result.is_ok()
-    }
-
-    fn copy_file(&mut self, path: &Path) {
-        if self.clipboard(|c| c.set().file_list(&[path])) {
-            self.toast(
-                "ok",
-                tr!("File copied. Paste it in a chat with Ctrl+V."),
-                None,
-            );
-        }
     }
 
     // ---- actions ----------------------------------------------------------------------
@@ -1506,6 +1545,10 @@ impl Gui {
         } else {
             tracing::debug!(action, "action");
         }
+        // What concerns the clip as a whole goes by its card, also when the second picture
+        // is on the screen.
+        let card = self.card(id);
+        let whole = card.as_ref().map_or(id, |c| c.id.as_str()).to_owned();
         match action {
             "open" if clip.is_some() => self.go(Place::new("clip", id)),
             "edit"
@@ -1516,6 +1559,21 @@ impl Gui {
                 self.go(Place::new("editor", id))
             }
             "primary" => self.share(id),
+            "copy-viewed" => self.share_file(id),
+            "show-game" => self.show_screen(false),
+            "show-second" => self.show_screen(true),
+            "copy-both" => {
+                if let Some(card) = card {
+                    self.copy_both(&card);
+                }
+            }
+            "copy-game" => self.prepare_one(card.as_ref()),
+            "copy-second" => self.prepare_one(card.and_then(|c| c.second).as_deref()),
+            "film-corner" | "film-side" | "film-stacked" => {
+                if let (Some(card), Some(layout)) = (card, pair::layout(action)) {
+                    self.copy_film(&card, layout);
+                }
+            }
             "fit" => self.ask_about_size(id),
             "frame" => self.save_frame(),
             "gif" => self.ask_about_gif(),
@@ -1534,13 +1592,13 @@ impl Gui {
             }
             "favorite" => {
                 if let Some(c) = clip {
-                    self.patch(id, ClipPatch::Favorite(!c.favorite));
+                    self.patch(&whole, ClipPatch::Favorite(!c.favorite));
                 }
             }
             "trash" => {
-                self.trash(vec![id.into()]);
+                self.trash(vec![whole]);
             }
-            "restore" => self.send(Command::RestoreClips(vec![id.into()])),
+            "restore" => self.send(Command::RestoreClips(vec![whole])),
             "retry" => self.send(Command::RetryClip),
             "reveal" => {
                 if let Some(c) = clip {
@@ -1553,7 +1611,7 @@ impl Gui {
                 }
             }
             "newer" | "older" => {
-                let i = self.shown.iter().position(|c| c.id == id);
+                let i = self.shown.iter().position(|c| c.id == whole);
                 let next = i.and_then(|i| {
                     if action == "newer" {
                         i.checked_sub(1)
@@ -1571,11 +1629,11 @@ impl Gui {
                 }
             }
             "rename" => {
-                if let Some(c) = clip {
-                    self.dialog("rename", vec![id.into()], &c.title, "");
+                if let Some(c) = card {
+                    self.dialog("rename", vec![whole], &c.title, "");
                 }
             }
-            "albums" => self.album_dialog(vec![id.into()]),
+            "albums" => self.album_dialog(vec![whole]),
             "new-album" => {
                 let subject = if self.ui.global::<App>().get_dialog() == "albums" {
                     self.subject.clone()
@@ -1594,12 +1652,12 @@ impl Gui {
                 }
             }
             "purge" => {
-                if let Some(c) = clip {
+                if let Some(c) = card {
                     let text = tr!(
                         "“{title}” will be deleted from the disk. This cannot be undone.",
                         title = c.title
                     );
-                    self.dialog("purge", vec![id.into()], "", &text);
+                    self.dialog("purge", vec![whole], "", &text);
                 }
             }
             "quit" => self.quit(),
@@ -1614,7 +1672,30 @@ impl Gui {
         }
     }
 
+    /// The main button of a card.
     fn share(&mut self, id: &str) {
+        let Some(card) = self.card(id) else { return };
+        let link = (ONLINE && card.link.is_some()) || self.cloud_ready();
+        match pair::copy(&card, id, false) {
+            // A link leads to one file.
+            Copy::Both(id) if link => self.share_file(&id),
+            Copy::Both(_) => self.copy_both(&card),
+            Copy::One(id) => self.share_file(&id),
+        }
+    }
+
+    /// This file as it is on the disk, whatever a link could do.
+    fn prepare_one(&mut self, clip: Option<&ClipRecord>) {
+        let Some(c) = clip else { return };
+        if c.edit.is_some() {
+            let text = tr!("Preparing the file. It is copied by itself.");
+            self.toast("info", text, None);
+        }
+        self.send(Command::PrepareFile(c.id.clone()));
+    }
+
+    /// One file: a picture, a link or the clip that is on the screen.
+    fn share_file(&mut self, id: &str) {
         let Some(c) = self.clip(id) else { return };
         if c.kind == ClipKind::Screenshot {
             Self::copy_picture(c.path);
@@ -1630,14 +1711,7 @@ impl Gui {
             }
             self.send(Command::ShareClip(id.into()));
         } else {
-            if c.edit.is_some() {
-                self.toast(
-                    "info",
-                    tr!("Preparing the file. It is copied by itself."),
-                    None,
-                );
-            }
-            self.send(Command::PrepareFile(id.into()));
+            self.prepare_one(Some(&c));
         }
     }
 
@@ -1645,7 +1719,11 @@ impl Gui {
         if ids.is_empty() {
             return;
         }
-        if self.place().view == "clip" && self.place().clip == ids[0] {
+        if self.place().view == "clip"
+            && self
+                .card(&self.place().clip)
+                .is_some_and(|c| c.id == ids[0])
+        {
             // Windows does not move a file that a decoder still reads.
             self.viewer.close();
         }
@@ -1938,6 +2016,16 @@ impl Gui {
                 "z" if editing && !shift => self.travel_edits(-1),
                 "y" | "z" if editing => self.travel_edits(1),
                 "s" if editing => self.finish_edit("save"),
+                // The picture that is on the screen; a card means both.
+                "c" if editing => self.finish_edit("share"),
+                "c" if opened => self.share_file(&place.clip),
+                "c" if place.view == "library" && self.query.section != "trash" => {
+                    let focused = self.ui.global::<Lib>().get_focused();
+                    if focused.is_empty() {
+                        return false;
+                    }
+                    self.share(&focused);
+                }
                 "a" if place.view == "library" && self.query.section != "trash" => {
                     self.selected = self.shown.iter().map(|c| c.id.clone()).collect();
                     self.refresh_library();
@@ -2019,6 +2107,10 @@ impl Gui {
                 }
                 "f" if !editing => app.set_fullscreen(!app.get_fullscreen()),
                 "e" if !editing => self.act("edit", &place.clip),
+                "v" => {
+                    let second = self.ui.global::<crate::gui::Player>().get_screen() == 1;
+                    self.show_screen(!second);
+                }
                 "s" => self.save_frame(),
                 "g" => self.ask_about_gif(),
                 "n" => return self.jump_to_mark(1),
@@ -2210,6 +2302,7 @@ fn connect(ui: &MainWindow) {
     fit::connect(ui);
     gif::connect(ui);
     marks::connect(ui);
+    second::connect(ui);
     settings::connect(ui);
     account::connect(ui);
     friends::connect(ui);
@@ -2401,6 +2494,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         crashed: ended.is_some_and(|e| e.is_crash()),
         first_run: false,
         displays: 1,
+        second: second::Second::default(),
         status: EngineStatus {
             settings: settings.clone(),
             ..EngineStatus::default()

@@ -2,43 +2,12 @@ import { ScrollView } from "std-widgets.slint";
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Form, Report, SpaceRow } from "state.slint";
-import { Txt, Icon, Press, Btn, Slide, Seg, Select, PlacePicker, IconBtn, Switch, Field, Row, Head, Note } from "widgets.slint";
+import { Txt, Icon, Press, Btn, Seg, Select, PlacePicker, IconBtn, Switch, Field, Row, Head, Note } from "widgets.slint";
 import { SideItem } from "library.slint";
+import { Amount, GameRow, ProgramPicker } from "rows.slint";
+import { SecondSection } from "second.slint";
 import { AccountSection } from "account.slint";
 import { ReportSection, ReportPreview } from "report.slint";
-
-component Amount inherits Rectangle {
-    in property <float> minimum;
-    in property <float> maximum;
-    in property <float> step: 1;
-    in property <string> unit;
-    in property <string> label;
-    in-out property <int> value;
-    width: 300px;
-    HorizontalLayout {
-        spacing: 14px;
-        VerticalLayout {
-            alignment: center;
-            Slide {
-                label: root.label;
-                minimum: root.minimum;
-                maximum: root.maximum;
-                step: root.step;
-                value: root.value;
-                moved(v) => {
-                    root.value = v;
-                    Form.changed();
-                }
-            }
-        }
-        Txt {
-            text: root.value + " " + root.unit;
-            width: 72px;
-            horizontal-alignment: right;
-            color: T.tx2;
-        }
-    }
-}
 
 export component HotkeyBox inherits Rectangle {
     in property <string> label;
@@ -249,34 +218,6 @@ component SpaceLine inherits Rectangle {
     }
 }
 
-component GameRow inherits Rectangle {
-    in property <string> name;
-    in property <string> action;
-    callback clicked();
-    height: 48px;
-    HorizontalLayout {
-        spacing: 24px;
-        Txt {
-            text: root.name;
-            horizontal-stretch: 1;
-        }
-        VerticalLayout {
-            alignment: center;
-            Btn {
-                small: true;
-                text: root.action;
-                label: root.action + ": " + root.name;
-                clicked => { root.clicked(); }
-            }
-        }
-    }
-    Rectangle {
-        y: parent.height - 1px;
-        height: 1px;
-        background: T.line;
-    }
-}
-
 component UnsureRow inherits Rectangle {
     in property <string> name;
     callback answered(string);
@@ -314,45 +255,6 @@ component UnsureRow inherits Rectangle {
     }
 }
 
-// Programs that run now, to pick one of them.
-component ProgramPicker inherits VerticalLayout {
-    in property <string> empty;
-    callback picked(string);
-    spacing: 8px;
-    HorizontalLayout {
-        alignment: start;
-        Btn {
-            text: Form.programs-state == "idle" ? @tr("Add a running program") : Form.programs-state == "loading" ? @tr("Searching…") : @tr("Hide the list");
-            icon: Form.programs-state == "ready" ? Icons.x : Icons.plus;
-            enabled: Form.programs-state != "loading";
-            clicked => {
-                if (Form.programs-state == "ready") {
-                    Form.close-programs();
-                } else {
-                    Form.find-programs();
-                }
-            }
-        }
-    }
-    if Form.programs-state == "ready": Rectangle {
-        background: T.card;
-        border-radius: T.r2;
-        border-width: 1px;
-        border-color: T.line;
-        VerticalLayout {
-            padding: 12px;
-            padding-left: 16px;
-            padding-right: 16px;
-            if Form.programs.length == 0: Note { text: root.empty; }
-            for name in Form.programs: GameRow {
-                name: name;
-                action: @tr("Add");
-                clicked => { root.picked(name); }
-            }
-        }
-    }
-}
-
 component SectionItem inherits SideItem {
     in property <string> section;
     active: Form.section == root.section;
@@ -372,6 +274,7 @@ export component SettingsPanel inherits Rectangle {
         }
         for s in [
             { id: "record", text: @tr("Recording"), icon: Icons.video },
+            { id: "second", text: @tr("Second screen"), icon: Icons.monitor },
             { id: "games", text: @tr("Games"), icon: Icons.gamepad-2 },
             { id: "audio", text: @tr("Audio"), icon: Icons.mic },
             { id: "keys", text: @tr("Shortcuts and length"), icon: Icons.keyboard },
@@ -435,7 +338,7 @@ export component SettingsView inherits Rectangle {
             padding-bottom: 36px;
             alignment: start;
             Txt {
-                text: Form.section == "record" ? @tr("Recording") : Form.section == "games" ? @tr("Games") : Form.section == "audio" ? @tr("Audio") : Form.section == "keys" ? @tr("Shortcuts and length") : Form.section == "storage" ? @tr("Storage") : Form.section == "drive" ? "Google Drive" : Form.section == "account" ? @tr("Community") : Form.section == "look" ? @tr("App") : Form.section == "help" ? @tr("Report a problem") : @tr("Diagnostics");
+                text: Form.section == "record" ? @tr("Recording") : Form.section == "second" ? @tr("Second screen") : Form.section == "games" ? @tr("Games") : Form.section == "audio" ? @tr("Audio") : Form.section == "keys" ? @tr("Shortcuts and length") : Form.section == "storage" ? @tr("Storage") : Form.section == "drive" ? "Google Drive" : Form.section == "account" ? @tr("Community") : Form.section == "look" ? @tr("App") : Form.section == "help" ? @tr("Report a problem") : @tr("Diagnostics");
                 font-size: 22px;
                 font-weight: 600;
                 height: 36px;
@@ -545,6 +448,7 @@ export component SettingsView inherits Rectangle {
                     }
                 }
             }
+            if Form.section == "second": SecondSection { }
             if Form.section == "games": VerticalLayout {
                 spacing: 8px;
                 Note { text: @tr("MedalCraft recognizes most games by itself. Changes on this page work at once."); }
@@ -772,6 +676,28 @@ export component SettingsView inherits Rectangle {
                         assigned: Form.clip-key;
                         command: Form.clip-command;
                         value <=> Form.hotkey;
+                    }
+                }
+                if Form.second-used || Form.game-only-hotkey != "": Row {
+                    title: @tr("Save only the game");
+                    text: Form.keys-by == "nobody" ? Form.game-only-command : @tr("Leaves out the second screen, whatever “Save clip” saves.");
+                    Keys {
+                        label: @tr("Shortcut for saving only the game");
+                        optional: true;
+                        assigned: Form.game-only-key;
+                        command: Form.game-only-command;
+                        value <=> Form.game-only-hotkey;
+                    }
+                }
+                if Form.second-used || Form.second-only-hotkey != "": Row {
+                    title: @tr("Save only the second screen");
+                    text: Form.keys-by == "nobody" ? Form.second-only-command : @tr("Leaves out the game, whatever “Save clip” saves.");
+                    Keys {
+                        label: @tr("Shortcut for saving only the second screen");
+                        optional: true;
+                        assigned: Form.second-only-key;
+                        command: Form.second-only-command;
+                        value <=> Form.second-only-hotkey;
                     }
                 }
                 Row {

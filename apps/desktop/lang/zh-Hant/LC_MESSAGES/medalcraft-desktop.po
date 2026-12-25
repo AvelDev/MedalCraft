@@ -1308,3 +1308,301 @@ msgstr "第 {step} 步，共 {all} 步"
 
 msgid "Start a game. {hotkey} saves its last moments."
 msgstr "啟動一個遊戲。按 {hotkey} 儲存剛才的時刻。"
+
+msgid "Second screen: {}"
+msgstr "第二螢幕：{}"
+
+msgid "Both screens"
+msgstr "兩個螢幕"
+
+msgid "Save the same start, end and speed in both files."
+msgstr "在兩個檔案中儲存相同的開頭、結尾和速度。"
+
+msgid "The same start, end and speed on both screens"
+msgstr "兩個螢幕使用相同的開頭、結尾和速度"
+
+msgid "Two screens"
+msgstr "兩個螢幕"
+
+msgid "Copy both files"
+msgstr "複製兩個檔案"
+
+msgid "Copy only the game"
+msgstr "只複製遊戲"
+
+msgid "Copy only the second screen"
+msgstr "只複製第二螢幕"
+
+msgid "Copy one film: second screen in the corner"
+msgstr "複製成一部影片：第二螢幕在角落"
+
+msgid "Copy one film: side by side"
+msgstr "複製成一部影片：左右並排"
+
+msgid "Copy one film: one above the other"
+msgstr "複製成一部影片：上下排列"
+
+msgid "Copy the game with a size limit"
+msgstr "限制大小後複製遊戲"
+
+msgid "Picture, V switches"
+msgstr "畫面，按 V 切換"
+
+msgid "Second screen"
+msgstr "第二螢幕"
+
+msgid "Copy in another way"
+msgstr "用其他方式複製"
+
+msgid "Records something else next to the game, for example a stream or a conversation on another monitor. It goes to a separate file of the same length and with the same sound. In the library both files are one card."
+msgstr "在遊戲之外再錄製其他內容，例如另一台顯示器上的直播或聊天。它會存成單獨的檔案，長度和聲音都相同。在媒體庫中，兩個檔案顯示為一張卡片。"
+
+msgid "Not available here"
+msgstr "這裡無法使用"
+
+msgid "Choice for"
+msgstr "適用於"
+
+msgid "A game can have its own second picture, or none."
+msgstr "每個遊戲可以有自己的第二畫面，也可以沒有。"
+
+msgid "The game goes back to the choice for every game"
+msgstr "這個遊戲恢復使用所有遊戲的選擇"
+
+msgid "What to record"
+msgstr "錄製內容"
+
+msgid "Only the game is recorded."
+msgstr "只錄製遊戲。"
+
+msgid "Only the window of this program. When it is closed or minimized, nothing else is recorded in its place."
+msgstr "只錄製這個程式的視窗。視窗關閉或最小化時，不會改錄其他內容。"
+
+msgid "Everything visible there is recorded, also private messages and notifications."
+msgstr "那裡顯示的一切都會被錄製，包括私人訊息和通知。"
+
+msgctxt "second"
+msgid "Nothing"
+msgstr "無"
+
+msgid "Program"
+msgstr "程式"
+
+msgid "Part of a screen"
+msgstr "螢幕的一部分"
+
+msgid "Now"
+msgstr "目前"
+
+msgid "Which monitor"
+msgstr "哪一台顯示器"
+
+msgid "Only one monitor is connected. While the game fills it, there is no second picture, because it would be the same."
+msgstr "只連接了一台顯示器。遊戲佔滿螢幕時沒有第二畫面，因為兩者會一樣。"
+
+msgid "Part of the screen"
+msgstr "螢幕的一部分"
+
+msgid "Not chosen yet. The monitor is shown in full size and you draw a rectangle on it."
+msgstr "尚未選擇。顯示器會以完整大小顯示，你在上面畫一個矩形。"
+
+msgid "Draw the part"
+msgstr "畫出區域"
+
+msgid "Draw again"
+msgstr "重新畫"
+
+msgid "Not chosen yet."
+msgstr "尚未選擇。"
+
+msgid "Choose a program"
+msgstr "選擇程式"
+
+msgid "Choose another program"
+msgstr "選擇其他程式"
+
+msgid "No new programs were found. Start the program and try again."
+msgstr "沒有找到新的程式。請啟動程式後再試一次。"
+
+msgid "Saving"
+msgstr "儲存"
+
+msgid "“Save clip” saves"
+msgstr "「儲存剪輯」會儲存"
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
+msgstr "只儲存遊戲和只儲存第二螢幕的快速鍵在「按鍵和長度」中。"
+
+msgctxt "save"
+msgid "Both"
+msgstr "兩者"
+
+msgctxt "save"
+msgid "Game"
+msgstr "遊戲"
+
+msgctxt "save"
+msgid "Second screen"
+msgstr "第二螢幕"
+
+msgid "Quality of the second screen"
+msgstr "第二螢幕的畫質"
+
+msgid "30 is enough for a stream or a chat and loads the graphics card less."
+msgstr "直播或聊天用 30 就夠了，顯示卡負擔也較小。"
+
+msgid "Another choice for one game"
+msgstr "為某個遊戲單獨選擇"
+
+msgid "For example no second picture in one game, or a different monitor."
+msgstr "例如某個遊戲不錄第二畫面，或使用另一台顯示器。"
+
+msgid "Add a game"
+msgstr "新增遊戲"
+
+msgid "Draw the part of the screen"
+msgstr "畫出螢幕區域"
+
+msgid "Draw a rectangle with the mouse"
+msgstr "用滑鼠畫一個矩形"
+
+msgid "Too small to record."
+msgstr "太小，無法錄製。"
+
+msgid "Drag inside to move it, drag a corner to resize it. Arrows move, Shift with arrows resizes."
+msgstr "拖曳內部可移動，拖曳邊角可調整大小。方向鍵移動，Shift 加方向鍵調整大小。"
+
+msgid "Use this part"
+msgstr "使用這個區域"
+
+msgid "Save only the game"
+msgstr "只儲存遊戲"
+
+msgid "Leaves out the second screen, whatever “Save clip” saves."
+msgstr "不含第二螢幕，不論「儲存剪輯」儲存什麼。"
+
+msgid "Shortcut for saving only the game"
+msgstr "只儲存遊戲的快速鍵"
+
+msgid "Save only the second screen"
+msgstr "只儲存第二螢幕"
+
+msgid "Leaves out the game, whatever “Save clip” saves."
+msgstr "不含遊戲，不論「儲存剪輯」儲存什麼。"
+
+msgid "Shortcut for saving only the second screen"
+msgstr "只儲存第二螢幕的快速鍵"
+
+msgid "Copy the second screen"
+msgstr "複製第二螢幕"
+
+msgid "Copy the game"
+msgstr "複製遊戲"
+
+msgid "The second screen is not recorded: {why}. The game is."
+msgstr "第二螢幕未在錄製：{why}。遊戲正在錄製。"
+
+msgid "The game is saved, but the second screen is not: {why}"
+msgstr "遊戲已儲存，但第二螢幕沒有：{why}"
+
+msgid "The second screen is not recorded"
+msgstr "第二螢幕未在錄製"
+
+msgid "Second screen not saved"
+msgstr "第二螢幕未儲存"
+
+msgid "Copied the clip with the game. Paste it in a chat with Ctrl+V."
+msgstr "已複製遊戲剪輯。按 Ctrl+V 貼到聊天中。"
+
+msgid "Copied the clip with the second screen. Paste it in a chat with Ctrl+V."
+msgstr "已複製第二螢幕剪輯。按 Ctrl+V 貼到聊天中。"
+
+msgid "Copied both files: the game and the second screen. Paste them with Ctrl+V."
+msgstr "已複製兩個檔案：遊戲和第二螢幕。按 Ctrl+V 貼上。"
+
+msgid "Copied one film with both screens. Paste it in a chat with Ctrl+V."
+msgstr "已複製包含兩個螢幕的影片。按 Ctrl+V 貼到聊天中。"
+
+msgid "Preparing the files. They are copied by themselves."
+msgstr "正在準備檔案，完成後會自動複製。"
+
+msgid "Preparing the film. It is copied by itself."
+msgstr "正在準備影片，完成後會自動複製。"
+
+msgid "Choose the program for the second screen first."
+msgstr "請先為第二螢幕選擇程式。"
+
+msgid "Draw the part of the screen that is to be recorded first."
+msgstr "請先畫出要錄製的螢幕區域。"
+
+msgid "Choose the monitor for the second screen first."
+msgstr "請先為第二螢幕選擇顯示器。"
+
+msgid "Monitor {number}"
+msgstr "顯示器 {number}"
+
+msgid "{size} pixels, {left} from the left and {top} from the top"
+msgstr "{size} 像素，距左側 {left}，距頂端 {top}"
+
+msgid "Under Wayland the system does not let the app record a second screen. It works in an X11 session."
+msgstr "在 Wayland 下，系統不允許應用程式錄製第二螢幕。在 X11 工作階段中可以使用。"
+
+msgid "Every game"
+msgstr "所有遊戲"
+
+msgid "The chosen monitor"
+msgstr "所選顯示器"
+
+msgid "Not connected"
+msgstr "未連接"
+
+msgid "Waits for the recording of a game."
+msgstr "等待開始錄製遊戲。"
+
+msgid "This monitor is not connected."
+msgstr "這台顯示器未連接。"
+
+msgid "The screen cannot be shown: {why}"
+msgstr "無法顯示螢幕：{why}"
+
+msgid "The shortcut for saving only the game does not work: {why}"
+msgstr "只儲存遊戲的快速鍵無法使用：{why}"
+
+msgid "The shortcut for saving only the second screen does not work: {why}"
+msgstr "只儲存第二螢幕的快速鍵無法使用：{why}"
+
+msgid "starting…"
+msgstr "正在啟動…"
+
+msgid "recorded next to the game"
+msgstr "正與遊戲一起錄製"
+
+msgid "the chosen monitor is not connected"
+msgstr "所選顯示器未連接"
+
+msgid "the chosen program has no open window"
+msgstr "所選程式沒有開啟的視窗"
+
+msgid "the window of the chosen program is minimized"
+msgstr "所選程式的視窗已最小化"
+
+msgid "the chosen part no longer fits on the monitor; draw it again"
+msgstr "所選區域已超出顯示器，請重新畫"
+
+msgid "the game is on the chosen screen, so both pictures would be the same"
+msgstr "遊戲就在所選螢幕上，兩個畫面會一樣"
+
+msgid "the graphics card cannot record another picture at the same time"
+msgstr "顯示卡無法同時再錄製一個畫面"
+
+msgid "this system does not allow it"
+msgstr "這個系統不允許"
+
+msgid "The second screen is no longer recorded: {why}"
+msgstr "第二螢幕已停止錄製：{why}"
+
+msgid "There is nothing from the second screen to save."
+msgstr "第二螢幕沒有可儲存的內容。"
+
+msgid "There is nothing from the second screen, so the game was saved."
+msgstr "第二螢幕沒有內容，因此儲存了遊戲。"

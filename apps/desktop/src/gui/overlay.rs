@@ -93,6 +93,12 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
             )
         },
         E::SaveFailed(_) => bad(tr!("Clip not saved")),
+        E::SecondMissing(why) => say(
+            Tone::Bad,
+            tr!("The second screen is not recorded"),
+            &text::no_second(why),
+        ),
+        E::SecondNotSaved(_) => bad(tr!("Second screen not saved")),
         E::RecordingStarted => {
             let mut m = say(
                 Tone::Recording,
@@ -193,7 +199,7 @@ impl Gui {
 mod tests {
     use super::*;
     use medalcraft_core::library::ClipRecord;
-    use medalcraft_engine::EngineState;
+    use medalcraft_engine::{EngineState, NoSecond};
 
     fn started(whole_screen: bool) -> EngineEvent {
         EngineEvent::CaptureStarted {
@@ -271,6 +277,13 @@ mod tests {
         assert!(saved.picture.is_some());
         let lost = EngineEvent::RecordingStopped(StopReason::LowSpace);
         assert_eq!(message(&lost, &now).unwrap().tone, Tone::Bad);
+        // The game goes on without the second picture, so its loss must be said.
+        let closed = EngineEvent::SecondMissing(NoSecond::Window);
+        let closed = message(&closed, &now).unwrap();
+        assert_eq!(closed.tone, Tone::Bad);
+        assert_eq!(closed.detail, text::no_second(&NoSecond::Window));
+        let half = EngineEvent::SecondNotSaved("disk".into());
+        assert_eq!(message(&half, &now).unwrap().tone, Tone::Bad);
         assert_eq!(message(&EngineEvent::Warning("x".into()), &now), None);
         assert_eq!(message(&EngineEvent::CaptureStopped, &now), None);
     }

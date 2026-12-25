@@ -22,6 +22,8 @@ export struct ClipItem {
     status-text: string,
     // 0..1 while rendering or uploading, otherwise -1
     progress: float,
+    // Has a second picture in its own file
+    paired: bool,
     primary: string,
     heading: string,
     heading-game: string,
@@ -149,6 +151,9 @@ export global App {
     // Why it counts as a game
     in property <string> game-why;
     in property <string> pipeline;
+    // What happens with the second picture; empty = nothing is chosen
+    in property <string> second;
+    in property <bool> second-missing;
     in property <string> hotkey;
     // Long recording: its time and size
     in property <bool> recording;
@@ -295,6 +300,8 @@ export global Lib {
 
 export global Player {
     in property <ClipItem> clip;
+    // Of a clip with two pictures: 0 game, 1 second screen
+    in-out property <int> screen;
     in property <[Detail]> details;
     in property <image> frame;
     in property <bool> has-frame;
@@ -324,6 +331,8 @@ export global Edit {
     in property <bool> can-redo;
     in property <string> summary;
     in property <string> share-text;
+    // Saving gives the other picture of the pair the same start, end and speed.
+    in-out property <bool> both: true;
     in-out property <string> tool: "trim";
 
     in-out property <float> start;
@@ -390,6 +399,17 @@ export struct Share {
     part: float,
 }
 
+// A monitor to choose as the second picture
+export struct MonitorItem {
+    id: string,
+    name: string,
+    detail: string,
+    picture: image,
+    has-picture: bool,
+    selected: bool,
+    connected: bool,
+}
+
 export global Form {
     // windows | x11 | wayland
     in property <string> system: "windows";
@@ -415,6 +435,8 @@ export global Form {
     in-out property <string> recording-hotkey;
     in-out property <string> screenshot-hotkey;
     in-out property <string> mark-hotkey;
+    in-out property <string> game-only-hotkey;
+    in-out property <string> second-only-hotkey;
     // Who decides about the keys: application | asked | desktop | nobody
     in property <string> keys-by: "application";
     // Why some of them do not work, for keys of the application
@@ -427,11 +449,15 @@ export global Form {
     in property <string> recording-key;
     in property <string> screenshot-key;
     in property <string> mark-key;
+    in property <string> game-only-key;
+    in property <string> second-only-key;
     // For keys of the desktop: clip | recording | screenshot | mark
     in property <string> clip-command;
     in property <string> recording-command;
     in property <string> screenshot-command;
     in property <string> mark-command;
+    in property <string> game-only-command;
+    in property <string> second-only-command;
     callback copy-text(string);
     in-out property <int> game-audio;
     // What the system needs for the sound of the game alone
@@ -479,8 +505,12 @@ export global Form {
     // The user has not said yet whether these are games.
     in property <[string]> unsure-games;
     in property <[string]> programs;
+    // All of them, for the second picture
+    in property <[string]> running;
     // idle | loading | ready
     in property <string> programs-state: "idle";
+    // The list that is open; only one of them is.
+    in-out property <string> programs-for;
     callback find-programs();
     callback close-programs();
     // add | ignore | forget, or voice | no-voice for the programs for talking; program
@@ -490,6 +520,35 @@ export global Form {
     in-out property <bool> overlay;
     // Two rows of three, from the top left corner.
     in-out property <int> overlay-place;
+
+    // The second picture. 0 off, 1 monitor, 2 program, 3 region
+    in-out property <int> second-source;
+    in property <[MonitorItem]> second-monitors;
+    in property <bool> second-previews;
+    in property <string> second-program;
+    // Size and place of the region; empty = not drawn yet
+    in property <string> second-region;
+    // Who the choice is for: every game, then the games with their own
+    in property <[string]> second-scopes;
+    in-out property <int> second-scope;
+    in property <string> second-status;
+    in property <bool> second-problem;
+    // Something is chosen, at least for one game.
+    in property <bool> second-used;
+    // Why it does not work in this system
+    in property <string> second-unsupported;
+    in-out property <int> second-save;
+    in-out property <int> second-fps: 30;
+    in-out property <int> second-resolution: 1;
+    in-out property <int> second-bitrate: 6;
+    callback second-opened();
+    callback pick-second-source(int);
+    callback pick-second-monitor(string);
+    callback pick-second-program(string);
+    callback pick-second-scope(int);
+    callback add-second-game(string);
+    callback remove-second-game();
+    callback draw-region();
 
     in property <[string]> displays: ["0"];
     in property <[string]> microphones: [@tr("Off"), @tr("Default")];

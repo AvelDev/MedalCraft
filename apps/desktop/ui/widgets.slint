@@ -246,8 +246,9 @@ export component Menu inherits PopupWindow {
     in property <[MenuItem]> items;
     in property <length> max-list-height: 360px;
     in property <bool> by-key;
+    in property <length> long: 224px;
     callback picked(string);
-    width: 224px;
+    width: root.long;
     height: min(list.preferred-height, max-list-height) + 14px;
     close-policy: close-on-click-outside;
     Rectangle {
@@ -294,6 +295,7 @@ export component Dropdown inherits Press {
     in property <bool> active;
     in property <bool> framed;
     in property <bool> align-right;
+    in property <length> menu-width: 224px;
     horizontal-stretch: 0;
     callback picked(string);
     height: 36px;
@@ -336,6 +338,7 @@ export component Dropdown inherits Press {
         x: root.align-right ? root.width - self.width : 0px;
         y: root.height + 6px;
         items: root.items;
+        long: root.menu-width;
         by-key: root.by-key;
         picked(id) => {
             root.picked(id);

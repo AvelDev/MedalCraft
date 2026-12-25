@@ -224,6 +224,12 @@ impl Viewer {
         });
     }
 
+    /// Where a clip that is still loading begins.
+    pub fn start_at(&mut self, position: f64, play: bool) {
+        self.position = position;
+        self.autoplay = play;
+    }
+
     /// Show the first picture of a clip that is still loading, without playing it.
     pub fn hold(&mut self) {
         self.autoplay = false;
@@ -253,6 +259,8 @@ impl Viewer {
                     s.info = Some(info.clone());
                 }
                 self.edit = self.edit.clone().clamped(info.duration_ms);
+                let (from, to) = self.range();
+                self.position = self.position.clamp(from, to);
                 if self.autoplay {
                     self.play();
                 } else {

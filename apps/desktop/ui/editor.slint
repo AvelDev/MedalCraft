@@ -2,8 +2,8 @@ import { ScrollView } from "std-widgets.slint";
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Lib, Player, Edit, TextItem, VolumeItem, AudioLane } from "state.slint";
-import { Txt, Icon, Press, Btn, IconBtn, Slide, Seg, Field, Empty } from "widgets.slint";
-import { Stage, Volume } from "player.slint";
+import { Txt, Icon, Press, Btn, IconBtn, Slide, Seg, Switch, Field, Empty } from "widgets.slint";
+import { Stage, Volume, ScreenSwitch } from "player.slint";
 import { Marks, MarkFlags, MarkJumps, MarkClip } from "marks.slint";
 import { ClipCard } from "library.slint";
 
@@ -357,6 +357,30 @@ component Tools inherits Rectangle {
                         model: ["0" + Edit.point + "25×", "0" + Edit.point + "5×", "1×", "1" + Edit.point + "5×", "2×"];
                         index <=> Edit.speed;
                         picked => { Edit.commit(); }
+                    }
+                }
+                if Player.clip.paired: HorizontalLayout {
+                    spacing: 10px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        Txt {
+                            text: @tr("Both screens");
+                            font-weight: 500;
+                        }
+                        Txt {
+                            text: @tr("Save the same start, end and speed in both files.");
+                            font-size: 12.5px;
+                            color: T.tx2;
+                            wrap: word-wrap;
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Switch {
+                            label: @tr("The same start, end and speed on both screens");
+                            on <=> Edit.both;
+                        }
                     }
                 }
                 if Edit.duration > 10: Btn {
@@ -1327,6 +1351,8 @@ export component EditorView inherits Rectangle {
                 padding-left: 16px;
                 padding-right: 16px;
                 horizontal-stretch: 1;
+                if Player.clip.paired: ScreenSwitch { }
+                if Player.clip.paired: Rectangle { height: 8px; }
                 Preview {
                     vertical-stretch: 1;
                 }

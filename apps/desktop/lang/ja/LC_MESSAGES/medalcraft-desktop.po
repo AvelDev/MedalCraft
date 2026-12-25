@@ -1308,3 +1308,301 @@ msgstr "手順 {step}/{all}"
 
 msgid "Start a game. {hotkey} saves its last moments."
 msgstr "ゲームを始めてください。{hotkey} で直前の場面を保存できます。"
+
+msgid "Second screen: {}"
+msgstr "2 つ目の画面: {}"
+
+msgid "Both screens"
+msgstr "両方の画面"
+
+msgid "Save the same start, end and speed in both files."
+msgstr "両方のファイルに同じ開始、終了、速度を保存します。"
+
+msgid "The same start, end and speed on both screens"
+msgstr "両方の画面で同じ開始、終了、速度"
+
+msgid "Two screens"
+msgstr "2 画面"
+
+msgid "Copy both files"
+msgstr "両方のファイルをコピー"
+
+msgid "Copy only the game"
+msgstr "ゲームだけをコピー"
+
+msgid "Copy only the second screen"
+msgstr "2 つ目の画面だけをコピー"
+
+msgid "Copy one film: second screen in the corner"
+msgstr "1 本の動画でコピー: 2 つ目の画面を隅に"
+
+msgid "Copy one film: side by side"
+msgstr "1 本の動画でコピー: 左右に並べる"
+
+msgid "Copy one film: one above the other"
+msgstr "1 本の動画でコピー: 上下に並べる"
+
+msgid "Copy the game with a size limit"
+msgstr "サイズを制限してゲームをコピー"
+
+msgid "Picture, V switches"
+msgstr "映像、V で切り替え"
+
+msgid "Second screen"
+msgstr "2 つ目の画面"
+
+msgid "Copy in another way"
+msgstr "別の方法でコピー"
+
+msgid "Records something else next to the game, for example a stream or a conversation on another monitor. It goes to a separate file of the same length and with the same sound. In the library both files are one card."
+msgstr "別のモニターの配信や会話など、ゲームのほかにもう 1 つ録画します。同じ長さ、同じ音声の別ファイルになります。ライブラリでは 2 つのファイルが 1 枚のカードになります。"
+
+msgid "Not available here"
+msgstr "ここでは使えません"
+
+msgid "Choice for"
+msgstr "選択の対象"
+
+msgid "A game can have its own second picture, or none."
+msgstr "ゲームごとに別の 2 つ目の映像を選ぶことも、なしにすることもできます。"
+
+msgid "The game goes back to the choice for every game"
+msgstr "このゲームは、すべてのゲーム用の選択に戻ります"
+
+msgid "What to record"
+msgstr "録画するもの"
+
+msgid "Only the game is recorded."
+msgstr "ゲームだけを録画します。"
+
+msgid "Only the window of this program. When it is closed or minimized, nothing else is recorded in its place."
+msgstr "このプログラムのウィンドウだけです。閉じているときや最小化しているときに、代わりに別のものを録画することはありません。"
+
+msgid "Everything visible there is recorded, also private messages and notifications."
+msgstr "そこに見えるものはすべて録画されます。個人的なメッセージや通知も含みます。"
+
+msgctxt "second"
+msgid "Nothing"
+msgstr "なし"
+
+msgid "Program"
+msgstr "プログラム"
+
+msgid "Part of a screen"
+msgstr "画面の一部"
+
+msgid "Now"
+msgstr "現在"
+
+msgid "Which monitor"
+msgstr "モニターの選択"
+
+msgid "Only one monitor is connected. While the game fills it, there is no second picture, because it would be the same."
+msgstr "接続されているモニターは 1 台だけです。ゲームが画面いっぱいの間は、同じ映像になるため 2 つ目は録画されません。"
+
+msgid "Part of the screen"
+msgstr "画面の一部"
+
+msgid "Not chosen yet. The monitor is shown in full size and you draw a rectangle on it."
+msgstr "まだ選ばれていません。モニターが実際の大きさで表示され、その上に四角形を描きます。"
+
+msgid "Draw the part"
+msgstr "範囲を描く"
+
+msgid "Draw again"
+msgstr "描き直す"
+
+msgid "Not chosen yet."
+msgstr "まだ選ばれていません。"
+
+msgid "Choose a program"
+msgstr "プログラムを選ぶ"
+
+msgid "Choose another program"
+msgstr "別のプログラムを選ぶ"
+
+msgid "No new programs were found. Start the program and try again."
+msgstr "新しいプログラムが見つかりません。プログラムを起動して、もう一度お試しください。"
+
+msgid "Saving"
+msgstr "保存"
+
+msgid "“Save clip” saves"
+msgstr "「クリップを保存」で保存するもの"
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
+msgstr "ゲームだけ、2 つ目の画面だけを保存するショートカットは「キーと長さ」にあります。"
+
+msgctxt "save"
+msgid "Both"
+msgstr "両方"
+
+msgctxt "save"
+msgid "Game"
+msgstr "ゲーム"
+
+msgctxt "save"
+msgid "Second screen"
+msgstr "2 つ目の画面"
+
+msgid "Quality of the second screen"
+msgstr "2 つ目の画面の画質"
+
+msgid "30 is enough for a stream or a chat and loads the graphics card less."
+msgstr "配信やチャットには 30 で十分で、グラフィックカードの負荷も軽くなります。"
+
+msgid "Another choice for one game"
+msgstr "ゲームごとの別の選択"
+
+msgid "For example no second picture in one game, or a different monitor."
+msgstr "たとえば、あるゲームでは 2 つ目の映像なし、または別のモニターにできます。"
+
+msgid "Add a game"
+msgstr "ゲームを追加"
+
+msgid "Draw the part of the screen"
+msgstr "画面の一部を描く"
+
+msgid "Draw a rectangle with the mouse"
+msgstr "マウスで四角形を描いてください"
+
+msgid "Too small to record."
+msgstr "小さすぎて録画できません。"
+
+msgid "Drag inside to move it, drag a corner to resize it. Arrows move, Shift with arrows resizes."
+msgstr "内側をドラッグで移動、角をドラッグでサイズ変更。矢印キーで移動、Shift+矢印キーでサイズ変更。"
+
+msgid "Use this part"
+msgstr "この範囲を使う"
+
+msgid "Save only the game"
+msgstr "ゲームだけを保存"
+
+msgid "Leaves out the second screen, whatever “Save clip” saves."
+msgstr "「クリップを保存」の設定に関係なく、2 つ目の画面を含めません。"
+
+msgid "Shortcut for saving only the game"
+msgstr "ゲームだけを保存するショートカット"
+
+msgid "Save only the second screen"
+msgstr "2 つ目の画面だけを保存"
+
+msgid "Leaves out the game, whatever “Save clip” saves."
+msgstr "「クリップを保存」の設定に関係なく、ゲームを含めません。"
+
+msgid "Shortcut for saving only the second screen"
+msgstr "2 つ目の画面だけを保存するショートカット"
+
+msgid "Copy the second screen"
+msgstr "2 つ目の画面をコピー"
+
+msgid "Copy the game"
+msgstr "ゲームをコピー"
+
+msgid "The second screen is not recorded: {why}. The game is."
+msgstr "2 つ目の画面は録画されていません: {why}。ゲームは録画されています。"
+
+msgid "The game is saved, but the second screen is not: {why}"
+msgstr "ゲームは保存しましたが、2 つ目の画面は保存できませんでした: {why}"
+
+msgid "The second screen is not recorded"
+msgstr "2 つ目の画面は録画されていません"
+
+msgid "Second screen not saved"
+msgstr "2 つ目の画面を保存できませんでした"
+
+msgid "Copied the clip with the game. Paste it in a chat with Ctrl+V."
+msgstr "ゲームのクリップをコピーしました。Ctrl+V でチャットに貼り付けてください。"
+
+msgid "Copied the clip with the second screen. Paste it in a chat with Ctrl+V."
+msgstr "2 つ目の画面のクリップをコピーしました。Ctrl+V でチャットに貼り付けてください。"
+
+msgid "Copied both files: the game and the second screen. Paste them with Ctrl+V."
+msgstr "ゲームと 2 つ目の画面、両方のファイルをコピーしました。Ctrl+V で貼り付けてください。"
+
+msgid "Copied one film with both screens. Paste it in a chat with Ctrl+V."
+msgstr "両方の画面が入った 1 本の動画をコピーしました。Ctrl+V でチャットに貼り付けてください。"
+
+msgid "Preparing the files. They are copied by themselves."
+msgstr "ファイルを準備しています。終わると自動でコピーされます。"
+
+msgid "Preparing the film. It is copied by itself."
+msgstr "動画を準備しています。終わると自動でコピーされます。"
+
+msgid "Choose the program for the second screen first."
+msgstr "先に 2 つ目の画面のプログラムを選んでください。"
+
+msgid "Draw the part of the screen that is to be recorded first."
+msgstr "先に録画する画面の範囲を描いてください。"
+
+msgid "Choose the monitor for the second screen first."
+msgstr "先に 2 つ目の画面のモニターを選んでください。"
+
+msgid "Monitor {number}"
+msgstr "モニター {number}"
+
+msgid "{size} pixels, {left} from the left and {top} from the top"
+msgstr "{size} ピクセル、左から {left}、上から {top}"
+
+msgid "Under Wayland the system does not let the app record a second screen. It works in an X11 session."
+msgstr "Wayland では、システムがアプリによる 2 つ目の画面の録画を許可しません。X11 セッションでは使えます。"
+
+msgid "Every game"
+msgstr "すべてのゲーム"
+
+msgid "The chosen monitor"
+msgstr "選んだモニター"
+
+msgid "Not connected"
+msgstr "未接続"
+
+msgid "Waits for the recording of a game."
+msgstr "ゲームの録画を待っています。"
+
+msgid "This monitor is not connected."
+msgstr "このモニターは接続されていません。"
+
+msgid "The screen cannot be shown: {why}"
+msgstr "画面を表示できません: {why}"
+
+msgid "The shortcut for saving only the game does not work: {why}"
+msgstr "ゲームだけを保存するショートカットが使えません: {why}"
+
+msgid "The shortcut for saving only the second screen does not work: {why}"
+msgstr "2 つ目の画面だけを保存するショートカットが使えません: {why}"
+
+msgid "starting…"
+msgstr "開始中…"
+
+msgid "recorded next to the game"
+msgstr "ゲームと一緒に録画中"
+
+msgid "the chosen monitor is not connected"
+msgstr "選んだモニターが接続されていません"
+
+msgid "the chosen program has no open window"
+msgstr "選んだプログラムに開いているウィンドウがありません"
+
+msgid "the window of the chosen program is minimized"
+msgstr "選んだプログラムのウィンドウが最小化されています"
+
+msgid "the chosen part no longer fits on the monitor; draw it again"
+msgstr "選んだ範囲がモニターに収まらなくなりました。描き直してください"
+
+msgid "the game is on the chosen screen, so both pictures would be the same"
+msgstr "ゲームが選んだ画面にあるため、両方の映像が同じになります"
+
+msgid "the graphics card cannot record another picture at the same time"
+msgstr "グラフィックカードが同時にもう 1 つの映像を録画できません"
+
+msgid "this system does not allow it"
+msgstr "このシステムでは許可されていません"
+
+msgid "The second screen is no longer recorded: {why}"
+msgstr "2 つ目の画面の録画が止まりました: {why}"
+
+msgid "There is nothing from the second screen to save."
+msgstr "2 つ目の画面には保存するものがありません。"
+
+msgid "There is nothing from the second screen, so the game was saved."
+msgstr "2 つ目の画面には何もないため、ゲームを保存しました。"

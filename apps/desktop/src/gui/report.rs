@@ -181,7 +181,7 @@ pub fn connect(ui: &MainWindow) {
     r.on_copy(|| {
         with(|g| {
             if let Some(path) = g.reporting.saved.clone() {
-                g.copy_file(&path);
+                g.copied(&[path], super::pair::Copied::File);
             }
         });
     });

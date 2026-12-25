@@ -1,8 +1,8 @@
 //! Mapping between `Settings` and the settings form (indices of combo boxes etc.).
 //! Pure code so it is unit-tested without building the GUI.
 use medalcraft_core::config::{
-    AudioSettings, CloseAction, CodecChoice, EncoderChoice, GameAudio, OverlayPlace, Settings,
-    TargetMode, Trigger, VoiceAudio,
+    AudioSettings, CloseAction, CodecChoice, EncoderChoice, GameAudio, OverlayPlace, SaveScreens,
+    SecondChoice, SecondGame, Settings, TargetMode, Trigger, VoiceAudio,
 };
 use std::path::PathBuf;
 
@@ -24,6 +24,15 @@ pub struct FormValues {
     pub recording_hotkey: String,
     pub screenshot_hotkey: String,
     pub mark_hotkey: String,
+    pub game_only_hotkey: String,
+    pub second_only_hotkey: String,
+    pub second_save: i32,
+    pub second_fps: i32,
+    pub second_resolution: i32,
+    pub second_bitrate_mbps: i32,
+    /// Changed through `gui::second`, which knows the monitors.
+    pub second_choice: SecondChoice,
+    pub second_games: Vec<SecondGame>,
     pub limit: i32,
     pub auto_delete: bool,
     pub trash_days: i32,
@@ -55,6 +64,10 @@ pub const RESOLUTIONS: [(u32, u32); 5] = [
     (2560, 1440),
     (3840, 2160),
 ];
+/// The same for the second picture; the index after the last one keeps the file's value.
+pub const SECOND_RESOLUTIONS: [(u32, u32); 4] =
+    [(1280, 720), (1920, 1080), (2560, 1440), (3840, 2160)];
+const SAVED_SCREENS: [SaveScreens; 3] = [SaveScreens::Both, SaveScreens::Game, SaveScreens::Second];
 /// Limits for clips in GiB and days in the trash; the index after the last one keeps a
 /// value from the file.
 pub const LIMITS: [u32; 8] = [0, 10, 20, 50, 100, 200, 500, 1000];
@@ -167,6 +180,17 @@ pub fn from_settings(
         recording_hotkey: s.hotkeys.recording.clone(),
         screenshot_hotkey: s.hotkeys.screenshot.clone(),
         mark_hotkey: s.hotkeys.mark.clone(),
+        game_only_hotkey: s.hotkeys.game_only.clone(),
+        second_only_hotkey: s.hotkeys.second_only.clone(),
+        second_save: index_of(&SAVED_SCREENS, &s.second.save),
+        second_fps: clamp_i32(s.second.fps),
+        second_resolution: SECOND_RESOLUTIONS
+            .iter()
+            .position(|r| *r == (s.second.width, s.second.height))
+            .unwrap_or(SECOND_RESOLUTIONS.len()) as i32,
+        second_bitrate_mbps: clamp_i32(s.second.bitrate.div_ceil(1_000_000)),
+        second_choice: s.second.choice.clone(),
+        second_games: s.second.games.clone(),
         limit: offered(&LIMITS, s.storage.limit_gb),
         auto_delete: s.storage.auto_delete,
         trash_days: offered(&TRASH_DAYS, s.storage.trash_days),
@@ -245,6 +269,18 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.hotkeys.recording = f.recording_hotkey.trim().to_owned();
     s.hotkeys.screenshot = f.screenshot_hotkey.trim().to_owned();
     s.hotkeys.mark = f.mark_hotkey.trim().to_owned();
+    s.hotkeys.game_only = f.game_only_hotkey.trim().to_owned();
+    s.hotkeys.second_only = f.second_only_hotkey.trim().to_owned();
+    s.second.save = pick(&SAVED_SCREENS, f.second_save, SaveScreens::Both);
+    s.second.fps = to_u32(f.second_fps);
+    (s.second.width, s.second.height) = pick(
+        &SECOND_RESOLUTIONS,
+        f.second_resolution,
+        (s.second.width, s.second.height),
+    );
+    s.second.bitrate = to_u32(f.second_bitrate_mbps).saturating_mul(1_000_000);
+    s.second.choice = f.second_choice.clone();
+    s.second.games.clone_from(&f.second_games);
     s.storage.limit_gb = pick(&LIMITS, f.limit, s.storage.limit_gb);
     s.storage.auto_delete = f.auto_delete;
     s.storage.trash_days = pick(&TRASH_DAYS, f.trash_days, s.storage.trash_days);
@@ -288,6 +324,7 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+    use medalcraft_core::config::SecondSource;
 
     fn mics() -> Vec<(String, String)> {
         vec![
@@ -331,6 +368,15 @@ mod tests {
         s.hotkeys.recording = String::new();
         s.hotkeys.screenshot = "Alt+F2".into();
         s.hotkeys.mark = "Alt+F3".into();
+        s.hotkeys.game_only = "Alt+F4".into();
+        s.hotkeys.second_only = "Alt+F5".into();
+        s.second.save = SaveScreens::Second;
+        s.second.fps = 60;
+        (s.second.width, s.second.height) = (1280, 720);
+        s.second.bitrate = 9_000_000;
+        s.second.choice.source = SecondSource::Monitor;
+        s.second.choice.monitor = "ABC1234#1".into();
+        s.second.set_game("gra.exe", Some(SecondChoice::default()));
         s.storage.limit_gb = 50;
         s.storage.auto_delete = true;
         s.storage.trash_days = 7;
@@ -366,6 +412,7 @@ mod tests {
         let mut s = Settings::default();
         s.capture.width = 1600;
         s.capture.height = 900;
+        (s.second.width, s.second.height) = (1600, 900);
         s.storage.limit_gb = 75;
         s.storage.trash_days = 3;
         let f = from_settings(&s, &[], 1);
@@ -373,6 +420,7 @@ mod tests {
         let back = to_settings(&s, &f, &[]);
         assert_eq!((back.capture.width, back.capture.height), (1600, 900));
         assert_eq!(back.storage, s.storage);
+        assert_eq!(back.second, s.second);
     }
 
     #[test]

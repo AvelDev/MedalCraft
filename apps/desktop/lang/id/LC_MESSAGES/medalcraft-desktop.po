@@ -1308,3 +1308,301 @@ msgstr "Langkah {step} dari {all}"
 
 msgid "Start a game. {hotkey} saves its last moments."
 msgstr "Mulai sebuah game. {hotkey} menyimpan momen terakhirnya."
+
+msgid "Second screen: {}"
+msgstr "Layar kedua: {}"
+
+msgid "Both screens"
+msgstr "Kedua layar"
+
+msgid "Save the same start, end and speed in both files."
+msgstr "Menyimpan awal, akhir, dan kecepatan yang sama di kedua file."
+
+msgid "The same start, end and speed on both screens"
+msgstr "Awal, akhir, dan kecepatan yang sama di kedua layar"
+
+msgid "Two screens"
+msgstr "Dua layar"
+
+msgid "Copy both files"
+msgstr "Salin kedua file"
+
+msgid "Copy only the game"
+msgstr "Salin gamenya saja"
+
+msgid "Copy only the second screen"
+msgstr "Salin layar kedua saja"
+
+msgid "Copy one film: second screen in the corner"
+msgstr "Salin satu video: layar kedua di sudut"
+
+msgid "Copy one film: side by side"
+msgstr "Salin satu video: berdampingan"
+
+msgid "Copy one film: one above the other"
+msgstr "Salin satu video: atas dan bawah"
+
+msgid "Copy the game with a size limit"
+msgstr "Salin game dengan batas ukuran"
+
+msgid "Picture, V switches"
+msgstr "Gambar, V untuk beralih"
+
+msgid "Second screen"
+msgstr "Layar kedua"
+
+msgid "Copy in another way"
+msgstr "Salin dengan cara lain"
+
+msgid "Records something else next to the game, for example a stream or a conversation on another monitor. It goes to a separate file of the same length and with the same sound. In the library both files are one card."
+msgstr "Merekam hal lain di samping game, misalnya siaran atau percakapan di monitor lain. Hasilnya masuk ke file terpisah dengan durasi dan suara yang sama. Di pustaka, kedua file menjadi satu kartu."
+
+msgid "Not available here"
+msgstr "Tidak tersedia di sini"
+
+msgid "Choice for"
+msgstr "Pilihan untuk"
+
+msgid "A game can have its own second picture, or none."
+msgstr "Sebuah game bisa punya gambar kedua sendiri, atau tidak sama sekali."
+
+msgid "The game goes back to the choice for every game"
+msgstr "Game kembali memakai pilihan untuk semua game"
+
+msgid "What to record"
+msgstr "Yang direkam"
+
+msgid "Only the game is recorded."
+msgstr "Hanya game yang direkam."
+
+msgid "Only the window of this program. When it is closed or minimized, nothing else is recorded in its place."
+msgstr "Hanya jendela program ini. Saat ditutup atau diminimalkan, tidak ada hal lain yang direkam sebagai gantinya."
+
+msgid "Everything visible there is recorded, also private messages and notifications."
+msgstr "Semua yang terlihat di sana direkam, termasuk pesan pribadi dan notifikasi."
+
+msgctxt "second"
+msgid "Nothing"
+msgstr "Tidak ada"
+
+msgid "Program"
+msgstr "Program"
+
+msgid "Part of a screen"
+msgstr "Sebagian layar"
+
+msgid "Now"
+msgstr "Sekarang"
+
+msgid "Which monitor"
+msgstr "Monitor yang mana"
+
+msgid "Only one monitor is connected. While the game fills it, there is no second picture, because it would be the same."
+msgstr "Hanya satu monitor yang terhubung. Selama game memenuhinya, tidak ada gambar kedua karena akan sama."
+
+msgid "Part of the screen"
+msgstr "Bagian layar"
+
+msgid "Not chosen yet. The monitor is shown in full size and you draw a rectangle on it."
+msgstr "Belum dipilih. Monitor ditampilkan dalam ukuran penuh dan Anda menggambar persegi panjang di atasnya."
+
+msgid "Draw the part"
+msgstr "Gambar bagiannya"
+
+msgid "Draw again"
+msgstr "Gambar ulang"
+
+msgid "Not chosen yet."
+msgstr "Belum dipilih."
+
+msgid "Choose a program"
+msgstr "Pilih program"
+
+msgid "Choose another program"
+msgstr "Pilih program lain"
+
+msgid "No new programs were found. Start the program and try again."
+msgstr "Tidak ada program baru. Jalankan programnya lalu coba lagi."
+
+msgid "Saving"
+msgstr "Penyimpanan"
+
+msgid "“Save clip” saves"
+msgstr "“Simpan klip” menyimpan"
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
+msgstr "Pintasan terpisah untuk game saja dan layar kedua saja ada di “Pintasan dan durasi”."
+
+msgctxt "save"
+msgid "Both"
+msgstr "Keduanya"
+
+msgctxt "save"
+msgid "Game"
+msgstr "Game"
+
+msgctxt "save"
+msgid "Second screen"
+msgstr "Layar kedua"
+
+msgid "Quality of the second screen"
+msgstr "Kualitas layar kedua"
+
+msgid "30 is enough for a stream or a chat and loads the graphics card less."
+msgstr "30 cukup untuk siaran atau obrolan dan lebih ringan bagi kartu grafis."
+
+msgid "Another choice for one game"
+msgstr "Pilihan lain untuk satu game"
+
+msgid "For example no second picture in one game, or a different monitor."
+msgstr "Misalnya tanpa gambar kedua di satu game, atau monitor lain."
+
+msgid "Add a game"
+msgstr "Tambah game"
+
+msgid "Draw the part of the screen"
+msgstr "Gambar bagian layar"
+
+msgid "Draw a rectangle with the mouse"
+msgstr "Gambar persegi panjang dengan mouse"
+
+msgid "Too small to record."
+msgstr "Terlalu kecil untuk direkam."
+
+msgid "Drag inside to move it, drag a corner to resize it. Arrows move, Shift with arrows resizes."
+msgstr "Seret bagian dalam untuk memindahkan, seret sudut untuk mengubah ukuran. Tombol panah memindahkan, Shift dan panah mengubah ukuran."
+
+msgid "Use this part"
+msgstr "Pakai bagian ini"
+
+msgid "Save only the game"
+msgstr "Simpan game saja"
+
+msgid "Leaves out the second screen, whatever “Save clip” saves."
+msgstr "Tanpa layar kedua, apa pun yang disimpan “Simpan klip”."
+
+msgid "Shortcut for saving only the game"
+msgstr "Pintasan untuk menyimpan game saja"
+
+msgid "Save only the second screen"
+msgstr "Simpan layar kedua saja"
+
+msgid "Leaves out the game, whatever “Save clip” saves."
+msgstr "Tanpa game, apa pun yang disimpan “Simpan klip”."
+
+msgid "Shortcut for saving only the second screen"
+msgstr "Pintasan untuk menyimpan layar kedua saja"
+
+msgid "Copy the second screen"
+msgstr "Salin layar kedua"
+
+msgid "Copy the game"
+msgstr "Salin game"
+
+msgid "The second screen is not recorded: {why}. The game is."
+msgstr "Layar kedua tidak direkam: {why}. Gamenya tetap direkam."
+
+msgid "The game is saved, but the second screen is not: {why}"
+msgstr "Game tersimpan, tetapi layar kedua tidak: {why}"
+
+msgid "The second screen is not recorded"
+msgstr "Layar kedua tidak direkam"
+
+msgid "Second screen not saved"
+msgstr "Layar kedua tidak tersimpan"
+
+msgid "Copied the clip with the game. Paste it in a chat with Ctrl+V."
+msgstr "Klip game disalin. Tempel di obrolan dengan Ctrl+V."
+
+msgid "Copied the clip with the second screen. Paste it in a chat with Ctrl+V."
+msgstr "Klip layar kedua disalin. Tempel di obrolan dengan Ctrl+V."
+
+msgid "Copied both files: the game and the second screen. Paste them with Ctrl+V."
+msgstr "Kedua file disalin: game dan layar kedua. Tempel dengan Ctrl+V."
+
+msgid "Copied one film with both screens. Paste it in a chat with Ctrl+V."
+msgstr "Satu video dengan kedua layar disalin. Tempel di obrolan dengan Ctrl+V."
+
+msgid "Preparing the files. They are copied by themselves."
+msgstr "Menyiapkan file. Semuanya akan tersalin sendiri."
+
+msgid "Preparing the film. It is copied by itself."
+msgstr "Menyiapkan video. Video akan tersalin sendiri."
+
+msgid "Choose the program for the second screen first."
+msgstr "Pilih dulu program untuk layar kedua."
+
+msgid "Draw the part of the screen that is to be recorded first."
+msgstr "Gambar dulu bagian layar yang akan direkam."
+
+msgid "Choose the monitor for the second screen first."
+msgstr "Pilih dulu monitor untuk layar kedua."
+
+msgid "Monitor {number}"
+msgstr "Monitor {number}"
+
+msgid "{size} pixels, {left} from the left and {top} from the top"
+msgstr "{size} piksel, {left} dari kiri dan {top} dari atas"
+
+msgid "Under Wayland the system does not let the app record a second screen. It works in an X11 session."
+msgstr "Di Wayland, sistem tidak mengizinkan aplikasi merekam layar kedua. Fitur ini berfungsi di sesi X11."
+
+msgid "Every game"
+msgstr "Semua game"
+
+msgid "The chosen monitor"
+msgstr "Monitor yang dipilih"
+
+msgid "Not connected"
+msgstr "Tidak terhubung"
+
+msgid "Waits for the recording of a game."
+msgstr "Menunggu perekaman game."
+
+msgid "This monitor is not connected."
+msgstr "Monitor ini tidak terhubung."
+
+msgid "The screen cannot be shown: {why}"
+msgstr "Layar tidak dapat ditampilkan: {why}"
+
+msgid "The shortcut for saving only the game does not work: {why}"
+msgstr "Pintasan untuk menyimpan game saja tidak berfungsi: {why}"
+
+msgid "The shortcut for saving only the second screen does not work: {why}"
+msgstr "Pintasan untuk menyimpan layar kedua saja tidak berfungsi: {why}"
+
+msgid "starting…"
+msgstr "memulai…"
+
+msgid "recorded next to the game"
+msgstr "direkam di samping game"
+
+msgid "the chosen monitor is not connected"
+msgstr "monitor yang dipilih tidak terhubung"
+
+msgid "the chosen program has no open window"
+msgstr "program yang dipilih tidak punya jendela terbuka"
+
+msgid "the window of the chosen program is minimized"
+msgstr "jendela program yang dipilih sedang diminimalkan"
+
+msgid "the chosen part no longer fits on the monitor; draw it again"
+msgstr "bagian yang dipilih tidak muat lagi di monitor; gambar ulang"
+
+msgid "the game is on the chosen screen, so both pictures would be the same"
+msgstr "game ada di layar yang dipilih, jadi kedua gambar akan sama"
+
+msgid "the graphics card cannot record another picture at the same time"
+msgstr "kartu grafis tidak dapat merekam gambar lain secara bersamaan"
+
+msgid "this system does not allow it"
+msgstr "sistem ini tidak mengizinkannya"
+
+msgid "The second screen is no longer recorded: {why}"
+msgstr "Layar kedua tidak lagi direkam: {why}"
+
+msgid "There is nothing from the second screen to save."
+msgstr "Tidak ada apa pun dari layar kedua untuk disimpan."
+
+msgid "There is nothing from the second screen, so the game was saved."
+msgstr "Tidak ada apa pun dari layar kedua, jadi game yang disimpan."

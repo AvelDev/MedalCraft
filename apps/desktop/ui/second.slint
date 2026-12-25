@@ -1,0 +1,340 @@
+// Settings of the second picture and the window in which its region is drawn.
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Form, MonitorItem } from "state.slint";
+import { Txt, Icon, Press, Btn, Seg, Select, Row, Head, Note } from "widgets.slint";
+import { Amount, ProgramPicker } from "rows.slint";
+
+component MonitorTile inherits Press {
+    in property <MonitorItem> item;
+    checkable: true;
+    checked: item.selected;
+    accessible-role: radio-button;
+    label: item.name + ", " + item.detail;
+    height: 196px;
+    radius: T.r2;
+    Rectangle {
+        border-radius: T.r2;
+        background: root.item.selected ? T.pri-bg : root.hover ? T.up : T.card;
+        border-width: root.item.selected ? 2px : 1px;
+        border-color: root.item.selected ? T.focus : T.line2;
+    }
+    VerticalLayout {
+        padding: 10px;
+        spacing: 4px;
+        Rectangle {
+            vertical-stretch: 1;
+            background: #08080a;
+            border-radius: 6px;
+            clip: true;
+            if root.item.has-picture: Image {
+                width: 100%;
+                height: 100%;
+                source: root.item.picture;
+                image-fit: contain;
+            }
+            if !root.item.has-picture: Icon {
+                size: 28px;
+                source: root.item.connected ? Icons.monitor : Icons.triangle-alert;
+                color: root.item.connected ? T.tx3 : T.warn;
+            }
+        }
+        Txt {
+            text: root.item.name;
+            font-weight: 600;
+            height: 20px;
+        }
+        Txt {
+            text: root.item.detail;
+            font-size: 12.5px;
+            color: root.item.connected ? T.tx2 : T.warn;
+            height: 18px;
+        }
+    }
+}
+
+component Monitors inherits VerticalLayout {
+    property <int> columns: max(2, floor(self.width / 250px));
+    property <length> gap: 12px;
+    padding-top: 6px;
+    padding-bottom: 12px;
+    Rectangle {
+        height: ceil(Form.second-monitors.length / root.columns) * (196px + root.gap) - root.gap;
+        accessible-role: groupbox;
+        accessible-label: @tr("Monitor");
+        for item[i] in Form.second-monitors: MonitorTile {
+            property <int> column: Math.mod(i, root.columns);
+            width: (parent.width - (root.columns - 1) * root.gap) / root.columns;
+            x: self.column * (self.width + root.gap);
+            y: floor(i / root.columns) * (196px + root.gap);
+            item: item;
+            clicked => { Form.pick-second-monitor(item.id); }
+        }
+    }
+}
+
+export component SecondSection inherits VerticalLayout {
+    init => { Form.second-opened(); }
+    Rectangle { height: 8px; }
+    Note { text: @tr("Records something else next to the game, for example a stream or a conversation on another monitor. It goes to a separate file of the same length and with the same sound. In the library both files are one card."); }
+    if Form.second-unsupported != "": Head { text: @tr("Not available here"); }
+    if Form.second-unsupported != "": Note { text: Form.second-unsupported; }
+    if Form.second-unsupported == "": VerticalLayout {
+        if Form.second-scopes.length > 1: Row {
+            title: @tr("Choice for");
+            text: @tr("A game can have its own second picture, or none.");
+            HorizontalLayout {
+                spacing: 8px;
+                Select {
+                    title: @tr("Choice for");
+                    model: Form.second-scopes;
+                    index <=> Form.second-scope;
+                    picked(i) => { Form.pick-second-scope(i); }
+                }
+                if Form.second-scope > 0: Btn {
+                    text: @tr("Remove");
+                    tip: @tr("The game goes back to the choice for every game");
+                    clicked => { Form.remove-second-game(); }
+                }
+            }
+        }
+        Row {
+            title: @tr("What to record");
+            text: Form.second-source == 0 ? @tr("Only the game is recorded.") : Form.second-source == 2 ? @tr("Only the window of this program. When it is closed or minimized, nothing else is recorded in its place.") : @tr("Everything visible there is recorded, also private messages and notifications.");
+            Seg {
+                title: @tr("What to record");
+                model: [@tr("second" => "Nothing"), @tr("Monitor"), @tr("Program"), @tr("Part of a screen")];
+                index <=> Form.second-source;
+                picked(i) => { Form.pick-second-source(i); }
+            }
+        }
+        if Form.second-status != "": Row {
+            title: @tr("Now");
+            text: Form.second-status;
+            VerticalLayout {
+                alignment: center;
+                Icon {
+                    size: 20px;
+                    source: Form.second-problem ? Icons.triangle-alert : Icons.check;
+                    color: Form.second-problem ? T.warn : T.ok;
+                }
+            }
+        }
+        if Form.second-source == 1 || Form.second-source == 3: Head { text: @tr("Which monitor"); }
+        if Form.second-source == 1 || Form.second-source == 3: Monitors { }
+        if Form.second-monitors.length == 1 && Form.second-source == 1: Note { text: @tr("Only one monitor is connected. While the game fills it, there is no second picture, because it would be the same."); }
+        if Form.second-source == 3: Row {
+            title: @tr("Part of the screen");
+            text: Form.second-region == "" ? @tr("Not chosen yet. The monitor is shown in full size and you draw a rectangle on it.") : Form.second-region;
+            Btn {
+                kind: Form.second-region == "" ? "pri" : "plain";
+                icon: Icons.crop;
+                text: Form.second-region == "" ? @tr("Draw the part") : @tr("Draw again");
+                clicked => { Form.draw-region(); }
+            }
+        }
+        if Form.second-source == 2: Row {
+            title: @tr("Program");
+            text: Form.second-program == "" ? @tr("Not chosen yet.") : Form.second-program;
+        }
+        if Form.second-source == 2: VerticalLayout {
+            padding-top: 12px;
+            padding-bottom: 12px;
+            ProgramPicker {
+                purpose: "second";
+                add: Form.second-program == "" ? @tr("Choose a program") : @tr("Choose another program");
+                action: @tr("Choose");
+                found: Form.running;
+                empty: @tr("No new programs were found. Start the program and try again.");
+                picked(name) => { Form.pick-second-program(name); }
+            }
+        }
+        if Form.second-used: VerticalLayout {
+            Head { text: @tr("Saving"); }
+            Row {
+                title: @tr("“Save clip” saves");
+                text: @tr("Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”.");
+                Seg {
+                    title: @tr("“Save clip” saves");
+                    model: [@tr("save" => "Both"), @tr("save" => "Game"), @tr("save" => "Second screen")];
+                    index <=> Form.second-save;
+                    picked => { Form.changed(); }
+                }
+            }
+            Head { text: @tr("Quality of the second screen"); }
+            Row {
+                title: @tr("Resolution");
+                text: @tr("The picture is never enlarged beyond the size of the screen.");
+                Seg {
+                    title: @tr("Resolution");
+                    model: Form.second-resolution == 4 ? ["720p", "1080p", "1440p", "4K", @tr("Custom")] : ["720p", "1080p", "1440p", "4K"];
+                    index <=> Form.second-resolution;
+                    picked => { Form.changed(); }
+                }
+            }
+            Row {
+                title: @tr("Frames per second");
+                text: @tr("30 is enough for a stream or a chat and loads the graphics card less.");
+                Amount {
+                    label: @tr("Frames per second");
+                    minimum: 10;
+                    maximum: 60;
+                    step: 5;
+                    unit: @tr("fps");
+                    value <=> Form.second-fps;
+                }
+            }
+            Row {
+                title: @tr("Bitrate");
+                text: @tr("More means a better picture and a larger file.");
+                Amount {
+                    label: @tr("Bitrate");
+                    minimum: 1;
+                    maximum: 40;
+                    unit: @tr("Mbps");
+                    value <=> Form.second-bitrate;
+                }
+            }
+        }
+        Head { text: @tr("Another choice for one game"); }
+        Rectangle { height: 6px; }
+        Note { text: @tr("For example no second picture in one game, or a different monitor."); }
+        Rectangle { height: 10px; }
+        ProgramPicker {
+            purpose: "second-game";
+            add: @tr("Add a game");
+            found: Form.running;
+            empty: @tr("No new programs were found. Start the game and try again.");
+            picked(name) => { Form.add-second-game(name); }
+        }
+    }
+}
+
+// Shown over the whole monitor with a picture of it, so that nothing moves under the mouse.
+// All the numbers are pixels of the monitor, whatever the scale of the window.
+export component RegionPicker inherits Window {
+    in property <image> picture;
+    in property <int> screen-width: 1920;
+    in property <int> screen-height: 1080;
+    in property <int> region-x;
+    in property <int> region-y;
+    in property <int> region-width;
+    in property <int> region-height;
+    in property <bool> chosen;
+    in property <bool> too-small;
+    callback press(float, float);
+    callback drag(float, float);
+    callback accept();
+    callback cancel();
+    // key, shift; whether it was used
+    callback key(string, bool) -> bool;
+
+    property <length> unit-x: self.width / self.screen-width;
+    property <length> unit-y: self.height / self.screen-height;
+    property <length> left: self.region-x * self.unit-x;
+    property <length> top: self.region-y * self.unit-y;
+    property <length> wide: self.region-width * self.unit-x;
+    property <length> high: self.region-height * self.unit-y;
+    property <color> shade: #000000a0;
+
+    title: @tr("Draw the part of the screen");
+    icon: @image-url("logo.svg");
+    no-frame: true;
+    always-on-top: true;
+    background: black;
+    default-font-family: "Inter";
+    default-font-size: 14px;
+    forward-focus: keys;
+
+    Image {
+        width: 100%;
+        height: 100%;
+        source: root.picture;
+        image-fit: fill;
+    }
+    // Everything outside the region is darker.
+    Rectangle { x: 0; y: 0; width: 100%; height: root.chosen ? root.top : root.height; background: root.shade; }
+    if root.chosen: Rectangle { x: 0; y: root.top + root.high; width: root.width; height: root.height - self.y; background: root.shade; }
+    if root.chosen: Rectangle { x: 0; y: root.top; width: root.left; height: root.high; background: root.shade; }
+    if root.chosen: Rectangle { x: root.left + root.wide; y: root.top; width: root.width - self.x; height: root.high; background: root.shade; }
+    if root.chosen: Rectangle {
+        x: root.left;
+        y: root.top;
+        width: root.wide;
+        height: root.high;
+        border-width: 2px;
+        border-color: root.too-small ? T.warn : T.focus;
+    }
+    if root.chosen: Rectangle {
+        for i in 4: Rectangle {
+            x: root.left + (Math.mod(i, 2) == 0 ? 0px : root.wide) - 6px;
+            y: root.top + (i < 2 ? 0px : root.high) - 6px;
+            width: 12px;
+            height: 12px;
+            border-radius: 6px;
+            background: white;
+            border-width: 2px;
+            border-color: root.too-small ? T.warn : T.focus;
+        }
+    }
+    TouchArea {
+        mouse-cursor: crosshair;
+        pointer-event(e) => {
+            if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                root.press(self.mouse-x / root.unit-x, self.mouse-y / root.unit-y);
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                root.drag(self.mouse-x / root.unit-x, self.mouse-y / root.unit-y);
+            }
+        }
+        double-clicked => { root.accept(); }
+    }
+    keys := FocusScope {
+        accessible-role: groupbox;
+        accessible-label: root.title + ". " + hint.text + " " + size.text;
+        key-pressed(e) => { root.key(e.text, e.modifiers.shift) ? EventResult.accept : EventResult.reject }
+    }
+    Rectangle {
+        x: (parent.width - self.width) / 2;
+        // Out of the way of a region at the top
+        y: root.chosen && root.top < 110px && root.top + root.high < root.height - 110px ? parent.height - self.height - 24px : 24px;
+        width: min(bar.preferred-width, parent.width - 32px);
+        height: 68px;
+        border-radius: 12px;
+        background: T.card;
+        border-width: 1px;
+        border-color: T.line2;
+        // A click beside the buttons is not a new region.
+        TouchArea { }
+        bar := HorizontalLayout {
+            padding: 14px;
+            padding-left: 20px;
+            spacing: 12px;
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                size := Txt {
+                    text: !root.chosen ? @tr("Draw a rectangle with the mouse") : root.region-width + "×" + root.region-height;
+                    font-weight: 600;
+                }
+                hint := Txt {
+                    text: root.too-small ? @tr("Too small to record.") : @tr("Drag inside to move it, drag a corner to resize it. Arrows move, Shift with arrows resizes.");
+                    font-size: 12.5px;
+                    color: root.too-small ? T.warn : T.tx2;
+                }
+            }
+            Btn {
+                text: @tr("Cancel");
+                clicked => { root.cancel(); }
+            }
+            Btn {
+                kind: "pri";
+                text: @tr("Use this part");
+                enabled: root.chosen && !root.too-small;
+                clicked => { root.accept(); }
+            }
+        }
+    }
+}

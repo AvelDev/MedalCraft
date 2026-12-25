@@ -2,7 +2,7 @@
 use super::{
     App, Form, Gui, Lib, MainWindow, ONLINE, Place, Question, Share, SpaceRow,
     lang::{self, tr},
-    model, post,
+    model, post, second,
     shelf::{self, Sort},
     sound::{self, Sound},
     text, welcome, with,
@@ -148,22 +148,26 @@ impl Gui {
         f.set_recording_key(key(HotkeyAction::ToggleRecording).into());
         f.set_screenshot_key(key(HotkeyAction::TakeScreenshot).into());
         f.set_mark_key(key(HotkeyAction::AddMark).into());
+        f.set_game_only_key(key(HotkeyAction::SaveGame).into());
+        f.set_second_only_key(key(HotkeyAction::SaveSecond).into());
     }
 
     fn show_commands(&self) {
         let f = self.ui.global::<Form>();
         let own = settings_io::profile(&self.config_path).is_some();
         let config = own.then_some(self.config_path.as_path());
-        let [clip, recording, screenshot, mark] =
+        let [clip, recording, screenshot, mark, game_only, second_only] =
             crate::COMMANDS.map(|(_, name)| command(&program(), config, name).into());
         f.set_clip_command(clip);
         f.set_recording_command(recording);
         f.set_screenshot_command(screenshot);
         f.set_mark_command(mark);
+        f.set_game_only_command(game_only);
+        f.set_second_only_command(second_only);
     }
 
     fn copy_command(&mut self, text: &str) {
-        if self.clipboard(|c| c.set_text(text)) {
+        if self.clipboard(text, |c| c.set_text(text)) {
             self.toast("ok", tr!("Command copied."), None);
         }
     }
@@ -190,6 +194,12 @@ impl Gui {
         f.set_recording_hotkey(v.recording_hotkey.into());
         f.set_screenshot_hotkey(v.screenshot_hotkey.into());
         f.set_mark_hotkey(v.mark_hotkey.into());
+        f.set_game_only_hotkey(v.game_only_hotkey.into());
+        f.set_second_only_hotkey(v.second_only_hotkey.into());
+        f.set_second_save(v.second_save);
+        f.set_second_fps(v.second_fps);
+        f.set_second_resolution(v.second_resolution);
+        f.set_second_bitrate(v.second_bitrate_mbps);
         f.set_limit(v.limit);
         f.set_auto_delete(v.auto_delete);
         f.set_trash_days(v.trash_days);
@@ -211,6 +221,7 @@ impl Gui {
         f.set_overlay_ready(overlay::SUPPORTED);
         f.set_overlay(v.overlay);
         f.set_overlay_place(v.overlay_place);
+        self.load_second();
         self.show_games();
         f.set_autostart_ready(self.autostart.is_some());
         f.set_autostart(self.autostart_on);
@@ -280,6 +291,7 @@ impl Gui {
 
     pub(super) fn read_form(&self) -> Settings {
         let f = self.ui.global::<Form>();
+        let second = self.second.draft.borrow();
         let values = FormValues {
             trigger: f.get_trigger(),
             target: f.get_target(),
@@ -297,6 +309,14 @@ impl Gui {
             recording_hotkey: f.get_recording_hotkey().to_string(),
             screenshot_hotkey: f.get_screenshot_hotkey().to_string(),
             mark_hotkey: f.get_mark_hotkey().to_string(),
+            game_only_hotkey: f.get_game_only_hotkey().to_string(),
+            second_only_hotkey: f.get_second_only_hotkey().to_string(),
+            second_save: f.get_second_save(),
+            second_fps: f.get_second_fps(),
+            second_resolution: f.get_second_resolution(),
+            second_bitrate_mbps: f.get_second_bitrate(),
+            second_choice: second.choice.clone(),
+            second_games: second.games.clone(),
             limit: f.get_limit(),
             auto_delete: f.get_auto_delete(),
             trash_days: f.get_trash_days(),
@@ -321,7 +341,7 @@ impl Gui {
         form::to_settings(&self.settings, &values, &self.microphones)
     }
 
-    fn form_changed(&self) {
+    pub(super) fn form_changed(&self) {
         let f = self.ui.global::<Form>();
         if f.get_clip() > f.get_replay() {
             f.set_clip(f.get_replay());
@@ -343,11 +363,10 @@ impl Gui {
         let s = &self.status;
         let now = Local::now().timestamp_millis().max(0) as u64;
         storage::plan(&s.clips, &s.trash, settings, now, |id| {
-            s.renders.iter().any(|r| r.clip_id == id)
-                || s.cloud
-                    .uploads
-                    .iter()
-                    .any(|u| u.clip_id == id && u.is_active())
+            let clip = s.clips.iter().find(|c| c.id == id);
+            let same = |file: &str| file == id || clip.is_some_and(|c| c.file(file).is_some());
+            let mut uploads = s.cloud.uploads.iter().filter(|u| u.is_active());
+            s.renders.iter().any(|r| same(&r.clip_id)) || uploads.any(|u| same(&u.clip_id))
         })
     }
 
@@ -378,7 +397,7 @@ impl Gui {
         };
         let of = |kind| {
             let same = s.clips.iter().filter(|c| c.kind == kind);
-            same.map(|c| c.size_bytes).sum()
+            same.map(ClipRecord::bytes).sum()
         };
         f.set_shares(model(vec![
             share(tr!("Clips"), of(ClipKind::Clip)),
@@ -410,7 +429,7 @@ impl Gui {
                     id: c.id.as_str().into(),
                     name: c.title.as_str().into(),
                     detail: shelf::game(c).into(),
-                    size: text::human_size(c.size_bytes).into(),
+                    size: text::human_size(c.bytes()).into(),
                 })
                 .collect(),
         ));
@@ -465,6 +484,10 @@ impl Gui {
                 "The shortcut {hotkey} is set for two actions.",
                 hotkey = hotkey
             );
+            self.ui.global::<Form>().set_error(text.into());
+            return;
+        }
+        if let Some(text) = second::missing(&updated.second) {
             self.ui.global::<Form>().set_error(text.into());
             return;
         }
@@ -647,6 +670,10 @@ impl Gui {
                     .map(SharedString::from);
                 let f = g.ui.global::<Form>();
                 f.set_programs(model(new.collect()));
+                let current = current.filter(|c| !found.contains(c));
+                f.set_running(model(
+                    current.into_iter().chain(&found).map(Into::into).collect(),
+                ));
                 f.set_programs_state("ready".into());
             });
         });
@@ -927,6 +954,7 @@ impl Gui {
         f.set_microphones(model(names.into_iter().chain(found).collect()));
         f.set_display(display);
         f.set_microphone(microphone);
+        self.show_second();
     }
 }
 

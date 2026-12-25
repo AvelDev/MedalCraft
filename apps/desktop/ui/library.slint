@@ -98,7 +98,7 @@ component Opener inherits Press {
     in property <ClipItem> item;
     in property <bool> grid: true;
     property <bool> wanted: grid && Lib.wanted == item.id;
-    label: item.trashed ? @tr("Restore: {}", item.title) : item.kind == "screenshot" ? @tr("Show: {}", item.title) : @tr("Play: {}", item.title);
+    label: (item.trashed ? @tr("Restore: {}", item.title) : item.kind == "screenshot" ? @tr("Show: {}", item.title) : @tr("Play: {}", item.title)) + (item.paired ? ", " + @tr("Two screens") : "");
     space-clicks: !grid;
     function take() {
         if (self.wanted) {
@@ -126,11 +126,28 @@ component Opener inherits Press {
 
 component ClipMenu inherits Menu {
     in property <ClipItem> item;
+    long: item.paired ? 360px : 224px;
     items: item.trashed ? [
         { id: "restore", text: @tr("Restore") },
         { id: "purge", text: @tr("Delete permanently"), danger: true },
     ] : item.kind == "screenshot" ? [
         { id: "open", text: @tr("Show") },
+        { id: "rename", text: @tr("Rename") },
+        { id: "favorite", text: item.favorite ? @tr("Remove from favorites") : @tr("Add to favorites") },
+        { id: "albums", text: @tr("Add to an album") },
+        { id: "reveal", text: @tr("Show in folder") },
+        { id: "external", text: @tr("Open in another program") },
+        { id: "trash", text: @tr("Move to trash"), danger: true },
+    ] : item.paired ? [
+        { id: "open", text: @tr("Play") },
+        { id: "edit", text: @tr("Edit") },
+        { id: "copy-both", text: @tr("Copy both files") },
+        { id: "copy-game", text: @tr("Copy only the game") },
+        { id: "copy-second", text: @tr("Copy only the second screen") },
+        { id: "film-corner", text: @tr("Copy one film: second screen in the corner") },
+        { id: "film-side", text: @tr("Copy one film: side by side") },
+        { id: "film-stacked", text: @tr("Copy one film: one above the other") },
+        { id: "fit", text: @tr("Copy the game with a size limit") },
         { id: "rename", text: @tr("Rename") },
         { id: "favorite", text: item.favorite ? @tr("Remove from favorites") : @tr("Add to favorites") },
         { id: "albums", text: @tr("Add to an album") },
@@ -205,11 +222,18 @@ export component ClipCard inherits Rectangle {
                 color: white;
             }
         }
-        if root.item.kind != "clip": Badge {
+        kind := Badge {
+            visible: root.item.kind != "clip";
             x: 8px;
             y: parent.height - self.height - 8px;
-            width: self.preferred-width;
+            width: self.visible ? self.preferred-width : 0px;
             text: root.item.kind == "recording" ? @tr("clip" => "Recording") : @tr("clip" => "Screenshot");
+        }
+        if root.item.paired: Badge {
+            x: kind.visible ? kind.x + kind.width + 6px : 8px;
+            y: parent.height - self.height - 8px;
+            width: self.preferred-width;
+            text: @tr("Two screens");
         }
         if root.item.duration != "": Badge {
             x: parent.width - self.width - 8px;
@@ -412,6 +436,16 @@ component ClipLine inherits Rectangle {
             StatusLine {
                 item: root.item;
                 with-game: true;
+            }
+        }
+        if root.item.paired: VerticalLayout {
+            alignment: center;
+            Icon {
+                size: 16px;
+                source: Icons.monitor;
+                color: T.pri-tx;
+                accessible-role: image;
+                accessible-label: @tr("Two screens");
             }
         }
         if root.item.kind != "clip": VerticalLayout {

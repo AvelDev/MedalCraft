@@ -3020,3 +3020,301 @@ msgstr "Uruchom grę. {hotkey} zapisze jej ostatnie chwile."
 
 msgid "Start a game. Save a clip in the top bar."
 msgstr "Uruchom grę. Klip zapiszesz na górnym pasku."
+
+msgid "Second screen: {}"
+msgstr "Drugi ekran: {}"
+
+msgid "Both screens"
+msgstr "Oba ekrany"
+
+msgid "Save the same start, end and speed in both files."
+msgstr "Zapisz ten sam początek, koniec i prędkość w obu plikach."
+
+msgid "The same start, end and speed on both screens"
+msgstr "Ten sam początek, koniec i prędkość na obu ekranach"
+
+msgid "Two screens"
+msgstr "Dwa ekrany"
+
+msgid "Copy both files"
+msgstr "Kopiuj oba pliki"
+
+msgid "Copy only the game"
+msgstr "Kopiuj tylko grę"
+
+msgid "Copy only the second screen"
+msgstr "Kopiuj tylko drugi ekran"
+
+msgid "Copy one film: second screen in the corner"
+msgstr "Kopiuj jeden film: drugi ekran w rogu"
+
+msgid "Copy one film: side by side"
+msgstr "Kopiuj jeden film: obok siebie"
+
+msgid "Copy one film: one above the other"
+msgstr "Kopiuj jeden film: jeden nad drugim"
+
+msgid "Copy the game with a size limit"
+msgstr "Kopiuj grę z limitem rozmiaru"
+
+msgid "Picture, V switches"
+msgstr "Obraz, V przełącza"
+
+msgid "Second screen"
+msgstr "Drugi ekran"
+
+msgid "Copy in another way"
+msgstr "Kopiuj inaczej"
+
+msgid "Records something else next to the game, for example a stream or a conversation on another monitor. It goes to a separate file of the same length and with the same sound. In the library both files are one card."
+msgstr "Nagrywa obok gry coś jeszcze, na przykład transmisję albo rozmowę na innym monitorze. Trafia to do osobnego pliku tej samej długości i z tym samym dźwiękiem. W bibliotece oba pliki to jedna karta."
+
+msgid "Not available here"
+msgstr "Tutaj niedostępne"
+
+msgid "Choice for"
+msgstr "Wybór dla"
+
+msgid "A game can have its own second picture, or none."
+msgstr "Gra może mieć własny drugi obraz albo żaden."
+
+msgid "The game goes back to the choice for every game"
+msgstr "Gra wróci do wyboru dla każdej gry"
+
+msgid "What to record"
+msgstr "Co nagrywać"
+
+msgid "Only the game is recorded."
+msgstr "Nagrywa się tylko gra."
+
+msgid "Only the window of this program. When it is closed or minimized, nothing else is recorded in its place."
+msgstr "Tylko okno tego programu. Gdy jest zamknięte albo zminimalizowane, nic innego się za nie nie nagrywa."
+
+msgid "Everything visible there is recorded, also private messages and notifications."
+msgstr "Nagrywa się wszystko, co tam widać, także prywatne wiadomości i powiadomienia."
+
+msgctxt "second"
+msgid "Nothing"
+msgstr "Nic"
+
+msgid "Program"
+msgstr "Program"
+
+msgid "Part of a screen"
+msgstr "Część ekranu"
+
+msgid "Now"
+msgstr "Teraz"
+
+msgid "Which monitor"
+msgstr "Który monitor"
+
+msgid "Only one monitor is connected. While the game fills it, there is no second picture, because it would be the same."
+msgstr "Podłączony jest tylko jeden monitor. Gdy gra go wypełnia, drugiego obrazu nie ma, bo byłby taki sam."
+
+msgid "Part of the screen"
+msgstr "Część ekranu"
+
+msgid "Not chosen yet. The monitor is shown in full size and you draw a rectangle on it."
+msgstr "Jeszcze nie wybrana. Monitor pokaże się w pełnym rozmiarze i narysujesz na nim prostokąt."
+
+msgid "Draw the part"
+msgstr "Narysuj część"
+
+msgid "Draw again"
+msgstr "Narysuj jeszcze raz"
+
+msgid "Not chosen yet."
+msgstr "Jeszcze nie wybrany."
+
+msgid "Choose a program"
+msgstr "Wybierz program"
+
+msgid "Choose another program"
+msgstr "Wybierz inny program"
+
+msgid "No new programs were found. Start the program and try again."
+msgstr "Nie znaleziono nowych programów. Uruchom program i spróbuj jeszcze raz."
+
+msgid "Saving"
+msgstr "Zapisywanie"
+
+msgid "“Save clip” saves"
+msgstr "„Zapisz klip” zapisuje"
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
+msgstr "Osobne skróty dla samej gry i samego drugiego ekranu są w „Skróty i długość”."
+
+msgctxt "save"
+msgid "Both"
+msgstr "Oba"
+
+msgctxt "save"
+msgid "Game"
+msgstr "Gra"
+
+msgctxt "save"
+msgid "Second screen"
+msgstr "Drugi ekran"
+
+msgid "Quality of the second screen"
+msgstr "Jakość drugiego ekranu"
+
+msgid "30 is enough for a stream or a chat and loads the graphics card less."
+msgstr "30 wystarczy do transmisji lub czatu i mniej obciąża kartę graficzną."
+
+msgid "Another choice for one game"
+msgstr "Inny wybór dla jednej gry"
+
+msgid "For example no second picture in one game, or a different monitor."
+msgstr "Na przykład w jednej grze bez drugiego obrazu albo z innym monitorem."
+
+msgid "Add a game"
+msgstr "Dodaj grę"
+
+msgid "Draw the part of the screen"
+msgstr "Narysuj część ekranu"
+
+msgid "Draw a rectangle with the mouse"
+msgstr "Narysuj prostokąt myszą"
+
+msgid "Too small to record."
+msgstr "Za mała, żeby ją nagrać."
+
+msgid "Drag inside to move it, drag a corner to resize it. Arrows move, Shift with arrows resizes."
+msgstr "Przeciągnij środek, żeby przesunąć, albo róg, żeby zmienić rozmiar. Strzałki przesuwają, Shift ze strzałkami zmienia rozmiar."
+
+msgid "Use this part"
+msgstr "Użyj tej części"
+
+msgid "Save only the game"
+msgstr "Zapisz tylko grę"
+
+msgid "Leaves out the second screen, whatever “Save clip” saves."
+msgstr "Pomija drugi ekran, niezależnie od tego, co zapisuje „Zapisz klip”."
+
+msgid "Shortcut for saving only the game"
+msgstr "Skrót zapisu samej gry"
+
+msgid "Save only the second screen"
+msgstr "Zapisz tylko drugi ekran"
+
+msgid "Leaves out the game, whatever “Save clip” saves."
+msgstr "Pomija grę, niezależnie od tego, co zapisuje „Zapisz klip”."
+
+msgid "Shortcut for saving only the second screen"
+msgstr "Skrót zapisu samego drugiego ekranu"
+
+msgid "Copy the second screen"
+msgstr "Kopiuj drugi ekran"
+
+msgid "Copy the game"
+msgstr "Kopiuj grę"
+
+msgid "The second screen is not recorded: {why}. The game is."
+msgstr "Drugi ekran się nie nagrywa: {why}. Gra się nagrywa."
+
+msgid "The game is saved, but the second screen is not: {why}"
+msgstr "Gra jest zapisana, ale drugi ekran nie: {why}"
+
+msgid "The second screen is not recorded"
+msgstr "Drugi ekran się nie nagrywa"
+
+msgid "Second screen not saved"
+msgstr "Drugi ekran niezapisany"
+
+msgid "Copied the clip with the game. Paste it in a chat with Ctrl+V."
+msgstr "Skopiowano klip z grą. Wklej go na czacie przez Ctrl+V."
+
+msgid "Copied the clip with the second screen. Paste it in a chat with Ctrl+V."
+msgstr "Skopiowano klip z drugim ekranem. Wklej go na czacie przez Ctrl+V."
+
+msgid "Copied both files: the game and the second screen. Paste them with Ctrl+V."
+msgstr "Skopiowano oba pliki: grę i drugi ekran. Wklej je przez Ctrl+V."
+
+msgid "Copied one film with both screens. Paste it in a chat with Ctrl+V."
+msgstr "Skopiowano jeden film z oboma ekranami. Wklej go na czacie przez Ctrl+V."
+
+msgid "Preparing the files. They are copied by themselves."
+msgstr "Przygotowuję pliki. Skopiują się same."
+
+msgid "Preparing the film. It is copied by itself."
+msgstr "Przygotowuję film. Skopiuje się sam."
+
+msgid "Choose the program for the second screen first."
+msgstr "Najpierw wybierz program dla drugiego ekranu."
+
+msgid "Draw the part of the screen that is to be recorded first."
+msgstr "Najpierw narysuj część ekranu, która ma się nagrywać."
+
+msgid "Choose the monitor for the second screen first."
+msgstr "Najpierw wybierz monitor dla drugiego ekranu."
+
+msgid "Monitor {number}"
+msgstr "Monitor {number}"
+
+msgid "{size} pixels, {left} from the left and {top} from the top"
+msgstr "{size} pikseli, {left} od lewej i {top} od góry"
+
+msgid "Under Wayland the system does not let the app record a second screen. It works in an X11 session."
+msgstr "Pod Waylandem system nie pozwala aplikacji nagrywać drugiego ekranu. Działa to w sesji X11."
+
+msgid "Every game"
+msgstr "Każda gra"
+
+msgid "The chosen monitor"
+msgstr "Wybrany monitor"
+
+msgid "Not connected"
+msgstr "Niepodłączony"
+
+msgid "Waits for the recording of a game."
+msgstr "Czeka na nagrywanie gry."
+
+msgid "This monitor is not connected."
+msgstr "Ten monitor nie jest podłączony."
+
+msgid "The screen cannot be shown: {why}"
+msgstr "Nie można pokazać ekranu: {why}"
+
+msgid "The shortcut for saving only the game does not work: {why}"
+msgstr "Skrót zapisu samej gry nie działa: {why}"
+
+msgid "The shortcut for saving only the second screen does not work: {why}"
+msgstr "Skrót zapisu samego drugiego ekranu nie działa: {why}"
+
+msgid "starting…"
+msgstr "uruchamia się…"
+
+msgid "recorded next to the game"
+msgstr "nagrywa się obok gry"
+
+msgid "the chosen monitor is not connected"
+msgstr "wybrany monitor nie jest podłączony"
+
+msgid "the chosen program has no open window"
+msgstr "wybrany program nie ma otwartego okna"
+
+msgid "the window of the chosen program is minimized"
+msgstr "okno wybranego programu jest zminimalizowane"
+
+msgid "the chosen part no longer fits on the monitor; draw it again"
+msgstr "wybrana część nie mieści się już na monitorze; narysuj ją jeszcze raz"
+
+msgid "the game is on the chosen screen, so both pictures would be the same"
+msgstr "gra jest na wybranym ekranie, więc oba obrazy byłyby takie same"
+
+msgid "the graphics card cannot record another picture at the same time"
+msgstr "karta graficzna nie może nagrywać jednocześnie jeszcze jednego obrazu"
+
+msgid "this system does not allow it"
+msgstr "ten system na to nie pozwala"
+
+msgid "The second screen is no longer recorded: {why}"
+msgstr "Drugi ekran już się nie nagrywa: {why}"
+
+msgid "There is nothing from the second screen to save."
+msgstr "Nie ma nic z drugiego ekranu do zapisania."
+
+msgid "There is nothing from the second screen, so the game was saved."
+msgstr "Nie ma nic z drugiego ekranu, więc zapisano grę."

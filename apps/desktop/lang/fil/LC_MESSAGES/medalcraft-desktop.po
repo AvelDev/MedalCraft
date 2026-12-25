@@ -1313,3 +1313,301 @@ msgstr "Hakbang {step} ng {all}"
 
 msgid "Start a game. {hotkey} saves its last moments."
 msgstr "Magbukas ng laro. Sine-save ng {hotkey} ang mga huling sandali nito."
+
+msgid "Second screen: {}"
+msgstr "Pangalawang screen: {}"
+
+msgid "Both screens"
+msgstr "Parehong screen"
+
+msgid "Save the same start, end and speed in both files."
+msgstr "Sine-save ang parehong simula, dulo at bilis sa dalawang file."
+
+msgid "The same start, end and speed on both screens"
+msgstr "Parehong simula, dulo at bilis sa dalawang screen"
+
+msgid "Two screens"
+msgstr "Dalawang screen"
+
+msgid "Copy both files"
+msgstr "Kopyahin ang dalawang file"
+
+msgid "Copy only the game"
+msgstr "Kopyahin ang laro lang"
+
+msgid "Copy only the second screen"
+msgstr "Kopyahin ang pangalawang screen lang"
+
+msgid "Copy one film: second screen in the corner"
+msgstr "Isang video: pangalawang screen sa sulok"
+
+msgid "Copy one film: side by side"
+msgstr "Isang video: magkatabi"
+
+msgid "Copy one film: one above the other"
+msgstr "Isang video: magkapatong"
+
+msgid "Copy the game with a size limit"
+msgstr "Kopyahin ang laro nang may limitasyon sa laki"
+
+msgid "Picture, V switches"
+msgstr "Larawan, V ang pampalit"
+
+msgid "Second screen"
+msgstr "Pangalawang screen"
+
+msgid "Copy in another way"
+msgstr "Kopyahin sa ibang paraan"
+
+msgid "Records something else next to the game, for example a stream or a conversation on another monitor. It goes to a separate file of the same length and with the same sound. In the library both files are one card."
+msgstr "Nagre-record ng iba pa kasabay ng laro, halimbawa ay stream o usapan sa ibang monitor. Napupunta ito sa hiwalay na file na pareho ang haba at tunog. Sa library, iisang card ang dalawang file."
+
+msgid "Not available here"
+msgstr "Hindi available dito"
+
+msgid "Choice for"
+msgstr "Pagpipilian para sa"
+
+msgid "A game can have its own second picture, or none."
+msgstr "Puwedeng may sariling pangalawang larawan ang isang laro, o wala."
+
+msgid "The game goes back to the choice for every game"
+msgstr "Babalik ang laro sa pinili para sa lahat ng laro"
+
+msgid "What to record"
+msgstr "Ano ang ire-record"
+
+msgid "Only the game is recorded."
+msgstr "Laro lang ang nire-record."
+
+msgid "Only the window of this program. When it is closed or minimized, nothing else is recorded in its place."
+msgstr "Window lang ng program na ito. Kapag nakasara o naka-minimize ito, walang ibang nire-record kapalit nito."
+
+msgid "Everything visible there is recorded, also private messages and notifications."
+msgstr "Nire-record ang lahat ng makikita roon, pati mga pribadong mensahe at notification."
+
+msgctxt "second"
+msgid "Nothing"
+msgstr "Wala"
+
+msgid "Program"
+msgstr "Program"
+
+msgid "Part of a screen"
+msgstr "Bahagi ng screen"
+
+msgid "Now"
+msgstr "Ngayon"
+
+msgid "Which monitor"
+msgstr "Aling monitor"
+
+msgid "Only one monitor is connected. While the game fills it, there is no second picture, because it would be the same."
+msgstr "Isang monitor lang ang nakakonekta. Habang puno ito ng laro, walang pangalawang larawan dahil magiging pareho lang ito."
+
+msgid "Part of the screen"
+msgstr "Bahagi ng screen"
+
+msgid "Not chosen yet. The monitor is shown in full size and you draw a rectangle on it."
+msgstr "Hindi pa napili. Ipapakita ang monitor sa buong laki at guguhit ka ng parihaba rito."
+
+msgid "Draw the part"
+msgstr "Iguhit ang bahagi"
+
+msgid "Draw again"
+msgstr "Iguhit ulit"
+
+msgid "Not chosen yet."
+msgstr "Hindi pa napili."
+
+msgid "Choose a program"
+msgstr "Pumili ng program"
+
+msgid "Choose another program"
+msgstr "Pumili ng ibang program"
+
+msgid "No new programs were found. Start the program and try again."
+msgstr "Walang nakitang bagong program. Buksan ang program at subukan ulit."
+
+msgid "Saving"
+msgstr "Pag-save"
+
+msgid "“Save clip” saves"
+msgstr "Sine-save ng “I-save ang clip”"
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
+msgstr "Nasa “Mga shortcut at haba” ang hiwalay na shortcut para sa laro lang at sa pangalawang screen lang."
+
+msgctxt "save"
+msgid "Both"
+msgstr "Pareho"
+
+msgctxt "save"
+msgid "Game"
+msgstr "Laro"
+
+msgctxt "save"
+msgid "Second screen"
+msgstr "Pangalawang screen"
+
+msgid "Quality of the second screen"
+msgstr "Kalidad ng pangalawang screen"
+
+msgid "30 is enough for a stream or a chat and loads the graphics card less."
+msgstr "Sapat na ang 30 para sa stream o chat at mas magaan ito sa graphics card."
+
+msgid "Another choice for one game"
+msgstr "Ibang pagpipilian para sa isang laro"
+
+msgid "For example no second picture in one game, or a different monitor."
+msgstr "Halimbawa, walang pangalawang larawan sa isang laro, o ibang monitor."
+
+msgid "Add a game"
+msgstr "Magdagdag ng laro"
+
+msgid "Draw the part of the screen"
+msgstr "Iguhit ang bahagi ng screen"
+
+msgid "Draw a rectangle with the mouse"
+msgstr "Gumuhit ng parihaba gamit ang mouse"
+
+msgid "Too small to record."
+msgstr "Masyadong maliit para i-record."
+
+msgid "Drag inside to move it, drag a corner to resize it. Arrows move, Shift with arrows resizes."
+msgstr "I-drag ang loob para ilipat, i-drag ang sulok para baguhin ang laki. Ang mga arrow ay panlipat, ang Shift at arrow ay pambago ng laki."
+
+msgid "Use this part"
+msgstr "Gamitin ang bahaging ito"
+
+msgid "Save only the game"
+msgstr "I-save ang laro lang"
+
+msgid "Leaves out the second screen, whatever “Save clip” saves."
+msgstr "Hindi kasama ang pangalawang screen, anuman ang sine-save ng “I-save ang clip”."
+
+msgid "Shortcut for saving only the game"
+msgstr "Shortcut para i-save ang laro lang"
+
+msgid "Save only the second screen"
+msgstr "I-save ang pangalawang screen lang"
+
+msgid "Leaves out the game, whatever “Save clip” saves."
+msgstr "Hindi kasama ang laro, anuman ang sine-save ng “I-save ang clip”."
+
+msgid "Shortcut for saving only the second screen"
+msgstr "Shortcut para i-save ang pangalawang screen lang"
+
+msgid "Copy the second screen"
+msgstr "Kopyahin ang pangalawang screen"
+
+msgid "Copy the game"
+msgstr "Kopyahin ang laro"
+
+msgid "The second screen is not recorded: {why}. The game is."
+msgstr "Hindi nire-record ang pangalawang screen: {why}. Nire-record ang laro."
+
+msgid "The game is saved, but the second screen is not: {why}"
+msgstr "Na-save ang laro, pero hindi ang pangalawang screen: {why}"
+
+msgid "The second screen is not recorded"
+msgstr "Hindi nire-record ang pangalawang screen"
+
+msgid "Second screen not saved"
+msgstr "Hindi na-save ang pangalawang screen"
+
+msgid "Copied the clip with the game. Paste it in a chat with Ctrl+V."
+msgstr "Nakopya ang clip ng laro. I-paste ito sa chat gamit ang Ctrl+V."
+
+msgid "Copied the clip with the second screen. Paste it in a chat with Ctrl+V."
+msgstr "Nakopya ang clip ng pangalawang screen. I-paste ito sa chat gamit ang Ctrl+V."
+
+msgid "Copied both files: the game and the second screen. Paste them with Ctrl+V."
+msgstr "Nakopya ang dalawang file: ang laro at ang pangalawang screen. I-paste gamit ang Ctrl+V."
+
+msgid "Copied one film with both screens. Paste it in a chat with Ctrl+V."
+msgstr "Nakopya ang isang video na may dalawang screen. I-paste ito sa chat gamit ang Ctrl+V."
+
+msgid "Preparing the files. They are copied by themselves."
+msgstr "Inihahanda ang mga file. Kusa silang makokopya."
+
+msgid "Preparing the film. It is copied by itself."
+msgstr "Inihahanda ang video. Kusa itong makokopya."
+
+msgid "Choose the program for the second screen first."
+msgstr "Piliin muna ang program para sa pangalawang screen."
+
+msgid "Draw the part of the screen that is to be recorded first."
+msgstr "Iguhit muna ang bahagi ng screen na ire-record."
+
+msgid "Choose the monitor for the second screen first."
+msgstr "Piliin muna ang monitor para sa pangalawang screen."
+
+msgid "Monitor {number}"
+msgstr "Monitor {number}"
+
+msgid "{size} pixels, {left} from the left and {top} from the top"
+msgstr "{size} pixel, {left} mula sa kaliwa at {top} mula sa itaas"
+
+msgid "Under Wayland the system does not let the app record a second screen. It works in an X11 session."
+msgstr "Sa Wayland, hindi pinapayagan ng system ang app na mag-record ng pangalawang screen. Gumagana ito sa X11 session."
+
+msgid "Every game"
+msgstr "Lahat ng laro"
+
+msgid "The chosen monitor"
+msgstr "Ang napiling monitor"
+
+msgid "Not connected"
+msgstr "Hindi nakakonekta"
+
+msgid "Waits for the recording of a game."
+msgstr "Naghihintay ng pag-record ng laro."
+
+msgid "This monitor is not connected."
+msgstr "Hindi nakakonekta ang monitor na ito."
+
+msgid "The screen cannot be shown: {why}"
+msgstr "Hindi maipakita ang screen: {why}"
+
+msgid "The shortcut for saving only the game does not work: {why}"
+msgstr "Hindi gumagana ang shortcut para i-save ang laro lang: {why}"
+
+msgid "The shortcut for saving only the second screen does not work: {why}"
+msgstr "Hindi gumagana ang shortcut para i-save ang pangalawang screen lang: {why}"
+
+msgid "starting…"
+msgstr "nagsisimula…"
+
+msgid "recorded next to the game"
+msgstr "nire-record kasabay ng laro"
+
+msgid "the chosen monitor is not connected"
+msgstr "hindi nakakonekta ang napiling monitor"
+
+msgid "the chosen program has no open window"
+msgstr "walang bukas na window ang napiling program"
+
+msgid "the window of the chosen program is minimized"
+msgstr "naka-minimize ang window ng napiling program"
+
+msgid "the chosen part no longer fits on the monitor; draw it again"
+msgstr "hindi na kasya sa monitor ang napiling bahagi; iguhit ulit ito"
+
+msgid "the game is on the chosen screen, so both pictures would be the same"
+msgstr "nasa napiling screen ang laro, kaya magiging pareho ang dalawang larawan"
+
+msgid "the graphics card cannot record another picture at the same time"
+msgstr "hindi kaya ng graphics card na mag-record ng isa pang larawan nang sabay"
+
+msgid "this system does not allow it"
+msgstr "hindi ito pinapayagan ng system na ito"
+
+msgid "The second screen is no longer recorded: {why}"
+msgstr "Hindi na nire-record ang pangalawang screen: {why}"
+
+msgid "There is nothing from the second screen to save."
+msgstr "Walang mase-save mula sa pangalawang screen."
+
+msgid "There is nothing from the second screen, so the game was saved."
+msgstr "Walang laman ang pangalawang screen, kaya ang laro ang na-save."

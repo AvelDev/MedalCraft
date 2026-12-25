@@ -1313,3 +1313,301 @@ msgstr "Adım {step} / {all}"
 
 msgid "Start a game. {hotkey} saves its last moments."
 msgstr "Bir oyun başlatın. {hotkey} oyunun son anlarını kaydeder."
+
+msgid "Second screen: {}"
+msgstr "İkinci ekran: {}"
+
+msgid "Both screens"
+msgstr "Her iki ekran"
+
+msgid "Save the same start, end and speed in both files."
+msgstr "Her iki dosyada da aynı başlangıcı, bitişi ve hızı kaydeder."
+
+msgid "The same start, end and speed on both screens"
+msgstr "Her iki ekranda aynı başlangıç, bitiş ve hız"
+
+msgid "Two screens"
+msgstr "İki ekran"
+
+msgid "Copy both files"
+msgstr "Her iki dosyayı kopyala"
+
+msgid "Copy only the game"
+msgstr "Yalnızca oyunu kopyala"
+
+msgid "Copy only the second screen"
+msgstr "Yalnızca ikinci ekranı kopyala"
+
+msgid "Copy one film: second screen in the corner"
+msgstr "Tek video: ikinci ekran köşede"
+
+msgid "Copy one film: side by side"
+msgstr "Tek video: yan yana"
+
+msgid "Copy one film: one above the other"
+msgstr "Tek video: üst üste"
+
+msgid "Copy the game with a size limit"
+msgstr "Oyunu boyut sınırıyla kopyala"
+
+msgid "Picture, V switches"
+msgstr "Görüntü, V değiştirir"
+
+msgid "Second screen"
+msgstr "İkinci ekran"
+
+msgid "Copy in another way"
+msgstr "Başka şekilde kopyala"
+
+msgid "Records something else next to the game, for example a stream or a conversation on another monitor. It goes to a separate file of the same length and with the same sound. In the library both files are one card."
+msgstr "Oyunun yanında başka bir şeyi de kaydeder, örneğin diğer monitördeki bir yayını veya konuşmayı. Aynı uzunlukta ve aynı sesle ayrı bir dosyaya gider. Kitaplıkta iki dosya tek bir karttır."
+
+msgid "Not available here"
+msgstr "Burada kullanılamıyor"
+
+msgid "Choice for"
+msgstr "Seçim"
+
+msgid "A game can have its own second picture, or none."
+msgstr "Bir oyunun kendi ikinci görüntüsü olabilir ya da hiç olmayabilir."
+
+msgid "The game goes back to the choice for every game"
+msgstr "Oyun yine tüm oyunlar için yapılan seçimi kullanır"
+
+msgid "What to record"
+msgstr "Ne kaydedilsin"
+
+msgid "Only the game is recorded."
+msgstr "Yalnızca oyun kaydedilir."
+
+msgid "Only the window of this program. When it is closed or minimized, nothing else is recorded in its place."
+msgstr "Yalnızca bu programın penceresi. Kapalıyken veya simge durumundayken yerine başka bir şey kaydedilmez."
+
+msgid "Everything visible there is recorded, also private messages and notifications."
+msgstr "Orada görünen her şey kaydedilir, özel mesajlar ve bildirimler de."
+
+msgctxt "second"
+msgid "Nothing"
+msgstr "Hiçbir şey"
+
+msgid "Program"
+msgstr "Program"
+
+msgid "Part of a screen"
+msgstr "Ekranın bir bölümü"
+
+msgid "Now"
+msgstr "Şu an"
+
+msgid "Which monitor"
+msgstr "Hangi monitör"
+
+msgid "Only one monitor is connected. While the game fills it, there is no second picture, because it would be the same."
+msgstr "Yalnızca bir monitör bağlı. Oyun onu doldurduğu sürece ikinci görüntü olmaz, çünkü aynısı olurdu."
+
+msgid "Part of the screen"
+msgstr "Ekranın bölümü"
+
+msgid "Not chosen yet. The monitor is shown in full size and you draw a rectangle on it."
+msgstr "Henüz seçilmedi. Monitör tam boyutta gösterilir ve üzerine bir dikdörtgen çizersiniz."
+
+msgid "Draw the part"
+msgstr "Bölümü çiz"
+
+msgid "Draw again"
+msgstr "Yeniden çiz"
+
+msgid "Not chosen yet."
+msgstr "Henüz seçilmedi."
+
+msgid "Choose a program"
+msgstr "Program seç"
+
+msgid "Choose another program"
+msgstr "Başka program seç"
+
+msgid "No new programs were found. Start the program and try again."
+msgstr "Yeni program bulunamadı. Programı başlatıp yeniden deneyin."
+
+msgid "Saving"
+msgstr "Kaydetme"
+
+msgid "“Save clip” saves"
+msgstr "“Klibi kaydet” şunu kaydeder"
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
+msgstr "Yalnızca oyun ve yalnızca ikinci ekran için ayrı kısayollar “Kısayollar ve süre” bölümündedir."
+
+msgctxt "save"
+msgid "Both"
+msgstr "İkisi de"
+
+msgctxt "save"
+msgid "Game"
+msgstr "Oyun"
+
+msgctxt "save"
+msgid "Second screen"
+msgstr "İkinci ekran"
+
+msgid "Quality of the second screen"
+msgstr "İkinci ekranın kalitesi"
+
+msgid "30 is enough for a stream or a chat and loads the graphics card less."
+msgstr "Bir yayın veya sohbet için 30 yeterlidir ve ekran kartını daha az yorar."
+
+msgid "Another choice for one game"
+msgstr "Bir oyun için başka seçim"
+
+msgid "For example no second picture in one game, or a different monitor."
+msgstr "Örneğin bir oyunda ikinci görüntü olmadan veya başka bir monitörle."
+
+msgid "Add a game"
+msgstr "Oyun ekle"
+
+msgid "Draw the part of the screen"
+msgstr "Ekranın bölümünü çizin"
+
+msgid "Draw a rectangle with the mouse"
+msgstr "Fareyle bir dikdörtgen çizin"
+
+msgid "Too small to record."
+msgstr "Kaydetmek için çok küçük."
+
+msgid "Drag inside to move it, drag a corner to resize it. Arrows move, Shift with arrows resizes."
+msgstr "Taşımak için içinden, boyutlandırmak için köşesinden sürükleyin. Ok tuşları taşır, Shift ile ok tuşları boyutlandırır."
+
+msgid "Use this part"
+msgstr "Bu bölümü kullan"
+
+msgid "Save only the game"
+msgstr "Yalnızca oyunu kaydet"
+
+msgid "Leaves out the second screen, whatever “Save clip” saves."
+msgstr "“Klibi kaydet” neyi kaydederse kaydetsin ikinci ekranı dışarıda bırakır."
+
+msgid "Shortcut for saving only the game"
+msgstr "Yalnızca oyunu kaydetme kısayolu"
+
+msgid "Save only the second screen"
+msgstr "Yalnızca ikinci ekranı kaydet"
+
+msgid "Leaves out the game, whatever “Save clip” saves."
+msgstr "“Klibi kaydet” neyi kaydederse kaydetsin oyunu dışarıda bırakır."
+
+msgid "Shortcut for saving only the second screen"
+msgstr "Yalnızca ikinci ekranı kaydetme kısayolu"
+
+msgid "Copy the second screen"
+msgstr "İkinci ekranı kopyala"
+
+msgid "Copy the game"
+msgstr "Oyunu kopyala"
+
+msgid "The second screen is not recorded: {why}. The game is."
+msgstr "İkinci ekran kaydedilmiyor: {why}. Oyun kaydediliyor."
+
+msgid "The game is saved, but the second screen is not: {why}"
+msgstr "Oyun kaydedildi ama ikinci ekran kaydedilmedi: {why}"
+
+msgid "The second screen is not recorded"
+msgstr "İkinci ekran kaydedilmiyor"
+
+msgid "Second screen not saved"
+msgstr "İkinci ekran kaydedilmedi"
+
+msgid "Copied the clip with the game. Paste it in a chat with Ctrl+V."
+msgstr "Oyunun klibi kopyalandı. Ctrl+V ile bir sohbete yapıştırın."
+
+msgid "Copied the clip with the second screen. Paste it in a chat with Ctrl+V."
+msgstr "İkinci ekranın klibi kopyalandı. Ctrl+V ile bir sohbete yapıştırın."
+
+msgid "Copied both files: the game and the second screen. Paste them with Ctrl+V."
+msgstr "Her iki dosya kopyalandı: oyun ve ikinci ekran. Ctrl+V ile yapıştırın."
+
+msgid "Copied one film with both screens. Paste it in a chat with Ctrl+V."
+msgstr "Her iki ekranı içeren tek bir video kopyalandı. Ctrl+V ile bir sohbete yapıştırın."
+
+msgid "Preparing the files. They are copied by themselves."
+msgstr "Dosyalar hazırlanıyor. Kendiliğinden kopyalanacaklar."
+
+msgid "Preparing the film. It is copied by itself."
+msgstr "Video hazırlanıyor. Kendiliğinden kopyalanacak."
+
+msgid "Choose the program for the second screen first."
+msgstr "Önce ikinci ekran için programı seçin."
+
+msgid "Draw the part of the screen that is to be recorded first."
+msgstr "Önce ekranın kaydedilecek bölümünü çizin."
+
+msgid "Choose the monitor for the second screen first."
+msgstr "Önce ikinci ekran için monitörü seçin."
+
+msgid "Monitor {number}"
+msgstr "Monitör {number}"
+
+msgid "{size} pixels, {left} from the left and {top} from the top"
+msgstr "{size} piksel, soldan {left}, üstten {top}"
+
+msgid "Under Wayland the system does not let the app record a second screen. It works in an X11 session."
+msgstr "Wayland altında sistem, uygulamanın ikinci bir ekranı kaydetmesine izin vermiyor. X11 oturumunda çalışır."
+
+msgid "Every game"
+msgstr "Tüm oyunlar"
+
+msgid "The chosen monitor"
+msgstr "Seçilen monitör"
+
+msgid "Not connected"
+msgstr "Bağlı değil"
+
+msgid "Waits for the recording of a game."
+msgstr "Bir oyunun kaydını bekliyor."
+
+msgid "This monitor is not connected."
+msgstr "Bu monitör bağlı değil."
+
+msgid "The screen cannot be shown: {why}"
+msgstr "Ekran gösterilemiyor: {why}"
+
+msgid "The shortcut for saving only the game does not work: {why}"
+msgstr "Yalnızca oyunu kaydetme kısayolu çalışmıyor: {why}"
+
+msgid "The shortcut for saving only the second screen does not work: {why}"
+msgstr "Yalnızca ikinci ekranı kaydetme kısayolu çalışmıyor: {why}"
+
+msgid "starting…"
+msgstr "başlıyor…"
+
+msgid "recorded next to the game"
+msgstr "oyunun yanında kaydediliyor"
+
+msgid "the chosen monitor is not connected"
+msgstr "seçilen monitör bağlı değil"
+
+msgid "the chosen program has no open window"
+msgstr "seçilen programın açık penceresi yok"
+
+msgid "the window of the chosen program is minimized"
+msgstr "seçilen programın penceresi simge durumunda"
+
+msgid "the chosen part no longer fits on the monitor; draw it again"
+msgstr "seçilen bölüm artık monitöre sığmıyor; yeniden çizin"
+
+msgid "the game is on the chosen screen, so both pictures would be the same"
+msgstr "oyun seçilen ekranda, bu yüzden iki görüntü de aynı olurdu"
+
+msgid "the graphics card cannot record another picture at the same time"
+msgstr "ekran kartı aynı anda bir görüntü daha kaydedemiyor"
+
+msgid "this system does not allow it"
+msgstr "bu sistem buna izin vermiyor"
+
+msgid "The second screen is no longer recorded: {why}"
+msgstr "İkinci ekran artık kaydedilmiyor: {why}"
+
+msgid "There is nothing from the second screen to save."
+msgstr "İkinci ekrandan kaydedilecek bir şey yok."
+
+msgid "There is nothing from the second screen, so the game was saved."
+msgstr "İkinci ekrandan bir şey yok, bu yüzden oyun kaydedildi."

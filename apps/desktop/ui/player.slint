@@ -1,7 +1,7 @@
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Player } from "state.slint";
-import { Txt, Icon, Press, Btn, IconBtn, Slide, Empty } from "widgets.slint";
+import { Txt, Icon, Press, Btn, IconBtn, Slide, Empty, Seg, Dropdown } from "widgets.slint";
 import { Marks, MarkFlags, MarkJumps, MarkClip } from "marks.slint";
 
 // Picture area shared by the player and the editor.
@@ -43,6 +43,17 @@ export component Stage inherits Rectangle {
         double-clicked => { root.double-clicked(); }
     }
     @children
+}
+
+// Which of the two pictures is on the screen; the moment stays the same.
+export component ScreenSwitch inherits HorizontalLayout {
+    alignment: center;
+    Seg {
+        title: @tr("Picture, V switches");
+        model: [@tr("Game"), @tr("Second screen")];
+        index <=> Player.screen;
+        picked(i) => { App.act(i == 0 ? "show-game" : "show-second", Player.clip.id); }
+    }
 }
 
 export component Volume inherits Rectangle {
@@ -100,6 +111,8 @@ component Controls inherits Rectangle {
             }
             Volume { }
             Rectangle { width: 8px; }
+            if App.fullscreen && Player.clip.paired: ScreenSwitch { }
+            if App.fullscreen && Player.clip.paired: Rectangle { width: 8px; }
             Txt {
                 text: Player.clock(Player.position) + " / " + Player.clock(Player.duration);
                 color: T.tx2;
@@ -160,6 +173,7 @@ export component ClipView inherits Rectangle {
         VerticalLayout {
             spacing: 6px;
             horizontal-stretch: 1;
+            if Player.clip.paired: ScreenSwitch { }
             Stage {
                 vertical-stretch: 1;
                 clicked => { root.toggle(); }
@@ -204,7 +218,24 @@ export component ClipView inherits Rectangle {
                         text: Player.clip.progress >= 0 ? Player.clip.status-text : Player.clip.primary;
                         enabled: Player.clip.progress < 0;
                         icon: Player.clip.status == "cloud" ? Icons.link : Icons.copy;
-                        clicked => { App.act("primary", Player.clip.id); }
+                        clicked => { App.act("copy-viewed", Player.clip.id); }
+                    }
+                    if Player.clip.paired: Dropdown {
+                        framed: true;
+                        enabled: Player.clip.progress < 0;
+                        icon: Icons.copy;
+                        text: @tr("Copy in another way");
+                        align-right: true;
+                        menu-width: 360px;
+                        items: [
+                            { id: "copy-both", text: @tr("Copy both files") },
+                            { id: "copy-game", text: @tr("Copy only the game") },
+                            { id: "copy-second", text: @tr("Copy only the second screen") },
+                            { id: "film-corner", text: @tr("Copy one film: second screen in the corner") },
+                            { id: "film-side", text: @tr("Copy one film: side by side") },
+                            { id: "film-stacked", text: @tr("Copy one film: one above the other") },
+                        ];
+                        picked(id) => { App.act(id, Player.clip.id); }
                     }
                     if Player.clip.progress >= 0: Btn {
                         text: @tr("Cancel");
