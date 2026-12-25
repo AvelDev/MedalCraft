@@ -74,7 +74,8 @@ Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
 | 9.3 Osobny dźwięk każdego programu | L | 9.2 | [ ] |
 | 9.4 Ikony gier | M | 9.3 | [ ] |
 | 9.5 Własna długość klipu | S | 9.4 | [ ] |
-| 9.6 Lista zmian w aplikacji | M | 9.5 | [ ] |
+| 9.6 Wygląd | L | 9.5 | [ ] |
+| 9.7 Lista zmian w aplikacji | M | 9.6 | [ ] |
 
 ## Decyzje do podjęcia
 

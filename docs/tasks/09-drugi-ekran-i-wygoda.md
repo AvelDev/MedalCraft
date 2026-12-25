@@ -87,7 +87,15 @@ Jedna klatka drugiego obrazu to 33 ms. Prawdziwe monitory mierzyła wcześniejsz
 - [ ] Dowolna długość obok gotowych wartości, z jasnym zakresem i sprawdzaniem wpisu.
 - [ ] Bufor sam wystarcza na wybraną długość, a ustawienia pokazują, ile pamięci to zajmie.
 
-## 9.6 Lista zmian w aplikacji
+## 9.6 Wygląd
+
+- [ ] Tryb jasny, ciemny albo jak w systemie; gotowe palety, własny kolor akcentu, a w zaawansowanych osobno tło, panele i tekst. Nieczytelne zestawienie daje ostrzeżenie.
+- [ ] Font wbudowany albo z systemu i jego rozmiar, bez utraty znaków żadnego z 22 języków.
+- [ ] Szerokość paska bocznego, grubość pasków odtwarzania i osi czasu, zaokrąglenie rogów, gęstość układu, zestaw ikon.
+- [ ] Podgląd od razu i bez restartu. Własne skórki: zapis, eksport, import z pliku sprawdzany jak obce dane, powrót do domyślnych.
+- [ ] Motywy okolicznościowe, na przykład zimowy. Aplikacja je proponuje, a włącza sama dopiero, gdy użytkownik na to pozwoli. Animacje da się wyłączyć; stoją podczas gry i gdy okna nie widać.
+
+## 9.7 Lista zmian w aplikacji
 
 - [ ] Pozycja „Co nowego” w menu bocznym, nad ustawieniami, z oznaczeniem po aktualizacji, które znika po przeczytaniu.
 - [ ] Wersje od pierwszej, każda z krótkimi grupami: dodane, zmienione, naprawione. Jedno źródło treści, test pilnuje, że bieżąca wersja ma wpis.
