@@ -1,7 +1,10 @@
 //! Which settings may leave the computer in a report. A new field stays out of it until
 //! somebody adds it here.
 use crate::EngineStatus;
-use medalcraft_core::{config::Settings, library::ClipKind};
+use medalcraft_core::{
+    config::{LANGUAGES, Settings},
+    library::ClipKind,
+};
 use std::{collections::BTreeMap, fmt::Debug, path::Path};
 
 type Shown = (&'static str, String);
@@ -74,6 +77,8 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
         ("ui.save_sound_volume", v(u.save_sound_volume)),
         ("ui.overlay", v(u.overlay)),
         ("ui.overlay_place", v(u.overlay_place)),
+        // Never the text from the file: anything could be written there.
+        ("ui.language", v(LANGUAGES[u.language_index()])),
     ]
 }
 
@@ -175,6 +180,7 @@ mod tests {
         s.detection.unsure = vec![tajne()];
         s.cloud.client_id = tajne();
         s.cloud.folder_name = tajne();
+        s.ui.language = tajne();
         s
     }
 

@@ -425,6 +425,25 @@ pub struct UiSettings {
     /// Short messages above the game. Recordings leave them out.
     pub overlay: bool,
     pub overlay_place: OverlayPlace,
+    /// Code of the language of the interface, see `LANGUAGES`. Any other text means English.
+    pub language: String,
+}
+
+/// English first; it is the default and stands in for missing translations.
+pub const LANGUAGES: [&str; 22] = [
+    "en", "ar", "bg", "zh-Hant", "zh-Hans", "fil", "fr", "el", "es", "id", "ja", "ko", "nl", "de",
+    "pl", "pt-BR", "ru", "ro", "th", "tr", "vi", "it",
+];
+
+impl UiSettings {
+    /// Place of the language in `LANGUAGES`.
+    pub fn language_index(&self) -> usize {
+        let wanted = self.language.trim();
+        let mut known = LANGUAGES.iter();
+        known
+            .position(|c| c.eq_ignore_ascii_case(wanted))
+            .unwrap_or(0)
+    }
 }
 
 impl Default for UiSettings {
@@ -437,6 +456,7 @@ impl Default for UiSettings {
             save_sound_volume: 60,
             overlay: true,
             overlay_place: OverlayPlace::TopRight,
+            language: LANGUAGES[0].into(),
         }
     }
 }
@@ -636,6 +656,21 @@ mod tests {
     #[test]
     fn defaults_are_valid() {
         Settings::default().validate().unwrap();
+    }
+
+    #[test]
+    fn an_unknown_language_is_english() {
+        let index = |language: &str| {
+            let ui = UiSettings {
+                language: language.into(),
+                ..UiSettings::default()
+            };
+            LANGUAGES[ui.language_index()]
+        };
+        assert_eq!(LANGUAGES[UiSettings::default().language_index()], "en");
+        assert_eq!(index("pl"), "pl");
+        assert_eq!(index(" PT-br "), "pt-BR");
+        assert_eq!((index("xx"), index("")), ("en", "en"));
     }
 
     #[test]
