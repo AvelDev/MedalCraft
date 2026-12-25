@@ -3,9 +3,9 @@
   cargo build -p medalcraft-desktop --features gui
   cargo build -p medalcraft-cli --features windows-native
   cargo build -p medalcraft-platform --features windows-native --example trial_clock
-  python scripts/trial-second-screen.py --yes [--part screens|app] [--ffmpeg ffmpeg.exe]
+  python scripts/trial-second-screen.py --yes [--part screens|app|sizes] [--ffmpeg ffmpeg.exe]
 
-ONLY with the consent of the person at the computer and never while they play. About 5 minutes:
+ONLY with the consent of the person at the computer and never while they play. About 7 minutes:
 
   screens, about 3 minutes. Records a clock window on the main monitor as the game and the other
       monitor as the second picture: a part of it, the whole of it, and one window. Seen on the
@@ -17,6 +17,8 @@ ONLY with the consent of the person at the computer and never while they play. A
       copying from the card, the player, the editor and as one film, then pictures of the
       windows in Polish, Russian and German for a person to look at. Test pattern and the encoder
       of the processor, no real screen.
+  sizes, about 2 minutes. On the same unseen desktop: the question about the size with its keys,
+      copying with a remembered size and new clips that are made smaller, for two files each.
 
 It moves no mouse, presses no keys, plays no sound and leaves the clipboard, the usual settings,
 the library and other copies of MedalCraft alone. Without --yes it only checks its own settings
@@ -48,7 +50,7 @@ CLOCK = (640, 480)
 
 args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 args.add_argument("--yes", action="store_true", help="the person at the computer agreed")
-args.add_argument("--part", choices=["all", "screens", "app"], default="all")
+args.add_argument("--part", choices=["all", "screens", "app", "sizes"], default="all")
 args.add_argument("--exe", type=Path, default=BUILT / "medalcraft-desktop.exe")
 args.add_argument("--cli", type=Path, default=BUILT / "medalcraft-cli.exe")
 args.add_argument("--clock", type=Path, default=BUILT / "examples" / "trial_clock.exe")
@@ -303,10 +305,10 @@ def screens(prepared, main, other):
 LANGUAGES = ["pl", "ru", "de"]
 
 
-def app_config(language, other):
+def app_config(language, other, name="app", sizes="copy_mb=0"):
     second = f"[second.choice]\nsource=\"monitor\"\nmonitor='{other[4]}'" if other else ""
     # The test pattern takes a test pattern for the second picture as well.
-    return write(f"app-{language}", f"""
+    return write(f"{name}-{language}", f"""
 [capture]
 target="test-pattern"
 encoder="software"
@@ -329,9 +331,11 @@ microphone="off"
 trigger="always"
 [cloud]
 enabled=false
+[sizes]
+{sizes}
 {second}
 [ui]
-language="{language}"
+language="{language if language in LANGUAGES else LANGUAGES[0]}"
 on_close="quit"
 tray_explained=true
 save_sound=false
@@ -409,7 +413,8 @@ class Hidden:
         time.sleep(wait)
 
     def key(self, code, wait=0.6):
-        scan = self.user.MapVirtualKeyW(code, 0) << 16 | 1
+        arrow = 1 << 24 if 0x25 <= code <= 0x28 else 0
+        scan = self.user.MapVirtualKeyW(code, 0) << 16 | arrow | 1
         self.user.PostMessageW(self.window, 0x100, code, scan)
         self.user.PostMessageW(self.window, 0x101, code, scan | 3 << 30)
         time.sleep(wait)
@@ -455,7 +460,7 @@ def copied(seconds=15):
     return sorted(Path(p) for p in (text or "").splitlines())
 
 
-ESCAPE, V = 0x1B, 0x56
+ESCAPE, V, ENTER, RIGHT = 0x1B, 0x56, 0x0D, 0x27
 # Places in a window of 1280x800, in units that do not depend on the scale.
 LIBRARY, SETTINGS, SECOND_SECTION = (36, 146), (36, 764), (168, 171)
 CARD, CARD_COPY, CARD_MENU = (510, 264), (448, 437), (628, 370)
@@ -513,11 +518,61 @@ def app(prepared):
             program.end()
 
 
+# What the settings say about sizes, for each start of the program.
+SIZES = {"ask": "", "remembered": "copy_mb=1", "shrink": "copy_mb=0\nshrink_mb=1"}
+
+
+def sizes(prepared):
+    for name, config in prepared.items():
+        program = Hidden(config)
+        try:
+            if not program.window or not until(lambda: "second picture recorded" in log(config), 60):
+                check(f"{name}: start", False, "\n".join(log(config).splitlines()[-8:]))
+                continue
+            program.resize(1280, 800)
+            time.sleep(7)
+            save_clip(program.pid)
+            files = until(lambda: pair(config), 60)
+            check(f"{name}: two files", bool(files))
+            if not files:
+                continue
+            time.sleep(3)
+            program.click(*LIBRARY, 2)
+            if name == "ask":
+                program.click(*CARD_COPY)
+                check("nothing is copied before the answer", not copied(2))
+                program.picture("sizes-1-question")
+                program.key(ENTER)
+                check("Enter takes the last choice, no limit", copied() == sorted(files))
+                program.click(*CARD_COPY)
+                program.key(RIGHT)
+                program.picture("sizes-2-ten")
+                program.key(ENTER)
+                check("small files are copied as they are", copied() == sorted(files))
+                check("the choice is remembered for the next question", "last_mb = 10" in config.read_text(encoding="utf-8"))
+            elif name == "remembered":
+                program.click(*CARD_COPY)
+                made = copied(120)
+                small = [p for p in made if p.exists() and p.stat().st_size <= 1_000_000]
+                check("a remembered size: both files below 1 MB", len(small) == 2 and not set(made) & set(files), str(made))
+                program.picture("sizes-3-said")
+            else:
+                program.picture("sizes-4-shrinking")
+                done = until(lambda: all(p.stat().st_size <= 1_000_000 for p in files), 180, 1)
+                check("both new files get below 1 MB", bool(done), str([p.stat().st_size for p in files]))
+                check("nothing is left behind", not list((config.parent / "clips" / ".medalcraft" / "smaller").glob("*")))
+                time.sleep(2)
+                program.picture("sizes-5-done")
+        finally:
+            program.end()
+
+
 main, other = monitors()
-if args.part != "app" and not (main and other):
+if args.part in ("all", "screens") and not (main and other):
     sys.exit("two monitors are needed for the part `screens`; use --part app")
-on_screens = {m: screens_config(m, other) for m in ("region", "monitor", "window")} if args.part != "app" else {}
-in_app = {n: app_config(n, other) for n in LANGUAGES} if args.part != "screens" else {}
+on_screens = {m: screens_config(m, other) for m in ("region", "monitor", "window")} if args.part in ("all", "screens") else {}
+in_app = {n: app_config(n, other) for n in LANGUAGES} if args.part in ("all", "app") else {}
+in_sizes = {n: app_config(n, other, "sizes", s) for n, s in SIZES.items()} if args.part in ("all", "sizes") else {}
 if not args.yes:
     shutil.rmtree(WORK)
     sys.exit("The settings are fine; nothing was shown or recorded. Read the top of this file, ask the person at the computer and add --yes.")
@@ -526,6 +581,9 @@ if on_screens:
     screens(on_screens, main, other)
 if in_app:
     app(in_app)
+if in_sizes:
+    sizes(in_sizes)
+if in_app or in_sizes:
     print(f"look at the pictures in {WORK}")
 print(f"{'FAILED: ' + ', '.join(failed) if failed else 'passed'} after {time.time() - begun:.0f} s")
 sys.exit(bool(failed))
