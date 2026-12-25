@@ -37,6 +37,10 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked --features $env:FEATURES -- -D warnings
       - name: Test, with the real FFmpeg
         run: cargo test --workspace --locked --features $env:FEATURES
+      - name: Check the program of the packages, without the cloud
+        run: |
+          cargo clippy -p medalcraft-desktop --all-targets --locked --features gui -- -D warnings
+          if ($LASTEXITCODE -eq 0) { cargo test -p medalcraft-desktop --locked --features gui }
       - name: Fetch pinned Inno Setup
         run: ./scripts/fetch-inno.ps1 -To build/inno
       - name: Build the packages

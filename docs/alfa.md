@@ -7,7 +7,7 @@ To wczesna wersja dla kilku osób. Nie przekazuj jej dalej i nie licz na nią pr
 
 - 64-bitowy Windows 11 albo Windows 10 w wersji 2004 lub nowszej. FFmpeg jest w paczce.
 - Karta graficzna z koderem wideo (NVIDIA, AMD lub Intel). Bez niej działa zapis procesorem, ale gra może chodzić wolniej.
-- Około 400 MB na program i miejsce na klipy: minuta to mniej więcej 120 MB.
+- Około 170 MB na program i miejsce na klipy: minuta to mniej więcej 120 MB.
 
 ## Instalacja
 
@@ -48,7 +48,8 @@ Poza tym używaj programu zwyczajnie: albumy, wyszukiwarka, edytor, kosz, zajęt
 
 1. Otwórz Ustawienia → Zgłoś problem, napisz, co się stało, i wybierz „Przygotuj raport”. Najlepiej od razu po błędzie.
    Po awarii program sam to zaproponuje przy następnym uruchomieniu.
-2. Przejrzyj treść, zapisz plik ZIP i wyślij go do osoby, od której masz program. Dopisz godzinę i nazwę gry, bo w raporcie jej nie ma.
+2. Przejrzyj treść i wybierz „Zapisz raport”. Potem „Kopiuj plik” i wklej go na czacie albo „Pokaż w folderze”.
+   Wyślij ZIP do osoby, od której masz program. Dopisz godzinę błędu i nazwę gry, bo w raporcie jej nie ma.
 
 W raporcie są: dzienniki ostatnich uruchomień, wersja programu, dane o sprzęcie (Windows, procesor, pamięć, karta graficzna, monitory,
 rodzaj dysku), część ustawień, liczba klipów i Twój opis.
