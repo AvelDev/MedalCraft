@@ -98,28 +98,32 @@ export component ReportSection inherits VerticalLayout {
     }
     if Report.files.length > 0: VerticalLayout {
         spacing: 12px;
-        if Report.state == "ready": HorizontalLayout {
+        HorizontalLayout {
             alignment: start;
+            spacing: 8px;
             Btn {
                 kind: "pri";
-                text: @tr("Save the report");
+                text: @tr("Save ZIP…");
                 clicked => { Report.save(); }
             }
+            Btn {
+                icon: Icons.copy;
+                text: @tr("Copy");
+                label: @tr("Copy the ZIP file");
+                clicked => { Report.copy(); }
+            }
         }
-        if Report.state == "saved": VerticalLayout {
-            spacing: 10px;
+        if Report.file == "": Note { text: @tr("One ZIP file with everything from the list below. Send it to the person who gave you the program."); }
+        if Report.file != "": HorizontalLayout {
+            spacing: 12px;
             Txt {
                 text: @tr("Saved {}. Send this file to the person who gave you the program.", Report.file);
                 wrap: word-wrap;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
             }
-            HorizontalLayout {
-                alignment: start;
-                spacing: 8px;
-                Btn {
-                    kind: "pri";
-                    text: @tr("Copy file");
-                    clicked => { Report.copy(); }
-                }
+            VerticalLayout {
+                alignment: center;
                 Btn {
                     text: @tr("Show in folder");
                     clicked => { Report.reveal(); }

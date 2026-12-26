@@ -10,6 +10,7 @@ import { SecondSection } from "second.slint";
 import { AccountSection } from "account.slint";
 import { LookSection } from "look.slint";
 import { ReportSection, ReportPreview } from "report.slint";
+import { LengthPicker } from "length.slint";
 
 // A size from a list, or one written by hand when the last entry is chosen.
 component SizeSelect inherits VerticalLayout {
@@ -30,41 +31,6 @@ component SizeSelect inherits VerticalLayout {
         text <=> root.own;
         edited => { Form.changed(); }
         escaped => { App.release-focus(); }
-    }
-}
-
-// One of the offered lengths, or minutes and seconds written by hand.
-component LengthSelect inherits VerticalLayout {
-    spacing: 8px;
-    Select {
-        title: @tr("Clip length");
-        model: Form.clips;
-        index <=> Form.clip;
-        picked => { Form.changed(); }
-    }
-    if Form.clip == Form.clips.length - 1: HorizontalLayout {
-        spacing: 8px;
-        Field {
-            horizontal-stretch: 1;
-            label: @tr("Clip length") + ", " + @tr("Minutes");
-            text <=> Form.clip-minutes;
-            edited => { Form.changed(); }
-            escaped => { App.release-focus(); }
-        }
-        Txt { text: @tr("min"); color: T.tx2; }
-        Field {
-            horizontal-stretch: 1;
-            label: @tr("Clip length") + ", " + @tr("Seconds");
-            text <=> Form.clip-seconds;
-            edited => { Form.changed(); }
-            escaped => { App.release-focus(); }
-        }
-        Txt { text: @tr("s"); color: T.tx2; }
-    }
-    if Form.clip-error != "": Note {
-        width: 260 * T.pt;
-        text: Form.clip-error;
-        color: T.bad;
     }
 }
 
@@ -402,6 +368,8 @@ export component SettingsPanel inherits Rectangle {
 export component SettingsView inherits Rectangle {
     // Everything is recorded, and the system can say whose sound it is.
     property <bool> programs-can: Form.game-audio == 0 && Form.voice != 1 && Form.programs-separable;
+    // Of the recording
+    property <bool> more <=> Form.more;
     property <bool> preview: Form.section == "help" && Report.shown != "";
     if root.preview: ReportPreview {
         width: 100%;
@@ -431,6 +399,8 @@ export component SettingsView inherits Rectangle {
                 height: 36 * T.u;
             }
             if Form.section == "record": VerticalLayout {
+                Head { text: @tr("Clip length"); }
+                LengthPicker { }
                 Head { text: @tr("When and what to record"); }
                 Row {
                     title: @tr("Mode");
@@ -532,6 +502,27 @@ export component SettingsView inherits Rectangle {
                         label: @tr("Processor as a fallback");
                         on <=> Form.software;
                         toggled => { Form.changed(); }
+                    }
+                }
+                Rectangle { height: 18px; }
+                HorizontalLayout {
+                    alignment: start;
+                    Btn {
+                        text: @tr("Advanced");
+                        icon: root.more ? Icons.chevron-down : Icons.chevron-right;
+                        checkable: true;
+                        checked: root.more;
+                        clicked => { root.more = !root.more; }
+                    }
+                }
+                if root.more: Row {
+                    title: @tr("Keep in memory");
+                    text: @tr("A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”.");
+                    Select {
+                        title: @tr("Keep in memory");
+                        model: Form.kept-model;
+                        index <=> Form.kept;
+                        picked => { Form.changed(); }
                     }
                 }
             }
@@ -876,28 +867,8 @@ export component SettingsView inherits Rectangle {
                         value <=> Form.mark-hotkey;
                     }
                 }
-                Row {
-                    title: @tr("Clip length");
-                    text: @tr("“Save clip” saves this much of what has just happened.");
-                    LengthSelect { }
-                }
-                Row {
-                    title: @tr("Keep in memory");
-                    text: @tr("A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”.");
-                    Select {
-                        title: @tr("Keep in memory");
-                        model: Form.kept-model;
-                        index <=> Form.kept;
-                        picked => { Form.changed(); }
-                    }
-                }
-                if Form.memory-note != "": VerticalLayout {
-                    padding-top: 12px;
-                    Note {
-                        text: Form.memory-note;
-                        color: Form.memory-warns ? T.warn : T.tx2;
-                    }
-                }
+                Head { text: @tr("Clip length"); }
+                LengthPicker { }
             }
             if Form.section == "storage": VerticalLayout {
                 DiskUse { }
@@ -1079,6 +1050,15 @@ export component SettingsView inherits Rectangle {
                         model: [@tr("To the tray"), @tr("Quit")];
                         index <=> Form.on-close;
                         picked => { Form.changed(); }
+                    }
+                }
+                Row {
+                    title: @tr("Ask before overwriting");
+                    text: @tr("When “Overwrite the original” is chosen in the editor. The old version goes to the trash either way.");
+                    Switch {
+                        label: @tr("Ask before overwriting");
+                        on <=> Form.confirm-overwrite;
+                        toggled => { Form.changed(); }
                     }
                 }
                 Row {

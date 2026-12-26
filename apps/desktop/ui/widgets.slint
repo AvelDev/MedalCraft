@@ -610,6 +610,8 @@ export component Slide inherits Rectangle {
     // The lanes of the editor cut the empty part under the line.
     property <length> middle: self.height < 24px ? 12px : self.height / 2;
     in-out property <float> value;
+    // For a screen reader, when the number alone says nothing
+    in property <string> spoken: value;
     out property <bool> focused: fs.has-focus;
     callback moved(float);
     callback released(float);
@@ -619,7 +621,7 @@ export component Slide inherits Rectangle {
     opacity: enabled ? 1 : 0.4;
     accessible-role: slider;
     accessible-label: label;
-    accessible-value: value;
+    accessible-value: spoken;
     accessible-value-minimum: minimum;
     accessible-value-maximum: maximum;
     accessible-value-step: step;

@@ -4,38 +4,49 @@ use super::{App, Form, Gui, MenuItem, lang::tr, model, text};
 use crate::form;
 use medalcraft_core::{
     config::Settings,
+    length::{self, OFFERED, Refused},
     memory::{self, LONGEST_CLIP, SHORTEST_CLIP, Short},
 };
 use slint::{ComponentHandle, Model};
 
-/// Why a length written by hand cannot be used.
-pub fn wrong() -> String {
-    tr!(
-        "Enter a length from {from} to {to}. For more, use a long recording.",
-        from = text::length(SHORTEST_CLIP),
-        to = text::length(LONGEST_CLIP)
-    )
+/// Why these settings cannot be used, when it is about the length of a clip.
+pub fn refused(new: &Settings, old: &Settings, memory: Option<u64>) -> Option<String> {
+    Some(why(length::check(new, old, memory).err()?))
 }
 
-/// `Some` when the computer has too little memory for the change.
-pub fn too_much(new: &Settings, old: &Settings, memory: Option<u64>) -> Option<String> {
-    memory::is_too_much(new, old, memory).then(|| {
-        let longest = memory::longest(new, memory).min(LONGEST_CLIP);
-        tr!(
+/// The same for every place that asks `medalcraft_core::length`.
+pub fn why(refused: Refused) -> String {
+    match refused {
+        Refused::Range => tr!(
+            "Enter a length from {from} to {to}. For more, use a long recording.",
+            from = text::length(SHORTEST_CLIP),
+            to = text::length(LONGEST_CLIP)
+        ),
+        Refused::Memory { longest } => tr!(
             "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording.",
             time = text::length(longest)
-        )
-    })
+        ),
+    }
 }
 
 /// What the last moments take, and whether it is a warning.
 fn note(new: &Settings, memory: Option<u64>) -> (String, bool) {
     let b = memory::budget(new, memory);
-    let mut note = tr!(
-        "The last {time} take about {size} of memory while recording.",
-        time = text::length(b.seconds),
-        size = text::human_size(b.usual)
-    );
+    let (time, size) = (text::length(b.seconds), text::human_size(b.usual));
+    let mut note = if b.seconds > new.clips.clip_seconds {
+        // Another number than the length of the clip needs an explanation.
+        tr!(
+            "The app keeps the last {time} in memory for longer clips, about {size} while recording.",
+            time = time,
+            size = size
+        )
+    } else {
+        tr!(
+            "The last {time} take about {size} of memory while recording.",
+            time = time,
+            size = size
+        )
+    };
     let short = b.short.map(|why| match why {
         Short::OwnLimit => tr!("More does not fit in the limit from the settings file."),
         Short::Memory => tr!("More does not fit in the memory of this computer."),
@@ -54,7 +65,7 @@ fn note(new: &Settings, memory: Option<u64>) -> (String, bool) {
 fn menu(settings: &Settings) -> Vec<MenuItem> {
     let reach = settings.reach_seconds();
     let usual = settings.clips.clip_seconds;
-    let mut lengths: Vec<u32> = form::CLIPS.into_iter().filter(|s| *s < reach).collect();
+    let mut lengths: Vec<u32> = OFFERED.into_iter().filter(|s| *s < reach).collect();
     lengths.extend([usual, reach]);
     lengths.sort_unstable();
     lengths.dedup();
@@ -71,9 +82,9 @@ impl Gui {
     /// Names of the lengths, without touching the choices.
     pub(super) fn show_lengths(&self) {
         let f = self.ui.global::<Form>();
-        let lengths = form::CLIPS.iter().map(|s| text::length(*s));
-        let own = tr!("Custom").to_owned();
-        f.set_clips(model(lengths.chain([own]).map(Into::into).collect()));
+        let lengths = OFFERED.iter().map(|s| text::length(*s).into());
+        f.set_clips(model(lengths.collect()));
+        f.set_last_stop(length::last_stop() as f32);
         let kept = self.settings.replay.duration_seconds;
         let own = (!form::KEPT.contains(&kept)).then_some(kept);
         let kept = form::KEPT.into_iter().chain(own).map(|s| match s {
@@ -86,26 +97,37 @@ impl Gui {
     /// Follows the form at once, also while a length is being written.
     pub(super) fn follow_lengths(&self) {
         let f = self.ui.global::<Form>();
-        // The fields begin with the length that was chosen before them.
-        let chosen = usize::try_from(f.get_clip()).ok();
-        if let Some(seconds) = chosen.and_then(|i| form::CLIPS.get(i)) {
-            let (minutes, seconds) = form::length_texts(*seconds);
-            f.set_clip_minutes(minutes.into());
-            f.set_clip_seconds(seconds.into());
-        }
         let new = self.read_form();
-        if new.clips.clip_seconds == form::NO_LENGTH {
-            f.set_clip_error(wrong().into());
+        let seconds = new.clips.clip_seconds;
+        let offered = OFFERED.iter().position(|s| *s == seconds);
+        f.set_clip(offered.map_or(-1, |i| i as i32));
+        let refused = refused(&new, &self.settings, self.memory);
+        f.set_clip_error(refused.unwrap_or_default().into());
+        if seconds == form::NO_LENGTH {
             f.set_memory_note("".into());
             return;
         }
-        f.set_clip_error("".into());
-        let (note, warns) = match too_much(&new, &self.settings, self.memory) {
-            Some(text) => (text, true),
-            None => note(&new, self.memory),
-        };
+        f.set_clip_length(i32::try_from(seconds).unwrap_or(i32::MAX));
+        f.set_clip_text(text::length(seconds).into());
+        f.set_clip_stop(length::stop_of(seconds) as f32);
+        let (note, warns) = note(&new, self.memory);
         f.set_memory_note(note.into());
         f.set_memory_warns(warns);
+    }
+
+    /// From a button or the slider; it waits for saving like the rest of the form.
+    pub(super) fn choose_length(&self, seconds: u32) {
+        let f = self.ui.global::<Form>();
+        let (minutes, seconds) = length::texts(seconds);
+        f.set_clip_minutes(minutes.into());
+        f.set_clip_seconds(seconds.into());
+        self.form_changed();
+    }
+
+    pub(super) fn step_length(&self, longer: bool) {
+        // With nonsense in the fields it goes on from the last good length.
+        let now = u32::try_from(self.ui.global::<Form>().get_clip_length()).unwrap_or(0);
+        self.choose_length(length::next(now, longer));
     }
 
     /// Only after a change, because a new list would close the open menu.
@@ -116,6 +138,27 @@ impl Gui {
             app.set_save_lengths(model(items));
         }
     }
+}
+
+/// The choice as it looks with a length, for pictures.
+#[cfg(test)]
+pub(super) fn show(ui: &super::MainWindow, seconds: u32, kept: u32) {
+    let mut s = Settings::default();
+    (s.clips.clip_seconds, s.replay.duration_seconds) = (seconds, kept);
+    let form = ui.global::<Form>();
+    let names = OFFERED.iter().map(|s| text::length(*s).into());
+    form.set_clips(model(names.collect()));
+    let offered = OFFERED.iter().position(|s| *s == seconds);
+    form.set_clip(offered.map_or(-1, |i| i as i32));
+    let (minutes, rest) = length::texts(seconds);
+    form.set_clip_minutes(minutes.into());
+    form.set_clip_seconds(rest.into());
+    form.set_clip_text(text::length(seconds).into());
+    form.set_last_stop(length::last_stop() as f32);
+    form.set_clip_stop(length::stop_of(seconds) as f32);
+    let (note, warns) = note(&s, Some(8 << 30));
+    form.set_memory_note(note.into());
+    form.set_memory_warns(warns);
 }
 
 #[cfg(test)]
@@ -141,7 +184,7 @@ mod tests {
         assert_eq!(
             (&*usual, warns),
             (
-                "The last 2 min take about 268 MB of memory while recording.",
+                "The app keeps the last 2 min in memory for longer clips, about 268 MB while recording.",
                 false
             )
         );
@@ -158,15 +201,13 @@ mod tests {
             "{text}"
         );
 
-        let no = too_much(&clip(1200, 0), &clip(30, 120), Some(4 * GB)).unwrap();
+        let no = refused(&clip(1200, 0), &clip(30, 120), Some(4 * GB)).unwrap();
         assert!(no.contains("up to 7 min"), "{no}");
+        assert_eq!(refused(&clip(1200, 0), &clip(30, 120), Some(32 * GB)), None);
+        let nonsense = refused(&clip(form::NO_LENGTH, 120), &clip(30, 120), None);
         assert_eq!(
-            too_much(&clip(1200, 0), &clip(30, 120), Some(32 * GB)),
-            None
-        );
-        assert_eq!(
-            wrong(),
-            "Enter a length from 5 s to 20 min. For more, use a long recording."
+            nonsense.unwrap(),
+            "Enter a length from 1 s to 60 min. For more, use a long recording."
         );
     }
 
@@ -192,77 +233,104 @@ mod tests {
     }
 
     #[test]
-    fn a_length_is_written_with_the_keyboard_and_looks_right() {
+    fn the_choice_of_a_length_looks_right() {
         for code in ["en", "pl", "de", "ja", "ar"] {
             let draw = move || {
-                let o = Offscreen::new(1100, 1400);
+                let o = Offscreen::new(1100, 1500);
                 lang::use_language(code);
                 lang::show();
                 let form = o.ui.global::<Form>();
-                let names = form::CLIPS.iter().map(|s| text::length(*s).into());
-                form.set_clips(model(names.chain([tr!("Custom").into()]).collect()));
                 form.set_kept_model(model(vec![
                     tr!("As long as the clip").into(),
                     text::length(120).into(),
                 ]));
                 form.set_kept(1);
-                form.set_clip(form::CLIPS.len() as i32);
-                form.set_clip_minutes("1".into());
-                form.set_clip_seconds("30".into());
-                let show = |s: &Settings| {
-                    let (text, warns) = note(s, Some(8 * GB));
-                    o.ui.global::<Form>().set_memory_note(text.into());
-                    o.ui.global::<Form>().set_memory_warns(warns);
-                };
-                show(&clip(90, 120));
-                form.set_section("keys".into());
                 let app = o.ui.global::<App>();
                 app.set_view("settings".into());
                 app.set_capturing(true);
                 app.set_hotkey("F8".into());
                 app.set_save_text(tr!("Save clip").into());
-                app.set_save_lengths(model(menu(&clip(90, 120))));
-                o.press_nothing();
-                o.picture(&format!("length-{code}"));
-
-                show(&clip(600, 0));
-                form.set_clip_minutes("25".into());
-                form.set_clip_error(wrong().into());
+                show(&o.ui, 90, 0);
+                for section in ["record", "keys"] {
+                    form.set_section(section.into());
+                    o.press_nothing();
+                    o.picture(&format!("length-{section}-{code}"));
+                }
+                form.set_section("record".into());
+                form.set_more(true);
+                show(&o.ui, 600, 0);
+                form.set_clip_minutes("75".into());
+                form.set_clip(-1);
+                form.set_clip_error(why(Refused::Range).into());
                 o.press_nothing();
                 o.picture(&format!("length-wrong-{code}"));
             };
             std::thread::spawn(draw).join().unwrap();
         }
+    }
 
-        // Tab goes through the fields; every key asks for a new check.
-        let o = Offscreen::new(1100, 1400);
-        let form = o.ui.global::<Form>();
-        form.set_clips(model(vec!["15 s".into(), "Custom".into()]));
-        form.set_clip(1);
-        let seen = Rc::new(RefCell::new(Vec::new()));
-        let (log, ui) = (Rc::clone(&seen), o.ui.as_weak());
-        form.on_changed(move || {
-            let ui = ui.unwrap();
-            let f = ui.global::<Form>();
-            let texts = (f.get_clip_minutes(), f.get_clip_seconds());
-            log.borrow_mut()
-                .push(form::own_length(&texts.0, &texts.1, 30));
-        });
-        form.set_section("keys".into());
-        o.ui.global::<App>().set_view("settings".into());
-        o.press_nothing();
-        for _ in 0..80 {
-            o.press("4");
-            if !seen.borrow().is_empty() {
-                break;
+    /// Both sections have the same choice; the fields, the slider and the buttons of it work
+    /// with the keyboard alone.
+    #[test]
+    fn a_length_is_chosen_with_the_keyboard() {
+        let check = |section: &'static str| {
+            let o = Offscreen::new(1100, 1500);
+            let form = o.ui.global::<Form>();
+            show(&o.ui, 30, 0);
+            let seen = Rc::new(RefCell::new(Vec::new()));
+            let (log, ui) = (Rc::clone(&seen), o.ui.as_weak());
+            form.on_changed(move || {
+                let ui = ui.unwrap();
+                let f = ui.global::<Form>();
+                let texts = (f.get_clip_minutes(), f.get_clip_seconds());
+                let length = length::written(&texts.0, &texts.1, 30);
+                log.borrow_mut().push(format!("written {length:?}"));
+            });
+            let log = Rc::clone(&seen);
+            form.on_pick_length(move |i| log.borrow_mut().push(format!("picked {i}")));
+            let log = Rc::clone(&seen);
+            form.on_slide_length(move |v| {
+                let seconds = length::at(v as u32);
+                log.borrow_mut().push(format!("slid to {seconds}"));
+            });
+            let log = Rc::clone(&seen);
+            form.on_step_length(move |longer| log.borrow_mut().push(format!("longer {longer}")));
+            form.set_section(section.into());
+            o.ui.global::<App>().set_view("settings".into());
+            o.press_nothing();
+            for _ in 0..80 {
+                o.press("4");
+                if !seen.borrow().is_empty() {
+                    break;
+                }
+                o.press(Key::Tab);
             }
             o.press(Key::Tab);
+            o.press("9");
+            // And back, through the rest of it.
+            for key in [Key::Backtab, Key::Backtab, Key::Space, Key::Backtab] {
+                o.press(key);
+            }
+            for key in [Key::RightArrow, Key::Backtab, Key::Space] {
+                o.press(key);
+            }
+            for key in [Key::Backtab, Key::Space] {
+                o.press(key);
+            }
+            let wanted = [
+                "written Some(270)",
+                "written Some(249)",
+                "longer true",
+                "slid to 35",
+                "longer false",
+                "picked 5",
+            ];
+            assert_eq!(*seen.borrow(), wanted, "{section}");
+        };
+        // One window for a thread.
+        for section in ["record", "keys"] {
+            std::thread::spawn(move || check(section)).join().unwrap();
         }
-        assert_eq!(form.get_clip_minutes(), "4");
-        o.press(Key::Tab);
-        o.press("9");
-        assert_eq!(form.get_clip_seconds(), "9");
-        assert_eq!(*seen.borrow(), [Some(240), Some(249)]);
     }
 
     #[test]

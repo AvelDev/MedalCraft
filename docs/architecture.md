@@ -309,6 +309,15 @@ i służą do dalszej pracy), zrzutów, importów i klipów z edytora, dla któr
 - Klip otwarty w odtwarzaczu lub edytorze, ze szkicem, kopiowany albo wysyłany nie jest podmieniany; gotowy plik czeka. Kosz, zmiana nazwy i zapis edycji przerywają pracę. Klip z zapisaną edycją schodzi z listy, bo potrzebuje pełnej jakości.
 - Błąd zostawia oryginał. Praca jest powtarzana do 3 razy co 10 minut, potem klip schodzi z listy z komunikatem. Za długi klip schodzi od razu.
 
+**Nadpisywanie oryginału z edytora** (`engine/src/overwrite.rs`, `capture/src/edit/remake.rs`, `capture/src/library/overwrite.rs`, `gui/overwrite.rs`).
+
+- Nowa wersja powstaje w `.medalcraft/smaller`, na tym samym dysku, z osobnymi ścieżkami dźwięku. Program dekoduje ją całą i porównuje długość i liczbę ścieżek. Do tej chwili oryginał jest nietknięty, więc błąd, brak miejsca, „Anuluj” i zamknięcie programu niczego nie zmieniają.
+- `ClipLibrary::overwrite` przenosi oryginał do kosza jedną zmianą nazwy, a potem stawia nowy plik na jego miejscu. Błąd w dowolnym kroku cofa wszystko, także pierwszy plik pary, gdy nie udał się drugi. Po zaniku zasilania między tymi krokami oryginał jest w koszu.
+- Windows odmawia zmiany nazwy pliku otwartego w odtwarzaczu; silnik próbuje przez 15 s, potem zgłasza błąd. Własny podgląd GUI zamyka przed poleceniem i nie otwiera klipu do końca pracy.
+- Nazwa, data, gra, ulubione, albumy i para zostają. Znaczniki przesuwają się razem z obrazem. Edycja, szkic, link i plik w chmurze są zapominane. Plik innego rodzaju niż MP4 dostaje nową nazwę i nowy identyfikator.
+- Zmiana początku lub prędkości jednego pliku pary przelicza `Pair::offset_ms` (`offset_after`). Gdy obrazy nie dałyby się już zestawić, praca nie zaczyna się.
+- Klip w trakcie wysyłania albo przygotowywania jest odrzucany.
+
 Kosz to przeniesienie w obrębie folderu klipów. Klip w koszu ma własny klucz `<czas w ms>~<gra>~<plik>` z własnym opisem
 i miniaturą, bo jego dawną nazwę może w tym czasie dostać inny klip. Pliki `.json` są zapisywane przez plik tymczasowy.
 Uszkodzony zostaje obok jako `.bad`, a opis, którego nie da się odczytać z powodu błędu dysku, nigdy nie jest nadpisywany pustym.
@@ -352,7 +361,7 @@ Filtr (`logs/src/filter.rs`) czyści to, co przyszło w treści błędu: ścież
 Ustawienia przechodzą przez listę dozwolonych pól (`engine/src/disclosure.rs`). Nowe pole nie trafia do raportu, a test wymaga decyzji o nim.
 
 Raport składa `runtime/src/report.rs`: opis użytkownika, `system.txt`, `ustawienia.txt`, `stan.txt` i najnowsze logi, razem do 8 MB.
-Logi przechodzą przez filtr drugi raz, bo mogła je zapisać inna wersja. GUI pokazuje dokładnie to, co zapisze. Program nie ma kodu, który by raport wysyłał.
+Logi przechodzą przez filtr drugi raz, bo mogła je zapisać inna wersja. GUI pokazuje dokładnie to, co zapisze. „Kopiuj” daje do schowka ten sam ZIP jako plik, a gdy schowek nie przyjmuje plików, tekst bez starszych logów (`as_text`). Program nie ma kodu, który by raport wysyłał.
 
 ## Zakres testów
 

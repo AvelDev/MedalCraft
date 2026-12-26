@@ -839,6 +839,18 @@ fn translate_cause(message: &str) -> String {
             text_id!("You can import MP4, MKV, WebM and MOV files."),
         ),
         (
+            "format error: the new file is not the same clip",
+            text_id!("The new file did not pass the check. Try again or save a new clip."),
+        ),
+        (
+            "invalid state: the clip has changed in the meantime",
+            text_id!("Another program changed the file in the meantime."),
+        ),
+        (
+            "invalid state: the two pictures would not match",
+            text_id!("The two screens would no longer match."),
+        ),
+        (
             "invalid state: the clip is being prepared or uploaded",
             text_id!("This clip is busy now. Wait until the work ends or cancel it."),
         ),
