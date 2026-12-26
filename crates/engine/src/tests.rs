@@ -972,6 +972,136 @@ async fn shutdown_waits_for_a_clip_that_is_being_written() {
     assert!(matches!(saved, EngineEvent::ClipSaved { clip: c, .. } if c.path.is_file()));
 }
 
+/// Presses and releases go through the task that waits for held keys.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_held_hotkey_saves_once_and_a_short_press_does_not() {
+    let mut settings = always();
+    settings.clips.clip_seconds = 1;
+    settings.hotkeys.hold = vec![HotkeyAction::SaveClip];
+    settings.hotkeys.hold_ms = 300;
+    let h = harness(settings.clone());
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "buffer", |s| {
+        s.buffered > Duration::from_millis(300)
+    })
+    .await;
+    let keys = || h.hotkeys.sender.lock().unwrap().clone().unwrap();
+    let down = HotkeyEvent::Pressed(HotkeyAction::SaveClip);
+    let up = HotkeyEvent::Released(HotkeyAction::SaveClip);
+    let begun = |events: &mut broadcast::Receiver<EngineEvent>| {
+        std::iter::from_fn(|| events.try_recv().ok())
+            .filter(|e| matches!(e, EngineEvent::SaveStarted { .. } | EngineEvent::SaveBusy))
+            .count()
+    };
+    for (held, saves) in [(50, 0), (900, 1)] {
+        keys().send(down.clone()).await.unwrap();
+        for _ in 0..held / 50 {
+            tokio::time::sleep(Duration::from_millis(50)).await;
+            // The keyboard repeats the key.
+            keys().send(down.clone()).await.unwrap();
+        }
+        keys().send(up.clone()).await.unwrap();
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        assert_eq!(begun(&mut events), saves, "held for {held} ms");
+    }
+
+    // Other settings while the key is down: the old press is forgotten.
+    keys().send(down.clone()).await.unwrap();
+    settings.hotkeys.hold_ms = 400;
+    let new = Box::new(settings.clone());
+    h.handle.send(Command::ReloadSettings(new)).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(800)).await;
+    keys().send(up.clone()).await.unwrap();
+    assert_eq!(begun(&mut events), 0);
+    settings.hotkeys.hold.clear();
+    let new = Box::new(settings);
+    h.handle.send(Command::ReloadSettings(new)).await.unwrap();
+    wait_for(&h.handle, "no holding", |s| {
+        s.settings.hotkeys.hold.is_empty()
+    })
+    .await;
+    keys().send(down).await.unwrap();
+    let started = |e: &EngineEvent| matches!(e, EngineEvent::SaveStarted { .. });
+    next_event(&mut events, started).await;
+    finish(h).await;
+}
+
+/// The events about saving, up to the last one that is expected.
+async fn story(events: &mut broadcast::Receiver<EngineEvent>, length: usize) -> Vec<&'static str> {
+    let mut story = Vec::new();
+    while story.len() < length {
+        let e = next_event(events, |_| true).await;
+        story.push(match e {
+            EngineEvent::SaveStarted { .. } => "started",
+            EngineEvent::SaveUndone => "undone",
+            EngineEvent::SaveBusy => "busy",
+            EngineEvent::ClipSaved { .. } => "saved",
+            EngineEvent::SaveFailed(_) => "failed",
+            _ => continue,
+        });
+    }
+    story
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_player_hears_about_a_clip_before_it_is_written() {
+    let slow = FileMuxer(Duration::from_millis(1500), Arc::default());
+    let mut settings = two_pictures();
+    settings.clips.clip_seconds = 60;
+    let h = harness_with(settings, slow);
+    let mut events = h.handle.events();
+    with_both(&h).await;
+    let asked = Instant::now();
+    press(&h, HotkeyAction::SaveClip).await;
+    let started = |e: &EngineEvent| matches!(e, EngineEvent::SaveStarted { .. });
+    let EngineEvent::SaveStarted { length, short, .. } = next_event(&mut events, started).await
+    else {
+        unreachable!()
+    };
+    assert!(asked.elapsed() < Duration::from_millis(700));
+    let told = SessionClock::now();
+    assert!(short && length > Duration::from_millis(400));
+    // The same clip again and again is one clip; another length is another one.
+    press(&h, HotkeyAction::SaveClip).await;
+    press(&h, HotkeyAction::SaveClip).await;
+    let other = Command::SaveClip { seconds: Some(1) };
+    h.handle.send(other).await.unwrap();
+    // Each of the two has two files and is told about once.
+    let mut story = story(&mut events, 5).await;
+    // The command does not take the way of the keys, so it may be first.
+    story[..3].sort_unstable();
+    assert_eq!(story, ["busy", "busy", "started", "saved", "saved"]);
+    let s = wait_for(&h.handle, "clips", |s| s.clips.len() == 2 && s.saving == 0).await;
+    assert!(s.clips.iter().all(|c| c.second.is_some()));
+    // The clip ended when the key went down, not when the file was ready.
+    let end = s.clips.iter().map(end_of).min().unwrap();
+    assert!(Duration::from_micros(end) <= told, "{end} {told:?}");
+    press(&h, HotkeyAction::SaveClip).await;
+    next_event(&mut events, started).await;
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_clip_that_is_not_written_is_taken_back() {
+    let broken = FileMuxer(Duration::ZERO, Arc::new(AtomicUsize::new(1)));
+    let h = harness_with(always(), broken);
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "video", |s| s.buffer_bytes > 0).await;
+    press(&h, HotkeyAction::SaveClip).await;
+    let told = story(&mut events, 3).await;
+    assert_eq!(told, ["started", "undone", "failed"]);
+    h.handle.send(Command::RetryClip).await.unwrap();
+    assert_eq!(story(&mut events, 2).await, ["started", "saved"]);
+    // Without space it is known at once, and nobody hears about a saved clip.
+    h.free.store(10 << 20, Ordering::SeqCst);
+    press(&h, HotkeyAction::SaveClip).await;
+    assert_eq!(story(&mut events, 1).await, ["failed"]);
+    h.free.store(50 << 30, Ordering::SeqCst);
+    h.handle.send(Command::RetryClip).await.unwrap();
+    assert_eq!(story(&mut events, 2).await, ["started", "saved"]);
+    finish(h).await;
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn save_without_buffer_reports_failure() {
     let h = harness(Settings::default());

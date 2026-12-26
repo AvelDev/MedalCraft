@@ -23,6 +23,8 @@ const PICTURE_PATIENCE: Duration = Duration::from_secs(1);
 /// How long a clip that could not be written stays in the memory.
 const KEEP_FAILED: Duration = Duration::from_secs(600);
 
+const NO_SPACE: &str = "not enough free disk space to save";
+
 /// The sound that a video still lacks.
 pub(crate) struct Tail {
     /// End of the video.
@@ -118,6 +120,7 @@ pub(crate) struct Unsaved {
     /// Those of the session it comes from.
     programs: TrackNames,
     seconds: u32,
+    screens: SaveScreens,
     /// The memory had less than that.
     short: bool,
     /// The file of the game is wanted and not written yet.
@@ -133,6 +136,15 @@ enum SecondPart {
 }
 
 impl Unsaved {
+    fn asked(&self) -> Asked {
+        (self.seconds, self.screens)
+    }
+
+    fn end(&self) -> Duration {
+        let pictures = self.packets.iter().filter(|p| p.codec.is_video());
+        pictures.map(EncodedPacket::end).max().unwrap_or_default()
+    }
+
     fn start(&self) -> Duration {
         self.packets.first().map_or(Duration::ZERO, |p| p.pts)
     }
@@ -178,9 +190,13 @@ pub(crate) fn new_pair_id() -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// The length of a clip and its pictures.
+pub(crate) type Asked = (u32, SaveScreens);
+
 /// A clip that was written, perhaps without one of its files.
 pub(crate) struct Written {
     pub record: Option<medalcraft_core::library::ClipRecord>,
+    pub asked: Asked,
     /// It is shorter than it was asked to be.
     pub short: bool,
     /// What is left to write, and why.
@@ -191,12 +207,28 @@ pub(crate) struct Written {
 #[derive(Default)]
 pub(crate) struct Waiting {
     for_sound: Vec<(Unsaved, Tail)>,
-    failed: Option<(Unsaved, Instant)>,
+    failed: Option<Failed>,
+    /// Every clip on its way to the disk.
+    asked: Vec<Asked>,
+}
+
+struct Failed {
+    clip: Unsaved,
+    at: Instant,
+    /// It failed at once, so the last sound is still coming.
+    tail: Option<Tail>,
 }
 
 impl Waiting {
     pub(crate) fn is_waiting(&self) -> bool {
-        !self.for_sound.is_empty()
+        !self.for_sound.is_empty() || self.failed.as_ref().is_some_and(|f| f.tail.is_some())
+    }
+
+    /// A clip is on the disk, or never will be.
+    pub(crate) fn answered(&mut self, asked: Asked) {
+        if let Some(i) = self.asked.iter().position(|a| *a == asked) {
+            self.asked.remove(i);
+        }
     }
 }
 
@@ -211,6 +243,11 @@ impl Engine {
         let asked = screens;
         let screens = screens.unwrap_or(self.settings.second.save);
         let seconds = seconds.unwrap_or(self.settings.clips.clip_seconds).max(1);
+        // Another press would only write nearly the same clip once more.
+        if self.waiting.asked.contains(&(seconds, screens)) {
+            tracing::info!(seconds, "the same clip is still being saved");
+            return self.emit(EngineEvent::SaveBusy);
+        }
         let packets = match self
             .video
             .replay_buffer()
@@ -240,13 +277,17 @@ impl Engine {
             metadata,
             programs: self.audio.programs(),
             seconds,
+            screens,
             game: screens != SaveScreens::Second,
             second: SecondPart::None,
         };
+        let mut more = 0;
         if screens != SaveScreens::Game
             && let Some(second) = &self.second
-            && !second.pictures(clip.start(), tail.end).is_empty()
+            && let pictures = second.pictures(clip.start(), tail.end)
+            && !pictures.is_empty()
         {
+            more = pictures.iter().map(|p| p.data.len() as u64).sum();
             clip.second = SecondPart::Wanted;
             if second.is_running() {
                 tail = tail.with_second_picture();
@@ -259,11 +300,35 @@ impl Engine {
             clip.game = true;
             self.warn("there is no second picture; the game was saved instead".into());
         }
+        let tail =
+            (self.session.is_some() && !tail.is_complete(self.second_seen())).then_some(tail);
+        self.accept(clip, tail, more);
+    }
+
+    /// The player hears about it now; the file is written later. `more`: bytes that the clip
+    /// does not have yet.
+    fn accept(&mut self, mut clip: Unsaved, tail: Option<Tail>, more: u64) {
+        if !self.has_space(clip.bytes() + more) {
+            if tail.is_none() {
+                self.take_second(&mut clip);
+            }
+            self.waiting.failed = Some(Failed {
+                clip,
+                at: Instant::now(),
+                tail,
+            });
+            return self.save_failed(NO_SPACE.into());
+        }
+        self.emit(EngineEvent::SaveStarted {
+            length: clip.end().saturating_sub(clip.start()),
+            game: clip.metadata.game.clone(),
+            short: clip.short,
+        });
         self.status.saving += 1;
-        if self.session.is_none() || tail.is_complete(self.second_seen()) {
-            self.write_clip(clip);
-        } else {
-            self.waiting.for_sound.push((clip, tail));
+        self.waiting.asked.push(clip.asked());
+        match tail {
+            Some(tail) => self.waiting.for_sound.push((clip, tail)),
+            None => self.write_clip(clip),
         }
         self.refresh_state();
         self.publish();
@@ -271,10 +336,14 @@ impl Engine {
 
     /// Sound that comes late for clips and recordings that already have their video.
     pub(crate) fn late_sound(&mut self, p: &EncodedPacket) {
-        if p.codec.is_video() || (self.waiting.for_sound.is_empty() && self.closing.is_empty()) {
+        let failed = self.waiting.failed.as_mut();
+        let failed = failed.and_then(|f| Some((&mut f.clip, f.tail.as_mut()?)));
+        let idle = self.waiting.for_sound.is_empty() && self.closing.is_empty();
+        if p.codec.is_video() || (idle && failed.is_none()) {
             return;
         }
-        for (clip, tail) in &mut self.waiting.for_sound {
+        let waiting = self.waiting.for_sound.iter_mut();
+        for (clip, tail) in waiting.map(|(c, t)| (c, t)).chain(failed) {
             if tail.takes(p) {
                 clip.packets.push(p.clone());
             }
@@ -300,26 +369,29 @@ impl Engine {
                 self.waiting.for_sound.push((clip, tail));
             }
         }
-        let kept = &mut self.waiting.failed;
-        if kept.as_ref().is_some_and(|f| f.1.elapsed() > KEEP_FAILED) {
-            *kept = None;
+        if let Some(mut kept) = self.waiting.failed.take_if(|f| {
+            let ends = f.tail.as_ref().is_some_and(|t| now || t.is_complete(seen));
+            ends || f.at.elapsed() > KEEP_FAILED
+        }) && kept.tail.take().is_some()
+        {
+            self.take_second(&mut kept.clip);
+            self.waiting.failed = Some(kept);
         }
     }
 
-    /// Already counted in `status.saving`.
-    fn write_clip(&mut self, mut clip: Unsaved) {
-        if matches!(clip.second, SecondPart::Wanted) {
-            let end = clip.packets.iter().filter(|p| p.codec.is_video());
-            let end = end.map(EncodedPacket::end).max().unwrap_or_default();
-            let pictures = self
-                .second
-                .as_ref()
-                .map(|s| s.pictures(clip.start(), end))
-                .unwrap_or_default();
-            if pictures.is_empty() {
+    /// The second picture leaves its buffer, which soon forgets it.
+    fn take_second(&self, clip: &mut Unsaved) {
+        if !matches!(clip.second, SecondPart::Wanted) {
+            return;
+        }
+        let second = self.second.as_ref();
+        let pictures = second.map(|s| s.pictures(clip.start(), clip.end()));
+        match pictures.filter(|p| !p.is_empty()) {
+            None => {
                 clip.second = SecondPart::None;
                 clip.game = true;
-            } else {
+            }
+            Some(pictures) => {
                 clip.second = SecondPart::Ready(pictures);
                 if clip.game {
                     clip.metadata.pair = Some(Pair {
@@ -329,6 +401,11 @@ impl Engine {
                 }
             }
         }
+    }
+
+    /// Already counted in `status.saving`.
+    fn write_clip(&mut self, mut clip: Unsaved) {
+        self.take_second(&mut clip);
         clip.metadata.shrink = self.settings.sizes.shrink_mb > 0;
         // Checked first: a disk that fills up on the way costs the time of the whole clip.
         let bytes = clip.bytes();
@@ -350,12 +427,13 @@ impl Engine {
                 .allocate(first)
                 .map_err(|e| format!("cannot create clip file: {e}"))
         } else {
-            Err("not enough free disk space to save".into())
+            Err(NO_SPACE.into())
         };
         let destination = match destination {
             Ok(path) => path,
             Err(message) => {
                 self.status.saving = self.status.saving.saturating_sub(1);
+                self.waiting.answered(clip.asked());
                 return self.keep_failed(clip, message);
             }
         };
@@ -434,10 +512,11 @@ impl Engine {
                     (Err(e), _) => failed = Some(e),
                 }
             }
-            let short = clip.short;
+            let (asked, short) = (clip.asked(), clip.short);
             let failed = failed.map(|e| (clip, e));
             let written = Box::new(Written {
                 record,
+                asked,
                 short,
                 failed,
             });
@@ -446,24 +525,32 @@ impl Engine {
     }
 
     pub(crate) fn keep_failed(&mut self, clip: Unsaved, message: String) {
-        self.waiting.failed = Some((clip, Instant::now()));
+        self.keep(clip);
+        self.emit(EngineEvent::SaveUndone);
         self.save_failed(message);
     }
 
     /// The game is on the disk; the second picture waits for another try.
     pub(crate) fn keep_second(&mut self, clip: Unsaved, message: String) {
         tracing::error!(error = %label::without_names(&message), "second picture not saved");
-        self.waiting.failed = Some((clip, Instant::now()));
+        self.keep(clip);
         self.emit(EngineEvent::SecondNotSaved(message));
+    }
+
+    fn keep(&mut self, clip: Unsaved) {
+        self.waiting.failed = Some(Failed {
+            clip,
+            at: Instant::now(),
+            tail: None,
+        });
     }
 
     /// The clip that could not be written, once again.
     pub(crate) fn retry_clip(&mut self) {
-        let Some((clip, _)) = self.waiting.failed.take() else {
+        let Some(Failed { clip, tail, .. }) = self.waiting.failed.take() else {
             return self.save_failed("nothing to save again".into());
         };
-        self.status.saving += 1;
-        self.write_clip(clip);
+        self.accept(clip, tail, 0);
     }
 
     fn save_failed(&mut self, message: String) {

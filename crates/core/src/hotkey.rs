@@ -1,5 +1,6 @@
 //! Global hotkey contract. Parsing is platform-independent; registration is an adapter.
 use crate::{Error, Result};
+use serde::{Deserialize, Serialize};
 use std::fmt;
 use tokio::sync::mpsc;
 
@@ -126,7 +127,9 @@ impl fmt::Display for Hotkey {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The settings name the actions like `save-clip`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum HotkeyAction {
     SaveClip,
     /// Start or finish a long recording.
@@ -170,7 +173,10 @@ pub enum HotkeyOwner {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum HotkeyEvent {
+    /// The keys went down. The engine gets it when the action has to run.
     Pressed(HotkeyAction),
+    /// The keys are up again; every adapter tells it, because some have to be held.
+    Released(HotkeyAction),
     /// The desktop waits for the user.
     Asking,
     /// The desktop chose the keys, now or later. An action that is missing has none.

@@ -81,6 +81,10 @@ impl Gui {
             s => text::length(s).into(),
         });
         f.set_kept_model(model(kept.collect()));
+        let held = self.settings.hotkeys.hold_ms;
+        let own = (!form::HOLD_TIMES.contains(&held)).then_some(held);
+        let held = form::HOLD_TIMES.into_iter().chain(own);
+        f.set_hold_times(model(held.map(|ms| text::hold_time(ms).into()).collect()));
     }
 
     /// Follows the form at once, also while a length is being written.

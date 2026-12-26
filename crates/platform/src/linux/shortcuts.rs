@@ -124,6 +124,7 @@ async fn run(
     let portal = GlobalShortcuts::new().await?;
     let configurable = portal.version() >= CONFIGURE;
     let mut pressed = std::pin::pin!(portal.receive_activated().await?);
+    let mut released = std::pin::pin!(portal.receive_deactivated().await?);
     let mut changed = std::pin::pin!(portal.receive_shortcuts_changed().await?);
     let open = Open(Some(portal.create_session(Default::default()).await?));
     let Some(session) = &open.0 else {
@@ -157,9 +158,16 @@ async fn run(
     // The portal sends these only to the owner of the session, and there is one at a time.
     loop {
         tokio::select! {
+            // The two signals of a short press may both wait here; the first one goes first.
+            biased;
             Some(e) = pressed.next() => {
                 if let Some(a) = action(e.shortcut_id()) {
                     let _ = events.try_send(HotkeyEvent::Pressed(a));
+                }
+            }
+            Some(e) = released.next() => {
+                if let Some(a) = action(e.shortcut_id()) {
+                    let _ = events.try_send(HotkeyEvent::Released(a));
                 }
             }
             Some(e) = changed.next() => {
@@ -255,6 +263,6 @@ mod tests {
             assert_eq!(action(id(a)), Some(a));
         }
         assert_eq!(action("other"), None);
-        assert_eq!(proposal(&[]).len(), 3);
+        assert_eq!(proposal(&[]).len(), HotkeyAction::ALL.len());
     }
 }

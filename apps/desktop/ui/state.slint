@@ -178,6 +178,10 @@ export global App {
     in property <string> second;
     in property <bool> second-missing;
     in property <string> hotkey;
+    // The keys have to be held down, not only pressed.
+    in property <bool> hotkey-held;
+    in property <bool> recording-hotkey-held;
+    in property <bool> screenshot-hotkey-held;
     // Long recording: its time and size
     in property <bool> recording;
     in property <string> recording-time;
@@ -540,6 +544,15 @@ export global Form {
     in-out property <string> mark-hotkey;
     in-out property <string> game-only-hotkey;
     in-out property <string> second-only-hotkey;
+    // Whether to press (0) or to hold (1) them, and for how long
+    in-out property <int> clip-hold;
+    in-out property <int> recording-hold;
+    in-out property <int> screenshot-hold;
+    in-out property <int> mark-hold;
+    in-out property <int> game-only-hold;
+    in-out property <int> second-only-hold;
+    in-out property <int> hold-time: 1;
+    in property <[string]> hold-times;
     // Who decides about the keys: application | asked | desktop | nobody
     in property <string> keys-by: "application";
     // Why some of them do not work, for keys of the application

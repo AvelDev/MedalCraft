@@ -6,7 +6,7 @@ use super::{
 };
 use medalcraft_core::{
     config::{Settings, Trigger},
-    hotkey::HotkeyOwner,
+    hotkey::{HotkeyAction, HotkeyOwner},
 };
 use medalcraft_engine::{Command, EngineEvent, EngineStatus};
 use medalcraft_runtime::{check_ffmpeg, locate_ffmpeg};
@@ -225,6 +225,18 @@ impl Gui {
         };
         let text = match (self.settings.detection.trigger, hotkey) {
             (Trigger::Manual, _) => tr!("Turn on recording in the top bar.").to_owned(),
+            (_, Some(hotkey))
+                if self
+                    .settings
+                    .hotkeys
+                    .hold_of(HotkeyAction::SaveClip)
+                    .is_some() =>
+            {
+                tr!(
+                    "Start a game. Hold {hotkey} to save its last moments.",
+                    hotkey = hotkey
+                )
+            }
             (_, Some(hotkey)) => tr!(
                 "Start a game. {hotkey} saves its last moments.",
                 hotkey = hotkey

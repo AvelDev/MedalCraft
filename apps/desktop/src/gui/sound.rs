@@ -2,7 +2,7 @@
 use super::player::{DeviceOutput, Output};
 use std::{
     sync::{
-        Arc,
+        Arc, LazyLock,
         atomic::{AtomicBool, Ordering},
     },
     time::{Duration, Instant},
@@ -19,6 +19,16 @@ const RATE: u32 = 48_000;
 const TAIL: Duration = Duration::from_millis(150);
 
 impl Sound {
+    /// Ready in the memory: the signal answers a key.
+    fn ready(self) -> &'static Arc<[f32]> {
+        static SAVED: LazyLock<Arc<[f32]>> = LazyLock::new(|| Sound::Saved.samples().into());
+        static FAILED: LazyLock<Arc<[f32]>> = LazyLock::new(|| Sound::Failed.samples().into());
+        match self {
+            Self::Saved => &SAVED,
+            Self::Failed => &FAILED,
+        }
+    }
+
     /// Mono samples of the files made by `assets/sounds/make.py`.
     fn samples(self) -> Vec<f32> {
         const HEADER: usize = 44;
@@ -32,6 +42,13 @@ impl Sound {
             .iter()
             .map(|s| f32::from(i16::from_le_bytes(*s)) / 32_768.0)
             .collect()
+    }
+}
+
+/// Before the first signal, so that it does not wait for the samples.
+pub fn prepare() {
+    for sound in [Sound::Saved, Sound::Failed] {
+        sound.ready();
     }
 }
 
@@ -66,12 +83,7 @@ fn play_signal(
     percent: u8,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let gain = (f32::from(percent.min(100)) / 100.0).powi(2);
-    play_on(
-        output,
-        &sound.samples().into(),
-        gain,
-        &AtomicBool::new(false),
-    )
+    play_on(output, sound.ready(), gain, &AtomicBool::new(false))
 }
 
 fn play_on(

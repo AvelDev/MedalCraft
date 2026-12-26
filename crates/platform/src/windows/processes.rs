@@ -8,6 +8,7 @@ use ::windows::{
     },
     Win32::{
         Foundation::{CloseHandle, FILETIME, HANDLE, UNICODE_STRING},
+        Security::TOKEN_QUERY,
         System::{
             Diagnostics::ToolHelp::{
                 CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW,
@@ -15,8 +16,8 @@ use ::windows::{
             },
             ProcessStatus::EnumProcesses,
             Threading::{
-                GetProcessTimes, OpenProcess, PROCESS_BASIC_INFORMATION, PROCESS_NAME_WIN32,
-                PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
+                GetProcessTimes, OpenProcess, OpenProcessToken, PROCESS_BASIC_INFORMATION,
+                PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
             },
         },
     },
@@ -81,6 +82,19 @@ impl Opened {
         unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) }
             .ok()
             .map(Self)
+    }
+
+    /// False for a program with higher rights than ours, for example of an administrator.
+    pub fn is_open_to_us(&self) -> bool {
+        let mut token = HANDLE::default();
+        // SAFETY: the process handle is open and `token` is writable; it is closed below.
+        unsafe {
+            let opened = OpenProcessToken(self.0, TOKEN_QUERY, &mut token).is_ok();
+            if opened {
+                let _ = CloseHandle(token);
+            }
+            opened
+        }
     }
 
     pub fn started_at_unix_ms(&self) -> Option<u64> {

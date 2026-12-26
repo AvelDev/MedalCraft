@@ -838,9 +838,9 @@ export component LibraryView inherits Rectangle {
                 title: Lib.filtered || Lib.query != "" ? @tr("Nothing matches") : Lib.section == "trash" ? @tr("The trash is empty") : Lib.section == "all" ? @tr("No clips yet") : @tr("Empty");
                 text: Lib.filtered || Lib.query != "" ? @tr("Change the filters or the search words.")
                     : Lib.section == "trash" ? @tr("Deleted clips go here.")
-                    : Lib.section == "all" ? (App.hotkey == "" ? @tr("During a game use the button in the top bar, and the last moments are saved as a clip.") : @tr("During a game press {}, and the last moments are saved as a clip.", App.hotkey))
-                    : Lib.section == "recordings" ? (App.recording-hotkey == "" ? @tr("Start a long recording with the button in the top bar.") : @tr("Start a long recording with the button in the top bar or with {}.", App.recording-hotkey))
-                    : Lib.section == "screenshots" ? (App.screenshot-hotkey == "" ? @tr("Take a screenshot from the recording menu in the top bar.") : @tr("During a game press {}.", App.screenshot-hotkey))
+                    : Lib.section == "all" ? (App.hotkey == "" ? @tr("During a game use the button in the top bar, and the last moments are saved as a clip.") : (App.hotkey-held ? @tr("During a game hold {}, and the last moments are saved as a clip.", App.hotkey) : @tr("During a game press {}, and the last moments are saved as a clip.", App.hotkey)))
+                    : Lib.section == "recordings" ? (App.recording-hotkey == "" ? @tr("Start a long recording with the button in the top bar.") : (App.recording-hotkey-held ? @tr("Start a long recording with the button in the top bar or by holding {}.", App.recording-hotkey) : @tr("Start a long recording with the button in the top bar or with {}.", App.recording-hotkey)))
+                    : Lib.section == "screenshots" ? (App.screenshot-hotkey == "" ? @tr("Take a screenshot from the recording menu in the top bar.") : (App.screenshot-hotkey-held ? @tr("During a game hold {}.", App.screenshot-hotkey) : @tr("During a game press {}.", App.screenshot-hotkey)))
                     : Lib.section == "drafts" ? @tr("Unsaved changes from the editor appear here.")
                     : Lib.section == "favorites" ? @tr("Add a clip to favorites from its three-dot menu.")
                     : Lib.section == "uploaded" ? @tr("Clips uploaded to Google Drive will be here.") : @tr("Add clips from their three-dot menu.");

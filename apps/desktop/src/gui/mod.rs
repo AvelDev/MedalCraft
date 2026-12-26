@@ -372,6 +372,8 @@ struct Gui {
     later: HashSet<String>,
     toasts: Rc<VecModel<Toast>>,
     next_toast: i32,
+    /// Messages about clips that are still being written, `None` where there was no window.
+    promised: VecDeque<Option<i32>>,
     notices: Rc<VecModel<Notice>>,
     unread: i32,
     /// The engine did not start, because the clip folder is missing.
@@ -393,6 +395,7 @@ struct Gui {
 impl Gui {
     /// Recording, hotkeys and the library, with the current settings.
     fn start_engine(&mut self) -> bool {
+        std::thread::spawn(sound::prepare);
         let guard = self.runtime.enter();
         let built = crate::compose(&self.settings, &self.config_path);
         let app = self.ui.global::<App>();
@@ -704,6 +707,10 @@ impl Gui {
             app.set_recording_time(text::minutes(r.seconds).into());
             app.set_recording_size(text::human_size(r.bytes).into());
         }
+        let held = |action| s.settings.hotkeys.hold_of(action).is_some();
+        app.set_hotkey_held(held(HotkeyAction::SaveClip));
+        app.set_recording_hotkey_held(held(HotkeyAction::ToggleRecording));
+        app.set_screenshot_hotkey_held(held(HotkeyAction::TakeScreenshot));
         let key = |action| s.key(action).unwrap_or_default();
         app.set_recording_hotkey(key(HotkeyAction::ToggleRecording).into());
         app.set_screenshot_hotkey(key(HotkeyAction::TakeScreenshot).into());
@@ -1387,6 +1394,44 @@ impl Gui {
         Some(id)
     }
 
+    /// A clip is on its way to the disk.
+    fn promise(&mut self, text: &str) {
+        // The system must not take the next clip of the same length for a repeated message.
+        self.notified = None;
+        let id = self.push_toast("ok", text, None, false);
+        if let Some(id) = id {
+            slint::Timer::single_shot(TOAST_TIME, move || with(|g| g.dismiss(id)));
+        }
+        self.promised.push_back(id);
+    }
+
+    /// The message gets the name of the clip and its buttons, if it is still there.
+    fn keep_promise(&mut self, text: &str, clip: &ClipRecord) {
+        let Some(id) = self.promised.pop_front().flatten() else {
+            if let Some(last) = &mut self.notified
+                && last.2.is_empty()
+            {
+                last.2 = clip.id.clone();
+            }
+            return;
+        };
+        let Some(i) = self.toasts.iter().position(|t| t.id == id) else {
+            return;
+        };
+        // A new number, so that the time to read it begins again.
+        self.next_toast += 1;
+        let id = self.next_toast;
+        let toast = Toast {
+            id,
+            text: text.into(),
+            clip: clip.id.as_str().into(),
+            primary: self.primary_text(clip, false).into(),
+            ..self.toasts.row_data(i).unwrap_or_default()
+        };
+        self.toasts.set_row_data(i, toast);
+        slint::Timer::single_shot(TOAST_TIME, move || with(|g| g.dismiss(id)));
+    }
+
     fn dismiss(&mut self, id: i32) {
         if let Some(i) = self.toasts.iter().position(|t| t.id == id) {
             self.toasts.remove(i);
@@ -1419,8 +1464,13 @@ impl Gui {
 
     fn handle(&mut self, event: EngineEvent) {
         match event {
-            EngineEvent::ClipSaved { clip: c, short } => {
+            EngineEvent::SaveStarted { length, .. } => {
                 self.signal_sound(Sound::Saved);
+                let time = text::duration(length.as_millis() as u64);
+                self.promise(&tr!("Clip saved, {time}", time = time));
+            }
+            // The player heard about it when the key went down; only the window learns more.
+            EngineEvent::ClipSaved { clip: c, short } => {
                 let text = if short {
                     tr!(
                         "Clip saved: {title}. It has only {time}, because there was nothing earlier to save.",
@@ -1430,7 +1480,7 @@ impl Gui {
                 } else {
                     tr!("Clip saved: {title}", title = c.title)
                 };
-                self.toast("ok", &text, Some(&c));
+                self.keep_promise(&text, &c);
                 self.notice("ok", &text, &c.id);
             }
             EngineEvent::ClipImported(c) => {
@@ -1487,6 +1537,16 @@ impl Gui {
                 self.ask_about(&program);
                 self.show_questions();
             }
+            EngineEvent::SaveUndone => {
+                if let Some(id) = self.promised.pop_front().flatten() {
+                    self.dismiss(id);
+                }
+            }
+            EngineEvent::SaveBusy => self.toast(
+                "info",
+                tr!("This clip is already being saved."),
+                None,
+            ),
             EngineEvent::SaveFailed(m) => {
                 self.signal_sound(Sound::Failed);
                 let text = tr!("Clip not saved: {why}", why = text::translate(&m));
@@ -2660,6 +2720,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         later: HashSet::new(),
         toasts,
         next_toast: 0,
+        promised: VecDeque::new(),
         notices,
         unread: 0,
         no_folder: false,

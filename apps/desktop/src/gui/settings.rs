@@ -199,6 +199,14 @@ impl Gui {
         f.set_mark_hotkey(v.mark_hotkey.into());
         f.set_game_only_hotkey(v.game_only_hotkey.into());
         f.set_second_only_hotkey(v.second_only_hotkey.into());
+        let hold = |action| i32::from(v.hold.contains(&action));
+        f.set_clip_hold(hold(HotkeyAction::SaveClip));
+        f.set_recording_hold(hold(HotkeyAction::ToggleRecording));
+        f.set_screenshot_hold(hold(HotkeyAction::TakeScreenshot));
+        f.set_mark_hold(hold(HotkeyAction::AddMark));
+        f.set_game_only_hold(hold(HotkeyAction::SaveGame));
+        f.set_second_only_hold(hold(HotkeyAction::SaveSecond));
+        f.set_hold_time(v.hold_time);
         f.set_second_save(v.second_save);
         f.set_second_fps(v.second_fps);
         f.set_second_resolution(v.second_resolution);
@@ -333,6 +341,14 @@ impl Gui {
     pub(super) fn read_form(&self) -> Settings {
         let f = self.ui.global::<Form>();
         let second = self.second.draft.borrow();
+        let hold = [
+            (f.get_clip_hold(), HotkeyAction::SaveClip),
+            (f.get_recording_hold(), HotkeyAction::ToggleRecording),
+            (f.get_screenshot_hold(), HotkeyAction::TakeScreenshot),
+            (f.get_mark_hold(), HotkeyAction::AddMark),
+            (f.get_game_only_hold(), HotkeyAction::SaveGame),
+            (f.get_second_only_hold(), HotkeyAction::SaveSecond),
+        ];
         let values = FormValues {
             trigger: f.get_trigger(),
             target: f.get_target(),
@@ -354,6 +370,8 @@ impl Gui {
             mark_hotkey: f.get_mark_hotkey().to_string(),
             game_only_hotkey: f.get_game_only_hotkey().to_string(),
             second_only_hotkey: f.get_second_only_hotkey().to_string(),
+            hold: hold.iter().filter(|h| h.0 == 1).map(|h| h.1).collect(),
+            hold_time: f.get_hold_time(),
             second_save: f.get_second_save(),
             second_fps: f.get_second_fps(),
             second_resolution: f.get_second_resolution(),

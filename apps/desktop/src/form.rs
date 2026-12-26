@@ -5,6 +5,7 @@ use medalcraft_core::config::{
     SIZE_RANGE, SIZES, SaveScreens, SecondChoice, SecondGame, Settings, TargetMode, Trigger,
     VoiceAudio,
 };
+use medalcraft_core::hotkey::HotkeyAction;
 use medalcraft_core::memory::{self, LONGEST_CLIP, SHORTEST_CLIP};
 use std::path::PathBuf;
 
@@ -32,6 +33,10 @@ pub struct FormValues {
     pub mark_hotkey: String,
     pub game_only_hotkey: String,
     pub second_only_hotkey: String,
+    /// Those from `HOLDS` that have to be held.
+    pub hold: Vec<HotkeyAction>,
+    /// Place in `HOLD_TIMES`; the one after them is the file's value.
+    pub hold_time: i32,
     pub second_save: i32,
     pub second_fps: i32,
     pub second_resolution: i32,
@@ -92,6 +97,18 @@ pub const LIMITS: [u32; 8] = [0, 10, 20, 50, 100, 200, 500, 1000];
 pub const TRASH_DAYS: [u32; 5] = [1, 7, 14, 30, 90];
 /// Offered lengths of a clip, in seconds.
 pub const CLIPS: [u32; 6] = [15, 30, 60, 120, 300, 600];
+/// Actions whose keys can be pressed or held in the form.
+pub const HOLDS: [HotkeyAction; 6] = [
+    HotkeyAction::SaveClip,
+    HotkeyAction::ToggleRecording,
+    HotkeyAction::TakeScreenshot,
+    HotkeyAction::AddMark,
+    HotkeyAction::SaveGame,
+    HotkeyAction::SaveSecond,
+];
+/// Offered times to hold a key, in milliseconds.
+pub const HOLD_TIMES: [u32; 6] = [300, 500, 750, 1000, 1500, 2000];
+
 /// The least that is kept in the memory, 0 = as long as the clip.
 pub const KEPT: [u32; 6] = [0, 60, 120, 300, 600, 1200];
 const CUSTOM_RESOLUTION: i32 = 5;
@@ -270,6 +287,11 @@ pub fn from_settings(
         mark_hotkey: s.hotkeys.mark.clone(),
         game_only_hotkey: s.hotkeys.game_only.clone(),
         second_only_hotkey: s.hotkeys.second_only.clone(),
+        hold: HOLDS
+            .into_iter()
+            .filter(|a| s.hotkeys.hold.contains(a))
+            .collect(),
+        hold_time: offered(&HOLD_TIMES, s.hotkeys.hold_ms),
         second_save: index_of(&SAVED_SCREENS, &s.second.save),
         second_fps: clamp_i32(s.second.fps),
         second_resolution: SECOND_RESOLUTIONS
@@ -375,6 +397,9 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.hotkeys.mark = f.mark_hotkey.trim().to_owned();
     s.hotkeys.game_only = f.game_only_hotkey.trim().to_owned();
     s.hotkeys.second_only = f.second_only_hotkey.trim().to_owned();
+    s.hotkeys.hold.retain(|a| !HOLDS.contains(a));
+    s.hotkeys.hold.extend(&f.hold);
+    s.hotkeys.hold_ms = pick(&HOLD_TIMES, f.hold_time, s.hotkeys.hold_ms);
     s.second.save = pick(&SAVED_SCREENS, f.second_save, SaveScreens::Both);
     s.second.fps = to_u32(f.second_fps);
     (s.second.width, s.second.height) = pick(
@@ -489,6 +514,8 @@ mod tests {
         s.hotkeys.mark = "Alt+F3".into();
         s.hotkeys.game_only = "Alt+F4".into();
         s.hotkeys.second_only = "Alt+F5".into();
+        s.hotkeys.hold = vec![HotkeyAction::SaveClip, HotkeyAction::SaveSecond];
+        s.hotkeys.hold_ms = 1500;
         s.second.save = SaveScreens::Second;
         s.second.fps = 60;
         (s.second.width, s.second.height) = (1280, 720);

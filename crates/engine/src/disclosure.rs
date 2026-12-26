@@ -49,6 +49,8 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
         ("hotkeys.recording", s.hotkeys.recording.clone()),
         ("hotkeys.screenshot", s.hotkeys.screenshot.clone()),
         ("hotkeys.mark", s.hotkeys.mark.clone()),
+        ("hotkeys.hold", v(&s.hotkeys.hold)),
+        ("hotkeys.hold_ms", v(s.hotkeys.hold_ms)),
         ("storage.limit_gb", v(s.storage.limit_gb)),
         ("storage.auto_delete", v(s.storage.auto_delete)),
         ("storage.trash_days", v(s.storage.trash_days)),
@@ -286,6 +288,8 @@ mod tests {
             density: Density::Roomy,
             icons: IconSet::Thin,
         };
+        s.hotkeys.hold = vec![medalcraft_core::hotkey::HotkeyAction::SaveClip];
+        s.hotkeys.hold_ms = 700;
         s.look.keep("Tajne", skin.clone());
         s.look.skin = skin;
         s.look.events = Events {

@@ -148,20 +148,24 @@ export component HotkeyBox inherits Rectangle {
 }
 
 // Keys of the application, keys that the desktop chose, or a command for keys of the desktop.
-export component Keys inherits Rectangle {
+export component Keys inherits VerticalLayout {
     in property <string> label;
     in-out property <string> value;
     in property <bool> optional;
     in property <string> assigned;
     in property <string> command;
+    // Offers to hold the keys instead of pressing them.
+    in property <bool> can-hold;
+    in-out property <int> hold;
     width: 260 * T.pt;
-    height: 40 * T.u;
+    spacing: 6px;
     if Form.keys-by == "application": HotkeyBox {
         label: root.label;
         optional: root.optional;
         value <=> root.value;
     }
     if Form.keys-by == "desktop" || Form.keys-by == "asked": Rectangle {
+        height: 40 * T.u;
         border-radius: T.r;
         background: T.up;
         accessible-role: text;
@@ -176,7 +180,14 @@ export component Keys inherits Rectangle {
             overflow: elide;
         }
     }
+    if root.can-hold && (Form.keys-by == "application" ? root.value != "" : Form.keys-by == "desktop" && root.assigned != ""): Seg {
+        title: root.label;
+        model: [@tr("Press"), @tr("Hold")];
+        index <=> root.hold;
+        picked => { Form.changed(); }
+    }
     if Form.keys-by == "nobody": HorizontalLayout {
+        height: 40 * T.u;
         alignment: end;
         Btn {
             text: @tr("Copy the command");
@@ -819,6 +830,8 @@ export component SettingsView inherits Rectangle {
                         assigned: Form.clip-key;
                         command: Form.clip-command;
                         value <=> Form.hotkey;
+                        can-hold: true;
+                        hold <=> Form.clip-hold;
                     }
                 }
                 if Form.second-used || Form.game-only-hotkey != "": Row {
@@ -830,6 +843,8 @@ export component SettingsView inherits Rectangle {
                         assigned: Form.game-only-key;
                         command: Form.game-only-command;
                         value <=> Form.game-only-hotkey;
+                        can-hold: true;
+                        hold <=> Form.game-only-hold;
                     }
                 }
                 if Form.second-used || Form.second-only-hotkey != "": Row {
@@ -841,6 +856,8 @@ export component SettingsView inherits Rectangle {
                         assigned: Form.second-only-key;
                         command: Form.second-only-command;
                         value <=> Form.second-only-hotkey;
+                        can-hold: true;
+                        hold <=> Form.second-only-hold;
                     }
                 }
                 Row {
@@ -852,6 +869,8 @@ export component SettingsView inherits Rectangle {
                         assigned: Form.recording-key;
                         command: Form.recording-command;
                         value <=> Form.recording-hotkey;
+                        can-hold: true;
+                        hold <=> Form.recording-hold;
                     }
                 }
                 Row {
@@ -863,6 +882,8 @@ export component SettingsView inherits Rectangle {
                         assigned: Form.screenshot-key;
                         command: Form.screenshot-command;
                         value <=> Form.screenshot-hotkey;
+                        can-hold: true;
+                        hold <=> Form.screenshot-hold;
                     }
                 }
                 Row {
@@ -874,6 +895,18 @@ export component SettingsView inherits Rectangle {
                         assigned: Form.mark-key;
                         command: Form.mark-command;
                         value <=> Form.mark-hotkey;
+                        can-hold: true;
+                        hold <=> Form.mark-hold;
+                    }
+                }
+                if Form.keys-by != "nobody" && Form.clip-hold + Form.game-only-hold + Form.second-only-hold + Form.recording-hold + Form.screenshot-hold + Form.mark-hold > 0: Row {
+                    title: @tr("Hold time");
+                    text: @tr("A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing.");
+                    Select {
+                        title: @tr("Hold time");
+                        model: Form.hold-times;
+                        index <=> Form.hold-time;
+                        picked => { Form.changed(); }
                     }
                 }
                 Row {

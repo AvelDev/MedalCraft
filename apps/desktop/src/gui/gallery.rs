@@ -486,6 +486,11 @@ impl Gallery<'_> {
             "record", "second", "games", "audio", "keys", "storage", "app", "probe", "help",
         ] {
             form.set_section(section.into());
+            if section == "keys" {
+                form.set_recording_hotkey("Shift+F8".into());
+                form.set_clip_hold(1);
+                form.set_hold_times(strings(&["0.3 s", "0.5 s"]));
+            }
             form.set_dirty(section == "record");
             form.set_error(if section == "keys" {
                 tr!(

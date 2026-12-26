@@ -126,7 +126,7 @@ component Step inherits VerticalLayout {
 
 component FolderStep inherits Step {
     title: @tr("Where should clips be saved?");
-    text: @tr("MedalCraft keeps the last minutes of your game in memory and saves a clip when you press the shortcut. The files stay on this computer.");
+    text: (App.hotkey-held ? @tr("MedalCraft keeps the last minutes of your game in memory and saves a clip when you hold the shortcut. The files stay on this computer.") : @tr("MedalCraft keeps the last minutes of your game in memory and saves a clip when you press the shortcut. The files stay on this computer."));
     Row {
         // Also in English: whoever needs this row may not read the rest yet.
         title: Form.language == 0 ? @tr("Language") : @tr("Language") + " / Language";
@@ -164,8 +164,8 @@ component FolderStep inherits Step {
 
 component HotkeyStep inherits Step {
     title: @tr("How do you want to save a clip?");
-    text: Form.keys-by == "application" ? @tr("Press this shortcut in the game right after a good moment. Click the box to change it.") + (Form.system == "wayland" ? " " + @tr("The system asks for permission and may assign other keys.") : "")
-        : Form.keys-by != "nobody" ? @tr("Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length.")
+    text: Form.keys-by == "application" ? (App.hotkey-held ? @tr("Hold this shortcut in the game right after a good moment. Click the box to change it.") : @tr("Press this shortcut in the game right after a good moment. Click the box to change it.")) + (Form.system == "wayland" ? " " + @tr("The system asks for permission and may assign other keys.") : "")
+        : Form.keys-by != "nobody" ? (App.hotkey-held ? @tr("Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length.") : @tr("Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."))
         : @tr("This desktop gives no shortcuts to apps. Add a custom shortcut in its keyboard settings and paste the command there.");
     Row {
         title: @tr("Shortcut for saving a clip");
@@ -254,7 +254,7 @@ component TestStep inherits Step {
                 kind: Welcome.test == "done" ? "ok" : "busy";
                 text: Welcome.test == "" ? @tr("Recording starts when you press the button.")
                     : Welcome.test == "recording" ? @tr("Recording. A few more seconds.")
-                    : Welcome.test == "ready" ? (Welcome.hotkey-problem == "" && App.hotkey != "" ? @tr("Now press {} or “Save clip”.", App.hotkey) : @tr("Now press “Save clip”."))
+                    : Welcome.test == "ready" ? (Welcome.hotkey-problem == "" && App.hotkey != "" ? (App.hotkey-held ? @tr("Now hold {} or press “Save clip”.", App.hotkey) : @tr("Now press {} or “Save clip”.", App.hotkey)) : @tr("Now press “Save clip”."))
                     : Welcome.test == "saving" ? @tr("Saving.")
                     : @tr("The clip is in the library.");
             }

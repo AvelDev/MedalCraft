@@ -37,7 +37,15 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
     let recording = |title: &str, state: &str, whole_screen: bool| {
         let key = now.status.key(HotkeyAction::SaveClip);
         let time = text::length(now.settings.clips.clip_seconds);
+        let held = now.settings.hotkeys.hold_of(HotkeyAction::SaveClip);
         let detail = match key {
+            Some(_) if held.is_some() && whole_screen => {
+                tr!(
+                    "held down saves the last {time} of the whole screen",
+                    time = time
+                )
+            }
+            Some(_) if held.is_some() => tr!("held down saves the last {time}", time = time),
             // The player should know that everything else is recorded too.
             Some(_) if whole_screen => {
                 tr!("saves the last {time} of the whole screen", time = time)
@@ -81,18 +89,28 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
             recording(&title, state, *whole_screen)
         }
         E::CaptureFailed(_) => bad(tr!("Recording does not work")),
-        E::ClipSaved { clip: c, short } => Message {
-            picture: c.thumbnail.clone(),
-            ..say(
-                Tone::Good,
-                &tr!("Clip saved, {time}", time = text::duration(c.duration_ms)),
-                if *short {
-                    tr!("There was nothing earlier to save")
-                } else {
-                    c.game.as_deref().unwrap_or(tr!("It is in the Library"))
-                },
-            )
-        },
+        // At once: the file is still being written, so there is no picture of it.
+        E::SaveStarted {
+            length,
+            game,
+            short,
+        } => say(
+            Tone::Good,
+            &tr!(
+                "Clip saved, {time}",
+                time = text::duration(length.as_millis() as u64)
+            ),
+            if *short {
+                tr!("There was nothing earlier to save")
+            } else {
+                game.as_deref().unwrap_or(tr!("It will be in the Library"))
+            },
+        ),
+        E::SaveBusy => say(
+            Tone::Recording,
+            tr!("Saving the clip"),
+            tr!("This clip is already being saved."),
+        ),
         E::SaveFailed(_) => bad(tr!("Clip not saved")),
         E::SecondMissing(why) => say(
             Tone::Bad,
@@ -108,7 +126,12 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
             );
             if let Some(key) = now.status.key(HotkeyAction::ToggleRecording) {
                 m.key = Some(key.into());
-                m.detail = tr!("stops the recording").into();
+                let held = now.settings.hotkeys.hold_of(HotkeyAction::ToggleRecording);
+                m.detail = if held.is_some() {
+                    tr!("held down stops the recording").into()
+                } else {
+                    tr!("stops the recording").into()
+                };
             }
             m
         }
@@ -237,6 +260,10 @@ mod tests {
             ("Game detected: Żółw", Some("F9"))
         );
         assert_eq!(detail, "saves the last 30 s");
+        settings.hotkeys.hold = vec![HotkeyAction::SaveClip];
+        let (_, _, detail) = say(&started(false), &settings, &status, true).unwrap();
+        assert_eq!(detail, "held down saves the last 30 s");
+        settings.hotkeys.hold.clear();
         // Started again after a fault: the game is not new.
         let (title, _, detail) = say(&started(true), &settings, &status, false).unwrap();
         assert_eq!(title, "Recording: Żółw");
@@ -270,18 +297,28 @@ mod tests {
             thumbnail: Some("a.jpg".into()),
             ..ClipRecord::default()
         };
-        let less = EngineEvent::ClipSaved {
-            clip: clip.clone(),
-            short: true,
+        let begun = |short| EngineEvent::SaveStarted {
+            length: Duration::from_secs(30),
+            game: Some("Żółw".into()),
+            short,
         };
-        let less = message(&less, &now).unwrap();
+        let less = message(&begun(true), &now).unwrap();
         assert_eq!(less.detail, "There was nothing earlier to save");
-        let saved = message(&EngineEvent::ClipSaved { clip, short: false }, &now).unwrap();
+        let saved = message(&begun(false), &now).unwrap();
         assert_eq!(
-            (saved.tone, &*saved.title),
-            (Tone::Good, "Clip saved, 0:30")
+            (saved.tone, &*saved.title, &*saved.detail),
+            (Tone::Good, "Clip saved, 0:30", "Żółw")
         );
-        assert!(saved.picture.is_some());
+        // Told already; a file that failed is told in any case.
+        let written = EngineEvent::ClipSaved { clip, short: false };
+        assert_eq!(message(&written, &now), None);
+        assert_eq!(message(&EngineEvent::SaveUndone, &now), None);
+        let failed = EngineEvent::SaveFailed("clip export failed".into());
+        assert_eq!(message(&failed, &now).unwrap().tone, Tone::Bad);
+        assert_ne!(
+            message(&EngineEvent::SaveBusy, &now).unwrap().tone,
+            Tone::Good
+        );
         let lost = EngineEvent::RecordingStopped(StopReason::LowSpace);
         assert_eq!(message(&lost, &now).unwrap().tone, Tone::Bad);
         // The game goes on without the second picture, so its loss must be said.

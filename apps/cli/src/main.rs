@@ -244,6 +244,9 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                         .collect::<Vec<_>>()
                         .join(" + ")
                 ),
+                // Only the file counts here.
+                EngineEvent::SaveStarted { .. } | EngineEvent::SaveUndone => {}
+                EngineEvent::SaveBusy => println!("… ten klip właśnie się zapisuje"),
                 EngineEvent::SaveFailed(m) => eprintln!("✖ nie zapisano klipu: {m}"),
                 EngineEvent::ScreenshotSaved(r) => {
                     println!("✔ zapisano zrzut ekranu: {}", r.path.display());

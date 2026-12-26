@@ -203,6 +203,12 @@ pub fn length(seconds: u32) -> String {
     }
 }
 
+/// How long a key has to be held: `0.5 s`.
+pub fn hold_time(ms: u32) -> String {
+    let seconds = lang::decimal(&format!("{}", f64::from(ms) / 1000.0));
+    tr!("{seconds} s", seconds = seconds)
+}
+
 /// `7:05`, from an hour on `1:07:05`.
 pub fn minutes(s: u64) -> String {
     if s >= 3600 {

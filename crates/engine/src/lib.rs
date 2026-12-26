@@ -5,6 +5,7 @@
 //! notifications through a `broadcast` channel, so any number of front-ends can attach.
 pub mod config;
 pub mod disclosure;
+mod hold;
 mod jobs;
 mod journal;
 mod library;
@@ -201,6 +202,18 @@ pub enum EngineEvent {
     GameExited(String),
     /// The user has to say whether this program is a game; asked once.
     GameUnsure(Unsure),
+    /// A clip was cut out of the memory and is on its way to the disk: the player may be told
+    /// at once. `ClipSaved` or `SaveFailed` follows.
+    SaveStarted {
+        length: Duration,
+        game: Option<String>,
+        /// As in `ClipSaved`.
+        short: bool,
+    },
+    /// The clip of `SaveStarted` could not be written. `SaveFailed` tells why.
+    SaveUndone,
+    /// Nothing was done: the same clip is still being written after the last press.
+    SaveBusy,
     ClipSaved {
         clip: ClipRecord,
         /// Less was in the memory than was asked for.
@@ -954,7 +967,14 @@ impl Engine {
                 .filter_map(|(text, action)| Some((Hotkey::parse(text).ok()?, action))),
         );
         let mut keys: Vec<_> = bindings.iter().map(|(h, a)| (*a, h.to_string())).collect();
-        match self.hotkeys.start(bindings, self.hotkey_tx.clone()) {
+        let hold = |(_, action): &(Hotkey, HotkeyAction)| {
+            Some((*action, self.settings.hotkeys.hold_of(*action)?))
+        };
+        let times = bindings.iter().filter_map(hold).collect();
+        // The one before ends with the adapter that was stopped, and a held key with it.
+        let (tx, rx) = mpsc::channel(64);
+        tokio::spawn(hold::relay(rx, times, self.hotkey_tx.clone()));
+        match self.hotkeys.start(bindings, tx) {
             Ok(failed) => {
                 if self.hotkeys.asks_the_desktop() {
                     keys.clear();
@@ -997,6 +1017,7 @@ impl Engine {
     async fn on_hotkey(&mut self, event: HotkeyEvent) {
         match event {
             HotkeyEvent::Pressed(action) => self.press(action).await,
+            HotkeyEvent::Released(_) => {}
             HotkeyEvent::Asking => {
                 self.status.hotkeys_by = HotkeyOwner::Asked;
                 self.publish();
@@ -1778,9 +1799,11 @@ impl Engine {
         self.tidy_soon();
         let Written {
             record,
+            asked,
             short,
             failed,
         } = *result;
+        self.waiting.answered(asked);
         let saved = record.is_some();
         if let Some(record) = record {
             self.status.last_clip = Some(record.clone());

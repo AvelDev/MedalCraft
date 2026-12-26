@@ -276,7 +276,7 @@ component LocalHome inherits Rectangle {
     if Lib.recent.length == 0: Empty {
         icon: Icons.clapperboard;
         title: @tr("No clips yet");
-        text: App.hotkey == "" ? @tr("During a game use the button in the top bar, and the last moments are saved as a clip.") : @tr("During a game press {}, and the last moments are saved as a clip.", App.hotkey);
+        text: App.hotkey == "" ? @tr("During a game use the button in the top bar, and the last moments are saved as a clip.") : (App.hotkey-held ? @tr("During a game hold {}, and the last moments are saved as a clip.", App.hotkey) : @tr("During a game press {}, and the last moments are saved as a clip.", App.hotkey));
     }
     if Lib.recent.length > 0: ScrollView {
         x: 16px;

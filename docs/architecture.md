@@ -61,7 +61,13 @@ nie znajdzie na początku. Długie nagranie czeka na wszystkie ścieżki do 10 s
 
 Dźwięk przychodzi z kodera później niż obraz. Klip i kończące się nagranie czekają więc na dźwięk do końca swojego
 obrazu, najwyżej 10 s (`saving.rs`). Klip, którego nie udało się zapisać, silnik trzyma w pamięci 10 minut:
-`Command::RetryClip` zapisuje go jeszcze raz. Koder dźwięku, który umarł, wraca po 5 s, a przerwa po uśpieniu
+`Command::RetryClip` zapisuje go jeszcze raz.
+`EngineEvent::SaveStarted` wychodzi zaraz po wycięciu klipu z bufora, zanim powstanie plik: wtedy gracz słyszy sygnał i widzi kartę.
+Pusty bufor i brak miejsca są sprawdzane wcześniej i dają od razu `SaveFailed`; takie samo żądanie w trakcie zapisu daje `SaveBusy`.
+`ClipSaved` niczego już nie ogłasza, a gdy plik się nie uda, przychodzi `SaveUndone` i `SaveFailed`.
+Skrót można przytrzymać (`hotkeys.hold`). Czas liczy `core/src/hold.rs`, a pilnuje go osobne zadanie (`engine/src/hold.rs`), bo silnik bywa zajęty.
+Adaptery mówią tylko o wciśnięciu i puszczeniu klawisza; RegisterHotKey o puszczeniu nie mówi, więc Windows pyta o stan klawisza, dopóki jest wciśnięty.
+Koder dźwięku, który umarł, wraca po 5 s, a przerwa po uśpieniu
 komputera nie jest wypełniana ciszą. Nagranie z przerwą dłuższą niż minuta dzieli się na dwa pliki.
 
 Długie nagranie bierze te same zakodowane pakiety co bufor, więc drugi enkoder nie jest potrzebny. Wątek

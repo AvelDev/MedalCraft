@@ -1,14 +1,14 @@
 //! User settings DTO and validation. Loading from disk/environment lives in the engine.
 use crate::{
     Error, Result,
-    hotkey::Hotkey,
+    hotkey::{Hotkey, HotkeyAction},
     look::Look,
     media::Codec,
     memory::{FAR, SHORTEST_CLIP},
     programs::Category,
 };
 use serde::{Deserialize, Serialize};
-use std::{collections::BTreeMap, path::PathBuf};
+use std::{collections::BTreeMap, path::PathBuf, time::Duration};
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -422,9 +422,28 @@ pub struct HotkeySettings {
     pub game_only: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub second_only: String,
+    /// Actions whose keys, `clips.hotkey` included, have to be held for `hold_ms`.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub hold: Vec<HotkeyAction>,
+    #[serde(skip_serializing_if = "is_usual_hold")]
+    pub hold_ms: u32,
+}
+
+const USUAL_HOLD: u32 = 500;
+/// Shorter is hard to tell from a press; nobody holds a key longer in the middle of a game.
+pub const HOLD_RANGE: std::ops::RangeInclusive<u32> = 300..=2000;
+
+fn is_usual_hold(ms: &u32) -> bool {
+    *ms == USUAL_HOLD
 }
 
 impl HotkeySettings {
+    /// How long the keys of the action have to be held; `None` = it runs at once.
+    pub fn hold_of(&self, action: HotkeyAction) -> Option<Duration> {
+        let held = self.hold.contains(&action);
+        held.then(|| Duration::from_millis(self.hold_ms.into()))
+    }
+
     fn all(&self) -> impl Iterator<Item = &str> {
         [
             &self.recording,
@@ -447,6 +466,8 @@ impl Default for HotkeySettings {
             mark: String::new(),
             game_only: String::new(),
             second_only: String::new(),
+            hold: Vec::new(),
+            hold_ms: USUAL_HOLD,
         }
     }
 }
@@ -979,6 +1000,9 @@ impl Settings {
                 })?;
             }
         }
+        if !HOLD_RANGE.contains(&h.hold_ms) {
+            return Err(Error::config("hotkeys.hold_ms must be in 300..=2000"));
+        }
         if self.storage.limit_gb > 100_000 {
             return Err(Error::config("storage.limit_gb must be in 0..=100000"));
         }
@@ -1126,6 +1150,30 @@ mod tests {
         assert_eq!(s.repeated_hotkey(), Some(Hotkey::parse("F8").unwrap()));
         s.hotkeys.recording = "F".into();
         assert!(s.validate().is_err());
+    }
+
+    #[test]
+    fn hotkeys_are_pressed_until_holding_is_chosen() {
+        let old = "[clips]\nhotkey = \"F9\"\n[hotkeys]\nrecording = \"\"\n";
+        let mut s: Settings = toml::from_str(old).unwrap();
+        s.validate().unwrap();
+        assert_eq!(s.hotkeys.hold_of(HotkeyAction::SaveClip), None);
+        // Nothing new in the file, so an older version can still read it.
+        assert!(!toml::to_string(&s).unwrap().contains("hold"));
+
+        let text = "[hotkeys]\nhold = [\"save-clip\", \"add-mark\"]\n";
+        s = toml::from_str(text).unwrap();
+        let half = Some(Duration::from_millis(500));
+        assert_eq!(s.hotkeys.hold_of(HotkeyAction::SaveClip), half);
+        assert_eq!(s.hotkeys.hold_of(HotkeyAction::ToggleRecording), None);
+        s.hotkeys.hold_ms = 1500;
+        s.validate().unwrap();
+        let read: Settings = toml::from_str(&toml::to_string(&s).unwrap()).unwrap();
+        assert_eq!(read, s);
+        for ms in [0, 299, 2001] {
+            s.hotkeys.hold_ms = ms;
+            assert!(s.validate().is_err(), "{ms}");
+        }
     }
 
     #[test]

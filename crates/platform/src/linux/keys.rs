@@ -201,6 +201,11 @@ fn connect() -> XResult<(RustConnection, Window, Window)> {
     Ok((x, root, window))
 }
 
+/// The server knows that a repeating key is still down, whatever events it makes of it.
+fn is_down(keys: &[u8; 32], code: Keycode) -> bool {
+    keys[usize::from(code / 8)] & (1 << (code % 8)) != 0
+}
+
 fn listen(
     x: &RustConnection,
     root: Window,
@@ -210,6 +215,7 @@ fn listen(
 ) -> XResult<()> {
     // A held key repeats as pairs of a release and a press of the same moment.
     let mut released = None;
+    let mut down: Vec<(Keycode, HotkeyAction)> = Vec::new();
     loop {
         match x.wait_for_event()? {
             Event::KeyPress(e) => {
@@ -217,10 +223,29 @@ fn listen(
                 if let Some(action) = grabbed.action(e.detail, e.state.into())
                     && !repeated
                 {
+                    // The end of the last press got lost.
+                    if down.contains(&(e.detail, action)) {
+                        let _ = events.try_send(HotkeyEvent::Released(action));
+                    } else {
+                        down.push((e.detail, action));
+                    }
                     let _ = events.try_send(HotkeyEvent::Pressed(action));
                 }
             }
-            Event::KeyRelease(e) => released = Some((e.detail, e.time)),
+            Event::KeyRelease(e) => {
+                released = Some((e.detail, e.time));
+                if down.iter().any(|(code, _)| *code == e.detail)
+                    && !is_down(&x.query_keymap()?.reply()?.keys, e.detail)
+                {
+                    // A modifier may be up already, so only the key counts.
+                    down.retain(|(code, action)| {
+                        if *code == e.detail {
+                            let _ = events.try_send(HotkeyEvent::Released(*action));
+                        }
+                        *code != e.detail
+                    });
+                }
+            }
             // Another layout: the same symbol may be on another key.
             Event::MappingNotify(e) if e.request != Mapping::POINTER => {
                 let failed;
@@ -306,6 +331,14 @@ mod tests {
         assert_eq!(keycodes(9, 2, &symbols, 0x31), [9, 11]);
         assert_eq!(keycodes(9, 2, &symbols, 0x21), [10]);
         assert!(keycodes(9, 2, &symbols, 0x32).is_empty());
+    }
+
+    #[test]
+    fn reads_the_state_of_a_key() {
+        let mut keys = [0; 32];
+        keys[9] = 0b100;
+        assert!(is_down(&keys, 74));
+        assert!(!is_down(&keys, 73) && !is_down(&keys, 75) && !is_down(&keys, 255));
     }
 
     #[test]
