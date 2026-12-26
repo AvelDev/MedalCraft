@@ -1117,9 +1117,6 @@ msgstr "Thư mục clip chiếm {size}."
 msgid "Settings saved."
 msgstr "Đã lưu cài đặt."
 
-msgid "Needs Windows 11 or Server 2022."
-msgstr "Cần Windows 11 hoặc Server 2022."
-
 msgid "{display}, main"
 msgstr "{display}, chính"
 

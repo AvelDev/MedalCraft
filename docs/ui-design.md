@@ -279,7 +279,7 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Redukcja szumów | Działa: Ustawienia → Dźwięk, z testem mikrofonu; domyślnie wyłączona |
 | Nakładka | Działa w Windows: Ustawienia → Aplikacja; karta z logo lub miniaturą, nazwą gry i skrótem, na 3 s (wykrycie gry 6 s), poza nagraniem |
 | Ścieżki dźwięku | Działa: Ustawienia → Dźwięk → Rozmowa („Osobno”, „Razem z grą”, „Wyłączona”) i „Programy do rozmów”; w edytorze paski i narzędzie „Dźwięk”. „Kopiuj plik” i wysyłanie dają jedną ścieżkę z tym, co słychać w edytorze; „Zapisz jako nowy klip” pyta o ścieżki |
-| Dźwięk programów | Działa w Windows 11: krótka lista z ikonami (gra, rozmowa, przeglądarka #1, muzyka, mikrofon, inne) i „Pokaż każdy program” w edytorze i odtwarzaczu. Pasek grupy ustawia wszystkie jej programy naraz. Klip z linkiem zmienia się tylko w edytorze. Ustawienia → Dźwięk: osobno, razem, wyłączone |
+| Dźwięk programów | Działa w Windows 11 i w aktualnym Windows 10: krótka lista z ikonami (gra, rozmowa, przeglądarka #1, muzyka, mikrofon, inne) i „Pokaż każdy program” w edytorze i odtwarzaczu. Pasek grupy ustawia wszystkie jej programy naraz. Klip z linkiem zmienia się tylko w edytorze. Ustawienia → Dźwięk: osobno, razem, wyłączone |
 | Lista gier | Działa: Ustawienia → Gry, zmiany od razu; „To nie jest gra” w menu nagrywania; obok gry powód rozpoznania |
 | Pytanie „Czy to gra?” | Działa: karta w oknie, krótka informacja na nakładce lub powiadomienie, lista w Ustawienia → Gry |
 | Pierwsze uruchomienie | Działa: folder, skrót, mikrofon, koder i próbny klip; każdy krok można pominąć |

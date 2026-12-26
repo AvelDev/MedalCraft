@@ -53,7 +53,10 @@ fn os() -> Option<String> {
     let build = super::build_number()?;
     // Windows 11 still calls itself 10 in the registry.
     let name = if build >= 22000 { 11 } else { 10 };
-    let version = super::registry_text("DisplayVersion").unwrap_or_default();
+    // Windows 10 2004 has only the older name of it.
+    let version = super::registry_text("DisplayVersion")
+        .or_else(|| super::registry_text("ReleaseId"))
+        .unwrap_or_default();
     Some(format!("Windows {name} {version} ({build})"))
 }
 

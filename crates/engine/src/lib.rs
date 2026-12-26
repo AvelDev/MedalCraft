@@ -1501,7 +1501,9 @@ impl Engine {
     }
 
     fn audio_caps(&mut self) -> Option<&AudioCapabilities> {
-        if self.audio_caps.is_none() {
+        // On Windows 10 a trial tells, and right after the computer starts it may fail.
+        let again = |c: &AudioCapabilities| cfg!(windows) && !c.per_application;
+        if self.audio_caps.as_ref().is_none_or(again) {
             self.audio_caps = self.audio.capabilities().ok();
         }
         self.audio_caps.as_ref()

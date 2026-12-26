@@ -1117,9 +1117,6 @@ msgstr "Ο φάκελος των κλιπ καταλαμβάνει {size}."
 msgid "Settings saved."
 msgstr "Οι ρυθμίσεις αποθηκεύτηκαν."
 
-msgid "Needs Windows 11 or Server 2022."
-msgstr "Απαιτεί Windows 11 ή Server 2022."
-
 msgid "{display}, main"
 msgstr "{display}, κύρια"
 

@@ -1117,9 +1117,6 @@ msgstr "La carpeta de clips ocupa {size}."
 msgid "Settings saved."
 msgstr "Ajustes guardados."
 
-msgid "Needs Windows 11 or Server 2022."
-msgstr "Requiere Windows 11 o Server 2022."
-
 msgid "{display}, main"
 msgstr "{display}, principal"
 

@@ -1173,10 +1173,10 @@ impl Gui {
             f.set_av1_missing(!av1_encoders(&report.encoders).0);
             f.set_av1_note(av1_note(&report.encoders).into());
         }
-        let needs = if cfg!(windows) {
-            tr!("Needs Windows 11 or Server 2022.")
-        } else if report.per_application_audio {
+        let needs = if report.per_application_audio {
             ""
+        } else if cfg!(windows) {
+            tr!("Install the updates of Windows to get it.")
         } else {
             tr!("Needs PipeWire playing the sound. This system does not have it.")
         };

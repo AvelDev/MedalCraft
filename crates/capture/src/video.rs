@@ -18,8 +18,8 @@ use medalcraft_core::{
     config::Region,
     media::{Codec, EncodedPacket, TrackId},
     video::{
-        Area, CaptureHealth, CaptureTarget, EncoderBackend, HardwareEncoder, Picture, Pictures,
-        PixelFormat, ReplayBuffer, VideoCapturer, VideoConfig,
+        Area, CaptureHealth, CaptureTarget, EncoderBackend, HardwareEncoder, Output, Picture,
+        Pictures, PixelFormat, ReplayBuffer, VideoCapturer, VideoConfig,
     },
 };
 use std::{
@@ -34,6 +34,10 @@ use tokio_util::sync::CancellationToken;
 
 /// Finds a display index on the virtual screen.
 pub type DisplayResolver = Arc<dyn Fn(&str) -> Option<Area> + Send + Sync>;
+
+/// The monitor to take with Desktop Duplication, where Windows Graphics Capture would draw a
+/// yellow border around it. `None` leaves the choice of the source as it is.
+pub type OutputResolver = Arc<dyn Fn(&CaptureTarget) -> Option<Output> + Send + Sync>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Frames {
@@ -125,6 +129,100 @@ struct Source {
     label: String,
     /// CPU-side scaling filter, if the source cannot scale itself.
     scale_filter: Option<String>,
+}
+
+/// A monitor through Desktop Duplication, which draws no border. With `cpu` the pictures pass
+/// through the main memory: they can be scaled and turned there and fit every encoder. `None`
+/// when only that way is left.
+fn duplication(
+    target: &CaptureTarget,
+    out: &Output,
+    bound: (u32, u32),
+    fps: u32,
+    draw_cursor: bool,
+    cpu: bool,
+) -> Option<Source> {
+    let whole = Region {
+        x: 0,
+        y: 0,
+        width: out.width & !1,
+        height: out.height & !1,
+    };
+    let part = match target {
+        CaptureTarget::Monitor { part, .. } => part.unwrap_or(whole),
+        _ => whole,
+    };
+    let size = (part.width, part.height);
+    let fitted = fit_within(size, bound);
+    let turned = out.rotation != 0;
+    if !cpu && (out.adapter != 0 || turned || fitted != size) {
+        return None;
+    }
+    let (index, cursor) = (out.index, u8::from(draw_cursor));
+    let mut graph = format!("ddagrab=output_idx={index}:framerate={fps}:draw_mouse={cursor}");
+    if !turned && size != (out.width, out.height) {
+        let (w, h) = size;
+        graph.push_str(&format!(
+            ":video_size={w}x{h}:offset_x={}:offset_y={}",
+            part.x, part.y
+        ));
+    }
+    if !cpu {
+        return Some(Source {
+            args: graph_input(graph),
+            frames: Frames::D3d11,
+            label: "ddagrab".into(),
+            scale_filter: None,
+        });
+    }
+    graph.push_str(",hwdownload,format=bgra");
+    if turned {
+        graph.push_str(match out.rotation {
+            90 => ",transpose=clock",
+            180 => ",hflip,vflip",
+            _ => ",transpose=cclock",
+        });
+        if size != (out.width, out.height) {
+            let (w, h) = size;
+            graph.push_str(&format!(",crop={w}:{h}:{}:{}:exact=1", part.x, part.y));
+        }
+    }
+    if fitted != size {
+        let (w, h) = fitted;
+        graph.push_str(&format!(",scale={w}:{h}:flags=bilinear"));
+    }
+    let args = match out.adapter {
+        0 => graph_input(graph),
+        // Only a graph of FFmpeg itself takes another graphics card than the first one.
+        n => {
+            let card = format!("d3d11va=card:{n}");
+            let device = ["-init_hw_device", &card, "-filter_hw_device", "card"];
+            let graph = ["-filter_complex", &graph];
+            device.into_iter().chain(graph).map(String::from).collect()
+        }
+    };
+    Some(Source {
+        args,
+        frames: Frames::Cpu,
+        label: "ddagrab(copied)".into(),
+        scale_filter: None,
+    })
+}
+
+/// Puts the arguments of the source before the rest. A picture that comes out of a graph
+/// takes no filters of its own, so they go to the end of that graph.
+fn after_source(args: &mut Vec<String>, source: Vec<String>, mut rest: Vec<String>) {
+    let complex = source.iter().any(|a| a == "-filter_complex");
+    args.extend(source);
+    if complex
+        && let Some(at) = rest.iter().position(|a| a == "-vf")
+        && let Some(graph) = args.last_mut()
+    {
+        let filters = rest.drain(at..at + 2).nth(1).unwrap_or_default();
+        graph.push(',');
+        graph.push_str(&filters);
+    }
+    args.extend(rest);
 }
 
 /// The time of the computer in the corner of the test pictures, in milliseconds: 16 squares
@@ -538,7 +636,7 @@ pub fn build_args(
     os: HostOs,
     display: Option<Area>,
     first: Option<&Picture>,
-) -> Result<(Vec<String>, String)> {
+) -> Result<Plan> {
     let source = build_source(
         &config.target,
         (config.width, config.height),
@@ -549,6 +647,37 @@ pub fn build_args(
         display,
         first,
     )?;
+    plan(config, source)
+}
+
+/// Arguments of FFmpeg and what it is going to do, in short.
+pub type Plan = (Vec<String>, String);
+
+/// Every way to capture, the best one first; the next one is for when it does not start.
+fn plans(
+    config: &VideoConfig,
+    os: HostOs,
+    display: Option<Area>,
+    first: Option<&Picture>,
+    output: Option<&Output>,
+) -> Result<Vec<Plan>> {
+    let bound = (config.width, config.height);
+    let mut all = Vec::new();
+    for cpu in [false, true] {
+        let source = output.and_then(|out| {
+            let (fps, cursor) = (config.fps, config.draw_cursor);
+            duplication(&config.target, out, bound, fps, cursor, cpu)
+        });
+        if let Some(source) = source {
+            all.push(plan(config, source)?);
+        }
+    }
+    // A border is better than no recording.
+    all.push(build_args(config, os, display, first)?);
+    Ok(all)
+}
+
+fn plan(config: &VideoConfig, source: Source) -> Result<Plan> {
     let mut args: Vec<String> = ["-loglevel", "warning", "-nostats"]
         .into_iter()
         // Counts repeated and lost pictures. Not with a longer `-stats_period`: FFmpeg reads
@@ -559,10 +688,9 @@ pub fn build_args(
     if config.encoder.backend == EncoderBackend::Vaapi {
         args.extend(["-vaapi_device".into(), VAAPI_DEVICE.into()]);
     }
-    args.extend(source.args);
     let encoder = encoder_args(config, source.frames, source.scale_filter)?;
     let name = encoder_name(config.encoder.backend, config.encoder.codec).unwrap_or("?");
-    args.extend(encoder);
+    after_source(&mut args, source.args, encoder);
     args.extend(
         [
             "-an",
@@ -588,23 +716,30 @@ pub fn build_args(
     Ok((args, format!("{} → {name}", source.label)))
 }
 
-/// Arguments for a single picture in full size, as PNG on the standard output.
+/// Arguments for a single picture in full size, as PNG on the standard output: the best way
+/// first, like in `plans`.
 pub(crate) fn picture_args(
     target: &CaptureTarget,
     draw_cursor: bool,
     os: HostOs,
     display: Option<Area>,
-) -> Result<Vec<String>> {
-    let source = build_source(target, (0, 0), 60, draw_cursor, false, os, display, None)?;
+    output: Option<&Output>,
+) -> Result<Vec<Vec<String>>> {
+    let copied = output.and_then(|o| duplication(target, o, (0, 0), 60, draw_cursor, true));
+    let usual = build_source(target, (0, 0), 60, draw_cursor, false, os, display, None)?;
+    Ok(copied.into_iter().chain([usual]).map(one_picture).collect())
+}
+
+fn one_picture(source: Source) -> Vec<String> {
     let filter = match source.frames {
         Frames::D3d11 => "hwdownload,format=bgra,format=rgb24",
         Frames::Cpu => "format=rgb24",
     };
     let mut args: Vec<String> = vec!["-loglevel".into(), "error".into()];
-    args.extend(source.args);
-    args.extend(["-an", "-frames:v", "1", "-vf", filter, "-c:v", "png"].map(String::from));
+    let picture = ["-an", "-frames:v", "1", "-vf", filter, "-c:v", "png"].map(String::from);
+    after_source(&mut args, source.args, picture.to_vec());
     args.extend(["-f", "image2pipe", "pipe:1"].map(String::from));
-    Ok(args)
+    args
 }
 
 /// The arguments without the name of the game.
@@ -788,6 +923,7 @@ pub struct FfmpegVideoCapturer {
     encoder: FfmpegEncoderProbe,
     replay: GopReplayBuffer,
     display: Option<DisplayResolver>,
+    output: Option<OutputResolver>,
     pictures: Option<Arc<dyn Pictures>>,
     health: Arc<Mutex<CaptureHealth>>,
     progress: StderrTail,
@@ -802,6 +938,7 @@ impl FfmpegVideoCapturer {
             os: HostOs::current(),
             replay: GopReplayBuffer::default(),
             display: None,
+            output: None,
             pictures: None,
             health: Arc::new(Mutex::new(CaptureHealth::default())),
             progress: StderrTail::default(),
@@ -811,6 +948,11 @@ impl FfmpegVideoCapturer {
 
     pub fn with_display_resolver(mut self, resolver: DisplayResolver) -> Self {
         self.display = Some(resolver);
+        self
+    }
+
+    pub fn with_output_resolver(mut self, resolver: OutputResolver) -> Self {
+        self.output = Some(resolver);
         self
     }
 
@@ -967,6 +1109,7 @@ impl VideoCapturer for FfmpegVideoCapturer {
         if self.running.is_some() {
             return Err(Error::InvalidState("video capture already running"));
         }
+        let output = self.output.as_ref().and_then(|find| find(&config.target));
         let display = match (&config.target, &self.display) {
             (CaptureTarget::Display(index), Some(resolve)) => resolve(index),
             _ => None,
@@ -983,15 +1126,96 @@ impl VideoCapturer for FfmpegVideoCapturer {
             }
             _ => None,
         };
-        let fed = pictures.is_some();
         let first = pictures.as_ref().map(|(_, first)| first);
-        let (args, pipeline) = build_args(&config, self.os, display, first)?;
+        let mut plans = plans(&config, self.os, display, first, output.as_ref())?;
+        let Some(last) = plans.pop() else {
+            return Err(Error::InvalidState("no way to capture"));
+        };
+        let patience = Instant::now() + SECURE_DESKTOP;
+        for plan in plans {
+            loop {
+                let (packets_too, begun) = (packets.clone(), Instant::now());
+                let started = self.launch(&config, &plan, packets_too, &cancel, None);
+                let failed = match started.await {
+                    Ok(()) => return Ok(()),
+                    Err(e) if cancel.is_cancelled() => return Err(e),
+                    Err(e) => e,
+                };
+                tracing::warn!(error = %failed, "the screen is not duplicated");
+                if begun.elapsed() >= START {
+                    // The other way would wait as long for nothing.
+                    return self.launch(&config, &last, packets, &cancel, None).await;
+                }
+                if !failed.to_string().contains(DENIED) || Instant::now() > patience {
+                    break;
+                }
+                tokio::time::sleep(Duration::from_millis(500)).await;
+            }
+        }
+        self.launch(&config, &last, packets, &cancel, pictures)
+            .await
+    }
+
+    async fn stop(&mut self) -> Result<()> {
+        let Some(mut running) = self.running.take() else {
+            return Ok(());
+        };
+        running.stop.cancel();
+        if let Some(reader) = running.reader.take() {
+            tokio::task::spawn_blocking(move || {
+                let _ = reader.join();
+            })
+            .await
+            .map_err(|e| Error::backend(format!("join reader: {e}")))?;
+        }
+        if let Ok(mut guard) = running.child.lock() {
+            guard.take();
+        }
+        self.set_health(|h| h.running = false);
+        Ok(())
+    }
+
+    fn replay_buffer(&mut self) -> &mut dyn ReplayBuffer {
+        &mut self.replay
+    }
+
+    fn hardware_encoder(&self) -> &dyn HardwareEncoder {
+        &self.encoder
+    }
+
+    fn health(&self) -> CaptureHealth {
+        CaptureHealth {
+            repeated: self.progress.repeated.load(Ordering::Relaxed),
+            skipped: self.progress.skipped.load(Ordering::Relaxed),
+            ..self.health.lock().map(|h| h.clone()).unwrap_or_default()
+        }
+    }
+}
+
+/// How long the first picture may take.
+const START: Duration = Duration::from_secs(10);
+/// What FFmpeg says while Windows asks for the password or for the rights of the
+/// administrator. The question is waited out this long: another source would stay for good.
+const DENIED: &str = "Operation not permitted";
+const SECURE_DESKTOP: Duration = Duration::from_secs(4);
+
+impl FfmpegVideoCapturer {
+    /// Starts FFmpeg and waits for its first picture.
+    async fn launch(
+        &mut self,
+        config: &VideoConfig,
+        (args, pipeline): &Plan,
+        packets: mpsc::Sender<EncodedPacket>,
+        cancel: &CancellationToken,
+        pictures: Option<(Arc<dyn Pictures>, Picture)>,
+    ) -> Result<()> {
+        let fed = pictures.is_some();
         tracing::info!(%pipeline, "starting video capture");
-        tracing::debug!("ffmpeg {}", without_program(&args));
+        tracing::debug!("ffmpeg {}", without_program(args));
         let mut child = self
             .ffmpeg
             .command()
-            .args(&args)
+            .args(args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -1052,7 +1276,7 @@ impl VideoCapturer for FfmpegVideoCapturer {
             child,
         });
 
-        match tokio::time::timeout(Duration::from_secs(10), started_rx).await {
+        match tokio::time::timeout(START, started_rx).await {
             Ok(Ok(())) => Ok(()),
             Ok(Err(_)) => {
                 // Reader ended before producing a packet: report FFmpeg's reason.
@@ -1069,41 +1293,6 @@ impl VideoCapturer for FfmpegVideoCapturer {
                     "no video frames within 10 s (is the window minimized or closed?)",
                 ))
             }
-        }
-    }
-
-    async fn stop(&mut self) -> Result<()> {
-        let Some(mut running) = self.running.take() else {
-            return Ok(());
-        };
-        running.stop.cancel();
-        if let Some(reader) = running.reader.take() {
-            tokio::task::spawn_blocking(move || {
-                let _ = reader.join();
-            })
-            .await
-            .map_err(|e| Error::backend(format!("join reader: {e}")))?;
-        }
-        if let Ok(mut guard) = running.child.lock() {
-            guard.take();
-        }
-        self.set_health(|h| h.running = false);
-        Ok(())
-    }
-
-    fn replay_buffer(&mut self) -> &mut dyn ReplayBuffer {
-        &mut self.replay
-    }
-
-    fn hardware_encoder(&self) -> &dyn HardwareEncoder {
-        &self.encoder
-    }
-
-    fn health(&self) -> CaptureHealth {
-        CaptureHealth {
-            repeated: self.progress.repeated.load(Ordering::Relaxed),
-            skipped: self.progress.skipped.load(Ordering::Relaxed),
-            ..self.health.lock().map(|h| h.clone()).unwrap_or_default()
         }
     }
 }
@@ -1236,6 +1425,121 @@ mod tests {
         assert!(a.contains("ddagrab=output_idx=1"));
     }
 
+    fn screen(adapter: u32, rotation: u32, (width, height): (u32, u32)) -> Output {
+        Output {
+            adapter,
+            index: 1,
+            rotation,
+            width,
+            height,
+        }
+    }
+
+    fn all_ways(c: &VideoConfig, output: Option<Output>) -> Vec<String> {
+        let all = plans(c, HostOs::Windows, None, None, output.as_ref()).unwrap();
+        all.into_iter().map(|(args, _)| args.join(" ")).collect()
+    }
+
+    fn monitor(output: &Output, part: Option<Region>) -> CaptureTarget {
+        CaptureTarget::Monitor {
+            handle: 77,
+            area: Area {
+                x: -1920,
+                y: 0,
+                width: output.width,
+                height: output.height,
+            },
+            part,
+        }
+    }
+
+    #[test]
+    fn a_monitor_is_duplicated_only_where_the_other_source_draws_a_border() {
+        let out = screen(0, 0, (1920, 1080));
+        let c = config(monitor(&out, None), EncoderBackend::Nvenc, 1920, 1080);
+        let usual = all_ways(&c, None);
+        assert_eq!(usual.len(), 1);
+        assert!(usual[0].contains("gfxcapture=hmonitor=77:"));
+
+        let ways = all_ways(&c, Some(out));
+        assert_eq!(ways.len(), 3);
+        assert!(ways[0].contains("-i ddagrab=output_idx=1:framerate=60:draw_mouse=1 -c:v"));
+        let copied = "draw_mouse=1,hwdownload,format=bgra -vf format=nv12 -c:v h264_nvenc";
+        assert!(ways[1].contains(copied), "{}", ways[1]);
+        assert_eq!(ways[2], usual[0]);
+        // The number that the settings know is not the one of DXGI.
+        let index = CaptureTarget::Display("0".into());
+        let c = config(index, EncoderBackend::Nvenc, 0, 0);
+        assert!(all_ways(&c, Some(out))[0].contains("ddagrab=output_idx=1:"));
+    }
+
+    #[test]
+    fn a_duplicated_part_is_cut_and_scaled() {
+        let part = Region {
+            x: 101,
+            y: 7,
+            width: 1280,
+            height: 800,
+        };
+        let out = screen(0, 0, (3440, 1440));
+        let cut = monitor(&out, Some(part));
+        let c = config(cut.clone(), EncoderBackend::Nvenc, 1920, 1080);
+        let place = "draw_mouse=1:video_size=1280x800:offset_x=101:offset_y=7";
+        assert!(all_ways(&c, Some(out))[0].contains(&format!("{place} -c:v h264_nvenc")));
+        let small = config(cut, EncoderBackend::Software, 640, 640);
+        let ways = all_ways(&small, Some(out));
+        assert_eq!(ways.len(), 2);
+        let scaled = format!("{place},hwdownload,format=bgra,scale=640:400:flags=bilinear -vf");
+        assert!(ways[0].contains(&scaled), "{}", ways[0]);
+        let whole = config(monitor(&out, None), EncoderBackend::Nvenc, 1920, 1080);
+        assert!(all_ways(&whole, Some(out))[0].contains("bgra,scale=1920:802:"));
+        // Encoders take even sizes only.
+        let odd = screen(0, 0, (1367, 769));
+        let c = config(monitor(&odd, None), EncoderBackend::Amf, 0, 0);
+        let ways = all_ways(&c, Some(odd));
+        assert!(ways[0].contains(":video_size=1366x768:offset_x=0:offset_y=0 -c:v"));
+    }
+
+    #[test]
+    fn a_turned_monitor_is_turned_back_before_the_cut() {
+        let part = Region {
+            x: 10,
+            y: 20,
+            width: 600,
+            height: 800,
+        };
+        for (rotation, turn) in [
+            (90, "transpose=clock"),
+            (180, "hflip,vflip"),
+            (270, "transpose=cclock"),
+        ] {
+            let out = screen(0, rotation, (1080, 1920));
+            let c = config(monitor(&out, Some(part)), EncoderBackend::Nvenc, 0, 0);
+            let ways = all_ways(&c, Some(out));
+            assert_eq!(ways.len(), 2);
+            let filters = format!("format=bgra,{turn},crop=600:800:10:20:exact=1 -vf");
+            assert!(ways[0].contains(&filters), "{}", ways[0]);
+        }
+    }
+
+    #[test]
+    fn a_monitor_of_another_card_is_taken_from_that_card() {
+        let out = screen(2, 0, (1920, 1080));
+        let c = config(monitor(&out, None), EncoderBackend::Nvenc, 1920, 1080);
+        let ways = all_ways(&c, Some(out));
+        assert_eq!(ways.len(), 2);
+        assert!(ways[0].contains(
+            "-init_hw_device d3d11va=card:2 -filter_hw_device card -filter_complex \
+             ddagrab=output_idx=1:framerate=60:draw_mouse=1,hwdownload,format=bgra,format=nv12 -c:v"
+        ));
+        assert!(!ways[0].contains("-vf"));
+        let target = monitor(&out, None);
+        let one = picture_args(&target, false, HostOs::Windows, None, Some(&out)).unwrap();
+        let first = one[0].join(" ");
+        assert!(first.contains("hwdownload,format=bgra,format=rgb24 -an -frames:v 1 -c:v png"));
+        assert!(one[1].join(" ").contains("gfxcapture=hmonitor=77"));
+    }
+
     #[test]
     fn window_capture_escapes_executable_regex() {
         let c = config(
@@ -1286,8 +1590,9 @@ mod tests {
     #[test]
     fn a_picture_has_the_full_size_of_its_source() {
         let args = |t| {
-            picture_args(&t, true, HostOs::Windows, None)
+            picture_args(&t, true, HostOs::Windows, None, None)
                 .unwrap()
+                .concat()
                 .join(" ")
         };
         let display = args(CaptureTarget::Display("1".into()));
@@ -1418,8 +1723,8 @@ mod tests {
         let a = args(&c, HostOs::Linux).unwrap();
         assert!(a.contains("-video_size 2560x1440 -grab_x 1920 -grab_y 0 -i "));
         assert!(a.contains("min(1920,iw)") && !a.contains("pad="));
-        let picture = picture_args(&c.target, true, HostOs::Linux, Some(second)).unwrap();
-        assert!(picture.contains(&"2560x1440".to_owned()));
+        let picture = picture_args(&c.target, true, HostOs::Linux, Some(second), None).unwrap();
+        assert!(picture[0].contains(&"2560x1440".to_owned()));
         // XWayland would show nothing but black there.
         assert!(matches!(
             args(&c, HostOs::Wayland),

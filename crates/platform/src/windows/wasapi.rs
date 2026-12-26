@@ -1,7 +1,7 @@
-//! WASAPI capture: default-output loopback, per-process loopback (build >= 20348) and
-//! microphones. One thread per route owns its COM objects; packets carry QPC-derived
+//! WASAPI capture: default-output loopback, per-process loopback (Windows 10 2004 or newer)
+//! and microphones. One thread per route owns its COM objects; packets carry QPC-derived
 //! session timestamps and are handed over with `try_send` (never blocking the device).
-use super::{PROCESS_LOOPBACK_MIN_BUILD, QpcMapper, build_number, programs, voice};
+use super::{QpcMapper, build_number, programs, voice};
 use crate::programs::{CHANNELS, RATE, Source, WIDTH, time_of};
 use ::wasapi::{
     AudioClient, Device, DeviceEnumerator, DeviceState, Direction, SampleType, StreamMode,
@@ -20,7 +20,7 @@ use medalcraft_core::{
 };
 use std::{
     sync::{
-        Arc,
+        Arc, Mutex,
         atomic::{AtomicU64, Ordering},
         mpsc as std_mpsc,
     },
@@ -73,15 +73,53 @@ fn open_client(source: &AudioSource) -> std::result::Result<AudioClient, String>
             .map_err(e)?;
             device.get_iaudioclient().map_err(e)
         }
-        // "false" would mean everything except this process.
-        AudioSource::Application { process, .. } => {
-            AudioClient::new_application_loopback_client(process.pid, true).map_err(e)
-        }
+        AudioSource::Application { .. } => Err("a program has no device".into()),
         AudioSource::SystemWithout(_) | AudioSource::Programs(_) | AudioSource::EveryProgram(_) => {
             Err("the programs have their own threads".into())
         }
         AudioSource::TestTone { .. } => Err("test tones are not a WASAPI source".into()),
     }
+}
+
+/// The sound of a program and of those it started, or of everything except them.
+pub(super) fn open_program(pid: u32, include: bool) -> std::result::Result<Stream, String> {
+    let open = |autoconvert| {
+        AudioClient::new_application_loopback_client(pid, include)
+            .map_err(|e| e.to_string())
+            .and_then(|client| Stream::with(client, autoconvert))
+    };
+    // Windows 10 was never promised to do this, and OBS Studio does without the flag there.
+    open(true).or_else(|first| open(false).map_err(|_| first))
+}
+
+fn open(source: &AudioSource) -> std::result::Result<Stream, String> {
+    match source {
+        // "false" would mean everything except this process.
+        AudioSource::Application { process, .. } => open_program(process.pid, true),
+        source => Stream::with(open_client(source)?, true),
+    }
+}
+
+/// A timestamp further away from now than this is wrong.
+const TOO_OLD: Duration = Duration::from_secs(10);
+const TOO_NEW: Duration = Duration::from_secs(1);
+/// A hole after the previous packet that no buffer explains: the source was silent.
+const PAUSE: Duration = Duration::from_millis(250);
+
+/// When a packet of this length was heard. `told` is what Windows says; without it the packet
+/// follows the previous one, `next` being its end, unless there was a pause between them.
+fn heard_at(
+    told: Option<Duration>,
+    next: Option<Duration>,
+    now: Duration,
+    length: Duration,
+) -> Duration {
+    if let Some(told) = told.filter(|t| *t + TOO_OLD >= now && *t <= now + TOO_NEW) {
+        return told;
+    }
+    let ended_now = now.saturating_sub(length);
+    next.filter(|n| *n + PAUSE >= ended_now)
+        .unwrap_or(ended_now)
 }
 
 /// A running capture client.
@@ -95,11 +133,11 @@ pub(super) struct Stream {
 }
 
 impl Stream {
-    pub(super) fn start(mut client: AudioClient) -> std::result::Result<Self, String> {
+    fn with(mut client: AudioClient, autoconvert: bool) -> std::result::Result<Self, String> {
         let e = |err: ::wasapi::WasapiError| err.to_string();
         let format = WaveFormat::new(32, 32, SampleType::Float, RATE, CHANNELS, None);
         let mode = StreamMode::EventsShared {
-            autoconvert: true,
+            autoconvert,
             buffer_duration_hns: 1_000_000, // 100 ms of headroom against scheduling jitter
         };
         client
@@ -133,11 +171,13 @@ impl Stream {
         if frames == 0 {
             return Ok(None);
         }
-        let pts = match (self.mapper, info.timestamp, info.flags.timestamp_error) {
-            (Some(m), ts, false) if ts > 0 => SessionClock::at(m.to_instant(ts)),
-            _ => self.next_pts.unwrap_or_else(SessionClock::now),
+        let told = match (self.mapper, info.timestamp, info.flags.timestamp_error) {
+            (Some(m), ts, false) if ts > 0 => Some(SessionClock::at(m.to_instant(ts))),
+            _ => None,
         };
-        self.next_pts = Some(pts + time_of(frames as usize));
+        let length = time_of(frames as usize);
+        let pts = heard_at(told, self.next_pts, SessionClock::now(), length);
+        self.next_pts = Some(pts + length);
         let samples = self.buffer[..frames as usize * 4 * CHANNELS]
             .as_chunks::<4>()
             .0
@@ -257,7 +297,7 @@ fn capture_device(
     opened: impl FnOnce(),
 ) -> std::result::Result<(), String> {
     let followed = followed_device(source);
-    let mut stream = Stream::start(open_client(source)?)?;
+    let mut stream = open(source)?;
     tracing::info!(track = sink.track.0, "audio device opened");
     opened();
     let mut checked = Instant::now();
@@ -315,8 +355,52 @@ impl WasapiAudioCapturer {
     }
 }
 
+/// From here on Microsoft promises the sound of single programs.
+const PROMISED_BUILD: u32 = 20348;
+/// Windows 10 2004 can do it too once it has its updates, so there it is tried out.
+const TRIED_BUILD: u32 = 19041;
+/// A trial that failed is repeated after this: the sound may not have been ready yet.
+const TRY_AGAIN: Duration = Duration::from_secs(30);
+
+fn separates_programs(build: Option<u32>, works: impl FnOnce() -> bool) -> bool {
+    build.is_some_and(|b| b >= PROMISED_BUILD || (b >= TRIED_BUILD && works()))
+}
+
+/// Opens both kinds of streams for a moment. Nothing is recorded and nothing is played.
+fn try_programs() -> bool {
+    let (tx, rx) = std_mpsc::channel();
+    // The activation has no time limit of its own, so it may not hold up anybody else.
+    std::thread::spawn(move || {
+        let _ = ::wasapi::initialize_mta();
+        let both = open_program(std::process::id(), true)
+            .and_then(|_| open_program(voice::NOBODY, false))
+            .map(drop);
+        let _ = tx.send(both);
+    });
+    let result = rx
+        .recv_timeout(Duration::from_secs(3))
+        .unwrap_or_else(|_| Err("no answer".into()));
+    match &result {
+        Ok(()) => tracing::info!("the sound of single programs works"),
+        Err(e) => tracing::warn!(error = %e, "the sound of single programs does not work"),
+    }
+    result.is_ok()
+}
+
+/// Waits for the trial the first time, so not for the UI thread.
 fn per_application_supported() -> bool {
-    build_number().is_some_and(|b| b >= PROCESS_LOOPBACK_MIN_BUILD)
+    static TRIED: Mutex<Option<(bool, Instant)>> = Mutex::new(None);
+    separates_programs(build_number(), || {
+        let mut tried = voice::lock(&TRIED);
+        match *tried {
+            Some((works, at)) if works || at.elapsed() < TRY_AGAIN => works,
+            _ => {
+                let works = try_programs();
+                *tried = Some((works, Instant::now()));
+                works
+            }
+        }
+    })
 }
 
 #[async_trait]
@@ -362,9 +446,9 @@ impl AudioCapturer for WasapiAudioCapturer {
                 | AudioSource::EveryProgram(_)
                     if !per_application_supported() =>
                 {
-                    return Err(Error::unsupported(format!(
-                        "per-application audio needs Windows build {PROCESS_LOOPBACK_MIN_BUILD} or newer"
-                    )));
+                    return Err(Error::unsupported(
+                        "the sound of single programs on this Windows",
+                    ));
                 }
                 _ => {}
             }
@@ -490,6 +574,43 @@ impl AudioCapturer for WasapiAudioCapturer {
 mod tests {
     use super::*;
     use medalcraft_core::audio::SILENT_OUTPUT;
+
+    #[test]
+    fn windows_10_separates_programs_when_a_trial_says_so() {
+        let untried = || -> bool { panic!("nothing to try") };
+        assert!(!separates_programs(None, untried));
+        assert!(!separates_programs(Some(18363), untried));
+        for build in [19041, 19045] {
+            assert!(separates_programs(Some(build), || true));
+            assert!(!separates_programs(Some(build), || false));
+        }
+        assert!(separates_programs(Some(20348), untried));
+        assert!(separates_programs(Some(26200), untried));
+    }
+
+    #[test]
+    fn a_packet_without_a_good_time_follows_the_previous_one() {
+        let ms = Duration::from_millis;
+        let (now, length) = (ms(60_000), ms(10));
+        let at = |told, next| heard_at(told, next, now, length);
+        assert_eq!(at(Some(ms(59_980)), Some(ms(59_000))), ms(59_980));
+        assert_eq!(at(None, Some(ms(59_970))), ms(59_970));
+        assert_eq!(at(None, None), ms(59_990));
+        // Another clock, or the same moment for ever.
+        assert_eq!(at(Some(ms(5)), Some(ms(59_970))), ms(59_970));
+        assert_eq!(at(Some(ms(90_000)), None), ms(59_990));
+        // The program was silent for a while.
+        assert_eq!(at(None, Some(ms(50_000))), ms(59_990));
+    }
+
+    /// Records nothing: the streams are closed at once.
+    #[test]
+    #[ignore = "needs the sound of Windows"]
+    fn streams_of_single_programs_open_here() {
+        let begun = Instant::now();
+        assert!(try_programs());
+        println!("tried in {:?}", begun.elapsed());
+    }
 
     #[test]
     fn a_missing_test_output_is_never_replaced() {

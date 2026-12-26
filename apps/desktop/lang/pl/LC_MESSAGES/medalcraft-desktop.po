@@ -2362,8 +2362,8 @@ msgstr "Dźwięk tylko z gry: dostępny"
 msgid "Sound of the game alone: unavailable in this system"
 msgstr "Dźwięk tylko z gry: niedostępny w tym systemie"
 
-msgid "Needs Windows 11 or Server 2022."
-msgstr "Wymaga Windows 11 lub Server 2022."
+msgid "Install the updates of Windows to get it."
+msgstr "Zainstaluj aktualizacje Windows, żeby to działało."
 
 msgid "Needs PipeWire playing the sound. This system does not have it."
 msgstr "Wymaga PipeWire, który odtwarza dźwięk. W tym systemie go nie ma."

@@ -53,8 +53,8 @@ może mieć inny zestaw encoderów niż oczekiwany. Nie uruchamiaj aplikacji jak
 - Visual Studio 2022 Build Tools: Desktop development with C++, MSVC x64/x86.
 - Windows 10/11 SDK (np. 10.0.22621 lub nowszy), target x86_64-pc-windows-msvc.
 - Rustup, Git; uruchamiaj kompilację w Developer PowerShell for VS.
-- Runtime do process-specific loopback: Windows build >=20348; sprawdź rzeczywisty
-  numer builda, nie samą etykietę Windows 10/11.
+- Runtime do process-specific loopback: Windows build >=19041 (Windows 10 2004) z aktualizacjami;
+  poniżej 20348 aplikacja sprawdza próbą, czy działa.
 
 ```powershell
 rustup target add x86_64-pc-windows-msvc
@@ -104,6 +104,8 @@ Testy jednostkowe mają to domyślnie. Dźwięk w pliku sprawdzaj przez FFmpeg, 
 Ustaw też `MEDALCRAFT_TEST_CLIPBOARD` na plik: skopiowane ścieżki i teksty trafiają wtedy do niego, a nie do schowka osoby przy komputerze.
 Schowek jest wspólny także dla ukrytego pulpitu i osobnej stacji okien.
 `MEDALCRAFT_TEST_ENCODERS=software` pomija próby kodeków karty graficznej, więc testy nie zabierają jej grze, w którą ktoś właśnie gra.
+`MEDALCRAFT_TEST_WINDOWS_BUILD=19045` udaje Windows 10 na nowszym: monitor nagrywa wtedy `ddagrab` zamiast `gfxcapture`, a dźwięk programów zależy od próby.
+Z tą zmienną prawdziwe ekrany sprawdza `cargo test -p medalcraft-runtime --features windows-native --test duplication -- --ignored --nocapture`. Obraz zostaje w pamięci.
 AV1 na karcie graficznej sprawdza `cargo test -p medalcraft-capture --test av1 -- --ignored --nocapture`: kilka sekund obrazu testowego, bez okien, dźwięku i ekranu. Uruchamiaj, gdy nikt nie gra.
 
 Drugi obraz z prawdziwych monitorów sprawdza się dwoma oknami z zegarem: `cargo build -p medalcraft-platform --example trial_clock`. Paski w oknie to milisekundy zapisane bitami,

@@ -1117,9 +1117,6 @@ msgstr "剪輯資料夾占用 {size}。"
 msgid "Settings saved."
 msgstr "設定已儲存。"
 
-msgid "Needs Windows 11 or Server 2022."
-msgstr "需要 Windows 11 或 Server 2022。"
-
 msgid "{display}, main"
 msgstr "{display}，主要顯示器"
 

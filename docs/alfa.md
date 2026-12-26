@@ -61,7 +61,7 @@ Program niczego nie wysyła sam.
 
 - Wszystko działa tylko na Twoim komputerze. Nie ma kont ani wysyłania klipów do sieci.
 - Obraz chroniony przed nagrywaniem (np. filmy z serwisów) jest czarny. Nakładki może nie być widać w grze na wyłącznym pełnym ekranie.
-- Rozdzielanie dźwięku gry i rozmowy wymaga Windows 11.
+- Rozdzielanie dźwięku gry i rozmowy wymaga Windows 11 albo Windows 10 z aktualizacjami.
 - Zmiana folderu klipów działa po ponownym uruchomieniu programu.
 - Filmy dodane do folderu poza programem nie mają miniatury.
 

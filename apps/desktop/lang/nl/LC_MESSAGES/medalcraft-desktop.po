@@ -1117,9 +1117,6 @@ msgstr "De clipmap neemt {size} in."
 msgid "Settings saved."
 msgstr "Instellingen opgeslagen."
 
-msgid "Needs Windows 11 or Server 2022."
-msgstr "Vereist Windows 11 of Server 2022."
-
 msgid "{display}, main"
 msgstr "{display}, hoofdscherm"
 

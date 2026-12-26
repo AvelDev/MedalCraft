@@ -1117,9 +1117,6 @@ msgstr "클립 폴더가 {size}를 사용합니다."
 msgid "Settings saved."
 msgstr "설정을 저장했습니다."
 
-msgid "Needs Windows 11 or Server 2022."
-msgstr "Windows 11 또는 Server 2022가 필요합니다."
-
 msgid "{display}, main"
 msgstr "{display}, 주 모니터"
 

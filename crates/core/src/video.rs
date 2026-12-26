@@ -185,6 +185,19 @@ pub struct Area {
     pub height: u32,
 }
 
+/// Where Desktop Duplication of Windows finds a monitor.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Output {
+    /// Number of the graphics card and of the monitor on it, as DXGI counts them.
+    pub adapter: u32,
+    pub index: u32,
+    /// How far the monitor is turned, clockwise in degrees. The pictures come unturned.
+    pub rotation: u32,
+    /// As it is seen, so after turning.
+    pub width: u32,
+    pub height: u32,
+}
+
 #[derive(Clone, Debug)]
 pub struct VideoConfig {
     pub target: CaptureTarget,

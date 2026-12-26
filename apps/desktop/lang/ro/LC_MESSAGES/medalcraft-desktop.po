@@ -1117,9 +1117,6 @@ msgstr "Dosarul cu clipuri ocupă {size}."
 msgid "Settings saved."
 msgstr "Setările au fost salvate."
 
-msgid "Needs Windows 11 or Server 2022."
-msgstr "Necesită Windows 11 sau Server 2022."
-
 msgid "{display}, main"
 msgstr "{display}, principal"
 
