@@ -7,7 +7,7 @@ use crate::{
     edit::inspect,
     ffmpeg::{Ffmpeg, StderrTail},
     mp4,
-    mux::{late_starts, stream_args, written_tracks},
+    mux::{CLOSE, REPEATS, late_starts, stream_args, written_tracks},
     ts::{
         self,
         mux::{EsConfig, MuxPacket, TsMuxer},
@@ -97,6 +97,8 @@ struct Part {
     buffer: Vec<u8>,
     /// Its pictures come only when something changes, see `MuxOptions::held_fps`.
     held: bool,
+    /// The last picture of a held track that was written, see `mux::repeat_first`.
+    shown: Option<Duration>,
 }
 
 fn sets_of(p: &EncodedPacket) -> Vec<u8> {
@@ -163,6 +165,7 @@ impl Part {
             unknown: BTreeSet::new(),
             buffer: Vec::new(),
             held: options.held_fps.is_some(),
+            shown: None,
             written,
             names: (!programs.is_empty()).then(|| options.programs.clone()),
             tracks,
@@ -228,14 +231,25 @@ impl Part {
         }
         if p.codec.is_video() {
             self.end = self.end.max(p.end());
+            let mut at = p.pts;
+            if self.held {
+                if self.shown.is_none() {
+                    for _ in 0..REPEATS {
+                        self.put(p, at, &p.data);
+                        at += CLOSE;
+                    }
+                }
+                at = self.shown.map_or(at, |shown| at.max(shown + CLOSE));
+                self.shown = Some(at);
+            }
             if p.keyframe
                 && !self.parameter_sets.is_empty()
                 && !bitstream::has_parameter_sets(p.codec, &p.data)
             {
                 let data = [&self.parameter_sets[..], &p.data].concat();
-                self.put(p, p.pts, &data);
+                self.put(p, at, &data);
             } else {
-                self.put(p, p.pts, &p.data);
+                self.put(p, at, &p.data);
             }
         } else {
             let mut end = self.sound.get(&p.track).copied().unwrap_or(self.start);

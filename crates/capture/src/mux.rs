@@ -275,6 +275,28 @@ fn last_held(packets: &[EncodedPacket], options: &MuxOptions) -> Option<Duration
     Some(last.duration)
 }
 
+/// FFmpeg knows the size of a picture only after two more have come. On a screen that stands
+/// still they may never come, so the first one is there so many times more, a moment apart.
+pub(crate) const REPEATS: u32 = 2;
+pub(crate) const CLOSE: Duration = Duration::from_millis(1);
+
+fn repeat_first(packets: &mut Vec<EncodedPacket>) {
+    let Some(place) = packets.iter().position(|p| p.codec.is_video()) else {
+        return;
+    };
+    let first = packets[place].clone();
+    let copies = (0..REPEATS).map(|_| first.clone());
+    packets.splice(place..place, copies);
+    let mut shown: Option<Duration> = None;
+    for p in packets.iter_mut().filter(|p| p.codec.is_video()) {
+        let at = shown.map_or(p.pts, |shown| p.pts.max(shown + CLOSE));
+        p.duration = p.end().saturating_sub(at);
+        (p.pts, p.dts) = (at, at);
+        shown = Some(at);
+    }
+    packets.sort_by_key(|p| p.dts);
+}
+
 /// Name of the picture whose frames stay until the next one, before their usual number in a
 /// second.
 pub(crate) const HELD: &str = "MedalCraft second screen, fps: ";
@@ -366,7 +388,10 @@ impl ClipMuxer for FfmpegClipMuxer {
     ) -> Result<Clip> {
         let ffmpeg = self.ffmpeg.clone();
         tokio::task::spawn_blocking(move || {
-            let packets = without_silence(packets);
+            let mut packets = without_silence(packets);
+            if options.held_fps.is_some() {
+                repeat_first(&mut packets);
+            }
             mux_blocking(&ffmpeg, &packets, &destination, &options)
         })
         .await
@@ -485,6 +510,38 @@ mod tests {
     ];
     const IDR_ONLY: &[u8] = &[0, 0, 0, 1, 0x65, 4];
     const P_FRAME: &[u8] = &[0, 0, 0, 1, 0x41, 5];
+
+    #[test]
+    fn a_clip_of_a_screen_that_stood_still_is_one_long_picture() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            eprintln!("ffmpeg not available, skipped");
+            return;
+        };
+        let mut all = crate::record::tests::packets(&ffmpeg, "320x180", 30, Duration::from_secs(5));
+        // A keyframe and one more picture right after it, as `fit` leaves them.
+        let mut seen = 0;
+        all.retain(|p| {
+            seen += u32::from(p.codec.is_video());
+            !p.codec.is_video() || seen <= 2
+        });
+        let first = all.iter().find(|p| p.codec.is_video()).unwrap().pts;
+        let next = all.iter_mut().rfind(|p| p.codec.is_video()).unwrap();
+        next.pts = first + CLOSE;
+        next.dts = next.pts;
+        next.duration = Duration::from_secs(30);
+        all.sort_by_key(|p| p.dts);
+        repeat_first(&mut all);
+        let options = MuxOptions {
+            held_fps: Some(60),
+            ..MuxOptions::default()
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let to = dir.path().join("still.mp4");
+        mux_blocking(&ffmpeg, &all, &to, &options).unwrap();
+        let info = crate::edit::inspect(&ffmpeg, &to).unwrap();
+        assert!(info.held && info.audio_tracks == 1);
+        assert!(info.duration_ms.abs_diff(30_000) < 200, "{info:?}");
+    }
 
     #[test]
     fn rebases_and_reinserts_parameter_sets() {

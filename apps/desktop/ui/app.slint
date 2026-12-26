@@ -398,7 +398,7 @@ component TopBar inherits Rectangle {
                     }
                 }
                 if !(root.cramped && App.recording && App.state-kind != "error"): Txt {
-                    text: App.state-kind == "error" ? @tr("Recording problem") : App.recording-screen ? App.state-text : App.capturing ? @tr("state" => "Recording") : App.state-text;
+                    text: App.state-kind == "error" ? @tr("Recording problem") : App.recording-screen ? (root.width > 1000 * T.pt ? App.state-text : @tr("Screen")) : App.capturing ? @tr("state" => "Recording") : App.state-text;
                     font-weight: 600;
                     // In a narrow window the name of the game gives way.
                     min-width: self.preferred-width;
@@ -458,6 +458,7 @@ component TopBar inherits Rectangle {
                                 text: App.hotkey;
                                 font-size: 12.5 * T.pt;
                                 font-weight: 600;
+                                min-width: self.preferred-width;
                             }
                         }
                     }
