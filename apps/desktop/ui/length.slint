@@ -81,7 +81,7 @@ export component LengthPicker inherits VerticalLayout {
     if Form.clip-error == "": VerticalLayout {
         spacing: 3px;
         Txt {
-            text: root.key == "" ? @tr("“Save clip” will save the last {}.", Form.clip-text) : @tr("{0} will save the last {1}.", root.key, Form.clip-text);
+            text: root.key == "" ? @tr("“Save clip” will save the last {}.", Form.clip-text) : Form.clip-hold == 1 && Form.keys-by != "nobody" ? @tr("Holding {0} will save the last {1}.", root.key, Form.clip-text) : @tr("{0} will save the last {1}.", root.key, Form.clip-text);
             font-weight: 600;
             wrap: word-wrap;
         }

@@ -427,7 +427,7 @@ export component SettingsView inherits Rectangle {
                     title: @tr("Picture source");
                     text: Form.system == "wayland"
                         ? @tr("The first time, the system asks which screen or window to share and remembers the choice.")
-                        : Form.target == 2 ? @tr("Everything visible in the chosen part is recorded, also other apps and notifications. The mode above decides when.")
+                        : Form.target == 2 ? @tr("Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when.")
                         : @tr("The game window leaves out other apps and notifications. When no game runs, the whole screen is recorded.");
                     Seg {
                         title: @tr("Picture source");
@@ -497,7 +497,7 @@ export component SettingsView inherits Rectangle {
                 }
                 Row {
                     title: @tr("Codec");
-                    text: @tr("HEVC makes smaller files, but not every browser can play it.") + " " + @tr("AV1 files are smaller at the same quality, but not every program or older phone can play them.") + " " + Form.av1-note;
+                    text: @tr("HEVC makes smaller files, but not every browser can play it.") + " " + @tr("AV1 files are smaller at the same quality, but some programs and older phones cannot play them.") + " " + Form.av1-note;
                     Seg {
                         title: @tr("Codec");
                         model: ["H.264", "HEVC", Form.av1-missing ? @tr("AV1 (unavailable)") : "AV1"];
