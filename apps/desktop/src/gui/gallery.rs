@@ -1,0 +1,632 @@
+//! Every main view drawn in memory with made-up data, for people who judge the look and for
+//! the comparison of two versions pixel by pixel. The pictures go where `offscreen` puts them.
+use super::{
+    Account, Album, App, AudioLane, CheckItem, ClipItem, ClipRow, Detail, Edit, Fit, Form, Friend,
+    Friends, GameEntry, Gif, Lib, Marks, MenuItem, Mix, MonitorItem, Notice, Player, Question,
+    Report, ReportFile, Share, SpaceRow, TextItem, Toast, VolumeItem, Welcome, demo, games,
+    lang::{self, tr},
+    model,
+    offscreen::Offscreen,
+};
+use slint::{ComponentHandle, Image, PhysicalSize, SharedString, platform::Key};
+use std::path::Path;
+
+const GAMES: [&str; 5] = [
+    "Zielona Dolina",
+    "Nocny Cień",
+    "Old Racer 2",
+    "星の旅",
+    "Żaglowce: Bitwa o Zatokę Długich Nazw",
+];
+const PICTURES: [&str; 6] = ["rdz-20", "wie-02", "pol-20", "gt-10", "klo-20", "s9-10"];
+
+fn picture(i: usize) -> Image {
+    let name = format!("ui/demo/{}.jpg", PICTURES[i % PICTURES.len()]);
+    Image::load_from_path(&Path::new(env!("CARGO_MANIFEST_DIR")).join(name)).unwrap()
+}
+
+fn clip(i: usize) -> ClipItem {
+    let states = [
+        ("disk", tr!("On the disk").to_owned(), -1.0),
+        ("busy", tr!("Preparing {percent}%", percent = 40), 0.4),
+        ("disk", tr!("On the disk").to_owned(), -1.0),
+        ("error", tr!("Not uploaded").to_owned(), -1.0),
+        ("smaller", tr!("Shrinking {percent}%", percent = 45), -1.0),
+        ("disk", tr!("On the disk").to_owned(), -1.0),
+    ];
+    let (status, text, progress) = states[i % states.len()].clone();
+    let screenshot = i % 6 == 2;
+    ClipItem {
+        id: i.to_string().into(),
+        title: format!("{} {:02}", GAMES[i % GAMES.len()], i + 1).into(),
+        game: GAMES[i % GAMES.len()].into(),
+        when: "14:05".into(),
+        duration: if screenshot { "" } else { "0:30" }.into(),
+        kind: ["clip", "clip", "screenshot", "clip", "recording", "clip"][i % 6].into(),
+        size: "123 MB".into(),
+        // One card without a picture
+        has_thumbnail: i != 5,
+        thumbnail: picture(i),
+        favorite: i % 3 == 0,
+        edited: i == 0,
+        draft: i == 3,
+        paired: i == 1,
+        status: status.into(),
+        status_text: text.into(),
+        progress,
+        smaller: if status == "smaller" { 0.45 } else { -1.0 },
+        shrinks: status == "smaller",
+        primary: tr!("Copy file").into(),
+        ..ClipItem::default()
+    }
+}
+
+fn rows(count: usize, columns: usize, change: impl Fn(&mut ClipItem)) -> slint::ModelRc<ClipRow> {
+    let row = |r: usize| ClipRow {
+        headed: r == 0,
+        cells: model(
+            (r * columns..count.min((r + 1) * columns))
+                .map(|i| {
+                    let mut c = clip(i);
+                    if i == 0 {
+                        c.heading = "24.12".into();
+                        c.heading_game = GAMES[0].into();
+                    }
+                    change(&mut c);
+                    c
+                })
+                .collect(),
+        ),
+    };
+    model((0..count.div_ceil(columns)).map(row).collect())
+}
+
+fn entry(id: &str, text: &str, checked: bool, danger: bool) -> MenuItem {
+    MenuItem {
+        id: id.into(),
+        text: text.into(),
+        checked,
+        danger,
+    }
+}
+
+fn strings(list: &[&str]) -> slint::ModelRc<SharedString> {
+    model(list.iter().map(|t| SharedString::from(*t)).collect())
+}
+
+/// Draws a view when it is one of the wanted ones.
+pub struct Gallery<'a> {
+    pub o: &'a Offscreen,
+    /// Before the name of a picture
+    pub prefix: String,
+    /// Beginnings of names; empty = everything
+    pub only: Vec<String>,
+}
+
+impl Gallery<'_> {
+    fn wants(&self, name: &str) -> bool {
+        self.only.is_empty() || self.only.iter().any(|o| name.starts_with(o.as_str()))
+    }
+
+    fn show(&self, name: &str) {
+        if self.wants(name) {
+            self.o.press_nothing();
+            games::read_now(&self.o.ui);
+            self.o.press_nothing();
+            self.o.picture(&format!("{}{name}", self.prefix));
+        }
+    }
+
+    fn size(&self, height: u32) {
+        let window = self.o.ui.window();
+        let scale = window.scale_factor();
+        let pixels = |v: f32| (v * scale) as u32;
+        window.set_size(PhysicalSize::new(
+            pixels(self.o.width as f32),
+            pixels(height as f32),
+        ));
+    }
+
+    /// What is on the screen in every view.
+    fn shell(&self) {
+        let ui = &self.o.ui;
+        games::connect(ui, "no such folder".into());
+        let app = ui.global::<App>();
+        app.set_version("0.1.0".into());
+        app.set_can_back(true);
+        app.set_capturing(true);
+        app.set_state_kind("rec".into());
+        app.set_state_text(tr!("Recording: {game}", game = GAMES[0]).into());
+        app.set_game(GAMES[0].into());
+        app.set_game_why(tr!("Added by you").into());
+        app.set_hotkey("F8".into());
+        app.set_buffer_fraction(0.7);
+        app.set_buffer_text("1:24 / 2:00, 210 MB".into());
+        app.set_pipeline("1920×1080, 60 fps, H.264".into());
+        app.set_unread(3);
+        app.set_save_lengths(model(vec![
+            entry("15", "15 s", false, false),
+            entry("60", "1 min", true, false),
+        ]));
+        ui.global::<crate::gui::Player>()
+            .on_clock(|s| super::text::clock(s).into());
+        ui.on_key(|_, _, _| false);
+    }
+
+    fn library(&self) {
+        let ui = &self.o.ui;
+        let (app, lib) = (ui.global::<App>(), ui.global::<Lib>());
+        lib.set_recent(model((0..5).map(clip).collect()));
+        app.set_view("home".into());
+        self.show("home");
+        lib.set_recent(model(vec![]));
+        self.show("home-empty");
+        lib.set_recent(model((0..5).map(clip).collect()));
+
+        app.set_view("library".into());
+        self.show("library-loading");
+        lib.set_loading(false);
+        lib.set_empty(true);
+        self.show("library-empty");
+        lib.set_unavailable(true);
+        self.show("library-unavailable");
+        lib.set_unavailable(false);
+        lib.set_empty(false);
+        lib.set_found(6);
+        lib.set_found_text(super::text::clips_label(6).into());
+        lib.set_count_all(24);
+        lib.set_count_recordings(2);
+        lib.set_count_favorites(5);
+        lib.set_count_trash(1);
+        lib.set_total_size("3,4 GB".into());
+        lib.set_albums(model(vec![Album {
+            name: "Najlepsze".into(),
+            count: 4,
+        }]));
+        lib.set_games(model(vec![
+            entry("", tr!("All games"), true, false),
+            entry(GAMES[0], GAMES[0], false, false),
+            entry(GAMES[4], GAMES[4], false, false),
+        ]));
+        lib.set_rows(rows(6, 3, |_| {}));
+        self.show("library");
+        if self.wants("library-focus") {
+            for _ in 0..12 {
+                self.o.press(Key::Tab);
+            }
+            self.show("library-focus");
+            ui.invoke_take_focus();
+        }
+        lib.set_selected(2);
+        lib.set_selected_text(super::text::clips_label(2).into());
+        lib.set_rows(rows(6, 3, |c| c.selected = c.id == "0" || c.id == "3"));
+        self.show("library-selected");
+        lib.set_as_list(true);
+        lib.set_rows(rows(6, 1, |c| c.selected = c.id == "0" || c.id == "3"));
+        self.show("library-list");
+        lib.set_selected(0);
+        lib.set_as_list(false);
+        lib.set_section("trash".into());
+        lib.set_trash_note(tr!("Deleted clips go here.").into());
+        lib.set_rows(rows(6, 3, |c| c.trashed = true));
+        self.show("library-trash");
+        lib.set_section("all".into());
+        lib.set_rows(rows(6, 3, |_| {}));
+
+        let toast = |id, kind: &str, text: &str, clip: &str| Toast {
+            id,
+            kind: kind.into(),
+            text: text.into(),
+            clip: clip.into(),
+            primary: tr!("Copy file").into(),
+            report: kind == "error",
+            retry: kind == "error",
+            ..Toast::default()
+        };
+        app.set_toasts(model(vec![
+            toast(1, "ok", &tr!("Clip saved: {title}", title = GAMES[1]), "1"),
+            toast(2, "error", tr!("Not copied: the file is damaged."), ""),
+        ]));
+        app.set_questions(model(vec![Question {
+            file: "racer.exe".into(),
+            name: GAMES[2].into(),
+        }]));
+        self.show("toasts");
+        app.set_toasts(model(vec![]));
+        app.set_questions(model(vec![]));
+        if self.wants("menu") {
+            app.set_notices(model(vec![
+                Notice {
+                    text: tr!("Clip saved: {title}", title = GAMES[1]).into(),
+                    when: "14:05".into(),
+                    kind: "ok".into(),
+                    clip: "1".into(),
+                },
+                Notice {
+                    text: tr!("Not copied: the file is damaged.").into(),
+                    when: "14:02".into(),
+                    kind: "error".into(),
+                    clip: "".into(),
+                },
+            ]));
+            self.o.click(self.o.width as f32 - 34.0, 28.0);
+            self.show("menu-notices");
+            self.o.press(Key::Escape);
+            self.o.click(200.0, 28.0);
+            self.show("menu-recorder");
+            self.o.press(Key::Escape);
+            self.o.click(420.0, 92.0);
+            self.show("menu-games");
+            self.o.press(Key::Escape);
+        }
+    }
+
+    fn lanes(&self) {
+        let ui = &self.o.ui;
+        let lane = |name: &str, kind, volume, quiet| AudioLane {
+            name: name.into(),
+            kind,
+            volume,
+            quiet,
+            muted: quiet,
+            waves: model(vec![wave()]),
+            ..AudioLane::default()
+        };
+        let mix = ui.global::<Mix>();
+        let names = [tr!("Game"), tr!("Voice chat"), tr!("Microphone")];
+        mix.set_names(strings(&names));
+        mix.set_tracks(3);
+        mix.set_lanes(model(vec![
+            lane(names[0], 0, 100.0, false),
+            lane(names[1], 1, 60.0, false),
+            lane(names[2], 2, 100.0, true),
+        ]));
+    }
+
+    fn player(&self) {
+        let ui = &self.o.ui;
+        let app = ui.global::<App>();
+        let player = ui.global::<crate::gui::Player>();
+        player.set_clip(ClipItem {
+            paired: true,
+            progress: -1.0,
+            ..clip(0)
+        });
+        player.set_details(model(
+            [
+                (tr!("Length"), "0:30"),
+                (tr!("Picture"), "1920×1080"),
+                (tr!("Codec"), "H264"),
+                (tr!("Size"), "123 MB"),
+            ]
+            .map(|(label, value)| Detail {
+                label: label.into(),
+                value: value.into(),
+            })
+            .to_vec(),
+        ));
+        player.set_duration(30.0);
+        player.set_position(12.0);
+        app.set_view("clip".into());
+        self.show("player-empty");
+        player.set_error(tr!("The file is damaged or missing.").into());
+        self.show("player-error");
+        player.set_error("".into());
+        player.set_frame(picture(3));
+        player.set_has_frame(true);
+        self.lanes();
+        ui.global::<Marks>().set_at(model(vec![6.0, 21.0]));
+        self.show("player");
+        app.set_fullscreen(true);
+        self.show("player-full");
+        app.set_fullscreen(false);
+    }
+
+    fn editor(&self) {
+        let ui = &self.o.ui;
+        let (app, edit) = (ui.global::<App>(), ui.global::<Edit>());
+        app.set_view("editor".into());
+        self.show("editor-picker");
+        edit.set_open(true);
+        edit.set_title(GAMES[0].into());
+        edit.set_duration(30.0);
+        edit.set_start(4.0);
+        edit.set_end(25.0);
+        edit.set_dirty(true);
+        edit.set_can_undo(true);
+        edit.set_strip(picture(3));
+        edit.set_summary("0:21".into());
+        edit.set_share_text(tr!("Copy file").into());
+        edit.set_texts(model(vec![TextItem {
+            text: "GG".into(),
+            x: 50.0,
+            y: 80.0,
+            size: 9.0,
+            color: slint::Color::from_rgb_u8(255, 255, 255),
+            style: 0,
+            start: 6.0,
+            end: 12.0,
+        }]));
+        edit.set_parts(model(vec![VolumeItem {
+            lane: 0,
+            member: -1,
+            start: 8.0,
+            end: 14.0,
+            volume: 30.0,
+        }]));
+        for tool in ["trim", "crop", "text", "sound", "filter"] {
+            edit.set_tool(tool.into());
+            edit.set_ratio(i32::from(tool == "crop") * 2);
+            edit.set_selected(if tool == "text" { 0 } else { -1 });
+            self.show(&format!("editor-{tool}"));
+        }
+        edit.set_open(false);
+    }
+
+    fn settings(&self) {
+        let ui = &self.o.ui;
+        let (app, form) = (ui.global::<App>(), ui.global::<Form>());
+        app.set_view("settings".into());
+        form.set_encoders(strings(&[tr!("Automatic"), "NVIDIA NVENC"]));
+        form.set_displays(strings(&["DISPLAY1 (2560×1440)"]));
+        form.set_clips(strings(&["15 s", "30 s", "1 min", tr!("size" => "Custom")]));
+        form.set_kept_model(strings(&["30 s", "1 min", "2 min"]));
+        form.set_limits(strings(&["10 GB", "100 GB"]));
+        form.set_trash_days_model(strings(&["7", "30"]));
+        form.set_languages(model(lang::NAMES.map(Into::into).to_vec()));
+        form.set_overlay_ready(true);
+        form.set_overlay(true);
+        form.set_autostart_ready(true);
+        form.set_probe("H.264 NVENC: OK\nHEVC NVENC: OK".into());
+        form.set_config_path("C:\\MedalCraft\\config.toml".into());
+        form.set_clip_dir("D:\\Klipy\\MedalCraft".into());
+        let games = |list: &[(&str, &str)]| {
+            let entry = |(name, file): &(&str, &str)| GameEntry {
+                name: (*name).into(),
+                file: (*file).into(),
+            };
+            model(list.iter().map(entry).collect())
+        };
+        form.set_unsure_games(games(&[(GAMES[4], "zaglowce.exe")]));
+        form.set_added_games(games(&[(GAMES[0], "dolina.exe"), (GAMES[2], "racer.exe")]));
+        form.set_ignored_games(games(&[("edytor.exe", "edytor.exe")]));
+        form.set_voice_programs(strings(&["Discord.exe"]));
+        let share = |name: &str, part| Share {
+            name: name.into(),
+            size: "12 GB".into(),
+            part,
+        };
+        form.set_shares(model(vec![
+            share(tr!("Clips"), 0.3),
+            share(tr!("Long recordings"), 0.2),
+            share(tr!("Screenshots"), 0.05),
+            share(tr!("Trash"), 0.1),
+            share(tr!("Work files"), 0.05),
+        ]));
+        form.set_disk_text(tr!("The clip folder takes {size}.", size = "37 GB").into());
+        form.set_largest(model(vec![SpaceRow {
+            name: "Clip 1".into(),
+            game: GAMES[0].into(),
+            detail: GAMES[0].into(),
+            size: "1,2 GB".into(),
+            ..SpaceRow::default()
+        }]));
+        form.set_second_source(1);
+        form.set_second_used(true);
+        form.set_second_monitors(model(vec![
+            MonitorItem {
+                id: "1".into(),
+                name: "DISPLAY1".into(),
+                detail: "2560×1440".into(),
+                picture: picture(1),
+                has_picture: true,
+                selected: true,
+                connected: true,
+            },
+            MonitorItem {
+                id: "2".into(),
+                name: "DISPLAY2".into(),
+                detail: "1920×1080".into(),
+                connected: false,
+                ..MonitorItem::default()
+            },
+        ]));
+        self.size(1500);
+        for section in [
+            "record", "second", "games", "audio", "keys", "storage", "look", "probe", "help",
+        ] {
+            form.set_section(section.into());
+            form.set_dirty(section == "record");
+            form.set_error(if section == "keys" {
+                tr!(
+                    "The shortcut {hotkey} is set for two actions.",
+                    hotkey = "F8"
+                )
+                .into()
+            } else {
+                SharedString::default()
+            });
+            self.show(&format!("settings-{section}"));
+        }
+        let report = ui.global::<Report>();
+        report.set_state("ready".into());
+        report.set_files(model(vec![ReportFile {
+            name: "system.txt".into(),
+            about: tr!("Diagnostics").into(),
+            size: "2 KB".into(),
+        }]));
+        report.set_shown("system.txt".into());
+        report.set_lines(strings(&["Windows 11", "", "GPU: test"]));
+        self.show("settings-help-preview");
+        report.set_shown("".into());
+        self.size(800);
+        if self.wants("menu-select") {
+            form.set_section("look".into());
+            self.o.press_nothing();
+            self.o.click(self.o.width as f32 - 180.0, 220.0);
+            self.show("menu-select");
+            self.o.press(Key::Escape);
+        }
+    }
+
+    fn community(&self) {
+        let ui = &self.o.ui;
+        let app = ui.global::<App>();
+        app.set_online(true);
+        app.set_community(true);
+        let mut community = demo::Community::new(ui);
+        app.set_view("home".into());
+        self.show("community-home");
+        app.set_view("profile".into());
+        self.show("community-profile");
+        let title = ui.global::<crate::gui::Demo>().get_feed();
+        if let Some(post) = slint::Model::row_data(&title, 0) {
+            community.open(ui, &post.title);
+        }
+        app.set_view("post".into());
+        self.show("community-post");
+        let friends = ui.global::<Friends>();
+        app.set_view("friends".into());
+        friends.set_state("off".into());
+        self.show("community-friends-off");
+        friends.set_state("ready".into());
+        friends.set_count_all(2);
+        let person = |nick: &str, state: &str, online| Friend {
+            id: nick.into(),
+            nick: nick.into(),
+            initial: nick[..1].to_uppercase().into(),
+            state: state.into(),
+            online,
+            note: tr!("Online").into(),
+        };
+        friends.set_people(model(vec![
+            person("zielona", "friend", true),
+            person("nocna", "received", false),
+        ]));
+        self.show("community-friends");
+        let account = ui.global::<Account>();
+        account.set_state("active".into());
+        account.set_initial("Z".into());
+        account.set_nick("zielona".into());
+        ui.global::<Form>().set_section("account".into());
+        app.set_view("settings".into());
+        self.size(1200);
+        self.show("community-account");
+        self.size(800);
+        app.set_community(false);
+        app.set_online(false);
+    }
+
+    fn welcome(&self) {
+        let ui = &self.o.ui;
+        let (app, welcome) = (ui.global::<App>(), ui.global::<Welcome>());
+        app.set_view("welcome".into());
+        welcome.set_can_back(true);
+        welcome.set_progress("2 / 5".into());
+        welcome.set_encoder("found".into());
+        welcome.set_encoder_name("NVIDIA NVENC".into());
+        welcome.set_test("recording".into());
+        welcome.set_recorded(0.6);
+        for step in [
+            "ffmpeg",
+            "folder",
+            "hotkey",
+            "microphone",
+            "encoder",
+            "test",
+        ] {
+            welcome.set_step(step.into());
+            self.show(&format!("welcome-{step}"));
+        }
+        app.set_view("library".into());
+    }
+
+    fn dialogs(&self) {
+        let ui = &self.o.ui;
+        let app = ui.global::<App>();
+        app.set_view("library".into());
+        app.set_dialog_subject(
+            tr!(
+                "“{title}” will be deleted from the disk. This cannot be undone.",
+                title = GAMES[1]
+            )
+            .into(),
+        );
+        app.set_dialog_albums(model(vec![
+            CheckItem {
+                name: "Najlepsze".into(),
+                on: true,
+            },
+            CheckItem {
+                name: "Do wycięcia".into(),
+                on: false,
+            },
+        ]));
+        ui.global::<Fit>().set_can_remember(true);
+        ui.global::<Fit>().set_limit(2);
+        ui.global::<Gif>().set_note("0:03 – 0:08".into());
+        for dialog in ["rename", "albums", "purge", "tray", "fit", "gif"] {
+            if self.wants(&format!("dialog-{dialog}")) {
+                app.set_dialog_text(GAMES[0].into());
+                app.set_dialog(dialog.into());
+                self.show(&format!("dialog-{dialog}"));
+                app.set_dialog("".into());
+                self.o.press_nothing();
+            }
+        }
+    }
+
+    pub fn draw(&self) {
+        self.shell();
+        self.library();
+        self.player();
+        self.editor();
+        self.settings();
+        self.welcome();
+        self.dialogs();
+        self.community();
+    }
+}
+
+fn wave() -> Image {
+    let mut pixels = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(600, 42);
+    for (i, p) in pixels.make_mut_slice().iter_mut().enumerate() {
+        let (x, y) = (i % 600, i / 600);
+        let high = 4 + (x * 37 % 17);
+        if y.abs_diff(21) <= high {
+            *p = slint::Rgba8Pixel::new(140, 140, 160, 255);
+        }
+    }
+    Image::from_rgba8(pixels)
+}
+
+/// `MEDALCRAFT_GALLERY` = languages, then beginnings of the names: `pl,de library player`.
+#[test]
+fn every_view_can_be_drawn() {
+    let wish = std::env::var("MEDALCRAFT_GALLERY").unwrap_or_default();
+    let mut words = wish.split_whitespace();
+    let codes: Vec<String> = words
+        .next()
+        .unwrap_or("en")
+        .split(',')
+        .map(Into::into)
+        .collect();
+    let only: Vec<String> = words.map(Into::into).collect();
+    for code in codes {
+        let only = only.clone();
+        std::thread::spawn(move || {
+            let o = Offscreen::new(1280, 800);
+            lang::use_language(&code);
+            lang::show();
+            let prefix = format!("{code}-");
+            Gallery {
+                o: &o,
+                prefix,
+                only,
+            }
+            .draw();
+        })
+        .join()
+        .unwrap();
+    }
+}

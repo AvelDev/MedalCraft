@@ -25,6 +25,8 @@ impl Platform for InMemory {
 pub struct Offscreen {
     window: Rc<MinimalSoftwareWindow>,
     pub ui: MainWindow,
+    /// Without the scale
+    pub width: u32,
 }
 
 impl Offscreen {
@@ -45,7 +47,7 @@ impl Offscreen {
         });
         let pixels = |side: u32| (side as f32 * scale) as u32;
         window.set_size(PhysicalSize::new(pixels(width), pixels(height)));
-        let me = Self { window, ui };
+        let me = Self { window, ui, width };
         me.press_nothing();
         me
     }

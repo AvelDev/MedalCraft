@@ -10,6 +10,8 @@ mod editor;
 mod fit;
 mod frame;
 mod friends;
+#[cfg(test)]
+mod gallery;
 mod games;
 mod gif;
 mod lanes;
