@@ -102,7 +102,10 @@ fn value(message: &str) -> String {
 }
 
 fn start_over(path: &Path) -> medalcraft_core::Result<Chosen> {
-    let copy = settings_io::start_over(path)?;
+    let mut new = Settings::default();
+    // The one of the window with the question.
+    new.ui.language = lang::code().into();
+    let copy = settings_io::start_over(path, &new)?;
     let settings = settings_io::load(path)?;
     Ok((settings, Some(copy)))
 }
@@ -204,5 +207,20 @@ mod tests {
             "{}",
             reason(&r)
         );
+    }
+
+    #[test]
+    fn starting_over_keeps_the_language() {
+        for (code, content) in [
+            ("pl", "[capture]\nfps = 0\n[ui]\nlanguage = \"pl\"\n"),
+            ("en", "[capture]\nfps = 0\n"),
+        ] {
+            let (_dir, r) = refused(content);
+            lang::choose(&language(&r.path));
+            let (settings, copy) = start_over(&r.path).unwrap();
+            assert_eq!(settings.ui.language, code);
+            assert_eq!(settings.capture, Settings::default().capture);
+            assert_eq!(std::fs::read_to_string(copy.unwrap()).unwrap(), content);
+        }
     }
 }

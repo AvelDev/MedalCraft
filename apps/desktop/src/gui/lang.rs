@@ -75,7 +75,7 @@ mod chosen {
     }
 }
 
-fn code() -> &'static str {
+pub fn code() -> &'static str {
     LANGUAGES[chosen::get()]
 }
 

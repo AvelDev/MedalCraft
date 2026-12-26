@@ -117,6 +117,9 @@ impl Gui {
         let parts = std::mem::take(&mut self.reporting.parts);
         let file = report::save(&self.config_path, &parts).map_err(|e| e.to_string());
         let copied = file.and_then(|path| {
+            if self.copy_from_window(What::Files(std::slice::from_ref(&path))) {
+                return Ok(());
+            }
             let what = path.display().to_string();
             self.put_on_clipboard(&what, |c| c.set().file_list(&[path]))
         });
@@ -130,7 +133,9 @@ impl Gui {
             ),
             Err(e) => {
                 tracing::warn!(error = %e, "the report is copied as a text");
-                if self.clipboard(&text, |c| c.set_text(&text)) {
+                if self.copy_from_window(What::Text(&text))
+                    || self.clipboard(&text, |c| c.set_text(&text))
+                {
                     let note = tr!(
                         "The file could not be copied, so the text of the report was: without older logs. “Save ZIP…” has everything."
                     );

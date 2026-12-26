@@ -2678,13 +2678,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     let mut listening = false;
     let mut background = options.background;
     let (mut settings, old_file) = match settings_io::load(&config_path) {
-        Ok(mut s) => {
-            // Saved with the first change of the settings; an update finds it there.
-            if !config_path.exists() {
-                s.ui.language = lang::first().into();
-            }
-            (s, None)
-        }
+        Ok(s) => (s, None),
         Err(rejected) => {
             let opened = || {
                 listen(&mut instance);
@@ -2700,6 +2694,11 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     };
     // Before anything is written to the folders.
     let newcomer = welcome::is_first_run(&config_path, &settings_io::clip_directory(&settings));
+    // Saved with the first change of the settings; an update finds it there. Whoever has clips
+    // but never changed a setting has used the application in English.
+    if newcomer {
+        settings.ui.language = lang::first().into();
+    }
     let reading = news::Reading::open(settings_io::news_path(&config_path), newcomer);
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()

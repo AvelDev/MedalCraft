@@ -273,6 +273,26 @@ mod tests {
         }
     }
 
+    /// A short press does nothing then, so the sentence must not promise it.
+    #[test]
+    fn the_sentence_tells_to_hold_the_keys() {
+        let o = Offscreen::new(1100, 1500);
+        let form = o.ui.global::<Form>();
+        form.set_hotkey("F8".into());
+        show(&o.ui, 30, 0);
+        // The choice between pressing and holding itself is not in this section.
+        form.set_section("record".into());
+        o.ui.global::<App>().set_view("settings".into());
+        let drawn = |hold| {
+            form.set_clip_hold(hold);
+            o.press_nothing();
+            o.draw().as_bytes().to_vec()
+        };
+        let pressed = drawn(0);
+        assert!(drawn(1) != pressed);
+        assert!(drawn(0) == pressed);
+    }
+
     /// Both sections have the same choice; the fields, the slider and the buttons of it work
     /// with the keyboard alone.
     #[test]
