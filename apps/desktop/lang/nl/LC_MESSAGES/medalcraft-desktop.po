@@ -440,14 +440,8 @@ msgstr "Volledig scherm"
 msgid "Copy file"
 msgstr "Bestand kopiëren"
 
-msgid "Press a shortcut, Esc cancels"
-msgstr "Druk op een sneltoets, Esc annuleert"
-
 msgid "No shortcut"
 msgstr "Geen sneltoets"
-
-msgid "Remove the shortcut"
-msgstr "Sneltoets verwijderen"
 
 msgid "Used disk space."
 msgstr "Gebruikte schijfruimte."
@@ -460,9 +454,6 @@ msgstr "Opnemen"
 
 msgid "Games"
 msgstr "Spellen"
-
-msgid "Shortcuts and length"
-msgstr "Sneltoetsen en lengte"
 
 msgid "Storage"
 msgstr "Opslag"
@@ -646,35 +637,14 @@ msgstr "Beluisteren"
 msgid "Save clip"
 msgstr "Clip opslaan"
 
-msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
-msgstr "Het systeem heeft geen toetsen toegewezen, bijvoorbeeld omdat iets anders ze gebruikt. Kies andere."
-
-msgid "Works also while the game is in front. Click the box and press a new shortcut."
-msgstr "Werkt ook als het spel op de voorgrond staat. Klik op het vak en druk op een nieuwe sneltoets."
-
 msgid "Shortcut for saving a clip"
 msgstr "Sneltoets om een clip op te slaan"
 
 msgid "Starts and stops a recording with no length limit."
 msgstr "Start en stopt een opname zonder tijdslimiet."
 
-msgid "Shortcut for a long recording"
-msgstr "Sneltoets voor een lange opname"
-
-msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
-msgstr "Slaat een PNG-afbeelding op in volledige resolutie, ook als er niets wordt opgenomen."
-
-msgid "Shortcut for a screenshot"
-msgstr "Sneltoets voor een screenshot"
-
 msgid "Marker"
 msgstr "Markering"
-
-msgid "Marks a moment in a long recording. Later you can jump to it with one click."
-msgstr "Markeert een moment in een lange opname. Later spring je er met één klik naartoe."
-
-msgid "Shortcut for a marker"
-msgstr "Sneltoets voor een markering"
 
 msgid "Keep in memory"
 msgstr "In het geheugen houden"
@@ -1432,9 +1402,6 @@ msgstr "Opslaan"
 msgid "“Save clip” saves"
 msgstr "‘Clip opslaan’ slaat op"
 
-msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
-msgstr "Aparte sneltoetsen voor alleen de game en alleen het tweede scherm staan bij ‘Sneltoetsen en lengte’."
-
 msgctxt "save"
 msgid "Both"
 msgstr "Beide"
@@ -1480,20 +1447,8 @@ msgstr "Dit deel gebruiken"
 msgid "Save only the game"
 msgstr "Alleen de game opslaan"
 
-msgid "Leaves out the second screen, whatever “Save clip” saves."
-msgstr "Laat het tweede scherm weg, wat ‘Clip opslaan’ ook opslaat."
-
-msgid "Shortcut for saving only the game"
-msgstr "Sneltoets om alleen de game op te slaan"
-
 msgid "Save only the second screen"
 msgstr "Alleen het tweede scherm opslaan"
-
-msgid "Leaves out the game, whatever “Save clip” saves."
-msgstr "Laat de game weg, wat ‘Clip opslaan’ ook opslaat."
-
-msgid "Shortcut for saving only the second screen"
-msgstr "Sneltoets om alleen het tweede scherm op te slaan"
 
 msgid "Copy the second screen"
 msgstr "Tweede scherm kopiëren"
@@ -2393,12 +2348,6 @@ msgstr "ZIP-bestand kopiëren"
 msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
 msgstr "Eén ZIP-bestand met alles uit de lijst hieronder. Stuur het naar de persoon van wie je het programma hebt."
 
-msgid "Press"
-msgstr "Drukken"
-
-msgid "Hold"
-msgstr "Vasthouden"
-
 msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
 msgstr "Alles wat in het gekozen deel te zien is, wordt opgenomen, ook andere apps en meldingen. De modus hierboven bepaalt wanneer."
 
@@ -2410,18 +2359,6 @@ msgstr "AV1 (niet beschikbaar)"
 
 msgid "Quick settings over the game"
 msgstr "Snelle instellingen boven het spel"
-
-msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
-msgstr "Toont de status van de opname en de clipinstellingen aan de randen van het scherm. Dezelfde sneltoets of Esc sluit ze. Tot dan krijgt het spel geen toetsenbord en muis. Een spel in exclusief volledig scherm kan ze bedekken of zichzelf minimaliseren: gebruik een venster zonder rand."
-
-msgid "Shortcut for the quick settings over the game"
-msgstr "Sneltoets voor de snelle instellingen boven het spel"
-
-msgid "Hold time"
-msgstr "Vasthoudtijd"
-
-msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
-msgstr "Een sneltoets met “Vasthouden” werkt pas als de toetsen zo lang ingedrukt zijn. Korter drukken doet niets."
 
 msgid "Ask before overwriting"
 msgstr "Vragen voor het overschrijven"
@@ -2437,9 +2374,6 @@ msgstr "MedalCraft houdt de laatste minuten van je spel in het geheugen en slaat
 
 msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
 msgstr "Houd in het spel meteen na een mooi moment deze sneltoets ingedrukt. Klik op het vak om hem te wijzigen."
-
-msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
-msgstr "Houd in het spel meteen na een mooi moment deze sneltoets ingedrukt. Het systeem heeft de toetsen toegewezen; je kunt ze wijzigen in Instellingen → Sneltoetsen en lengte."
 
 msgid "Now hold {} or press “Save clip”."
 msgstr "Houd nu {} ingedrukt of klik op “Clip opslaan”."

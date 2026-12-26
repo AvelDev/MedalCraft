@@ -155,6 +155,47 @@ impl HotkeyAction {
         Self::SaveSecond,
         Self::Overlay,
     ];
+
+    /// The actions that save the last moments, so they can have a length of their own.
+    pub fn saves_moments(self) -> bool {
+        matches!(self, Self::SaveClip | Self::SaveGame | Self::SaveSecond)
+    }
+}
+
+/// What a hotkey does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Shortcut {
+    pub action: HotkeyAction,
+    /// How much of the last moments it saves; `None` = `clips.clip_seconds`.
+    pub seconds: Option<u32>,
+}
+
+impl From<HotkeyAction> for Shortcut {
+    fn from(action: HotkeyAction) -> Self {
+        let seconds = None;
+        Self { action, seconds }
+    }
+}
+
+/// The same keys may do one thing when they are tapped and another one when they are held.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Chord {
+    /// `None` only where the desktop decides about the keys: it may still give it some.
+    pub keys: Option<Hotkey>,
+    pub tap: Option<Shortcut>,
+    pub held: Option<Shortcut>,
+}
+
+impl Chord {
+    /// The first of the two, for names and messages.
+    pub fn first(&self) -> Option<Shortcut> {
+        self.tap.or(self.held)
+    }
+
+    /// Only the release or the time tells which of the two it is.
+    pub fn is_both(&self) -> bool {
+        self.tap.is_some() && self.held.is_some()
+    }
 }
 
 /// Who decides which keys do what.
@@ -174,18 +215,19 @@ pub enum HotkeyOwner {
     Nobody,
 }
 
+/// A `usize` is a place in the list given to `HotkeyService::start`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum HotkeyEvent {
-    /// The keys went down. The engine gets it when the action has to run.
-    Pressed(HotkeyAction),
+    /// The keys went down.
+    Pressed(usize),
     /// The keys are up again; every adapter tells it, because some have to be held.
-    Released(HotkeyAction),
+    Released(usize),
     /// The desktop waits for the user.
     Asking,
-    /// The desktop chose the keys, now or later. An action that is missing has none.
+    /// The desktop chose the keys, now or later. One that is missing has none.
     Assigned {
         configurable: bool,
-        keys: Vec<(HotkeyAction, String)>,
+        keys: Vec<(usize, String)>,
     },
     /// Found out after the start: this desktop has no global hotkeys.
     Unavailable(String),
@@ -193,12 +235,12 @@ pub enum HotkeyEvent {
 
 /// Registers global hotkeys and forwards presses. Implementations own their OS thread.
 pub trait HotkeyService: Send {
-    /// Returns the hotkeys that could not be registered; the others work.
+    /// Every chord comes once. Returns those that could not be registered; the others work.
     fn start(
         &mut self,
-        bindings: Vec<(Hotkey, HotkeyAction)>,
+        chords: Vec<Chord>,
         events: mpsc::Sender<HotkeyEvent>,
-    ) -> Result<Vec<(HotkeyAction, String)>>;
+    ) -> Result<Vec<(usize, String)>>;
     fn stop(&mut self);
     /// The keys work only after `HotkeyEvent::Assigned`.
     fn asks_the_desktop(&self) -> bool {
@@ -215,9 +257,9 @@ pub struct NoHotkeys;
 impl HotkeyService for NoHotkeys {
     fn start(
         &mut self,
-        _: Vec<(Hotkey, HotkeyAction)>,
+        _: Vec<Chord>,
         _: mpsc::Sender<HotkeyEvent>,
-    ) -> Result<Vec<(HotkeyAction, String)>> {
+    ) -> Result<Vec<(usize, String)>> {
         Err(Error::unsupported("global hotkeys on this platform"))
     }
     fn stop(&mut self) {}

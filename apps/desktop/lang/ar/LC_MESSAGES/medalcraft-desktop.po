@@ -440,14 +440,8 @@ msgstr "ملء الشاشة"
 msgid "Copy file"
 msgstr "نسخ الملف"
 
-msgid "Press a shortcut, Esc cancels"
-msgstr "اضغط اختصارًا، Esc للإلغاء"
-
 msgid "No shortcut"
 msgstr "بلا اختصار"
-
-msgid "Remove the shortcut"
-msgstr "إزالة الاختصار"
 
 msgid "Used disk space."
 msgstr "مساحة القرص المستخدمة."
@@ -460,9 +454,6 @@ msgstr "التسجيل"
 
 msgid "Games"
 msgstr "الألعاب"
-
-msgid "Shortcuts and length"
-msgstr "الاختصارات والمدة"
 
 msgid "Storage"
 msgstr "التخزين"
@@ -646,35 +637,14 @@ msgstr "استماع"
 msgid "Save clip"
 msgstr "حفظ المقطع"
 
-msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
-msgstr "لم يعيّن النظام أي مفاتيح، ربما لأنها مستخدمة بالفعل. اختر مفاتيح أخرى."
-
-msgid "Works also while the game is in front. Click the box and press a new shortcut."
-msgstr "يعمل أيضًا عندما تكون اللعبة في المقدمة. انقر على الحقل واضغط اختصارًا جديدًا."
-
 msgid "Shortcut for saving a clip"
 msgstr "اختصار حفظ مقطع"
 
 msgid "Starts and stops a recording with no length limit."
 msgstr "يبدأ ويوقف تسجيلًا بلا حد للمدة."
 
-msgid "Shortcut for a long recording"
-msgstr "اختصار التسجيل الطويل"
-
-msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
-msgstr "يحفظ صورة PNG بالدقة الكاملة، حتى عند عدم وجود تسجيل."
-
-msgid "Shortcut for a screenshot"
-msgstr "اختصار لقطة الشاشة"
-
 msgid "Marker"
 msgstr "علامة"
-
-msgid "Marks a moment in a long recording. Later you can jump to it with one click."
-msgstr "يضع علامة على لحظة في تسجيل طويل. يمكنك الانتقال إليها لاحقًا بنقرة واحدة."
-
-msgid "Shortcut for a marker"
-msgstr "اختصار العلامة"
 
 msgid "Keep in memory"
 msgstr "الاحتفاظ في الذاكرة"
@@ -1452,9 +1422,6 @@ msgstr "الحفظ"
 msgid "“Save clip” saves"
 msgstr "“حفظ المقطع” يحفظ"
 
-msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
-msgstr "اختصارات منفصلة للعبة وحدها وللشاشة الثانية وحدها موجودة في “الاختصارات والمدة”."
-
 msgctxt "save"
 msgid "Both"
 msgstr "الاثنان"
@@ -1500,20 +1467,8 @@ msgstr "استخدام هذا الجزء"
 msgid "Save only the game"
 msgstr "حفظ اللعبة فقط"
 
-msgid "Leaves out the second screen, whatever “Save clip” saves."
-msgstr "يستبعد الشاشة الثانية مهما كان ما يحفظه “حفظ المقطع”."
-
-msgid "Shortcut for saving only the game"
-msgstr "اختصار حفظ اللعبة فقط"
-
 msgid "Save only the second screen"
 msgstr "حفظ الشاشة الثانية فقط"
-
-msgid "Leaves out the game, whatever “Save clip” saves."
-msgstr "يستبعد اللعبة مهما كان ما يحفظه “حفظ المقطع”."
-
-msgid "Shortcut for saving only the second screen"
-msgstr "اختصار حفظ الشاشة الثانية فقط"
 
 msgid "Copy the second screen"
 msgstr "نسخ الشاشة الثانية"
@@ -2413,12 +2368,6 @@ msgstr "نسخ ملف ZIP"
 msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
 msgstr "ملف ZIP واحد فيه كل ما في القائمة أدناه. أرسله إلى الشخص الذي أعطاك البرنامج."
 
-msgid "Press"
-msgstr "ضغط"
-
-msgid "Hold"
-msgstr "ضغط مطول"
-
 msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
 msgstr "يُسجَّل كل ما يظهر في الجزء المختار، بما في ذلك التطبيقات الأخرى والإشعارات. الوضع أعلاه يحدد متى."
 
@@ -2430,18 +2379,6 @@ msgstr "AV1 (غير متاح)"
 
 msgid "Quick settings over the game"
 msgstr "إعدادات سريعة فوق اللعبة"
-
-msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
-msgstr "تعرض حالة التسجيل وإعدادات المقطع عند حواف الشاشة. يغلقها الاختصار نفسه أو Esc. حتى ذلك الحين لا تستقبل اللعبة لوحة المفاتيح والفأرة. قد تغطيها لعبة في وضع ملء الشاشة الحصري أو تتصغّر اللعبة: استخدم نافذة بلا حدود."
-
-msgid "Shortcut for the quick settings over the game"
-msgstr "اختصار الإعدادات السريعة فوق اللعبة"
-
-msgid "Hold time"
-msgstr "مدة الضغط المطول"
-
-msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
-msgstr "يعمل الاختصار المضبوط على \"ضغط مطول\" عندما تبقى مفاتيحه مضغوطة طوال هذه المدة. الضغط الأقصر لا يفعل شيئًا."
 
 msgid "Ask before overwriting"
 msgstr "السؤال قبل الاستبدال"
@@ -2457,9 +2394,6 @@ msgstr "يحتفظ MedalCraft بآخر دقائق لعبك في الذاكرة �
 
 msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
 msgstr "اضغط مطولًا على هذا الاختصار في اللعبة مباشرة بعد لحظة مميزة. انقر على الحقل لتغييره."
-
-msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
-msgstr "اضغط مطولًا على هذا الاختصار في اللعبة مباشرة بعد لحظة مميزة. عيّن النظام المفاتيح؛ يمكنك تغييرها في الإعدادات ← الاختصارات والمدة."
 
 msgid "Now hold {} or press “Save clip”."
 msgstr "اضغط الآن مطولًا على {} أو اضغط \"حفظ المقطع\"."

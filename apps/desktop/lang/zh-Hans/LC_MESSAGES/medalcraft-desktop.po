@@ -440,14 +440,8 @@ msgstr "全屏"
 msgid "Copy file"
 msgstr "复制文件"
 
-msgid "Press a shortcut, Esc cancels"
-msgstr "请按下快捷键，按 Esc 取消"
-
 msgid "No shortcut"
 msgstr "无快捷键"
-
-msgid "Remove the shortcut"
-msgstr "移除快捷键"
 
 msgid "Used disk space."
 msgstr "已用磁盘空间。"
@@ -460,9 +454,6 @@ msgstr "录制"
 
 msgid "Games"
 msgstr "游戏"
-
-msgid "Shortcuts and length"
-msgstr "按键和时长"
 
 msgid "Storage"
 msgstr "存储"
@@ -646,35 +637,14 @@ msgstr "试听"
 msgid "Save clip"
 msgstr "保存剪辑"
 
-msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
-msgstr "系统没有分配按键，可能是因为已被占用。请选择其他按键。"
-
-msgid "Works also while the game is in front. Click the box and press a new shortcut."
-msgstr "游戏在前台时也有效。单击输入框并按下新的快捷键。"
-
 msgid "Shortcut for saving a clip"
 msgstr "保存剪辑的快捷键"
 
 msgid "Starts and stops a recording with no length limit."
 msgstr "开始和停止不限时长的录制。"
 
-msgid "Shortcut for a long recording"
-msgstr "长录制的快捷键"
-
-msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
-msgstr "保存全分辨率的 PNG 图片，未在录制时也可以使用。"
-
-msgid "Shortcut for a screenshot"
-msgstr "截屏的快捷键"
-
 msgid "Marker"
 msgstr "标记"
-
-msgid "Marks a moment in a long recording. Later you can jump to it with one click."
-msgstr "在长录制中标记一个瞬间。之后单击一下即可跳转到那里。"
-
-msgid "Shortcut for a marker"
-msgstr "标记的快捷键"
 
 msgid "Keep in memory"
 msgstr "保留在内存中"
@@ -1427,9 +1397,6 @@ msgstr "保存"
 msgid "“Save clip” saves"
 msgstr "“保存剪辑”会保存"
 
-msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
-msgstr "只保存游戏和只保存第二屏幕的快捷键在“按键和时长”中。"
-
 msgctxt "save"
 msgid "Both"
 msgstr "两者"
@@ -1475,20 +1442,8 @@ msgstr "使用此区域"
 msgid "Save only the game"
 msgstr "只保存游戏"
 
-msgid "Leaves out the second screen, whatever “Save clip” saves."
-msgstr "不含第二屏幕，不管“保存剪辑”保存什么。"
-
-msgid "Shortcut for saving only the game"
-msgstr "只保存游戏的快捷键"
-
 msgid "Save only the second screen"
 msgstr "只保存第二屏幕"
-
-msgid "Leaves out the game, whatever “Save clip” saves."
-msgstr "不含游戏，不管“保存剪辑”保存什么。"
-
-msgid "Shortcut for saving only the second screen"
-msgstr "只保存第二屏幕的快捷键"
 
 msgid "Copy the second screen"
 msgstr "复制第二屏幕"
@@ -2388,12 +2343,6 @@ msgstr "复制 ZIP 文件"
 msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
 msgstr "一个 ZIP 文件，包含下面列表中的所有内容。请发送给向你提供此程序的人。"
 
-msgid "Press"
-msgstr "按下"
-
-msgid "Hold"
-msgstr "按住"
-
 msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
 msgstr "所选部分中显示的所有内容都会被录制，包括其他应用和通知。录制时间由上面的模式决定。"
 
@@ -2405,18 +2354,6 @@ msgstr "AV1（不可用）"
 
 msgid "Quick settings over the game"
 msgstr "游戏上方的快速设置"
-
-msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
-msgstr "在屏幕边缘显示录制状态和剪辑设置。按同一快捷键或 Esc 关闭。在此之前，游戏收不到键盘和鼠标输入。独占全屏的游戏可能会遮住这些设置或最小化：请使用无边框窗口。"
-
-msgid "Shortcut for the quick settings over the game"
-msgstr "游戏上方快速设置的快捷键"
-
-msgid "Hold time"
-msgstr "按住时间"
-
-msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
-msgstr "设为“按住”的快捷键要按住这么久才会生效。按得更短则没有任何作用。"
 
 msgid "Ask before overwriting"
 msgstr "覆盖前询问"
@@ -2432,9 +2369,6 @@ msgstr "MedalCraft 会将你最近几分钟的游戏画面保留在内存中，�
 
 msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
 msgstr "精彩瞬间过后，立即在游戏中按住此快捷键。单击输入框可以更改。"
-
-msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
-msgstr "精彩瞬间过后，立即在游戏中按住此快捷键。按键由系统分配；你可以在“设置 → 按键和时长”中更改。"
 
 msgid "Now hold {} or press “Save clip”."
 msgstr "现在按住 {} 或点按“保存剪辑”。"

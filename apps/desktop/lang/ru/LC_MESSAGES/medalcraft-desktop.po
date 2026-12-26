@@ -440,14 +440,8 @@ msgstr "Во весь экран"
 msgid "Copy file"
 msgstr "Копировать файл"
 
-msgid "Press a shortcut, Esc cancels"
-msgstr "Нажмите сочетание клавиш, Esc — отмена"
-
 msgid "No shortcut"
 msgstr "Не назначено"
-
-msgid "Remove the shortcut"
-msgstr "Убрать сочетание клавиш"
 
 msgid "Used disk space."
 msgstr "Занятое место на диске."
@@ -460,9 +454,6 @@ msgstr "Запись"
 
 msgid "Games"
 msgstr "Игры"
-
-msgid "Shortcuts and length"
-msgstr "Клавиши и длина"
 
 msgid "Storage"
 msgstr "Хранилище"
@@ -646,35 +637,14 @@ msgstr "Прослушать"
 msgid "Save clip"
 msgstr "Сохранить клип"
 
-msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
-msgstr "Система не назначила клавиши, например потому, что они уже чем-то заняты. Выберите другие."
-
-msgid "Works also while the game is in front. Click the box and press a new shortcut."
-msgstr "Работает и тогда, когда игра на переднем плане. Щёлкните по полю и нажмите новое сочетание."
-
 msgid "Shortcut for saving a clip"
 msgstr "Клавиши для сохранения клипа"
 
 msgid "Starts and stops a recording with no length limit."
 msgstr "Начинает и останавливает запись без ограничения длины."
 
-msgid "Shortcut for a long recording"
-msgstr "Клавиши для длинной записи"
-
-msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
-msgstr "Сохраняет изображение PNG в полном разрешении, даже когда ничего не записывается."
-
-msgid "Shortcut for a screenshot"
-msgstr "Клавиши для снимка экрана"
-
 msgid "Marker"
 msgstr "Метка"
-
-msgid "Marks a moment in a long recording. Later you can jump to it with one click."
-msgstr "Отмечает момент в длинной записи. Потом к нему можно перейти одним щелчком."
-
-msgid "Shortcut for a marker"
-msgstr "Клавиши для метки"
 
 msgid "Keep in memory"
 msgstr "Держать в памяти"
@@ -1437,9 +1407,6 @@ msgstr "Сохранение"
 msgid "“Save clip” saves"
 msgstr "«Сохранить клип» сохраняет"
 
-msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
-msgstr "Отдельные сочетания клавиш только для игры и только для второго экрана находятся в разделе «Клавиши и длина»."
-
 msgctxt "save"
 msgid "Both"
 msgstr "Оба"
@@ -1485,20 +1452,8 @@ msgstr "Использовать эту часть"
 msgid "Save only the game"
 msgstr "Сохранить только игру"
 
-msgid "Leaves out the second screen, whatever “Save clip” saves."
-msgstr "Без второго экрана, что бы ни сохранял «Сохранить клип»."
-
-msgid "Shortcut for saving only the game"
-msgstr "Сочетание клавиш для сохранения только игры"
-
 msgid "Save only the second screen"
 msgstr "Сохранить только второй экран"
-
-msgid "Leaves out the game, whatever “Save clip” saves."
-msgstr "Без игры, что бы ни сохранял «Сохранить клип»."
-
-msgid "Shortcut for saving only the second screen"
-msgstr "Сочетание клавиш для сохранения только второго экрана"
 
 msgid "Copy the second screen"
 msgstr "Копировать второй экран"
@@ -2398,12 +2353,6 @@ msgstr "Копировать файл ZIP"
 msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
 msgstr "Один файл ZIP со всем из списка ниже. Отправьте его тому, кто дал вам программу."
 
-msgid "Press"
-msgstr "Нажать"
-
-msgid "Hold"
-msgstr "Удерживать"
-
 msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
 msgstr "Записывается всё, что видно в выбранной части, включая другие программы и уведомления. Когда — решает режим выше."
 
@@ -2415,18 +2364,6 @@ msgstr "AV1 (недоступно)"
 
 msgid "Quick settings over the game"
 msgstr "Быстрые настройки поверх игры"
-
-msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
-msgstr "Показывает состояние записи и настройки клипа у краёв экрана. Закрывает их то же сочетание или Esc. До этого игра не получает клавиатуру и мышь. Игра в исключительном полноэкранном режиме может закрыть их или свернуться: используйте окно без рамки."
-
-msgid "Shortcut for the quick settings over the game"
-msgstr "Сочетание клавиш для быстрых настроек поверх игры"
-
-msgid "Hold time"
-msgstr "Время удерживания"
-
-msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
-msgstr "Сочетание с выбором «Удерживать» срабатывает, когда его клавиши нажаты столько времени. Более короткое нажатие ничего не делает."
 
 msgid "Ask before overwriting"
 msgstr "Спрашивать перед перезаписью"
@@ -2442,9 +2379,6 @@ msgstr "MedalCraft держит в памяти последние минуты 
 
 msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
 msgstr "Удерживайте эти клавиши в игре сразу после удачного момента. Чтобы изменить их, щёлкните по полю."
-
-msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
-msgstr "Удерживайте эти клавиши в игре сразу после удачного момента. Их назначила система; изменить их можно в разделе Настройки → Клавиши и длина."
 
 msgid "Now hold {} or press “Save clip”."
 msgstr "Теперь удерживайте {} или нажмите «Сохранить клип»."

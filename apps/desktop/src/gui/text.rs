@@ -203,12 +203,6 @@ pub fn length(seconds: u32) -> String {
     }
 }
 
-/// How long a key has to be held: `0.5 s`.
-pub fn hold_time(ms: u32) -> String {
-    let seconds = lang::decimal(&format!("{}", f64::from(ms) / 1000.0));
-    tr!("{seconds} s", seconds = seconds)
-}
-
 /// `7:05`, from an hour on `1:07:05`.
 pub fn minutes(s: u64) -> String {
     if s >= 3600 {
@@ -366,9 +360,7 @@ pub fn hotkey_problem(s: &EngineStatus) -> Option<String> {
             )
         }
         HotkeyOwner::Desktop { .. } if s.hotkey.is_none() => {
-            tr!(
-                "The shortcut for saving a clip has no keys. Change it in Settings → Shortcuts and length."
-            )
+            tr!("The shortcut for saving a clip has no keys. Change it in Settings → Shortcuts.")
         }
         // The settings explain what to do instead; it is not a fault.
         HotkeyOwner::Desktop { .. } | HotkeyOwner::Nobody => return None,
@@ -383,6 +375,12 @@ pub fn hotkey_problems(s: &EngineStatus) -> Vec<String> {
             return Some(tr!("This keyboard has no {key} key.", key = hotkey));
         }
         let e = e.split_once("hotkey ")?.1;
+        if let Some((hotkey, _)) = e.split_once(" is set twice") {
+            return Some(tr!(
+                "The shortcut {hotkey} is set for two actions.",
+                hotkey = hotkey
+            ));
+        }
         if let Some((hotkey, _)) = e.split_once(" is taken") {
             return Some(tr!(
                 "The shortcut {hotkey} is used by another program.",

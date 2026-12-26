@@ -12,7 +12,7 @@ use medalcraft_core::{
     memory,
     video::Screens,
 };
-use medalcraft_engine::{Command, EngineStatus, policy};
+use medalcraft_engine::{Command, EngineStatus, WorkingKey, policy};
 use medalcraft_platform::{
     panel::{self, Behind},
     screens::SystemScreens,
@@ -250,8 +250,11 @@ fn show_state(q: &Quick, s: &EngineStatus) {
     q.set_recording(s.recording.is_some());
     let time = s.recording.as_ref().map(|r| text::minutes(r.seconds));
     q.set_recording_time(time.unwrap_or_default().into());
-    let key = |action| SharedString::from(s.key(action).unwrap_or_default());
-    q.set_save_key(key(HotkeyAction::SaveClip));
+    let shown = |key: Option<&WorkingKey>| -> SharedString {
+        key.map(|k| k.keys.as_str()).unwrap_or_default().into()
+    };
+    let key = |action| shown(s.key(action));
+    q.set_save_key(shown(s.save_key()));
     q.set_recording_key(key(HotkeyAction::ToggleRecording));
     q.set_screenshot_key(key(HotkeyAction::TakeScreenshot));
     q.set_own_key(key(HotkeyAction::Overlay));
@@ -609,12 +612,19 @@ mod tests {
                 buffered: Duration::from_secs(72),
                 ..EngineStatus::default()
             };
-            status.keys = vec![
-                (HotkeyAction::SaveClip, "F8".into()),
-                (HotkeyAction::ToggleRecording, "Shift+F8".into()),
-                (HotkeyAction::TakeScreenshot, "Ctrl+F8".into()),
-                (HotkeyAction::Overlay, "Alt+F10".into()),
-            ];
+            let key = |(action, keys): (HotkeyAction, &str)| WorkingKey {
+                keys: keys.into(),
+                shortcut: action.into(),
+                held: false,
+            };
+            status.keys = [
+                (HotkeyAction::SaveClip, "F8"),
+                (HotkeyAction::ToggleRecording, "Shift+F8"),
+                (HotkeyAction::TakeScreenshot, "Ctrl+F8"),
+                (HotkeyAction::Overlay, "Alt+F10"),
+            ]
+            .map(key)
+            .to_vec();
             show_state(&q, &status);
             show_values(&q, &Settings::default(), None);
             let asked = Rc::new(RefCell::new(Vec::new()));

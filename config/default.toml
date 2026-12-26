@@ -26,8 +26,8 @@ max_bytes = 268435456        # this number = as much memory as the length needs,
 
 [clips]
 directory = ""               # empty = <Videos>/MedalCraft
-clip_seconds = 30            # length saved by the hotkey, 1-3600
-hotkey = "F8"
+clip_seconds = 30            # length saved by the hotkey and the button, 1-3600
+hotkey = "F8"                # empty = no hotkey
 mix_audio_on_export = false  # true = one mixed audio track instead of game + mic
 
 [hotkeys]                    # next to clips.hotkey; empty = no hotkey
@@ -41,6 +41,13 @@ hold = []                    # actions whose keys have to be held instead of pre
                              # "toggle-recording", "take-screenshot", "add-mark", "save-game", "save-second",
                              # "overlay"
 hold_ms = 500                # for how long, 300-2000
+
+# More hotkeys for any action. The same keys may be tapped for one thing and held for another:
+# [[hotkeys.more]]
+# action = "save-clip"
+# keys = "F8"
+# hold = true                # false when missing
+# seconds = 180              # length of this clip; clips.clip_seconds when missing
 
 [second]                     # another picture recorded next to the game, in a file of its own
 save = "both"                # what clips.hotkey saves: "both" | "game" | "second"

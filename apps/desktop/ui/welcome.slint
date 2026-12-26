@@ -3,7 +3,7 @@ import { T } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Form, Welcome } from "state.slint";
 import { Txt, Btn, Icon, Select, Row } from "widgets.slint";
-import { Keys } from "settings.slint";
+import { Keys } from "hotkeys.slint";
 
 component Head inherits Txt {
     font-size: 26 * T.pt;
@@ -165,17 +165,13 @@ component FolderStep inherits Step {
 component HotkeyStep inherits Step {
     title: @tr("How do you want to save a clip?");
     text: Form.keys-by == "application" ? (App.hotkey-held ? @tr("Hold this shortcut in the game right after a good moment. Click the box to change it.") : @tr("Press this shortcut in the game right after a good moment. Click the box to change it.")) + (Form.system == "wayland" ? " " + @tr("The system asks for permission and may assign other keys.") : "")
-        : Form.keys-by != "nobody" ? (App.hotkey-held ? @tr("Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length.") : @tr("Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."))
+        : Form.keys-by != "nobody" ? (App.hotkey-held ? @tr("Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts.") : @tr("Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."))
         : @tr("This desktop gives no shortcuts to apps. Add a custom shortcut in its keyboard settings and paste the command there.");
     Row {
         title: @tr("Shortcut for saving a clip");
-        text: Form.keys-by == "nobody" ? Form.clip-command : @tr("Saves the last {} s of the game.", Form.clip-length);
-        Keys {
-            label: @tr("Shortcut for saving a clip");
-            assigned: Form.clip-key;
-            command: Form.clip-command;
-            value <=> Form.hotkey;
-        }
+        text: Form.keys-by == "nobody" ? Form.hotkeys[0].command : @tr("Saves the last {} s of the game.", Form.clip-length);
+        // The main one of saving a clip
+        Keys { at: 0; }
     }
 }
 

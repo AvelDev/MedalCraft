@@ -440,14 +440,8 @@ msgstr "Πλήρης οθόνη"
 msgid "Copy file"
 msgstr "Αντιγραφή αρχείου"
 
-msgid "Press a shortcut, Esc cancels"
-msgstr "Πατήστε μια συντόμευση, το Esc ακυρώνει"
-
 msgid "No shortcut"
 msgstr "Χωρίς συντόμευση"
-
-msgid "Remove the shortcut"
-msgstr "Αφαίρεση της συντόμευσης"
 
 msgid "Used disk space."
 msgstr "Χρησιμοποιημένος χώρος στον δίσκο."
@@ -460,9 +454,6 @@ msgstr "Καταγραφή"
 
 msgid "Games"
 msgstr "Παιχνίδια"
-
-msgid "Shortcuts and length"
-msgstr "Συντομεύσεις και διάρκεια"
 
 msgid "Storage"
 msgstr "Αποθηκευτικός χώρος"
@@ -646,35 +637,14 @@ msgstr "Ακρόαση"
 msgid "Save clip"
 msgstr "Αποθήκευση κλιπ"
 
-msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
-msgstr "Το σύστημα δεν όρισε πλήκτρα, για παράδειγμα επειδή τα χρησιμοποιεί κάτι άλλο. Επιλέξτε διαφορετικά."
-
-msgid "Works also while the game is in front. Click the box and press a new shortcut."
-msgstr "Λειτουργεί και όταν το παιχνίδι είναι σε πρώτο πλάνο. Κάντε κλικ στο πλαίσιο και πατήστε νέα συντόμευση."
-
 msgid "Shortcut for saving a clip"
 msgstr "Συντόμευση για αποθήκευση κλιπ"
 
 msgid "Starts and stops a recording with no length limit."
 msgstr "Ξεκινά και σταματά μια καταγραφή χωρίς όριο διάρκειας."
 
-msgid "Shortcut for a long recording"
-msgstr "Συντόμευση για μεγάλη καταγραφή"
-
-msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
-msgstr "Αποθηκεύει εικόνα PNG σε πλήρη ανάλυση, ακόμη και όταν δεν καταγράφεται τίποτα."
-
-msgid "Shortcut for a screenshot"
-msgstr "Συντόμευση για στιγμιότυπο οθόνης"
-
 msgid "Marker"
 msgstr "Δείκτης"
-
-msgid "Marks a moment in a long recording. Later you can jump to it with one click."
-msgstr "Σημειώνει μια στιγμή σε μια μεγάλη καταγραφή. Αργότερα πηγαίνετε σε αυτήν με ένα κλικ."
-
-msgid "Shortcut for a marker"
-msgstr "Συντόμευση για δείκτη"
 
 msgid "Keep in memory"
 msgstr "Διατήρηση στη μνήμη"
@@ -1432,9 +1402,6 @@ msgstr "Αποθήκευση"
 msgid "“Save clip” saves"
 msgstr "Η «Αποθήκευση κλιπ» αποθηκεύει"
 
-msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
-msgstr "Ξεχωριστές συντομεύσεις μόνο για το παιχνίδι και μόνο για τη δεύτερη οθόνη υπάρχουν στο «Συντομεύσεις και διάρκεια»."
-
 msgctxt "save"
 msgid "Both"
 msgstr "Και τα δύο"
@@ -1480,20 +1447,8 @@ msgstr "Χρήση αυτού του μέρους"
 msgid "Save only the game"
 msgstr "Αποθήκευση μόνο του παιχνιδιού"
 
-msgid "Leaves out the second screen, whatever “Save clip” saves."
-msgstr "Αφήνει έξω τη δεύτερη οθόνη, ό,τι κι αν αποθηκεύει η «Αποθήκευση κλιπ»."
-
-msgid "Shortcut for saving only the game"
-msgstr "Συντόμευση για αποθήκευση μόνο του παιχνιδιού"
-
 msgid "Save only the second screen"
 msgstr "Αποθήκευση μόνο της δεύτερης οθόνης"
-
-msgid "Leaves out the game, whatever “Save clip” saves."
-msgstr "Αφήνει έξω το παιχνίδι, ό,τι κι αν αποθηκεύει η «Αποθήκευση κλιπ»."
-
-msgid "Shortcut for saving only the second screen"
-msgstr "Συντόμευση για αποθήκευση μόνο της δεύτερης οθόνης"
 
 msgid "Copy the second screen"
 msgstr "Αντιγραφή δεύτερης οθόνης"
@@ -2393,12 +2348,6 @@ msgstr "Αντιγραφή του αρχείου ZIP"
 msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
 msgstr "Ένα αρχείο ZIP με όλα όσα είναι στη λίστα παρακάτω. Στείλτε το στο άτομο που σας έδωσε το πρόγραμμα."
 
-msgid "Press"
-msgstr "Πάτημα"
-
-msgid "Hold"
-msgstr "Κράτημα"
-
 msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
 msgstr "Καταγράφονται όλα όσα φαίνονται στο επιλεγμένο μέρος, μαζί με άλλες εφαρμογές και ειδοποιήσεις. Το πότε το ορίζει η παραπάνω λειτουργία."
 
@@ -2410,18 +2359,6 @@ msgstr "AV1 (μη διαθέσιμο)"
 
 msgid "Quick settings over the game"
 msgstr "Γρήγορες ρυθμίσεις πάνω από το παιχνίδι"
-
-msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
-msgstr "Δείχνει την κατάσταση της καταγραφής και τις ρυθμίσεις του κλιπ στις άκρες της οθόνης. Η ίδια συντόμευση ή το Esc τις κλείνει. Μέχρι τότε το παιχνίδι δεν λαμβάνει πληκτρολόγιο και ποντίκι. Ένα παιχνίδι σε αποκλειστική πλήρη οθόνη μπορεί να τις καλύψει ή να ελαχιστοποιηθεί: χρησιμοποιήστε παράθυρο χωρίς περίγραμμα."
-
-msgid "Shortcut for the quick settings over the game"
-msgstr "Συντόμευση για τις γρήγορες ρυθμίσεις πάνω από το παιχνίδι"
-
-msgid "Hold time"
-msgstr "Χρόνος κρατήματος"
-
-msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
-msgstr "Μια συντόμευση με «Κράτημα» λειτουργεί αφού τα πλήκτρα της μείνουν πατημένα για τόσο χρόνο. Ένα συντομότερο πάτημα δεν κάνει τίποτα."
 
 msgid "Ask before overwriting"
 msgstr "Ερώτηση πριν από την αντικατάσταση"
@@ -2437,9 +2374,6 @@ msgstr "Το MedalCraft κρατά στη μνήμη τα τελευταία λ�
 
 msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
 msgstr "Κρατήστε πατημένη αυτή τη συντόμευση στο παιχνίδι αμέσως μετά από μια καλή στιγμή. Κάντε κλικ στο πλαίσιο για να την αλλάξετε."
-
-msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
-msgstr "Κρατήστε πατημένη αυτή τη συντόμευση στο παιχνίδι αμέσως μετά από μια καλή στιγμή. Τα πλήκτρα τα όρισε το σύστημα· μπορείτε να τα αλλάξετε στις Ρυθμίσεις → Συντομεύσεις και διάρκεια."
 
 msgid "Now hold {} or press “Save clip”."
 msgstr "Τώρα κρατήστε πατημένο το {} ή πατήστε «Αποθήκευση κλιπ»."

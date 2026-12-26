@@ -440,14 +440,8 @@ msgstr "Full screen"
 msgid "Copy file"
 msgstr "Kopyahin ang file"
 
-msgid "Press a shortcut, Esc cancels"
-msgstr "Pumindot ng shortcut, kanselahin gamit ang Esc"
-
 msgid "No shortcut"
 msgstr "Walang shortcut"
-
-msgid "Remove the shortcut"
-msgstr "Alisin ang shortcut"
 
 msgid "Used disk space."
 msgstr "Nagamit na espasyo sa disk."
@@ -460,9 +454,6 @@ msgstr "Pag-record"
 
 msgid "Games"
 msgstr "Mga laro"
-
-msgid "Shortcuts and length"
-msgstr "Mga shortcut at haba"
 
 msgid "Storage"
 msgstr "Storage"
@@ -646,35 +637,14 @@ msgstr "Pakinggan"
 msgid "Save clip"
 msgstr "I-save ang clip"
 
-msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
-msgstr "Walang itinakdang key ang system, halimbawa dahil may ibang gumagamit ng mga iyon. Pumili ng iba."
-
-msgid "Works also while the game is in front. Click the box and press a new shortcut."
-msgstr "Gumagana rin habang nasa harap ang laro. I-click ang kahon at pumindot ng bagong shortcut."
-
 msgid "Shortcut for saving a clip"
 msgstr "Shortcut para mag-save ng clip"
 
 msgid "Starts and stops a recording with no length limit."
 msgstr "Sinisimulan at itinitigil ang recording na walang limitasyon sa haba."
 
-msgid "Shortcut for a long recording"
-msgstr "Shortcut para sa mahabang recording"
-
-msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
-msgstr "Nagse-save ng larawang PNG sa buong resolution, kahit walang nire-record."
-
-msgid "Shortcut for a screenshot"
-msgstr "Shortcut para sa screenshot"
-
 msgid "Marker"
 msgstr "Marker"
-
-msgid "Marks a moment in a long recording. Later you can jump to it with one click."
-msgstr "Minamarkahan ang isang sandali sa mahabang recording. Mapupuntahan mo ito mamaya sa isang click."
-
-msgid "Shortcut for a marker"
-msgstr "Shortcut para sa marker"
 
 msgid "Keep in memory"
 msgstr "Panatilihin sa memory"
@@ -1432,9 +1402,6 @@ msgstr "Pag-save"
 msgid "“Save clip” saves"
 msgstr "Sine-save ng “I-save ang clip”"
 
-msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
-msgstr "Nasa “Mga shortcut at haba” ang hiwalay na shortcut para sa laro lang at sa pangalawang screen lang."
-
 msgctxt "save"
 msgid "Both"
 msgstr "Pareho"
@@ -1480,20 +1447,8 @@ msgstr "Gamitin ang bahaging ito"
 msgid "Save only the game"
 msgstr "I-save ang laro lang"
 
-msgid "Leaves out the second screen, whatever “Save clip” saves."
-msgstr "Hindi kasama ang pangalawang screen, anuman ang sine-save ng “I-save ang clip”."
-
-msgid "Shortcut for saving only the game"
-msgstr "Shortcut para i-save ang laro lang"
-
 msgid "Save only the second screen"
 msgstr "I-save ang pangalawang screen lang"
-
-msgid "Leaves out the game, whatever “Save clip” saves."
-msgstr "Hindi kasama ang laro, anuman ang sine-save ng “I-save ang clip”."
-
-msgid "Shortcut for saving only the second screen"
-msgstr "Shortcut para i-save ang pangalawang screen lang"
 
 msgid "Copy the second screen"
 msgstr "Kopyahin ang pangalawang screen"
@@ -2393,12 +2348,6 @@ msgstr "Kopyahin ang ZIP file"
 msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
 msgstr "Isang ZIP file na may lahat ng nasa listahan sa ibaba. Ipadala ito sa taong nagbigay sa iyo ng program."
 
-msgid "Press"
-msgstr "Pindutin"
-
-msgid "Hold"
-msgstr "I-hold"
-
 msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
 msgstr "Nire-record ang lahat ng nakikita sa napiling bahagi, pati ang ibang app at mga notification. Ang mode sa itaas ang nagpapasya kung kailan."
 
@@ -2410,18 +2359,6 @@ msgstr "AV1 (hindi available)"
 
 msgid "Quick settings over the game"
 msgstr "Mabilis na setting sa ibabaw ng laro"
-
-msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
-msgstr "Ipinapakita ang lagay ng pag-record at ang mga setting ng clip sa mga gilid ng screen. Isinasara ito ng parehong shortcut o ng Esc. Hanggang doon, hindi matatanggap ng laro ang keyboard at mouse. Puwede itong matakpan ng larong naka-exclusive full screen, o mag-minimize ang laro: gumamit ng borderless na window."
-
-msgid "Shortcut for the quick settings over the game"
-msgstr "Shortcut para sa mabilis na setting sa ibabaw ng laro"
-
-msgid "Hold time"
-msgstr "Tagal ng pag-hold"
-
-msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
-msgstr "Gagana ang shortcut na naka-“I-hold” kapag ganito na katagal na nakapindot ang mga key nito. Walang mangyayari sa mas maikling pindot."
 
 msgid "Ask before overwriting"
 msgstr "Magtanong bago mag-overwrite"
@@ -2437,9 +2374,6 @@ msgstr "Itinatago ng MedalCraft sa memory ang mga huling minuto ng laro mo at na
 
 msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
 msgstr "I-hold ang shortcut na ito sa laro pagkatapos na pagkatapos ng magandang sandali. I-click ang kahon para baguhin ito."
-
-msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
-msgstr "I-hold ang shortcut na ito sa laro pagkatapos na pagkatapos ng magandang sandali. Ang system ang nagtakda ng mga key; mababago mo ang mga ito sa Mga setting → Mga shortcut at haba."
 
 msgid "Now hold {} or press “Save clip”."
 msgstr "Ngayon, i-hold ang {} o pindutin ang “I-save ang clip”."

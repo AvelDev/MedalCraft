@@ -1,7 +1,7 @@
 //! Global hotkeys of an X11 session: passive grabs on the root window.
 use medalcraft_core::{
     Error, Result,
-    hotkey::{Hotkey, HotkeyAction, HotkeyEvent, HotkeyService, Key},
+    hotkey::{Chord, Hotkey, HotkeyEvent, HotkeyService, Key},
 };
 use std::{
     sync::{Arc, mpsc as std_mpsc},
@@ -20,7 +20,6 @@ use x11rb::{
     rust_connection::RustConnection,
 };
 
-type Bindings = Vec<(Hotkey, HotkeyAction)>;
 type XResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 const XK_NUM_LOCK: u32 = 0xff7f;
@@ -119,17 +118,17 @@ impl Keyboard {
     }
 }
 
-/// Which action a key press means.
+/// Which chord a key press means, as its place in the list.
 struct Grabbed {
-    keys: Vec<(Keycode, ModMask, HotkeyAction)>,
+    keys: Vec<(Keycode, ModMask, usize)>,
     /// Without the locks and the buttons of the mouse.
     relevant: ModMask,
 }
 
 impl Grabbed {
-    fn action(&self, code: Keycode, state: u16) -> Option<HotkeyAction> {
+    fn place(&self, code: Keycode, state: u16) -> Option<usize> {
         let held = ModMask::from(state & u16::from(self.relevant));
-        let hit = |k: &&(Keycode, ModMask, HotkeyAction)| k.0 == code && k.1 == held;
+        let hit = |k: &&(Keycode, ModMask, usize)| k.0 == code && k.1 == held;
         self.keys.iter().find(hit).map(|k| k.2)
     }
 }
@@ -137,18 +136,19 @@ impl Grabbed {
 fn grab(
     x: &RustConnection,
     root: Window,
-    bindings: &Bindings,
-) -> XResult<(Grabbed, Vec<(HotkeyAction, String)>)> {
+    chords: &[Chord],
+) -> XResult<(Grabbed, Vec<(usize, String)>)> {
     x.ungrab_key(0, root, ModMask::ANY)?;
     let keyboard = Keyboard::read(x)?;
     let relevant = ModMask::CONTROL | ModMask::M1 | ModMask::SHIFT | ModMask::M4;
     let (mut keys, mut failed) = (Vec::new(), Vec::new());
-    for (hotkey, action) in bindings {
+    for (place, chord) in chords.iter().enumerate() {
+        let Some(hotkey) = &chord.keys else { continue };
         let wanted = modifiers(hotkey);
         let codes = keyboard.find(keysym(hotkey.key));
         if codes.is_empty() {
             failed.push((
-                *action,
+                place,
                 format!("the keyboard has no key for the hotkey {hotkey}"),
             ));
             continue;
@@ -160,18 +160,18 @@ fn grab(
                 let result = x.grab_key(false, root, mask, code, mode, mode)?.check();
                 taken |= result.is_err();
             }
-            keys.push((code, wanted, *action));
+            keys.push((code, wanted, place));
         }
         if taken {
             // A part of it may have worked; half a hotkey would only confuse.
-            for (code, ..) in keys.iter().filter(|k| k.2 == *action) {
+            for (code, ..) in keys.iter().filter(|k| k.2 == place) {
                 for mask in with_locks(wanted, keyboard.num_lock) {
                     x.ungrab_key(*code, root, mask)?;
                 }
             }
-            keys.retain(|k| k.2 != *action);
+            keys.retain(|k| k.2 != place);
             failed.push((
-                *action,
+                place,
                 format!("hotkey {hotkey} is taken by another program"),
             ));
         }
@@ -209,27 +209,27 @@ fn is_down(keys: &[u8; 32], code: Keycode) -> bool {
 fn listen(
     x: &RustConnection,
     root: Window,
-    bindings: &Bindings,
+    chords: &[Chord],
     mut grabbed: Grabbed,
     events: &mpsc::Sender<HotkeyEvent>,
 ) -> XResult<()> {
     // A held key repeats as pairs of a release and a press of the same moment.
     let mut released = None;
-    let mut down: Vec<(Keycode, HotkeyAction)> = Vec::new();
+    let mut down: Vec<(Keycode, usize)> = Vec::new();
     loop {
         match x.wait_for_event()? {
             Event::KeyPress(e) => {
                 let repeated = released == Some((e.detail, e.time));
-                if let Some(action) = grabbed.action(e.detail, e.state.into())
+                if let Some(place) = grabbed.place(e.detail, e.state.into())
                     && !repeated
                 {
                     // The end of the last press got lost.
-                    if down.contains(&(e.detail, action)) {
-                        let _ = events.try_send(HotkeyEvent::Released(action));
+                    if down.contains(&(e.detail, place)) {
+                        let _ = events.try_send(HotkeyEvent::Released(place));
                     } else {
-                        down.push((e.detail, action));
+                        down.push((e.detail, place));
                     }
-                    let _ = events.try_send(HotkeyEvent::Pressed(action));
+                    let _ = events.try_send(HotkeyEvent::Pressed(place));
                 }
             }
             Event::KeyRelease(e) => {
@@ -238,9 +238,9 @@ fn listen(
                     && !is_down(&x.query_keymap()?.reply()?.keys, e.detail)
                 {
                     // A modifier may be up already, so only the key counts.
-                    down.retain(|(code, action)| {
+                    down.retain(|(code, place)| {
                         if *code == e.detail {
-                            let _ = events.try_send(HotkeyEvent::Released(*action));
+                            let _ = events.try_send(HotkeyEvent::Released(*place));
                         }
                         *code != e.detail
                     });
@@ -249,9 +249,9 @@ fn listen(
             // Another layout: the same symbol may be on another key.
             Event::MappingNotify(e) if e.request != Mapping::POINTER => {
                 let failed;
-                (grabbed, failed) = grab(x, root, bindings)?;
-                for (action, message) in failed {
-                    tracing::warn!(?action, %message, "hotkey lost with the new layout");
+                (grabbed, failed) = grab(x, root, chords)?;
+                for (_, message) in failed {
+                    tracing::warn!(%message, "hotkey lost with the new layout");
                 }
             }
             Event::ClientMessage(_) => return Ok(()),
@@ -263,9 +263,9 @@ fn listen(
 impl HotkeyService for X11Hotkeys {
     fn start(
         &mut self,
-        bindings: Bindings,
+        chords: Vec<Chord>,
         events: mpsc::Sender<HotkeyEvent>,
-    ) -> Result<Vec<(HotkeyAction, String)>> {
+    ) -> Result<Vec<(usize, String)>> {
         self.stop();
         let (x, root, window) =
             connect().map_err(|e| Error::unsupported(format!("global hotkeys: {e}")))?;
@@ -275,9 +275,9 @@ impl HotkeyService for X11Hotkeys {
         let thread = std::thread::Builder::new()
             .name("hotkeys".into())
             .spawn(move || {
-                let result = grab(&connection, root, &bindings).and_then(|(grabbed, failed)| {
+                let result = grab(&connection, root, &chords).and_then(|(grabbed, failed)| {
                     let _ = ready.send(failed);
-                    listen(&connection, root, &bindings, grabbed, &events)
+                    listen(&connection, root, &chords, grabbed, &events)
                 });
                 if let Err(e) = result {
                     tracing::warn!(error = %e, "global hotkeys ended");
@@ -349,13 +349,13 @@ mod tests {
         assert_eq!(with_locks(wanted, ModMask::M2).len(), 4);
         assert_eq!(with_locks(wanted, ModMask::from(0u16)).len(), 2);
         let grabbed = Grabbed {
-            keys: vec![(74, wanted, HotkeyAction::SaveClip)],
+            keys: vec![(74, wanted, 3)],
             relevant: ModMask::CONTROL | ModMask::M1 | ModMask::SHIFT | ModMask::M4,
         };
         let state = u16::from(wanted | ModMask::M2 | ModMask::LOCK) | 0x100;
-        assert_eq!(grabbed.action(74, state), Some(HotkeyAction::SaveClip));
-        assert_eq!(grabbed.action(74, state | 1), None);
-        assert_eq!(grabbed.action(75, state), None);
+        assert_eq!(grabbed.place(74, state), Some(3));
+        assert_eq!(grabbed.place(74, state | 1), None);
+        assert_eq!(grabbed.place(75, state), None);
     }
 
     /// Needs an X server; CI and the check scripts have none.
@@ -365,25 +365,19 @@ mod tests {
             return;
         }
         let (tx, _rx) = mpsc::channel(4);
-        let chord = Hotkey::parse("Ctrl+Alt+Shift+F9").unwrap();
-        let free = Hotkey::parse("Ctrl+Alt+Shift+F10").unwrap();
+        let chord = |keys: &str| Chord {
+            keys: Some(Hotkey::parse(keys).unwrap()),
+            ..Chord::default()
+        };
+        let taken = chord("Ctrl+Alt+Shift+F9");
         let mut first = X11Hotkeys::default();
-        let bindings = vec![(chord, HotkeyAction::SaveClip)];
-        assert!(
-            first
-                .start(bindings.clone(), tx.clone())
-                .unwrap()
-                .is_empty()
-        );
+        assert!(first.start(vec![taken], tx.clone()).unwrap().is_empty());
         let mut other = X11Hotkeys::default();
-        let both = vec![
-            (chord, HotkeyAction::SaveClip),
-            (free, HotkeyAction::ToggleRecording),
-        ];
+        let both = vec![taken, chord("Ctrl+Alt+Shift+F10")];
         let failed = other.start(both, tx.clone()).unwrap();
         assert_eq!(failed.len(), 1);
-        assert_eq!(failed[0].0, HotkeyAction::SaveClip);
+        assert_eq!(failed[0].0, 0);
         first.stop();
-        assert!(other.start(bindings, tx).unwrap().is_empty());
+        assert!(other.start(vec![taken], tx).unwrap().is_empty());
     }
 }

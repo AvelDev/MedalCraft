@@ -178,6 +178,8 @@ export global App {
     in property <string> second;
     in property <bool> second-missing;
     in property <string> hotkey;
+    // Keys that save as much as the button
+    in property <string> save-key;
     // The keys have to be held down, not only pressed.
     in property <bool> hotkey-held;
     in property <bool> recording-hotkey-held;
@@ -522,6 +524,24 @@ export struct MonitorItem {
     connected: bool,
 }
 
+// One shortcut in the settings.
+export struct HotkeyRow {
+    // clip | recording | mark | screenshot | game | second | overlay
+    action: string,
+    keys: string,
+    // The keys have to be held.
+    hold: bool,
+    // Own length of the clip; 0 = the usual one
+    seconds: int,
+    // Not the main one of its action, so it can be removed
+    added: bool,
+    // Another row has the same keys.
+    conflict: bool,
+    // What the desktop chose, and the command for keys of the desktop
+    assigned: string,
+    command: string,
+}
+
 export global Form {
     // windows | x11 | wayland
     in property <string> system: "windows";
@@ -571,23 +591,11 @@ export global Form {
     in property <string> clip-error;
     in property <string> memory-note;
     in property <bool> memory-warns;
-    in-out property <string> hotkey: "F8";
-    in-out property <string> recording-hotkey;
-    in-out property <string> screenshot-hotkey;
-    in-out property <string> mark-hotkey;
-    in-out property <string> game-only-hotkey;
-    in-out property <string> second-only-hotkey;
-    in-out property <string> overlay-hotkey;
-    // Whether to press (0) or to hold (1) them, and for how long
-    in-out property <int> clip-hold;
-    in-out property <int> recording-hold;
-    in-out property <int> screenshot-hold;
-    in-out property <int> mark-hold;
-    in-out property <int> game-only-hold;
-    in-out property <int> second-only-hold;
-    in-out property <int> overlay-hold;
-    in-out property <int> hold-time: 1;
-    in property <[string]> hold-times;
+    callback choose-length(int);
+    // Those without keys are here too; the page shows the ones that matter.
+    in-out property <[HotkeyRow]> hotkeys;
+    callback add-hotkey(string);
+    callback remove-hotkey(int);
     // Who decides about the keys: application | asked | desktop | nobody
     in property <string> keys-by: "application";
     // Why some of them do not work, for keys of the application
@@ -595,22 +603,6 @@ export global Form {
     // The desktop has a window for them.
     in property <bool> keys-configurable;
     callback configure-keys();
-    // What the desktop chose
-    in property <string> clip-key;
-    in property <string> recording-key;
-    in property <string> screenshot-key;
-    in property <string> mark-key;
-    in property <string> game-only-key;
-    in property <string> second-only-key;
-    in property <string> overlay-key;
-    // For keys of the desktop: clip | recording | screenshot | mark
-    in property <string> clip-command;
-    in property <string> recording-command;
-    in property <string> screenshot-command;
-    in property <string> mark-command;
-    in property <string> game-only-command;
-    in property <string> second-only-command;
-    in property <string> overlay-command;
     callback copy-text(string);
     // Size of copied files: 0 ask, 1 no limit, 2–5 offered sizes, 6 = `copy-own`
     in-out property <int> copy-size;

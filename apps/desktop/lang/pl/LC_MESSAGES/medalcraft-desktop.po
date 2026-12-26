@@ -1116,14 +1116,8 @@ msgstr "Przejrzyj {}"
 msgid "Back to the report"
 msgstr "Wróć do raportu"
 
-msgid "Press a shortcut, Esc cancels"
-msgstr "Naciśnij skrót, Esc anuluje"
-
 msgid "No shortcut"
 msgstr "Brak skrótu"
-
-msgid "Remove the shortcut"
-msgstr "Usuń skrót"
 
 msgid "Copy the command"
 msgstr "Kopiuj polecenie"
@@ -1148,9 +1142,6 @@ msgstr "Nagrywanie"
 
 msgid "Games"
 msgstr "Gry"
-
-msgid "Shortcuts and length"
-msgstr "Skróty i długość"
 
 msgid "Storage"
 msgstr "Magazyn"
@@ -1412,38 +1403,14 @@ msgstr "Ten pulpit nie daje aplikacjom skrótów. W jego ustawieniach klawiatury
 msgid "Save clip"
 msgstr "Zapisz klip"
 
-msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
-msgstr "System nie przydzielił klawiszy, na przykład dlatego, że używa ich coś innego. Wybierz inne."
-
-msgid "Works also while the game is in front. Click the box and press a new shortcut."
-msgstr "Działa także wtedy, gdy gra jest na pierwszym planie. Kliknij pole i naciśnij nowy skrót."
-
-msgid "Works also while the game is in front."
-msgstr "Działa także wtedy, gdy gra jest na pierwszym planie."
-
 msgid "Shortcut for saving a clip"
 msgstr "Skrót zapisu klipu"
 
 msgid "Starts and stops a recording with no length limit."
 msgstr "Zaczyna i kończy nagranie bez limitu długości."
 
-msgid "Shortcut for a long recording"
-msgstr "Skrót długiego nagrania"
-
-msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
-msgstr "Zapisuje obraz PNG w pełnej rozdzielczości, także gdy nic się nie nagrywa."
-
-msgid "Shortcut for a screenshot"
-msgstr "Skrót zrzutu ekranu"
-
 msgid "Marker"
 msgstr "Znacznik"
-
-msgid "Marks a moment in a long recording. Later you can jump to it with one click."
-msgstr "Zaznacza chwilę w długim nagraniu. Potem przejdziesz do niej jednym kliknięciem."
-
-msgid "Shortcut for a marker"
-msgstr "Skrót znacznika"
 
 msgid "Keep in memory"
 msgstr "Trzymaj w pamięci"
@@ -1681,9 +1648,6 @@ msgstr "Naciśnij ten skrót w grze zaraz po dobrej akcji. Kliknij pole, żeby g
 
 msgid "The system asks for permission and may assign other keys."
 msgstr "System zapyta o zgodę i może przydzielić inne klawisze."
-
-msgid "Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
-msgstr "Naciśnij ten skrót w grze zaraz po dobrej akcji. Klawisze przydzielił system, a zmienisz je w Ustawienia → Skróty i długość."
 
 msgid "This desktop gives no shortcuts to apps. Add a custom shortcut in its keyboard settings and paste the command there."
 msgstr "Ten pulpit nie daje aplikacjom skrótów. Dodaj własny skrót w jego ustawieniach klawiatury i wklej tam polecenie."
@@ -2601,9 +2565,6 @@ msgstr "Nie ma go w folderze programu ani w PATH."
 msgid "The system asks about the shortcuts in a separate window. They work once you confirm it."
 msgstr "System pyta o skróty w osobnym oknie. Zadziałają po jego zatwierdzeniu."
 
-msgid "The shortcut for saving a clip has no keys. Change it in Settings → Shortcuts and length."
-msgstr "Skrót zapisu klipu nie ma klawiszy. Zmień to w Ustawienia → Skróty i długość."
-
 msgid "This keyboard has no {key} key."
 msgstr "Ta klawiatura nie ma klawisza {key}."
 
@@ -3139,9 +3100,6 @@ msgstr "Zapisywanie"
 msgid "“Save clip” saves"
 msgstr "„Zapisz klip” zapisuje"
 
-msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
-msgstr "Osobne skróty dla samej gry i samego drugiego ekranu są w „Skróty i długość”."
-
 msgctxt "save"
 msgid "Both"
 msgstr "Oba"
@@ -3187,20 +3145,8 @@ msgstr "Użyj tej części"
 msgid "Save only the game"
 msgstr "Zapisz tylko grę"
 
-msgid "Leaves out the second screen, whatever “Save clip” saves."
-msgstr "Pomija drugi ekran, niezależnie od tego, co zapisuje „Zapisz klip”."
-
-msgid "Shortcut for saving only the game"
-msgstr "Skrót zapisu samej gry"
-
 msgid "Save only the second screen"
 msgstr "Zapisz tylko drugi ekran"
-
-msgid "Leaves out the game, whatever “Save clip” saves."
-msgstr "Pomija grę, niezależnie od tego, co zapisuje „Zapisz klip”."
-
-msgid "Shortcut for saving only the second screen"
-msgstr "Skrót zapisu samego drugiego ekranu"
 
 msgid "Copy the second screen"
 msgstr "Kopiuj drugi ekran"
@@ -4079,12 +4025,6 @@ msgstr "Kopiuj plik ZIP"
 msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
 msgstr "Jeden plik ZIP ze wszystkim z listy poniżej. Wyślij go osobie, od której masz program."
 
-msgid "Press"
-msgstr "Naciśnij"
-
-msgid "Hold"
-msgstr "Przytrzymaj"
-
 msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
 msgstr "Nagrywa się wszystko, co widać na wybranym fragmencie, także inne programy i powiadomienia. O tym, kiedy, decyduje tryb powyżej."
 
@@ -4096,18 +4036,6 @@ msgstr "AV1 (niedostępny)"
 
 msgid "Quick settings over the game"
 msgstr "Szybkie ustawienia nad grą"
-
-msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
-msgstr "Pokazują stan nagrywania i ustawienia klipu przy krawędziach ekranu. Zamyka je ten sam skrót albo Esc. Do tego czasu gra nie dostaje klawiatury ani myszy. Gra na wyłącznym pełnym ekranie może je zasłonić albo się zminimalizować: użyj okna bez ramki."
-
-msgid "Shortcut for the quick settings over the game"
-msgstr "Skrót szybkich ustawień nad grą"
-
-msgid "Hold time"
-msgstr "Czas przytrzymania"
-
-msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
-msgstr "Skrót z wyborem „Przytrzymaj” działa dopiero, gdy jego klawisze są wciśnięte przez ten czas. Krótsze naciśnięcie nic nie robi."
 
 msgid "Ask before overwriting"
 msgstr "Pytaj przed nadpisaniem"
@@ -4123,9 +4051,6 @@ msgstr "MedalCraft trzyma w pamięci ostatnie minuty gry i zapisuje klip, gdy pr
 
 msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
 msgstr "Przytrzymaj ten skrót w grze zaraz po dobrej akcji. Kliknij pole, żeby go zmienić."
-
-msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
-msgstr "Przytrzymaj ten skrót w grze zaraz po dobrej akcji. Klawisze przydzielił system; zmienisz je w Ustawienia → Skróty i długość."
 
 msgid "Now hold {} or press “Save clip”."
 msgstr "Teraz przytrzymaj {} albo naciśnij „Zapisz klip”."
@@ -4258,3 +4183,58 @@ msgstr "Pulpit zapyta, co udostępnić. Wybierz tam to samo."
 
 msgid "Another monitor was chosen in the window of the desktop than in the settings."
 msgstr "W oknie pulpitu wybrano inny monitor niż w ustawieniach."
+
+msgid "Add a shortcut"
+msgstr "Dodaj skrót"
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Przytrzymaj ten skrót w grze zaraz po dobrej akcji. Klawisze przydzielił system; zmienisz je w Ustawienia → Skróty."
+
+msgid "Leaves out the game."
+msgstr "Pomija grę."
+
+msgid "Leaves out the second screen."
+msgstr "Pomija drugi ekran."
+
+msgid "Long press"
+msgstr "Przytrzymanie"
+
+msgid "Marks a moment in a long recording."
+msgstr "Zaznacza chwilę w długim nagraniu."
+
+msgid "Opens and closes them during a game."
+msgstr "Otwiera je i zamyka w trakcie gry."
+
+msgid "Press keys…"
+msgstr "Naciśnij klawisze…"
+
+msgid "Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Naciśnij ten skrót w grze zaraz po dobrej akcji. Klawisze przydzielił system, a zmienisz je w Ustawienia → Skróty."
+
+msgid "Saves a picture of the game."
+msgstr "Zapisuje obraz z gry."
+
+msgid "Saves the last moments."
+msgstr "Zapisuje ostatnie chwile."
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts”."
+msgstr "Osobne skróty dla samej gry i samego drugiego ekranu są w sekcji „Skróty”."
+
+msgid "Shortcuts"
+msgstr "Skróty"
+
+msgid "Tap"
+msgstr "Naciśnięcie"
+
+msgid "The shortcut for saving a clip has no keys. Change it in Settings → Shortcuts."
+msgstr "Skrót zapisu klipu nie ma klawiszy. Zmień to w Ustawienia → Skróty."
+
+msgid "These keys are used twice."
+msgstr "Te klawisze są użyte dwa razy."
+
+msgid "Use this length"
+msgstr "Użyj tej długości"
+
+msgctxt "length"
+msgid "Custom…"
+msgstr "Własna…"

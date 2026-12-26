@@ -440,14 +440,8 @@ msgstr "เต็มหน้าจอ"
 msgid "Copy file"
 msgstr "คัดลอกไฟล์"
 
-msgid "Press a shortcut, Esc cancels"
-msgstr "กดปุ่มลัด หรือกด Esc เพื่อยกเลิก"
-
 msgid "No shortcut"
 msgstr "ไม่มีปุ่มลัด"
-
-msgid "Remove the shortcut"
-msgstr "นำปุ่มลัดออก"
 
 msgid "Used disk space."
 msgstr "พื้นที่ดิสก์ที่ใช้ไป"
@@ -460,9 +454,6 @@ msgstr "การบันทึก"
 
 msgid "Games"
 msgstr "เกม"
-
-msgid "Shortcuts and length"
-msgstr "ปุ่มลัดและความยาว"
 
 msgid "Storage"
 msgstr "พื้นที่จัดเก็บ"
@@ -646,35 +637,14 @@ msgstr "ฟัง"
 msgid "Save clip"
 msgstr "บันทึกคลิป"
 
-msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
-msgstr "ระบบไม่ได้กำหนดปุ่มให้ อาจเป็นเพราะมีอย่างอื่นใช้ปุ่มนั้นอยู่ โปรดเลือกปุ่มอื่น"
-
-msgid "Works also while the game is in front. Click the box and press a new shortcut."
-msgstr "ใช้ได้แม้เกมอยู่ด้านหน้า คลิกที่ช่องแล้วกดปุ่มลัดใหม่"
-
 msgid "Shortcut for saving a clip"
 msgstr "ปุ่มลัดสำหรับบันทึกคลิป"
 
 msgid "Starts and stops a recording with no length limit."
 msgstr "เริ่มและหยุดการบันทึกแบบไม่จำกัดความยาว"
 
-msgid "Shortcut for a long recording"
-msgstr "ปุ่มลัดสำหรับการบันทึกแบบยาว"
-
-msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
-msgstr "บันทึกภาพ PNG ความละเอียดเต็ม แม้ในขณะที่ไม่ได้บันทึกวิดีโอ"
-
-msgid "Shortcut for a screenshot"
-msgstr "ปุ่มลัดสำหรับภาพหน้าจอ"
-
 msgid "Marker"
 msgstr "เครื่องหมาย"
-
-msgid "Marks a moment in a long recording. Later you can jump to it with one click."
-msgstr "ทำเครื่องหมายช่วงเวลาในการบันทึกแบบยาว ภายหลังข้ามไปยังจุดนั้นได้ด้วยคลิกเดียว"
-
-msgid "Shortcut for a marker"
-msgstr "ปุ่มลัดสำหรับเครื่องหมาย"
 
 msgid "Keep in memory"
 msgstr "เก็บไว้ในหน่วยความจำ"
@@ -1427,9 +1397,6 @@ msgstr "การบันทึกไฟล์"
 msgid "“Save clip” saves"
 msgstr "“บันทึกคลิป” จะบันทึก"
 
-msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
-msgstr "ปุ่มลัดสำหรับเฉพาะเกมและเฉพาะจอที่สองอยู่ใน “ปุ่มลัดและความยาว”"
-
 msgctxt "save"
 msgid "Both"
 msgstr "ทั้งคู่"
@@ -1475,20 +1442,8 @@ msgstr "ใช้ส่วนนี้"
 msgid "Save only the game"
 msgstr "บันทึกเฉพาะเกม"
 
-msgid "Leaves out the second screen, whatever “Save clip” saves."
-msgstr "ไม่รวมจอที่สอง ไม่ว่า “บันทึกคลิป” จะบันทึกอะไร"
-
-msgid "Shortcut for saving only the game"
-msgstr "ปุ่มลัดสำหรับบันทึกเฉพาะเกม"
-
 msgid "Save only the second screen"
 msgstr "บันทึกเฉพาะจอที่สอง"
-
-msgid "Leaves out the game, whatever “Save clip” saves."
-msgstr "ไม่รวมเกม ไม่ว่า “บันทึกคลิป” จะบันทึกอะไร"
-
-msgid "Shortcut for saving only the second screen"
-msgstr "ปุ่มลัดสำหรับบันทึกเฉพาะจอที่สอง"
 
 msgid "Copy the second screen"
 msgstr "คัดลอกจอที่สอง"
@@ -2388,12 +2343,6 @@ msgstr "คัดลอกไฟล์ ZIP"
 msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
 msgstr "ไฟล์ ZIP ไฟล์เดียวที่มีทุกอย่างในรายการด้านล่าง ส่งให้คนที่ให้โปรแกรมนี้กับคุณ"
 
-msgid "Press"
-msgstr "กด"
-
-msgid "Hold"
-msgstr "กดค้าง"
-
 msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
 msgstr "ทุกอย่างที่เห็นในส่วนที่เลือกจะถูกบันทึก รวมถึงแอปอื่นและการแจ้งเตือน โหมดด้านบนเป็นตัวกำหนดว่าเมื่อไร"
 
@@ -2405,18 +2354,6 @@ msgstr "AV1 (ใช้ไม่ได้)"
 
 msgid "Quick settings over the game"
 msgstr "ตั้งค่าด่วนเหนือเกม"
-
-msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
-msgstr "แสดงสถานะการบันทึกและการตั้งค่าคลิปที่ขอบหน้าจอ ปิดด้วยปุ่มลัดเดิมหรือ Esc ระหว่างนั้นเกมจะไม่ได้รับคีย์บอร์ดและเมาส์ เกมที่ใช้โหมดเต็มจอแบบเฉพาะอาจบังหรือย่อตัวเองลง: ให้ใช้หน้าต่างแบบไร้ขอบ"
-
-msgid "Shortcut for the quick settings over the game"
-msgstr "ปุ่มลัดสำหรับตั้งค่าด่วนเหนือเกม"
-
-msgid "Hold time"
-msgstr "ระยะเวลากดค้าง"
-
-msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
-msgstr "ปุ่มลัดที่ตั้งเป็น “กดค้าง” จะทำงานเมื่อกดปุ่มค้างไว้นานเท่านี้ การกดสั้นกว่านี้จะไม่มีผล"
 
 msgid "Ask before overwriting"
 msgstr "ถามก่อนเขียนทับ"
@@ -2432,9 +2369,6 @@ msgstr "MedalCraft เก็บช่วงนาทีล่าสุดขอ�
 
 msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
 msgstr "กดปุ่มลัดนี้ค้างไว้ในเกมทันทีหลังช่วงเวลาดี ๆ คลิกที่ช่องเพื่อเปลี่ยน"
-
-msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
-msgstr "กดปุ่มลัดนี้ค้างไว้ในเกมทันทีหลังช่วงเวลาดี ๆ ระบบเป็นผู้กำหนดปุ่ม คุณเปลี่ยนได้ที่ ตั้งค่า → ปุ่มลัดและความยาว"
 
 msgid "Now hold {} or press “Save clip”."
 msgstr "ตอนนี้กด {} ค้างไว้ หรือกด “บันทึกคลิป”"

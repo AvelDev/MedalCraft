@@ -440,14 +440,8 @@ msgstr "Tela cheia"
 msgid "Copy file"
 msgstr "Copiar arquivo"
 
-msgid "Press a shortcut, Esc cancels"
-msgstr "Pressione um atalho, Esc cancela"
-
 msgid "No shortcut"
 msgstr "Sem atalho"
-
-msgid "Remove the shortcut"
-msgstr "Remover o atalho"
 
 msgid "Used disk space."
 msgstr "Espaço em disco usado."
@@ -460,9 +454,6 @@ msgstr "Gravação"
 
 msgid "Games"
 msgstr "Jogos"
-
-msgid "Shortcuts and length"
-msgstr "Atalhos e duração"
 
 msgid "Storage"
 msgstr "Armazenamento"
@@ -646,35 +637,14 @@ msgstr "Ouvir"
 msgid "Save clip"
 msgstr "Salvar clipe"
 
-msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
-msgstr "O sistema não atribuiu teclas, por exemplo porque outra coisa já as usa. Escolha outras."
-
-msgid "Works also while the game is in front. Click the box and press a new shortcut."
-msgstr "Funciona também com o jogo em primeiro plano. Clique no campo e pressione um novo atalho."
-
 msgid "Shortcut for saving a clip"
 msgstr "Atalho para salvar um clipe"
 
 msgid "Starts and stops a recording with no length limit."
 msgstr "Inicia e interrompe uma gravação sem limite de duração."
 
-msgid "Shortcut for a long recording"
-msgstr "Atalho para uma gravação longa"
-
-msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
-msgstr "Salva uma imagem PNG em resolução total, mesmo quando nada está sendo gravado."
-
-msgid "Shortcut for a screenshot"
-msgstr "Atalho para uma captura de tela"
-
 msgid "Marker"
 msgstr "Marcador"
-
-msgid "Marks a moment in a long recording. Later you can jump to it with one click."
-msgstr "Marca um momento em uma gravação longa. Depois você pode ir até ele com um clique."
-
-msgid "Shortcut for a marker"
-msgstr "Atalho para um marcador"
 
 msgid "Keep in memory"
 msgstr "Manter na memória"
@@ -1432,9 +1402,6 @@ msgstr "Salvamento"
 msgid "“Save clip” saves"
 msgstr "“Salvar clipe” salva"
 
-msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
-msgstr "Os atalhos só para o jogo e só para a segunda tela ficam em “Atalhos e duração”."
-
 msgctxt "save"
 msgid "Both"
 msgstr "Os dois"
@@ -1480,20 +1447,8 @@ msgstr "Usar esta parte"
 msgid "Save only the game"
 msgstr "Salvar só o jogo"
 
-msgid "Leaves out the second screen, whatever “Save clip” saves."
-msgstr "Deixa a segunda tela de fora, não importa o que “Salvar clipe” salva."
-
-msgid "Shortcut for saving only the game"
-msgstr "Atalho para salvar só o jogo"
-
 msgid "Save only the second screen"
 msgstr "Salvar só a segunda tela"
-
-msgid "Leaves out the game, whatever “Save clip” saves."
-msgstr "Deixa o jogo de fora, não importa o que “Salvar clipe” salva."
-
-msgid "Shortcut for saving only the second screen"
-msgstr "Atalho para salvar só a segunda tela"
 
 msgid "Copy the second screen"
 msgstr "Copiar a segunda tela"
@@ -2393,12 +2348,6 @@ msgstr "Copiar o arquivo ZIP"
 msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
 msgstr "Um único arquivo ZIP com tudo da lista abaixo. Envie-o para a pessoa que lhe passou o programa."
 
-msgid "Press"
-msgstr "Pressionar"
-
-msgid "Hold"
-msgstr "Segurar"
-
 msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
 msgstr "Tudo o que aparece na parte escolhida é gravado, inclusive outros aplicativos e notificações. O modo acima decide quando."
 
@@ -2410,18 +2359,6 @@ msgstr "AV1 (indisponível)"
 
 msgid "Quick settings over the game"
 msgstr "Configurações rápidas sobre o jogo"
-
-msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
-msgstr "Mostra o estado da gravação e as configurações do clipe nas bordas da tela. O mesmo atalho ou Esc as fecha. Até lá, o jogo não recebe o teclado nem o mouse. Um jogo em tela cheia exclusiva pode cobri-las ou se minimizar: use uma janela sem bordas."
-
-msgid "Shortcut for the quick settings over the game"
-msgstr "Atalho das configurações rápidas sobre o jogo"
-
-msgid "Hold time"
-msgstr "Tempo segurando"
-
-msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
-msgstr "Um atalho definido como “Segurar” funciona quando as teclas ficam pressionadas por esse tempo. Um toque mais curto não faz nada."
 
 msgid "Ask before overwriting"
 msgstr "Perguntar antes de substituir"
@@ -2437,9 +2374,6 @@ msgstr "O MedalCraft mantém na memória os últimos minutos do seu jogo e salva
 
 msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
 msgstr "Segure este atalho no jogo logo depois de um bom momento. Clique no campo para mudá-lo."
-
-msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
-msgstr "Segure este atalho no jogo logo depois de um bom momento. O sistema definiu as teclas; você pode mudá-las em Configurações → Atalhos e duração."
 
 msgid "Now hold {} or press “Save clip”."
 msgstr "Agora segure {} ou pressione “Salvar clipe”."

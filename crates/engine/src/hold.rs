@@ -2,18 +2,24 @@
 //! A task of its own, because the engine may be busy when the key goes up.
 use medalcraft_core::{
     hold::Holds,
-    hotkey::{HotkeyAction, HotkeyEvent},
+    hotkey::{HotkeyEvent, Shortcut},
 };
-use std::time::{Duration, Instant};
+use std::time::Instant;
 use tokio::sync::mpsc;
+
+/// What the engine hears about the hotkeys.
+pub(crate) enum Key {
+    Run(Shortcut),
+    /// Anything else that the adapter said.
+    Told(HotkeyEvent),
+}
 
 /// Ends when the adapter drops its sender. A key that is down then is forgotten.
 pub(crate) async fn relay(
     mut keys: mpsc::Receiver<HotkeyEvent>,
-    times: Vec<(HotkeyAction, Duration)>,
-    engine: mpsc::Sender<HotkeyEvent>,
+    mut holds: Holds,
+    engine: mpsc::Sender<Key>,
 ) {
-    let mut holds = Holds::new(times);
     loop {
         let next = holds.next();
         let time = async {
@@ -27,18 +33,17 @@ pub(crate) async fn relay(
             biased;
             event = keys.recv() => match event {
                 None => return,
-                Some(HotkeyEvent::Pressed(a)) if holds.press(a, Instant::now()) => vec![a],
-                Some(HotkeyEvent::Released(a)) if holds.release(a, Instant::now()) => vec![a],
-                Some(HotkeyEvent::Pressed(_) | HotkeyEvent::Released(_)) => Vec::new(),
+                Some(HotkeyEvent::Pressed(i)) => Vec::from_iter(holds.press(i, Instant::now())),
+                Some(HotkeyEvent::Released(i)) => Vec::from_iter(holds.release(i, Instant::now())),
                 Some(other) => {
-                    let _ = engine.send(other).await;
+                    let _ = engine.send(Key::Told(other)).await;
                     Vec::new()
                 }
             },
             () = time => holds.due(Instant::now()),
         };
-        for action in ready {
-            let _ = engine.send(HotkeyEvent::Pressed(action)).await;
+        for shortcut in ready {
+            let _ = engine.send(Key::Run(shortcut)).await;
         }
     }
 }

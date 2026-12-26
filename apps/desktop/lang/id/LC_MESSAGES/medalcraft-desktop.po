@@ -440,14 +440,8 @@ msgstr "Layar penuh"
 msgid "Copy file"
 msgstr "Salin file"
 
-msgid "Press a shortcut, Esc cancels"
-msgstr "Tekan pintasan, Esc membatalkan"
-
 msgid "No shortcut"
 msgstr "Tanpa pintasan"
-
-msgid "Remove the shortcut"
-msgstr "Hapus pintasan"
 
 msgid "Used disk space."
 msgstr "Ruang disk yang terpakai."
@@ -460,9 +454,6 @@ msgstr "Perekaman"
 
 msgid "Games"
 msgstr "Game"
-
-msgid "Shortcuts and length"
-msgstr "Pintasan dan durasi"
 
 msgid "Storage"
 msgstr "Penyimpanan"
@@ -646,35 +637,14 @@ msgstr "Dengarkan"
 msgid "Save clip"
 msgstr "Simpan klip"
 
-msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
-msgstr "Sistem tidak menetapkan tombol, misalnya karena sudah dipakai yang lain. Pilih tombol lain."
-
-msgid "Works also while the game is in front. Click the box and press a new shortcut."
-msgstr "Berfungsi juga saat game ada di depan. Klik kotak dan tekan pintasan baru."
-
 msgid "Shortcut for saving a clip"
 msgstr "Pintasan untuk menyimpan klip"
 
 msgid "Starts and stops a recording with no length limit."
 msgstr "Memulai dan menghentikan rekaman tanpa batas durasi."
 
-msgid "Shortcut for a long recording"
-msgstr "Pintasan untuk rekaman panjang"
-
-msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
-msgstr "Menyimpan gambar PNG dalam resolusi penuh, juga saat tidak ada yang direkam."
-
-msgid "Shortcut for a screenshot"
-msgstr "Pintasan untuk tangkapan layar"
-
 msgid "Marker"
 msgstr "Penanda"
-
-msgid "Marks a moment in a long recording. Later you can jump to it with one click."
-msgstr "Menandai momen dalam rekaman panjang. Nanti Anda dapat melompat ke sana dengan sekali klik."
-
-msgid "Shortcut for a marker"
-msgstr "Pintasan untuk penanda"
 
 msgid "Keep in memory"
 msgstr "Simpan di memori"
@@ -1427,9 +1397,6 @@ msgstr "Penyimpanan"
 msgid "“Save clip” saves"
 msgstr "“Simpan klip” menyimpan"
 
-msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
-msgstr "Pintasan terpisah untuk game saja dan layar kedua saja ada di “Pintasan dan durasi”."
-
 msgctxt "save"
 msgid "Both"
 msgstr "Keduanya"
@@ -1475,20 +1442,8 @@ msgstr "Pakai bagian ini"
 msgid "Save only the game"
 msgstr "Simpan game saja"
 
-msgid "Leaves out the second screen, whatever “Save clip” saves."
-msgstr "Tanpa layar kedua, apa pun yang disimpan “Simpan klip”."
-
-msgid "Shortcut for saving only the game"
-msgstr "Pintasan untuk menyimpan game saja"
-
 msgid "Save only the second screen"
 msgstr "Simpan layar kedua saja"
-
-msgid "Leaves out the game, whatever “Save clip” saves."
-msgstr "Tanpa game, apa pun yang disimpan “Simpan klip”."
-
-msgid "Shortcut for saving only the second screen"
-msgstr "Pintasan untuk menyimpan layar kedua saja"
 
 msgid "Copy the second screen"
 msgstr "Salin layar kedua"
@@ -2388,12 +2343,6 @@ msgstr "Salin file ZIP"
 msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
 msgstr "Satu file ZIP berisi semua yang ada di daftar di bawah. Kirimkan ke orang yang memberi Anda program ini."
 
-msgid "Press"
-msgstr "Tekan"
-
-msgid "Hold"
-msgstr "Tahan"
-
 msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
 msgstr "Semua yang terlihat di bagian yang dipilih direkam, termasuk aplikasi lain dan notifikasi. Mode di atas menentukan kapan."
 
@@ -2405,18 +2354,6 @@ msgstr "AV1 (tidak tersedia)"
 
 msgid "Quick settings over the game"
 msgstr "Pengaturan cepat di atas game"
-
-msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
-msgstr "Menampilkan status perekaman dan pengaturan klip di tepi layar. Pintasan yang sama atau Esc menutupnya. Sampai saat itu, game tidak menerima keyboard dan mouse. Game dalam layar penuh eksklusif dapat menutupinya atau mengecil: gunakan jendela tanpa bingkai."
-
-msgid "Shortcut for the quick settings over the game"
-msgstr "Pintasan untuk pengaturan cepat di atas game"
-
-msgid "Hold time"
-msgstr "Lama menahan"
-
-msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
-msgstr "Pintasan yang diatur ke “Tahan” baru bekerja setelah tombolnya ditekan selama ini. Tekanan yang lebih singkat tidak berpengaruh."
 
 msgid "Ask before overwriting"
 msgstr "Tanya sebelum menimpa"
@@ -2432,9 +2369,6 @@ msgstr "MedalCraft menyimpan menit-menit terakhir permainan Anda di memori dan m
 
 msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
 msgstr "Tahan pintasan ini di dalam game tepat setelah momen bagus. Klik kotak untuk mengubahnya."
-
-msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
-msgstr "Tahan pintasan ini di dalam game tepat setelah momen bagus. Tombolnya ditentukan oleh sistem; Anda dapat mengubahnya di Pengaturan → Pintasan dan durasi."
 
 msgid "Now hold {} or press “Save clip”."
 msgstr "Sekarang tahan {} atau tekan “Simpan klip”."

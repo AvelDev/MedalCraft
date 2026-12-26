@@ -1,13 +1,21 @@
 //! Mapping between `Settings` and the settings form (indices of combo boxes etc.).
 //! Pure code so it is unit-tested without building the GUI.
 use medalcraft_core::config::{
-    AudioSettings, CloseAction, CodecChoice, EncoderChoice, GameAudio, OverlayPlace, ProgramRule,
-    SIZE_RANGE, SIZES, SaveScreens, ScreenPart, SecondChoice, SecondGame, Settings, TargetMode,
-    Trigger, VoiceAudio,
+    AudioSettings, CloseAction, CodecChoice, EncoderChoice, GameAudio, HotkeyEntry, OverlayPlace,
+    ProgramRule, SIZE_RANGE, SIZES, SaveScreens, ScreenPart, SecondChoice, SecondGame, Settings,
+    TargetMode, Trigger, VoiceAudio,
 };
 use medalcraft_core::hotkey::HotkeyAction;
 use medalcraft_core::{length, memory};
 use std::path::PathBuf;
+
+/// One row of the shortcuts.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Hotkey {
+    pub entry: HotkeyEntry,
+    /// Not the main one of its action; it lives in `hotkeys.more`.
+    pub added: bool,
+}
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct FormValues {
@@ -27,17 +35,8 @@ pub struct FormValues {
     pub kept: i32,
     pub clip_minutes: String,
     pub clip_seconds: String,
-    pub hotkey: String,
-    pub recording_hotkey: String,
-    pub screenshot_hotkey: String,
-    pub mark_hotkey: String,
-    pub game_only_hotkey: String,
-    pub second_only_hotkey: String,
-    pub overlay_hotkey: String,
-    /// Those from `HOLDS` that have to be held.
-    pub hold: Vec<HotkeyAction>,
-    /// Place in `HOLD_TIMES`; the one after them is the file's value.
-    pub hold_time: i32,
+    /// Those of one action are next to each other, the main one first.
+    pub hotkeys: Vec<Hotkey>,
     pub second_save: i32,
     pub second_fps: i32,
     pub second_resolution: i32,
@@ -97,18 +96,16 @@ const SAVED_SCREENS: [SaveScreens; 3] = [SaveScreens::Both, SaveScreens::Game, S
 /// value from the file.
 pub const LIMITS: [u32; 8] = [0, 10, 20, 50, 100, 200, 500, 1000];
 pub const TRASH_DAYS: [u32; 5] = [1, 7, 14, 30, 90];
-/// Actions whose keys can be pressed or held in the form.
-pub const HOLDS: [HotkeyAction; 7] = [
+/// In the order of the rows in the window.
+const HOTKEYS: [HotkeyAction; 7] = [
     HotkeyAction::SaveClip,
     HotkeyAction::ToggleRecording,
-    HotkeyAction::TakeScreenshot,
     HotkeyAction::AddMark,
+    HotkeyAction::TakeScreenshot,
     HotkeyAction::SaveGame,
     HotkeyAction::SaveSecond,
     HotkeyAction::Overlay,
 ];
-/// Offered times to hold a key, in milliseconds.
-pub const HOLD_TIMES: [u32; 6] = [300, 500, 750, 1000, 1500, 2000];
 
 /// The least that is kept in the memory, 0 = as long as the clip.
 pub const KEPT: [u32; 6] = [0, 60, 120, 300, 600, 1200];
@@ -205,6 +202,43 @@ pub const RULES: [ProgramRule; 3] = [
     ProgramRule::Off,
 ];
 
+fn hotkeys(s: &Settings) -> Vec<Hotkey> {
+    let main = HotkeyAction::ALL.len();
+    let entries = s.hotkey_entries().into_iter().enumerate();
+    let mut rows: Vec<Hotkey> = entries
+        .map(|(i, entry)| Hotkey {
+            entry,
+            added: i >= main,
+        })
+        .collect();
+    rows.sort_by_key(|r| HOTKEYS.iter().position(|a| *a == r.entry.action));
+    rows
+}
+
+fn take_hotkeys(s: &mut Settings, rows: &[Hotkey]) {
+    let h = &mut s.hotkeys;
+    (h.hold, h.more) = (Vec::new(), Vec::new());
+    for Hotkey { entry, added } in rows {
+        if *added {
+            h.more.push(entry.clone());
+            continue;
+        }
+        if entry.hold {
+            h.hold.push(entry.action);
+        }
+        let keys = match entry.action {
+            HotkeyAction::SaveClip => &mut s.clips.hotkey,
+            HotkeyAction::ToggleRecording => &mut h.recording,
+            HotkeyAction::TakeScreenshot => &mut h.screenshot,
+            HotkeyAction::AddMark => &mut h.mark,
+            HotkeyAction::SaveGame => &mut h.game_only,
+            HotkeyAction::SaveSecond => &mut h.second_only,
+            HotkeyAction::Overlay => &mut h.overlay,
+        };
+        keys.clone_from(&entry.keys);
+    }
+}
+
 fn clamp_i32(v: u32) -> i32 {
     i32::try_from(v).unwrap_or(i32::MAX)
 }
@@ -262,18 +296,7 @@ pub fn from_settings(
         kept: offered(&KEPT, s.replay.duration_seconds),
         clip_minutes,
         clip_seconds,
-        hotkey: s.clips.hotkey.clone(),
-        recording_hotkey: s.hotkeys.recording.clone(),
-        screenshot_hotkey: s.hotkeys.screenshot.clone(),
-        mark_hotkey: s.hotkeys.mark.clone(),
-        game_only_hotkey: s.hotkeys.game_only.clone(),
-        second_only_hotkey: s.hotkeys.second_only.clone(),
-        overlay_hotkey: s.hotkeys.overlay.clone(),
-        hold: HOLDS
-            .into_iter()
-            .filter(|a| s.hotkeys.hold.contains(a))
-            .collect(),
-        hold_time: offered(&HOLD_TIMES, s.hotkeys.hold_ms),
+        hotkeys: hotkeys(s),
         second_save: index_of(&SAVED_SCREENS, &s.second.save),
         second_fps: clamp_i32(s.second.fps),
         second_resolution: SECOND_RESOLUTIONS
@@ -369,16 +392,7 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.replay.duration_seconds = pick(&KEPT, f.kept, s.replay.duration_seconds);
     s.clips.clip_seconds = length::written(&f.clip_minutes, &f.clip_seconds, s.clips.clip_seconds)
         .unwrap_or(NO_LENGTH);
-    s.clips.hotkey = f.hotkey.trim().to_owned();
-    s.hotkeys.recording = f.recording_hotkey.trim().to_owned();
-    s.hotkeys.screenshot = f.screenshot_hotkey.trim().to_owned();
-    s.hotkeys.mark = f.mark_hotkey.trim().to_owned();
-    s.hotkeys.game_only = f.game_only_hotkey.trim().to_owned();
-    s.hotkeys.second_only = f.second_only_hotkey.trim().to_owned();
-    s.hotkeys.overlay = f.overlay_hotkey.trim().to_owned();
-    s.hotkeys.hold.retain(|a| !HOLDS.contains(a));
-    s.hotkeys.hold.extend(&f.hold);
-    s.hotkeys.hold_ms = pick(&HOLD_TIMES, f.hold_time, s.hotkeys.hold_ms);
+    take_hotkeys(&mut s, &f.hotkeys);
     s.second.save = pick(&SAVED_SCREENS, f.second_save, SaveScreens::Both);
     s.second.fps = to_u32(f.second_fps);
     (s.second.width, s.second.height) = pick(
@@ -497,7 +511,17 @@ mod tests {
         s.hotkeys.second_only = "Alt+F5".into();
         s.hotkeys.overlay = "Alt+F6".into();
         s.hotkeys.hold = vec![HotkeyAction::SaveClip, HotkeyAction::SaveSecond];
-        s.hotkeys.hold_ms = 1500;
+        let more = |action, keys: &str, hold, seconds| HotkeyEntry {
+            action,
+            keys: keys.into(),
+            hold,
+            seconds,
+        };
+        s.hotkeys.more = vec![
+            more(HotkeyAction::SaveClip, "F9", false, Some(180)),
+            more(HotkeyAction::SaveClip, "", true, Some(47)),
+            more(HotkeyAction::Overlay, "Alt+F9", false, None),
+        ];
         s.second.save = SaveScreens::Second;
         s.second.fps = 60;
         (s.second.width, s.second.height) = (1280, 720);
@@ -528,6 +552,35 @@ mod tests {
             assert_eq!(f.target, place);
             assert_eq!(to_settings(&Settings::default(), &f, &mics()), s);
         }
+    }
+
+    #[test]
+    fn hotkeys_are_rows_and_the_time_of_holding_stays() {
+        let mut s = Settings::default();
+        s.hotkeys.hold_ms = 1500;
+        s.clips.hotkey = String::new();
+        s.hotkeys.more = vec![HotkeyEntry {
+            action: HotkeyAction::SaveClip,
+            keys: "F9".into(),
+            hold: true,
+            seconds: Some(180),
+        }];
+        let mut f = from_settings(&s, &[], 1);
+        let shown = f.hotkeys.iter().map(|h| (h.entry.action, h.added));
+        let shown: Vec<_> = shown.take(3).collect();
+        let first = [
+            (HotkeyAction::SaveClip, false),
+            (HotkeyAction::SaveClip, true),
+            (HotkeyAction::ToggleRecording, false),
+        ];
+        assert_eq!(shown, first);
+        assert_eq!(to_settings(&s, &f, &[]), s);
+        // Removed, and out of the file.
+        f.hotkeys.remove(1);
+        f.hotkeys[0].entry.keys = "F8".into();
+        let back = to_settings(&s, &f, &[]);
+        assert!(back.hotkeys.more.is_empty() && back.hotkeys.hold_ms == 1500);
+        assert_eq!(back.clips.hotkey, "F8");
     }
 
     #[test]

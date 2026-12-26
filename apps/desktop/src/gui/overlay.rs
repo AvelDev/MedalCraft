@@ -37,10 +37,10 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
     // “F8 saves the last 30 s”, or only the state when there is no such key.
     let recording = |title: &str, state: &str, shows: Shows| {
         let key = now.status.key(HotkeyAction::SaveClip);
-        let time = text::length(now.settings.clips.clip_seconds);
-        let held = now.settings.hotkeys.hold_of(HotkeyAction::SaveClip);
+        let own = key.and_then(|k| k.shortcut.seconds);
+        let time = text::length(own.unwrap_or(now.settings.clips.clip_seconds));
         // The player should know that everything else is recorded too.
-        let detail = match (key.map(|_| held.is_some()), shows) {
+        let detail = match (key.map(|k| k.held), shows) {
             (None, _) => state.to_owned(),
             (Some(true), Shows::Screen) => tr!(
                 "held down saves the last {time} of the whole screen",
@@ -61,7 +61,7 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
             (Some(false), Shows::Game) => tr!("saves the last {time}", time = time),
         };
         Message {
-            key: key.map(Into::into),
+            key: key.map(|k| k.keys.clone()),
             shown: SHOWN_GAME,
             ..say(Tone::Recording, title, &detail)
         }
@@ -140,9 +140,8 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
                 tr!("Stop it in MedalCraft"),
             );
             if let Some(key) = now.status.key(HotkeyAction::ToggleRecording) {
-                m.key = Some(key.into());
-                let held = now.settings.hotkeys.hold_of(HotkeyAction::ToggleRecording);
-                m.detail = if held.is_some() {
+                m.key = Some(key.keys.clone());
+                m.detail = if key.held {
                     tr!("held down stops the recording").into()
                 } else {
                     tr!("stops the recording").into()
@@ -245,6 +244,7 @@ impl Gui {
 mod tests {
     use super::*;
     use medalcraft_core::library::ClipRecord;
+    use medalcraft_engine::WorkingKey;
     use medalcraft_engine::{EngineState, NoSecond};
 
     fn started(shows: Shows) -> EngineEvent {
@@ -259,7 +259,11 @@ mod tests {
     fn tells_the_game_and_the_key() {
         let mut settings = Settings::default();
         let mut status = EngineStatus {
-            keys: vec![(HotkeyAction::SaveClip, "F9".into())],
+            keys: vec![WorkingKey {
+                keys: "F9".into(),
+                shortcut: HotkeyAction::SaveClip.into(),
+                held: false,
+            }],
             ..EngineStatus::default()
         };
         let say = |event: &EngineEvent, settings: &Settings, status: &EngineStatus, new_game| {
@@ -282,10 +286,10 @@ mod tests {
             ("Game detected: Żółw", Some("F9"))
         );
         assert_eq!(detail, "saves the last 30 s");
-        settings.hotkeys.hold = vec![HotkeyAction::SaveClip];
+        status.keys[0].held = true;
         let (_, _, detail) = say(&started(Shows::Game), &settings, &status, true).unwrap();
         assert_eq!(detail, "held down saves the last 30 s");
-        settings.hotkeys.hold.clear();
+        status.keys[0].held = false;
         // Started again after a fault: the game is not new.
         let (title, _, detail) = say(&started(Shows::Screen), &settings, &status, false).unwrap();
         assert_eq!(title, "Recording: Żółw");
@@ -293,13 +297,17 @@ mod tests {
         // In a part of the screen it is not only the game either.
         let (_, _, detail) = say(&started(Shows::Part), &settings, &status, false).unwrap();
         assert_eq!(detail, "saves the last 30 s of everything in the area");
-        settings.hotkeys.hold = vec![HotkeyAction::SaveClip];
+        status.keys[0].held = true;
         let (_, _, detail) = say(&started(Shows::Part), &settings, &status, false).unwrap();
         assert_eq!(
             detail,
             "held down saves the last 30 s of everything in the area"
         );
-        settings.hotkeys.hold.clear();
+        status.keys[0].held = false;
+        // The one of this shortcut, not the usual one.
+        status.keys[0].shortcut.seconds = Some(120);
+        let (_, _, detail) = say(&started(Shows::Game), &settings, &status, true).unwrap();
+        assert_eq!(detail, "saves the last 2 min");
         settings.detection.trigger = Trigger::Manual;
         let (_, _, detail) = say(&detected, &settings, &status, false).unwrap();
         assert_eq!(detail, "Recording is off");

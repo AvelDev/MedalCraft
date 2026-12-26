@@ -15,6 +15,7 @@ mod friends;
 mod gallery;
 mod games;
 mod gif;
+mod hotkeys;
 mod icons;
 mod lanes;
 mod lang;
@@ -727,16 +728,21 @@ impl Gui {
         app.set_buffer_fraction((buffered / replay) as f32);
         self.show_save_menu(&s.settings);
         app.set_hotkey(s.hotkey.clone().unwrap_or_default().into());
+        app.set_save_key(
+            s.save_key()
+                .map(|k| k.keys.as_str())
+                .unwrap_or_default()
+                .into(),
+        );
         app.set_recording(s.recording.is_some());
         if let Some(r) = &s.recording {
             app.set_recording_time(text::minutes(r.seconds).into());
             app.set_recording_size(text::human_size(r.bytes).into());
         }
-        let held = |action| s.settings.hotkeys.hold_of(action).is_some();
-        app.set_hotkey_held(held(HotkeyAction::SaveClip));
-        app.set_recording_hotkey_held(held(HotkeyAction::ToggleRecording));
-        app.set_screenshot_hotkey_held(held(HotkeyAction::TakeScreenshot));
-        let key = |action| s.key(action).unwrap_or_default();
+        app.set_hotkey_held(s.is_held(HotkeyAction::SaveClip));
+        app.set_recording_hotkey_held(s.is_held(HotkeyAction::ToggleRecording));
+        app.set_screenshot_hotkey_held(s.is_held(HotkeyAction::TakeScreenshot));
+        let key = |action| s.key(action).map(|k| k.keys.as_str()).unwrap_or_default();
         app.set_recording_hotkey(key(HotkeyAction::ToggleRecording).into());
         app.set_screenshot_hotkey(key(HotkeyAction::TakeScreenshot).into());
         app.set_save_text(

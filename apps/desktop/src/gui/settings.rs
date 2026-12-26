@@ -147,41 +147,20 @@ impl Gui {
         f.set_keys_by(by.into());
         f.set_keys_configurable(configurable);
         f.set_keys_problem(text::hotkey_problems(s).join(" ").into());
-        let key = |action| s.key(action).unwrap_or_default();
-        f.set_clip_key(key(HotkeyAction::SaveClip).into());
-        f.set_recording_key(key(HotkeyAction::ToggleRecording).into());
-        f.set_screenshot_key(key(HotkeyAction::TakeScreenshot).into());
-        f.set_mark_key(key(HotkeyAction::AddMark).into());
-        f.set_game_only_key(key(HotkeyAction::SaveGame).into());
-        f.set_second_only_key(key(HotkeyAction::SaveSecond).into());
-        f.set_overlay_key(key(HotkeyAction::Overlay).into());
+        self.follow_assigned(s);
     }
 
-    fn show_commands(&self) {
-        let f = self.ui.global::<Form>();
+    /// For keys of the desktop.
+    pub(super) fn command_of(&self, action: HotkeyAction) -> String {
         let own = settings_io::profile(&self.config_path).is_some();
         let config = own.then_some(self.config_path.as_path());
-        let flatpak = std::env::var_os("FLATPAK_ID");
-        let [
-            clip,
-            recording,
-            screenshot,
-            mark,
-            game_only,
-            second_only,
-            overlay,
-        ] = crate::COMMANDS.map(|(_, name)| match &flatpak {
+        let name = crate::COMMANDS.iter().find(|(a, _)| *a == action);
+        let name = name.map_or("", |(_, name)| name);
+        match std::env::var_os("FLATPAK_ID") {
             // The desktop does not see the file of the program.
-            Some(id) => format!("flatpak run {}", command(Path::new(id), config, name)).into(),
-            None => command(&program(), config, name).into(),
-        });
-        f.set_clip_command(clip);
-        f.set_recording_command(recording);
-        f.set_screenshot_command(screenshot);
-        f.set_mark_command(mark);
-        f.set_game_only_command(game_only);
-        f.set_second_only_command(second_only);
-        f.set_overlay_command(overlay);
+            Some(id) => format!("flatpak run {}", command(Path::new(&id), config, name)),
+            None => command(&program(), config, name),
+        }
     }
 
     fn copy_command(&mut self, text: &str) {
@@ -194,7 +173,6 @@ impl Gui {
         let v = form::from_settings(&self.settings, &self.microphones, self.displays);
         let f = self.ui.global::<Form>();
         f.set_system(system().into());
-        self.show_commands();
         self.show_choices();
         f.set_trigger(v.trigger);
         f.set_target(v.target);
@@ -209,22 +187,7 @@ impl Gui {
         f.set_kept(v.kept);
         f.set_clip_minutes(v.clip_minutes.into());
         f.set_clip_seconds(v.clip_seconds.into());
-        f.set_hotkey(v.hotkey.into());
-        f.set_recording_hotkey(v.recording_hotkey.into());
-        f.set_screenshot_hotkey(v.screenshot_hotkey.into());
-        f.set_mark_hotkey(v.mark_hotkey.into());
-        f.set_game_only_hotkey(v.game_only_hotkey.into());
-        f.set_second_only_hotkey(v.second_only_hotkey.into());
-        f.set_overlay_hotkey(v.overlay_hotkey.into());
-        let hold = |action| i32::from(v.hold.contains(&action));
-        f.set_clip_hold(hold(HotkeyAction::SaveClip));
-        f.set_recording_hold(hold(HotkeyAction::ToggleRecording));
-        f.set_screenshot_hold(hold(HotkeyAction::TakeScreenshot));
-        f.set_mark_hold(hold(HotkeyAction::AddMark));
-        f.set_game_only_hold(hold(HotkeyAction::SaveGame));
-        f.set_second_only_hold(hold(HotkeyAction::SaveSecond));
-        f.set_overlay_hold(hold(HotkeyAction::Overlay));
-        f.set_hold_time(v.hold_time);
+        self.show_hotkeys(&v.hotkeys);
         f.set_second_save(v.second_save);
         f.set_second_fps(v.second_fps);
         f.set_second_resolution(v.second_resolution);
@@ -414,15 +377,6 @@ impl Gui {
     pub(super) fn read_form(&self) -> Settings {
         let f = self.ui.global::<Form>();
         let second = self.second.draft.borrow();
-        let hold = [
-            (f.get_clip_hold(), HotkeyAction::SaveClip),
-            (f.get_recording_hold(), HotkeyAction::ToggleRecording),
-            (f.get_screenshot_hold(), HotkeyAction::TakeScreenshot),
-            (f.get_mark_hold(), HotkeyAction::AddMark),
-            (f.get_game_only_hold(), HotkeyAction::SaveGame),
-            (f.get_second_only_hold(), HotkeyAction::SaveSecond),
-            (f.get_overlay_hold(), HotkeyAction::Overlay),
-        ];
         let values = FormValues {
             trigger: f.get_trigger(),
             target: f.get_target(),
@@ -438,15 +392,7 @@ impl Gui {
             kept: f.get_kept(),
             clip_minutes: f.get_clip_minutes().to_string(),
             clip_seconds: f.get_clip_seconds().to_string(),
-            hotkey: f.get_hotkey().to_string(),
-            recording_hotkey: f.get_recording_hotkey().to_string(),
-            screenshot_hotkey: f.get_screenshot_hotkey().to_string(),
-            mark_hotkey: f.get_mark_hotkey().to_string(),
-            game_only_hotkey: f.get_game_only_hotkey().to_string(),
-            second_only_hotkey: f.get_second_only_hotkey().to_string(),
-            overlay_hotkey: f.get_overlay_hotkey().to_string(),
-            hold: hold.iter().filter(|h| h.0 == 1).map(|h| h.1).collect(),
-            hold_time: f.get_hold_time(),
+            hotkeys: self.read_hotkeys(),
             second_save: f.get_second_save(),
             second_fps: f.get_second_fps(),
             second_resolution: f.get_second_resolution(),
@@ -501,6 +447,7 @@ impl Gui {
         f.set_dirty(self.read_form() != untouched || f.get_autostart() != self.autostart_on);
         f.set_error(SharedString::default());
         self.follow_lengths();
+        self.follow_conflicts();
         self.refresh_storage();
     }
 
@@ -1026,6 +973,9 @@ pub fn connect(ui: &MainWindow) {
         }
     });
     f.on_slide_length(|stop| with(|g| g.choose_length(length_at(stop.max(0.0) as u32))));
+    f.on_choose_length(|seconds| with(|g| g.choose_length(seconds.max(1) as u32)));
+    f.on_add_hotkey(|action| with(|g| g.add_hotkey(&action)));
+    f.on_remove_hotkey(|at| with(|g| g.remove_hotkey(at)));
     f.on_step_length(|longer| with(|g| g.step_length(longer)));
     f.on_reset(|| with(|g| g.load_form()));
     f.on_pick_folder(pick_folder);

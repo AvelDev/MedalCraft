@@ -167,6 +167,7 @@ impl Gallery<'_> {
         app.set_game(GAMES[0].into());
         app.set_game_why(tr!("Added by you").into());
         app.set_hotkey("F8".into());
+        app.set_save_key("F8".into());
         app.set_buffer_fraction(0.7);
         app.set_buffer_text("1:24 / 2:00, 210 MB".into());
         app.set_pipeline("1920×1080, 60 fps, H.264".into());
@@ -577,9 +578,7 @@ impl Gallery<'_> {
         ] {
             form.set_section(section.into());
             if section == "keys" {
-                form.set_recording_hotkey("Shift+F8".into());
-                form.set_clip_hold(1);
-                form.set_hold_times(strings(&["0.3 s", "0.5 s"]));
+                super::hotkeys::show(ui, &super::hotkeys::many());
             }
             form.set_dirty(section == "record");
             form.set_error(if section == "keys" {

@@ -92,10 +92,6 @@ impl Gui {
             s => text::length(s).into(),
         });
         f.set_kept_model(model(kept.collect()));
-        let held = self.settings.hotkeys.hold_ms;
-        let own = (!form::HOLD_TIMES.contains(&held)).then_some(held);
-        let held = form::HOLD_TIMES.into_iter().chain(own);
-        f.set_hold_times(model(held.map(|ms| text::hold_time(ms).into()).collect()));
     }
 
     /// Follows the form at once, also while a length is being written.
@@ -252,15 +248,12 @@ mod tests {
                 let app = o.ui.global::<App>();
                 app.set_view("settings".into());
                 app.set_capturing(true);
-                app.set_hotkey("F8".into());
+                app.set_save_key("F8".into());
                 app.set_save_text(tr!("Save clip").into());
                 show(&o.ui, 90, 0);
-                for section in ["record", "keys"] {
-                    form.set_section(section.into());
-                    o.press_nothing();
-                    o.picture(&format!("length-{section}-{code}"));
-                }
                 form.set_section("record".into());
+                o.press_nothing();
+                o.picture(&format!("length-record-{code}"));
                 form.set_more(true);
                 show(&o.ui, 600, 0);
                 form.set_clip_minutes("75".into());
@@ -278,83 +271,78 @@ mod tests {
     fn the_sentence_tells_to_hold_the_keys() {
         let o = Offscreen::new(1100, 1500);
         let form = o.ui.global::<Form>();
-        form.set_hotkey("F8".into());
+        crate::gui::hotkeys::show(&o.ui, &Settings::default());
         show(&o.ui, 30, 0);
         // The choice between pressing and holding itself is not in this section.
         form.set_section("record".into());
         o.ui.global::<App>().set_view("settings".into());
         let drawn = |hold| {
-            form.set_clip_hold(hold);
+            let mut row = form.get_hotkeys().row_data(0).unwrap();
+            row.hold = hold;
+            form.get_hotkeys().set_row_data(0, row);
             o.press_nothing();
             o.draw().as_bytes().to_vec()
         };
-        let pressed = drawn(0);
-        assert!(drawn(1) != pressed);
-        assert!(drawn(0) == pressed);
+        let pressed = drawn(false);
+        assert!(drawn(true) != pressed);
+        assert!(drawn(false) == pressed);
     }
 
-    /// Both sections have the same choice; the fields, the slider and the buttons of it work
-    /// with the keyboard alone.
+    /// The fields, the slider and the buttons work with the keyboard alone.
     #[test]
     fn a_length_is_chosen_with_the_keyboard() {
-        let check = |section: &'static str| {
-            let o = Offscreen::new(1100, 1500);
-            let form = o.ui.global::<Form>();
-            show(&o.ui, 30, 0);
-            let seen = Rc::new(RefCell::new(Vec::new()));
-            let (log, ui) = (Rc::clone(&seen), o.ui.as_weak());
-            form.on_changed(move || {
-                let ui = ui.unwrap();
-                let f = ui.global::<Form>();
-                let texts = (f.get_clip_minutes(), f.get_clip_seconds());
-                let length = length::written(&texts.0, &texts.1, 30);
-                log.borrow_mut().push(format!("written {length:?}"));
-            });
-            let log = Rc::clone(&seen);
-            form.on_pick_length(move |i| log.borrow_mut().push(format!("picked {i}")));
-            let log = Rc::clone(&seen);
-            form.on_slide_length(move |v| {
-                let seconds = length::at(v as u32);
-                log.borrow_mut().push(format!("slid to {seconds}"));
-            });
-            let log = Rc::clone(&seen);
-            form.on_step_length(move |longer| log.borrow_mut().push(format!("longer {longer}")));
-            form.set_section(section.into());
-            o.ui.global::<App>().set_view("settings".into());
-            o.press_nothing();
-            for _ in 0..80 {
-                o.press("4");
-                if !seen.borrow().is_empty() {
-                    break;
-                }
-                o.press(Key::Tab);
+        let o = Offscreen::new(1100, 1500);
+        let form = o.ui.global::<Form>();
+        show(&o.ui, 30, 0);
+        let seen = Rc::new(RefCell::new(Vec::new()));
+        let (log, ui) = (Rc::clone(&seen), o.ui.as_weak());
+        form.on_changed(move || {
+            let ui = ui.unwrap();
+            let f = ui.global::<Form>();
+            let texts = (f.get_clip_minutes(), f.get_clip_seconds());
+            let length = length::written(&texts.0, &texts.1, 30);
+            log.borrow_mut().push(format!("written {length:?}"));
+        });
+        let log = Rc::clone(&seen);
+        form.on_pick_length(move |i| log.borrow_mut().push(format!("picked {i}")));
+        let log = Rc::clone(&seen);
+        form.on_slide_length(move |v| {
+            let seconds = length::at(v as u32);
+            log.borrow_mut().push(format!("slid to {seconds}"));
+        });
+        let log = Rc::clone(&seen);
+        form.on_step_length(move |longer| log.borrow_mut().push(format!("longer {longer}")));
+        form.set_section("record".into());
+        o.ui.global::<App>().set_view("settings".into());
+        o.press_nothing();
+        for _ in 0..80 {
+            o.press("4");
+            if !seen.borrow().is_empty() {
+                break;
             }
             o.press(Key::Tab);
-            o.press("9");
-            // And back, through the rest of it.
-            for key in [Key::Backtab, Key::Backtab, Key::Space, Key::Backtab] {
-                o.press(key);
-            }
-            for key in [Key::RightArrow, Key::Backtab, Key::Space] {
-                o.press(key);
-            }
-            for key in [Key::Backtab, Key::Space] {
-                o.press(key);
-            }
-            let wanted = [
-                "written Some(270)",
-                "written Some(249)",
-                "longer true",
-                "slid to 35",
-                "longer false",
-                "picked 5",
-            ];
-            assert_eq!(*seen.borrow(), wanted, "{section}");
-        };
-        // One window for a thread.
-        for section in ["record", "keys"] {
-            std::thread::spawn(move || check(section)).join().unwrap();
         }
+        o.press(Key::Tab);
+        o.press("9");
+        // And back, through the rest of it.
+        for key in [Key::Backtab, Key::Backtab, Key::Space, Key::Backtab] {
+            o.press(key);
+        }
+        for key in [Key::RightArrow, Key::Backtab, Key::Space] {
+            o.press(key);
+        }
+        for key in [Key::Backtab, Key::Space] {
+            o.press(key);
+        }
+        let wanted = [
+            "written Some(270)",
+            "written Some(249)",
+            "longer true",
+            "slid to 35",
+            "longer false",
+            "picked 5",
+        ];
+        assert_eq!(*seen.borrow(), wanted);
     }
 
     #[test]
@@ -367,7 +355,7 @@ mod tests {
         app.set_game("Counter-Strike 2: Global Offensive".into());
         app.set_recording(true);
         app.set_recording_time("1:07:05".into());
-        app.set_hotkey("Ctrl+Shift+F8".into());
+        app.set_save_key("Ctrl+Shift+F8".into());
         app.set_save_text(tr!("Save clip").into());
         app.set_save_lengths(model(menu(&clip(45, 600))));
         let saved = Rc::new(RefCell::new(None));
