@@ -5,6 +5,8 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
 
 ## [Niewydane]
 
+## [0.1.0-alpha.4]
+
 ### Dodane
 
 - Drugi ekran: obok gry nagrywa się cały monitor, okno jednego programu albo zaznaczony kawałek ekranu. Włącza się go w Ustawienia → Drugi ekran, domyślnie jest wyłączony.
@@ -25,6 +27,7 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
 - Ikony gier obok ich nazw: w filtrze, na kartach klipów, przy nagrywaniu i w ustawieniach. Pochodzą z plików gier i sklepów na tym komputerze i zostają z klipami także po odinstalowaniu gry.
   Gry ze starszych klipów program odszukuje raz w tle. Gra bez ikony ma kolorowy kafelek z pierwszą literą.
 - Ustawienia → Gry i wybór dla gry w Drugim ekranie pokazują nazwę gry, a nie tylko nazwę pliku.
+- Własna długość klipu obok gotowych wartości. Pamięć na ostatnie minuty dopasowuje się sama, a ustawienia pokazują, ile zajmie. Z menu można zapisać jeden klip innej długości.
 - Ustawienia → Dźwięk: muzyka, przeglądarki i inne programy osobno, razem albo wcale, z wyjątkami dla wybranych programów.
 
 ### Zmienione
