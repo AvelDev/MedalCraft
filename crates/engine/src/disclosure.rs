@@ -81,6 +81,8 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
         ("ui.save_sound_volume", v(u.save_sound_volume)),
         ("ui.overlay", v(u.overlay)),
         ("ui.overlay_place", v(u.overlay_place)),
+        ("ui.editor_save", v(u.editor_save)),
+        ("ui.confirm_overwrite", v(u.confirm_overwrite)),
         // Never the text from the file: anything could be written there.
         ("ui.language", v(LANGUAGES[u.language_index()])),
     ];

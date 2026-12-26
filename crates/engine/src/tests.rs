@@ -432,6 +432,8 @@ struct EditorControl {
     stopped: Arc<AtomicUsize>,
     /// Errors for the next of them.
     errors: Arc<Mutex<Vec<Error>>>,
+    /// New versions of clips are not ready before this is unset.
+    waits: Arc<AtomicBool>,
     /// The game (false) or the second picture (true) does not get below a limit.
     too_long: Arc<Mutex<Option<bool>>>,
     /// Does the work for real.
@@ -482,6 +484,28 @@ impl ClipEditor for CopyEditor {
             tracks: vec![TrackId::VIDEO],
             ..Clip::default()
         })
+    }
+    async fn remake(
+        &self,
+        source: PathBuf,
+        edit: ClipEdit,
+        destination: PathBuf,
+        progress: medalcraft_core::edit::RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<Clip> {
+        while self.0.waits.load(Ordering::SeqCst) {
+            if cancel.is_cancelled() {
+                std::fs::write(&destination, "half")?;
+                return Err(Error::Cancelled);
+            }
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        let made = self.render(source, edit, destination, progress, cancel);
+        let made = made.await?;
+        match self.0.errors.lock().unwrap().pop() {
+            Some(e) => Err(e),
+            None => Ok(made),
+        }
     }
     async fn shrink(
         &self,
@@ -3347,5 +3371,179 @@ async fn a_clip_waiting_for_its_sound_keeps_its_second_picture_when_the_length_c
     assert!(matches!(e, EngineEvent::ClipSaved { clip, short: false }
         if (2000..2300).contains(&clip.duration_ms)));
     assert_eq!(h.handle.status().settings.clips.clip_seconds, 1);
+    finish(h).await;
+}
+
+async fn overwritten(events: &mut broadcast::Receiver<EngineEvent>) -> EngineEvent {
+    let is = |e: &EngineEvent| {
+        matches!(
+            e,
+            EngineEvent::Overwritten { .. } | EngineEvent::OverwriteFailed { .. }
+        )
+    };
+    next_event(events, is).await
+}
+
+fn part_of_clip(start_ms: u64, end_ms: u64) -> ClipEdit {
+    ClipEdit {
+        start_ms,
+        end_ms,
+        ..ClipEdit::default()
+    }
+}
+
+/// Work files that nobody needs any more.
+fn left_of_work(h: &Harness) -> usize {
+    let folder = h.dir.path().join(".medalcraft").join("smaller");
+    std::fs::read_dir(folder).map_or(0, Iterator::count)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn an_edited_clip_takes_the_place_of_its_original() {
+    let h = harness(always());
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "buffer", |s| {
+        s.buffered > Duration::from_millis(300)
+    })
+    .await;
+    let send = |c: Command| {
+        let handle = h.handle.clone();
+        async move { handle.send(c).await.unwrap() }
+    };
+    send(Command::SaveClip { seconds: None }).await;
+    let clip = saved(&mut events).await;
+    let before = std::fs::read_to_string(&clip.path).unwrap();
+    let id = clip.id.clone();
+    // It is open in the editor and has a draft.
+    send(Command::HoldClip(Some(id.clone()))).await;
+    for patch in [
+        ClipPatch::Favorite(true),
+        ClipPatch::Draft(Some(part_of_clip(5, 700))),
+    ] {
+        let ids = vec![id.clone()];
+        send(Command::PatchClips { ids, patch }).await;
+    }
+
+    h.editor.waits.store(true, Ordering::SeqCst);
+    let overwrite = || Command::Overwrite(vec![(id.clone(), part_of_clip(5, 700))]);
+    send(overwrite()).await;
+    wait_for(&h.handle, "the work", |s| {
+        s.renders.len() == 1 && s.making == 1
+    })
+    .await;
+    assert_eq!(std::fs::read_to_string(&clip.path).unwrap(), before);
+    // Nothing else may touch the file now.
+    send(Command::TrashClips(vec![id.clone()])).await;
+    send(overwrite()).await;
+    match overwritten(&mut events).await {
+        EngineEvent::OverwriteFailed { why: Some(why), .. } => {
+            assert!(why.contains("being prepared"), "{why}");
+        }
+        other => panic!("{other:?}"),
+    }
+    h.editor.waits.store(false, Ordering::SeqCst);
+    let EngineEvent::Overwritten { ids, clips } = overwritten(&mut events).await else {
+        panic!("not overwritten");
+    };
+    assert_eq!((&ids[..], clips.len()), (&[id.clone()][..], 1));
+    let s = wait_for(&h.handle, "the new version", |s| s.renders.is_empty()).await;
+    assert_eq!((s.clips.len(), s.trash.len(), s.making), (1, 1, 0));
+    let now = &s.clips[0];
+    assert_eq!(now, &clips[0]);
+    assert_eq!(
+        (&now.id, &now.title, now.duration_ms),
+        (&id, &clip.title, 695)
+    );
+    assert!(now.favorite && now.draft.is_none() && now.edit.is_none());
+    assert_eq!(std::fs::read_to_string(&now.path).unwrap(), "5-700");
+    assert_eq!(std::fs::read_to_string(&s.trash[0].path).unwrap(), before);
+    assert_eq!(left_of_work(&h), 0);
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_original_stays_when_the_new_version_fails() {
+    let mut settings = always();
+    settings.cloud.enabled = true;
+    settings.cloud.client_id = SLOW.into();
+    let h = harness(settings);
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "buffer", |s| {
+        s.buffered > Duration::from_millis(300) && s.cloud.available
+    })
+    .await;
+    let send = |c: Command| {
+        let handle = h.handle.clone();
+        async move { handle.send(c).await.unwrap() }
+    };
+    send(Command::SaveClip { seconds: None }).await;
+    let clip = saved(&mut events).await;
+    let before = std::fs::read(&clip.path).unwrap();
+    let id = clip.id.clone();
+    let overwrite = || Command::Overwrite(vec![(id.clone(), part_of_clip(5, 700))]);
+    let same = |what: &str| {
+        let s = h.handle.status();
+        assert_eq!((s.clips.len(), s.trash.len()), (1, 0), "{what}");
+        assert_eq!(std::fs::read(&clip.path).unwrap(), before, "{what}");
+        assert_eq!(left_of_work(&h), 0, "{what}");
+        assert!(s.renders.is_empty(), "{what}");
+    };
+    let reason = |e| match e {
+        EngineEvent::OverwriteFailed { why, .. } => why,
+        other => panic!("{other:?}"),
+    };
+
+    // The encoder, the check, or a disk that got full on the way.
+    let full = Error::Io(std::io::Error::other("full"));
+    for e in [Error::format("the new file is not the same clip"), full] {
+        let wanted = e.to_string();
+        h.editor.errors.lock().unwrap().push(e);
+        send(overwrite()).await;
+        assert_eq!(reason(overwritten(&mut events).await), Some(wanted.clone()));
+        wait_for(&h.handle, "the end", |s| s.renders.is_empty()).await;
+        same(&wanted);
+    }
+
+    // Too little space is known before the work.
+    h.free.store(1 << 20, Ordering::SeqCst);
+    send(overwrite()).await;
+    let why = reason(overwritten(&mut events).await).unwrap();
+    assert!(why.contains("(os error"), "{why}");
+    h.free.store(100 << 30, Ordering::SeqCst);
+    same("no space");
+
+    // The user changed their mind in the middle.
+    h.editor.waits.store(true, Ordering::SeqCst);
+    send(overwrite()).await;
+    wait_for(&h.handle, "the work", |s| s.renders.len() == 1).await;
+    send(Command::CancelTransfer(id.clone())).await;
+    assert_eq!(reason(overwritten(&mut events).await), None);
+    h.editor.waits.store(false, Ordering::SeqCst);
+    wait_for(&h.handle, "the end", |s| s.renders.is_empty()).await;
+    same("cancelled");
+
+    // A player that does not let go.
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        let mut open = std::fs::OpenOptions::new();
+        let held = open.read(true).share_mode(1).open(&clip.path).unwrap();
+        send(overwrite()).await;
+        let why = reason(overwritten(&mut events).await).unwrap();
+        assert!(why.contains("(os error"), "{why}");
+        drop(held);
+        wait_for(&h.handle, "the end", |s| s.renders.is_empty()).await;
+        same("open in a player");
+    }
+
+    // The queue of uploads points to this file.
+    send(Command::UploadClip(id.clone())).await;
+    wait_for(&h.handle, "uploading", |s| {
+        s.cloud.uploads.iter().any(|u| u.is_active())
+    })
+    .await;
+    send(overwrite()).await;
+    assert!(reason(overwritten(&mut events).await).is_some());
+    same("being uploaded");
     finish(h).await;
 }

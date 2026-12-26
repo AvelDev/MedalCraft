@@ -34,6 +34,7 @@ use tokio_util::sync::CancellationToken;
 mod compose;
 pub mod fit;
 mod gif;
+mod remake;
 mod shrink;
 
 /// Without a sign of life for this long a render has stopped. Moving the index to the start of
@@ -901,6 +902,30 @@ impl ClipEditor for FfmpegClipEditor {
         })
         .await
         .map_err(|e| Error::backend(e.to_string()))?
+    }
+
+    async fn remake(
+        &self,
+        source: PathBuf,
+        edit: ClipEdit,
+        destination: PathBuf,
+        progress: RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<Clip> {
+        let part = remake::part(&progress, 0.0, 0.9);
+        let made = self
+            .render(source, edit, destination.clone(), part, cancel.clone())
+            .await?;
+        let ffmpeg = self.ffmpeg.clone();
+        let checked = tokio::task::spawn_blocking(move || {
+            let part = remake::part(&progress, 0.9, 1.0);
+            remake::check(&ffmpeg, made, &part, &cancel)
+        });
+        let checked = checked.await.map_err(|e| Error::backend(e.to_string()))?;
+        if checked.is_err() {
+            let _ = std::fs::remove_file(&destination);
+        }
+        checked
     }
 
     async fn frame(

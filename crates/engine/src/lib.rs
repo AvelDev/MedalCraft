@@ -8,6 +8,7 @@ pub mod disclosure;
 mod jobs;
 mod journal;
 mod library;
+mod overwrite;
 pub mod policy;
 mod recording;
 mod saving;
@@ -129,6 +130,9 @@ pub enum Command {
         id: String,
         edit: Box<ClipEdit>,
     },
+    /// Put the edited version in the place of the original, which goes to the trash. One file,
+    /// or both files of a clip. Answered with `EngineEvent::Overwritten` or `OverwriteFailed`.
+    Overwrite(Vec<(String, ClipEdit)>),
     /// Ask for the finished file of a clip; answered with `EngineEvent::FileReady`.
     PrepareFile(String),
     /// Both files of a clip with a second picture (`EngineEvent::BothReady`).
@@ -238,6 +242,16 @@ pub enum EngineEvent {
     RecordingFailed(String),
     ClipImported(ClipRecord),
     CopySaved(ClipRecord),
+    /// These files are the edited versions now. A file that was not an MP4 has a new id.
+    Overwritten {
+        ids: Vec<String>,
+        clips: Vec<ClipRecord>,
+    },
+    /// The originals are as they were. No reason when the user cancelled the work.
+    OverwriteFailed {
+        ids: Vec<String>,
+        why: Option<String>,
+    },
     FileReady {
         clip_id: String,
         path: PathBuf,
@@ -796,6 +810,7 @@ impl Engine {
             }
             Command::ImportClips(paths) => self.import(paths),
             Command::SaveCopy { id, edit } => self.save_copy(&id, *edit),
+            Command::Overwrite(files) => self.overwrite(files).await,
             Command::PrepareFile(id) => self.prepare(&id, Purpose::File),
             Command::PrepareBoth { id, megabytes } => self.prepare_both(&id, megabytes),
             Command::PrepareFilm {

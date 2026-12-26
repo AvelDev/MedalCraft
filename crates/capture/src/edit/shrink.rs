@@ -52,7 +52,7 @@ pub(super) fn render(
 }
 
 /// Decodes everything; the first error ends it.
-fn read_back(
+pub(super) fn read_back(
     ffmpeg: &Ffmpeg,
     file: &Path,
     progress: &RenderProgress,

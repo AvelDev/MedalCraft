@@ -283,7 +283,9 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                 | EngineEvent::FilmReady { .. }
                 | EngineEvent::LinkReady { .. }
                 | EngineEvent::MarkAdded { .. }
-                | EngineEvent::NothingToMark => {}
+                | EngineEvent::NothingToMark
+                | EngineEvent::Overwritten { .. }
+                | EngineEvent::OverwriteFailed { .. } => {}
             }
         }
     });

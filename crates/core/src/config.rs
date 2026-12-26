@@ -4,7 +4,7 @@ use crate::{
     hotkey::Hotkey,
     look::Look,
     media::Codec,
-    memory::{FAR, SHORTEST_CLIP},
+    memory::{FAR, LEAST},
     programs::Category,
 };
 use serde::{Deserialize, Serialize};
@@ -776,6 +776,16 @@ pub enum CloseAction {
     Quit,
 }
 
+/// What saving in the editor does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum EditorSave {
+    /// Another clip; the original stays.
+    New,
+    /// The edited version takes the place of the original, which goes to the trash.
+    Overwrite,
+}
+
 /// Where on the screen of the game its messages appear.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -803,6 +813,9 @@ pub struct UiSettings {
     /// Short messages above the game. Recordings leave them out.
     pub overlay: bool,
     pub overlay_place: OverlayPlace,
+    pub editor_save: EditorSave,
+    /// Ask before an original is overwritten.
+    pub confirm_overwrite: bool,
     /// Code of the language of the interface, see `LANGUAGES`. Any other text means English.
     pub language: String,
 }
@@ -834,6 +847,8 @@ impl Default for UiSettings {
             save_sound_volume: 60,
             overlay: true,
             overlay_place: OverlayPlace::TopRight,
+            editor_save: EditorSave::New,
+            confirm_overwrite: true,
             language: LANGUAGES[0].into(),
         }
     }
@@ -903,7 +918,7 @@ impl Settings {
     /// How far back a clip can reach. Never less than the few seconds of the first test clip.
     pub fn reach_seconds(&self) -> u32 {
         let longest = self.replay.duration_seconds.max(self.clips.clip_seconds);
-        longest.max(SHORTEST_CLIP)
+        longest.max(LEAST)
     }
 
     /// Reject values that would make the pipeline misbehave instead of clamping silently.
@@ -951,7 +966,7 @@ impl Settings {
         self.second.validate()?;
         // An explicit `encoder = "software"` is allowed; the flag only governs automatic fallback.
         let r = &self.replay;
-        if r.duration_seconds != 0 && !(SHORTEST_CLIP..=FAR).contains(&r.duration_seconds) {
+        if r.duration_seconds != 0 && !(LEAST..=FAR).contains(&r.duration_seconds) {
             return Err(Error::config(
                 "replay.duration_seconds must be 0 (as the clip) or in 5..=3600",
             ));

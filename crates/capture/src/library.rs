@@ -10,7 +10,7 @@ use medalcraft_core::{
     edit::ClipEdit,
     library::{
         ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord, DiskSpace, FileStamp, Pair,
-        join_pairs,
+        Remade, join_pairs,
     },
     media::{Clip, Sound},
     programs::Program,
@@ -24,6 +24,8 @@ use std::{
     sync::{Mutex, MutexGuard, PoisonError},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
+
+mod overwrite;
 
 const META_DIR: &str = ".medalcraft";
 const CLIP_EXTENSIONS: [&str; 5] = ["mp4", "mkv", "ts", "webm", "mov"];
@@ -689,6 +691,21 @@ impl FsClipLibrary {
         }
     }
 
+    /// As good as it can be: a clip without a picture is still a clip.
+    async fn thumbnail(&self, id: &str, clip: &Path, duration: Duration) {
+        let Some(ffmpeg) = self.ffmpeg.clone() else {
+            return;
+        };
+        let (path, thumb) = (clip.to_path_buf(), self.thumb_path(id));
+        let result = tokio::task::spawn_blocking(move || {
+            Self::make_thumbnail(&ffmpeg, &path, &thumb, duration)
+        })
+        .await;
+        if let Ok(Err(e)) | Err(e) = result.map_err(|e| Error::backend(e.to_string())) {
+            tracing::warn!(error = %e, "thumbnail not created");
+        }
+    }
+
     fn make_thumbnail(
         ffmpeg: &Ffmpeg,
         clip: &Path,
@@ -1112,16 +1129,7 @@ impl ClipLibrary for FsClipLibrary {
             }
             tracing::warn!(error = %e, "metadata not saved");
         }
-        if let Some(ffmpeg) = self.ffmpeg.clone() {
-            let (path, thumb, duration) = (clip.path.clone(), self.thumb_path(&id), clip.duration);
-            let result = tokio::task::spawn_blocking(move || {
-                Self::make_thumbnail(&ffmpeg, &path, &thumb, duration)
-            })
-            .await;
-            if let Ok(Err(e)) | Err(e) = result.map_err(|e| Error::backend(e.to_string())) {
-                tracing::warn!(error = %e, "thumbnail not created");
-            }
-        }
+        self.thumbnail(&id, &clip.path, clip.duration).await;
         self.record(id, clip.path.clone())
     }
 
@@ -1289,6 +1297,22 @@ impl ClipLibrary for FsClipLibrary {
         Ok(())
     }
 
+    fn remade_path(&self, id: &str) -> PathBuf {
+        let folder = self.root.join(META_DIR).join(SMALLER);
+        folder
+            .join(format!("edited {}", Self::key(id)))
+            .with_added_extension("mp4")
+    }
+
+    async fn overwrite(&self, files: &[Remade]) -> Result<Vec<ClipRecord>> {
+        let made = self.take_places(files)?;
+        for (remade, (id, path)) in files.iter().zip(&made) {
+            self.thumbnail(id, path, remade.clip.duration).await;
+        }
+        let records = made.into_iter().map(|(id, path)| self.record(id, path));
+        records.collect()
+    }
+
     async fn trash(&self, id: &str) -> Result<()> {
         let other = self.other_file(id);
         // The other one first: when a player holds it, nothing has happened yet.
@@ -1442,7 +1466,7 @@ mod tests {
     }
 
     /// A clip in the library, as the muxer would leave it.
-    async fn put(lib: &FsClipLibrary, game: &str, content: &str) -> ClipRecord {
+    pub(super) async fn put(lib: &FsClipLibrary, game: &str, content: &str) -> ClipRecord {
         let metadata = ClipMetadata {
             game: Some(game.into()),
             created_unix_ms: 1_700_000_000_000,
@@ -1460,7 +1484,7 @@ mod tests {
     }
 
     /// Two files recorded together, the way the engine adds them.
-    async fn put_pair(lib: &FsClipLibrary) -> ClipRecord {
+    pub(super) async fn put_pair(lib: &FsClipLibrary) -> ClipRecord {
         for second in [false, true] {
             let metadata = ClipMetadata {
                 game: Some("Gra".into()),

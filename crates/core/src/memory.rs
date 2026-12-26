@@ -6,10 +6,12 @@ use crate::{
     programs::PROGRAM_TRACKS,
 };
 
-/// Lengths offered to the user, in seconds. A longer moment is a job for a long recording: it
-/// goes straight to the disk and takes no memory. Files with settings may have up to `FAR`.
-pub const SHORTEST_CLIP: u32 = 5;
-pub const LONGEST_CLIP: u32 = 20 * 60;
+/// Lengths of a clip, in seconds; see `length`. A longer moment is a job for a long recording:
+/// it goes straight to the disk and takes no memory.
+pub const SHORTEST_CLIP: u32 = 1;
+pub const LONGEST_CLIP: u32 = FAR;
+/// The memory never reaches less far than this.
+pub const LEAST: u32 = 5;
 /// How far back the memory may ever reach.
 pub const FAR: u32 = 3600;
 /// The second picture is kept longer, for clips that wait for their sound.
@@ -274,7 +276,7 @@ mod tests {
     fn a_length_the_computer_cannot_keep_is_refused() {
         let (small, old) = (Some(4 * GB), clip(30));
         let longest = longest(&old, small);
-        assert!((120..LONGEST_CLIP).contains(&longest), "{longest}");
+        assert!((120..1200).contains(&longest), "{longest}");
         assert!(!is_too_much(&clip(longest), &old, small));
         assert!(is_too_much(&clip(longest + 1), &old, small));
         // Whoever has it from an older version can still change other things and shorten it.
@@ -284,6 +286,6 @@ mod tests {
         let mut better = clip(longest);
         better.capture.bitrate *= 2;
         assert!(is_too_much(&better, &clip(longest), small));
-        assert!(!is_too_much(&clip(LONGEST_CLIP), &old, Some(32 * GB)));
+        assert!(!is_too_much(&clip(1200), &old, Some(32 * GB)));
     }
 }

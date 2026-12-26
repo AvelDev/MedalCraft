@@ -119,6 +119,8 @@ save_sound = true            # short sound after a clip is saved, another after 
 save_sound_volume = 60       # 0-100
 overlay = true               # short messages above the game, left out of recordings (Windows)
 overlay_place = "top-right"  # "top-left" | "top" | "top-right" | "bottom-left" | "bottom" | "bottom-right"
+editor_save = "new"          # saving in the editor: "new" (another clip) | "overwrite" (the original goes to the trash)
+confirm_overwrite = true     # ask before an original is overwritten
 # ar | bg | de | el | en | es | fil | fr | id | it | ja | ko | nl | pl | pt-BR | ro | ru | th | tr | vi | zh-Hans | zh-Hant
 language = "en"              # of the window, the tray, the overlay and the notifications; anything unknown = English
 

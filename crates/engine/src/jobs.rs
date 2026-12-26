@@ -62,6 +62,11 @@ pub(crate) enum Job {
         source: String,
         result: Result<ClipRecord>,
     },
+    /// Edited versions in the place of these files.
+    Overwritten {
+        ids: Vec<String>,
+        result: Result<Vec<ClipRecord>>,
+    },
     Prepared {
         clip_id: String,
         purpose: Purpose,
@@ -158,15 +163,27 @@ impl Engine {
     }
 
     fn track_render(&mut self, clip: &ClipRecord) -> (RenderProgress, CancellationToken) {
+        self.track_renders(&[clip])
+    }
+
+    /// One work on a few files: they have the same progress and end together.
+    pub(crate) fn track_renders(
+        &mut self,
+        clips: &[&ClipRecord],
+    ) -> (RenderProgress, CancellationToken) {
         let percent = Arc::new(AtomicU32::new(0));
         let cancel = self.shutdown.child_token();
-        self.renders.push(Render {
+        self.renders.extend(clips.iter().map(|clip| Render {
             clip_id: clip.id.clone(),
             title: clip.title.clone(),
             percent: Arc::clone(&percent),
             cancel: cancel.clone(),
-        });
+        }));
         (percent_of(&percent), cancel)
+    }
+
+    pub(crate) fn forget_renders(&mut self, ids: &[String]) {
+        self.renders.retain(|r| !ids.contains(&r.clip_id));
     }
 
     pub(crate) fn cancel_renders(&mut self, id: &str) {
@@ -571,7 +588,10 @@ impl Engine {
     }
 
     pub(crate) async fn on_job(&mut self, job: Job) {
-        if matches!(job, Job::Imported { .. } | Job::Copied { .. }) {
+        if matches!(
+            job,
+            Job::Imported { .. } | Job::Copied { .. } | Job::Overwritten { .. }
+        ) {
             self.status.making = self.status.making.saturating_sub(1);
         }
         match job {
@@ -598,6 +618,7 @@ impl Engine {
                     Err(e) => self.warn(format!("cannot save the copy: {e}")),
                 }
             }
+            Job::Overwritten { ids, result } => self.on_overwritten(ids, result).await,
             Job::Prepared {
                 clip_id,
                 purpose,
