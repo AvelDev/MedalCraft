@@ -14,6 +14,7 @@ mod saving;
 mod screen;
 mod second;
 mod shrink;
+pub mod skins;
 pub mod storage;
 pub mod uploads;
 

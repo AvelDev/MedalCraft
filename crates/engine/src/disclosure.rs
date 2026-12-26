@@ -106,6 +106,8 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
             ("audio.programs.own", count(programs.own.len())),
         ]);
     }
+    // Never a name of a skin or of a font.
+    all.extend(s.look.disclosed());
     if *second != SecondSettings::default() {
         let choice = &second.choice;
         all.extend([
@@ -226,7 +228,11 @@ pub fn changes(old: &Settings, new: &Settings) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use medalcraft_core::config::SecondChoice;
+    use medalcraft_core::{
+        config::SecondChoice,
+        look::{Density, Events, Hemisphere, IconSet, Mode, Own, Palette, Skin},
+        season::Event,
+    };
 
     /// Fields that never go into a report.
     const PRIVATE: [&str; 7] = [
@@ -258,6 +264,39 @@ mod tests {
         s.second.choice.monitor = tajne();
         s.second.choice.program = tajne();
         s.second.set_game("Tajne", Some(SecondChoice::default()));
+        // With every key of the look in the file
+        let color = Some(medalcraft_core::color::Rgb(0x123456));
+        let own = Own {
+            background: color,
+            panel: color,
+            text: color,
+        };
+        let skin = Skin {
+            mode: Mode::System,
+            palette: Palette::Ocean,
+            accent: color,
+            dark: own,
+            light: own,
+            font: "system:Tajne".into(),
+            text_size: 120,
+            side_bar: 80,
+            playback_bar: 6,
+            timeline: 120,
+            rounding: 50,
+            density: Density::Roomy,
+            icons: IconSet::Thin,
+        };
+        s.look.keep("Tajne", skin.clone());
+        s.look.skin = skin;
+        s.look.events = Events {
+            theme: Some(Event::Winter),
+            for_season: true,
+            auto: true,
+            offer: false,
+            motion: false,
+            hemisphere: Hemisphere::South,
+            asked: vec![tajne()],
+        };
         s
     }
 

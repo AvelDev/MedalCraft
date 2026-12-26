@@ -2,6 +2,7 @@
 use crate::{
     Error, Result,
     hotkey::Hotkey,
+    look::Look,
     media::Codec,
     memory::{FAR, SHORTEST_CLIP},
     programs::Category,
@@ -29,6 +30,9 @@ pub struct Settings {
     pub community: CommunitySettings,
     pub ffmpeg: FfmpegSettings,
     pub ui: UiSettings,
+    /// Out of the file until something is changed.
+    #[serde(skip_serializing_if = "Look::is_default")]
+    pub look: Look,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
