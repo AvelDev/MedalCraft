@@ -111,6 +111,8 @@ Robi to `python scripts/trial-second-screen.py --yes`, około 7 minut. Pokazuje 
 Bez `--yes` sprawdza same ustawienia i niczego nie pokazuje. Opis kroków jest na początku pliku. `--part sizes` sprawdza pytanie o rozmiar, zapamiętany limit i zmniejszanie nowych klipów na pulpicie, którego nikt nie widzi, ale też uruchamia program.
 
 Wygląd i klawisze okna da się sprawdzić bez uruchamiania programu: `gui/offscreen.rs` rysuje je w pamięci, bez okna, karty graficznej i schowka.
+`MEDALCRAFT_TEST_LENGTH=<sekundy>` wydłuża klip w `cargo test -p medalcraft-runtime --test length_e2e`; bez niego ma 12 s. Ta próba nie rejestruje skrótów.
+
 Z `MEDALCRAFT_TEST_PICTURES=<folder>` testy zapisują tam obrazy PNG do obejrzenia: `cargo test -p medalcraft-desktop --features gui gui::fit`.
 
 Rozdzielanie prawdziwych programów sprawdza `cargo build -p medalcraft-platform --features windows-native --example trial_programs`, a potem

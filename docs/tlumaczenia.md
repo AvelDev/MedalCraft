@@ -1,6 +1,6 @@
 # Tłumaczenia
 
-Angielski jest językiem źródłowym i domyślnym. Polski jest pełny (1141 tekstów). Pozostałe języki mają najważniejsze teksty (582), a reszta pokazuje się po angielsku.
+Angielski jest językiem źródłowym i domyślnym. Polski jest pełny (1157 tekstów). Pozostałe języki mają najważniejsze teksty (599), a reszta pokazuje się po angielsku.
 Jak dodać tekst albo język: [development.md](development.md#teksty-i-języki).
 
 ## Zasady
@@ -9,7 +9,8 @@ Jak dodać tekst albo język: [development.md](development.md#teksty-i-języki).
 - „MedalCraft”, „FFmpeg”, „GIF”, nazwy klawiszy i kodeków zostają bez zmian, także „Ctrl” po niemiecku i „Esc” po francusku: tak samo pokazuje je pole skrótu.
 - Parametry (`{}`, `{game}`) muszą być te same co w źródle, kolejność może być inna.
 - „Long recording” to nagranie włączane i wyłączane ręcznie, w odróżnieniu od klipu. „Crop” to kadr, a „Shorten” to skrócenie w czasie: to dwa różne słowa.
-- „Buffer” na górnym pasku to długość, jaką program trzyma w pamięci.
+- „Buffer” na górnym pasku to długość, jaką program trzyma w pamięci. W ustawieniach nie ma tego słowa: jest „Keep in memory”.
+- `{time}` to gotowa długość ze skrótami („1 min 30 s”), więc zdanie musi pasować do każdej liczby i nie może doklejać do niej końcówek.
 - Tekst na przycisku ma być krótki: miejsca jest niewiele więcej niż po angielsku.
 
 ## Słownik

@@ -55,7 +55,7 @@ Odznaka z wcięciem u góry, które czyta się jako literę M, a w środku trój
   72        272        reszta
 ```
 
-**Komponenty:** stan nagrywania z menu (zatrzymaj, gra, ustawienia), przycisk klipu z linią zapełnienia bufora, długie nagranie z licznikiem, wyszukiwarka klipów, osób i gier (`Ctrl+K`), powiadomienia, powiadomienie o zapisie z akcjami „Przytnij” i „Kopiuj link”.
+**Komponenty:** stan nagrywania z menu (zatrzymaj, gra, ustawienia), przycisk klipu z linią zapełnienia bufora i strzałką do zapisu klipu innej długości, długie nagranie z licznikiem, wyszukiwarka klipów, osób i gier (`Ctrl+K`), powiadomienia, powiadomienie o zapisie z akcjami „Przytnij” i „Kopiuj link”.
 
 **Stany:** nagrywa, czeka na grę (przycisk klipu wyłączony), bufor się zapełnia, zapisano. Poniżej 1100 px panel chowa się pod przycisk. Najmniejsze okno: 960×620.
 
@@ -182,7 +182,7 @@ Panel: Nagrywanie     │ Nagrywanie
        Audio          │ Tryb                 [Gdy działa gra|Zawsze|Ręcznie]
        Skróty         │ Rozdzielczość        [720p|1080p|1440p|4K]
        Magazyn        │ Klatki na sekundę    [30|60|120]
-       Wygląd         │ Długość bufora       ──●────  2:00
+       Wygląd         │ Długość klipu        [30 s        ▾]
        Konto          │ …
        Google Drive   │ ┌ Masz niezapisane zmiany   [Cofnij] [Zapisz] ┐
        Diagnostyka    │ └─────────────────────────────────────────────┘
@@ -190,7 +190,7 @@ Panel: Nagrywanie     │ Nagrywanie
 
 **Komponenty:** przełącznik segmentowy, lista, suwak z wartością, włącznik, pole skrótu nasłuchujące klawiszy, test mikrofonu, wybór pozycji nakładki na podglądzie ekranu, pasek zapisu.
 
-**Stany:** zmiany niezapisane, zapisane, nasłuchiwanie skrótu, konflikt skrótów, brak skrótu, uszkodzony plik konfiguracji. Przy długości bufora widać szacowane zużycie pamięci.
+**Stany:** zmiany niezapisane, zapisane, nasłuchiwanie skrótu, konflikt skrótów, brak skrótu, uszkodzony plik konfiguracji. Pod długością klipu widać, ile pamięci zajmą ostatnie chwile; żółty tekst ostrzega, że to dużo jak na ten komputer. Zły wpis długości jest wyjaśniony od razu pod polami i nie da się go zapisać.
 
 Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te funkcje dzisiaj.
 

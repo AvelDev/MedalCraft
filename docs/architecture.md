@@ -44,6 +44,12 @@ utraconych ramek, opóźnienia, długości kolejek i szacunkowy koszt kopii.
 Replay przechowuje skompresowane GOP-y oraz powiązane pakiety audio w granicach
 czasu i bajtów. Zapis zaczyna się od klatki kluczowej, zachowuje extradata kodeków
 oraz poprawne PTS/DTS, rebazuje znaczniki do nowego kontenera i wyrównuje audio.
+Sięga tak daleko, jak dłuższa z dwóch wartości: `clips.clip_seconds` i `replay.duration_seconds` (`Settings::reach_seconds`). Dłuższy klip
+wydłuża więc bufor sam, a krótszy nie zmienia tego, co ktoś wybrał świadomie. Limit bajtów liczy `core/src/memory.rs`: przepływność obrazu
+razy 1,5 (tyle koder może dać przy trudnym obrazie), wszystkie ścieżki dźwięku i części między klatkami kluczowymi, osobno dla obu obrazów, razem najwyżej 1/3
+pamięci komputera. Domyślne `max_bytes` znaczy „dobierz sam”, każda inna wartość to twardy limit z pliku (najwyżej połowa pamięci).
+Zmiana długości w trakcie nagrywania tylko przestawia granice (`Engine::fit_buffers`): koder działa dalej, a to, co już jest w buforze, zostaje.
+Bufor drugiego obrazu nie maleje, dopóki jakiś klip czeka na dźwięk. `EngineEvent::ClipSaved` mówi w `short`, że w pamięci było mniej, niż chciano.
 Snapshot przypina segmenty; limit obejmuje też przypięte dane. Gdy nie ma budżetu,
 zapis należy odrzucić lub ograniczyć liczbę równoległych snapshotów. Muxer pisze
 plik tymczasowy obok docelowego (`.nazwa.partial`), utrwala go na dysku i dopiero wtedy zmienia mu nazwę.

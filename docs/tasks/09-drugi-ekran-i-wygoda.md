@@ -157,8 +157,32 @@ Bez uruchamiania aplikacji i gier: zmyślone sklepy, pliki i ikony, okno rysowan
 
 ## 9.5 Własna długość klipu
 
-- [ ] Dowolna długość obok gotowych wartości, z jasnym zakresem i sprawdzaniem wpisu.
-- [ ] Bufor sam wystarcza na wybraną długość, a ustawienia pokazują, ile pamięci to zajmie.
+- [x] Dowolna długość obok gotowych wartości, z jasnym zakresem i sprawdzaniem wpisu.
+- [x] Bufor sam wystarcza na wybraną długość, a ustawienia pokazują, ile pamięci to zajmie.
+
+**Decyzje w trakcie** (łatwe do zmiany)
+
+- Własna długość to minuty i sekundy, od 5 s do 20 min. Klip czeka w pamięci, więc na więcej jest długie nagranie, które idzie prosto na dysk. Plik ustawień przyjmuje od 1 s do 60 min.
+- Dawny „Bufor” to teraz „Trzymaj w pamięci”: najmniej tyle zostaje w pamięci, a dłuższy klip sam to wydłuża. Można wybrać „Tyle, ile klip”.
+- Ostatnie chwile dostają najwyżej 1/3 pamięci komputera. Ostrzeżenie jest od 1/8, a zmiany, która się nie mieści, nie da się zapisać.
+- Domyślne `max_bytes` (256 i 128 MiB) znaczy „tyle, ile trzeba”. Dotąd ucinało po cichu klipy dłuższe niż około 2 minuty. Własny limit z pliku zostaje, dopóki ktoś nie wybierze więcej, niż się w nim mieści.
+- Jeden klip innej długości zapisuje strzałka obok „Zapisz klip”. W zasobniku tego wyboru nie ma.
+- Plik ustawień z klipem dłuższym niż `replay.duration_seconds` nie wczyta się w wersjach do 0.1.0-alpha.3.
+
+**Próby, które czekają** (za zgodą osoby przy komputerze):
+
+- [ ] Ręcznie: zmiana długości podczas prawdziwej gry, z drugim ekranem i osobnym dźwiękiem programów; klip kilkunastominutowy.
+- [ ] Ręcznie: pamięć programu w Menedżerze zadań przy klipie 5 i 10 min, porównana z podaną w ustawieniach.
+- [ ] Ręcznie: czytnik ekranu na polach minut i sekund i na menu obok „Zapisz klip”; napis nakładki z długością w grze.
+
+**Wyniki (26.12.2026)**
+
+Bez uruchamiania aplikacji, skrótów, ekranu, dźwięku i karty graficznej: obraz testowy, koder na procesorze, okno rysowane w pamięci.
+
+- Prawdziwy FFmpeg, dwa obrazy, długość zmieniona z 6 s w trakcie nagrywania: przy 12 s oba pliki mają 12,01 s, przy 245 s oba mają 245,5 s. Czekanie było krótsze o to, co już było w pamięci (6,0 i 239,5 s), nagranie się nie przerwało.
+- Bufor z limitem policzonym dla 20 minut trzyma całe 20 minut także wtedy, gdy koder stale daje półtora raza więcej, niż mu kazano.
+- Domyślne ustawienia (2 min, 16 Mb/s, do 12 ścieżek) to około 268 MB. To wynik obliczeń, nie pomiar pamięci programu.
+- Obejrzane: ustawienia z własną długością, błędem i ostrzeżeniem po angielsku, polsku, niemiecku, japońsku i arabsku oraz menu przy najmniejszym oknie. W najwęższym oknie z długą nazwą gry, długim skrótem i trwającym nagraniem nazwa i skrót kurczą się do wielokropka.
 
 ## 9.6 Wygląd
 
