@@ -246,7 +246,7 @@ mod tests {
         ClipEdit {
             start_ms,
             end_ms,
-            speed: speed.into(),
+            speed,
             ..ClipEdit::default()
         }
     }
