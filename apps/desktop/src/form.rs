@@ -33,6 +33,7 @@ pub struct FormValues {
     pub mark_hotkey: String,
     pub game_only_hotkey: String,
     pub second_only_hotkey: String,
+    pub overlay_hotkey: String,
     /// Those from `HOLDS` that have to be held.
     pub hold: Vec<HotkeyAction>,
     /// Place in `HOLD_TIMES`; the one after them is the file's value.
@@ -98,13 +99,14 @@ pub const TRASH_DAYS: [u32; 5] = [1, 7, 14, 30, 90];
 /// Offered lengths of a clip, in seconds.
 pub const CLIPS: [u32; 6] = [15, 30, 60, 120, 300, 600];
 /// Actions whose keys can be pressed or held in the form.
-pub const HOLDS: [HotkeyAction; 6] = [
+pub const HOLDS: [HotkeyAction; 7] = [
     HotkeyAction::SaveClip,
     HotkeyAction::ToggleRecording,
     HotkeyAction::TakeScreenshot,
     HotkeyAction::AddMark,
     HotkeyAction::SaveGame,
     HotkeyAction::SaveSecond,
+    HotkeyAction::Overlay,
 ];
 /// Offered times to hold a key, in milliseconds.
 pub const HOLD_TIMES: [u32; 6] = [300, 500, 750, 1000, 1500, 2000];
@@ -287,6 +289,7 @@ pub fn from_settings(
         mark_hotkey: s.hotkeys.mark.clone(),
         game_only_hotkey: s.hotkeys.game_only.clone(),
         second_only_hotkey: s.hotkeys.second_only.clone(),
+        overlay_hotkey: s.hotkeys.overlay.clone(),
         hold: HOLDS
             .into_iter()
             .filter(|a| s.hotkeys.hold.contains(a))
@@ -397,6 +400,7 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.hotkeys.mark = f.mark_hotkey.trim().to_owned();
     s.hotkeys.game_only = f.game_only_hotkey.trim().to_owned();
     s.hotkeys.second_only = f.second_only_hotkey.trim().to_owned();
+    s.hotkeys.overlay = f.overlay_hotkey.trim().to_owned();
     s.hotkeys.hold.retain(|a| !HOLDS.contains(a));
     s.hotkeys.hold.extend(&f.hold);
     s.hotkeys.hold_ms = pick(&HOLD_TIMES, f.hold_time, s.hotkeys.hold_ms);
@@ -514,6 +518,7 @@ mod tests {
         s.hotkeys.mark = "Alt+F3".into();
         s.hotkeys.game_only = "Alt+F4".into();
         s.hotkeys.second_only = "Alt+F5".into();
+        s.hotkeys.overlay = "Alt+F6".into();
         s.hotkeys.hold = vec![HotkeyAction::SaveClip, HotkeyAction::SaveSecond];
         s.hotkeys.hold_ms = 1500;
         s.second.save = SaveScreens::Second;

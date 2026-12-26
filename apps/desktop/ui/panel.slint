@@ -1,0 +1,562 @@
+// Quick settings above the game: everything stays at the edges, and the middle is empty, so
+// the game can be seen through it. A window of its own, without globals of the main one.
+import { ScrollView, Palette } from "std-widgets.slint";
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Txt, Icon, Press, IconBtn, Select, Seg, Switch, Slide } from "widgets.slint";
+
+export global Quick {
+    // rec | starting | saving | error | idle, as in the main window
+    in property <string> state-kind: "idle";
+    in property <string> state-text;
+    in property <string> game;
+    // Empty while nothing is recorded
+    in property <string> buffer-text;
+    in property <float> buffer-fraction;
+    in property <bool> ready: true;
+    in property <bool> capturing;
+    in property <bool> recording;
+    in property <string> recording-time;
+    in property <string> save-key;
+    in property <string> recording-key;
+    in property <string> screenshot-key;
+    in property <string> own-key;
+
+    in property <[string]> lengths;
+    in-out property <int> length;
+    in property <[string]> resolutions;
+    in-out property <int> resolution;
+    in property <[string]> rates;
+    in-out property <int> rate;
+    in-out property <float> bitrate: 16;
+    // 0 whole system, 1 game only, 2 off
+    in-out property <int> sound;
+    in-out property <bool> voice;
+    in-out property <bool> microphone;
+    in-out property <bool> second;
+    // Nothing is chosen for it yet, and nothing can be guessed.
+    in property <bool> second-ready: true;
+    in-out property <bool> save-sound;
+    // What the last change or button did
+    in property <string> note;
+    in property <bool> note-bad;
+
+    // The name of a property above that the player has changed
+    callback change(string);
+    // save | recording | screenshot | open
+    callback act(string);
+    callback close();
+}
+
+component Glass inherits Rectangle {
+    border-radius: T.r2;
+    background: T.shell.with-alpha(T.light ? 0.92 : 0.86);
+    border-width: 1px;
+    border-color: T.tx.with-alpha(0.16);
+    // A click beside the controls is not a click in the empty middle.
+    TouchArea { }
+}
+
+component Cap inherits VerticalLayout {
+    in property <string> text;
+    in property <color> ink: T.tx;
+    alignment: center;
+    horizontal-stretch: 0;
+    Rectangle {
+        height: 21 * T.u;
+        width: cap.preferred-width + 13px;
+        border-radius: T.r5;
+        background: root.ink.with-alpha(0.14);
+        cap := Txt {
+            x: 6.5px;
+            height: 100%;
+            text: root.text;
+            color: root.ink;
+            font-size: 12 * T.pt;
+            font-weight: 600;
+        }
+    }
+}
+
+component Divider inherits VerticalLayout {
+    alignment: center;
+    horizontal-stretch: 0;
+    Rectangle {
+        width: 1px;
+        height: 20 * T.u;
+        background: T.tx.with-alpha(0.16);
+    }
+}
+
+component StateLine inherits HorizontalLayout {
+    spacing: 10px;
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 0;
+        Rectangle {
+            width: 9 * T.pt;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: Quick.state-kind == "rec" || Quick.state-kind == "saving" ? T.rec : Quick.state-kind == "error" ? T.bad : Quick.state-kind == "starting" ? T.warn : T.tx3;
+        }
+    }
+    Txt {
+        text: Quick.state-text;
+        font-weight: 600;
+    }
+    if Quick.recording: Txt {
+        text: Quick.recording-time;
+        color: T.tx2;
+    }
+}
+
+component BufferLine inherits HorizontalLayout {
+    spacing: 10px;
+    Txt {
+        text: @tr("Buffer: {}", Quick.buffer-text);
+        color: T.tx2;
+        font-size: 13 * T.pt;
+    }
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 0;
+        Rectangle {
+            width: 84 * T.pt;
+            height: 4px;
+            border-radius: T.pill(self.height);
+            background: T.tx.with-alpha(0.18);
+            Rectangle {
+                x: 0;
+                width: parent.width * clamp(Quick.buffer-fraction, 0, 1);
+                border-radius: parent.border-radius;
+                background: T.focus;
+            }
+        }
+    }
+}
+
+component GameLine inherits HorizontalLayout {
+    spacing: 8px;
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 0;
+        Icon { source: Icons.gamepad-2; }
+    }
+    Txt {
+        text: Quick.game;
+        max-width: 260 * T.pt;
+    }
+}
+
+component Action inherits Press {
+    in property <image> icon;
+    in property <string> text;
+    in property <string> key;
+    in property <bool> pri;
+    property <color> ink: root.pri ? T.on-pri : T.tx;
+    label: root.key == "" ? root.text : root.text + ", " + root.key;
+    height: 40 * T.u;
+    opacity: root.enabled ? 1 : 0.45;
+    Rectangle {
+        border-radius: root.radius;
+        background: root.pri ? (root.hover ? T.pri-h : T.pri) : root.hover ? T.tx.with-alpha(0.14) : T.tx.with-alpha(0.06);
+        animate background { duration: T.fast; }
+    }
+    HorizontalLayout {
+        padding-left: 13px;
+        padding-right: root.key == "" ? 14px : 10px;
+        spacing: 9px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            Icon {
+                size: 17px;
+                source: root.icon;
+                color: root.ink;
+            }
+        }
+        Txt {
+            horizontal-stretch: 1;
+            text: root.text;
+            font-size: 13.5 * T.pt;
+            font-weight: 600;
+            color: root.ink;
+        }
+        if root.key != "": Cap {
+            text: root.key;
+            ink: root.ink;
+        }
+    }
+}
+
+component SaveAction inherits Action {
+    pri: true;
+    enabled: Quick.capturing;
+    icon: Icons.scissors;
+    text: Quick.state-kind == "saving" ? @tr("Saving the clip") : @tr("Save clip");
+    key: Quick.save-key;
+    clicked => { Quick.act("save"); }
+}
+
+component RecordingAction inherits Action {
+    enabled: Quick.ready;
+    icon: Quick.recording ? Icons.square-fill : Icons.video;
+    text: Quick.recording ? @tr("Stop the long recording") : @tr("Start a long recording");
+    key: Quick.recording-key;
+    clicked => { Quick.act("recording"); }
+}
+
+component ScreenshotAction inherits Action {
+    enabled: Quick.ready;
+    icon: Icons.camera;
+    text: @tr("Take a screenshot");
+    key: Quick.screenshot-key;
+    clicked => { Quick.act("screenshot"); }
+}
+
+component OpenAction inherits Action {
+    icon: Icons.house;
+    text: @tr("Open MedalCraft");
+    clicked => { Quick.act("open"); }
+}
+
+component Setting inherits HorizontalLayout {
+    in property <string> text;
+    in property <string> hint;
+    min-height: 42 * T.u;
+    spacing: 12px;
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 1;
+        Txt {
+            text: root.text;
+            font-size: 13.5 * T.pt;
+        }
+        if root.hint != "": Txt {
+            text: root.hint;
+            font-size: 12 * T.pt;
+            color: T.tx2;
+            wrap: word-wrap;
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 0;
+        @children
+    }
+}
+
+component Group inherits VerticalLayout {
+    in property <string> text;
+    padding-top: 10px;
+    padding-bottom: 2px;
+    Txt {
+        text: root.text;
+        font-size: 12 * T.pt;
+        font-weight: 600;
+        color: T.tx2;
+    }
+}
+
+component Settings inherits VerticalLayout {
+    property <length> wide: 158 * T.pt;
+    alignment: start;
+    Setting {
+        text: @tr("Clip length");
+        Select {
+            width: root.wide;
+            title: @tr("Clip length");
+            model: Quick.lengths;
+            index <=> Quick.length;
+            picked => { Quick.change("length"); }
+        }
+    }
+    Setting {
+        text: @tr("Sound after a clip is saved");
+        Switch {
+            label: @tr("Sound after a clip is saved");
+            on <=> Quick.save-sound;
+            toggled => { Quick.change("save-sound"); }
+        }
+    }
+    Setting {
+        text: @tr("Second screen");
+        hint: Quick.second-ready ? "" : @tr("Choose it in MedalCraft first.");
+        Switch {
+            label: @tr("Second screen");
+            enabled: Quick.second-ready;
+            opacity: self.enabled ? 1 : 0.45;
+            on <=> Quick.second;
+            toggled => { Quick.change("second"); }
+        }
+    }
+    Group { text: @tr("Audio"); }
+    Setting {
+        text: @tr("Game sound");
+        Select {
+            width: root.wide;
+            title: @tr("Game sound");
+            model: [@tr("Whole system"), @tr("Game only"), @tr("Off")];
+            index <=> Quick.sound;
+            picked => { Quick.change("sound"); }
+        }
+    }
+    Setting {
+        text: @tr("Voice chat");
+        Switch {
+            label: @tr("Voice chat");
+            on <=> Quick.voice;
+            toggled => { Quick.change("voice"); }
+        }
+    }
+    Setting {
+        text: @tr("Microphone");
+        Switch {
+            label: @tr("Microphone");
+            on <=> Quick.microphone;
+            toggled => { Quick.change("microphone"); }
+        }
+    }
+    Group { text: @tr("Quality"); }
+    Setting {
+        text: @tr("Resolution");
+        Select {
+            width: root.wide;
+            title: @tr("Resolution");
+            model: Quick.resolutions;
+            index <=> Quick.resolution;
+            picked => { Quick.change("resolution"); }
+        }
+    }
+    Setting {
+        text: @tr("Frames per second");
+        Seg {
+            width: root.wide;
+            tight: true;
+            title: @tr("Frames per second");
+            model: Quick.rates;
+            index <=> Quick.rate;
+            picked => { Quick.change("rate"); }
+        }
+    }
+    Setting {
+        text: @tr("Bitrate");
+        hint: round(Quick.bitrate) + " " + @tr("Mbps");
+        Slide {
+            width: root.wide;
+            label: @tr("Bitrate");
+            minimum: 2;
+            maximum: 80;
+            value <=> Quick.bitrate;
+            released => { Quick.change("bitrate"); }
+        }
+    }
+}
+
+// Always there: what the last change did, or what a change will do.
+component Note inherits HorizontalLayout {
+    padding-top: 10px;
+    padding-bottom: 14px;
+    padding-left: 18px;
+    padding-right: 18px;
+    Txt {
+        horizontal-stretch: 1;
+        text: Quick.note != "" ? Quick.note : @tr("Changes are saved at once. Changing the sound, the quality or the second screen restarts the recording, and the buffer fills from the beginning.");
+        font-size: 12.5 * T.pt;
+        color: Quick.note == "" ? T.tx2 : Quick.note-bad ? T.warn : T.tx;
+        wrap: word-wrap;
+    }
+}
+
+component Title inherits HorizontalLayout {
+    padding-left: 18px;
+    padding-right: 10px;
+    padding-top: 8px;
+    height: 48 * T.u;
+    Txt {
+        horizontal-stretch: 1;
+        text: @tr("Quick settings");
+        font-size: 15 * T.pt;
+        font-weight: 600;
+    }
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 0;
+        IconBtn {
+            size: 32 * T.u;
+            icon-size: 16px;
+            icon: Icons.x;
+            label: @tr("Close");
+            clicked => { Quick.close(); }
+        }
+    }
+}
+
+export component QuickPanel inherits Window {
+    // Without a view through the window it is only as big as its content.
+    in property <bool> solid;
+    in property <bool> shown;
+    in property <bool> moves: true;
+    // Between the edges of the screen and the parts of the panel
+    property <length> edge: 18px;
+    property <length> gap: 12px;
+
+    title: "MedalCraft";
+    icon: @image-url("logo.svg");
+    no-frame: true;
+    always-on-top: true;
+    background: root.solid ? T.shell : transparent;
+    default-font-family: T.font;
+    default-font-size: 14 * T.pt;
+    preferred-width: root.solid ? 420 * T.pt : 1280px;
+    preferred-height: root.solid ? 780 * T.u : 720px;
+    forward-focus: keys;
+    property <bool> light: T.light;
+    // For the scroll bars, which come with Slint
+    function follow-light() {
+        Palette.color-scheme = self.light ? ColorScheme.light : ColorScheme.dark;
+    }
+    changed light => { self.follow-light(); }
+    init => { self.follow-light(); }
+
+    keys := FocusScope {
+        width: 100%;
+        height: 100%;
+        accessible-role: groupbox;
+        accessible-label: @tr("Quick settings");
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                Quick.close();
+                return accept;
+            }
+            return reject;
+        }
+
+        if !root.solid: Rectangle {
+            opacity: root.shown ? 1 : 0;
+            animate opacity { duration: root.moves ? 160ms : 0ms; easing: ease-out; }
+
+            TouchArea {
+                clicked => { Quick.close(); }
+            }
+
+            bar := Glass {
+                y: root.edge;
+                x: (parent.width - self.width) / 2;
+                width: min(line.preferred-width, parent.width - 2 * root.edge);
+                height: 46 * T.u;
+                line := HorizontalLayout {
+                    padding-left: 16px;
+                    padding-right: 16px;
+                    spacing: 16px;
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 0;
+                        Image {
+                            source: @image-url("logo.svg");
+                            width: 22 * T.pt;
+                            height: self.width;
+                        }
+                    }
+                    StateLine { }
+                    if Quick.game != "": Divider { }
+                    if Quick.game != "": GameLine { }
+                    if Quick.buffer-text != "": Divider { }
+                    if Quick.buffer-text != "": BufferLine { }
+                    Divider { }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Cap { text: Quick.own-key == "" ? "Esc" : Quick.own-key; }
+                        Txt {
+                            text: @tr("Back to the game");
+                            color: T.tx2;
+                            font-size: 13 * T.pt;
+                        }
+                    }
+                }
+            }
+
+            side := Glass {
+                property <length> room: dock.y - root.gap - self.y;
+                x: parent.width - self.width - root.edge;
+                y: bar.y + bar.height + root.gap;
+                width: 352 * T.pt;
+                height: min(self.room, title.height + list.preferred-height + note.preferred-height);
+                title := Title {
+                    y: 0;
+                    width: 100%;
+                }
+                scroll := ScrollView {
+                    y: title.height;
+                    width: 100%;
+                    height: parent.height - title.height - note.preferred-height;
+                    content-width: self.width;
+                    content-height: list.preferred-height;
+                    list := Settings {
+                        width: scroll.width;
+                        padding-left: 18px;
+                        padding-right: 18px;
+                    }
+                }
+                Rectangle {
+                    y: scroll.y + scroll.height;
+                    height: 1px;
+                    background: T.tx.with-alpha(0.12);
+                }
+                note := Note {
+                    y: scroll.y + scroll.height;
+                    width: 100%;
+                    height: self.preferred-height;
+                }
+            }
+
+            dock := Glass {
+                x: (parent.width - self.width) / 2;
+                y: parent.height - self.height - root.edge;
+                width: min(actions.preferred-width, parent.width - 2 * root.edge);
+                height: actions.preferred-height;
+                actions := HorizontalLayout {
+                    padding: 8px;
+                    spacing: 8px;
+                    SaveAction { }
+                    RecordingAction { }
+                    ScreenshotAction { }
+                    OpenAction { }
+                }
+            }
+        }
+
+        if root.solid: VerticalLayout {
+            Title { }
+            HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 18px;
+                spacing: 16px;
+                height: 34 * T.u;
+                StateLine { }
+                if Quick.game != "": GameLine { }
+                Rectangle { }
+            }
+            inner := ScrollView {
+                vertical-stretch: 1;
+                content-width: self.width;
+                content-height: solid-list.preferred-height;
+                solid-list := Settings {
+                    width: inner.width;
+                    padding-left: 18px;
+                    padding-right: 18px;
+                }
+            }
+            Note { }
+            VerticalLayout {
+                padding: 14px;
+                padding-top: 0;
+                spacing: 6px;
+                SaveAction { }
+                RecordingAction { }
+                ScreenshotAction { }
+                OpenAction { }
+            }
+        }
+    }
+}

@@ -29,6 +29,7 @@ fn id(action: HotkeyAction) -> &'static str {
         HotkeyAction::AddMark => "add-mark",
         HotkeyAction::SaveGame => "save-game",
         HotkeyAction::SaveSecond => "save-second-screen",
+        HotkeyAction::Overlay => "overlay",
     }
 }
 
@@ -41,6 +42,7 @@ fn description(action: HotkeyAction) -> &'static str {
         HotkeyAction::AddMark => "Add a marker to a long recording",
         HotkeyAction::SaveGame => "Save clip of the game only",
         HotkeyAction::SaveSecond => "Save clip of the second screen only",
+        HotkeyAction::Overlay => "Show the quick settings over the game",
     }
 }
 

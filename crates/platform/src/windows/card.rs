@@ -7,21 +7,25 @@ use std::{path::Path, ptr};
 
 /// Sizes at 96 DPI.
 const PADDING: f32 = 12.0;
-const LOGO: f32 = 40.0;
-const PICTURE: (f32, f32) = (80.0, 45.0);
-const GAP: f32 = 12.0;
+const LOGO: f32 = 36.0;
+const PICTURE: (f32, f32) = (78.0, 44.0);
+const GAP: f32 = 13.0;
 const TITLE: f32 = 15.0;
 const DETAIL: f32 = 13.0;
 const KEY: f32 = 12.0;
-const DOT: f32 = 8.0;
+const DOT: f32 = 7.0;
 const MAX_TEXT: f32 = 360.0;
 const CORNER: f32 = 12.0;
+/// How far the shadow goes, in steps of one pixel, and how dark it is next to the card.
+const SHADOW: f32 = 10.0;
+const SHADOW_DARK: f32 = 30.0;
 
-const CARD: u32 = 0xf518_181d;
-const LINE: u32 = 0xff39_3943;
-const TEXT: u32 = 0xfff3_f3f6;
-const TEXT_2: u32 = 0xffb4_b4c0;
-const KEY_CARD: u32 = 0xff2a_2a33;
+/// The game shows through; the texts stay readable also above snow.
+const CARD: u32 = 0xc813_1317;
+const LINE: u32 = 0x2eff_ffff;
+const TEXT: u32 = 0xffff_ffff;
+const TEXT_2: u32 = 0xffd0_d0da;
+const KEY_CARD: u32 = 0x24ff_ffff;
 const BRAND: u32 = 0xff6d_28d9;
 
 fn dot(tone: Tone) -> u32 {
@@ -37,6 +41,8 @@ fn dot(tone: Tone) -> u32 {
 pub struct Card {
     pub width: i32,
     pub height: i32,
+    /// Around the card, on every side.
+    pub shadow: i32,
     pub pixels: Vec<u32>,
 }
 
@@ -409,22 +415,44 @@ pub fn draw(_library: &Library, message: &Message, scale: f32) -> Card {
         Some(_) => (px(PICTURE.0), px(PICTURE.1)),
         None => (px(LOGO), px(LOGO)),
     };
-    let width = px(PADDING) + mark.0 + px(GAP) + text_width + px(PADDING + 4.0);
-    let height = px(PICTURE.1) + 2.0 * px(PADDING);
+    let shadow = px(SHADOW);
+    let inside = px(PADDING) + mark.0 + px(GAP) + text_width + px(PADDING + 4.0);
+    let width = inside + 2.0 * shadow;
+    let height = px(PICTURE.1) + 2.0 * (px(PADDING) + shadow);
     let mut card = Card {
         width: width as i32,
         height: height as i32,
+        shadow: shadow as i32,
         pixels: vec![0; width as usize * height as usize],
     };
     let canvas = Canvas::new(&mut card.pixels, card.width, card.height);
 
     let line = px(1.0).max(1.0);
     let half = line / 2.0;
-    let body = Canvas::rounded(half, half, width - line, height - line, px(CORNER));
-    canvas.fill(&body, CARD);
-    canvas.outline(&body, LINE, line);
+    // Rings around the card, never under it, where they would show through.
+    for step in 0..shadow as i32 {
+        let far = step as f32 + 0.5;
+        let fades = 1.0 - (step as f32 + 0.5) / shadow;
+        let alpha = (SHADOW_DARK * fades * fades).round() as u32;
+        let from = shadow - far;
+        let (wide, high) = (width - 2.0 * from, height - 2.0 * from);
+        let ring = Canvas::rounded(from, from, wide, high, px(CORNER) + far);
+        canvas.outline(&ring, alpha << 24, 1.0);
+    }
+    let around = 2.0 * shadow;
+    let shape = Canvas::rounded(shadow, shadow, inside, height - around, px(CORNER));
+    canvas.fill(&shape, CARD);
+    // Inside the shape, so the edge is as light on every background.
+    let edge = Canvas::rounded(
+        shadow + half,
+        shadow + half,
+        inside - line,
+        height - around - line,
+        px(CORNER) - half,
+    );
+    canvas.outline(&edge, LINE, line);
 
-    let left = px(PADDING);
+    let left = shadow + px(PADDING);
     let top = ((height - mark.1) / 2.0).round();
     if !picture.is_some_and(|p| canvas.picture(p, left, top, mark, px(6.0))) {
         let size = px(LOGO);
@@ -455,7 +483,6 @@ pub fn draw(_library: &Library, message: &Message, scale: f32) -> Card {
         let (cap_x, cap_y) = (x + size + px(7.0), second + ((row - tall) / 2.0).round());
         let shape = Canvas::rounded(cap_x + 0.5, cap_y + 0.5, cap - 1.0, tall - 1.0, px(4.0));
         canvas.fill(&shape, KEY_CARD);
-        canvas.outline(&shape, LINE, line);
         canvas.text(
             key,
             &key_font,
@@ -507,12 +534,86 @@ mod tests {
         assert_eq!(card.pixels[0], 0);
         assert!(count(&card, BRAND) > 500);
         assert!(count(&card, dot(Tone::Recording)) > 20);
-        assert!(count(&card, KEY_CARD) > 50);
         let light = card.pixels.iter().filter(|p| **p & 0xff > 0xd0).count();
         assert!(light > 200, "{light}");
         let without = draw(&library, &message("Wykryto grę: Żółw", None), 1.0);
-        assert_eq!(count(&without, KEY_CARD), 0);
         assert!(without.width <= card.width);
+    }
+
+    /// Over a game with this colour.
+    fn above(pixel: u32, game: [u8; 3]) -> [u8; 3] {
+        let clear = 255 - (pixel >> 24);
+        let mix = |shift: u32, game: u8| ((pixel >> shift) & 0xff) + u32::from(game) * clear / 255;
+        let mixed = [mix(16, game[0]), mix(8, game[1]), mix(0, game[2])];
+        mixed.map(|v| v.min(255) as u8)
+    }
+
+    #[test]
+    fn the_game_shows_through_and_the_texts_can_still_be_read() {
+        let light = |[r, g, b]: [u8; 3]| {
+            let linear = |v: u8| (f32::from(v) / 255.0).powf(2.2);
+            0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+        };
+        let library = Library::start().unwrap();
+        let card = draw(&library, &message("Gra", None), 1.0);
+        // Next to the right edge there is nothing but the card.
+        let middle = card.width * card.height / 2 + card.width - card.shadow - 6;
+        let body = card.pixels[middle as usize];
+        assert_eq!(body >> 24, CARD >> 24);
+        for game in [[255, 255, 255], [0, 0, 0], [240, 200, 90]] {
+            let under = light(above(body, game));
+            for text in [TEXT, TEXT_2] {
+                let text = light(above(text, game));
+                let contrast = (text + 0.05) / (under + 0.05);
+                assert!(contrast > 5.0, "{game:?}: {contrast}");
+            }
+        }
+        assert_ne!(above(body, [255; 3]), above(body, [0; 3]));
+    }
+
+    /// For people: files in the folder from `MEDALCRAFT_TEST_PICTURES`, if there is one.
+    #[test]
+    fn cards_for_people() {
+        let Some(folder) = std::env::var_os("MEDALCRAFT_TEST_PICTURES") else {
+            return;
+        };
+        let demo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../apps/desktop/ui/demo");
+        let library = Library::start().unwrap();
+        let mut found = message("Wykryto grę: Zielona Dolina", Some("Ctrl+Shift+F8"));
+        found.detail = "zapisuje ostatnie 30 s".into();
+        let mut saved = message("Zapisano klip, 0:30", None);
+        saved.detail = "Zielona Dolina".into();
+        saved.tone = Tone::Good;
+        saved.picture = Some(demo.join("rdz-20.jpg"));
+        let mut failed = message("Nie zapisano klipu", None);
+        failed.detail = "Szczegóły są w MedalCraft".into();
+        failed.tone = Tone::Bad;
+        for (name, file) in [("jasne", "rdz-08.jpg"), ("ciemne", "wie-02.jpg")] {
+            for scale in [1.0, 1.4] {
+                let game = image::open(demo.join(file)).unwrap();
+                let (w, h) = ((560.0 * scale) as u32, (330.0 * scale) as u32);
+                let mut game = game
+                    .resize_to_fill(w, h, image::imageops::FilterType::Triangle)
+                    .into_rgb8();
+                if name == "jasne" {
+                    game.pixels_mut()
+                        .for_each(|p| p.0 = p.0.map(|v| 175 + v / 4));
+                }
+                let mut top = (14.0 * scale) as u32;
+                for m in [&found, &saved, &failed] {
+                    let card = draw(&library, m, scale);
+                    let left = (w - card.width as u32) / 2;
+                    for (i, pixel) in card.pixels.iter().enumerate() {
+                        let (x, y) = (i as u32 % card.width as u32, i as u32 / card.width as u32);
+                        let p = game.get_pixel_mut(left + x, top + y);
+                        p.0 = above(*pixel, p.0);
+                    }
+                    top += card.height as u32 + (10.0 * scale) as u32;
+                }
+                let file = format!("komunikaty-{name}-{}.png", (scale * 100.0) as u32);
+                game.save(Path::new(&folder).join(file)).unwrap();
+            }
+        }
     }
 
     #[test]
@@ -524,7 +625,7 @@ mod tests {
         assert_eq!(large.height, 2 * short.height);
         let long = "Bardzo długa nazwa ".repeat(20);
         let long = draw(&library, &message(&long, None), 1.0);
-        assert!(long.width < 460, "{}", long.width);
+        assert!(long.width < 480, "{}", long.width);
     }
 
     #[test]

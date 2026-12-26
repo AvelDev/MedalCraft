@@ -90,6 +90,7 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
     for (key, hotkey) in [
         ("hotkeys.game_only", &s.hotkeys.game_only),
         ("hotkeys.second_only", &s.hotkeys.second_only),
+        ("hotkeys.overlay", &s.hotkeys.overlay),
     ] {
         if !hotkey.is_empty() {
             all.push((key, hotkey.clone()));
@@ -262,6 +263,7 @@ mod tests {
         s.ui.language = tajne();
         s.hotkeys.game_only = "Alt+F8".into();
         s.hotkeys.second_only = "Alt+F9".into();
+        s.hotkeys.overlay = "Alt+F10".into();
         s.sizes.copy_mb = Some(20);
         s.second.choice.monitor = tajne();
         s.second.choice.program = tajne();

@@ -422,6 +422,9 @@ pub struct HotkeySettings {
     pub game_only: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub second_only: String,
+    /// Shows and closes the quick settings above the game.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub overlay: String,
     /// Actions whose keys, `clips.hotkey` included, have to be held for `hold_ms`.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub hold: Vec<HotkeyAction>,
@@ -451,6 +454,7 @@ impl HotkeySettings {
             &self.mark,
             &self.game_only,
             &self.second_only,
+            &self.overlay,
         ]
         .into_iter()
         .map(|h| h.trim())
@@ -466,6 +470,7 @@ impl Default for HotkeySettings {
             mark: String::new(),
             game_only: String::new(),
             second_only: String::new(),
+            overlay: String::new(),
             hold: Vec::new(),
             hold_ms: USUAL_HOLD,
         }
@@ -992,6 +997,7 @@ impl Settings {
             ("hotkeys.mark", &h.mark, true),
             ("hotkeys.game_only", &h.game_only, true),
             ("hotkeys.second_only", &h.second_only, true),
+            ("hotkeys.overlay", &h.overlay, true),
         ] {
             if !(optional && text.trim().is_empty()) {
                 Hotkey::parse(text).map_err(|e| match e {
@@ -1150,6 +1156,17 @@ mod tests {
         assert_eq!(s.repeated_hotkey(), Some(Hotkey::parse("F8").unwrap()));
         s.hotkeys.recording = "F".into();
         assert!(s.validate().is_err());
+
+        // Off, and out of the file, until the user chooses it.
+        let mut s: Settings = toml::from_str("").unwrap();
+        assert!(s.hotkeys.overlay.is_empty());
+        assert!(!toml::to_string(&s.hotkeys).unwrap().contains("overlay"));
+        s.hotkeys.overlay = "F8".into();
+        assert!(s.repeated_hotkey().is_some());
+        s.hotkeys.overlay = "Alt+O".into();
+        s.validate().unwrap();
+        let text = toml::to_string(&s).unwrap();
+        assert_eq!(toml::from_str::<Settings>(&text).unwrap(), s);
     }
 
     #[test]

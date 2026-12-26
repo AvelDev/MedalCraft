@@ -11,6 +11,7 @@ pub mod instance;
 #[cfg(all(target_os = "linux", feature = "linux-native"))]
 pub mod linux;
 pub mod overlay;
+pub mod panel;
 pub mod pictures;
 mod processes;
 pub mod programs;

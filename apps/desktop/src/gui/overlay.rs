@@ -203,15 +203,19 @@ impl Gui {
             }
             _ => {}
         }
-        let Some(overlay) = self.overlay.as_ref().filter(|_| !in_front()) else {
-            return false;
-        };
         let now = Situation {
             settings: &self.settings,
             status: &self.status,
             new_game,
         };
         let Some(message) = message(event, &now) else {
+            return false;
+        };
+        // The quick settings have a place for it, and a card would lie on them.
+        if self.tell_in_panel(&message.title, message.tone == Tone::Bad) {
+            return true;
+        }
+        let Some(overlay) = self.overlay.as_ref().filter(|_| !in_front()) else {
             return false;
         };
         overlay.show(message);

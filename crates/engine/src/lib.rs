@@ -242,6 +242,8 @@ pub enum EngineEvent {
     },
     /// Only a long recording can have marks and none is being made.
     NothingToMark,
+    /// The hotkey of the quick settings above the game; the desktop shows or closes them.
+    OverlayAsked,
     /// The file is being finished.
     RecordingStopped(StopReason),
     /// A change of the picture format on the way makes more than one file.
@@ -960,6 +962,7 @@ impl Engine {
             (&keys.mark, HotkeyAction::AddMark),
             (&keys.game_only, HotkeyAction::SaveGame),
             (&keys.second_only, HotkeyAction::SaveSecond),
+            (&keys.overlay, HotkeyAction::Overlay),
         ];
         // An unreadable one was already rejected by the validation.
         bindings.extend(
@@ -1048,6 +1051,7 @@ impl Engine {
             HotkeyAction::SaveSecond => self.save_clip(None, Some(SaveScreens::Second)),
             HotkeyAction::TakeScreenshot => self.take_screenshot(),
             HotkeyAction::AddMark => self.add_mark(),
+            HotkeyAction::Overlay => self.emit(EngineEvent::OverlayAsked),
             HotkeyAction::ToggleRecording => {
                 self.toggle_recording().await;
                 self.publish();

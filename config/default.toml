@@ -32,8 +32,10 @@ screenshot = "Ctrl+F8"       # full-size PNG in the folder of the game
 mark = ""                    # marks a moment of a long recording
 game_only = ""               # saves only the game, whatever second.save says
 second_only = ""             # saves only the second picture
+overlay = ""                 # shows and closes the quick settings over the game
 hold = []                    # actions whose keys have to be held instead of pressed: "save-clip" (clips.hotkey),
-                             # "toggle-recording", "take-screenshot", "add-mark", "save-game", "save-second"
+                             # "toggle-recording", "take-screenshot", "add-mark", "save-game", "save-second",
+                             # "overlay"
 hold_ms = 500                # for how long, 300-2000
 
 [second]                     # another picture recorded next to the game, in a file of its own

@@ -425,6 +425,12 @@ pub fn hotkey_problems(s: &EngineStatus) -> Vec<String> {
                 why = e
             )
         }
+        Some(HotkeyAction::Overlay) => {
+            tr!(
+                "The shortcut for the quick settings over the game does not work: {why}",
+                why = e
+            )
+        }
         Some(HotkeyAction::SaveClip) => {
             tr!(
                 "The shortcut for saving a clip does not work: {why}",

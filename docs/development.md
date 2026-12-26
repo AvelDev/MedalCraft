@@ -40,7 +40,7 @@ gdy w systemie jest `io.github.aveldev.MedalCraft.desktop`. Obraz idzie przez pa
 
 Skróty globalne: na X11 `XGrabKey`, na Waylandzie portal GlobalShortcuts (KDE, GNOME od 48). Portal wymaga nazwy aplikacji, więc
 bez pliku `.desktop` nie działa. Wtedy, i na pulpitach bez portalu, ustawienia pokazują polecenia do własnych skrótów systemu:
-`medalcraft-desktop --save-clip`, `--toggle-recording`, `--screenshot`, `--add-mark`. Wykonuje je działająca aplikacja; kod wyjścia 1 oznacza,
+`medalcraft-desktop --save-clip`, `--toggle-recording`, `--screenshot`, `--add-mark`, `--overlay`. Wykonuje je działająca aplikacja; kod wyjścia 1 oznacza,
 że nie działa albo nie odpowiada. Przytrzymanie ich nie dotyczy: skrót systemu działa od razu. Z własnym plikiem ustawień potrzebne jest też to samo `--config`. Na Windows tych poleceń nie ma.
 
 Dla keyring potrzebny działający Secret Service i odblokowana kolekcja.

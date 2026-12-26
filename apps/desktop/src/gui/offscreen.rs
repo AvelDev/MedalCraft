@@ -22,6 +22,15 @@ impl Platform for InMemory {
     }
 }
 
+/// For a window other than the main one: it takes the next one that the thread makes.
+pub fn bare(width: u32, height: u32) -> Rc<MinimalSoftwareWindow> {
+    let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+    let platform = InMemory(window.clone(), std::time::Instant::now());
+    slint::platform::set_platform(Box::new(platform)).expect("no other platform");
+    window.set_size(PhysicalSize::new(width, height));
+    window
+}
+
 pub struct Offscreen {
     window: Rc<MinimalSoftwareWindow>,
     pub ui: MainWindow,

@@ -112,6 +112,13 @@ fn guess(displays: &[DisplayInfo]) -> Option<&DisplayInfo> {
     other.or_else(|| displays.first())
 }
 
+/// Identity of a monitor that the game is probably not on. `None` when there is only one.
+pub fn other_monitor() -> Option<String> {
+    let displays = list_displays();
+    let other = displays.iter().find(|d| !d.primary)?;
+    Some(other.id.clone())
+}
+
 fn monitor(d: &DisplayInfo) -> Monitor {
     Monitor {
         id: d.id.clone(),

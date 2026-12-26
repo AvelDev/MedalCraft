@@ -26,6 +26,7 @@ mod news;
 mod offscreen;
 mod overlay;
 mod pair;
+mod panel;
 mod player;
 mod presence;
 mod region;
@@ -331,6 +332,8 @@ struct Gui {
     hidden: bool,
     /// Messages above the game, unless switched off.
     overlay: Option<Overlay>,
+    /// The quick settings above the game.
+    panel: panel::Panel,
     /// Found, but its recording has not been announced yet.
     new_game: bool,
     /// The overlay tells about the event that is being handled.
@@ -663,6 +666,7 @@ impl Gui {
 
     fn apply_status(&mut self, s: EngineStatus) {
         self.show_in_tray(&s);
+        self.show_in_panel(&s);
         if self.hidden {
             self.unseen = Some(s);
             self.refresh_status();
@@ -1464,6 +1468,7 @@ impl Gui {
 
     fn handle(&mut self, event: EngineEvent) {
         match event {
+            EngineEvent::OverlayAsked => self.toggle_panel(),
             EngineEvent::SaveStarted { length, .. } => {
                 self.signal_sound(Sound::Saved);
                 let time = text::duration(length.as_millis() as u64);
@@ -2693,6 +2698,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         },
         hidden: false,
         overlay: None,
+        panel: panel::Panel::default(),
         new_game: false,
         told: false,
         unseen: None,
