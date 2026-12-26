@@ -1059,7 +1059,8 @@ async fn the_player_hears_about_a_clip_before_it_is_written() {
         unreachable!()
     };
     assert!(asked.elapsed() < Duration::from_millis(700));
-    let told = SessionClock::now();
+    // The last picture lasts a moment longer; the file takes 1.5 s.
+    let told = SessionClock::now() + Duration::from_millis(100);
     assert!(short && length > Duration::from_millis(400));
     // The same clip again and again is one clip; another length is another one.
     press(&h, HotkeyAction::SaveClip).await;
