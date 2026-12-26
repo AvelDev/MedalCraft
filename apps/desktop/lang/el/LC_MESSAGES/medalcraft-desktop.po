@@ -679,11 +679,11 @@ msgstr "Σημειώνει μια στιγμή σε μια μεγάλη κατα
 msgid "Shortcut for a marker"
 msgstr "Συντόμευση για δείκτη"
 
-msgid "Replay buffer"
-msgstr "Προσωρινή μνήμη επανάληψης"
+msgid "Keep in memory"
+msgstr "Διατήρηση στη μνήμη"
 
-msgid "How far back a clip can reach. A longer one takes more memory."
-msgstr "Πόσο πίσω μπορεί να φτάσει ένα κλιπ. Μεγαλύτερη τιμή χρειάζεται περισσότερη μνήμη."
+msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
+msgstr "Ένα μεγαλύτερο κλιπ την επεκτείνει μόνο του. Επιλέξτε περισσότερο για να αποθηκεύετε μεγαλύτερα κλιπ από το μενού δίπλα στην «Αποθήκευση κλιπ»."
 
 msgid "s"
 msgstr "δ"
@@ -691,8 +691,8 @@ msgstr "δ"
 msgid "Clip length"
 msgstr "Διάρκεια κλιπ"
 
-msgid "The shortcut saves this many last seconds, but no more than the buffer."
-msgstr "Η συντόμευση αποθηκεύει τόσα τελευταία δευτερόλεπτα, αλλά όχι περισσότερα από την προσωρινή μνήμη."
+msgid "“Save clip” saves this much of what has just happened."
+msgstr "Η «Αποθήκευση κλιπ» αποθηκεύει τόσο από ό,τι μόλις συνέβη."
 
 msgid "Clip folder"
 msgstr "Φάκελος κλιπ"
@@ -937,8 +937,8 @@ msgstr "Μεταφόρτωση και αντιγραφή συνδέσμου"
 msgid "On the disk"
 msgstr "Στον δίσκο"
 
-msgid "{now} of {all} s, {size}"
-msgstr "{now} από {all} δ, {size}"
+msgid "{now} of {all}, {size}"
+msgstr "{now} από {all}, {size}"
 
 msgid "Saving the clip"
 msgstr "Αποθήκευση του κλιπ"
@@ -1021,11 +1021,11 @@ msgstr "Το αρχείο αντιγράφηκε. Επικολλήστε το σ
 msgid "See the details in MedalCraft"
 msgstr "Δείτε λεπτομέρειες στο MedalCraft"
 
-msgid "saves the last {seconds} s of the whole screen"
-msgstr "αποθηκεύει τα τελευταία {seconds} δ όλης της οθόνης"
+msgid "saves the last {time} of the whole screen"
+msgstr "αποθηκεύει τα τελευταία {time} όλης της οθόνης"
 
-msgid "saves the last {seconds} s"
-msgstr "αποθηκεύει τα τελευταία {seconds} δ"
+msgid "saves the last {time}"
+msgstr "αποθηκεύει τα τελευταία {time}"
 
 msgid "Recording is off"
 msgstr "Η καταγραφή είναι ανενεργή"
@@ -1793,3 +1793,54 @@ msgstr "Αυτά τα προγράμματα έχουν κοινό κανάλι,
 
 msgid "A part of the sound of the computer is not in any track."
 msgstr "Ένα μέρος του ήχου του υπολογιστή δεν βρίσκεται σε κανένα κανάλι."
+
+msgid "{minutes} min"
+msgstr "{minutes} λ"
+
+msgid "{seconds} s"
+msgstr "{seconds} δ"
+
+msgid "min"
+msgstr "λ"
+
+msgid "Minutes"
+msgstr "Λεπτά"
+
+msgid "Seconds"
+msgstr "Δευτερόλεπτα"
+
+msgid "Save the last {time}"
+msgstr "Αποθήκευση των τελευταίων {time}"
+
+msgid "Save a clip of another length"
+msgstr "Αποθήκευση κλιπ άλλης διάρκειας"
+
+msgid "As long as the clip"
+msgstr "Όσο το κλιπ"
+
+msgid "The last {time} take about {size} of memory while recording."
+msgstr "Τα τελευταία {time} χρειάζονται περίπου {size} μνήμης κατά την καταγραφή."
+
+msgid "That is a lot for this computer: a game may need this memory."
+msgstr "Είναι πολλή για αυτόν τον υπολογιστή: ένα παιχνίδι μπορεί να χρειαστεί αυτή τη μνήμη."
+
+msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "Αυτός ο υπολογιστής έχει πολύ λίγη μνήμη για αυτό. Με αυτή την ποιότητα εικόνας χωρούν έως {time}. Για περισσότερο, χρησιμοποιήστε μια μεγάλη καταγραφή."
+
+msgid "More does not fit in the limit from the settings file."
+msgstr "Περισσότερο δεν χωράει στο όριο του αρχείου ρυθμίσεων."
+
+msgid "More does not fit in the memory of this computer."
+msgstr "Περισσότερο δεν χωράει στη μνήμη αυτού του υπολογιστή."
+
+msgid "Enter a length from {from} to {to}. For more, use a long recording."
+msgstr "Εισαγάγετε διάρκεια από {from} έως {to}. Για περισσότερο, χρησιμοποιήστε μια μεγάλη καταγραφή."
+
+msgid "Clip saved: {title}. It has only {time}, because there was nothing earlier to save."
+msgstr "Το κλιπ αποθηκεύτηκε: {title}. Έχει μόνο {time}, γιατί πριν δεν υπήρχε τίποτα για αποθήκευση."
+
+msgid "There was nothing earlier to save"
+msgstr "Πριν δεν υπήρχε τίποτα για αποθήκευση"
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "{time} πριν από τον πλησιέστερο δείκτη και 5 δ μετά"

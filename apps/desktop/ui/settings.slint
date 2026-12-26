@@ -32,6 +32,41 @@ component SizeSelect inherits VerticalLayout {
     }
 }
 
+// One of the offered lengths, or minutes and seconds written by hand.
+component LengthSelect inherits VerticalLayout {
+    spacing: 8px;
+    Select {
+        title: @tr("Clip length");
+        model: Form.clips;
+        index <=> Form.clip;
+        picked => { Form.changed(); }
+    }
+    if Form.clip == Form.clips.length - 1: HorizontalLayout {
+        spacing: 8px;
+        Field {
+            horizontal-stretch: 1;
+            label: @tr("Clip length") + ", " + @tr("Minutes");
+            text <=> Form.clip-minutes;
+            edited => { Form.changed(); }
+            escaped => { App.release-focus(); }
+        }
+        Txt { text: @tr("min"); color: T.tx2; }
+        Field {
+            horizontal-stretch: 1;
+            label: @tr("Clip length") + ", " + @tr("Seconds");
+            text <=> Form.clip-seconds;
+            edited => { Form.changed(); }
+            escaped => { App.release-focus(); }
+        }
+        Txt { text: @tr("s"); color: T.tx2; }
+    }
+    if Form.clip-error != "": Note {
+        width: 260px;
+        text: Form.clip-error;
+        color: T.bad;
+    }
+}
+
 export component HotkeyBox inherits Rectangle {
     in property <string> label;
     in-out property <string> value;
@@ -821,27 +856,25 @@ export component SettingsView inherits Rectangle {
                     }
                 }
                 Row {
-                    title: @tr("Replay buffer");
-                    text: @tr("How far back a clip can reach. A longer one takes more memory.");
-                    Amount {
-                        label: @tr("Replay buffer");
-                        minimum: 15;
-                        maximum: 600;
-                        step: 15;
-                        unit: @tr("s");
-                        value <=> Form.replay;
-                    }
+                    title: @tr("Clip length");
+                    text: @tr("“Save clip” saves this much of what has just happened.");
+                    LengthSelect { }
                 }
                 Row {
-                    title: @tr("Clip length");
-                    text: @tr("The shortcut saves this many last seconds, but no more than the buffer.");
-                    Amount {
-                        label: @tr("Clip length");
-                        minimum: 5;
-                        maximum: max(10, Form.replay);
-                        step: 5;
-                        unit: @tr("s");
-                        value <=> Form.clip;
+                    title: @tr("Keep in memory");
+                    text: @tr("A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”.");
+                    Select {
+                        title: @tr("Keep in memory");
+                        model: Form.kept-model;
+                        index <=> Form.kept;
+                        picked => { Form.changed(); }
+                    }
+                }
+                if Form.memory-note != "": VerticalLayout {
+                    padding-top: 12px;
+                    Note {
+                        text: Form.memory-note;
+                        color: Form.memory-warns ? T.warn : T.tx2;
                     }
                 }
             }

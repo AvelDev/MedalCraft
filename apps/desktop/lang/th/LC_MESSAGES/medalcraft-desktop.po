@@ -679,11 +679,11 @@ msgstr "ทำเครื่องหมายช่วงเวลาในก
 msgid "Shortcut for a marker"
 msgstr "ปุ่มลัดสำหรับเครื่องหมาย"
 
-msgid "Replay buffer"
-msgstr "รีเพลย์บัฟเฟอร์"
+msgid "Keep in memory"
+msgstr "เก็บไว้ในหน่วยความจำ"
 
-msgid "How far back a clip can reach. A longer one takes more memory."
-msgstr "คลิปย้อนกลับไปได้ไกลเพียงใด ยิ่งยาวยิ่งใช้หน่วยความจำมากขึ้น"
+msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
+msgstr "คลิปที่ยาวกว่าจะขยายค่านี้ให้เอง เลือกให้มากขึ้นเพื่อบันทึกคลิปที่ยาวขึ้นจากเมนูข้าง “บันทึกคลิป”"
 
 msgid "s"
 msgstr "วิ"
@@ -691,8 +691,8 @@ msgstr "วิ"
 msgid "Clip length"
 msgstr "ความยาวคลิป"
 
-msgid "The shortcut saves this many last seconds, but no more than the buffer."
-msgstr "ปุ่มลัดจะบันทึกวินาทีล่าสุดตามจำนวนนี้ แต่ไม่เกินความยาวบัฟเฟอร์"
+msgid "“Save clip” saves this much of what has just happened."
+msgstr "“บันทึกคลิป” จะบันทึกสิ่งที่เพิ่งเกิดขึ้นตามความยาวนี้"
 
 msgid "Clip folder"
 msgstr "โฟลเดอร์คลิป"
@@ -937,8 +937,8 @@ msgstr "อัปโหลดและคัดลอกลิงก์"
 msgid "On the disk"
 msgstr "ในดิสก์"
 
-msgid "{now} of {all} s, {size}"
-msgstr "{now} จาก {all} วิ, {size}"
+msgid "{now} of {all}, {size}"
+msgstr "{now} จาก {all}, {size}"
 
 msgid "Saving the clip"
 msgstr "กำลังบันทึกคลิป"
@@ -1021,11 +1021,11 @@ msgstr "คัดลอกไฟล์แล้ว วางในแชทด�
 msgid "See the details in MedalCraft"
 msgstr "ดูรายละเอียดใน MedalCraft"
 
-msgid "saves the last {seconds} s of the whole screen"
-msgstr "บันทึก {seconds} วินาทีล่าสุดของทั้งหน้าจอ"
+msgid "saves the last {time} of the whole screen"
+msgstr "บันทึก {time}ล่าสุดของทั้งหน้าจอ"
 
-msgid "saves the last {seconds} s"
-msgstr "บันทึก {seconds} วินาทีล่าสุด"
+msgid "saves the last {time}"
+msgstr "บันทึก {time}ล่าสุด"
 
 msgid "Recording is off"
 msgstr "ปิดการบันทึกอยู่"
@@ -1788,3 +1788,54 @@ msgstr "โปรแกรมเหล่านี้ใช้แทร็กเ
 
 msgid "A part of the sound of the computer is not in any track."
 msgstr "เสียงบางส่วนของคอมพิวเตอร์ไม่อยู่ในแทร็กใด"
+
+msgid "{minutes} min"
+msgstr "{minutes} นาที"
+
+msgid "{seconds} s"
+msgstr "{seconds} วินาที"
+
+msgid "min"
+msgstr "นาที"
+
+msgid "Minutes"
+msgstr "นาที"
+
+msgid "Seconds"
+msgstr "วินาที"
+
+msgid "Save the last {time}"
+msgstr "บันทึก {time}ล่าสุด"
+
+msgid "Save a clip of another length"
+msgstr "บันทึกคลิปความยาวอื่น"
+
+msgid "As long as the clip"
+msgstr "เท่ากับคลิป"
+
+msgid "The last {time} take about {size} of memory while recording."
+msgstr "ขณะบันทึก {time}ล่าสุดใช้หน่วยความจำประมาณ {size}"
+
+msgid "That is a lot for this computer: a game may need this memory."
+msgstr "มากสำหรับคอมพิวเตอร์นี้ เกมอาจต้องใช้หน่วยความจำส่วนนี้"
+
+msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "คอมพิวเตอร์นี้มีหน่วยความจำน้อยเกินไป ด้วยคุณภาพของภาพนี้เก็บได้ไม่เกิน {time} หากต้องการมากกว่านี้ ให้ใช้การบันทึกแบบยาว"
+
+msgid "More does not fit in the limit from the settings file."
+msgstr "มากกว่านี้จะเกินขีดจำกัดในไฟล์การตั้งค่า"
+
+msgid "More does not fit in the memory of this computer."
+msgstr "มากกว่านี้จะเกินหน่วยความจำของคอมพิวเตอร์นี้"
+
+msgid "Enter a length from {from} to {to}. For more, use a long recording."
+msgstr "ป้อนความยาวตั้งแต่ {from} ถึง {to} หากต้องการมากกว่านี้ ให้ใช้การบันทึกแบบยาว"
+
+msgid "Clip saved: {title}. It has only {time}, because there was nothing earlier to save."
+msgstr "บันทึกคลิปแล้ว: {title} มีเพียง {time} เพราะก่อนหน้านั้นไม่มีอะไรให้บันทึก"
+
+msgid "There was nothing earlier to save"
+msgstr "ก่อนหน้านั้นไม่มีอะไรให้บันทึก"
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "{time}ก่อนเครื่องหมายที่ใกล้ที่สุด และ 5 วินาทีหลังจากนั้น"

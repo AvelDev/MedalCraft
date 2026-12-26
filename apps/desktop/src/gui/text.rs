@@ -192,6 +192,17 @@ pub fn duration(ms: u64) -> String {
     minutes((ms + 500) / 1000)
 }
 
+/// A chosen length, short in every language: `45 s`, `2 min`, `1 min 30 s`.
+pub fn length(seconds: u32) -> String {
+    let minutes = tr!("{minutes} min", minutes = seconds / 60);
+    let rest = tr!("{seconds} s", seconds = seconds % 60);
+    match (seconds / 60, seconds % 60) {
+        (0, _) => rest,
+        (_, 0) => minutes,
+        _ => format!("{minutes} {rest}"),
+    }
+}
+
 /// `7:05`, from an hour on `1:07:05`.
 pub fn minutes(s: u64) -> String {
     if s >= 3600 {

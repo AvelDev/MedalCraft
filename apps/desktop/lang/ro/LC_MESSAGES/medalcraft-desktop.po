@@ -679,11 +679,11 @@ msgstr "Marchează un moment într-o înregistrare lungă. Mai târziu ajungi la
 msgid "Shortcut for a marker"
 msgstr "Scurtătură pentru un marcaj"
 
-msgid "Replay buffer"
-msgstr "Bufferul de reluări"
+msgid "Keep in memory"
+msgstr "Păstrează în memorie"
 
-msgid "How far back a clip can reach. A longer one takes more memory."
-msgstr "Cât de mult în urmă poate ajunge un clip. Unul mai lung ocupă mai multă memorie."
+msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
+msgstr "Un clip mai lung o extinde singur. Alege mai mult ca să poți salva clipuri mai lungi din meniul de lângă „Salvează clipul”."
 
 msgid "s"
 msgstr "s"
@@ -691,8 +691,8 @@ msgstr "s"
 msgid "Clip length"
 msgstr "Durata clipului"
 
-msgid "The shortcut saves this many last seconds, but no more than the buffer."
-msgstr "Scurtătura salvează atâtea ultime secunde, dar nu mai mult decât bufferul."
+msgid "“Save clip” saves this much of what has just happened."
+msgstr "„Salvează clipul” salvează atât din ce tocmai s-a întâmplat."
 
 msgid "Clip folder"
 msgstr "Dosarul cu clipuri"
@@ -937,8 +937,8 @@ msgstr "Încarcă și copiază linkul"
 msgid "On the disk"
 msgstr "Pe disc"
 
-msgid "{now} of {all} s, {size}"
-msgstr "{now} din {all} s, {size}"
+msgid "{now} of {all}, {size}"
+msgstr "{now} din {all}, {size}"
 
 msgid "Saving the clip"
 msgstr "Se salvează clipul"
@@ -1021,11 +1021,11 @@ msgstr "Fișier copiat. Lipește-l într-un chat cu Ctrl+V."
 msgid "See the details in MedalCraft"
 msgstr "Vezi detaliile în MedalCraft"
 
-msgid "saves the last {seconds} s of the whole screen"
-msgstr "salvează ultimele {seconds} s din tot ecranul"
+msgid "saves the last {time} of the whole screen"
+msgstr "salvează ultimele {time} din tot ecranul"
 
-msgid "saves the last {seconds} s"
-msgstr "salvează ultimele {seconds} s"
+msgid "saves the last {time}"
+msgstr "salvează ultimele {time}"
 
 msgid "Recording is off"
 msgstr "Înregistrarea este oprită"
@@ -1798,3 +1798,54 @@ msgstr "Aceste programe au o pistă comună, pentru că unul l-a pornit pe celă
 
 msgid "A part of the sound of the computer is not in any track."
 msgstr "O parte din sunetul computerului nu este pe nicio pistă."
+
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+msgid "{seconds} s"
+msgstr "{seconds} s"
+
+msgid "min"
+msgstr "min"
+
+msgid "Minutes"
+msgstr "Minute"
+
+msgid "Seconds"
+msgstr "Secunde"
+
+msgid "Save the last {time}"
+msgstr "Salvează ultimele {time}"
+
+msgid "Save a clip of another length"
+msgstr "Salvează un clip de altă durată"
+
+msgid "As long as the clip"
+msgstr "Cât clipul"
+
+msgid "The last {time} take about {size} of memory while recording."
+msgstr "Ultimele {time} ocupă aproximativ {size} de memorie în timpul înregistrării."
+
+msgid "That is a lot for this computer: a game may need this memory."
+msgstr "E mult pentru acest computer: un joc ar putea avea nevoie de această memorie."
+
+msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "Acest computer are prea puțină memorie pentru asta. La această calitate a imaginii încap cel mult {time}. Pentru mai mult, folosește o înregistrare lungă."
+
+msgid "More does not fit in the limit from the settings file."
+msgstr "Mai mult nu încape în limita din fișierul de setări."
+
+msgid "More does not fit in the memory of this computer."
+msgstr "Mai mult nu încape în memoria acestui computer."
+
+msgid "Enter a length from {from} to {to}. For more, use a long recording."
+msgstr "Introdu o durată de la {from} la {to}. Pentru mai mult, folosește o înregistrare lungă."
+
+msgid "Clip saved: {title}. It has only {time}, because there was nothing earlier to save."
+msgstr "Clip salvat: {title}. Are doar {time}, pentru că înainte nu era nimic de salvat."
+
+msgid "There was nothing earlier to save"
+msgstr "Înainte nu era nimic de salvat"
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "{time} înainte de cel mai apropiat marcaj și 5 s după el"

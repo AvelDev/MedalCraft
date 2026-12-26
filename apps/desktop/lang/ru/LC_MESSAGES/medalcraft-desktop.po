@@ -679,11 +679,11 @@ msgstr "Отмечает момент в длинной записи. Потом
 msgid "Shortcut for a marker"
 msgstr "Клавиши для метки"
 
-msgid "Replay buffer"
-msgstr "Буфер повтора"
+msgid "Keep in memory"
+msgstr "Держать в памяти"
 
-msgid "How far back a clip can reach. A longer one takes more memory."
-msgstr "Насколько далеко назад может доставать клип. Чем длиннее буфер, тем больше памяти он занимает."
+msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
+msgstr "Более длинный клип увеличивает это сам. Выберите больше, чтобы сохранять более длинные клипы из меню рядом с «Сохранить клип»."
 
 msgid "s"
 msgstr "с"
@@ -691,8 +691,8 @@ msgstr "с"
 msgid "Clip length"
 msgstr "Длина клипа"
 
-msgid "The shortcut saves this many last seconds, but no more than the buffer."
-msgstr "Столько последних секунд сохраняет сочетание клавиш, но не больше, чем есть в буфере."
+msgid "“Save clip” saves this much of what has just happened."
+msgstr "Столько из только что произошедшего сохраняет «Сохранить клип»."
 
 msgid "Clip folder"
 msgstr "Папка с клипами"
@@ -937,8 +937,8 @@ msgstr "Загрузить и скопировать ссылку"
 msgid "On the disk"
 msgstr "На диске"
 
-msgid "{now} of {all} s, {size}"
-msgstr "{now} из {all} с, {size}"
+msgid "{now} of {all}, {size}"
+msgstr "{now} из {all}, {size}"
 
 msgid "Saving the clip"
 msgstr "Сохранение клипа"
@@ -1021,11 +1021,11 @@ msgstr "Файл скопирован. Вставьте его в чат с по
 msgid "See the details in MedalCraft"
 msgstr "Подробности в MedalCraft"
 
-msgid "saves the last {seconds} s of the whole screen"
-msgstr "сохраняет последние {seconds} с всего экрана"
+msgid "saves the last {time} of the whole screen"
+msgstr "сохраняет последние {time} всего экрана"
 
-msgid "saves the last {seconds} s"
-msgstr "сохраняет последние {seconds} с"
+msgid "saves the last {time}"
+msgstr "сохраняет последние {time}"
 
 msgid "Recording is off"
 msgstr "Запись выключена"
@@ -1798,3 +1798,54 @@ msgstr "У этих программ общая дорожка, потому ч�
 
 msgid "A part of the sound of the computer is not in any track."
 msgstr "Части звука компьютера нет ни на одной дорожке."
+
+msgid "{minutes} min"
+msgstr "{minutes} мин"
+
+msgid "{seconds} s"
+msgstr "{seconds} с"
+
+msgid "min"
+msgstr "мин"
+
+msgid "Minutes"
+msgstr "Минуты"
+
+msgid "Seconds"
+msgstr "Секунды"
+
+msgid "Save the last {time}"
+msgstr "Сохранить последние {time}"
+
+msgid "Save a clip of another length"
+msgstr "Сохранить клип другой длины"
+
+msgid "As long as the clip"
+msgstr "Столько же, сколько клип"
+
+msgid "The last {time} take about {size} of memory while recording."
+msgstr "Последние {time} занимают во время записи около {size} памяти."
+
+msgid "That is a lot for this computer: a game may need this memory."
+msgstr "Для этого компьютера это много: память может понадобиться игре."
+
+msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "У этого компьютера слишком мало памяти. При таком качестве изображения помещается до {time}. Если нужно больше, используйте длинную запись."
+
+msgid "More does not fit in the limit from the settings file."
+msgstr "Больше не помещается в предел из файла настроек."
+
+msgid "More does not fit in the memory of this computer."
+msgstr "Больше не помещается в память этого компьютера."
+
+msgid "Enter a length from {from} to {to}. For more, use a long recording."
+msgstr "Введите длину от {from} до {to}. Если нужно больше, используйте длинную запись."
+
+msgid "Clip saved: {title}. It has only {time}, because there was nothing earlier to save."
+msgstr "Клип сохранён: {title}. В нём только {time}: раньше сохранять было нечего."
+
+msgid "There was nothing earlier to save"
+msgstr "Раньше сохранять было нечего"
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "{time} до ближайшей метки и 5 с после неё"

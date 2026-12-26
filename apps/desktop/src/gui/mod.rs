@@ -14,6 +14,7 @@ mod games;
 mod gif;
 mod lanes;
 mod lang;
+mod length;
 mod limiter;
 mod marks;
 #[cfg(test)]
@@ -311,6 +312,8 @@ struct Gui {
     /// The steps of the first start are still ahead.
     first_run: bool,
     displays: usize,
+    /// Of the computer, in bytes.
+    memory: Option<u64>,
     second: second::Second,
 
     status: EngineStatus,
@@ -676,14 +679,15 @@ impl Gui {
         );
         app.set_buffer_text(
             tr!(
-                "{now} of {all} s, {size}",
-                now = format!("{buffered:.0}"),
-                all = replay,
+                "{now} of {all}, {size}",
+                now = text::minutes(buffered as u64),
+                all = text::minutes(replay as u64),
                 size = text::human_size(s.buffer_bytes as u64)
             )
             .into(),
         );
         app.set_buffer_fraction((buffered / replay) as f32);
+        self.show_save_menu(&s.settings);
         app.set_hotkey(s.hotkey.clone().unwrap_or_default().into());
         app.set_recording(s.recording.is_some());
         if let Some(r) = &s.recording {
@@ -1093,6 +1097,7 @@ impl Gui {
         let status = self.latest().clone();
         self.apply_status(status);
         self.show_choices();
+        self.follow_lengths();
         self.show_probe();
         self.show_encoder();
         self.show_step();
@@ -1398,9 +1403,17 @@ impl Gui {
 
     fn handle(&mut self, event: EngineEvent) {
         match event {
-            EngineEvent::ClipSaved { clip: c, .. } => {
+            EngineEvent::ClipSaved { clip: c, short } => {
                 self.signal_sound(Sound::Saved);
-                let text = tr!("Clip saved: {title}", title = c.title);
+                let text = if short {
+                    tr!(
+                        "Clip saved: {title}. It has only {time}, because there was nothing earlier to save.",
+                        title = c.title,
+                        time = text::length((c.duration_ms / 1000) as u32)
+                    )
+                } else {
+                    tr!("Clip saved: {title}", title = c.title)
+                };
                 self.toast("ok", &text, Some(&c));
                 self.notice("ok", &text, &c.id);
             }
@@ -2253,6 +2266,10 @@ fn connect(ui: &MainWindow) {
     app.on_forward(|| with(|g| g.travel(1)));
     app.on_act(|action, id| with(|g| g.act(&action, &id)));
     app.on_save_clip(|| with(|g| g.send(Command::SaveClip { seconds: None })));
+    app.on_save_last(|seconds| {
+        let seconds = seconds.parse().ok();
+        with(|g| g.send(Command::SaveClip { seconds }));
+    });
     app.on_toggle_capture(|| with(Gui::toggle_capture));
     app.on_not_a_game(|| with(Gui::not_a_game));
     app.on_answer(|answer, file| with(|g| g.answer_question(&answer, &file)));
@@ -2562,6 +2579,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         crashed: ended.is_some_and(|e| e.is_crash()),
         first_run: false,
         displays: 1,
+        memory: medalcraft_platform::system::memory(),
         second: second::Second::default(),
         status: EngineStatus {
             settings: settings.clone(),

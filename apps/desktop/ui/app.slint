@@ -5,7 +5,7 @@ import "../../../assets/fonts/Inter-Bold.ttf";
 import { T, Tip } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Lib, Player, Edit, Mix, Form, Demo, Welcome, Account, Friends, Report } from "state.slint";
-import { Txt, Icon, Press, Btn, IconBtn, Field, Seg, Switch } from "widgets.slint";
+import { Txt, Icon, Press, Btn, IconBtn, Field, Menu, Seg, Switch } from "widgets.slint";
 import { Games, GameMarkBox } from "games.slint";
 import { LibraryPanel, LibraryView } from "library.slint";
 import { ClipView } from "player.slint";
@@ -425,6 +425,31 @@ component TopBar inherits Rectangle {
                     font-weight: 600;
                     min-width: self.preferred-width;
                 }
+            }
+        }
+        more := Press {
+            width: 26px;
+            label: @tr("Save a clip of another length");
+            tip: self.label;
+            enabled: App.capturing;
+            opacity: self.enabled ? 1 : 0.5;
+            clicked => { lengths.show(); }
+            Rectangle {
+                border-radius: T.r;
+                background: more.hover || lengths.is-open ? T.up2 : transparent;
+            }
+            Icon {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                size: 16px;
+                source: Icons.chevron-down;
+            }
+            lengths := Menu {
+                y: more.height + 8px;
+                long: 260px;
+                items: App.save-lengths;
+                by-key: more.by-key;
+                picked(seconds) => { App.save-last(seconds); }
             }
         }
         record := Press {

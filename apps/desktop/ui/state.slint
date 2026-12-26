@@ -207,6 +207,9 @@ export global App {
     // Everything that concerns one clip: (action, clip id).
     callback act(string, string);
     callback save-clip();
+    // Other lengths for one clip: seconds
+    in property <[MenuItem]> save-lengths;
+    callback save-last(string);
     callback toggle-capture();
     callback not-a-game();
     // yes | no | later; program
@@ -477,8 +480,17 @@ export global Form {
     in-out property <int> codec;
     in-out property <bool> software;
     in-out property <bool> cursor: true;
-    in-out property <int> replay: 120;
-    in-out property <int> clip: 30;
+    // The least that is kept in the memory; 0 = as long as the clip
+    in-out property <int> kept: 2;
+    in property <[string]> kept-model;
+    // Length of a clip; the last one = `clip-minutes` and `clip-seconds`
+    in-out property <int> clip: 1;
+    in property <[string]> clips;
+    in-out property <string> clip-minutes;
+    in-out property <string> clip-seconds;
+    in property <string> clip-error;
+    in property <string> memory-note;
+    in property <bool> memory-warns;
     in-out property <string> hotkey: "F8";
     in-out property <string> recording-hotkey;
     in-out property <string> screenshot-hotkey;

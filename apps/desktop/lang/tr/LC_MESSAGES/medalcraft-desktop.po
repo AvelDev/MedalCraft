@@ -679,11 +679,11 @@ msgstr "Uzun kayıtta bir anı işaretler. Sonra tek tıklamayla o ana gidebilir
 msgid "Shortcut for a marker"
 msgstr "İşaret kısayolu"
 
-msgid "Replay buffer"
-msgstr "Tekrar oynatma arabelleği"
+msgid "Keep in memory"
+msgstr "Bellekte tut"
 
-msgid "How far back a clip can reach. A longer one takes more memory."
-msgstr "Bir klibin ne kadar geriye gidebileceği. Daha uzunu daha çok bellek kullanır."
+msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
+msgstr "Daha uzun bir klip bunu kendiliğinden uzatır. “Klibi kaydet” yanındaki menüden daha uzun klipler kaydedebilmek için daha fazlasını seçin."
 
 msgid "s"
 msgstr "sn"
@@ -691,8 +691,8 @@ msgstr "sn"
 msgid "Clip length"
 msgstr "Klip süresi"
 
-msgid "The shortcut saves this many last seconds, but no more than the buffer."
-msgstr "Kısayol son bu kadar saniyeyi kaydeder, ancak arabellekten uzun olamaz."
+msgid "“Save clip” saves this much of what has just happened."
+msgstr "“Klibi kaydet” az önce olanların bu kadarını kaydeder."
 
 msgid "Clip folder"
 msgstr "Klip klasörü"
@@ -937,8 +937,8 @@ msgstr "Yükle ve bağlantıyı kopyala"
 msgid "On the disk"
 msgstr "Diskte"
 
-msgid "{now} of {all} s, {size}"
-msgstr "{now} / {all} sn, {size}"
+msgid "{now} of {all}, {size}"
+msgstr "{now} / {all}, {size}"
 
 msgid "Saving the clip"
 msgstr "Klip kaydediliyor"
@@ -1021,11 +1021,11 @@ msgstr "Dosya kopyalandı. Ctrl+V ile bir sohbete yapıştırın."
 msgid "See the details in MedalCraft"
 msgstr "Ayrıntılar MedalCraft’ta"
 
-msgid "saves the last {seconds} s of the whole screen"
-msgstr "tüm ekranın son {seconds} sn’sini kaydeder"
+msgid "saves the last {time} of the whole screen"
+msgstr "tüm ekranın son {time} kadarını kaydeder"
 
-msgid "saves the last {seconds} s"
-msgstr "son {seconds} sn’yi kaydeder"
+msgid "saves the last {time}"
+msgstr "son {time} için klip kaydeder"
 
 msgid "Recording is off"
 msgstr "Kayıt kapalı"
@@ -1793,3 +1793,54 @@ msgstr "Biri diğerini başlattığı için bu programlar aynı ses parçasını
 
 msgid "A part of the sound of the computer is not in any track."
 msgstr "Bilgisayar sesinin bir kısmı hiçbir ses parçasında yok."
+
+msgid "{minutes} min"
+msgstr "{minutes} dk"
+
+msgid "{seconds} s"
+msgstr "{seconds} sn"
+
+msgid "min"
+msgstr "dk"
+
+msgid "Minutes"
+msgstr "Dakika"
+
+msgid "Seconds"
+msgstr "Saniye"
+
+msgid "Save the last {time}"
+msgstr "Son {time} için klip kaydet"
+
+msgid "Save a clip of another length"
+msgstr "Başka uzunlukta klip kaydet"
+
+msgid "As long as the clip"
+msgstr "Klip kadar"
+
+msgid "The last {time} take about {size} of memory while recording."
+msgstr "Kayıt sırasında son {time} yaklaşık {size} bellek kullanır."
+
+msgid "That is a lot for this computer: a game may need this memory."
+msgstr "Bu bilgisayar için çok fazla: bir oyunun bu belleğe ihtiyacı olabilir."
+
+msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "Bu bilgisayarın belleği bunun için çok az. Bu görüntü kalitesinde en fazla {time} sığar. Daha fazlası için uzun kayıt kullanın."
+
+msgid "More does not fit in the limit from the settings file."
+msgstr "Daha fazlası ayar dosyasındaki sınıra sığmıyor."
+
+msgid "More does not fit in the memory of this computer."
+msgstr "Daha fazlası bu bilgisayarın belleğine sığmıyor."
+
+msgid "Enter a length from {from} to {to}. For more, use a long recording."
+msgstr "{from} ile {to} arasında bir süre girin. Daha fazlası için uzun kayıt kullanın."
+
+msgid "Clip saved: {title}. It has only {time}, because there was nothing earlier to save."
+msgstr "Klip kaydedildi: {title}. Yalnızca {time} sürüyor, çünkü öncesinde kaydedilecek bir şey yoktu."
+
+msgid "There was nothing earlier to save"
+msgstr "Öncesinde kaydedilecek bir şey yoktu"
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "En yakın işaretten önce {time}, sonra 5 sn"

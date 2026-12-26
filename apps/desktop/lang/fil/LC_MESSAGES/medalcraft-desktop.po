@@ -679,11 +679,11 @@ msgstr "Minamarkahan ang isang sandali sa mahabang recording. Mapupuntahan mo it
 msgid "Shortcut for a marker"
 msgstr "Shortcut para sa marker"
 
-msgid "Replay buffer"
-msgstr "Replay buffer"
+msgid "Keep in memory"
+msgstr "Panatilihin sa memory"
 
-msgid "How far back a clip can reach. A longer one takes more memory."
-msgstr "Kung gaano kalayo pabalik ang maaabot ng clip. Mas maraming memory ang gamit ng mas mahaba."
+msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
+msgstr "Kusa itong pinahahaba ng mas mahabang clip. Pumili ng mas mahaba para makapag-save ng mas mahahabang clip mula sa menu sa tabi ng “I-save ang clip”."
 
 msgid "s"
 msgstr "s"
@@ -691,8 +691,8 @@ msgstr "s"
 msgid "Clip length"
 msgstr "Haba ng clip"
 
-msgid "The shortcut saves this many last seconds, but no more than the buffer."
-msgstr "Ganito karaming huling segundo ang sine-save ng shortcut, pero hindi hihigit sa buffer."
+msgid "“Save clip” saves this much of what has just happened."
+msgstr "Ganito kahaba ng kakatapos lang na nangyari ang sine-save ng “I-save ang clip”."
 
 msgid "Clip folder"
 msgstr "Folder ng mga clip"
@@ -937,8 +937,8 @@ msgstr "I-upload at kopyahin ang link"
 msgid "On the disk"
 msgstr "Nasa disk"
 
-msgid "{now} of {all} s, {size}"
-msgstr "{now} ng {all} s, {size}"
+msgid "{now} of {all}, {size}"
+msgstr "{now} ng {all}, {size}"
 
 msgid "Saving the clip"
 msgstr "Sine-save ang clip"
@@ -1021,11 +1021,11 @@ msgstr "Nakopya ang file. I-paste ito sa chat gamit ang Ctrl+V."
 msgid "See the details in MedalCraft"
 msgstr "Tingnan ang mga detalye sa MedalCraft"
 
-msgid "saves the last {seconds} s of the whole screen"
-msgstr "sine-save ang huling {seconds} s ng buong screen"
+msgid "saves the last {time} of the whole screen"
+msgstr "sine-save ang huling {time} ng buong screen"
 
-msgid "saves the last {seconds} s"
-msgstr "sine-save ang huling {seconds} s"
+msgid "saves the last {time}"
+msgstr "sine-save ang huling {time}"
 
 msgid "Recording is off"
 msgstr "Naka-off ang pag-record"
@@ -1793,3 +1793,54 @@ msgstr "Iisang track ang gamit ng mga program na ito dahil binuksan ng isa ang i
 
 msgid "A part of the sound of the computer is not in any track."
 msgstr "Wala sa anumang track ang bahagi ng tunog ng computer."
+
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+msgid "{seconds} s"
+msgstr "{seconds} s"
+
+msgid "min"
+msgstr "min"
+
+msgid "Minutes"
+msgstr "Minuto"
+
+msgid "Seconds"
+msgstr "Segundo"
+
+msgid "Save the last {time}"
+msgstr "I-save ang huling {time}"
+
+msgid "Save a clip of another length"
+msgstr "Mag-save ng clip na iba ang haba"
+
+msgid "As long as the clip"
+msgstr "Kasinghaba ng clip"
+
+msgid "The last {time} take about {size} of memory while recording."
+msgstr "Gumagamit ang huling {time} ng humigit-kumulang {size} na memory habang nagre-record."
+
+msgid "That is a lot for this computer: a game may need this memory."
+msgstr "Marami iyon para sa computer na ito: baka kailanganin ng laro ang memory na ito."
+
+msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "Kulang ang memory ng computer na ito para diyan. Sa ganitong kalidad ng larawan, hanggang {time} ang kasya. Para sa mas mahaba, gumamit ng mahabang recording."
+
+msgid "More does not fit in the limit from the settings file."
+msgstr "Hindi na kasya ang higit pa sa limit mula sa settings file."
+
+msgid "More does not fit in the memory of this computer."
+msgstr "Hindi na kasya ang higit pa sa memory ng computer na ito."
+
+msgid "Enter a length from {from} to {to}. For more, use a long recording."
+msgstr "Maglagay ng haba mula {from} hanggang {to}. Para sa mas mahaba, gumamit ng mahabang recording."
+
+msgid "Clip saved: {title}. It has only {time}, because there was nothing earlier to save."
+msgstr "Na-save ang clip: {title}. {time} lang ito dahil walang mas maagang mase-save."
+
+msgid "There was nothing earlier to save"
+msgstr "Walang mas maagang mase-save"
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "{time} bago ang pinakamalapit na marker at 5 s pagkatapos nito"

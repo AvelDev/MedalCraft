@@ -679,11 +679,11 @@ msgstr "긴 녹화에서 순간을 표시합니다. 나중에 클릭 한 번으�
 msgid "Shortcut for a marker"
 msgstr "마커 단축키"
 
-msgid "Replay buffer"
-msgstr "리플레이 버퍼"
+msgid "Keep in memory"
+msgstr "메모리에 보관"
 
-msgid "How far back a clip can reach. A longer one takes more memory."
-msgstr "클립이 얼마나 앞의 순간까지 담을 수 있는지 정합니다. 길수록 메모리를 더 많이 씁니다."
+msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
+msgstr "클립이 더 길면 자동으로 늘어납니다. 더 길게 선택하면 “클립 저장” 옆 메뉴에서 더 긴 클립을 저장할 수 있습니다."
 
 msgid "s"
 msgstr "초"
@@ -691,8 +691,8 @@ msgstr "초"
 msgid "Clip length"
 msgstr "클립 길이"
 
-msgid "The shortcut saves this many last seconds, but no more than the buffer."
-msgstr "단축키가 저장하는 마지막 시간(초)입니다. 버퍼보다 길 수 없습니다."
+msgid "“Save clip” saves this much of what has just happened."
+msgstr "“클립 저장”이 방금 일어난 일을 이만큼 저장합니다."
 
 msgid "Clip folder"
 msgstr "클립 폴더"
@@ -937,8 +937,8 @@ msgstr "업로드하고 링크 복사"
 msgid "On the disk"
 msgstr "디스크에 있음"
 
-msgid "{now} of {all} s, {size}"
-msgstr "{now} / {all}초, {size}"
+msgid "{now} of {all}, {size}"
+msgstr "{now} / {all}, {size}"
 
 msgid "Saving the clip"
 msgstr "클립 저장 중"
@@ -1021,11 +1021,11 @@ msgstr "파일을 복사했습니다. Ctrl+V로 채팅에 붙여 넣으세요."
 msgid "See the details in MedalCraft"
 msgstr "자세한 내용은 MedalCraft에서 확인하세요"
 
-msgid "saves the last {seconds} s of the whole screen"
-msgstr "전체 화면의 마지막 {seconds}초를 저장"
+msgid "saves the last {time} of the whole screen"
+msgstr "전체 화면의 마지막 {time}를 저장"
 
-msgid "saves the last {seconds} s"
-msgstr "마지막 {seconds}초를 저장"
+msgid "saves the last {time}"
+msgstr "마지막 {time}를 저장"
 
 msgid "Recording is off"
 msgstr "녹화가 꺼져 있습니다"
@@ -1788,3 +1788,54 @@ msgstr "한 프로그램이 다른 프로그램을 실행해 같은 트랙을 �
 
 msgid "A part of the sound of the computer is not in any track."
 msgstr "컴퓨터 소리의 일부가 어느 트랙에도 없습니다."
+
+msgid "{minutes} min"
+msgstr "{minutes}분"
+
+msgid "{seconds} s"
+msgstr "{seconds}초"
+
+msgid "min"
+msgstr "분"
+
+msgid "Minutes"
+msgstr "분"
+
+msgid "Seconds"
+msgstr "초"
+
+msgid "Save the last {time}"
+msgstr "마지막 {time} 저장"
+
+msgid "Save a clip of another length"
+msgstr "다른 길이로 클립 저장"
+
+msgid "As long as the clip"
+msgstr "클립 길이만큼"
+
+msgid "The last {time} take about {size} of memory while recording."
+msgstr "녹화하는 동안 마지막 {time} 분량이 메모리를 약 {size} 사용합니다."
+
+msgid "That is a lot for this computer: a game may need this memory."
+msgstr "이 컴퓨터에는 많은 양입니다. 게임에 이 메모리가 필요할 수 있습니다."
+
+msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "이 컴퓨터는 메모리가 부족합니다. 이 화질에서는 최대 {time}까지 보관할 수 있습니다. 더 길게 남기려면 긴 녹화를 사용하세요."
+
+msgid "More does not fit in the limit from the settings file."
+msgstr "그 이상은 설정 파일의 한도를 넘습니다."
+
+msgid "More does not fit in the memory of this computer."
+msgstr "그 이상은 이 컴퓨터의 메모리에 들어가지 않습니다."
+
+msgid "Enter a length from {from} to {to}. For more, use a long recording."
+msgstr "{from}부터 {to}까지의 길이를 입력하세요. 더 길게 남기려면 긴 녹화를 사용하세요."
+
+msgid "Clip saved: {title}. It has only {time}, because there was nothing earlier to save."
+msgstr "클립 저장됨: {title}. 그 전에는 저장할 내용이 없어서 길이가 {time}입니다."
+
+msgid "There was nothing earlier to save"
+msgstr "그 전에는 저장할 내용이 없었습니다"
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "가장 가까운 마커 {time} 전부터 5초 후까지"

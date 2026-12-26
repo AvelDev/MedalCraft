@@ -679,11 +679,11 @@ msgstr "Markiert einen Moment in einer langen Aufnahme. Später springst du mit 
 msgid "Shortcut for a marker"
 msgstr "Tastenkombination für Markierungen"
 
-msgid "Replay buffer"
-msgstr "Replay-Puffer"
+msgid "Keep in memory"
+msgstr "Im Arbeitsspeicher behalten"
 
-msgid "How far back a clip can reach. A longer one takes more memory."
-msgstr "Wie weit ein Clip zurückreichen kann. Ein längerer Puffer braucht mehr Arbeitsspeicher."
+msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
+msgstr "Ein längerer Clip verlängert es von selbst. Wähle mehr, um über das Menü neben „Clip speichern“ längere Clips speichern zu können."
 
 msgid "s"
 msgstr "s"
@@ -691,8 +691,8 @@ msgstr "s"
 msgid "Clip length"
 msgstr "Cliplänge"
 
-msgid "The shortcut saves this many last seconds, but no more than the buffer."
-msgstr "So viele letzte Sekunden speichert die Tastenkombination, aber höchstens so viele wie der Puffer."
+msgid "“Save clip” saves this much of what has just happened."
+msgstr "So viel vom gerade Geschehenen speichert „Clip speichern“."
 
 msgid "Clip folder"
 msgstr "Clip-Ordner"
@@ -937,8 +937,8 @@ msgstr "Hochladen und Link kopieren"
 msgid "On the disk"
 msgstr "Auf dem Datenträger"
 
-msgid "{now} of {all} s, {size}"
-msgstr "{now} von {all} s, {size}"
+msgid "{now} of {all}, {size}"
+msgstr "{now} von {all}, {size}"
 
 msgid "Saving the clip"
 msgstr "Clip wird gespeichert"
@@ -1021,11 +1021,11 @@ msgstr "Datei kopiert. Füge sie mit Ctrl+V in einen Chat ein."
 msgid "See the details in MedalCraft"
 msgstr "Mehr dazu in MedalCraft"
 
-msgid "saves the last {seconds} s of the whole screen"
-msgstr "speichert die letzten {seconds} s des ganzen Bildschirms"
+msgid "saves the last {time} of the whole screen"
+msgstr "speichert die letzten {time} des ganzen Bildschirms"
 
-msgid "saves the last {seconds} s"
-msgstr "speichert die letzten {seconds} s"
+msgid "saves the last {time}"
+msgstr "speichert die letzten {time}"
 
 msgid "Recording is off"
 msgstr "Aufnahme ist aus"
@@ -1793,3 +1793,54 @@ msgstr "Diese Programme teilen sich eine Spur, weil eines das andere gestartet h
 
 msgid "A part of the sound of the computer is not in any track."
 msgstr "Ein Teil des Computertons ist auf keiner Spur."
+
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+msgid "{seconds} s"
+msgstr "{seconds} s"
+
+msgid "min"
+msgstr "min"
+
+msgid "Minutes"
+msgstr "Minuten"
+
+msgid "Seconds"
+msgstr "Sekunden"
+
+msgid "Save the last {time}"
+msgstr "Die letzten {time} speichern"
+
+msgid "Save a clip of another length"
+msgstr "Clip mit anderer Länge speichern"
+
+msgid "As long as the clip"
+msgstr "So lang wie der Clip"
+
+msgid "The last {time} take about {size} of memory while recording."
+msgstr "Die letzten {time} brauchen während der Aufnahme etwa {size} Arbeitsspeicher."
+
+msgid "That is a lot for this computer: a game may need this memory."
+msgstr "Das ist viel für diesen Computer: Ein Spiel könnte diesen Speicher brauchen."
+
+msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "Dieser Computer hat dafür zu wenig Arbeitsspeicher. Bei dieser Bildqualität passen bis zu {time} hinein. Für mehr nimm eine lange Aufnahme."
+
+msgid "More does not fit in the limit from the settings file."
+msgstr "Mehr passt nicht in das Limit aus der Einstellungsdatei."
+
+msgid "More does not fit in the memory of this computer."
+msgstr "Mehr passt nicht in den Arbeitsspeicher dieses Computers."
+
+msgid "Enter a length from {from} to {to}. For more, use a long recording."
+msgstr "Gib eine Länge von {from} bis {to} ein. Für mehr nimm eine lange Aufnahme."
+
+msgid "Clip saved: {title}. It has only {time}, because there was nothing earlier to save."
+msgstr "Clip gespeichert: {title}. Er hat nur {time}, weil es davor nichts zu speichern gab."
+
+msgid "There was nothing earlier to save"
+msgstr "Davor gab es nichts zu speichern"
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "{time} vor der nächsten Markierung und 5 s danach"

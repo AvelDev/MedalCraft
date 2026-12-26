@@ -3,7 +3,7 @@ use super::{
     App, Form, GameEntry, Gui, Lib, MainWindow, ONLINE, Place, ProgramChoice, Question, Share,
     SpaceRow,
     lang::{self, tr},
-    model, post, second,
+    length, model, post, second,
     shelf::{self, Sort},
     sound::{self, Sound},
     text, welcome, with,
@@ -189,8 +189,10 @@ impl Gui {
         f.set_codec(v.codec);
         f.set_software(v.allow_software);
         f.set_cursor(v.draw_cursor);
-        f.set_replay(v.replay_seconds);
-        f.set_clip(v.clip_seconds);
+        f.set_kept(v.kept);
+        f.set_clip(v.clip);
+        f.set_clip_minutes(v.clip_minutes.into());
+        f.set_clip_seconds(v.clip_seconds.into());
         f.set_hotkey(v.hotkey.into());
         f.set_recording_hotkey(v.recording_hotkey.into());
         f.set_screenshot_hotkey(v.screenshot_hotkey.into());
@@ -240,6 +242,7 @@ impl Gui {
         f.set_config_path(self.config_path.display().to_string().into());
         f.set_error(SharedString::default());
         f.set_dirty(false);
+        self.follow_lengths();
         self.refresh_storage();
     }
 
@@ -278,6 +281,7 @@ impl Gui {
         let f = self.ui.global::<Form>();
         f.set_languages(model(lang::NAMES.map(Into::into).to_vec()));
         f.set_language(self.settings.ui.language_index() as i32);
+        self.show_lengths();
         let encoders = form::ENCODERS.iter().map(|(choice, name)| match choice {
             EncoderChoice::AutoHardware => tr!("Automatic").into(),
             EncoderChoice::Software => tr!("Processor (x264/x265)").into(),
@@ -339,8 +343,10 @@ impl Gui {
             codec: f.get_codec(),
             allow_software: f.get_software(),
             draw_cursor: f.get_cursor(),
-            replay_seconds: f.get_replay(),
-            clip_seconds: f.get_clip().min(f.get_replay()),
+            kept: f.get_kept(),
+            clip: f.get_clip(),
+            clip_minutes: f.get_clip_minutes().to_string(),
+            clip_seconds: f.get_clip_seconds().to_string(),
             hotkey: f.get_hotkey().to_string(),
             recording_hotkey: f.get_recording_hotkey().to_string(),
             screenshot_hotkey: f.get_screenshot_hotkey().to_string(),
@@ -388,9 +394,6 @@ impl Gui {
 
     pub(super) fn form_changed(&self) {
         let f = self.ui.global::<Form>();
-        if f.get_clip() > f.get_replay() {
-            f.set_clip(f.get_replay());
-        }
         // Compare with what an untouched form gives, not with the file: rounding and
         // missing devices are not changes made by the user.
         let untouched = form::to_settings(
@@ -400,6 +403,7 @@ impl Gui {
         );
         f.set_dirty(self.read_form() != untouched || f.get_autostart() != self.autostart_on);
         f.set_error(SharedString::default());
+        self.follow_lengths();
         self.refresh_storage();
     }
 
@@ -546,6 +550,15 @@ impl Gui {
                 tr!("Make new clips smaller")
             };
             let text = format!("{what}: {}", text::wrong_size());
+            self.ui.global::<Form>().set_error(text.into());
+            return;
+        }
+        if updated.clips.clip_seconds == form::NO_LENGTH {
+            let text = format!("{}: {}", tr!("Clip length"), length::wrong());
+            self.ui.global::<Form>().set_error(text.into());
+            return;
+        }
+        if let Some(text) = length::too_much(&updated, &self.settings, self.memory) {
             self.ui.global::<Form>().set_error(text.into());
             return;
         }

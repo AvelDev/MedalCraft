@@ -36,16 +36,13 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
     // “F8 saves the last 30 s”, or only the state when there is no such key.
     let recording = |title: &str, state: &str, whole_screen: bool| {
         let key = now.status.key(HotkeyAction::SaveClip);
-        let seconds = now.settings.clips.clip_seconds;
+        let time = text::length(now.settings.clips.clip_seconds);
         let detail = match key {
             // The player should know that everything else is recorded too.
             Some(_) if whole_screen => {
-                tr!(
-                    "saves the last {seconds} s of the whole screen",
-                    seconds = seconds
-                )
+                tr!("saves the last {time} of the whole screen", time = time)
             }
-            Some(_) => tr!("saves the last {seconds} s", seconds = seconds),
+            Some(_) => tr!("saves the last {time}", time = time),
             None => state.to_owned(),
         };
         Message {
@@ -84,12 +81,16 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
             recording(&title, state, *whole_screen)
         }
         E::CaptureFailed(_) => bad(tr!("Recording does not work")),
-        E::ClipSaved { clip: c, .. } => Message {
+        E::ClipSaved { clip: c, short } => Message {
             picture: c.thumbnail.clone(),
             ..say(
                 Tone::Good,
                 &tr!("Clip saved, {time}", time = text::duration(c.duration_ms)),
-                c.game.as_deref().unwrap_or(tr!("It is in the Library")),
+                if *short {
+                    tr!("There was nothing earlier to save")
+                } else {
+                    c.game.as_deref().unwrap_or(tr!("It is in the Library"))
+                },
             )
         },
         E::SaveFailed(_) => bad(tr!("Clip not saved")),
@@ -269,6 +270,12 @@ mod tests {
             thumbnail: Some("a.jpg".into()),
             ..ClipRecord::default()
         };
+        let less = EngineEvent::ClipSaved {
+            clip: clip.clone(),
+            short: true,
+        };
+        let less = message(&less, &now).unwrap();
+        assert_eq!(less.detail, "There was nothing earlier to save");
         let saved = message(&EngineEvent::ClipSaved { clip, short: false }, &now).unwrap();
         assert_eq!(
             (saved.tone, &*saved.title),

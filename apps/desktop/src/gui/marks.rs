@@ -61,8 +61,8 @@ impl Gui {
         m.set_at(model(self.marks().into_iter().map(shown).collect()));
         let before = self.settings.clips.clip_seconds;
         let place = tr!(
-            "{seconds} s before the nearest marker and 5 s after it",
-            seconds = before
+            "{time} before the nearest marker and 5 s after it",
+            time = super::text::length(before)
         );
         m.set_around_tip(place.into());
     }

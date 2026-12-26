@@ -679,11 +679,11 @@ msgstr "在長時間錄製中標記一個時刻。之後按一下即可跳到那
 msgid "Shortcut for a marker"
 msgstr "標記的快速鍵"
 
-msgid "Replay buffer"
-msgstr "重播緩衝"
+msgid "Keep in memory"
+msgstr "保留在記憶體中"
 
-msgid "How far back a clip can reach. A longer one takes more memory."
-msgstr "剪輯最多能往回追溯多久。越長會使用越多記憶體。"
+msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
+msgstr "剪輯更長時會自動延長。選擇更長的時間，就能從「儲存剪輯」旁邊的選單儲存更長的剪輯。"
 
 msgid "s"
 msgstr "秒"
@@ -691,8 +691,8 @@ msgstr "秒"
 msgid "Clip length"
 msgstr "剪輯長度"
 
-msgid "The shortcut saves this many last seconds, but no more than the buffer."
-msgstr "快速鍵會儲存最後這麼多秒，但不會超過緩衝的長度。"
+msgid "“Save clip” saves this much of what has just happened."
+msgstr "「儲存剪輯」會儲存剛剛發生的這麼長的內容。"
 
 msgid "Clip folder"
 msgstr "剪輯資料夾"
@@ -937,8 +937,8 @@ msgstr "上傳並複製連結"
 msgid "On the disk"
 msgstr "在磁碟上"
 
-msgid "{now} of {all} s, {size}"
-msgstr "{now} / {all} 秒，{size}"
+msgid "{now} of {all}, {size}"
+msgstr "{now} / {all}，{size}"
 
 msgid "Saving the clip"
 msgstr "正在儲存剪輯"
@@ -1021,11 +1021,11 @@ msgstr "檔案已複製。按 Ctrl+V 貼到聊天中。"
 msgid "See the details in MedalCraft"
 msgstr "請在 MedalCraft 中查看詳細資料"
 
-msgid "saves the last {seconds} s of the whole screen"
-msgstr "儲存整個螢幕的最後 {seconds} 秒"
+msgid "saves the last {time} of the whole screen"
+msgstr "儲存整個螢幕的最後 {time}"
 
-msgid "saves the last {seconds} s"
-msgstr "儲存最後 {seconds} 秒"
+msgid "saves the last {time}"
+msgstr "儲存最後 {time}"
 
 msgid "Recording is off"
 msgstr "錄製已關閉"
@@ -1788,3 +1788,54 @@ msgstr "這些程式共用一條音軌，因為其中一個啟動了另一個：
 
 msgid "A part of the sound of the computer is not in any track."
 msgstr "電腦的部分聲音不在任何音軌中。"
+
+msgid "{minutes} min"
+msgstr "{minutes} 分鐘"
+
+msgid "{seconds} s"
+msgstr "{seconds} 秒"
+
+msgid "min"
+msgstr "分鐘"
+
+msgid "Minutes"
+msgstr "分鐘"
+
+msgid "Seconds"
+msgstr "秒"
+
+msgid "Save the last {time}"
+msgstr "儲存最後 {time}"
+
+msgid "Save a clip of another length"
+msgstr "儲存其他長度的剪輯"
+
+msgid "As long as the clip"
+msgstr "與剪輯一樣長"
+
+msgid "The last {time} take about {size} of memory while recording."
+msgstr "錄製時，最後 {time}約使用 {size} 記憶體。"
+
+msgid "That is a lot for this computer: a game may need this memory."
+msgstr "對這台電腦來說偏多：遊戲可能需要這些記憶體。"
+
+msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "這台電腦的記憶體不足。以目前的畫質最多可保留 {time}。需要更長時，請使用長時間錄製。"
+
+msgid "More does not fit in the limit from the settings file."
+msgstr "再多就超出設定檔中的限制了。"
+
+msgid "More does not fit in the memory of this computer."
+msgstr "再多就超出這台電腦的記憶體了。"
+
+msgid "Enter a length from {from} to {to}. For more, use a long recording."
+msgstr "請輸入 {from}到 {to}之間的長度。需要更長時，請使用長時間錄製。"
+
+msgid "Clip saved: {title}. It has only {time}, because there was nothing earlier to save."
+msgstr "剪輯已儲存：{title}。只有 {time}，因為更早沒有可儲存的內容。"
+
+msgid "There was nothing earlier to save"
+msgstr "更早沒有可儲存的內容"
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "最近標記之前 {time}到之後 5 秒"

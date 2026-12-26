@@ -679,11 +679,11 @@ msgstr "Segna un momento in una registrazione lunga. In seguito potrai raggiunge
 msgid "Shortcut for a marker"
 msgstr "Scorciatoia per un marcatore"
 
-msgid "Replay buffer"
-msgstr "Buffer di replay"
+msgid "Keep in memory"
+msgstr "Tieni in memoria"
 
-msgid "How far back a clip can reach. A longer one takes more memory."
-msgstr "Fino a dove può risalire una clip. Un buffer più lungo usa più memoria."
+msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
+msgstr "Una clip più lunga la estende da sola. Scegli di più per poter salvare clip più lunghe dal menu accanto a “Salva clip”."
 
 msgid "s"
 msgstr "s"
@@ -691,8 +691,8 @@ msgstr "s"
 msgid "Clip length"
 msgstr "Durata della clip"
 
-msgid "The shortcut saves this many last seconds, but no more than the buffer."
-msgstr "La scorciatoia salva questi ultimi secondi, ma non più del buffer."
+msgid "“Save clip” saves this much of what has just happened."
+msgstr "“Salva clip” salva questa durata di ciò che è appena successo."
 
 msgid "Clip folder"
 msgstr "Cartella delle clip"
@@ -937,8 +937,8 @@ msgstr "Carica e copia link"
 msgid "On the disk"
 msgstr "Sul disco"
 
-msgid "{now} of {all} s, {size}"
-msgstr "{now} di {all} s, {size}"
+msgid "{now} of {all}, {size}"
+msgstr "{now} di {all}, {size}"
 
 msgid "Saving the clip"
 msgstr "Salvataggio della clip"
@@ -1021,11 +1021,11 @@ msgstr "File copiato. Incollalo in una chat con Ctrl+V."
 msgid "See the details in MedalCraft"
 msgstr "Vedi i dettagli in MedalCraft"
 
-msgid "saves the last {seconds} s of the whole screen"
-msgstr "salva gli ultimi {seconds} s di tutto lo schermo"
+msgid "saves the last {time} of the whole screen"
+msgstr "salva gli ultimi {time} di tutto lo schermo"
 
-msgid "saves the last {seconds} s"
-msgstr "salva gli ultimi {seconds} s"
+msgid "saves the last {time}"
+msgstr "salva gli ultimi {time}"
 
 msgid "Recording is off"
 msgstr "La registrazione è disattivata"
@@ -1793,3 +1793,54 @@ msgstr "Questi programmi condividono una traccia, perché uno ha avviato l’alt
 
 msgid "A part of the sound of the computer is not in any track."
 msgstr "Una parte dell’audio del computer non è in nessuna traccia."
+
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+msgid "{seconds} s"
+msgstr "{seconds} s"
+
+msgid "min"
+msgstr "min"
+
+msgid "Minutes"
+msgstr "Minuti"
+
+msgid "Seconds"
+msgstr "Secondi"
+
+msgid "Save the last {time}"
+msgstr "Salva gli ultimi {time}"
+
+msgid "Save a clip of another length"
+msgstr "Salva una clip di un’altra durata"
+
+msgid "As long as the clip"
+msgstr "Quanto la clip"
+
+msgid "The last {time} take about {size} of memory while recording."
+msgstr "Gli ultimi {time} occupano circa {size} di memoria durante la registrazione."
+
+msgid "That is a lot for this computer: a game may need this memory."
+msgstr "È molto per questo computer: un gioco potrebbe aver bisogno di questa memoria."
+
+msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "Questo computer ha troppo poca memoria. Con questa qualità dell’immagine ci stanno fino a {time}. Per di più, usa una registrazione lunga."
+
+msgid "More does not fit in the limit from the settings file."
+msgstr "Di più non entra nel limite del file delle impostazioni."
+
+msgid "More does not fit in the memory of this computer."
+msgstr "Di più non entra nella memoria di questo computer."
+
+msgid "Enter a length from {from} to {to}. For more, use a long recording."
+msgstr "Inserisci una durata da {from} a {to}. Per di più, usa una registrazione lunga."
+
+msgid "Clip saved: {title}. It has only {time}, because there was nothing earlier to save."
+msgstr "Clip salvata: {title}. Dura solo {time}, perché prima non c’era niente da salvare."
+
+msgid "There was nothing earlier to save"
+msgstr "Prima non c’era niente da salvare"
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "{time} prima del marcatore più vicino e 5 s dopo"
