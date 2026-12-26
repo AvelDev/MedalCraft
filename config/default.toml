@@ -42,6 +42,15 @@ hold = []                    # actions whose keys have to be held instead of pre
                              # "overlay"
 hold_ms = 500                # for how long, 300-2000
 
+# Clips saved with a spoken phrase. The first turning on in the application downloads VOSK.
+# [voice]
+# enabled = false
+# phrases = [                # English words; seconds = length of the clip
+#     { text = "Medal clip that", seconds = 30 },
+#     { text = "Medal clip it", seconds = 30 },
+#     { text = "Medal clip at", seconds = 30 },
+# ]
+
 [second]                     # another picture recorded next to the game, in a file of its own
 save = "both"                # what clips.hotkey saves: "both" | "game" | "second"
 fps = 30

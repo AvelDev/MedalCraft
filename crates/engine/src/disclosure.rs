@@ -2,7 +2,7 @@
 //! somebody adds it here.
 use crate::{EngineStatus, SecondStatus};
 use medalcraft_core::{
-    config::{LANGUAGES, ProgramAudio, ScreenPart, SecondSettings, Settings},
+    config::{LANGUAGES, ProgramAudio, ScreenPart, SecondSettings, Settings, VoiceSettings},
     library::ClipKind,
 };
 use std::{collections::BTreeMap, fmt::Debug, path::Path};
@@ -112,6 +112,11 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
         if !hotkey.is_empty() {
             all.push((key, hotkey.clone()));
         }
+    }
+    // The phrases are words of the user.
+    if s.voice != VoiceSettings::default() {
+        all.push(("voice.enabled", v(s.voice.enabled)));
+        all.push(("voice.phrases", count(s.voice.phrases.len())));
     }
     if let Some(mb) = s.sizes.copy_mb {
         all.push(("sizes.copy_mb", v(mb)));
@@ -295,6 +300,8 @@ mod tests {
         s.hotkeys.second_only = "Alt+F9".into();
         s.hotkeys.overlay = "Alt+F10".into();
         s.sizes.copy_mb = Some(20);
+        s.voice.enabled = true;
+        s.voice.phrases = vec![medalcraft_core::voice::Phrase::new("Tajne")];
         s.second.choice.monitor = tajne();
         s.second.choice.program = tajne();
         s.capture.part.monitor = tajne();

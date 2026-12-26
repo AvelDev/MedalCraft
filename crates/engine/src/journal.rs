@@ -40,6 +40,7 @@ pub(crate) fn command(c: &Command) -> String {
         Command::LookAtScreen { anew } => format!("look at the screen anew={anew}"),
         Command::TakeScreenshot => "take screenshot".into(),
         Command::Press(action) => format!("press {action:?}"),
+        Command::TestVoice(on) => format!("test the voice on={on}"),
         Command::ConfigureHotkeys => "configure hotkeys".into(),
         Command::ReloadSettings(_) => "reload settings".into(),
         Command::TrashClips(ids) => format!("trash {}", clips(ids)),

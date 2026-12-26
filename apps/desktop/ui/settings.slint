@@ -11,6 +11,7 @@ import { AccountSection } from "account.slint";
 import { LookSection } from "look.slint";
 import { ReportSection, ReportPreview } from "report.slint";
 import { LengthPicker } from "length.slint";
+import { VoiceCard } from "voice.slint";
 
 // A size from a list, or one written by hand when the last entry is chosen.
 component SizeSelect inherits VerticalLayout {
@@ -935,6 +936,7 @@ export component SettingsView inherits Rectangle {
                 }
                 Head { text: @tr("Clip length"); }
                 LengthPicker { }
+                VoiceCard { }
             }
             if Form.section == "storage": VerticalLayout {
                 DiskUse { }

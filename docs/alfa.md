@@ -60,6 +60,7 @@ Program niczego nie wysyła sam.
 ## Znane ograniczenia
 
 - Wszystko działa tylko na Twoim komputerze. Nie ma kont ani wysyłania klipów do sieci.
+  Klipy na głos (domyślnie wyłączone) raz pobierają z internetu VOSK; głos nie opuszcza komputera.
 - Obraz chroniony przed nagrywaniem (np. filmy z serwisów) jest czarny. Nakładki może nie być widać w grze na wyłącznym pełnym ekranie.
 - Rozdzielanie dźwięku gry i rozmowy wymaga Windows 11 albo Windows 10 z aktualizacjami.
 - Zmiana folderu klipów działa po ponownym uruchomieniu programu.

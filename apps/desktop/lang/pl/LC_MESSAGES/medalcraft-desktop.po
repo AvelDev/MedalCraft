@@ -4290,3 +4290,96 @@ msgstr "Osobne ścieżki dźwięku programów działają też w Windows 10."
 
 msgid "Thank you to willowowy for the feedback."
 msgstr "Dziękujemy willowowy za podesłany feedback."
+
+msgid "Voice Clipping"
+msgstr "Klipy na głos"
+
+msgid "Not available in this system."
+msgstr "Niedostępne w tym systemie."
+
+msgctxt "switch"
+msgid "ON"
+msgstr "WŁ."
+
+msgctxt "switch"
+msgid "OFF"
+msgstr "WYŁ."
+
+msgid "Download"
+msgstr "Pobierz"
+
+msgid "Voice Trigger Phrases"
+msgstr "Frazy zapisujące klip"
+
+msgid "Enter the full phrases, in English, that will trigger a clip."
+msgstr "Wpisz całe frazy po angielsku, które zapiszą klip."
+
+msgid "Add Phrase"
+msgstr "Dodaj frazę"
+
+msgid "Phrase"
+msgstr "Fraza"
+
+msgid "What you will say"
+msgstr "Co powiesz"
+
+msgid "Change: {}"
+msgstr "Zmień: {}"
+
+msgid "Change the phrase"
+msgstr "Zmień frazę"
+
+msgid "Voice Trigger Test"
+msgstr "Próba głosu"
+
+msgid "Start a test session and say one of your trigger phrases to check MedalCraft can hear you."
+msgstr "Rozpocznij próbę i powiedz jedną z fraz, żeby sprawdzić, czy MedalCraft Cię słyszy."
+
+msgid "Start Test"
+msgstr "Rozpocznij próbę"
+
+msgid "Stop Test"
+msgstr "Zakończ próbę"
+
+msgid "Loudness of the microphone"
+msgstr "Głośność mikrofonu"
+
+msgid "Your selected microphone is {}."
+msgstr "Wybrany mikrofon: {}."
+
+msgid "Change it in Audio Settings"
+msgstr "Zmień w ustawieniach dźwięku"
+
+msgid "Clip using your voice! Runs VOSK locally on your PC, requires {disk} MB of disk space and {memory} MB of RAM."
+msgstr "Zapisuj klipy głosem! VOSK działa lokalnie na Twoim komputerze i potrzebuje {disk} MB miejsca na dysku oraz {memory} MB pamięci RAM."
+
+msgid "VOSK does not know: {words}. Say it differently."
+msgstr "VOSK nie zna: {words}. Użyj innych słów."
+
+msgctxt "microphone"
+msgid "Auto"
+msgstr "Automatyczny"
+
+msgid "VOSK is not on the disk any more."
+msgstr "Na dysku nie ma już VOSK."
+
+msgid "Downloading: {done} of {all} MB"
+msgstr "Pobieranie: {done} z {all} MB"
+
+msgid "The download failed. Check the connection and try again."
+msgstr "Pobieranie się nie udało. Sprawdź połączenie i spróbuj ponownie."
+
+msgid "The downloaded file is damaged. Try again."
+msgstr "Pobrany plik jest uszkodzony. Spróbuj ponownie."
+
+msgid "Not downloaded: {why}"
+msgstr "Nie pobrano: {why}"
+
+msgid "Heard: “{phrase}”"
+msgstr "Usłyszano: „{phrase}”"
+
+msgid "The test did not start: {why}"
+msgstr "Próba się nie zaczęła: {why}"
+
+msgid "Remove: {}"
+msgstr "Usuń: {}"

@@ -2,6 +2,7 @@
 //! on this OS/build and wires them into `EngineServices`.
 pub mod broken;
 pub mod report;
+pub mod voice;
 
 use medalcraft_capture::{
     audio::{FfmpegAudioEncoder, TestToneAudioCapturer},
@@ -129,7 +130,7 @@ pub fn check_ffmpeg(path: &Path) -> Result<()> {
 }
 
 /// Everything the application keeps outside the clip folder: settings, the upload queue, the
-/// logs and the sign-in. Not for a running application.
+/// logs, what was downloaded for the voice and the sign-in. Not for a running application.
 pub fn forget(config: &Path) -> Result<()> {
     #[cfg(feature = "cloud")]
     let signed_out = cloud::sign_out(config);
@@ -140,9 +141,11 @@ pub fn forget(config: &Path) -> Result<()> {
         medalcraft_engine::config::profile(config).as_deref(),
     )
     .and(signed_out);
+    let voice = voice::forget(config);
     let logs = medalcraft_logs::report::forget(&medalcraft_engine::config::logs_path(config));
     medalcraft_engine::config::forget(config)
         .and(signed_out)
+        .and(voice)
         .and(logs.map_err(Into::into))
 }
 
@@ -193,11 +196,12 @@ pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
         ),
         screen,
         recorder: Arc::new(FfmpegRecorder::new(ffmpeg.clone())),
-        editor: Arc::new(FfmpegClipEditor::new(ffmpeg)),
+        editor: Arc::new(FfmpegClipEditor::new(ffmpeg.clone())),
         icons: Some(Arc::new(LocalIcons::new(clip_directory(settings)))),
         library: Arc::new(library),
         memory: medalcraft_platform::system::memory(),
         hotkeys: default_hotkeys(),
+        voice: voice::listener(settings, &ffmpeg, config),
         #[cfg(feature = "cloud")]
         uploads: Some(Arc::new(cloud::GoogleDriveUploads(config.into()))),
         #[cfg(not(feature = "cloud"))]
