@@ -397,6 +397,45 @@ mod tests {
     }
 
     #[test]
+    fn a_long_clip_has_its_whole_length_also_when_the_picture_is_hard() {
+        use medalcraft_core::{config::Settings, memory};
+        let mut s = Settings::default();
+        s.capture.bitrate = 400_000;
+        s.audio.bitrate = 32_000;
+        s.audio.programs.separate = false;
+        s.clips.clip_seconds = memory::LONGEST_CLIP;
+        let length = Duration::from_secs(memory::LONGEST_CLIP.into());
+        let limits = memory::budget(&s, Some(16 << 30));
+        let mut b = buffer(length.as_secs(), limits.game as usize);
+        // The most that the encoder may give out, for longer than the clip.
+        let (key, other) = (30_000, (400_000 / 8 * 3 / 2 - 30_000 / 2) / 10);
+        for i in 0..length.as_secs() * 10 + 600 {
+            let first = i % 20 == 0;
+            b.push(video(i, first, if first { key } else { other }))
+                .unwrap();
+            for part in 0..4 {
+                let mut sound = audio(i * 100 + part * 25);
+                sound.data = vec![0; 200].into();
+                b.push(sound).unwrap();
+            }
+        }
+        let clip = b.snapshot(length).unwrap();
+        let end = clip.iter().map(EncodedPacket::end).max().unwrap();
+        let kept = end - clip[0].pts;
+        assert!(
+            kept >= length && kept < length + Duration::from_secs(3),
+            "{kept:?}"
+        );
+        assert!(b.stats().bytes < limits.game as usize);
+        // With the old limit of the default settings scaled the same way it was cut.
+        let mut old = buffer(length.as_secs(), limits.game as usize / 4);
+        for p in clip {
+            old.push(p).unwrap();
+        }
+        assert!(old.stats().buffered < length / 2);
+    }
+
+    #[test]
     fn clear_resets_counters() {
         let mut b = buffer(5, 1 << 20);
         feed(&mut b, 20);
