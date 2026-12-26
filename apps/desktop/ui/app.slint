@@ -49,9 +49,13 @@ component RailItem inherits Press {
         width: 11 * T.pt;
         height: self.width;
         border-radius: self.width / 2;
-        background: T.focus;
-        border-width: 2px;
-        border-color: T.shell;
+        background: T.shell;
+        Rectangle {
+            width: parent.width - 4px;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: T.focus;
+        }
     }
 }
 

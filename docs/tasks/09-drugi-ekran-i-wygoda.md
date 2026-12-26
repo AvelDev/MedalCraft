@@ -243,3 +243,5 @@ Bez uruchamiania programu: widoki rysowane w pamięci, pliki w folderach tymczas
 
 - Sprawdzone testami: aktualizacja z wersji bez śladu, ponowny start, nowa instalacja, kilka wersji naraz, powrót do starszej wersji, uszkodzony, za duży i niezapisywalny plik.
 - Pasek mieści się w oknie 960×620 z największym tekstem, najluźniejszym układem i najszerszym paskiem, także z pozycjami społeczności i motywem zimowym.
+- Strona obejrzana na obrazach: jasny, ciemny i Wysoki kontrast, tekst 90% i 140%, najwęższy i najszerszy pasek, najmniejsze okno, języki pl, en, de, ru, el, ja, fil, th i ar.
+- Zauważone, nie z tego tasku: przy tekście 140% w oknie szerokości 960 górny pasek nie mieści dzwonka, a w dłuższych językach także części wyszukiwarki.

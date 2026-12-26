@@ -679,6 +679,7 @@ fn wave() -> Image {
 }
 
 /// `MEDALCRAFT_GALLERY_LOOK` = a settings file with a look.
+/// `MEDALCRAFT_GALLERY_SMALL` = the smallest window.
 /// `MEDALCRAFT_GALLERY` = languages, then beginnings of the names: `pl,de library player`.
 #[test]
 fn every_view_can_be_drawn() {
@@ -694,7 +695,9 @@ fn every_view_can_be_drawn() {
     for code in codes {
         let only = only.clone();
         std::thread::spawn(move || {
-            let o = Offscreen::new(1280, 800);
+            let small = std::env::var_os("MEDALCRAFT_GALLERY_SMALL").is_some();
+            let (width, height) = if small { (960, 620) } else { (1280, 800) };
+            let o = Offscreen::new(width, height);
             lang::use_language(&code);
             lang::show();
             super::look::dress(&o.ui, &look());

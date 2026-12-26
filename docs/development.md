@@ -114,7 +114,7 @@ Wygląd i klawisze okna da się sprawdzić bez uruchamiania programu: `gui/offsc
 `MEDALCRAFT_TEST_LENGTH=<sekundy>` wydłuża klip w `cargo test -p medalcraft-runtime --test length_e2e`; bez niego ma 12 s. Ta próba nie rejestruje skrótów.
 
 Wszystkie widoki naraz rysuje `every_view_can_be_drawn`: `MEDALCRAFT_GALLERY="pl,de library settings"` to języki i początki nazw obrazów,
-a `MEDALCRAFT_GALLERY_LOOK=<plik>` plik ustawień z sekcją `[look]`. Koszt jednej klatki motywu: `MEDALCRAFT_TEST_PACE=1` i `cost_of_a_picture`.
+a `MEDALCRAFT_GALLERY_LOOK=<plik>` plik ustawień z sekcją `[look]`, `MEDALCRAFT_GALLERY_SMALL=1` najmniejsze okno. Koszt jednej klatki motywu: `MEDALCRAFT_TEST_PACE=1` i `cost_of_a_picture`.
 
 Z `MEDALCRAFT_TEST_PICTURES=<folder>` testy zapisują tam obrazy PNG do obejrzenia: `cargo test -p medalcraft-desktop --features gui gui::fit`.
 
