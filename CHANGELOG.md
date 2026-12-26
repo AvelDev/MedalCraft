@@ -4,6 +4,28 @@ Ten plik powstaje z `apps/desktop/src/gui/releases.rs`, tak samo jak strona „C
 jak go odświeżyć, mówi [docs/development.md](docs/development.md#wydanie).
 Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go program, plik exe i instalator.
 
+## [0.1.0-alpha.7] - 2026-12-26
+
+### Dodane
+
+- Kilka skrótów do jednej czynności, na przykład jeden na ostatnie 30 sekund, a drugi na 2 minuty.
+- Jeden klawisz może robić dwie rzeczy: krótkie naciśnięcie zapisze krótki klip, a przytrzymanie długi.
+- Klipy głosem: powiedz „Medal clip that”, a klip się zapisze. Działa na Twoim komputerze i jest domyślnie wyłączone.
+- Turkusowa paleta i turkusowy kolor akcentu.
+
+### Zmienione
+
+- Skróty mają nową, prostszą stronę.
+
+### Naprawione
+
+- Windows 10 nie rysuje już żółtej obramówki wokół nagrywanego drugiego ekranu.
+- Osobne ścieżki dźwięku programów działają też w Windows 10.
+
+### Podziękowania
+
+- Dziękujemy willowowy za podesłany feedback.
+
 ## [0.1.0-alpha.6] - 2026-12-26
 
 ### Dodane

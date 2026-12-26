@@ -78,6 +78,7 @@ choice!(Palette {
     #[default]
     Violet = "violet",
     Ocean = "ocean",
+    Turquoise = "turquoise",
     Forest = "forest",
     Ember = "ember",
     Rose = "rose",
@@ -128,6 +129,8 @@ impl Palette {
             (Self::Violet, true) => Base::from(&LIGHT),
             (Self::Ocean, false) => base(0x0b1118, 0x131c27, 0xeef4fa, 0x1f6feb),
             (Self::Ocean, true) => base(0xf2f7fc, 0xffffff, 0x122033, 0x1a5fd0),
+            (Self::Turquoise, false) => base(0x091312, 0x111e1d, 0xebf8f6, 0x14b8a6),
+            (Self::Turquoise, true) => base(0xf0faf8, 0xffffff, 0x0f2624, 0x0f766e),
             (Self::Forest, false) => base(0x0c120e, 0x151e18, 0xeff6f0, 0x1f7a45),
             (Self::Forest, true) => base(0xf3f8f3, 0xffffff, 0x15241a, 0x1c6b3c),
             (Self::Ember, false) => base(0x14100d, 0x1f1915, 0xf8f1ea, 0xf08c2e),

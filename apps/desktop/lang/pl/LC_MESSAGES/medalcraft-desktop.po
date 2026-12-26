@@ -4258,3 +4258,35 @@ msgstr "Pulpit zapyta, co udostępnić. Wybierz tam to samo."
 
 msgid "Another monitor was chosen in the window of the desktop than in the settings."
 msgstr "W oknie pulpitu wybrano inny monitor niż w ustawieniach."
+
+msgctxt "palette"
+msgid "Turquoise"
+msgstr "Turkus"
+
+msgctxt "changes"
+msgid "Thanks"
+msgstr "Podziękowania"
+
+msgid "Several shortcuts for one action, for example one for the last 30 seconds and another for 2 minutes."
+msgstr "Kilka skrótów do jednej czynności, na przykład jeden na ostatnie 30 sekund, a drugi na 2 minuty."
+
+msgid "One key can do two jobs: tap it for a short clip, hold it for a long one."
+msgstr "Jeden klawisz może robić dwie rzeczy: krótkie naciśnięcie zapisze krótki klip, a przytrzymanie długi."
+
+msgid "Voice clipping: say “Medal clip that” to save a clip. It works on your computer and is off by default."
+msgstr "Klipy głosem: powiedz „Medal clip that”, a klip się zapisze. Działa na Twoim komputerze i jest domyślnie wyłączone."
+
+msgid "A turquoise palette and accent color."
+msgstr "Turkusowa paleta i turkusowy kolor akcentu."
+
+msgid "The shortcuts have a new, simpler page."
+msgstr "Skróty mają nową, prostszą stronę."
+
+msgid "Windows 10 no longer draws a yellow border around the recorded second screen."
+msgstr "Windows 10 nie rysuje już żółtej obramówki wokół nagrywanego drugiego ekranu."
+
+msgid "Separate audio tracks for programs also work on Windows 10."
+msgstr "Osobne ścieżki dźwięku programów działają też w Windows 10."
+
+msgid "Thank you to willowowy for the feedback."
+msgstr "Dziękujemy willowowy za podesłany feedback."

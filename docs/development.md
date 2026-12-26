@@ -148,7 +148,7 @@ Tekst źródłowy jest po angielsku, w kodzie: `@tr("Save")` w Slincie, `tr!("Cl
 `trn!("{n} clip", "{n} clips", n)` dla liczby mnogiej. Oba czytają te same pliki `apps/desktop/lang/<kod>/LC_MESSAGES/medalcraft-desktop.po`,
 wbudowane w exe: dla Slinta robi to `slint-build`, dla Rusta `build.rs`. Brak wpisu oznacza tekst angielski.
 
-- **Nowy tekst:** wpisz go po angielsku w kodzie, dopisz do pliku `pl` (jest pełny i pilnuje tego test), a w innych językach, jeśli umiesz.
+- **Nowy tekst:** wpisz go po angielsku w kodzie, dopisz do pliku `pl` (jest pełny i pilnuje tego test). Innych języków na razie nie uzupełniamy ([dlaczego](tlumaczenia.md)).
   Tekst zapisany w stałej oznacz `text_id!`. Liczba mnoga działa tylko w Ruście. Słowo o dwóch znaczeniach dostaje kontekst: `@tr("after" => "…")`.
 - **Tekst trzymany w Ruście** (nie w `@tr`) musi się odświeżyć po zmianie języka: robi to `Gui::relabel`.
 - **Nowy język:** plik `.po` z nagłówkiem `Plural-Forms`, kod i nazwa w `LANGUAGES` w `crates/core/src/config.rs`, kod w komentarzu `config/default.toml`.
@@ -238,7 +238,7 @@ Ikona Windows, ikony zasobnika (`apps/desktop/ui/tray/`) i pozostałe postacie z
 
 ### Lista zmian
 
-Zmiany są zapisane w jednym miejscu: `apps/desktop/src/gui/releases.rs`, po angielsku, z tłumaczeniami w plikach `.po` wszystkich języków.
+Zmiany są zapisane w jednym miejscu: `apps/desktop/src/gui/releases.rs`, po angielsku, z polskim tłumaczeniem w pliku `.po`.
 Stąd bierze je strona „Co nowego”, a z polskich tłumaczeń powstaje `CHANGELOG.md`, którego nie zmienia się ręcznie.
 
 - **Nowa zmiana** trafia do pierwszego wpisu listy, z `out: None`. Gdy go nie ma, dodaj go na początku. Program go nie pokazuje, bo wydana wersja nie może mówić o tym, czego nie ma.

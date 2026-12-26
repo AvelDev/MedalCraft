@@ -59,12 +59,12 @@ component Group inherits VerticalLayout {
             alignment: center;
             Icon {
                 size: 16px;
-                source: root.group.kind == "added" ? Icons.plus : root.group.kind == "changed" ? Icons.refresh-cw : Icons.check;
+                source: root.group.kind == "added" ? Icons.plus : root.group.kind == "changed" ? Icons.refresh-cw : root.group.kind == "thanks" ? Icons.heart : Icons.check;
                 color: T.tx3;
             }
         }
         Txt {
-            text: root.group.kind == "added" ? @tr("changes" => "Added") : root.group.kind == "changed" ? @tr("changes" => "Changed") : @tr("changes" => "Fixed");
+            text: root.group.kind == "added" ? @tr("changes" => "Added") : root.group.kind == "changed" ? @tr("changes" => "Changed") : root.group.kind == "thanks" ? @tr("changes" => "Thanks") : @tr("changes" => "Fixed");
             font-size: 13 * T.pt;
             font-weight: 600;
             color: T.tx2;

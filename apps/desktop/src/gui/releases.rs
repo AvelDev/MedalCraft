@@ -1,6 +1,6 @@
 //! What changed in every version, newest first: the only place where it is written.
 //! `CHANGELOG.md` is made from it (docs/development.md, "Wydanie") and the page "What's new"
-//! shows it. One short sentence for a player each, translated into every language.
+//! shows it. One short sentence for a player each, translated at least into Polish.
 use super::lang::text_id;
 
 #[derive(Clone, Copy)]
@@ -16,6 +16,8 @@ pub struct Release {
     pub added: &'static [Change],
     pub changed: &'static [Change],
     pub fixed: &'static [Change],
+    /// People whose reports helped
+    pub thanks: &'static [Change],
 }
 
 const fn at(section: &'static str, text: &'static str) -> Change {
@@ -23,6 +25,65 @@ const fn at(section: &'static str, text: &'static str) -> Change {
 }
 
 pub const RELEASES: &[Release] = &[
+    Release {
+        out: Some(("0.1.0-alpha.7", (2026, 12, 26))),
+        added: &[
+            at(
+                "keys",
+                text_id!(
+                    "Several shortcuts for one action, for example one for the last 30 seconds and another for 2 minutes."
+                ),
+            ),
+            at(
+                "keys",
+                text_id!(
+                    "One key can do two jobs: tap it for a short clip, hold it for a long one."
+                ),
+            ),
+            at(
+                "keys",
+                text_id!(
+                    "Voice clipping: say “Medal clip that” to save a clip. It works on your computer and is off by default."
+                ),
+            ),
+            at(
+                "look",
+                text_id!(
+                    "A turquoise palette and accent color."
+                ),
+            ),
+        ],
+        changed: &[
+            at(
+                "keys",
+                text_id!(
+                    "The shortcuts have a new, simpler page."
+                ),
+            ),
+        ],
+        fixed: &[
+            at(
+                "second",
+                text_id!(
+                    "Windows 10 no longer draws a yellow border around the recorded second screen."
+                ),
+            ),
+            at(
+                "audio",
+                text_id!(
+                    "Separate audio tracks for programs also work on Windows 10."
+                ),
+            ),
+        ],
+        thanks: &[
+            at(
+                "",
+                text_id!(
+                    "Thank you to willowowy for the feedback."
+                ),
+            ),
+        ],
+    },
     Release {
         out: Some(("0.1.0-alpha.6", (2026, 12, 26))),
         added: &[
@@ -86,6 +147,7 @@ pub const RELEASES: &[Release] = &[
             ),
         ],
         fixed: &[],
+        thanks: &[],
     },
     Release {
         out: Some(("0.1.0-alpha.5", (2026, 12, 26))),
@@ -121,6 +183,7 @@ pub const RELEASES: &[Release] = &[
                 "Saving the settings keeps a bitrate and a memory limit entered in their file."
             ),
         )],
+        thanks: &[],
     },
     Release {
         out: Some(("0.1.0-alpha.4", (2026, 12, 26))),
@@ -179,6 +242,7 @@ pub const RELEASES: &[Release] = &[
             "",
             text_id!("Clips longer than about 2 minutes are no longer cut short."),
         )],
+        thanks: &[],
     },
     Release {
         out: Some(("0.1.0-alpha.3", (2026, 12, 25))),
@@ -191,6 +255,7 @@ pub const RELEASES: &[Release] = &[
             "",
             text_id!("Simplified Chinese characters are shown in the names of clips and games."),
         )],
+        thanks: &[],
     },
     Release {
         out: Some(("0.1.0-alpha.2", (2026, 12, 25))),
@@ -211,6 +276,7 @@ pub const RELEASES: &[Release] = &[
             "",
             text_id!("A game window that is not 16:9 is recorded without black bars."),
         )],
+        thanks: &[],
     },
     Release {
         out: Some(("0.1.0-alpha.1", (2026, 12, 25))),
@@ -264,5 +330,6 @@ pub const RELEASES: &[Release] = &[
         ],
         changed: &[],
         fixed: &[],
+        thanks: &[],
     },
 ];

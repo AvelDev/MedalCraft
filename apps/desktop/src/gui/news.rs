@@ -103,11 +103,12 @@ impl Reading {
     }
 }
 
-fn groups(r: &Release) -> [(&'static str, &'static [Change]); 3] {
+fn groups(r: &Release) -> [(&'static str, &'static [Change]); 4] {
     [
         ("added", r.added),
         ("changed", r.changed),
         ("fixed", r.fixed),
+        ("thanks", r.thanks),
     ]
 }
 
@@ -240,12 +241,13 @@ mod tests {
     }
 
     #[test]
-    fn every_entry_is_in_every_language() {
+    fn every_entry_is_in_polish_and_short_everywhere() {
         for code in &LANGUAGES[1..] {
             lang::use_language(code);
             for c in changes() {
                 let text = lang::get("", c.text);
-                assert_ne!(text, c.text, "{code}");
+                // The other languages wait, see docs/tlumaczenia.md.
+                assert!(*code != "pl" || text != c.text, "{text}");
                 assert!(text.chars().count() <= 150, "{code}, too long: {text}");
             }
         }
@@ -268,7 +270,7 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
                 Some((version, (y, m, d))) => format!("\n## [{version}] - {y}-{m:02}-{d:02}\n"),
                 None => "\n## [Niewydane]\n".into(),
             };
-            let titles = ["Dodane", "Zmienione", "Naprawione"];
+            let titles = ["Dodane", "Zmienione", "Naprawione", "Podziękowania"];
             for (title, (_, changes)) in titles.iter().zip(groups(r)) {
                 if !changes.is_empty() {
                     out += &format!("\n### {title}\n\n");
@@ -440,7 +442,7 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
         o.press(Key::Tab);
         o.press(Key::Return);
         let newest = &RELEASES[0];
-        let entries = [newest.added, newest.changed, newest.fixed].concat();
+        let entries = [newest.added, newest.changed, newest.fixed, newest.thanks].concat();
         let links: Vec<&str> = entries.iter().map(|c| c.section).collect();
         let links: Vec<&str> = links.into_iter().filter(|s| !s.is_empty()).collect();
         assert_eq!(*opened.borrow(), links[0]);

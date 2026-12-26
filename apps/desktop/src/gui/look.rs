@@ -38,8 +38,9 @@ const FILES: [&[u8]; 3] = [
     include_bytes!("../../../../assets/fonts/JetBrainsMono.ttf"),
 ];
 /// Next to the accent of the palette. None of them is the red of recording and deleting.
-const ACCENTS: [u32; 9] = [
-    0x7c3aed, 0x2563eb, 0x0e7490, 0x15803d, 0x65a30d, 0xf59e0b, 0xc2410c, 0xdb2777, 0x64748b,
+const ACCENTS: [u32; 10] = [
+    0x7c3aed, 0x2563eb, 0x0e7490, 0x14b8a6, 0x15803d, 0x65a30d, 0xf59e0b, 0xc2410c, 0xdb2777,
+    0x64748b,
 ];
 
 pub fn color(c: Rgb) -> Color {
@@ -157,6 +158,7 @@ fn palette_name(p: Palette) -> &'static str {
     match p {
         Palette::Violet => tr!("palette" => "Violet"),
         Palette::Ocean => tr!("palette" => "Ocean"),
+        Palette::Turquoise => tr!("palette" => "Turquoise"),
         Palette::Forest => tr!("palette" => "Forest"),
         Palette::Ember => tr!("palette" => "Ember"),
         Palette::Rose => tr!("palette" => "Rose"),

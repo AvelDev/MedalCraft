@@ -141,7 +141,7 @@ language = "en"              # of the window, the tray, the overlay and the noti
 # starting with --default-look.
 [look]
 # mode = "dark"              # "dark" | "light" | "system"
-# palette = "violet"         # violet | ocean | forest | ember | rose | graphite | midnight | contrast
+# palette = "violet"         # violet | ocean | turquoise | forest | ember | rose | graphite | midnight | contrast
 # accent = "#6d28d9"         # without the colours below they come from the palette
 # dark_background, dark_panel, dark_text, light_background, light_panel, light_text = "#rrggbb"
 # font = "inter"             # inter | atkinson | nunito | mono | "system:Name of a font"
