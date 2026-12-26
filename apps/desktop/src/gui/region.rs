@@ -2,8 +2,11 @@
 //! picture of it; everything here counts in the pixels of that monitor, so the scale of the
 //! window and its place on the virtual screen do not matter.
 use super::{RegionPicker, T, lang, with};
-use medalcraft_core::{config::Region, video::Area};
-use medalcraft_platform::displays::DisplayInfo;
+use medalcraft_core::{
+    config::Region,
+    video::{Area, Screens},
+};
+use medalcraft_platform::{displays::DisplayInfo, screens::SystemScreens};
 use slint::{
     ComponentHandle, Image, PhysicalPosition, PhysicalSize, Rgba8Pixel, SharedPixelBuffer,
     platform::Key,
@@ -287,6 +290,10 @@ pub fn open(
                 cover(&ui);
             }
         });
+    }
+    if SystemScreens.unsupported().is_some() {
+        // No window may choose its place there.
+        ui.window().set_fullscreen(true);
     }
     super::tray::to_front(ui.window());
     let picking = Picking {

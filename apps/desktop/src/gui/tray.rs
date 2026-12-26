@@ -18,10 +18,11 @@ fn describe(s: &EngineStatus) -> (&'static str, String) {
         "error" => "error",
         _ => "idle",
     };
-    if let (true, Some(game)) = (s.is_capturing(), &s.game) {
+    let alone = s.recording.as_ref().is_some_and(|r| r.screen);
+    if let (true, Some(game), false) = (s.is_capturing(), &s.game, alone) {
         text = format!("{text}, {game}");
     }
-    if s.recording.is_some() {
+    if s.recording.is_some() && !alone {
         text = tr!("{state}, long recording in progress", state = text);
     }
     if let (Some(problem), "idle") = (text::hotkey_problem(s), kind) {
@@ -47,6 +48,7 @@ pub fn create() -> Option<Tray> {
     tray.on_save_clip(|| with(|g| g.send(Command::SaveClip { seconds: None })));
     tray.on_toggle_capture(|| with(Gui::toggle_capture));
     tray.on_toggle_recording(|| with(Gui::toggle_recording));
+    tray.on_record_screen(|i| with(|g| g.record_screen_at(i)));
     tray.on_take_screenshot(|| with(|g| g.send(Command::TakeScreenshot)));
     tray.on_default_look(|| with(Gui::default_look));
     tray.on_finish(|| with(Gui::quit));
@@ -266,6 +268,16 @@ mod tests {
             describe(&s),
             ("rec", "MedalCraft: Saving the clip, Hades II".into())
         );
+        s.state = Some(EngineState::Capturing);
+        s.recording = Some(medalcraft_engine::RecordingStatus {
+            screen: true,
+            ..Default::default()
+        });
+        assert_eq!(
+            describe(&s),
+            ("rec", "MedalCraft: Recording the screen".into())
+        );
+        s.recording = None;
         s.state = Some(EngineState::Faulted("x".repeat(300)));
         let (kind, text) = describe(&s);
         assert_eq!((kind, text.chars().count()), ("error", MAX_TIP));

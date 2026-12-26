@@ -219,6 +219,12 @@ export global App {
     // yes | no | later; program
     callback answer(string, string);
     callback toggle-recording();
+    // The screen or a part of it, once and at once: what is offered, and the chosen id
+    in property <[MenuItem]> screens;
+    callback look-at-screens();
+    callback record-screen(string);
+    // The long recording is one of the screen, not of the game.
+    in property <bool> recording-screen;
     callback take-screenshot();
     callback dismiss(int);
     callback notices-seen();
@@ -520,6 +526,11 @@ export global Form {
     in-out property <int> trigger;
     in-out property <int> target;
     in-out property <int> display;
+    // A part of a monitor as the source: size and place, empty = not drawn yet
+    in property <string> part;
+    in-out property <int> part-display: -1;
+    callback pick-part-display(int);
+    callback draw-part();
     in-out property <int> fps: 60;
     in-out property <int> resolution: 2;
     in-out property <int> bitrate: 16;

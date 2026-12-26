@@ -399,7 +399,7 @@ component TopBar inherits Rectangle {
                     }
                 }
                 if !(root.cramped && App.recording && App.state-kind != "error"): Txt {
-                    text: App.state-kind == "error" ? @tr("Recording problem") : App.capturing ? @tr("state" => "Recording") : App.state-text;
+                    text: App.state-kind == "error" ? @tr("Recording problem") : App.recording-screen ? (root.width > 1000 * T.pt ? App.state-text : @tr("Screen")) : App.capturing ? @tr("state" => "Recording") : App.state-text;
                     font-weight: 600;
                     // In a narrow window the name of the game gives way.
                     min-width: self.preferred-width;
@@ -459,6 +459,7 @@ component TopBar inherits Rectangle {
                                 text: App.hotkey;
                                 font-size: 12.5 * T.pt;
                                 font-weight: 600;
+                                min-width: self.preferred-width;
                             }
                         }
                     }
@@ -523,6 +524,36 @@ component TopBar inherits Rectangle {
                     font-weight: 600;
                     min-width: self.preferred-width;
                 }
+            }
+        }
+        screen := Press {
+            // Stopping has its own button, and there is one long recording at a time.
+            visible: !App.recording;
+            width: App.recording ? 0px : 26px;
+            label: @tr("Record the screen or a part of it");
+            tip: self.label;
+            enabled: App.engine-ready && !App.recording;
+            opacity: self.enabled ? 1 : 0.5;
+            clicked => {
+                App.look-at-screens();
+                screens.show();
+            }
+            Rectangle {
+                border-radius: T.r;
+                background: screen.hover || screens.is-open ? T.up2 : transparent;
+            }
+            Icon {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                size: 16px;
+                source: Icons.chevron-down;
+            }
+            screens := Menu {
+                y: screen.height + 8px;
+                long: 380 * T.pt;
+                items: App.screens;
+                by-key: screen.by-key;
+                picked(id) => { App.record-screen(id); }
             }
         }
         if App.recording: AddMark { }

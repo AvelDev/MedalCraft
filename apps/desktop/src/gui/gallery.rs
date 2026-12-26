@@ -175,6 +175,45 @@ impl Gallery<'_> {
             entry("15", "15 s", false, false),
             entry("60", "1 min", true, false),
         ]));
+        app.set_engine_ready(true);
+        app.set_screens(model(vec![
+            entry(
+                "a",
+                &tr!("Record the screen: {monitor}", monitor = "DELL U2720Q"),
+                false,
+                false,
+            ),
+            entry(
+                "b",
+                &tr!("Record the screen: {monitor}", monitor = "LG ULTRAWIDE"),
+                false,
+                false,
+            ),
+            entry(
+                "c",
+                &tr!(
+                    "Record a part of the screen: {monitor}",
+                    monitor = "DELL U2720Q"
+                ),
+                false,
+                false,
+            ),
+            entry(
+                "d",
+                &tr!(
+                    "Record a part of the screen: {monitor}",
+                    monitor = "LG ULTRAWIDE"
+                ),
+                false,
+                false,
+            ),
+            entry(
+                "e",
+                &tr!("Record the same part again: {size}", size = "1280×720"),
+                false,
+                false,
+            ),
+        ]));
         ui.global::<crate::gui::Player>()
             .on_clock(|s| super::text::clock(s).into());
         ui.on_key(|_, _, _| false);
@@ -220,7 +259,15 @@ impl Gallery<'_> {
         app.set_recording(true);
         app.set_recording_time("1:02:45".into());
         self.show("library-recording");
+        app.set_recording_screen(true);
+        app.set_game("".into());
+        app.set_state_text(tr!("Recording the screen").into());
+        self.show("screen-recording");
+        app.set_recording_screen(false);
         app.set_recording(false);
+        self.screens();
+        app.set_game(GAMES[0].into());
+        app.set_state_text(tr!("Recording: {game}", game = GAMES[0]).into());
         if self.wants("library-focus") {
             for _ in 0..12 {
                 self.o.press(Key::Tab);
@@ -290,6 +337,30 @@ impl Gallery<'_> {
             self.show("menu-games");
             self.o.press(Key::Escape);
         }
+    }
+
+    /// The menu next to the button of the long recording, found with the keyboard.
+    fn screens(&self) {
+        if !self.wants("screen-menu") {
+            return;
+        }
+        let app = self.o.ui.global::<App>();
+        let opened = std::rc::Rc::new(std::cell::Cell::new(false));
+        let to = std::rc::Rc::clone(&opened);
+        app.on_look_at_screens(move || to.set(true));
+        app.on_save_clip(|| {});
+        for _ in 0..40 {
+            self.o.press(Key::Tab);
+            self.o.press(Key::Space);
+            if opened.get() {
+                break;
+            }
+            self.o.press(Key::Escape);
+        }
+        assert!(opened.get(), "the menu was not found");
+        self.show("screen-menu");
+        self.o.press(Key::Escape);
+        self.o.ui.invoke_take_focus();
     }
 
     fn lanes(&self) {
@@ -505,6 +576,13 @@ impl Gallery<'_> {
             });
             self.show(&format!("settings-{section}"));
         }
+        form.set_section("record".into());
+        form.set_target(2);
+        form.set_part_display(0);
+        self.show("settings-part-missing");
+        form.set_part("1280×720 pixels, 320 from the left and 180 from the top".into());
+        self.show("settings-part");
+        form.set_target(0);
         let report = ui.global::<Report>();
         report.set_state("ready".into());
         report.set_files(model(vec![ReportFile {

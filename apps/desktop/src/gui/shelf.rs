@@ -1,7 +1,7 @@
 //! Library view model: filtering, sorting and packing day groups into rows. Pure code.
 use super::{lang::tr, text};
 use chrono::{DateTime, Local, NaiveDate};
-use medalcraft_core::library::{ClipKind, ClipRecord};
+use medalcraft_core::library::{ClipKind, ClipRecord, SCREEN};
 use std::collections::HashMap;
 
 /// Label of clips recorded without a detected game.
@@ -9,8 +9,17 @@ pub fn no_game() -> &'static str {
     tr!("Desktop")
 }
 
+/// Label of recordings of the screen alone.
+pub fn screen() -> &'static str {
+    tr!("Screen")
+}
+
 pub fn game(c: &ClipRecord) -> &str {
-    c.game.as_deref().unwrap_or_else(|| no_game())
+    match c.game.as_deref() {
+        Some(SCREEN) => screen(),
+        Some(game) => game,
+        None => no_game(),
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

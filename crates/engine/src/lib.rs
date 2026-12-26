@@ -9,6 +9,7 @@ mod hold;
 mod jobs;
 mod journal;
 mod library;
+mod only_screen;
 pub mod policy;
 mod recording;
 mod saving;
@@ -26,13 +27,14 @@ use medalcraft_core::{
     Error, Result,
     audio::{AudioCapabilities, AudioCapturer, AudioEncoder, NO_VOICE_TRACK, TrackRoute},
     clock::SessionClock,
-    config::{DetectionSettings, SaveScreens, Settings},
+    config::{DetectionSettings, Region, SaveScreens, Settings},
     detection::{Evidence, GameDetector, GameEvent, ProcessInfo, Unsure},
     edit::{ClipEdit, ClipEditor, Layout},
     hotkey::{Hotkey, HotkeyAction, HotkeyEvent, HotkeyOwner, HotkeyService},
     label,
     library::{
-        ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord, IconStore, program_icon_key,
+        ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord, IconStore, SCREEN,
+        program_icon_key,
     },
     media::{Clip, ClipMuxer, EncodedPacket, ProcessIdentity, StreamRecorder, TrackId},
     video::{
@@ -105,6 +107,19 @@ pub enum Command {
     /// Long recording; starts the capture when nothing is being captured.
     StartRecording,
     StopRecording,
+    /// A long recording of a monitor or of a part of it instead of the game, once. It ends
+    /// like any other; the settings stay as they are.
+    RecordScreen {
+        /// See `video::Monitor::id`; empty = the main one. Where the desktop shares the screen,
+        /// the user picks it there.
+        monitor: String,
+        region: Option<Region>,
+    },
+    /// The shared screen as a picture (`EngineEvent::ScreenSeen`), to choose a part of it. Only
+    /// where the desktop decides what is seen; `anew` = for `RecordScreen`, not for the settings.
+    LookAtScreen {
+        anew: bool,
+    },
     /// A picture of what is or would be recorded.
     TakeScreenshot,
     /// The same as the hotkey of the action.
@@ -275,6 +290,8 @@ pub enum EngineEvent {
         url: String,
     },
     SaveFailed(String),
+    /// PNG, or why there is none.
+    ScreenSeen(std::result::Result<Arc<Vec<u8>>, String>),
     Warning(String),
 }
 
@@ -451,6 +468,12 @@ pub struct Engine {
     /// The buffer of the second picture gets smaller after the clips that wait for their sound.
     fit_waits: bool,
     recording: Option<Recording>,
+    /// The recording is, or is going to be, one of the screen alone.
+    only_screen: Option<only_screen::OnlyScreen>,
+    /// When to look at the recorded monitor again.
+    monitors_at: Instant,
+    /// The pictures in the buffer come only when something changes, see `MuxOptions::held_fps`.
+    held: Option<u32>,
     /// The second picture of the same recording.
     second_recording: Option<Recording>,
     /// Ended recordings that still wait for their last sound.
@@ -591,6 +614,9 @@ impl Engine {
             memory: services.memory,
             fit_waits: false,
             recording: None,
+            only_screen: None,
+            monitors_at: Instant::now(),
+            held: None,
             second_recording: None,
             closing: Vec::new(),
             waiting: saving::Waiting::default(),
@@ -762,14 +788,26 @@ impl Engine {
                 self.reconcile().await;
             }
             Command::StopCapture => {
+                if self.recording.is_none() && self.only_screen.is_some() {
+                    self.forget_waiting_recording().await;
+                }
                 self.manual = Some(false);
                 self.restart_at = None;
                 self.reconcile().await;
+                if self.only_screen.is_some()
+                    && let Some(r) = &mut self.recording
+                {
+                    r.borrowed = Some(Some(false));
+                }
                 self.end_recording(StopReason::User).await;
             }
             Command::SaveClip { seconds } => self.save_clip(seconds, None),
             Command::RetryClip => self.retry_clip(),
             Command::StartRecording => self.start_recording().await,
+            Command::RecordScreen { monitor, region } => {
+                self.record_screen(monitor, region).await;
+            }
+            Command::LookAtScreen { anew } => self.look_at_screen(anew),
             Command::TakeScreenshot => self.take_screenshot(),
             Command::Press(action) => self.press(action).await,
             Command::ConfigureHotkeys => self.hotkeys.configure(),
@@ -1109,11 +1147,12 @@ impl Engine {
     }
 
     fn wants_capture(&self) -> bool {
-        policy::should_capture(
-            self.settings.detection.trigger,
-            !self.games.is_empty(),
-            self.manual,
-        )
+        self.only_screen.is_some()
+            || policy::should_capture(
+                self.settings.detection.trigger,
+                !self.games.is_empty(),
+                self.manual,
+            )
     }
 
     async fn reconcile(&mut self) {
@@ -1187,8 +1226,12 @@ impl Engine {
         if codec != wanted && !std::mem::replace(&mut self.av1_warned, true) {
             self.warn(NO_AV1.into());
         }
-        let game = self.current_game().cloned();
+        let target = self.source()?;
+        let alone = self.only_screen.is_some();
+        let game = self.current_game().filter(|_| !alone).cloned();
         let s = &self.settings;
+        // Windows gives a picture of a monitor only when something on it has changed.
+        let sparse = matches!(target, CaptureTarget::Monitor { .. });
         tracing::info!(
             ?backend,
             ?codec,
@@ -1198,7 +1241,7 @@ impl Engine {
         );
         let begun = Instant::now();
         let mut config = VideoConfig {
-            target: policy::video_target(s, game.as_ref(), self.screen.is_needed()),
+            target,
             width: s.capture.width,
             height: s.capture.height,
             fps: s.capture.fps,
@@ -1211,9 +1254,11 @@ impl Engine {
                 )),
             },
             draw_cursor: s.capture.draw_cursor,
-            paired: self.is_paired(),
-            sparse: false,
+            // The times of pictures that come now and then have to be their own.
+            paired: self.is_paired() || sparse,
+            sparse,
         };
+        self.held = sparse.then_some(s.capture.fps);
         let (replay, _) = policy::buffers(s, self.memory);
         let options = policy::mux_options(s);
         {
@@ -1254,7 +1299,7 @@ impl Engine {
             self.audio.forget_programs();
         }
         self.tell_games();
-        if policy::everything_is_heard(&self.settings, &routes) {
+        if !alone && policy::everything_is_heard(&self.settings, &routes) {
             let why = if game.is_none() {
                 "no game is known"
             } else {
@@ -1309,14 +1354,17 @@ impl Engine {
         self.status.pipeline = pipeline.clone();
         self.status.encoder = Some(backend);
         let game = game.map(|g| g.name);
-        self.status.game = game.clone();
         self.status.last_error = None;
         self.refresh_state();
-        self.emit(EngineEvent::CaptureStarted {
-            pipeline,
-            game,
-            whole_screen,
-        });
+        // The start of the recording tells about the screen alone.
+        if !alone {
+            self.status.game = game.clone();
+            self.emit(EngineEvent::CaptureStarted {
+                pipeline,
+                game,
+                whole_screen,
+            });
+        }
         self.watch_second();
         Ok(())
     }
@@ -1496,6 +1544,7 @@ impl Engine {
         let lost = *session.lost.get_or_insert_with(Instant::now);
         let window = matches!(session.video.target, CaptureTarget::Window(_));
         // What the user chose has no substitute.
+        let on_monitor = matches!(session.video.target, CaptureTarget::Monitor { .. });
         let chosen = matches!(session.video.target, CaptureTarget::PortalSelection { .. });
         if chosen && !self.screen.is_shared() {
             if lost.elapsed() >= self.window_patience() {
@@ -1528,7 +1577,13 @@ impl Engine {
         if chosen {
             return;
         }
-        let target = policy::display_target(&self.settings);
+        let target = match on_monitor {
+            true => match self.source() {
+                Ok(target) => target,
+                Err(e) => return tracing::debug!(error = %e, "nothing takes its place"),
+            },
+            false => policy::display_target(&self.settings),
+        };
         if let Err(e) = self.switch_video(target).await {
             tracing::debug!(error = %e, "video source is not back yet");
         }
@@ -1543,8 +1598,7 @@ impl Engine {
     /// Follow the game window: it may appear late or be replaced (full screen, splash).
     async fn follow_window(&mut self) {
         self.resize_waits = false;
-        let target =
-            policy::video_target(&self.settings, self.current_game(), self.screen.is_needed());
+        let Ok(target) = self.source() else { return };
         let Some(session) = &self.session else { return };
         if !matches!(target, CaptureTarget::Window(_)) || target == session.video.target {
             return;
@@ -1596,6 +1650,7 @@ impl Engine {
         if self.resize_waits && self.status.recording.is_none() {
             self.follow_window().await;
         }
+        self.follow_monitor().await;
         self.watch_storage().await;
         self.watch_shrinking().await;
         self.summary();
@@ -1654,8 +1709,9 @@ impl Engine {
     /// The window or the sound of the current game is recorded, not all of the computer.
     fn follows_the_game(&self) -> bool {
         use medalcraft_core::config::{GameAudio, TargetMode};
-        self.settings.capture.target == TargetMode::GameWindow
-            || self.settings.audio.game_audio == GameAudio::Application
+        self.only_screen.is_none()
+            && (self.settings.capture.target == TargetMode::GameWindow
+                || self.settings.audio.game_audio == GameAudio::Application)
     }
 
     /// Of a few running games the one in front is recorded. A long recording stays with
@@ -1837,16 +1893,24 @@ impl Engine {
             self.emit(EngineEvent::ScreenshotFailed(message));
             return;
         }
-        let game = self.current_game();
-        let target = policy::video_target(&self.settings, game, self.screen.is_needed());
+        let target = match self.source() {
+            Ok(target) => target,
+            Err(e) => return self.emit(EngineEvent::ScreenshotFailed(e.to_string())),
+        };
+        let game = match self.only_screen {
+            Some(_) => Some(SCREEN.into()),
+            None => self.current_game().map(|g| g.name.clone()),
+        };
         let metadata = ClipMetadata {
-            game: game.map(|g| g.name.clone()),
+            game,
             created_unix_ms: now_unix_ms(),
             kind: ClipKind::Screenshot,
             ..ClipMetadata::default()
         };
         let cursor = self.settings.capture.draw_cursor;
-        let consent = self.screen.for_a_moment(&self.settings, &target);
+        let consent = self
+            .screen
+            .for_a_moment(&self.settings, &target, self.sharing());
         let (library, grabber, tx) = (
             Arc::clone(&self.library),
             Arc::clone(&self.grabber),

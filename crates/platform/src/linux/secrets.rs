@@ -5,11 +5,12 @@ use std::{collections::HashMap, sync::Arc, sync::Mutex, sync::PoisonError, time:
 /// The keyring may wait for its password.
 const PATIENCE: Duration = Duration::from_secs(60);
 
-pub(super) fn screen_key(window: bool) -> &'static str {
-    if window {
-        "screen-window"
-    } else {
-        "screen-monitor"
+pub(super) fn screen_key(window: bool, once: bool) -> &'static str {
+    match (window, once) {
+        // Picked for a recording of the screen, which leaves the usual choice alone.
+        (_, true) => "screen-once",
+        (true, _) => "screen-window",
+        _ => "screen-monitor",
     }
 }
 
@@ -88,9 +89,9 @@ impl Secrets {
 /// Forget the consents of a profile. Not for a running application.
 pub fn forget(profile: Option<&str>) -> medalcraft_core::Result<()> {
     let service = Secrets::new(profile).service;
-    for window in [false, true] {
-        match keyring::Entry::new(&service, screen_key(window)).and_then(|e| e.delete_credential())
-        {
+    for (window, once) in [(false, false), (true, false), (false, true)] {
+        let key = screen_key(window, once);
+        match keyring::Entry::new(&service, key).and_then(|e| e.delete_credential()) {
             Ok(()) | Err(keyring::Error::NoEntry) => {}
             Err(e) => {
                 return Err(medalcraft_core::Error::Storage(format!(

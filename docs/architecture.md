@@ -91,6 +91,17 @@ i gra na tym samym ekranie dają stan `NoSecond` i jeden komunikat; nigdy nie na
 W bibliotece para to dwa pliki z tym samym `Pair::id` w metadanych. `library::join_pairs` składa je w jeden rekord (`ClipRecord::second`), a kosz, przywracanie, nazwa, ulubione, albumy i limit miejsca działają na obu.
 Edycje i szkice należą do plików. Gdy jednego pliku brakuje, drugi jest zwykłym klipem. Film z dwóch obrazów robi `capture/src/edit/compose.rs` z zapisanych edycji obu.
 
+Nagranie samego ekranu (`engine/src/only_screen.rs`, `Command::RecordScreen`) to zwykłe długie nagranie z innym źródłem: monitorem albo jego fragmentem.
+Na ten czas sesja startuje od nowa z tym źródłem, bufor zaczyna się od zera, a drugi obraz stoi. Zapisane ustawienia się nie zmieniają.
+Gra, która wystartuje albo się skończy w trakcie, niczego nie zmienia; jej bufor rusza po końcu nagrania. Drugie nagranie w trakcie pierwszego dostaje odmowę.
+Klipy i nagrania mają w metadanych stałą nazwę `library::SCREEN`, którą interfejs tłumaczy. Ścieżka „gry” to wtedy dźwięk systemu, chyba że jest wyłączona.
+Tak samo działa stałe źródło `capture.target = "region"`, tylko o czasie nagrywania decyduje `detection.trigger`, jak zawsze.
+
+Źródło `CaptureTarget::Monitor` daje klatkę tylko po zmianie obrazu, więc plik ma ten sam znacznik co drugi obraz, a ostatnia klatka trwa do końca dźwięku.
+Co 2 s silnik szuka monitora po tożsamości. Nowa rozdzielczość daje nowy plik, a fragment jest przycinany do tego, co zostało, zawsze do parzystych boków.
+Odłączonego monitora nic nie zastępuje: silnik próbuje dalej, a po minucie kończy nagranie. Położenie monitora na pulpicie i skalowanie nie mają znaczenia, bo fragment liczy się w jego pikselach.
+Pod Waylandem ekran wskazuje się w oknie systemu, a fragment wycina filtr `crop` z obrazu portalu. Zgoda na takie nagranie ma własny token, więc nie zmienia zapamiętanego wyboru dla gier.
+
 Instalator nie zabija programu. Każda kopia trzyma nazwane zdarzenie sesji `Local\MedalCraft-quit-<skrót ścieżki exe>`
 (`crates/platform/src/closing.rs`). `--quit` sygnalizuje je i czeka, aż nazwa zniknie, czyli aż ostatni proces tego pliku się skończy.
 Program robi wtedy to samo co po „Zakończ”: domyka nagranie i czeka na zapisywane klipy. Działa to też w oknie o odrzuconych ustawieniach.

@@ -1,10 +1,10 @@
 //! The consent to see the screen on desktops that ask for it. The question may stay open for
 //! as long as the user likes, so it does not hold up the engine.
-use crate::{Engine, policy};
+use crate::Engine;
 use medalcraft_core::{
     Error, Result,
     config::Settings,
-    video::{CaptureTarget, ScreenAccess, ScreenPermit, ScreenRequest},
+    video::{CaptureTarget, ScreenAccess, ScreenPermit, ScreenRequest, Sharing},
 };
 use std::{future::Future, sync::Arc};
 use tokio::task::JoinHandle;
@@ -36,10 +36,11 @@ pub(crate) struct Screen {
     reopened: bool,
 }
 
-fn request(settings: &Settings, target: &CaptureTarget) -> Option<ScreenRequest> {
+fn request(settings: &Settings, target: &CaptureTarget, sharing: Sharing) -> Option<ScreenRequest> {
     match target {
-        CaptureTarget::PortalSelection { window } => Some(ScreenRequest {
+        CaptureTarget::PortalSelection { window, .. } => Some(ScreenRequest {
             window: *window,
+            sharing,
             cursor: settings.capture.draw_cursor,
             fps: settings.capture.fps,
         }),
@@ -90,8 +91,9 @@ impl Screen {
         &self,
         settings: &Settings,
         target: &CaptureTarget,
+        sharing: Sharing,
     ) -> impl Future<Output = Result<Option<Arc<dyn ScreenPermit>>>> + Send + use<> {
-        let wanted = self.access.clone().zip(request(settings, target));
+        let wanted = self.access.clone().zip(request(settings, target, sharing));
         let closing = self.closing.clone();
         async move {
             let Some((access, request)) = wanted else {
@@ -146,8 +148,8 @@ impl Engine {
     /// True when capturing can start now. Otherwise the desktop has been asked and the
     /// answer starts it.
     pub(crate) fn may_see_the_screen(&mut self) -> bool {
-        let target = policy::video_target(&self.settings, None, self.screen.is_needed());
-        let wanted = request(&self.settings, &target);
+        let target = self.source().ok();
+        let wanted = target.and_then(|t| request(&self.settings, &t, self.sharing()));
         let Some((access, wanted)) = self.screen.access.clone().zip(wanted) else {
             return true;
         };
@@ -200,6 +202,13 @@ impl Engine {
     }
 
     async fn refused(&mut self, message: String) {
+        // Only the recording of the screen was refused; everything else goes on as before.
+        if self.only_screen.is_some() {
+            let manual = self.screen.waiting_recording().unwrap_or(self.manual);
+            self.give_back_capture(Some(manual)).await;
+            self.recording_failed(message);
+            return;
+        }
         self.manual = Some(false);
         self.reconcile().await;
         self.status.consent = Consent::Refused;
@@ -210,6 +219,9 @@ impl Engine {
 
     /// The desktop or the user ended it during a recording.
     pub(crate) async fn sharing_ended(&mut self) {
+        if self.only_screen.is_some() {
+            return self.end_recording(crate::StopReason::CaptureLost).await;
+        }
         // Otherwise the end of the recording would ask again at once.
         if let Some(r) = &mut self.recording {
             r.borrowed = None;
@@ -222,8 +234,7 @@ impl Engine {
     /// The user no longer wants the recording that waits for the consent.
     pub(crate) async fn forget_waiting_recording(&mut self) {
         if let Some(manual) = self.screen.waiting_recording() {
-            self.manual = manual;
-            self.reconcile().await;
+            self.give_back_capture(Some(manual)).await;
         }
     }
 }

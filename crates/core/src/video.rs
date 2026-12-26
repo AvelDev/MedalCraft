@@ -124,6 +124,8 @@ pub enum CaptureTarget {
     PortalSelection {
         /// One window instead of a monitor.
         window: bool,
+        /// Only this part of the picture.
+        part: Option<Region>,
     },
     /// Monitor index as understood by the backend ("0", "1", ...).
     Display(String),
@@ -261,6 +263,10 @@ pub trait FrameGrabber: Send + Sync {
     /// Save one picture of the target in its full size as PNG. Works next to a running
     /// capture and without one. After an error there is no file.
     async fn grab(&self, target: CaptureTarget, cursor: bool, to: &Path) -> Result<()>;
+    /// The same as PNG in the memory, to draw on it. It never gets to the disk.
+    async fn look(&self, _target: CaptureTarget) -> Result<Vec<u8>> {
+        Err(crate::Error::unsupported("a picture of the screen"))
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -287,9 +293,22 @@ pub trait Pictures: Send + Sync {
     fn next(&self, after: u64, patience: Duration) -> Result<Option<Picture>>;
 }
 
+/// Which of the remembered consents is meant.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Sharing {
+    /// The one of the settings.
+    #[default]
+    Usual,
+    /// For one recording of the screen: the user picks the monitor now.
+    Anew,
+    /// The monitor picked the last time for such a recording.
+    Again,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ScreenRequest {
     pub window: bool,
+    pub sharing: Sharing,
     pub cursor: bool,
     pub fps: u32,
 }

@@ -9,7 +9,7 @@ use medalcraft_core::{
     clock::SessionClock,
     config::SaveScreens,
     label,
-    library::{ClipKind, ClipLibrary, ClipMetadata, Pair},
+    library::{ClipKind, ClipLibrary, ClipMetadata, Pair, SCREEN},
     media::{Clip, EncodedPacket, MuxOptions, RecordingRequest, StreamRecorder, TrackId},
     programs::{Program, TrackNames},
 };
@@ -48,6 +48,8 @@ pub struct RecordingStatus {
     pub bytes: u64,
     /// Moments marked so far.
     pub marks: usize,
+    /// The screen without a game, asked for with `Command::RecordScreen`.
+    pub screen: bool,
 }
 
 /// A file of a recording: one, or more when the format of the picture changes on the way.
@@ -294,6 +296,7 @@ impl Engine {
             return;
         }
         if self.library.space().is_ok_and(|s| s.free < RESERVE) {
+            self.give_back_capture(None).await;
             self.recording_failed("not enough free disk space to record".into());
             return;
         }
@@ -308,24 +311,27 @@ impl Engine {
                 return;
             }
             if self.session.is_none() {
-                self.manual = borrowed.flatten();
-                self.reconcile().await;
+                self.give_back_capture(borrowed).await;
                 let reason = self.status.last_error.clone().unwrap_or_default();
                 self.recording_failed(format!("capture did not start: {reason}"));
                 return;
             }
         }
         let (tx, rx) = mpsc::channel(QUEUE);
-        let game = self.current_game().cloned();
+        let alone = self.only_screen.is_some();
+        let game = self.current_game().filter(|_| !alone).cloned();
         self.recordings += 1;
         let mut recording = Recording {
             id: self.recordings,
             second: false,
-            wants_second: self.settings.second.save != SaveScreens::Game,
+            wants_second: !alone && self.settings.second.save != SaveScreens::Game,
             packets: tx,
             started: Instant::now(),
             bytes: Arc::default(),
-            label: Arc::new(Mutex::new(game.as_ref().map(|g| g.name.clone()))),
+            label: Arc::new(Mutex::new(match alone {
+                true => Some(SCREEN.into()),
+                false => game.as_ref().map(|g| g.name.clone()),
+            })),
             programs: self.audio.programs(),
             noted: BTreeMap::new(),
             moments: Arc::default(),
@@ -338,11 +344,7 @@ impl Engine {
             ticks: 0,
         };
         // Begin with the last keyframe, not with the next one.
-        let begun = self
-            .video
-            .replay_buffer()
-            .snapshot(Duration::ZERO)
-            .unwrap_or_default();
+        let begun = self.first_moments().unwrap_or_default();
         for p in &begun {
             recording.push(p);
         }
@@ -379,7 +381,10 @@ impl Engine {
                 .map_or_else(Vec::new, |s| s.audio.clone()),
             options: MuxOptions {
                 programs: recording.programs.clone(),
-                held_fps: second.then_some(self.settings.second.fps),
+                held_fps: match second {
+                    true => Some(self.settings.second.fps),
+                    false => self.held,
+                },
                 ..policy::mux_options(&self.settings)
             },
             next_file: {
@@ -472,7 +477,11 @@ impl Engine {
             self.finishing.insert(second.id);
         }
         if self.session.is_some() {
-            let tail = |r: &Recording| Tail::new(recording.video_end, r.sound.clone());
+            let end = match self.held {
+                Some(_) => SessionClock::now(),
+                None => recording.video_end,
+            };
+            let tail = |r: &Recording| Tail::new(end, r.sound.clone());
             if let Some(second) = second {
                 let tail = tail(&second).with_second_picture();
                 self.closing.push((second, tail));
@@ -486,16 +495,9 @@ impl Engine {
         self.publish();
     }
 
-    /// Capturing that was started only for a recording ends with it.
-    async fn give_back_capture(&mut self, borrowed: Option<Option<bool>>) {
-        if let Some(manual) = borrowed {
-            self.manual = manual;
-            self.reconcile().await;
-        }
-    }
-
     /// Nothing may start again while the engine stops.
     pub(crate) async fn end_recording_for_good(&mut self) {
+        self.only_screen = None;
         if let Some(r) = &mut self.recording {
             r.borrowed = None;
         }
@@ -511,7 +513,15 @@ impl Engine {
 
     pub(crate) fn recording_follows(&mut self, game: &medalcraft_core::detection::ProcessInfo) {
         let by_hand = self.settings.detection.trigger == medalcraft_core::config::Trigger::Manual;
+        let alone = self.only_screen.is_some();
         if let Some(r) = &mut self.recording {
+            if alone {
+                // It goes on as it is. The game is recorded after it.
+                if !by_hand {
+                    r.borrowed = Some(None);
+                }
+                return;
+            }
             if !by_hand {
                 r.borrowed = None; // the capture belongs to the game now
             }
@@ -532,6 +542,7 @@ impl Engine {
     }
 
     fn show_recording(&mut self) {
+        let screen = self.only_screen.is_some();
         self.status.recording = self.recording.as_ref().map(|r| RecordingStatus {
             seconds: r.started.elapsed().as_secs(),
             bytes: r.bytes.load(Ordering::Relaxed),
@@ -541,6 +552,7 @@ impl Engine {
                 .unwrap_or_else(PoisonError::into_inner)
                 .marks
                 .len(),
+            screen,
         });
     }
 

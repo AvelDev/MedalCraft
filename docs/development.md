@@ -111,6 +111,9 @@ więc przesunięcie między plikami da się policzyć z klatek bez oglądania ek
 Robi to `python scripts/trial-second-screen.py --yes`, około 7 minut. Pokazuje dwa małe okna z paskami i nagrywa oba monitory, więc uruchamiaj go tylko za zgodą osoby przy komputerze i nigdy, gdy gra.
 Bez `--yes` sprawdza same ustawienia i niczego nie pokazuje. Opis kroków jest na początku pliku. `--part sizes` sprawdza pytanie o rozmiar, zapamiętany limit i zmniejszanie nowych klipów na pulpicie, którego nikt nie widzi, ale też uruchamia program.
 
+Nagranie samego ekranu sprawdza się w konsoli `medalcraft-cli --config <osobny plik>`: `screen 0` nagrywa monitor 0, `screen 0 100,100,1280,720` jego fragment, a `rec` kończy.
+To nagrywa prawdziwy ekran, więc tylko za zgodą osoby przy komputerze.
+
 Wygląd i klawisze okna da się sprawdzić bez uruchamiania programu: `gui/offscreen.rs` rysuje je w pamięci, bez okna, karty graficznej i schowka.
 `MEDALCRAFT_TEST_LENGTH=<sekundy>` wydłuża klip w `cargo test -p medalcraft-runtime --test length_e2e`; bez niego ma 12 s. Ta próba nie rejestruje skrótów.
 

@@ -457,21 +457,41 @@ export component SettingsView inherits Rectangle {
                     title: @tr("Picture source");
                     text: Form.system == "wayland"
                         ? @tr("The first time, the system asks which screen or window to share and remembers the choice.")
+                        : Form.target == 2 ? @tr("Everything visible in the chosen part is recorded, also other apps and notifications. The mode above decides when.")
                         : @tr("The game window leaves out other apps and notifications. When no game runs, the whole screen is recorded.");
                     Seg {
                         title: @tr("Picture source");
-                        model: Form.target == 2 ? [@tr("Whole screen"), @tr("Game window"), @tr("Test picture")] : [@tr("Whole screen"), @tr("Game window")];
+                        model: Form.target == 3 ? [@tr("Whole screen"), @tr("Game window"), @tr("Part of a screen"), @tr("Test picture")] : [@tr("Whole screen"), @tr("Game window"), @tr("Part of a screen")];
                         index <=> Form.target;
                         picked => { Form.changed(); }
                     }
                 }
-                if Form.system != "wayland": Row {
+                if Form.system != "wayland" && Form.target != 2: Row {
                     title: @tr("Monitor");
                     Select {
                         title: @tr("Monitor");
                         model: Form.displays;
                         index <=> Form.display;
                         picked => { Form.changed(); }
+                    }
+                }
+                if Form.system != "wayland" && Form.target == 2: Row {
+                    title: @tr("Monitor");
+                    Select {
+                        title: @tr("Monitor");
+                        model: Form.displays;
+                        index <=> Form.part-display;
+                        picked(i) => { Form.pick-part-display(i); }
+                    }
+                }
+                if Form.target == 2: Row {
+                    title: @tr("Part of the screen");
+                    text: Form.part == "" ? @tr("Not chosen yet. The monitor is shown in full size and you draw a rectangle on it.") : Form.part;
+                    Btn {
+                        kind: Form.part == "" ? "pri" : "plain";
+                        icon: Icons.crop;
+                        text: Form.part == "" ? @tr("Draw the part") : @tr("Draw again");
+                        clicked => { Form.draw-part(); }
                     }
                 }
                 Row {

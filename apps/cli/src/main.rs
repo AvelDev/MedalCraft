@@ -2,7 +2,7 @@
 //! `medalcraft-runtime`; this binary only parses arguments and prints events.
 use medalcraft_core::{
     Error, Result,
-    config::{EncoderChoice, Settings, TargetMode, Trigger},
+    config::{EncoderChoice, Region, Settings, TargetMode, Trigger},
     library::{ClipKind, ClipLibrary},
     memory::FAR,
 };
@@ -26,6 +26,8 @@ POLECENIA:
     run                 Nagrywaj w tle (domyślne). Skrót zapisuje klip; w konsoli:
                         s = zapisz klip, s 90 = ostatnie 90 sekund, shot = zrzut ekranu,
                         rec = zacznij lub zakończ długie nagranie, start/stop, status, q = wyjście;
+                        screen 0 = nagraj sam monitor 0, screen 0 100,100,1280,720 = jego fragment
+                        (x,y,szerokość,wysokość), rec kończy;
                         chmura: login, logout, upload (wysyła najnowszy klip)
     probe               Sprawdź FFmpeg, enkodery sprzętowe, monitory i audio
     clips               Lista zapisanych klipów
@@ -59,6 +61,30 @@ struct Options {
 fn seconds(text: &str) -> Option<u32> {
     let n = text.trim().parse().ok()?;
     (1..=FAR).contains(&n).then_some(n)
+}
+
+/// `[monitor] [x,y,width,height]`
+fn screen(text: &str) -> Option<Command> {
+    let mut words = text.split_whitespace();
+    let index: usize = words.next().unwrap_or("0").parse().ok()?;
+    let region = match words.next() {
+        None => None,
+        Some(numbers) => {
+            let numbers: Vec<u32> = numbers.split(',').map_while(|n| n.parse().ok()).collect();
+            let [x, y, width, height] = numbers[..] else {
+                return None;
+            };
+            Some(Region {
+                x,
+                y,
+                width,
+                height,
+            })
+        }
+    };
+    let displays = medalcraft_platform::displays::list_displays();
+    let monitor = displays.get(index)?.id.clone();
+    Some(Command::RecordScreen { monitor, region })
 }
 
 fn parse_args(args: impl Iterator<Item = String>) -> Result<Options> {
@@ -278,7 +304,8 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                 EngineEvent::RecordingFailed(m) => eprintln!("✖ długie nagranie: {m}"),
                 EngineEvent::Warning(m) => eprintln!("⚠ {m}"),
                 // Answers to library commands that the CLI does not send.
-                EngineEvent::Trashed(_)
+                EngineEvent::ScreenSeen(_)
+                | EngineEvent::Trashed(_)
                 | EngineEvent::ClipImported(_)
                 | EngineEvent::CopySaved(_)
                 | EngineEvent::FileReady { .. }
@@ -346,6 +373,10 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                             })
                             .await?;
                     }
+                    s if s == "screen" || s.starts_with("screen ") => match screen(&s[6..]) {
+                        Some(command) => handle.send(command).await?,
+                        None => eprintln!("podaj numer monitora i ewentualnie fragment, np. screen 0 100,100,1280,720"),
+                    },
                     "status" => print_status(&handle),
                     "login" => handle.send(Command::CloudSignIn).await?,
                     "logout" => handle.send(Command::CloudSignOut).await?,
@@ -359,7 +390,7 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                     }
                     "q" | "quit" | "exit" => break,
                     "" => {}
-                    other => println!("nieznane polecenie '{other}' (s, shot, rec, start, stop, status, login, logout, upload, q)"),
+                    other => println!("nieznane polecenie '{other}' (s, shot, rec, screen, start, stop, status, login, logout, upload, q)"),
                 }
             }
         }

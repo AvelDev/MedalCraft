@@ -76,6 +76,18 @@ fn fit_filter((w, h): (u32, u32), window: bool) -> String {
     }
 }
 
+/// Cuts a part out of pictures of this size.
+pub(crate) fn cut(part: Region, size: (u32, u32)) -> Result<String> {
+    let r = part
+        .within(size)
+        .ok_or_else(|| Error::unsupported("the part is outside the screen"))?;
+    // Without `exact` the place would be rounded to the grid of a picture with fewer colours.
+    Ok(format!(
+        "crop={}:{}:{}:{}:exact=1",
+        r.width, r.height, r.x, r.y
+    ))
+}
+
 /// Pictures of this size on the standard input.
 pub(crate) fn raw_input(picture: &Picture, live: bool) -> Vec<String> {
     let format = match picture.format {
@@ -305,15 +317,19 @@ fn build_source(
         (CaptureTarget::Process(_), _) => Err(Error::unsupported(
             "resolve the process to a window selector before starting capture",
         )),
-        (CaptureTarget::PortalSelection { window }, _) => {
+        (CaptureTarget::PortalSelection { window, part }, _) => {
             let first = first.ok_or(Error::InvalidState("no picture from the portal"))?;
+            let cut = match part {
+                Some(part) => cut(*part, (first.width, first.height))? + ",",
+                None => String::new(),
+            };
             // The timestamps are the time of arrival in milliseconds; `fps` makes an even
             // stream of them and repeats the last picture when nothing changes.
             Ok(Source {
                 args: raw_input(first, true),
                 frames: Frames::Cpu,
                 label: "portal".into(),
-                scale_filter: Some(format!("fps={fps},{}", fit_filter(bound, *window))),
+                scale_filter: Some(format!("fps={fps},{cut}{}", fit_filter(bound, *window))),
             })
         }
         (_, HostOs::Other) => Err(Error::unsupported("screen capture on this OS")),
@@ -1280,7 +1296,10 @@ mod tests {
     #[test]
     fn the_portal_feeds_an_even_stream() {
         let mut c = config(
-            CaptureTarget::PortalSelection { window: true },
+            CaptureTarget::PortalSelection {
+                window: true,
+                part: None,
+            },
             EncoderBackend::Nvenc,
             1920,
             1080,
@@ -1290,7 +1309,10 @@ mod tests {
         let a = args(&c).unwrap().0.join(" ");
         assert!(a.contains("-f rawvideo -pixel_format bgr0 -video_size 640x1 "));
         assert!(a.contains("-i pipe:0 -vf fps=60,scale=w=1920") && a.contains("pad=1920:1080"));
-        c.target = CaptureTarget::PortalSelection { window: false };
+        c.target = CaptureTarget::PortalSelection {
+            window: false,
+            part: None,
+        };
         assert!(!args(&c).unwrap().0.join(" ").contains("pad="));
         assert!(build_args(&c, HostOs::Wayland, None, None).is_err());
     }
@@ -1379,6 +1401,73 @@ mod tests {
             build_args(&c, HostOs::Windows, None, None),
             Err(Error::Unsupported(_))
         ));
+    }
+
+    #[test]
+    fn a_part_of_a_shared_screen_keeps_its_pixels() {
+        let region = |x, y, width, height| Region {
+            x,
+            y,
+            width,
+            height,
+        };
+        let picture = Picture {
+            number: 1,
+            width: 400,
+            height: 300,
+            format: PixelFormat::Rgbx,
+            data: Arc::new(
+                (0..400 * 300)
+                    .flat_map(|i| [(i % 400 % 251) as u8, (i / 400 % 251) as u8, 7, 0])
+                    .collect(),
+            ),
+        };
+        let part = region(33, 21, 200, 170);
+        let mut c = config(
+            CaptureTarget::PortalSelection {
+                window: false,
+                part: Some(part),
+            },
+            EncoderBackend::Software,
+            1920,
+            1080,
+        );
+        let (args, _) = build_args(&c, HostOs::Wayland, None, Some(&picture)).unwrap();
+        let args = args.join(" ");
+        let cut = cut(part, (400, 300)).unwrap();
+        assert!(args.contains(&format!("-vf fps=60,{cut},scale=")), "{args}");
+        // The shared screen is another one now.
+        c.target = CaptureTarget::PortalSelection {
+            window: false,
+            part: Some(region(300, 0, 200, 200)),
+        };
+        assert!(build_args(&c, HostOs::Wayland, None, Some(&picture)).is_err());
+
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            eprintln!("ffmpeg not available, skipped");
+            return;
+        };
+        let mut args: Vec<String> = ["-loglevel", "error"].map(String::from).to_vec();
+        args.extend(raw_input(&picture, false));
+        args.extend(
+            ["-vf", &cut, "-f", "rawvideo", "-pix_fmt", "rgb0", "pipe:1"].map(String::from),
+        );
+        let mut child = ffmpeg
+            .command()
+            .args(args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut stdin = child.stdin.take().unwrap();
+        let data = Arc::clone(&picture.data);
+        let writer = std::thread::spawn(move || stdin.write_all(&data));
+        let out = child.wait_with_output().unwrap().stdout;
+        writer.join().unwrap().unwrap();
+        assert_eq!(out.len(), 200 * 170 * 4);
+        let pixel = |x: usize, y: usize| [out[(y * 200 + x) * 4], out[(y * 200 + x) * 4 + 1]];
+        assert_eq!(pixel(0, 0), [33, 21]);
+        assert_eq!(pixel(199, 169), [232, 190]);
     }
 
     fn second(target: CaptureTarget) -> String {

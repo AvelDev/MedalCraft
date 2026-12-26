@@ -10,7 +10,7 @@ use async_trait::async_trait;
 use futures_util::StreamExt;
 use medalcraft_core::{
     Error, Result,
-    video::{Picture, Pictures, PixelFormat, ScreenAccess, ScreenPermit, ScreenRequest},
+    video::{Picture, Pictures, PixelFormat, ScreenAccess, ScreenPermit, ScreenRequest, Sharing},
 };
 use pipewire::{
     self as pw,
@@ -185,8 +185,13 @@ impl ScreenPortal {
             CursorMode::HIDDEN
         };
         let cursors = portal.available_cursor_modes().await.unwrap_or_default();
-        let key = super::secrets::screen_key(request.window);
-        let token = self.secrets.get(key).await;
+        let once = request.sharing != Sharing::Usual;
+        let key = super::secrets::screen_key(request.window, once);
+        // Without a token the desktop shows its window again.
+        let token = match request.sharing {
+            Sharing::Anew => None,
+            _ => self.secrets.get(key).await,
+        };
         let session = portal
             .create_session(Default::default())
             .await

@@ -4,7 +4,7 @@ use crate::{
     ffmpeg::{Ffmpeg, StderrTail},
     host::HostOs,
     mux::{put_in_place, temp_path},
-    video::{DisplayResolver, first_picture, picture_args, raw_input},
+    video::{DisplayResolver, cut, first_picture, picture_args, raw_input},
 };
 use async_trait::async_trait;
 use medalcraft_core::{
@@ -141,9 +141,8 @@ pub(crate) fn write(data: &[u8], to: &Path) -> Result<()> {
     result
 }
 
-#[async_trait]
-impl FrameGrabber for FfmpegFrameGrabber {
-    async fn grab(&self, target: CaptureTarget, cursor: bool, to: &Path) -> Result<()> {
+impl FfmpegFrameGrabber {
+    async fn png(&self, target: CaptureTarget, cursor: bool) -> Result<Vec<u8>> {
         let display = match (&target, &self.display) {
             (CaptureTarget::Display(index), Some(resolve)) => resolve(index),
             _ => None,
@@ -157,20 +156,43 @@ impl FrameGrabber for FfmpegFrameGrabber {
                 let mut args = vec!["-loglevel".into(), "error".into()];
                 args.extend(raw_input(picture, false));
                 args.extend(PNG.map(String::from));
+                if let CaptureTarget::PortalSelection {
+                    part: Some(part), ..
+                } = &target
+                    && let Some(filter) = args.iter_mut().find(|a| *a == "format=rgb24")
+                {
+                    let size = (picture.width, picture.height);
+                    *filter = format!("{},format=rgb24", cut(*part, size)?);
+                }
                 args
             }
             None => picture_args(&target, cursor, HostOs::current(), display)?,
         };
-        let (ffmpeg, to) = (self.ffmpeg.clone(), to.to_path_buf());
-        tokio::task::spawn_blocking(move || write(&grab(&ffmpeg, args, input, PATIENCE)?, &to))
+        let ffmpeg = self.ffmpeg.clone();
+        tokio::task::spawn_blocking(move || grab(&ffmpeg, args, input, PATIENCE))
             .await
             .map_err(|e| Error::backend(format!("screenshot task: {e}")))?
+    }
+}
+
+#[async_trait]
+impl FrameGrabber for FfmpegFrameGrabber {
+    async fn grab(&self, target: CaptureTarget, cursor: bool, to: &Path) -> Result<()> {
+        let (png, to) = (self.png(target, cursor).await?, to.to_path_buf());
+        tokio::task::spawn_blocking(move || write(&png, &to))
+            .await
+            .map_err(|e| Error::backend(format!("screenshot task: {e}")))?
+    }
+
+    async fn look(&self, target: CaptureTarget) -> Result<Vec<u8>> {
+        self.png(target, false).await
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use medalcraft_core::config::Region;
 
     #[tokio::test]
     async fn takes_one_complete_picture() {
@@ -206,20 +228,34 @@ mod tests {
                 Ok(Some(Picture {
                     number: 1,
                     width: 321,
-                    height: 123,
+                    height: 200,
                     format: medalcraft_core::video::PixelFormat::Bgrx,
-                    data: Arc::new([0, 0, 255, 0].repeat(321 * 123)),
+                    data: Arc::new([0, 0, 255, 0].repeat(321 * 200)),
                 }))
             }
         }
+        let whole = CaptureTarget::PortalSelection {
+            window: true,
+            part: None,
+        };
         FfmpegFrameGrabber::new(ffmpeg.clone())
             .with_pictures(Some(Arc::new(Red)))
-            .grab(CaptureTarget::PortalSelection { window: true }, false, &to)
+            .grab(whole, false, &to)
             .await
             .unwrap();
-        let data = std::fs::read(&to).unwrap();
-        let size = |at: usize| u32::from_be_bytes(data[at..at + 4].try_into().unwrap());
-        assert_eq!((size(16), size(20)), (321, 123));
+        assert_eq!(size(&std::fs::read(&to).unwrap()), (321, 200));
+        let part = Some(Region {
+            x: 101,
+            y: 7,
+            width: 180,
+            height: 170,
+        });
+        let part = CaptureTarget::PortalSelection {
+            window: false,
+            part,
+        };
+        let shared = FfmpegFrameGrabber::new(ffmpeg.clone()).with_pictures(Some(Arc::new(Red)));
+        assert_eq!(size(&shared.look(part).await.unwrap()), (180, 170));
 
         let slow: Vec<String> = "-re -f lavfi -i testsrc2=d=60 -f null -"
             .split(' ')

@@ -12,6 +12,9 @@ export component Tray inherits SystemTrayIcon {
     callback save-clip();
     callback toggle-capture();
     callback toggle-recording();
+    // The screen without a game: texts of the entries, and the place of the chosen one
+    in property <[string]> screens;
+    callback record-screen(int);
     callback take-screenshot();
     callback default-look();
     callback finish();
@@ -40,6 +43,14 @@ export component Tray inherits SystemTrayIcon {
             title: root.recording ? @tr("Stop the long recording") : @tr("Start a long recording");
             enabled: root.engine-ready;
             activated => { root.toggle-recording(); }
+        }
+        Menu {
+            title: @tr("Record the screen");
+            enabled: root.engine-ready && !root.recording;
+            for text[i] in root.screens: MenuItem {
+                title: text;
+                activated => { root.record-screen(i); }
+            }
         }
         MenuItem {
             title: @tr("Take a screenshot");

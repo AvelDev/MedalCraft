@@ -30,6 +30,7 @@ pub fn video_target(
     if portal && settings.capture.target != TargetMode::TestPattern {
         return CaptureTarget::PortalSelection {
             window: settings.capture.target == TargetMode::GameWindow,
+            part: None,
         };
     }
     let display = CaptureTarget::Display(settings.capture.display.to_string());
@@ -326,7 +327,10 @@ mod tests {
         );
         assert_eq!(
             video_target(&s, Some(&game()), true),
-            CaptureTarget::PortalSelection { window: true }
+            CaptureTarget::PortalSelection {
+                window: true,
+                part: None,
+            }
         );
         let mut hidden = game();
         hidden.window.as_mut().unwrap().minimized = true;

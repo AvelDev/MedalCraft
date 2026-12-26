@@ -34,6 +34,10 @@ pub(crate) fn command(c: &Command) -> String {
         Command::RetryClip => "save the failed clip again".into(),
         Command::StartRecording => "start recording".into(),
         Command::StopRecording => "stop recording".into(),
+        Command::RecordScreen { region, .. } => {
+            format!("record the screen part={}", region.is_some())
+        }
+        Command::LookAtScreen { anew } => format!("look at the screen anew={anew}"),
         Command::TakeScreenshot => "take screenshot".into(),
         Command::Press(action) => format!("press {action:?}"),
         Command::ConfigureHotkeys => "configure hotkeys".into(),
@@ -103,7 +107,9 @@ pub(crate) fn command(c: &Command) -> String {
 pub(crate) fn target(target: &CaptureTarget) -> String {
     match target {
         CaptureTarget::Process(_) => "program".into(),
-        CaptureTarget::PortalSelection { window } => format!("portal window={window}"),
+        CaptureTarget::PortalSelection { window, part } => {
+            format!("portal window={window} part={}", part.is_some())
+        }
         CaptureTarget::Display(index) => format!("display {index}"),
         CaptureTarget::Window(_) => "window".into(),
         CaptureTarget::Monitor { part, .. } => format!("monitor part={}", part.is_some()),
