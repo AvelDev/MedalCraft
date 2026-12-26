@@ -155,7 +155,7 @@ export struct Question {
 }
 
 export global App {
-    // home | library | editor | clip | friends | profile | post | settings | welcome
+    // home | library | editor | clip | news | friends | profile | post | settings | welcome
     in property <string> view: "home";
     in property <bool> can-back;
     in property <bool> can-forward;
@@ -224,6 +224,49 @@ export global App {
     callback open-folder();
     // Move the focus from a control back to the current view.
     callback release-focus();
+}
+
+export struct NewsItem {
+    text: string,
+    // Page of the settings, or empty
+    section: string,
+}
+
+export struct NewsGroup {
+    // added | changed | fixed
+    kind: string,
+    items: [NewsItem],
+}
+
+export struct NewsRelease {
+    version: string,
+    date: string,
+    installed: bool,
+    open: bool,
+    groups: [NewsGroup],
+}
+
+// Changes of every version, the newest first.
+export global News {
+    in-out property <[NewsRelease]> releases;
+    // Changes that came with an update and were not opened yet
+    in property <bool> unread;
+    callback open-settings(string);
+    // How far the page is scrolled; the view tells its own height and that of the page.
+    in-out property <length> at;
+    in-out property <length> page;
+    in-out property <length> whole;
+    public function scroll(by: length) {
+        self.at = clamp(self.at + by, min(self.page - self.whole, 0px), 0px);
+    }
+    // `y` is counted from the upper edge of the view.
+    public function reach(y: length, height: length) {
+        if (y < 0) {
+            self.scroll(-y);
+        } else if (y + height > self.page) {
+            self.scroll(self.page - y - height);
+        }
+    }
 }
 
 // Screens before the application is ready for work.

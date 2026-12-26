@@ -474,13 +474,18 @@ pub fn day(date: NaiveDate, today: NaiveDate) -> String {
         _ if date.year() == today.year() => {
             tr!("date" => "{month} {day}", month = month(date.month0()), day = date.day())
         }
-        _ => tr!(
-            "date" => "{month} {day}, {year}",
-            month = month(date.month0()),
-            day = date.day(),
-            year = date.year()
-        ),
+        _ => self::date(date),
     }
+}
+
+/// With the year.
+pub fn date(date: NaiveDate) -> String {
+    tr!(
+        "date" => "{month} {day}, {year}",
+        month = month(date.month0()),
+        day = date.day(),
+        year = date.year()
+    )
 }
 
 /// In the form used next to the number of the day.

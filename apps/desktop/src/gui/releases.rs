@@ -1,0 +1,196 @@
+//! What changed in every version, newest first: the only place where it is written.
+//! `CHANGELOG.md` is made from it (docs/development.md, "Wydanie") and the page "What's new"
+//! shows it. One short sentence for a player each, translated into every language.
+use super::lang::text_id;
+
+pub struct Change {
+    /// Page of the settings where it is found, or empty
+    pub section: &'static str,
+    pub text: &'static str,
+}
+
+pub struct Release {
+    /// Version and day (year, month, day); `None` for what is not out yet.
+    pub out: Option<(&'static str, (i32, u32, u32))>,
+    pub added: &'static [Change],
+    pub changed: &'static [Change],
+    pub fixed: &'static [Change],
+}
+
+const fn at(section: &'static str, text: &'static str) -> Change {
+    Change { section, text }
+}
+
+pub const RELEASES: &[Release] = &[
+    Release {
+        out: None,
+        added: &[
+            at(
+                "look",
+                text_id!(
+                    "A light and a dark look, or the one of the system, with palettes and your own colors."
+                ),
+            ),
+            at(
+                "look",
+                text_id!("A choice of the font, text size, icons, spacing and width of the bars."),
+            ),
+            at(
+                "look",
+                text_id!("Your own skins, which you can save, export to a file and import."),
+            ),
+            at(
+                "look",
+                text_id!("Optional seasonal decorations. They do not move while you play."),
+            ),
+            at("", text_id!("Ctrl+Shift+F12 brings the default look back.")),
+            at(
+                "",
+                text_id!("The page “What's new” with the changes of every version."),
+            ),
+        ],
+        changed: &[],
+        fixed: &[at(
+            "",
+            text_id!(
+                "Saving the settings keeps a bitrate and a memory limit entered in their file."
+            ),
+        )],
+    },
+    Release {
+        out: Some(("0.1.0-alpha.4", (2026, 12, 26))),
+        added: &[
+            at(
+                "second",
+                text_id!(
+                    "A second screen recorded next to the game: a monitor, a program or a part of the screen."
+                ),
+            ),
+            at(
+                "",
+                text_id!(
+                    "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
+                ),
+            ),
+            at(
+                "storage",
+                text_id!(
+                    "Copying a clip asks for the largest file size and can remember your choice."
+                ),
+            ),
+            at(
+                "storage",
+                text_id!("New clips can be made smaller automatically."),
+            ),
+            at(
+                "audio",
+                text_id!(
+                    "On Windows 11, music, browsers and other programs have their own audio tracks."
+                ),
+            ),
+            at(
+                "",
+                text_id!("The volume of each program can be set in the player and the editor."),
+            ),
+            at(
+                "keys",
+                text_id!("Any clip length from 5 seconds to 20 minutes."),
+            ),
+            at(
+                "",
+                text_id!("Icons of games and programs next to their names."),
+            ),
+            at("", text_id!("Ctrl+C copies the open or selected clip.")),
+        ],
+        changed: &[at(
+            "audio",
+            text_id!("The option “Whole system” now records programs on separate tracks."),
+        )],
+        fixed: &[at(
+            "",
+            text_id!("Clips longer than about 2 minutes are no longer cut short."),
+        )],
+    },
+    Release {
+        out: Some(("0.1.0-alpha.3", (2026, 12, 25))),
+        added: &[at(
+            "app",
+            text_id!("The interface in 22 languages, changed without a restart."),
+        )],
+        changed: &[at("app", text_id!("English is now the default language."))],
+        fixed: &[at(
+            "",
+            text_id!("Simplified Chinese characters are shown in the names of clips and games."),
+        )],
+    },
+    Release {
+        out: Some(("0.1.0-alpha.2", (2026, 12, 25))),
+        added: &[],
+        changed: &[
+            at(
+                "record",
+                text_id!("The game window is recorded by default instead of the whole screen."),
+            ),
+            at(
+                "app",
+                text_id!(
+                    "The overlay shows the name of the game, the shortcut and a preview of the saved clip."
+                ),
+            ),
+        ],
+        fixed: &[at(
+            "",
+            text_id!("A game window that is not 16:9 is recorded without black bars."),
+        )],
+    },
+    Release {
+        out: Some(("0.1.0-alpha.1", (2026, 12, 25))),
+        added: &[
+            at(
+                "keys",
+                text_id!("Saving the last moments of a game with one shortcut."),
+            ),
+            at(
+                "keys",
+                text_id!("Long recordings with markers, and screenshots."),
+            ),
+            at(
+                "audio",
+                text_id!(
+                    "Separate tracks for the game, the microphone and, on Windows 11, the voice chat."
+                ),
+            ),
+            at(
+                "audio",
+                text_id!("Optional noise reduction for the microphone."),
+            ),
+            at("", text_id!("A library with albums, favorites and a trash.")),
+            at(
+                "",
+                text_id!("An editor with trimming, cropping, texts, filters, speed and volume."),
+            ),
+            at(
+                "",
+                text_id!("Copying a clip with a size limit, and up to 10 seconds of it as a GIF."),
+            ),
+            at(
+                "app",
+                text_id!("An overlay and a sound confirm that a clip is saved."),
+            ),
+            at(
+                "app",
+                text_id!("Recording continues in the system tray after the window is closed."),
+            ),
+            at(
+                "storage",
+                text_id!("A view of the disk space used, and a limit for it."),
+            ),
+            at(
+                "help",
+                text_id!("A problem report that you can read before you send it to anyone."),
+            ),
+        ],
+        changed: &[],
+        fixed: &[],
+    },
+];

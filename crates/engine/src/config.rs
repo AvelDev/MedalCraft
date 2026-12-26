@@ -55,6 +55,14 @@ pub fn uploads_path(config: &Path) -> PathBuf {
     }
 }
 
+/// The version whose changes were read, for the page "What's new".
+pub fn news_path(config: &Path) -> PathBuf {
+    match profile(config) {
+        None => data_dir().join("news.txt"),
+        Some(_) => config.with_extension("news.txt"),
+    }
+}
+
 /// Local state (upload queue database, logs). Never synced anywhere.
 pub fn data_dir() -> PathBuf {
     project_dirs()
@@ -238,11 +246,13 @@ pub fn logs_path(config: &Path) -> PathBuf {
     }
 }
 
-/// Remove the settings with their old copies and the upload queue. The folders go too when
+/// Remove the settings with their old copies, the upload queue and what was read. The folders go too when
 /// nothing else is in them. Clips and what the library knows about them are not here.
 pub fn forget(path: &Path) -> Result<()> {
     let queue = uploads_path(path);
+    let news = news_path(path);
     let mut files = vec![path.to_owned(), path.with_extension("toml.tmp")];
+    files.extend([news.with_extension("tmp"), news]);
     files.extend(["", "-wal", "-shm", "-journal"].map(|end| {
         let mut name = queue.clone().into_os_string();
         name.push(end);
@@ -343,6 +353,7 @@ mod tests {
             "a.toml.old12",
             "a.uploads.sqlite",
             "a.uploads.sqlite-wal",
+            "a.news.txt",
         ];
         let others = ["b.toml", "a.toml.old", "a.toml.oldest", "a.mp4"];
         for name in own.iter().chain(&others) {

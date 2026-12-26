@@ -19,7 +19,7 @@ const TEST: u32 = 5;
 
 /// Nobody has used the application yet: there is neither a settings file nor a library.
 /// Whoever kept the defaults has only the second one.
-fn is_first_run(config: &Path, clips: &Path) -> bool {
+pub(super) fn is_first_run(config: &Path, clips: &Path) -> bool {
     !config.exists() && !clips.join(".medalcraft").exists()
 }
 

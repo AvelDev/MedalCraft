@@ -1,0 +1,199 @@
+import { ScrollView } from "std-widgets.slint";
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { News, NewsItem, NewsGroup } from "state.slint";
+import { Txt, Icon, Press, IconBtn, Note } from "widgets.slint";
+
+component Item inherits HorizontalLayout {
+    in property <NewsItem> item;
+    callback reached(length, length);
+    // The first line is as high as the button next to it.
+    property <length> above: max(3px, (28 * T.u - 17 * T.pt) / 2);
+    spacing: 10px;
+    Rectangle {
+        width: 16 * T.pt;
+        Rectangle {
+            y: root.above + 6 * T.pt;
+            width: 5 * T.pt;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: T.tx3;
+        }
+    }
+    VerticalLayout {
+        horizontal-stretch: 1;
+        alignment: start;
+        padding-top: root.above;
+        padding-bottom: root.above;
+        Txt {
+            text: root.item.text;
+            wrap: word-wrap;
+        }
+    }
+    if root.item.section != "": VerticalLayout {
+        alignment: start;
+        IconBtn {
+            size: 28 * T.u;
+            icon-size: 15px;
+            icon: Icons.arrow-right;
+            tip: @tr("Open in the settings");
+            label: self.tip + ": " + root.item.text;
+            clicked => { News.open-settings(root.item.section); }
+            changed focused => {
+                if (self.focused) {
+                    root.reached(self.absolute-position.y, self.height);
+                }
+            }
+        }
+    }
+}
+
+component Group inherits VerticalLayout {
+    in property <NewsGroup> group;
+    callback reached(length, length);
+    spacing: 2px;
+    HorizontalLayout {
+        spacing: 10px;
+        height: 30 * T.u;
+        VerticalLayout {
+            alignment: center;
+            Icon {
+                size: 16px;
+                source: root.group.kind == "added" ? Icons.plus : root.group.kind == "changed" ? Icons.refresh-cw : Icons.check;
+                color: T.tx3;
+            }
+        }
+        Txt {
+            text: root.group.kind == "added" ? @tr("changes" => "Added") : root.group.kind == "changed" ? @tr("changes" => "Changed") : @tr("changes" => "Fixed");
+            font-size: 13 * T.pt;
+            font-weight: 600;
+            color: T.tx2;
+            horizontal-stretch: 1;
+        }
+    }
+    for i in root.group.items: Item {
+        item: i;
+        reached(y, height) => { root.reached(y, height); }
+    }
+}
+
+export component NewsView inherits Rectangle {
+    function reach(y: length, height: length) {
+        News.reach(y - root.absolute-position.y, height);
+    }
+    ScrollView {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: 100%;
+        content-width: self.visible-width;
+        content-height: page.preferred-height;
+        content-y <=> News.at;
+        init => {
+            News.page = self.visible-height;
+            News.whole = self.content-height;
+        }
+        changed visible-height => {
+            News.page = self.visible-height;
+            News.scroll(0px);
+        }
+        changed content-height => {
+            News.whole = self.content-height;
+            News.scroll(0px);
+        }
+        page := VerticalLayout {
+            x: 0;
+            width: min(parent.width, 880px);
+            padding-left: 36px;
+            padding-right: 36px;
+            padding-top: 18px;
+            padding-bottom: 36px;
+            spacing: 12px;
+            alignment: start;
+            Txt {
+                text: @tr("What's new");
+                font-size: 22 * T.pt;
+                font-weight: 600;
+                height: 36 * T.u;
+            }
+            Note { text: @tr("The changes in every version, the newest first."); }
+            for r[i] in News.releases: Rectangle {
+                background: T.card;
+                border-radius: T.r2;
+                border-width: 1px;
+                border-color: r.installed ? T.pri : T.line;
+                VerticalLayout {
+                    head := Press {
+                        height: 52 * T.u;
+                        radius: T.r2;
+                        label: r.version + ", " + r.date + (r.installed ? ", " + @tr("version" => "Installed") : "");
+                        accessible-expandable: true;
+                        accessible-expanded: r.open;
+                        clicked => { News.releases[i].open = !r.open; }
+                        changed focused => {
+                            if (self.focused) {
+                                root.reach(self.absolute-position.y, self.height);
+                            }
+                        }
+                        Rectangle {
+                            border-radius: T.r2;
+                            background: head.hover ? T.up : transparent;
+                        }
+                        HorizontalLayout {
+                            padding-left: 16px;
+                            padding-right: 16px;
+                            spacing: 10px;
+                            VerticalLayout {
+                                alignment: center;
+                                Icon {
+                                    size: 16px;
+                                    source: r.open ? Icons.chevron-down : Icons.chevron-right;
+                                }
+                            }
+                            Txt {
+                                text: r.version;
+                                font-size: 15 * T.pt;
+                                font-weight: 600;
+                                min-width: self.preferred-width;
+                            }
+                            if r.installed: VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    height: 22 * T.u;
+                                    border-radius: T.r6;
+                                    background: T.pri-bg;
+                                    HorizontalLayout {
+                                        padding-left: 8px;
+                                        padding-right: 8px;
+                                        Txt {
+                                            text: @tr("version" => "Installed");
+                                            font-size: 12 * T.pt;
+                                            font-weight: 600;
+                                            color: T.pri-tx;
+                                        }
+                                    }
+                                }
+                            }
+                            Rectangle { horizontal-stretch: 1; }
+                            Txt {
+                                text: r.date;
+                                font-size: 13 * T.pt;
+                                color: T.tx2;
+                            }
+                        }
+                    }
+                    if r.open: VerticalLayout {
+                        padding-left: 16px;
+                        padding-right: 16px;
+                        padding-bottom: 14px;
+                        spacing: 8px;
+                        for g in r.groups: Group {
+                            group: g;
+                            reached(y, height) => { root.reach(y, height); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

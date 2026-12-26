@@ -21,6 +21,7 @@ mod length;
 mod limiter;
 mod look;
 mod marks;
+mod news;
 #[cfg(test)]
 mod offscreen;
 mod overlay;
@@ -28,6 +29,7 @@ mod pair;
 mod player;
 mod presence;
 mod region;
+mod releases;
 mod report;
 mod season;
 mod second;
@@ -322,6 +324,7 @@ struct Gui {
     second: second::Second,
     looks: look::Looks,
     season: season::Season,
+    reading: news::Reading,
 
     status: EngineStatus,
     /// Only the tray icon is left; the views are not refreshed.
@@ -1113,6 +1116,7 @@ impl Gui {
         self.show_second();
         self.show_edit_state();
         self.show_look_page();
+        self.relabel_news();
         self.show_people(self.ui.global::<Friends>().get_fresh());
         self.refresh_library();
         self.refresh_cloud();
@@ -1189,6 +1193,7 @@ impl Gui {
         match place.view.as_str() {
             "clip" => self.open_player(&place.clip),
             "friends" => self.load_friends(),
+            "news" => self.read_news(),
             "editor" if !place.clip.is_empty() => self.open_editor(&place.clip),
             "settings" => {
                 settings::measure_logs(settings_io::logs_path(&self.config_path));
@@ -2419,6 +2424,7 @@ fn connect(ui: &MainWindow) {
     friends::connect(ui);
     welcome::connect(ui);
     report::connect(ui);
+    news::connect(ui);
     tray::connect(ui);
 }
 
@@ -2551,6 +2557,9 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
             }
         }
     };
+    // Before anything is written to the folders.
+    let newcomer = welcome::is_first_run(&config_path, &settings_io::clip_directory(&settings));
+    let reading = news::Reading::open(settings_io::news_path(&config_path), newcomer);
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .thread_name("medalcraft-rt")
@@ -2617,6 +2626,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         second: second::Second::default(),
         looks: look::Looks::default(),
         season: season::Season::default(),
+        reading,
         status: EngineStatus {
             settings: settings.clone(),
             ..EngineStatus::default()
@@ -2665,6 +2675,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     gui.set_volume();
     gui.follow_overlay();
     gui.load_form();
+    gui.show_news();
     gui.change_server();
     gui.forget_microphone();
     gui.start();

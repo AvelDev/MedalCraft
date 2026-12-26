@@ -50,6 +50,7 @@ wiremock = "0.6"
 keyring = { version = "3", features = ["windows-native", "linux-native-sync-persistent", "crypto-rust"] }
 rusqlite = { version = "0.37", features = ["bundled"] }
 # "~": the feature with the fonts changes its name between minor versions
+semver = "1"
 slint = { version = "~1.19", default-features = false, features = ["std", "backend-winit", "renderer-software", "accessibility", "compat-1-2", "system-tray", "unstable-fontique-012"] }
 slint-build = "~1.19"
 rspolib = "0.1.2"

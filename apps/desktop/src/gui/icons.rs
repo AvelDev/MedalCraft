@@ -7,7 +7,7 @@ use slint::Image;
 
 type Set = for<'a> fn(&Icons<'a>, Image);
 
-const ALL: [(Set, &str); 87] = [
+const ALL: [(Set, &str); 88] = [
     (
         |i, p| i.set_house(p),
         include_str!("../../ui/icons/house.svg"),
@@ -31,6 +31,10 @@ const ALL: [(Set, &str); 87] = [
     (
         |i, p| i.set_bell(p),
         include_str!("../../ui/icons/bell.svg"),
+    ),
+    (
+        |i, p| i.set_megaphone(p),
+        include_str!("../../ui/icons/megaphone.svg"),
     ),
     (
         |i, p| i.set_search(p),

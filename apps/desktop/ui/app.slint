@@ -5,7 +5,7 @@ import "../../../assets/fonts/Inter-Bold.ttf";
 import { Palette } from "std-widgets.slint";
 import { T, Tip } from "theme.slint";
 import { Icons } from "icons.slint";
-import { App, Lib, Player, Edit, Mix, Form, Demo, Welcome, Account, Friends, Report } from "state.slint";
+import { App, Lib, Player, Edit, Mix, Form, Demo, Welcome, Account, Friends, Report, News } from "state.slint";
 import { Txt, Icon, Press, Btn, IconBtn, Field, Menu, Seg, Switch } from "widgets.slint";
 import { Games, GameMarkBox } from "games.slint";
 import { LibraryPanel, LibraryView } from "library.slint";
@@ -18,16 +18,18 @@ import { Tray } from "tray.slint";
 import { BrokenSettings } from "broken.slint";
 import { WelcomeView } from "welcome.slint";
 import { Fit, SizeChoice, RememberSize } from "fit.slint";
+import { NewsView } from "news.slint";
 import { Marks, AddMark } from "marks.slint";
 import { Gif, GifChoice } from "gif.slint";
 import { RegionPicker } from "second.slint";
 import { Look } from "look.slint";
 import { Season, Motes, Lamps, Emblem } from "season.slint";
-export { T, Look, Season, RegionPicker, BrokenSettings, Welcome, App, Lib, Player, Edit, Mix, Form, Demo, Account, Friends, Report, Icons, Tray, Fit, Marks, Gif, Games }
+export { T, Look, Season, RegionPicker, BrokenSettings, Welcome, App, Lib, Player, Edit, Mix, Form, Demo, Account, Friends, Report, Icons, Tray, Fit, Marks, Gif, Games, News }
 
 component RailItem inherits Press {
     in property <image> icon;
-    width: clamp(T.rail - 24px, 40px, 64px);
+    // Something not seen yet waits there.
+    in property <bool> marked;
     height: self.width;
     radius: T.pill(self.height);
     tip-right: true;
@@ -41,47 +43,75 @@ component RailItem inherits Press {
         source: root.icon;
         color: root.checked ? T.on-pri : root.hover ? T.tx : T.tx2;
     }
+    if root.marked: Rectangle {
+        x: parent.width * 0.66;
+        y: parent.height * 0.34 - self.height;
+        width: 11 * T.pt;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: T.focus;
+        border-width: 2px;
+        border-color: T.shell;
+    }
 }
 
 component Rail inherits Rectangle {
     width: T.rail;
-    property <length> item: clamp(T.rail - 24px, 40px, 64px);
+    property <int> items: 5 + (App.online && (App.community || Friends.state != "off") ? 1 : 0) + (App.community ? 1 : 0);
+    // Height without the items: the paddings, the line and the gaps
+    property <length> between: T.top + 23px + (self.items + 1) * 8px;
+    // A low window with large texts has less room for them.
+    property <length> item: clamp(min(T.rail - 24px, floor((self.height - self.between) / 1px / self.items) * 1px), 40px, 64px);
     VerticalLayout {
         padding: (T.rail - root.item) / 2;
         padding-top: T.top + 10px;
         padding-bottom: 12px;
         spacing: 8px;
         RailItem {
+            width: root.item;
             icon: Icons.house;
             tip: @tr("Home");
             checked: App.view == "home" || App.view == "post";
             clicked => { App.go("home"); }
         }
         RailItem {
+            width: root.item;
             icon: Icons.clapperboard;
             tip: @tr("Library");
             checked: App.view == "library" || App.view == "clip";
             clicked => { App.go("library"); }
         }
         RailItem {
+            width: root.item;
             icon: Icons.scissors;
             tip: @tr("Editor");
             checked: App.view == "editor";
             clicked => { App.go("editor"); }
         }
         if App.online && (App.community || Friends.state != "off"): RailItem {
+            width: root.item;
             icon: Icons.users;
             tip: @tr("Friends");
             checked: App.view == "friends";
             clicked => { App.go("friends"); }
         }
         Rectangle { vertical-stretch: 1; }
-        if Season.event != "": Emblem { height: 34px; }
+        if Season.event != "" && root.height >= root.between + root.items * root.item + 42px: Emblem { height: 34px; }
         Rectangle {
             height: 1px;
             background: T.line;
         }
         RailItem {
+            width: root.item;
+            icon: Icons.megaphone;
+            tip: @tr("What's new");
+            label: News.unread ? @tr("What's new, not read yet") : self.tip;
+            marked: News.unread;
+            checked: App.view == "news";
+            clicked => { App.go("news"); }
+        }
+        RailItem {
+            width: root.item;
             icon: Icons.settings;
             tip: @tr("Settings");
             checked: App.view == "settings";
@@ -840,11 +870,34 @@ export component MainWindow inherits Window {
             }
             content := FocusScope {
                 focus-on-tab-navigation: false;
+                // Most of that page is text, which takes no focus.
+                key-pressed(e) => {
+                    if (App.view != "news" || e.modifiers.control) {
+                        return reject;
+                    }
+                    if (e.text == Key.DownArrow) {
+                        News.scroll(-60px);
+                    } else if (e.text == Key.UpArrow) {
+                        News.scroll(60px);
+                    } else if (e.text == Key.PageDown) {
+                        News.scroll(-0.9 * News.page);
+                    } else if (e.text == Key.PageUp) {
+                        News.scroll(0.9 * News.page);
+                    } else if (e.text == Key.Home) {
+                        News.scroll(News.whole);
+                    } else if (e.text == Key.End) {
+                        News.scroll(-News.whole);
+                    } else {
+                        return reject;
+                    }
+                    return accept;
+                }
             if App.view == "home": HomeView { width: 100%; height: 100%; }
             if App.view == "library": LibraryView { width: 100%; height: 100%; }
             if App.view == "clip": ClipView { width: 100%; height: 100%; }
             if App.view == "editor": EditorView { width: 100%; height: 100%; }
             if App.view == "settings": SettingsView { width: 100%; height: 100%; }
+            if App.view == "news": NewsView { width: 100%; height: 100%; }
             if App.view == "friends": FriendsView { width: 100%; height: 100%; }
             if App.view == "profile": ProfileView { width: 100%; height: 100%; }
             if App.view == "post": PostView { width: 100%; height: 100%; }

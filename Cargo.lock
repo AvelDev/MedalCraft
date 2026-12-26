@@ -3335,6 +3335,7 @@ dependencies = [
  "raw-window-handle",
  "rfd",
  "rspolib",
+ "semver",
  "slint",
  "slint-build",
  "tempfile",
