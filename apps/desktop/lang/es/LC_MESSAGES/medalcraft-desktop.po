@@ -2225,6 +2225,9 @@ msgstr "Una segunda pantalla grabada junto al juego: un monitor, un programa o u
 msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
 msgstr "Las dos imágenes son un solo clip en la biblioteca. Puedes copiar los dos archivos, uno de ellos o un vídeo conjunto."
 
+msgid "Extra shortcuts that save only the game or only the second screen."
+msgstr "Atajos adicionales que guardan solo el juego o solo la segunda pantalla."
+
 msgid "Copying a clip asks for the largest file size and can remember your choice."
 msgstr "Al copiar un clip se pregunta el tamaño máximo del archivo y se puede recordar tu elección."
 

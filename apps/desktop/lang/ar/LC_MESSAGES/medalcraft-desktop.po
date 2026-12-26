@@ -2245,6 +2245,9 @@ msgstr "شاشة ثانية تُسجَّل مع اللعبة: شاشة عرض أ
 msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
 msgstr "الصورتان مقطع واحد في المكتبة. يمكنك نسخ الملفين معًا أو أحدهما أو فيديو مشترك."
 
+msgid "Extra shortcuts that save only the game or only the second screen."
+msgstr "اختصارات إضافية تحفظ اللعبة فقط أو الشاشة الثانية فقط."
+
 msgid "Copying a clip asks for the largest file size and can remember your choice."
 msgstr "عند نسخ مقطع يُسأل عن أكبر حجم للملف، ويمكن تذكُّر اختيارك."
 

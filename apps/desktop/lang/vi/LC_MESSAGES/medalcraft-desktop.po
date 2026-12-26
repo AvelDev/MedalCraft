@@ -2220,6 +2220,9 @@ msgstr "Màn hình thứ hai được ghi cùng trò chơi: một màn hình, m�
 msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
 msgstr "Cả hai hình là một clip trong thư viện. Bạn có thể sao chép cả hai tệp, một tệp hoặc một video chung."
 
+msgid "Extra shortcuts that save only the game or only the second screen."
+msgstr "Các phím tắt bổ sung chỉ lưu trò chơi hoặc chỉ lưu màn hình thứ hai."
+
 msgid "Copying a clip asks for the largest file size and can remember your choice."
 msgstr "Khi sao chép clip, ứng dụng hỏi kích thước tệp tối đa và có thể ghi nhớ lựa chọn của bạn."
 

@@ -2225,6 +2225,9 @@ msgstr "Een tweede scherm dat naast het spel wordt opgenomen: een monitor, een p
 msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
 msgstr "Beide beelden zijn één clip in de bibliotheek. Je kunt beide bestanden, één ervan of een gezamenlijke video kopiëren."
 
+msgid "Extra shortcuts that save only the game or only the second screen."
+msgstr "Extra sneltoetsen die alleen de game of alleen het tweede scherm opslaan."
+
 msgid "Copying a clip asks for the largest file size and can remember your choice."
 msgstr "Bij het kopiëren van een clip wordt de maximale bestandsgrootte gevraagd; je keuze kan worden onthouden."
 

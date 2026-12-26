@@ -2220,6 +2220,9 @@ msgstr "Layar kedua yang direkam bersama game: monitor, program, atau sebagian l
 msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
 msgstr "Kedua gambar menjadi satu klip di pustaka. Anda dapat menyalin kedua file, salah satunya, atau satu video gabungan."
 
+msgid "Extra shortcuts that save only the game or only the second screen."
+msgstr "Pintasan tambahan yang menyimpan game saja atau layar kedua saja."
+
 msgid "Copying a clip asks for the largest file size and can remember your choice."
 msgstr "Saat menyalin klip, ukuran file maksimum ditanyakan dan pilihan Anda dapat diingat."
 

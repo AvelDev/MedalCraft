@@ -2220,6 +2220,9 @@ msgstr "与游戏一起录制的第二屏幕：显示器、程序或屏幕的一
 msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
 msgstr "两个画面在媒体库中是一个剪辑。可以复制两个文件、其中一个，或合成的视频。"
 
+msgid "Extra shortcuts that save only the game or only the second screen."
+msgstr "新增只保存游戏或只保存第二屏幕的快捷键。"
+
 msgid "Copying a clip asks for the largest file size and can remember your choice."
 msgstr "复制剪辑时会询问最大文件大小，并可记住你的选择。"
 

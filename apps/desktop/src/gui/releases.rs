@@ -23,7 +23,7 @@ const fn at(section: &'static str, text: &'static str) -> Change {
 
 pub const RELEASES: &[Release] = &[
     Release {
-        out: None,
+        out: Some(("0.1.0-alpha.5", (2026, 12, 26))),
         added: &[
             at(
                 "look",
@@ -71,6 +71,10 @@ pub const RELEASES: &[Release] = &[
                 text_id!(
                     "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
                 ),
+            ),
+            at(
+                "keys",
+                text_id!("Extra shortcuts that save only the game or only the second screen."),
             ),
             at(
                 "storage",

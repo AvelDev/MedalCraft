@@ -2225,6 +2225,9 @@ msgstr "Oyunla birlikte kaydedilen ikinci ekran: bir monitör, bir program ya da
 msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
 msgstr "İki görüntü kitaplıkta tek kliptir. İki dosyayı, birini ya da ortak bir videoyu kopyalayabilirsiniz."
 
+msgid "Extra shortcuts that save only the game or only the second screen."
+msgstr "Yalnızca oyunu veya yalnızca ikinci ekranı kaydeden ek kısayollar."
+
 msgid "Copying a clip asks for the largest file size and can remember your choice."
 msgstr "Klip kopyalarken en büyük dosya boyutu sorulur ve seçiminiz hatırlanabilir."
 

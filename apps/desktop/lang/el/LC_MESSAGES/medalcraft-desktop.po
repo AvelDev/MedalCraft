@@ -2225,6 +2225,9 @@ msgstr "Μια δεύτερη οθόνη που καταγράφεται δίπ�
 msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
 msgstr "Οι δύο εικόνες είναι ένα κλιπ στη βιβλιοθήκη. Μπορείτε να αντιγράψετε και τα δύο αρχεία, το ένα ή ένα κοινό βίντεο."
 
+msgid "Extra shortcuts that save only the game or only the second screen."
+msgstr "Πρόσθετες συντομεύσεις που αποθηκεύουν μόνο το παιχνίδι ή μόνο τη δεύτερη οθόνη."
+
 msgid "Copying a clip asks for the largest file size and can remember your choice."
 msgstr "Η αντιγραφή ενός κλιπ ρωτά για το μέγιστο μέγεθος αρχείου και μπορεί να θυμάται την επιλογή σας."
 

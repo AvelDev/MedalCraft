@@ -3911,6 +3911,9 @@ msgstr "Drugi ekran nagrywany obok gry: monitor, okno programu albo fragment ekr
 msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
 msgstr "Oba obrazy to jeden klip w bibliotece. Można skopiować oba pliki, jeden z nich albo wspólny film."
 
+msgid "Extra shortcuts that save only the game or only the second screen."
+msgstr "Dodatkowe skróty, które zapisują tylko grę albo tylko drugi ekran."
+
 msgid "Copying a clip asks for the largest file size and can remember your choice."
 msgstr "Kopiowanie klipu pyta o największy rozmiar pliku i może zapamiętać wybór."
 

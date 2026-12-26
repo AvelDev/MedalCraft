@@ -2220,6 +2220,9 @@ msgstr "ゲームと一緒に録画する 2 つ目の画面。モニター、プ
 msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
 msgstr "2 つの映像はライブラリでは 1 つのクリップです。両方のファイル、片方、1 本にまとめた動画をコピーできます。"
 
+msgid "Extra shortcuts that save only the game or only the second screen."
+msgstr "ゲームだけ、または 2 つ目の画面だけを保存する追加のショートカット。"
+
 msgid "Copying a clip asks for the largest file size and can remember your choice."
 msgstr "クリップのコピー時にファイルの最大サイズを尋ね、選択を記憶できます。"
 

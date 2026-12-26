@@ -4,7 +4,7 @@ Ten plik powstaje z `apps/desktop/src/gui/releases.rs`, tak samo jak strona „C
 jak go odświeżyć, mówi [docs/development.md](docs/development.md#wydanie).
 Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go program, plik exe i instalator.
 
-## [Niewydane]
+## [0.1.0-alpha.5] - 2026-12-26
 
 ### Dodane
 
@@ -25,6 +25,7 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
 
 - Drugi ekran nagrywany obok gry: monitor, okno programu albo fragment ekranu.
 - Oba obrazy to jeden klip w bibliotece. Można skopiować oba pliki, jeden z nich albo wspólny film.
+- Dodatkowe skróty, które zapisują tylko grę albo tylko drugi ekran.
 - Kopiowanie klipu pyta o największy rozmiar pliku i może zapamiętać wybór.
 - Nowe klipy mogą być automatycznie zmniejszane.
 - W Windows 11 muzyka, przeglądarki i inne programy mają własne ścieżki dźwięku.
