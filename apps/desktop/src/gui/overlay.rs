@@ -1,8 +1,9 @@
 //! What the message above the game says, and when.
-use super::{Gui, lang::tr, text};
+use super::{Gui, lang::tr, shelf, text};
 use medalcraft_core::{
     config::{Settings, Trigger},
     hotkey::HotkeyAction,
+    library::ClipRecord,
 };
 use medalcraft_engine::{EngineEvent, EngineStatus, StopReason};
 use medalcraft_platform::overlay::{Message, Overlay, SUPPORTED, Tone};
@@ -89,7 +90,7 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
                 if *short {
                     tr!("There was nothing earlier to save")
                 } else {
-                    c.game.as_deref().unwrap_or(tr!("It is in the Library"))
+                    game(c)
                 },
             )
         },
@@ -127,11 +128,7 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
         E::RecordingFailed(_) => bad(tr!("Long recording does not work")),
         E::ScreenshotSaved(c) => Message {
             picture: c.thumbnail.clone(),
-            ..say(
-                Tone::Good,
-                tr!("Screenshot saved"),
-                c.game.as_deref().unwrap_or(tr!("It is in the Library")),
-            )
+            ..say(Tone::Good, tr!("Screenshot saved"), game(c))
         },
         E::ScreenshotFailed(_) => bad(tr!("Screenshot not saved")),
         // Answered later, in the window of the application: the program keeps the focus.
@@ -143,6 +140,13 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
         E::LowSpace(_) => bad(tr!("The disk is running out of space")),
         _ => return None,
     })
+}
+
+fn game(c: &ClipRecord) -> &str {
+    match c.game {
+        Some(_) => shelf::game(c),
+        None => tr!("It is in the Library"),
+    }
 }
 
 /// The application's own window shows the same in its corner.

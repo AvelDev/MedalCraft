@@ -817,6 +817,18 @@ fn translate_cause(message: &str) -> String {
             text_id!("The microphone sent no sound."),
         ),
         (
+            "backend failure: the monitor is not connected",
+            text_id!("the chosen monitor is not connected"),
+        ),
+        (
+            "backend failure: the region is not on the monitor",
+            text_id!("the chosen part no longer fits on the monitor; draw it again"),
+        ),
+        (
+            "another recording is in progress",
+            text_id!("another recording is already in progress"),
+        ),
+        (
             "backend failure: no picture to take",
             text_id!("There is no picture to save. The game window may be minimized."),
         ),
@@ -1035,6 +1047,9 @@ pub fn state(s: &EngineStatus) -> (&'static str, String) {
             },
         ),
         EngineState::AwaitingPermission => ("starting", tr!("Starting the recording").into()),
+        EngineState::Capturing if s.recording.as_ref().is_some_and(|r| r.screen) => {
+            ("rec", tr!("Recording the screen").into())
+        }
         EngineState::Capturing => ("rec", tr!("state" => "Recording").into()),
         EngineState::Saving => ("saving", tr!("Saving the clip").into()),
         EngineState::Stopping => ("idle", tr!("Stopping the recording").into()),

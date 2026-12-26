@@ -187,7 +187,7 @@ impl Marks {
     }
 
     fn look(&mut self, name: &str, file: &str, pixels: i32) -> GameLook {
-        if name.is_empty() || name == shelf::no_game() {
+        if name.is_empty() || name == shelf::no_game() || name == shelf::screen() {
             return GameLook {
                 none: true,
                 ..GameLook::default()

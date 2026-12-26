@@ -4,7 +4,7 @@
 use crate::{Engine, EngineEvent, journal, policy};
 use medalcraft_core::{
     Result,
-    config::{SecondChoice, SecondSource, Settings, TargetMode},
+    config::{Region, SecondChoice, SecondSource, Settings, TargetMode},
     media::{Codec, EncodedPacket},
     video::{
         CaptureTarget, EncoderConfig, Monitor, ReplayBuffer, ReplayConfig, Screens, VideoCapturer,
@@ -55,7 +55,7 @@ pub enum SecondStatus {
 }
 
 /// How often the monitors and windows are looked at.
-const LOOK_EVERY: Duration = Duration::from_millis(if cfg!(test) { 100 } else { 2000 });
+pub(crate) const LOOK_EVERY: Duration = Duration::from_millis(if cfg!(test) { 100 } else { 2000 });
 const FIRST_BACKOFF: Duration = Duration::from_millis(if cfg!(test) { 100 } else { 2000 });
 const MAX_BACKOFF: Duration = Duration::from_secs(60);
 const STABLE: Duration = Duration::from_secs(30);
@@ -80,7 +80,7 @@ pub(crate) struct Second {
     video: Option<Box<dyn VideoCapturer>>,
     pub buffer: Box<dyn ReplayBuffer>,
     limits: Option<ReplayConfig>,
-    screens: Arc<dyn Screens>,
+    pub screens: Arc<dyn Screens>,
     running: Option<Running>,
     back_tx: mpsc::Sender<Returned>,
     back_rx: mpsc::Receiver<Returned>,
@@ -260,23 +260,47 @@ fn find(
         )));
     }
     let monitors = screens.monitors();
-    let monitor = same_monitor(&monitors, &choice.monitor).ok_or(NoSecond::Monitor)?;
-    let size = (monitor.area.width, monitor.area.height);
-    let part = match choice.source {
-        SecondSource::Region => Some(choice.region.within(size).ok_or(NoSecond::Region)?),
-        _ => None,
+    let part = (choice.source == SecondSource::Region).then_some(choice.region);
+    let target = on_monitor(&monitors, &choice.monitor, part)?;
+    let CaptureTarget::Monitor { handle, area, part } = target else {
+        return Ok(target);
     };
+    let size = (area.width, area.height);
     let whole = part.is_none_or(|p| (p.width, p.height) == (size.0 & !1, size.1 & !1));
     let game_fills_it = || match game {
         CaptureTarget::Display(index) => {
             let shown = index.parse().ok().and_then(|i: usize| monitors.get(i));
-            shown.is_some_and(|m| m.id == monitor.id)
+            shown.is_some_and(|m| (m.handle, m.area) == (handle, area))
         }
-        _ => own_window.is_some_and(|w| screens.filled_by(w).as_ref() == Some(&monitor.id)),
+        CaptureTarget::Monitor {
+            area: shown, part, ..
+        } => part.is_none() && *shown == area,
+        _ => own_window.is_some_and(|w| {
+            let filled = screens.filled_by(w);
+            filled.is_some_and(|id| {
+                let mut all = monitors.iter();
+                all.any(|m| m.id == id && (m.handle, m.area) == (handle, area))
+            })
+        }),
     };
     if whole && game_fills_it() {
         return Err(NoSecond::SameAsGame);
     }
+    Ok(CaptureTarget::Monitor { handle, area, part })
+}
+
+/// A connected monitor or the part of it that is on it now.
+pub(crate) fn on_monitor(
+    monitors: &[Monitor],
+    id: &str,
+    part: Option<Region>,
+) -> std::result::Result<CaptureTarget, NoSecond> {
+    let monitor = same_monitor(monitors, id).ok_or(NoSecond::Monitor)?;
+    let size = (monitor.area.width, monitor.area.height);
+    let part = match part {
+        Some(part) => Some(part.within(size).ok_or(NoSecond::Region)?),
+        None => None,
+    };
     Ok(CaptureTarget::Monitor {
         handle: monitor.handle,
         area: monitor.area,
@@ -354,7 +378,7 @@ impl Engine {
         let Some(session) = self
             .session
             .as_ref()
-            .filter(|_| choice.source != SecondSource::Off)
+            .filter(|_| choice.source != SecondSource::Off && self.only_screen.is_none())
         else {
             return self.stop_second();
         };

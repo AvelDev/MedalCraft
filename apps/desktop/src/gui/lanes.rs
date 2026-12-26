@@ -4,7 +4,7 @@
 use super::{AudioLane, Gui, Mix, VolumeItem, lang::tr, model, post, text, with};
 use medalcraft_core::{
     edit::{ClipEdit, VolumePart},
-    library::{ClipPatch, icon_path, program_icon_key},
+    library::{ClipPatch, SCREEN, icon_path, program_icon_key},
     media::Sound,
     programs::{Category, Program},
 };
@@ -332,7 +332,8 @@ impl Lanes {
             return None;
         }
         let program = self.tracks.program(*lane.members.first()?);
-        program.map(|p| p.name.as_str()).or(self.game.as_deref())
+        let game = self.game.as_deref().filter(|g| *g != SCREEN);
+        program.map(|p| p.name.as_str()).or(game)
     }
 
     fn row(&self, lane: &Shown, edit: &ClipEdit) -> AudioLane {

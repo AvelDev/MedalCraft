@@ -263,6 +263,7 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Zasobnik | Działa: ikona ze stanem (nagrywa, czeka, błąd) i menu. Zamknięcie okna chowa je tam albo kończy program. Start z systemem od razu do zasobnika |
 | Sygnał zapisu | Działa: dźwięk po zapisie i inny po błędzie, z głośnością; powiadomienie przy schowanym oknie |
 | Długie nagranie | Działa: przycisk z licznikiem na górnym pasku, osobny skrót, filtr „Długie nagrania” |
+| Nagranie ekranu | Działa: strzałka obok przycisku długiego nagrania i podmenu w zasobniku. „Nagraj ekran” (osobno dla każdego monitora), „Nagraj fragment ekranu” i ostatni fragment jeszcze raz; nagranie rusza od razu, także bez gry, a kończy je ten sam przycisk lub skrót. Stałe źródło: Ustawienia → Nagrywanie → Źródło obrazu |
 | Zrzuty ekranu | Działa: skrót, menu nagrywania i zasobnika, widok „Zrzuty ekranu”, podgląd, „Kopiuj obraz” |
 | Konto | Ustawienia → Społeczność: logowanie, zaproszenie, nick, zdjęcie, eksport i usunięcie |
 | Znajomi | Działa z serwerem społeczności: zaproszenia po nicku, lista, blokady, status i nazwa gry (domyślnie wyłączone). Bez wiadomości, aktywności i ostatniego klipu |

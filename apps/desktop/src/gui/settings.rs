@@ -3,7 +3,7 @@ use super::{
     App, Form, GameEntry, Gui, Lib, MainWindow, ONLINE, Place, ProgramChoice, Question, Share,
     SpaceRow,
     lang::{self, tr},
-    length, model, post, second,
+    length, model, post, screen, second,
     shelf::{self, Sort},
     sound::{self, Sound},
     text, welcome, with,
@@ -229,6 +229,8 @@ impl Gui {
         f.set_overlay_ready(overlay::SUPPORTED);
         f.set_overlay(v.overlay);
         f.set_overlay_place(v.overlay_place);
+        self.screen.part.replace(self.settings.capture.part.clone());
+        self.show_part();
         self.load_second();
         self.show_games();
         f.set_autostart_ready(self.autostart.is_some());
@@ -318,14 +320,17 @@ impl Gui {
             }
             self.send(Command::ReloadSettings(Box::new(updated.clone())));
         }
-        let no_game = shelf::no_game();
+        let (no_game, screen) = (shelf::no_game(), shelf::screen());
         self.settings = updated;
         lang::choose(&self.settings.ui);
         lang::show();
         // The filter holds the name, which has just changed.
         if self.query.game.as_deref() == Some(no_game) {
             self.query.game = Some(shelf::no_game().into());
+        } else if self.query.game.as_deref() == Some(screen) {
+            self.query.game = Some(shelf::screen().into());
         }
+        self.show_screens(true);
         self.relabel();
         tracing::info!(language = code, "language changed");
     }
@@ -337,6 +342,7 @@ impl Gui {
             trigger: f.get_trigger(),
             target: f.get_target(),
             display: f.get_display(),
+            part: self.screen.part.borrow().clone(),
             fps: f.get_fps(),
             resolution: f.get_resolution(),
             bitrate_mbps: f.get_bitrate(),
@@ -565,7 +571,8 @@ impl Gui {
             self.ui.global::<Form>().set_error(text.into());
             return;
         }
-        if let Some(text) = second::missing(&updated.second) {
+        let missing = screen::missing(&updated.capture);
+        if let Some(text) = missing.or_else(|| second::missing(&updated.second)) {
             self.ui.global::<Form>().set_error(text.into());
             return;
         }
@@ -1073,6 +1080,7 @@ impl Gui {
         f.set_microphones(model(names.into_iter().chain(found).collect()));
         f.set_display(display);
         f.set_microphone(microphone);
+        self.show_part();
         self.show_second();
     }
 }

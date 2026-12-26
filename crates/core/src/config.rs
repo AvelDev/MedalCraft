@@ -46,6 +46,8 @@ pub enum TargetMode {
     /// nobody chose it. Without a game both do the same.
     #[serde(alias = "display")]
     GameWindow,
+    /// The part of a monitor from `part`, whatever is on it.
+    Region,
     /// Synthetic picture and tones: diagnostics without capture permissions or devices.
     TestPattern,
 }
@@ -96,6 +98,9 @@ pub struct CaptureSettings {
     pub bitrate: u32,
     pub keyframe_interval_seconds: u32,
     pub draw_cursor: bool,
+    /// For `TargetMode::Region`.
+    #[serde(skip_serializing_if = "ScreenPart::is_default")]
+    pub part: ScreenPart,
 }
 
 impl Default for CaptureSettings {
@@ -112,6 +117,7 @@ impl Default for CaptureSettings {
             bitrate: 16_000_000,
             keyframe_interval_seconds: 2,
             draw_cursor: true,
+            part: ScreenPart::default(),
         }
     }
 }
@@ -154,6 +160,25 @@ impl Region {
             height: self.height.min(height - y) & !1,
         };
         (fitted.width >= Self::MIN_SIDE && fitted.height >= Self::MIN_SIDE).then_some(fitted)
+    }
+}
+
+/// A part of the monitor that is recorded as the main picture.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct ScreenPart {
+    /// See `video::Monitor::id`. Empty = the main one, or the one shared through the desktop.
+    pub monitor: String,
+    pub region: Region,
+}
+
+impl ScreenPart {
+    fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+
+    pub fn is_complete(&self) -> bool {
+        self.region.width.min(self.region.height) >= Region::MIN_SIDE
     }
 }
 
@@ -805,6 +830,9 @@ pub struct UiSettings {
     pub overlay_place: OverlayPlace,
     /// Code of the language of the interface, see `LANGUAGES`. Any other text means English.
     pub language: String,
+    /// The part of the screen that was recorded last on its own, offered again.
+    #[serde(skip_serializing_if = "ScreenPart::is_default")]
+    pub last_part: ScreenPart,
 }
 
 /// English first; it is the default and stands in for missing translations.
@@ -835,6 +863,7 @@ impl Default for UiSettings {
             overlay: true,
             overlay_place: OverlayPlace::TopRight,
             language: LANGUAGES[0].into(),
+            last_part: ScreenPart::default(),
         }
     }
 }
@@ -946,6 +975,11 @@ impl Settings {
         if !(1..=10).contains(&c.keyframe_interval_seconds) {
             return Err(Error::config(
                 "capture.keyframe_interval_seconds must be in 1..=10",
+            ));
+        }
+        if c.target == TargetMode::Region && !c.part.is_complete() {
+            return Err(Error::config(
+                "capture.part: the part of the screen is not chosen",
             ));
         }
         self.second.validate()?;
@@ -1212,6 +1246,29 @@ mod tests {
         let text = toml::to_string(&s).unwrap();
         assert!(text.contains("target = \"monitor\""));
         assert_eq!(target(&text), TargetMode::Display);
+    }
+
+    #[test]
+    fn a_part_of_the_screen_has_to_be_chosen() {
+        let mut s = Settings::default();
+        let text = toml::to_string(&s).unwrap();
+        assert!(!text.contains("part"), "old files stay as they are");
+        s.capture.target = TargetMode::Region;
+        assert!(s.validate().is_err());
+        s.capture.part = ScreenPart {
+            monitor: "DELL#1".into(),
+            region: Region {
+                x: 10,
+                y: 20,
+                width: 640,
+                height: 480,
+            },
+        };
+        s.ui.last_part = s.capture.part.clone();
+        s.validate().unwrap();
+        let text = toml::to_string(&s).unwrap();
+        assert!(text.contains("target = \"region\""));
+        assert_eq!(toml::from_str::<Settings>(&text).unwrap(), s);
     }
 
     #[test]

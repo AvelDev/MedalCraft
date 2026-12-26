@@ -2,12 +2,27 @@
 //! somebody adds it here.
 use crate::{EngineStatus, SecondStatus};
 use medalcraft_core::{
-    config::{LANGUAGES, ProgramAudio, SecondSettings, Settings},
+    config::{LANGUAGES, ProgramAudio, ScreenPart, SecondSettings, Settings},
     library::ClipKind,
 };
 use std::{collections::BTreeMap, fmt::Debug, path::Path};
 
 type Shown = (&'static str, String);
+
+const CAPTURE_PART: [&str; 5] = [
+    "capture.part.monitor",
+    "capture.part.region.x",
+    "capture.part.region.y",
+    "capture.part.region.width",
+    "capture.part.region.height",
+];
+const LAST_PART: [&str; 5] = [
+    "ui.last_part.monitor",
+    "ui.last_part.region.x",
+    "ui.last_part.region.y",
+    "ui.last_part.region.width",
+    "ui.last_part.region.height",
+];
 
 /// Settings that say nothing about the user, with their values.
 pub fn settings(s: &Settings) -> Vec<Shown> {
@@ -105,6 +120,19 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
             ("audio.programs.others", v(programs.others)),
             ("audio.programs.own", count(programs.own.len())),
         ]);
+    }
+    for (keys, part) in [(CAPTURE_PART, &c.part), (LAST_PART, &u.last_part)] {
+        if *part != ScreenPart::default() {
+            let r = part.region;
+            let values = [
+                chosen(!part.monitor.is_empty()),
+                v(r.x),
+                v(r.y),
+                v(r.width),
+                v(r.height),
+            ];
+            all.extend(keys.into_iter().zip(values));
+        }
     }
     // Never a name of a skin or of a font.
     all.extend(s.look.disclosed());
@@ -263,6 +291,8 @@ mod tests {
         s.sizes.copy_mb = Some(20);
         s.second.choice.monitor = tajne();
         s.second.choice.program = tajne();
+        s.capture.part.monitor = tajne();
+        s.ui.last_part.monitor = tajne();
         s.second.set_game("Tajne", Some(SecondChoice::default()));
         // With every key of the look in the file
         let color = Some(medalcraft_core::color::Rgb(0x123456));

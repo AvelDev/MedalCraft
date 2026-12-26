@@ -2,7 +2,7 @@
 use crate::{Engine, jobs::Job};
 use medalcraft_core::{
     Error, Result, label,
-    library::{ClipLibrary, ClipPatch, ClipRecord},
+    library::{ClipLibrary, ClipPatch, ClipRecord, SCREEN},
 };
 use std::{
     collections::BTreeSet,
@@ -121,7 +121,8 @@ impl Engine {
 
     /// Clips from before icons were kept; what was looked for once costs only a look at a list.
     fn find_older_icons(&self, clips: &[ClipRecord]) {
-        let games: BTreeSet<&String> = clips.iter().filter_map(|c| c.game.as_ref()).collect();
+        let games = clips.iter().filter_map(|c| c.game.as_ref());
+        let games: BTreeSet<&String> = games.filter(|g| *g != SCREEN).collect();
         let games: Vec<String> = games.into_iter().cloned().collect();
         self.with_icons(move |icons| {
             let found = icons.find_games(&games);

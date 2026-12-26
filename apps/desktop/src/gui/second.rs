@@ -5,7 +5,7 @@ use super::{
     lang::tr,
     model, post,
     region::{self, Picked},
-    text, with,
+    screen, text, with,
 };
 use medalcraft_capture::screenshot::preview;
 use medalcraft_core::{
@@ -85,12 +85,24 @@ impl Draft {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Purpose {
+    #[default]
+    Second,
+    /// The usual source of the picture, in the settings.
+    Source,
+    /// One recording that starts at once.
+    Once,
+}
+
 #[derive(Default)]
 pub struct Second {
     pub draft: RefCell<Draft>,
     /// Pictures of the monitors by their identity.
     previews: RefCell<HashMap<String, Image>>,
     pub picking: Option<region::Picking>,
+    /// What the drawn part is for, and the monitor it is on.
+    pub picked_for: (Purpose, String),
 }
 
 /// What still has to be chosen before the settings can be saved.
@@ -121,13 +133,13 @@ fn monitor(d: &DisplayInfo) -> Monitor {
 }
 
 /// The connected monitor that a saved identity means.
-fn connected<'a>(displays: &'a [DisplayInfo], id: &str) -> Option<&'a DisplayInfo> {
+pub fn connected<'a>(displays: &'a [DisplayInfo], id: &str) -> Option<&'a DisplayInfo> {
     let monitors: Vec<Monitor> = displays.iter().map(monitor).collect();
     let found = same_monitor(&monitors, id)?;
     displays.iter().find(|d| d.id == found.id)
 }
 
-fn name(d: &DisplayInfo) -> String {
+pub fn name(d: &DisplayInfo) -> String {
     let title = d.title.trim();
     if title.is_empty() {
         tr!("Monitor {number}", number = d.index + 1)
@@ -145,7 +157,7 @@ fn detail(d: &DisplayInfo) -> String {
     }
 }
 
-fn region_text(r: Region) -> String {
+pub fn region_text(r: Region) -> String {
     if r.width == 0 || r.height == 0 {
         return String::new();
     }
@@ -169,9 +181,9 @@ fn source(d: &DisplayInfo, trial: bool) -> CaptureTarget {
     }
 }
 
-type Pixels = SharedPixelBuffer<Rgba8Pixel>;
+pub type Pixels = SharedPixelBuffer<Rgba8Pixel>;
 
-fn pixels(png: &[u8]) -> Option<Pixels> {
+pub fn pixels(png: &[u8]) -> Option<Pixels> {
     let picture = image::load_from_memory(png).ok()?.into_rgba8();
     let (w, h) = picture.dimensions();
     Some(Pixels::clone_from_slice(picture.as_raw(), w, h))
@@ -357,14 +369,23 @@ impl Gui {
         self.ui.invoke_take_focus();
     }
 
-    /// The monitor in full size, to draw a rectangle on it.
     fn draw_region(&mut self) {
-        if self.second.picking.is_some() {
+        let choice = self.second.draft.borrow().shown().clone();
+        if choice.monitor.is_empty() {
+            self.toast("error", tr!("This monitor is not connected."), None);
             return;
         }
-        let choice = self.second.draft.borrow().shown().clone();
+        self.draw_on(Purpose::Second, &choice.monitor, choice.region);
+    }
+
+    /// The monitor in full size, to draw a rectangle on it. Empty `monitor` = the main one.
+    pub(super) fn draw_on(&mut self, purpose: Purpose, monitor: &str, region: Region) {
+        if self.second.picking.is_some() || self.ask_for_a_picture(purpose, region) {
+            return;
+        }
         let displays = list_displays();
-        let Some(display) = connected(&displays, &choice.monitor).cloned() else {
+        let main = || displays.iter().find(|d| d.primary && monitor.is_empty());
+        let Some(display) = connected(&displays, monitor).or_else(main).cloned() else {
             self.toast("error", tr!("This monitor is not connected."), None);
             return;
         };
@@ -375,7 +396,8 @@ impl Gui {
         let trial = self.settings.capture.target == TargetMode::TestPattern;
         // The own window would cover what the user wants to mark.
         let window = self.ui.window();
-        let hidden = region::overlaps(window.position(), window.size(), display.area());
+        let hidden =
+            !self.hidden && region::overlaps(window.position(), window.size(), display.area());
         if hidden {
             window.set_minimized(true);
         }
@@ -386,23 +408,35 @@ impl Gui {
             let picture = preview(&ffmpeg, &source(&display, trial), (0, 0));
             post(move |g| {
                 let opened = match picture.map(|data| pixels(&data)) {
-                    Ok(Some(p)) => region::open(&display, p, choice.region, |t| g.paint_window(t)),
+                    Ok(Some(p)) => region::open(&display, p, region, |t| g.paint_window(t)),
                     Ok(None) => Err("damaged picture".into()),
                     Err(e) => Err(e.to_string()),
                 };
-                match opened {
-                    Ok(mut picking) => {
-                        picking.hidden = hidden;
-                        g.second.picking = Some(picking);
-                    }
-                    Err(e) => {
-                        g.ui.window().set_minimized(false);
-                        let why = text::translate(&e);
-                        g.problem(&tr!("The screen cannot be shown: {why}", why = why));
-                    }
-                }
+                g.picking_opened(opened, purpose, display.id, hidden);
             });
         });
+    }
+
+    pub(super) fn picking_opened(
+        &mut self,
+        opened: Result<region::Picking, String>,
+        purpose: Purpose,
+        monitor: String,
+        hidden: bool,
+    ) {
+        match opened {
+            Ok(mut picking) => {
+                picking.hidden = hidden;
+                self.second.picking = Some(picking);
+                self.second.picked_for = (purpose, monitor);
+            }
+            Err(e) => {
+                if hidden {
+                    self.ui.window().set_minimized(false);
+                }
+                self.problem(&screen::why_not(&e));
+            }
+        }
     }
 
     pub(super) fn region_picked(&mut self, picked: Picked) {
@@ -411,13 +445,20 @@ impl Gui {
         };
         let hidden = picking.hidden;
         drop(picking);
-        if hidden {
+        let (purpose, monitor) = std::mem::take(&mut self.second.picked_for);
+        // Back again it would cover what is recorded now.
+        let records = purpose == Purpose::Once && picked != Picked::Nothing;
+        if hidden && !records {
             self.ui.window().set_minimized(false);
         }
-        if let Picked::Region(region) = picked {
-            self.change_second(|draft| draft.shown_mut().region = region);
+        self.region_drawn(purpose, monitor, picked);
+        if !records {
+            self.ui.invoke_take_focus();
         }
-        self.ui.invoke_take_focus();
+    }
+
+    pub(super) fn second_drawn(&self, region: Region) {
+        self.change_second(|draft| draft.shown_mut().region = region);
     }
 }
 

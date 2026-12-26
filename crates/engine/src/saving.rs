@@ -4,7 +4,7 @@ use crate::{Engine, EngineEvent, Saved, now_unix_ms, policy, storage};
 use medalcraft_core::{
     config::SaveScreens,
     label,
-    library::{ClipMetadata, Pair},
+    library::{ClipMetadata, Pair, SCREEN},
     media::{EncodedPacket, MuxOptions, TrackId},
     programs::TrackNames,
 };
@@ -120,6 +120,8 @@ pub(crate) struct Unsaved {
     seconds: u32,
     /// The memory had less than that.
     short: bool,
+    /// See `MuxOptions::held_fps`, for the file of the game.
+    held: Option<u32>,
     /// The file of the game is wanted and not written yet.
     game: bool,
     second: SecondPart,
@@ -211,11 +213,7 @@ impl Engine {
         let asked = screens;
         let screens = screens.unwrap_or(self.settings.second.save);
         let seconds = seconds.unwrap_or(self.settings.clips.clip_seconds).max(1);
-        let packets = match self
-            .video
-            .replay_buffer()
-            .snapshot(Duration::from_secs(u64::from(seconds)))
-        {
+        let packets = match self.last_moments(Duration::from_secs(u64::from(seconds))) {
             Ok(p) => p,
             Err(e) => return self.save_failed(format!("nothing to save yet: {e}")),
         };
@@ -223,7 +221,9 @@ impl Engine {
             game: self
                 .current_game()
                 .or(self.last_game.as_ref())
-                .map(|g| g.name.clone()),
+                .map(|g| g.name.clone())
+                .filter(|_| self.only_screen.is_none())
+                .or(self.only_screen.as_ref().map(|_| SCREEN.into())),
             created_unix_ms: now_unix_ms(),
             ..ClipMetadata::default()
         };
@@ -240,6 +240,7 @@ impl Engine {
             metadata,
             programs: self.audio.programs(),
             seconds,
+            held: self.held,
             game: screens != SaveScreens::Second,
             second: SecondPart::None,
         };
@@ -413,7 +414,7 @@ impl Engine {
             if clip.game {
                 // The packets share their data, so this copy is small.
                 let to = destination.take().unwrap_or_default();
-                match write(clip.packets.clone(), to, clip.metadata.clone(), None).await {
+                match write(clip.packets.clone(), to, clip.metadata.clone(), clip.held).await {
                     Ok(made) => (record, clip.game) = (Some(made), false),
                     Err(e) => failed = Some(e),
                 }

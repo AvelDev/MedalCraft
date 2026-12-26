@@ -2,8 +2,8 @@
 //! Pure code so it is unit-tested without building the GUI.
 use medalcraft_core::config::{
     AudioSettings, CloseAction, CodecChoice, EncoderChoice, GameAudio, OverlayPlace, ProgramRule,
-    SIZE_RANGE, SIZES, SaveScreens, SecondChoice, SecondGame, Settings, TargetMode, Trigger,
-    VoiceAudio,
+    SIZE_RANGE, SIZES, SaveScreens, ScreenPart, SecondChoice, SecondGame, Settings, TargetMode,
+    Trigger, VoiceAudio,
 };
 use medalcraft_core::memory::{self, LONGEST_CLIP, SHORTEST_CLIP};
 use std::path::PathBuf;
@@ -13,6 +13,8 @@ pub struct FormValues {
     pub trigger: i32,
     pub target: i32,
     pub display: i32,
+    /// Changed through `gui::screen`, which knows the monitors.
+    pub part: ScreenPart,
     pub fps: i32,
     pub resolution: i32,
     pub bitrate_mbps: i32,
@@ -245,10 +247,12 @@ pub fn from_settings(
             &[
                 TargetMode::Display,
                 TargetMode::GameWindow,
+                TargetMode::Region,
                 TargetMode::TestPattern,
             ],
             &c.target,
         ),
+        part: c.part.clone(),
         display: clamp_i32(c.display).min(displays.saturating_sub(1) as i32),
         fps: clamp_i32(c.fps),
         resolution,
@@ -337,12 +341,14 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
         &[
             TargetMode::Display,
             TargetMode::GameWindow,
+            TargetMode::Region,
             TargetMode::TestPattern,
         ],
         f.target,
         TargetMode::GameWindow,
     );
     s.capture.display = to_u32(f.display);
+    s.capture.part = f.part.clone();
     s.capture.fps = to_u32(f.fps);
     if let Some((w, h)) = usize::try_from(f.resolution)
         .ok()
@@ -511,6 +517,14 @@ mod tests {
         assert_eq!((f.resolution, f.game_audio, f.microphone), (0, 2, 3));
         let back = to_settings(&Settings::default(), &f, &mics());
         assert_eq!(back, s);
+        for (place, target) in [(2, TargetMode::Region), (3, TargetMode::TestPattern)] {
+            s.capture.target = target;
+            s.capture.part.monitor = "ABC1234#1".into();
+            s.capture.part.region.width = 640;
+            let f = from_settings(&s, &mics(), 1);
+            assert_eq!(f.target, place);
+            assert_eq!(to_settings(&Settings::default(), &f, &mics()), s);
+        }
     }
 
     #[test]

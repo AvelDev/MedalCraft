@@ -95,6 +95,8 @@ struct Part {
     /// Tracks without a place in this file that have appeared.
     unknown: BTreeSet<TrackId>,
     buffer: Vec<u8>,
+    /// Its pictures come only when something changes, see `MuxOptions::held_fps`.
+    held: bool,
 }
 
 fn sets_of(p: &EncodedPacket) -> Vec<u8> {
@@ -160,6 +162,7 @@ impl Part {
             sound: BTreeMap::new(),
             unknown: BTreeSet::new(),
             buffer: Vec::new(),
+            held: options.held_fps.is_some(),
             written,
             names: (!programs.is_empty()).then(|| options.programs.clone()),
             tracks,
@@ -180,7 +183,18 @@ impl Part {
     }
 
     fn is_after_break(&self, p: &EncodedPacket) -> bool {
-        p.pts > self.end + LONGEST_BREAK
+        // A screen may show the same for long, so only the sound tells about a break.
+        let sound = self.sound.values().max().filter(|_| self.held);
+        if self.held && sound.is_none() {
+            return false;
+        }
+        p.pts > self.end.max(sound.copied().unwrap_or_default()) + LONGEST_BREAK
+    }
+
+    /// The last picture stays as long as there is sound.
+    fn end(&self) -> Duration {
+        let sound = self.sound.values().max().filter(|_| self.held);
+        self.end.max(sound.copied().unwrap_or_default())
     }
 
     fn put(&mut self, p: &EncodedPacket, at: Duration, data: &[u8]) {
@@ -253,6 +267,7 @@ impl Part {
 
     /// Close the file. One that FFmpeg gave up on is kept when it can be played.
     fn finish(self, ffmpeg: &Ffmpeg) -> (Option<Clip>, Result<()>) {
+        let end = self.end();
         let Self {
             mut child, stdin, ..
         } = self;
@@ -263,7 +278,7 @@ impl Part {
         }
         let mut clip = Clip {
             path: self.path,
-            duration: self.end.saturating_sub(self.start),
+            duration: end.saturating_sub(self.start),
             tracks: self.written,
             programs: Vec::new(),
         };
@@ -438,7 +453,7 @@ impl StreamRecorder for FfmpegRecorder {
                     // FFmpeg finishes the old file while the new one is written.
                     let (ffmpeg, finished) = (self.ffmpeg.clone(), Arc::clone(&request.finished));
                     closing.push(std::thread::spawn(move || {
-                        let short = old.end.saturating_sub(old.start) < SHORTEST;
+                        let short = old.end().saturating_sub(old.start) < SHORTEST;
                         let (clip, result) = old.finish(&ffmpeg);
                         match clip {
                             Some(clip) if short => {
@@ -600,6 +615,15 @@ pub(crate) mod tests {
     }
 
     fn record(ffmpeg: &Ffmpeg, tracks: Vec<TrackId>, packets: Vec<EncodedPacket>) -> Made {
+        record_with(ffmpeg, tracks, MuxOptions::default(), packets)
+    }
+
+    fn record_with(
+        ffmpeg: &Ffmpeg,
+        tracks: Vec<TrackId>,
+        options: MuxOptions,
+        packets: Vec<EncodedPacket>,
+    ) -> Made {
         let dir = tempfile::tempdir().unwrap();
         let clips = Arc::new(Mutex::new(Vec::new()));
         let (tx, rx) = mpsc::channel(packets.len().max(1));
@@ -612,7 +636,7 @@ pub(crate) mod tests {
         let result = FfmpegRecorder::new(ffmpeg.clone()).record(
             RecordingRequest {
                 tracks,
-                options: MuxOptions::default(),
+                options,
                 next_file: Box::new(move |_| {
                     n += 1;
                     Ok(folder.join(format!("{n}.mp4")))
@@ -735,6 +759,33 @@ pub(crate) mod tests {
         assert_eq!(made.clips.len(), 1);
         let info = inspect(&ffmpeg, &made.clips[0].path).unwrap();
         assert_eq!((info.audio_tracks, info.duration_ms / 1000), (1, 9));
+    }
+
+    #[test]
+    fn a_screen_that_stands_still_stays_in_one_file() {
+        let Some(ffmpeg) = ffmpeg() else { return };
+        let at = Duration::from_secs(5);
+        let mut all = packets(&ffmpeg, "320x180", 80, at);
+        // One picture, another after 70 seconds, and nothing new until the end.
+        let first = all.iter().find(|p| p.codec.is_video()).unwrap().pts;
+        let shown = [first, first + Duration::from_secs(70)];
+        all.retain(|p| {
+            !p.codec.is_video() || shown.iter().any(|s| s.abs_diff(p.pts).as_millis() < 10)
+        });
+        let options = MuxOptions {
+            held_fps: Some(60),
+            ..MuxOptions::default()
+        };
+        let made = record_with(&ffmpeg, vec![TrackId::GAME_AUDIO], options, all);
+        made.result.unwrap();
+        let [clip] = made.clips.as_slice() else {
+            panic!("{:?}", made.clips)
+        };
+        assert!((clip.duration.as_secs_f64() - 80.0).abs() < 0.2);
+        let info = inspect(&ffmpeg, &clip.path).unwrap();
+        assert!(info.held && info.audio_tracks == 1);
+        assert!(info.duration_ms.abs_diff(80_000) < 200, "{info:?}");
+        decodes(&ffmpeg, &clip.path);
     }
 
     #[test]

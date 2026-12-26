@@ -31,6 +31,7 @@ mod presence;
 mod region;
 mod releases;
 mod report;
+mod screen;
 mod season;
 mod second;
 mod settings;
@@ -322,6 +323,7 @@ struct Gui {
     /// Of the computer, in bytes.
     memory: Option<u64>,
     second: second::Second,
+    screen: screen::Screen,
     looks: look::Looks,
     season: season::Season,
     reading: news::Reading,
@@ -659,6 +661,7 @@ impl Gui {
     // ---- status -----------------------------------------------------------------------
 
     fn apply_status(&mut self, s: EngineStatus) {
+        self.show_screens(false);
         self.show_in_tray(&s);
         if self.hidden {
             self.unseen = Some(s);
@@ -673,7 +676,11 @@ impl Gui {
         app.set_state_kind(kind.into());
         app.set_state_text(state.into());
         app.set_capturing(capturing);
-        app.set_game(s.game.clone().unwrap_or_default().into());
+        let alone = s.recording.as_ref().is_some_and(|r| r.screen);
+        app.set_recording_screen(alone);
+        // The game that runs next to it is not what is recorded.
+        let game = s.game.clone().filter(|_| !alone);
+        app.set_game(game.unwrap_or_default().into());
         app.set_game_why(s.game_why.map_or("", text::why).into());
         app.set_pipeline(
             if s.pipeline.is_empty() || !capturing {
@@ -1517,6 +1524,7 @@ impl Gui {
                 self.signal_sound(Sound::Failed);
                 self.problem(&tr!("Screenshot not saved: {why}", why = text::translate(&m)));
             }
+            EngineEvent::ScreenSeen(seen) => self.screen_seen(seen),
             EngineEvent::RecordingStarted => {
                 self.toast("info", tr!("Long recording started."), None);
             }
@@ -2418,6 +2426,7 @@ fn connect(ui: &MainWindow) {
     gif::connect(ui);
     marks::connect(ui);
     second::connect(ui);
+    screen::connect(ui);
     settings::connect(ui);
     look::connect(ui);
     account::connect(ui);
@@ -2624,6 +2633,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         displays: 1,
         memory: medalcraft_platform::system::memory(),
         second: second::Second::default(),
+        screen: screen::Screen::default(),
         looks: look::Looks::default(),
         season: season::Season::default(),
         reading,

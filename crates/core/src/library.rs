@@ -88,6 +88,10 @@ pub struct Pair {
     pub offset_ms: u64,
 }
 
+/// Stands in for the game of what was recorded with `Command::RecordScreen`. The interface
+/// translates it.
+pub const SCREEN: &str = "Screen";
+
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ClipMetadata {

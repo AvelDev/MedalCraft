@@ -9,7 +9,9 @@ use medalcraft_core::{
     library::{ClipKind, DiskSpace},
     media::{Clip, Codec, MuxOptions, ProcessIdentity, RecordingRequest, TrackId},
     programs::{Category, Heard, Program, TrackNames},
-    video::{Area, CaptureHealth, HardwareEncoder, ReplayBuffer, ScreenPermit, ScreenRequest},
+    video::{
+        Area, CaptureHealth, HardwareEncoder, ReplayBuffer, ScreenPermit, ScreenRequest, Sharing,
+    },
 };
 use std::{
     path::PathBuf,
@@ -2337,7 +2339,10 @@ async fn capture_waits_for_the_consent_and_a_refusal_ends_it() {
     answer.send(true).await.unwrap();
     let s = wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
     assert_eq!(s.consent, Consent::None);
-    let target = CaptureTarget::PortalSelection { window: true };
+    let target = CaptureTarget::PortalSelection {
+        window: true,
+        part: None,
+    };
     assert_eq!(*h.video.targets.lock().unwrap(), [target]);
     screen.shared.store(false, Ordering::SeqCst);
     h.video.running.store(false, Ordering::SeqCst);
@@ -3347,5 +3352,211 @@ async fn a_clip_waiting_for_its_sound_keeps_its_second_picture_when_the_length_c
     assert!(matches!(e, EngineEvent::ClipSaved { clip, short: false }
         if (2000..2300).contains(&clip.duration_ms)));
     assert_eq!(h.handle.status().settings.clips.clip_seconds, 1);
+    finish(h).await;
+}
+
+fn on_big(part: Option<Region>) -> CaptureTarget {
+    let area = medalcraft_core::video::Area {
+        x: 0,
+        y: 0,
+        width: 3440,
+        height: 1440,
+    };
+    CaptureTarget::Monitor {
+        handle: 1,
+        area,
+        part,
+    }
+}
+
+const PART: Region = Region {
+    x: 101,
+    y: 50,
+    width: 801,
+    height: 601,
+};
+
+async fn record_screen(h: &Harness, monitor: &str, region: Option<Region>) {
+    let monitor = monitor.into();
+    let command = Command::RecordScreen { monitor, region };
+    h.handle.send(command).await.unwrap();
+}
+
+async fn recording_grows(h: &Harness) -> EngineStatus {
+    wait_for(&h.handle, "recording", |s| {
+        s.recording.as_ref().is_some_and(|r| r.bytes > 5000)
+    })
+    .await
+}
+
+fn last_target(h: &Harness) -> Option<CaptureTarget> {
+    h.video.targets.lock().unwrap().last().cloned()
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_screen_is_recorded_without_a_game_and_a_new_game_waits() {
+    let mut settings = Settings::default();
+    settings.audio.game_audio = medalcraft_core::config::GameAudio::Application;
+    let h = harness(settings.clone());
+    let mut events = h.handle.events();
+    record_screen(&h, "BIG#1", Some(PART)).await;
+    let s = recording_grows(&h).await;
+    assert!(s.recording.unwrap().screen);
+    assert_eq!(s.settings, settings, "the settings stay as they are");
+    // Even sides, and nobody plays, so the sound is the one of the computer.
+    let even = Region {
+        x: 101,
+        y: 50,
+        width: 800,
+        height: 600,
+    };
+    assert_eq!(last_target(&h), Some(on_big(Some(even))));
+    let heard = h.audio.routes.lock().unwrap()[0].source.clone();
+    assert!(
+        !matches!(heard, AudioSource::Application { .. }),
+        "{heard:?}"
+    );
+
+    record_screen(&h, "SMALL#2", None).await;
+    next_event(&mut events, |e| {
+        matches!(e, EngineEvent::RecordingFailed(_))
+    })
+    .await;
+
+    let playing = game(5, "Hades II");
+    let start = GameEvent::GameStarted(playing.clone());
+    h.games.send(start).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(700)).await;
+    assert_eq!(h.video.starts.load(Ordering::SeqCst), 1, "untouched");
+    // A clip made in the meantime is one of the screen too.
+    let save = Command::SaveClip { seconds: Some(1) };
+    h.handle.send(save).await.unwrap();
+    let clip = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved { .. })).await;
+    let EngineEvent::ClipSaved { clip, .. } = clip else {
+        unreachable!()
+    };
+    assert_eq!(clip.game.as_deref(), Some(SCREEN));
+
+    press(&h, HotkeyAction::ToggleRecording).await;
+    let record = recorded(&mut events).await;
+    assert_eq!(record.game.as_deref(), Some(SCREEN));
+    let folder = record.path.parent().unwrap().file_name().unwrap();
+    assert_eq!(folder, "Screen");
+    // Now it is the turn of the game.
+    let window = CaptureTarget::Window("id:5".into());
+    eventually("the game", || last_target(&h) == Some(window.clone())).await;
+    let s = wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    assert_eq!(s.game.as_deref(), Some("Hades II"));
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_screen_takes_the_place_of_the_buffer_of_a_game_for_a_while() {
+    let h = harness(Settings::default());
+    let mut events = h.handle.events();
+    let playing = game(5, "Hades II");
+    let start = GameEvent::GameStarted(playing.clone());
+    h.games.send(start).await.unwrap();
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    // To the left of the main monitor.
+    record_screen(&h, "SMALL#2", None).await;
+    recording_grows(&h).await;
+    let CaptureTarget::Monitor { handle, area, part } = last_target(&h).unwrap() else {
+        panic!("not a monitor")
+    };
+    assert_eq!((handle, area.x, part), (2, -1920, None));
+    // The end of the game does not end it.
+    let exit = GameEvent::GameExited(playing.identity);
+    h.games.send(exit).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    assert!(h.handle.status().recording.is_some());
+    h.handle.send(Command::StopRecording).await.unwrap();
+    assert_eq!(recorded(&mut events).await.game.as_deref(), Some(SCREEN));
+    wait_for(&h.handle, "idle", |s| s.state() == EngineState::Idle).await;
+    // Nothing of the screen is left to be saved as a clip of the game.
+    h.handle
+        .send(Command::SaveClip { seconds: None })
+        .await
+        .unwrap();
+    next_event(&mut events, |e| matches!(e, EngineEvent::SaveFailed(_))).await;
+    // Stopping everything ends it as well, and nothing begins again.
+    record_screen(&h, "", None).await;
+    recording_grows(&h).await;
+    assert_eq!(last_target(&h), Some(on_big(None)), "the main one");
+    h.handle.send(Command::StopCapture).await.unwrap();
+    recorded(&mut events).await;
+    wait_for(&h.handle, "idle", |s| s.state() == EngineState::Idle).await;
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_recorded_monitor_may_change_and_go_away() {
+    let mut settings = always();
+    settings.capture.target = medalcraft_core::config::TargetMode::Region;
+    settings.capture.part = medalcraft_core::config::ScreenPart {
+        monitor: "BIG#1".into(),
+        region: PART,
+    };
+    let h = harness(settings);
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    let starts = |n| h.video.starts.load(Ordering::SeqCst) == n;
+    // Another place on the desk changes nothing.
+    h.screens.monitors.lock().unwrap()[0].area.x = 500;
+    tokio::time::sleep(Duration::from_millis(900)).await;
+    assert!(starts(1));
+    // Smaller now: what is left of the part, still even.
+    {
+        let area = &mut h.screens.monitors.lock().unwrap()[0].area;
+        (area.width, area.height) = (800, 600);
+    }
+    eventually("another size", || starts(2)).await;
+    let Some(CaptureTarget::Monitor {
+        part: Some(part), ..
+    }) = last_target(&h)
+    else {
+        panic!("not a part")
+    };
+    assert_eq!((part.width, part.height), (698, 550));
+
+    let gone = h.screens.monitors.lock().unwrap().remove(0);
+    eventually("the end of the picture", || {
+        !h.video.running.load(Ordering::SeqCst)
+    })
+    .await;
+    tokio::time::sleep(Duration::from_millis(700)).await;
+    assert!(starts(2), "another monitor never takes its place");
+    h.screens.monitors.lock().unwrap().insert(0, gone);
+    eventually("back", || starts(3)).await;
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_screen_is_picked_anew_and_a_refusal_changes_nothing() {
+    let (h, screen, answer) = asking_harness(Settings::default());
+    let mut events = h.handle.events();
+    record_screen(&h, "", None).await;
+    answer.send(false).await.unwrap();
+    next_event(&mut events, |e| {
+        matches!(e, EngineEvent::RecordingFailed(_))
+    })
+    .await;
+    let s = wait_for(&h.handle, "idle", |s| s.state() == EngineState::Idle).await;
+    assert_eq!(s.consent, Consent::None, "a game may still ask");
+    record_screen(&h, "", Some(PART)).await;
+    answer.send(true).await.unwrap();
+    recording_grows(&h).await;
+    let target = CaptureTarget::PortalSelection {
+        window: false,
+        part: Some(PART),
+    };
+    assert_eq!(last_target(&h), Some(target));
+    let asked: Vec<_> = {
+        let asked = screen.asked.lock().unwrap();
+        asked.iter().map(|r| (r.window, r.sharing)).collect()
+    };
+    assert_eq!(asked, [(false, Sharing::Anew), (false, Sharing::Again)]);
+    h.handle.send(Command::StopRecording).await.unwrap();
+    recorded(&mut events).await;
+    wait_for(&h.handle, "idle", |s| s.state() == EngineState::Idle).await;
     finish(h).await;
 }
