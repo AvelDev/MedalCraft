@@ -5,7 +5,7 @@
 //! a CPU copy. The child writes MPEG-TS to a pipe; a dedicated reader thread demuxes it,
 //! maps timestamps onto the session clock and forwards packets on a bounded channel.
 use crate::{
-    encoder::{FfmpegEncoderProbe, VAAPI_DEVICE, encoder_name},
+    encoder::{FfmpegEncoderProbe, VAAPI_DEVICE, encoder_name, software_av1},
     ffmpeg::{Ffmpeg, StderrTail, escape_filter_value, exact_regex},
     host::HostOs,
     replay::GopReplayBuffer,
@@ -430,15 +430,22 @@ fn encoder_args(
                 s("vbr_peak"),
             ]);
             args.extend(rate);
-            if enc.codec == Codec::H264 {
+            if enc.codec != Codec::Hevc {
                 args.extend([s("-forced_idr"), s("1")]);
+            }
+            if enc.codec == Codec::Av1 {
+                // Otherwise only the first key frame may say what the stream is.
+                args.extend([s("-header_insertion_mode"), s("gop")]);
             }
             if config.sparse {
                 args.extend([s("-async_depth"), s("1")]);
             }
         }
         EncoderBackend::QuickSync => {
-            args.extend([s("-preset"), s("medium"), s("-look_ahead"), s("0")]);
+            args.extend([s("-preset"), s("medium")]);
+            if enc.codec != Codec::Av1 {
+                args.extend([s("-look_ahead"), s("0")]);
+            }
             if config.sparse {
                 args.extend([s("-async_depth"), s("1")]);
             }
@@ -450,6 +457,10 @@ fn encoder_args(
         }
         EncoderBackend::MediaFoundation => {
             args.extend([s("-hw_encoding"), s("1")]);
+            args.extend(rate);
+        }
+        EncoderBackend::Software if enc.codec == Codec::Av1 => {
+            args.extend(software_av1().iter().map(|a| s(a)));
             args.extend(rate);
         }
         EncoderBackend::Software => {
@@ -617,8 +628,10 @@ impl PacketMapper {
         let (Some(raw_pts), Some(raw_dts)) = (pes.pts, pes.dts) else {
             return Vec::new();
         };
+        // An encoder may call an AV1 picture without a sequence of its own a key too.
+        let marked = pes.random_access && codec != Codec::Av1;
+        let keyframe = marked || crate::bitstream::is_keyframe(codec, &pes.data);
         if self.paired {
-            let keyframe = pes.random_access || crate::bitstream::is_keyframe(codec, &pes.data);
             return vec![EncodedPacket {
                 track: TrackId::VIDEO,
                 codec,
@@ -631,7 +644,6 @@ impl PacketMapper {
         }
         let pts = ts::ticks_to_duration(self.pts.unwrap(raw_pts));
         let dts = ts::ticks_to_duration(self.dts.unwrap(raw_dts));
-        let keyframe = pes.random_access || crate::bitstream::is_keyframe(codec, &pes.data);
         self.estimator.observe(dts, arrival);
         self.pending.push((pts, dts, keyframe, pes.data, codec));
         if !self.estimator.is_frozen() {
@@ -1141,6 +1153,29 @@ mod tests {
         assert!(a.contains("-forced-idr 1"));
         assert!(a.contains("-force_key_frames expr:isnan(prev_forced_t)+gte(t,prev_forced_t+2)"));
         assert!(a.ends_with("-f mpegts -muxdelay 0 -muxpreload 0 -flush_packets 1 pipe:1"));
+    }
+
+    #[test]
+    fn every_encoder_of_av1_puts_its_header_into_key_frames_without_a_delay() {
+        let args = |backend, os| {
+            let mut c = config(CaptureTarget::TestPattern, backend, 1920, 1080);
+            c.encoder.codec = Codec::Av1;
+            joined(&c, os, None)
+        };
+        let nvenc = args(EncoderBackend::Nvenc, HostOs::Windows);
+        assert!(nvenc.contains("-c:v av1_nvenc") && nvenc.contains("-forced-idr 1"));
+        let amf = args(EncoderBackend::Amf, HostOs::Windows);
+        assert!(amf.contains("-forced_idr 1 -header_insertion_mode gop"));
+        let qsv = args(EncoderBackend::QuickSync, HostOs::Windows);
+        assert!(qsv.contains("-c:v av1_qsv") && !qsv.contains("look_ahead"));
+        let vaapi = args(EncoderBackend::Vaapi, HostOs::Linux);
+        assert!(vaapi.contains("format=nv12,hwupload -c:v av1_vaapi"));
+        let software = args(EncoderBackend::Software, HostOs::current());
+        assert!(!software.contains("x264") && !software.contains("zerolatency"));
+        assert!(software.contains("-lag-in-frames 0") || software.contains("pred-struct=1"));
+        for all in [nvenc, amf, qsv, vaapi, software] {
+            assert!(all.contains("-g 120 -bf 0") && all.contains("-f mpegts"));
+        }
     }
 
     #[test]

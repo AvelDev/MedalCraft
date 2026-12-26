@@ -57,7 +57,7 @@ try {
     $about = (& $exe -hide_banner -version) -join "`n"
     if ($about -match "--enable-nonfree") { throw "this FFmpeg may not be distributed" }
     $has = ((& $exe -hide_banner -filters) + (& $exe -hide_banner -encoders)) -join "`n"
-    foreach ($name in "ddagrab", "gfxcapture", "h264_nvenc", "h264_amf", "h264_qsv", "h264_mf", "libx264", "aac") {
+    foreach ($name in "ddagrab", "gfxcapture", "h264_nvenc", "h264_amf", "h264_qsv", "h264_mf", "libx264", "av1_nvenc", "av1_amf", "av1_qsv", "libaom-av1", "aac") {
         if ($has -notmatch "\b$name\b") { throw "this FFmpeg has no $name" }
     }
     Write-Output "FFmpeg $Version in $To"

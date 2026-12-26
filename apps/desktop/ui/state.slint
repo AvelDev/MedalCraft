@@ -525,6 +525,9 @@ export global Form {
     in-out property <int> bitrate: 16;
     in-out property <int> encoder;
     in-out property <int> codec;
+    // Known after the check of the encoders
+    in property <bool> av1-missing;
+    in property <string> av1-note;
     in-out property <bool> software;
     in-out property <bool> cursor: true;
     // The least that is kept in the memory; 0 = as long as the clip

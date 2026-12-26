@@ -36,8 +36,8 @@ use medalcraft_core::{
     },
     media::{Clip, ClipMuxer, EncodedPacket, ProcessIdentity, StreamRecorder, TrackId},
     video::{
-        CaptureTarget, EncoderBackend, EncoderCapability, EncoderConfig, FrameGrabber,
-        ScreenAccess, VideoCapturer, VideoConfig, select_encoder,
+        CaptureTarget, EncoderBackend, EncoderCapability, EncoderConfig, FrameGrabber, NO_AV1,
+        ScreenAccess, VideoCapturer, VideoConfig, select_recording,
     },
 };
 use recording::Recording;
@@ -499,6 +499,7 @@ pub struct Engine {
     backoff: Duration,
     /// The user knows that there is no track with the conversation.
     voice_warned: bool,
+    av1_warned: bool,
     encoder_caps: Option<Vec<EncoderCapability>>,
     audio_caps: Option<AudioCapabilities>,
     save_tx: mpsc::Sender<Saved>,
@@ -627,6 +628,7 @@ impl Engine {
             restart_at: None,
             backoff: Duration::from_secs(2),
             voice_warned: false,
+            av1_warned: false,
             encoder_caps: None,
             audio_caps: None,
             save_tx,
@@ -1171,10 +1173,10 @@ impl Engine {
     async fn start_capture(&mut self) -> Result<()> {
         self.set_state(EngineState::AwaitingPermission);
         let caps = self.encoder_capabilities()?;
-        let codec = self.settings.capture.codec.codec();
-        let backend = select_encoder(
+        let wanted = self.settings.capture.codec.codec();
+        let (backend, codec) = select_recording(
             self.settings.capture.encoder,
-            codec,
+            wanted,
             self.settings.capture.allow_software_fallback,
             &caps,
         )
@@ -1182,6 +1184,9 @@ impl Engine {
             self.encoder_caps = None;
             self.video.hardware_encoder().forget();
         })?;
+        if codec != wanted && !std::mem::replace(&mut self.av1_warned, true) {
+            self.warn(NO_AV1.into());
+        }
         let game = self.current_game().cloned();
         let s = &self.settings;
         tracing::info!(
@@ -1932,6 +1937,9 @@ impl Engine {
             || old.capture.encoder != self.settings.capture.encoder
         {
             self.encoder_caps = None;
+        }
+        if old.capture != self.settings.capture {
+            self.av1_warned = false;
         }
         if policy::buffers(&old, self.memory) != policy::buffers(&self.settings, self.memory) {
             self.fit_buffers();

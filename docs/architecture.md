@@ -245,6 +245,12 @@ kodek, format, rozdzielczość, import GPU i obsługę wielu sesji. Software fal
 wymaga jawnego wyboru konfiguracji. Obsługa AMF na Linuksie wymaga osobnej walidacji;
 nie zakładamy jej dostępności. AV1 też podlega sprawdzeniu generacji GPU.
 
+**AV1.** FFmpeg zapisuje AV1 w MPEG-TS jako dane bez nazwy (typ 0x06) i nie umie ich stamtąd odczytać. Od kodera do nas to wystarcza:
+nasz demuxer bierze całe obrazy z czasami, a klatkę kluczową i nagłówek sekwencji rozpoznaje `av1.rs` z samych OBU, nie z flagi w TS.
+W drugą stronę, do zapisu klipu i długiego nagrania, AV1 idzie jako Matroska (`mkv.rs`, wybór w `pipe.rs`); H.264 i HEVC dalej jako TS.
+Drugi obraz jest zawsze w H.264, a edytor po zmianie obrazu też zapisuje H.264. Koder programowy to libaom w Windows (dołączany FFmpeg nie ma SVT-AV1) i SVT-AV1 w Linuksie.
+Gdy wybrano AV1, a nic dozwolonego tu go nie koduje, `select_recording` przechodzi na H.264 i silnik mówi o tym raz (`NO_AV1`).
+
 ## Chmura i trwałość
 
 Konta społeczności mają osobny port `Community` (`crates/core/src/community.rs`) i adapter `crates/cloud/src/appwrite.rs`. Silnik nagrywania o nich nie wie:

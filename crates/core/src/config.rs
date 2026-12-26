@@ -69,6 +69,7 @@ pub enum EncoderChoice {
 pub enum CodecChoice {
     H264,
     Hevc,
+    Av1,
 }
 
 impl CodecChoice {
@@ -76,6 +77,7 @@ impl CodecChoice {
         match self {
             Self::H264 => Codec::H264,
             Self::Hevc => Codec::Hevc,
+            Self::Av1 => Codec::Av1,
         }
     }
 }

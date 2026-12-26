@@ -123,6 +123,8 @@ const OVERLAY_PLACES: [OverlayPlace; 6] = [
     OverlayPlace::Bottom,
     OverlayPlace::BottomRight,
 ];
+/// In the order of the names in the window.
+const CODECS: [CodecChoice; 3] = [CodecChoice::H264, CodecChoice::Hevc, CodecChoice::Av1];
 const CLOSE_ACTIONS: [CloseAction; 2] = [CloseAction::Tray, CloseAction::Quit];
 
 /// Only what the capture tries on this system. The window translates the first and the last.
@@ -276,7 +278,7 @@ pub fn from_settings(
             .iter()
             .position(|(e, _)| *e == c.encoder)
             .unwrap_or(0) as i32,
-        codec: index_of(&[CodecChoice::H264, CodecChoice::Hevc], &c.codec),
+        codec: index_of(&CODECS, &c.codec),
         allow_software: c.allow_software_fallback,
         draw_cursor: c.draw_cursor,
         kept: offered(&KEPT, s.replay.duration_seconds),
@@ -381,11 +383,7 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
         s.capture.bitrate = to_u32(f.bitrate_mbps).saturating_mul(1_000_000);
     }
     s.capture.encoder = pick(ENCODERS, f.encoder, (EncoderChoice::AutoHardware, "")).0;
-    s.capture.codec = pick(
-        &[CodecChoice::H264, CodecChoice::Hevc],
-        f.codec,
-        CodecChoice::H264,
-    );
+    s.capture.codec = pick(&CODECS, f.codec, CodecChoice::H264);
     s.capture.allow_software_fallback = f.allow_software;
     s.capture.draw_cursor = f.draw_cursor;
     s.replay.duration_seconds = pick(&KEPT, f.kept, s.replay.duration_seconds);
@@ -494,7 +492,7 @@ mod tests {
         s.detection.trigger = Trigger::Manual;
         s.capture.target = TargetMode::Display;
         s.capture.encoder = EncoderChoice::Software;
-        s.capture.codec = CodecChoice::Hevc;
+        s.capture.codec = CodecChoice::Av1;
         s.capture.width = 0;
         s.capture.height = 0;
         s.audio.game_audio = GameAudio::Off;
@@ -538,7 +536,7 @@ mod tests {
         let software = ENCODERS.len() as i32 - 1;
         assert_eq!(
             (f.trigger, f.target, f.encoder, f.codec),
-            (2, 0, software, 1)
+            (2, 0, software, 2)
         );
         assert_eq!((f.resolution, f.game_audio, f.microphone), (0, 2, 3));
         let back = to_settings(&Settings::default(), &f, &mics());

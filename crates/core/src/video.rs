@@ -88,6 +88,26 @@ pub fn select_encoder(
     )))
 }
 
+/// Shown when AV1 is chosen and nothing here encodes it. The user interface knows this text.
+pub const NO_AV1: &str = "no AV1 encoder works here, recording in H.264";
+
+/// The encoder and the codec to record with. AV1 needs a new graphics card, and the settings may
+/// come from another computer: without an encoder for it the recording goes on in H.264.
+pub fn select_recording(
+    choice: crate::config::EncoderChoice,
+    codec: Codec,
+    allow_software_fallback: bool,
+    capabilities: &[EncoderCapability],
+) -> Result<(EncoderBackend, Codec)> {
+    let select = |codec| {
+        select_encoder(choice, codec, allow_software_fallback, capabilities).map(|b| (b, codec))
+    };
+    match select(codec) {
+        Err(_) if codec == Codec::Av1 => select(Codec::H264),
+        other => other,
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct EncoderConfig {
     pub backend: EncoderBackend,

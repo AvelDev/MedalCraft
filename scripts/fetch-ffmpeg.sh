@@ -56,7 +56,7 @@ about=$("$to/ffmpeg" -hide_banner -version)
 case $about in *--enable-nonfree*) echo "this FFmpeg may not be distributed" >&2; exit 1 ;; esac
 echo "$about" >"$to/licenses/ffmpeg-build.txt"
 has=$("$to/ffmpeg" -hide_banner -devices 2>&1; "$to/ffmpeg" -hide_banner -encoders 2>&1)
-for part in x11grab pulse h264_nvenc h264_vaapi h264_qsv libx264 aac; do
+for part in x11grab pulse h264_nvenc h264_vaapi h264_qsv libx264 av1_nvenc av1_vaapi av1_qsv libsvtav1 aac; do
     grep -qw -- "$part" <<<"$has" || { echo "this FFmpeg has no $part" >&2; exit 1; }
 done
 echo "FFmpeg $build in $to"

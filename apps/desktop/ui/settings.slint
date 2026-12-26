@@ -507,10 +507,10 @@ export component SettingsView inherits Rectangle {
                 }
                 Row {
                     title: @tr("Codec");
-                    text: @tr("HEVC makes smaller files, but not every browser can play it.");
+                    text: @tr("HEVC makes smaller files, but not every browser can play it.") + " " + @tr("AV1 files are smaller at the same quality, but not every program or older phone can play them.") + " " + Form.av1-note;
                     Seg {
                         title: @tr("Codec");
-                        model: ["H.264", "HEVC"];
+                        model: ["H.264", "HEVC", Form.av1-missing ? @tr("AV1 (unavailable)") : "AV1"];
                         index <=> Form.codec;
                         picked => { Form.changed(); }
                     }

@@ -1,13 +1,11 @@
-//! Clip export: rebase timestamps, write MPEG-TS into FFmpeg's stdin, remux to MP4 in a
+//! Clip export: rebase timestamps, write MPEG-TS (Matroska for AV1) into FFmpeg's stdin, remux to MP4 in a
 //! temporary file next to the destination and atomically rename it on success.
 use crate::{
     bitstream,
     edit::ALIGNED,
     ffmpeg::{Ffmpeg, StderrTail, hangs, wait_unless},
-    ts::{
-        self,
-        mux::{EsConfig, MuxPacket, TsMuxer},
-    },
+    pipe::{self, PipeMuxer},
+    ts::{self, mux::MuxPacket},
 };
 use async_trait::async_trait;
 pub use medalcraft_core::media::ClipMuxer;
@@ -89,7 +87,7 @@ fn plan(packets: &[EncodedPacket], names: &TrackNames) -> Result<Plan> {
         .ok_or_else(|| Error::format("clip has no video keyframe"))?;
     let mut tracks: BTreeMap<TrackId, Codec> = BTreeMap::new();
     for p in packets {
-        if ts::stream_type_for_codec(p.codec).is_none() {
+        if !pipe::can_carry(p.codec) {
             return Err(Error::unsupported(format!(
                 "{:?} cannot be exported yet",
                 p.codec
@@ -151,23 +149,18 @@ pub(crate) fn late_starts(packets: &[&EncodedPacket], start: Duration) -> Vec<En
     made
 }
 
-/// Serialize packets into a transport stream. Packets before the first video keyframe
+/// Serialize packets into the stream for FFmpeg. Packets before the first video keyframe
 /// are skipped and parameter sets are re-inserted into keyframes that lack them.
-pub fn write_transport_stream(
+pub fn write_stream(
     packets: &[EncodedPacket],
     names: &TrackNames,
     mut sink: impl FnMut(&[u8]) -> Result<()>,
 ) -> Result<(Vec<(TrackId, Codec)>, Duration)> {
     let plan = plan(packets, names)?;
-    let configs = plan
-        .tracks
-        .iter()
-        .map(|(_, codec)| EsConfig {
-            stream_type: ts::stream_type_for_codec(*codec).expect("checked in plan"),
-            is_video: codec.is_video(),
-        })
-        .collect();
-    let mut muxer = TsMuxer::new(configs);
+    let head = |p: &&EncodedPacket| !p.codec.is_video() || p.keyframe;
+    let mut muxer = PipeMuxer::new(&plan.tracks, |track| {
+        packets.iter().filter(head).find(|p| p.track == track)
+    })?;
     let mut sorted: Vec<&EncodedPacket> = packets.iter().collect();
     sorted.sort_by_key(|p| p.dts);
     let first_key_dts = sorted
@@ -287,7 +280,7 @@ fn title(track: TrackId, options: &MuxOptions) -> Option<String> {
     })
 }
 
-/// Transport stream on stdin to MP4; `input` holds more options for the input.
+/// The stream of `PipeMuxer` on stdin to MP4; `input` holds more options for the input.
 pub(crate) fn stream_args(
     tracks: &[(TrackId, Codec)],
     options: &MuxOptions,
@@ -297,7 +290,9 @@ pub(crate) fn stream_args(
 ) -> Vec<String> {
     let audio_count = tracks.iter().filter(|(_, c)| !c.is_video()).count();
     let before = ["-loglevel", "error", "-nostdin"];
-    let after = ["-f", "mpegts", "-i", "pipe:0", "-map", "0:v:0"];
+    let video = tracks.iter().find(|(_, c)| c.is_video());
+    let (format, clock) = pipe::formats(video.map_or(Codec::H264, |t| t.1));
+    let after = ["-f", format, "-i", "pipe:0", "-map", "0:v:0"];
     let mut args: Vec<String> = before
         .iter()
         .chain(input)
@@ -345,6 +340,7 @@ pub(crate) fn stream_args(
         args.push("-metadata:s:v:0".into());
         args.push(format!("handler_name={HELD}{fps}"));
     }
+    args.extend(clock.iter().map(|s| s.to_string()));
     args.extend([
         "-movflags".into(),
         movflags.into(),
@@ -404,7 +400,7 @@ fn mux_blocking(
     let (written, fed, ended) = std::thread::scope(|scope| {
         // The end of the process ends a write that hangs.
         let writer = scope.spawn(move || {
-            let written = write_transport_stream(packets, &options.programs, |bytes| {
+            let written = write_stream(packets, &options.programs, |bytes| {
                 stdin
                     .write_all(bytes)
                     .map_err(|e| Error::backend(format!("ffmpeg stdin: {e}")))
@@ -495,7 +491,7 @@ mod tests {
             pkt(0, Codec::H264, 10_040, true, IDR_ONLY),
         ];
         let mut out = Vec::new();
-        let (tracks, duration) = write_transport_stream(&packets, &TrackNames::default(), |b| {
+        let (tracks, duration) = write_stream(&packets, &TrackNames::default(), |b| {
             out.extend_from_slice(b);
             Ok(())
         })
@@ -523,7 +519,7 @@ mod tests {
     #[test]
     fn rejects_clip_without_keyframe() {
         let packets = vec![pkt(0, Codec::H264, 0, false, P_FRAME)];
-        assert!(write_transport_stream(&packets, &TrackNames::default(), |_| Ok(())).is_err());
+        assert!(write_stream(&packets, &TrackNames::default(), |_| Ok(())).is_err());
     }
 
     #[test]

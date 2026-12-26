@@ -12,6 +12,9 @@ pub const TIMESTAMP_MODULO: u64 = 1 << 33;
 pub const STREAM_TYPE_AAC_ADTS: u8 = 0x0F;
 pub const STREAM_TYPE_H264: u8 = 0x1B;
 pub const STREAM_TYPE_HEVC: u8 = 0x24;
+/// "Private data": FFmpeg has no name for AV1 here, but the pictures and their times are whole.
+/// The pipe of a capture has nothing else of this type.
+pub const STREAM_TYPE_PRIVATE: u8 = 0x06;
 
 use medalcraft_core::media::Codec;
 use std::time::Duration;
@@ -21,10 +24,12 @@ pub fn codec_for_stream_type(stream_type: u8) -> Option<Codec> {
         STREAM_TYPE_H264 => Some(Codec::H264),
         STREAM_TYPE_HEVC => Some(Codec::Hevc),
         STREAM_TYPE_AAC_ADTS => Some(Codec::Aac),
+        STREAM_TYPE_PRIVATE => Some(Codec::Av1),
         _ => None,
     }
 }
 
+/// `None`: nobody could read it back, see `mkv`.
 pub fn stream_type_for_codec(codec: Codec) -> Option<u8> {
     match codec {
         Codec::H264 => Some(STREAM_TYPE_H264),
