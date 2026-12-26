@@ -400,6 +400,74 @@ fn heroic_title(config: &Path, runner: &str, app: &str) -> Option<String> {
     title(games.iter().find(same)?)
 }
 
+/// Letters and digits only: the same title is written in more than one way.
+#[cfg(all(target_os = "linux", feature = "linux-native"))]
+fn plain(title: &str) -> String {
+    let letters = title.chars().filter(|c| c.is_alphanumeric());
+    letters.flat_map(char::to_lowercase).collect()
+}
+
+/// The variables of a game of Heroic or Lutris with this title of its window, for a sandbox
+/// that sees no processes.
+#[cfg(all(target_os = "linux", feature = "linux-native"))]
+pub fn by_title(home: &Path, title: &str) -> Option<Vec<String>> {
+    let wanted = Some(plain(title)).filter(|t| !t.is_empty())?;
+    for config in [".config", ".var/app/com.heroicgameslauncher.hgl/config"] {
+        let config = home.join(config);
+        let read = |file: &str| read_json(&config.join("heroic").join(file));
+        let mut games: Vec<(&str, String, String)> = Vec::new();
+        let title = |g: &serde_json::Value| Some(g.get("title")?.as_str()?.to_owned());
+        let installed = read("legendaryConfig/legendary/installed.json");
+        for (app, game) in installed.iter().filter_map(|i| i.as_object()).flatten() {
+            games.extend(title(game).map(|t| ("legendary", app.clone(), t)));
+        }
+        for (runner, file) in [
+            ("gog", "store_cache/gog_library.json"),
+            ("sideload", "sideload_apps/library.json"),
+        ] {
+            let list = read(file);
+            let list = list.iter().filter_map(|l| l.get("games")?.as_array());
+            for game in list.flatten() {
+                let app = game.get("app_name").and_then(|a| a.as_str());
+                games.extend(app.zip(title(game)).map(|(a, t)| (runner, a.into(), t)));
+            }
+        }
+        if let Some((runner, app, _)) = games.into_iter().find(|g| plain(&g.2) == wanted) {
+            return Some(vec![
+                format!("HEROIC_APP_NAME={app}"),
+                format!("HEROIC_APP_RUNNER={runner}"),
+                format!("XDG_CONFIG_HOME={}", config.display()),
+            ]);
+        }
+    }
+    // Lutris keeps the names in a database, but has a file `<name>-<number>.yml` for each.
+    [
+        ".local/share/lutris/games",
+        ".config/lutris/games",
+        ".var/app/net.lutris.Lutris/data/lutris/games",
+    ]
+    .iter()
+    .flat_map(|folder| std::fs::read_dir(home.join(folder)).into_iter().flatten())
+    .flatten()
+    .any(|file| {
+        let name = file.file_name().to_string_lossy().into_owned();
+        let name = name.strip_suffix(".yml").and_then(|n| n.rsplit_once('-'));
+        name.is_some_and(|(slug, _)| plain(slug) == wanted)
+    })
+    .then(|| vec!["LUTRIS_GAME_UUID=1".into(), format!("GAME_NAME={title}")])
+}
+
+/// Number of the game that Steam runs now, as it writes down itself.
+#[cfg(all(target_os = "linux", feature = "linux-native"))]
+pub fn steam_runs(home: &Path) -> Option<String> {
+    let files = [
+        ".steam/registry.vdf",
+        ".var/app/com.valvesoftware.Steam/.steam/registry.vdf",
+    ];
+    let mut texts = files.iter().filter_map(|f| read_text(&home.join(f)));
+    texts.find_map(|t| vdf_value(&t, "RunningAppID").filter(|id| id != "0"))
+}
+
 /// A manifest of the Epic Games Launcher (`*.item`).
 pub fn epic_item(text: &str) -> Option<Installed> {
     let json: serde_json::Value = serde_json::from_str(text).ok()?;

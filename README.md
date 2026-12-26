@@ -10,13 +10,14 @@ społeczności, kont ani Google Drive.
 | Funkcja | Windows | Linux |
 | --- | --- | --- |
 | Obraz | monitor lub okno gry, enkoder sprzętowy (FFmpeg) | X11: monitor lub okno gry (`x11grab`); Wayland: okno lub monitor wybrany w oknie systemu (portal, PipeWire); NVENC |
-| Dźwięk | każdy program i mikrofon na osobnej ścieżce albo sama gra (build ≥ 20348) | system lub sama gra, rozmowa i mikrofon z PipeWire; bez niego system i mikrofon |
+| Dźwięk | każdy program i mikrofon na osobnej ścieżce albo sama gra (build ≥ 20348) | to samo z PipeWire; bez niego system i mikrofon |
 | Wykrywanie gier | tak | tak, także Wine/Proton |
 | Skrót globalny | tak | X11: tak; Wayland: klawisze przydziela KDE lub GNOME; gdzie indziej polecenie do własnego skrótu |
 | Google Drive | tak (`--features cloud`) | tak (`--features cloud`), wymaga Secret Service |
 
 Rozwój i testy odbywają się na Windows. Linux sprawdzono w kontenerach: Ubuntu 24.04 z X11
 oraz GNOME 46 i Fedora 45 z KDE Plasma 6.8 oraz GNOME 51 (Wayland), z NVENC na karcie NVIDIA i programem udającym grę.
+Pakiet Flatpak i nowe funkcje dla KDE Plasma czekają na próby; stan opisuje [docs/linux-zgodnosc.md](docs/linux-zgodnosc.md).
 Prawdziwej gry ani VAAPI nikt tam jeszcze nie sprawdził. Wysyłanie do Google Drive jest testowane na atrapie serwera, bez
 prawdziwego konta.
 
@@ -29,7 +30,7 @@ prawdziwego konta.
 - „Kopiuj plik” wkłada gotowy klip do schowka, więc na czacie wystarczy Ctrl+V. Może zmieścić go w 10, 20, 25, 50 MB albo w rozmiarze, który wpiszesz.
 - Zamknięte okno chowa się do zasobnika, a nagrywanie i skrót działają dalej. Program może też startować z systemem (Ustawienia → Aplikacja).
 - Długie nagranie (Shift+F8) zapisuje cały mecz obok klipów. Potem można z niego wyciąć klipy w edytorze.
-- Nakładka w grze z potwierdzeniem zapisu, bez wstrzykiwania kodu do gry (Windows).
+- Nakładka w grze z potwierdzeniem zapisu, bez wstrzykiwania kodu do gry (Windows, X11 i KDE Plasma).
 - Wykrywanie gier: nazwy ze sklepów na dysku (Steam, Epic, GOG, Xbox i inne), a poza nimi po zachowaniu programu. Gdy brak pewności, MedalCraft raz pyta „Czy to gra?” i do odpowiedzi nie nagrywa.
 - Lista gier: dodawanie z uruchomionych programów i „To nie jest gra” w menu nagrywania.
 - Opcjonalna redukcja szumów mikrofonu z testem przed i po.
@@ -112,6 +113,7 @@ design/                klikalny prototyp interfejsu (HTML)
 config/default.toml    przykład konfiguracji
 installer/             instalator Windows (Inno Setup)
 packaging/linux/       plik .desktop i metadane AppStream
+packaging/flatpak/     manifest Flatpak
 scripts/               sprawdzenia, FFmpeg i paczki
 .github/workflows/     budowanie i testy Linux / Windows
 ```

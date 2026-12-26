@@ -26,7 +26,7 @@ tempfile.workspace = true
 [features]
 default = []
 # X11 monitors and windows, the notification area, the screen under Wayland.
-linux-native = ["dep:x11rb", "dep:zbus", "dep:ashpd", "dep:pipewire", "dep:rustix", "dep:futures-util", "dep:keyring"]
+linux-native = ["dep:x11rb", "dep:zbus", "dep:ashpd", "dep:pipewire", "dep:rustix", "dep:futures-util", "dep:keyring", "dep:smithay-client-toolkit", "dep:wayland-client", "dep:wayland-backend", "dep:cosmic-text"]
 # WASAPI audio, RegisterHotKey hotkeys, monitor enumeration and foreground tracking.
 windows-native = ["dep:windows", "dep:wasapi"]
 
@@ -38,6 +38,10 @@ pipewire = { workspace = true, optional = true }
 rustix = { workspace = true, optional = true }
 futures-util = { workspace = true, optional = true }
 keyring = { workspace = true, optional = true }
+smithay-client-toolkit = { workspace = true, optional = true }
+wayland-client = { workspace = true, optional = true }
+wayland-backend = { workspace = true, optional = true }
+cosmic-text = { workspace = true, optional = true }
 [target.'cfg(target_os = "windows")'.dependencies]
 windows = { workspace = true, optional = true }
 wasapi = { workspace = true, optional = true }

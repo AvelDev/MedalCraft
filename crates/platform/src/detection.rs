@@ -75,7 +75,10 @@ fn windows() -> Option<Vec<Shown>> {
     #[cfg(all(target_os = "windows", feature = "windows-native"))]
     let list = crate::windows::game_windows::list();
     #[cfg(all(target_os = "linux", feature = "linux-native"))]
-    let list = crate::linux::x11::windows();
+    let list = match crate::linux::kwin::windows() {
+        Some(windows) => windows.iter().map(Into::into).collect(),
+        None => crate::linux::x11::windows(),
+    };
     #[cfg(any(
         all(target_os = "linux", feature = "linux-native"),
         all(target_os = "windows", feature = "windows-native")
@@ -100,7 +103,7 @@ fn foreground_pid() -> Option<u32> {
     #[cfg(all(target_os = "windows", feature = "windows-native"))]
     return crate::windows::foreground_pid();
     #[cfg(all(target_os = "linux", feature = "linux-native"))]
-    return crate::linux::x11::active_pid();
+    return crate::linux::kwin::active_pid().or_else(crate::linux::x11::active_pid);
     #[cfg(not(any(
         all(target_os = "linux", feature = "linux-native"),
         all(target_os = "windows", feature = "windows-native")
@@ -131,6 +134,10 @@ fn title(program: &Path, traces: &Traces) -> Option<String> {
 fn graphics_hint(pid: u32) -> GraphicsApi {
     #[cfg(target_os = "linux")]
     {
+        #[cfg(feature = "linux-native")]
+        if crate::linux::sandbox::inside() {
+            return GraphicsApi::Unknown;
+        }
         std::fs::read_to_string(format!("/proc/{pid}/maps"))
             .map(|maps| crate::catalog::graphics_from_maps(&maps))
             .unwrap_or(GraphicsApi::Unknown)
@@ -154,6 +161,10 @@ mod drm {
     }
 
     fn time(pid: u32) -> Option<(u64, u64)> {
+        #[cfg(all(target_os = "linux", feature = "linux-native"))]
+        if crate::linux::sandbox::inside() {
+            return None;
+        }
         let files = std::fs::read_dir(format!("/proc/{pid}/fdinfo")).ok()?;
         // A client may have many descriptors, and each one tells all its time.
         let clients: HashMap<String, (u64, u64)> = files
@@ -285,7 +296,9 @@ impl Watcher {
         let rows = self.table.refresh();
         let mut old = std::mem::take(&mut self.entries);
         for row in rows {
-            let entry = old.remove(&row.pid).filter(|e| e.row == row);
+            let same =
+                |e: &Entry| e.row == row && (e.game().is_some() || self.table.is_settled(&row));
+            let entry = old.remove(&row.pid).filter(same);
             let entry = entry.unwrap_or_else(|| self.meet(row));
             self.entries.insert(entry.row.pid, entry);
         }

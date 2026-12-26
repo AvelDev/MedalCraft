@@ -8,6 +8,7 @@ Comment[pl]=Zapisuj ostatnie chwile gry jednym klawiszem
 Exec=medalcraft-desktop
 Icon=io.github.aveldev.MedalCraft
 Terminal=false
+SingleMainWindow=true
 Categories=AudioVideo;Video;Recorder;
 Keywords=game;clip;record;replay;gra;klip;nagrywanie;
 StartupWMClass=io.github.aveldev.MedalCraft

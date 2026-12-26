@@ -35,7 +35,7 @@ fn data_home() -> Option<PathBuf> {
 }
 
 /// A path as one argument of `Exec`; the string itself has escapes of its own.
-fn argument(path: &str) -> String {
+pub(super) fn argument(path: &str) -> String {
     let mut out = String::from("\"");
     for c in path.chars() {
         match c {

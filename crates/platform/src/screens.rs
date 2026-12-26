@@ -13,6 +13,10 @@ fn file_of(pid: u32) -> Option<String> {
 
 #[cfg(all(target_os = "linux", feature = "linux-native"))]
 fn file_of(pid: u32) -> Option<String> {
+    if crate::linux::sandbox::inside() {
+        let mut rows = crate::linux::kwin::rows().into_iter();
+        return rows.find(|r| r.pid == pid).map(|r| r.file);
+    }
     let path = std::fs::read_link(format!("/proc/{pid}/exe")).ok()?;
     Some(path.file_name()?.to_string_lossy().into_owned())
 }
@@ -36,7 +40,10 @@ impl Screens for SystemScreens {
         {
             use medalcraft_core::config::plain_name;
             #[cfg(target_os = "linux")]
-            let mut all = crate::linux::x11::windows();
+            let mut all = match crate::linux::kwin::windows() {
+                Some(windows) => windows.iter().map(Into::into).collect(),
+                None => crate::linux::x11::windows(),
+            };
             #[cfg(target_os = "windows")]
             let mut all = crate::windows::game_windows::list();
             all.sort_by_key(|w| (w.window.minimized, std::cmp::Reverse(w.area)));
@@ -68,6 +75,14 @@ impl Screens for SystemScreens {
         }
         #[cfg(all(target_os = "linux", feature = "linux-native"))]
         {
+            if let Some(windows) = crate::linux::kwin::windows() {
+                let own = windows
+                    .iter()
+                    .find(|w| w.window().handle == window && w.full);
+                let monitor = own?.monitor.clone();
+                let mut all = displays::list_displays().into_iter();
+                return all.find(|d| d.name == monitor).map(|d| d.id);
+            }
             // X11 only says that a window is in full screen, so it is known with one monitor.
             let full = crate::linux::x11::windows()
                 .iter()
@@ -88,7 +103,8 @@ impl Screens for SystemScreens {
     }
 
     fn unsupported(&self) -> Option<&'static str> {
-        #[cfg(target_os = "linux")]
+        // Otherwise the desktop shares it, see linux/screen.rs.
+        #[cfg(all(target_os = "linux", not(feature = "linux-native")))]
         if medalcraft_core::session::is_wayland() {
             return Some("recording a second screen under Wayland");
         }

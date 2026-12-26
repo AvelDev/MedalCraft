@@ -10,8 +10,10 @@
     <name>AvelDev</name>
   </developer>
   <description>
-    <p>MedalCraft keeps the last minutes of a game in memory. One key saves them as a clip, which can be trimmed and shared. Clips stay on this computer. The interface is in Polish.</p>
+    <p>MedalCraft keeps the last minutes of a game in memory. One key saves them as a clip, which can be trimmed and shared. Clips stay on this computer.</p>
+    <p>It can record a second screen next to the game and keeps the game, the voice chat, the music and the microphone on separate tracks.</p>
     <p xml:lang="pl">MedalCraft trzyma w pamięci ostatnie minuty gry. Jeden klawisz zapisuje z nich klip, który można przyciąć i udostępnić. Klipy zostają na tym komputerze.</p>
+    <p xml:lang="pl">Obok gry nagrywa też drugi ekran, a grę, rozmowę, muzykę i mikrofon trzyma na osobnych ścieżkach.</p>
   </description>
   <launchable type="desktop-id">io.github.aveldev.MedalCraft.desktop</launchable>
   <provides>
@@ -19,5 +21,15 @@
   </provides>
   <url type="homepage">https://github.com/AvelDev/MedalCraft</url>
   <url type="bugtracker">https://github.com/AvelDev/MedalCraft/issues</url>
+  <url type="vcs-browser">https://github.com/AvelDev/MedalCraft</url>
+  <branding>
+    <color type="primary" scheme_preference="light">#c9b3f5</color>
+    <color type="primary" scheme_preference="dark">#4c1d95</color>
+  </branding>
   <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0-alpha.5" date="2026-12-26" type="development">
+      <url type="details">https://github.com/AvelDev/MedalCraft/releases/tag/v0.1.0-alpha.5</url>
+    </release>
+  </releases>
 </component>

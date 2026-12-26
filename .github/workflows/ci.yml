@@ -60,6 +60,8 @@ jobs:
       - run: cargo clippy -p medalcraft-cloud -p medalcraft-runtime --features medalcraft-runtime/cloud --all-targets --locked -- -D warnings
       - run: cargo test -p medalcraft-cloud --features google-drive,sqlite-queue --locked
       - run: cargo clippy -p medalcraft-desktop --features gui,cloud --all-targets --locked -- -D warnings
+      # Not in any package yet; it only has to compile. See docs/aktualizacje.md.
+      - run: cargo clippy -p medalcraft-desktop --features updates --all-targets --locked -- -D warnings
       - run: cargo test -p medalcraft-desktop --features gui,cloud --locked
       - name: Fetch pinned FFmpeg
         run: |

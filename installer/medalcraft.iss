@@ -53,8 +53,11 @@ Compression=lzma2/max
 SolidCompression=yes
 OutputBaseFilename={#OutName}-{#Version}-setup
 
-[Languages]
-Name: "pl"; MessagesFile: "compiler:Languages\Polish.isl"
+; The language of the system is chosen in the window, also over an older version.
+ShowLanguageDialog=yes
+UsePreviousLanguage=no
+
+#include "languages.iss"
 
 [Files]
 Source: "{#Source}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
@@ -62,6 +65,14 @@ Source: "{#Source}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 [InstallDelete]
 ; Notices of parts that a new version no longer has.
 Type: filesandordirs; Name: "{app}\licenses"
+Type: files; Name: "{app}\language.ini"
+
+[INI]
+; The application reads it only while it has no settings, so an update changes nothing.
+Filename: "{app}\language.ini"; Section: "setup"; Key: "language"; String: "{language}"; Check: LanguageChosen
+
+[UninstallDelete]
+Type: files; Name: "{app}\language.ini"
 
 #ifndef Test
 [Icons]
@@ -102,9 +113,16 @@ begin
   end;
 end;
 
+{ Setup has no Filipino and shows English there; the application then asks the system itself. }
+function LanguageChosen: Boolean;
+begin
+  Result := (ActiveLanguage <> 'en') or (GetUILanguage and $3FF <> $64);
+end;
+
 function EndedSilently: Boolean;
 begin
-  Result := WasRunning and WizardSilent;
+  { `startagain`: an update from inside the application, which has already ended. }
+  Result := WizardSilent and (WasRunning or (ExpandConstant('{param:startagain|0}') = '1'));
 end;
 
 function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo,
@@ -116,18 +134,17 @@ begin
     if Result <> '' then
       Result := Result + NewLine + NewLine;
     Result := Result +
-      'Jeśli MedalCraft działa, instalator go zamknie. Trwające nagranie zostanie zapisane.' + NewLine +
-      'Ustawienia i klipy zostaną bez zmian.';
+      CustomMessage('WillClose') + NewLine + CustomMessage('NothingChanges');
   end;
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
-  WizardForm.PreparingLabel.Caption := 'Zamykanie MedalCraft. Zapis nagrania może chwilę potrwać.';
+  WizardForm.PreparingLabel.Caption := CustomMessage('Closing');
   WizardForm.PreparingLabel.Visible := True;
   if not EndApplication then
-    Result := 'MedalCraft nadal działa. Zamknij go: prawy przycisk na ikonie obok zegara, „Zakończ”. Potem spróbuj ponownie.';
+    Result := CustomMessage('StillRuns');
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
@@ -136,15 +153,14 @@ begin
     Exit;
   if not EndApplication then
   begin
-    SuppressibleMsgBox('MedalCraft nadal działa, więc nic nie usunięto. Zamknij go i spróbuj ponownie.',
+    SuppressibleMsgBox(CustomMessage('StillRunsNothingRemoved'),
       mbError, MB_OK, IDOK);
     Abort;
   end;
   Run('--remove-autostart');
-  if SuppressibleMsgBox('Usunąć też ustawienia i logi?' + #13#10#13#10 +
-    'Klipy, nagrania i zrzuty ekranu zostaną na dysku w każdym przypadku.',
+  if SuppressibleMsgBox(CustomMessage('RemoveSettings') + #13#10#13#10 + CustomMessage('ClipsStay'),
     mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
     if Run('--remove-data') <> 0 then
-      SuppressibleMsgBox('Części ustawień nie udało się usunąć. Są w folderze %APPDATA%\MedalCraft.',
+      SuppressibleMsgBox(FmtMessage(CustomMessage('SettingsLeft'), ['%APPDATA%\MedalCraft']),
         mbError, MB_OK, IDOK);
 end;

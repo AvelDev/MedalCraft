@@ -1,11 +1,19 @@
 //! Linux adapters: X11, PipeWire and the services of the desktop on the session bus.
+pub mod autostart;
+pub mod card;
+pub mod clipboard;
 pub mod keys;
+pub mod kwin;
 pub mod menu;
+pub mod overlay;
 pub mod pipewire;
+pub mod sandbox;
 pub mod screen;
+pub mod second;
 pub mod secrets;
 pub mod shortcuts;
 pub mod tray;
+pub mod wayland;
 pub mod x11;
 
 use medalcraft_core::hotkey::Key;

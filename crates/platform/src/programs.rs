@@ -299,7 +299,16 @@ impl Tracks {
 
     /// `None`: not to be recorded.
     fn number(&mut self, found: &Found) -> Option<u8> {
-        let file = &found.tree.file;
+        self.track_of(&found.tree.file, found.name.as_deref(), found.path.clone())
+    }
+
+    /// The track of a program by its file name. `None`: not to be recorded.
+    pub fn track_of(
+        &mut self,
+        file: &str,
+        name: Option<&str>,
+        path: Option<PathBuf>,
+    ) -> Option<u8> {
         let category = self.category(file);
         let key = plain_name(file);
         match self.sounds.place(category, file) {
@@ -313,9 +322,8 @@ impl Tracks {
                 }
                 let number = self.owners.len() as u8;
                 self.owners.push(key);
-                let name = self.game(file).or_else(|| found.name.clone());
+                let name = self.game(file).or_else(|| name.map(str::to_owned));
                 let program = Program::new(category, &name.unwrap_or_default(), file);
-                let path = found.path.clone();
                 self.names.set(number, Heard { program, path });
                 Some(number)
             }

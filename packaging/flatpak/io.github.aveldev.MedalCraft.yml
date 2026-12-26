@@ -1,0 +1,141 @@
+# Built by scripts/package-flatpak.sh, which puts the sources and cargo-sources.json next to it.
+# Every permission is explained in docs/linux-zgodnosc.md.
+id: io.github.aveldev.MedalCraft
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+  # bindgen, for the headers of PipeWire
+  - org.freedesktop.Sdk.Extension.llvm22
+command: medalcraft-desktop
+
+finish-args:
+  # Window, clipboard, messages over the game
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  # Encoders of the graphics card
+  - --device=dri
+  # Sound of the player
+  - --socket=pulseaudio
+  # The sound of every program on its own track
+  - --filesystem=xdg-run/pipewire-0
+  # Clips
+  - --filesystem=xdg-videos
+  # Which window belongs to which program, and which one is in front
+  - --talk-name=org.kde.KWin
+  - --talk-name=org.kde.StatusNotifierWatcher
+  # Consents to record the screen
+  - --talk-name=org.freedesktop.secrets
+  # Names and icons of games from the launchers, never written to
+  - --filesystem=~/.steam:ro
+  - --filesystem=xdg-data/Steam:ro
+  - --filesystem=~/.var/app/com.valvesoftware.Steam/.steam:ro
+  - --filesystem=~/.var/app/com.valvesoftware.Steam/.local/share/Steam:ro
+  - --filesystem=xdg-config/heroic:ro
+  - --filesystem=~/.var/app/com.heroicgameslauncher.hgl/config/heroic:ro
+  - --filesystem=xdg-data/lutris/games:ro
+  - --filesystem=xdg-config/lutris/games:ro
+  - --filesystem=~/.var/app/net.lutris.Lutris/data/lutris/games:ro
+
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /share/man
+  - '*.a'
+  - '*.la'
+
+modules:
+  - name: x264
+    config-opts:
+      - --enable-shared
+      - --disable-cli
+    sources:
+      - type: git
+        url: https://code.videolan.org/videolan/x264.git
+        commit: b35605ace3ddf7c1a5d67a2eb553f034aef41d55
+
+  - name: x265
+    buildsystem: cmake-ninja
+    subdir: source
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+      - -DENABLE_CLI=OFF
+      - -DENABLE_SHARED=ON
+    sources:
+      - type: git
+        url: https://bitbucket.org/multicoreware/x265_git.git
+        tag: '4.2'
+        commit: e444744c03978c1fb4e037168967020cf2648427
+
+  # Only headers. The newest ones would need the newest driver of NVIDIA.
+  - name: nv-codec-headers
+    no-autogen: true
+    make-install-args:
+      - PREFIX=/app
+    sources:
+      - type: git
+        url: https://github.com/FFmpeg/nv-codec-headers.git
+        tag: n12.2.72.0
+        commit: c69278340ab1d5559c7d7bf0edf615dc33ddbba7
+
+  # The one of the runtime has neither x264 nor x265. GPL, like MedalCraft.
+  - name: ffmpeg
+    config-opts:
+      - --enable-gpl
+      - --enable-version3
+      - --disable-static
+      - --enable-shared
+      - --disable-debug
+      - --disable-doc
+      - --disable-ffplay
+      - --disable-ffprobe
+      - --enable-libx264
+      - --enable-libx265
+      - --enable-libdrm
+      - --enable-vaapi
+      - --enable-ffnvcodec
+      - --enable-nvenc
+      - --enable-libpulse
+      - --enable-libxcb
+      - --enable-libxcb-shm
+      - --enable-libxcb-xfixes
+      - --enable-libxcb-shape
+      - --enable-libfontconfig
+      - --enable-libfreetype
+      - --enable-libharfbuzz
+    sources:
+      - type: git
+        url: https://github.com/FFmpeg/FFmpeg.git
+        tag: n9.0.2
+        commit: 946fcce07b6dcd0331c8cc609192aeff5e1924f8
+
+  - name: medalcraft
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/llvm22/bin
+      prepend-ld-library-path: /usr/lib/sdk/llvm22/lib
+      env:
+        CARGO_HOME: /run/build/medalcraft/cargo
+        CARGO_NET_OFFLINE: 'true'
+        LIBCLANG_PATH: /usr/lib/sdk/llvm22/lib
+    build-commands:
+      # Without `cloud`: the community and Google Drive have no public server yet.
+      - cargo build --offline --locked --release -p medalcraft-desktop --features gui
+      - install -Dm755 target/release/medalcraft-desktop -t /app/bin
+      - install -Dm644 packaging/linux/$FLATPAK_ID.desktop -t /app/share/applications
+      - install -Dm644 packaging/linux/$FLATPAK_ID.metainfo.xml -t /app/share/metainfo
+      - install -Dm644 apps/desktop/ui/logo.svg /app/share/icons/hicolor/scalable/apps/$FLATPAK_ID.svg
+      - install -Dm644 docs/alfa.md /app/share/doc/medalcraft/Instrukcja.txt
+      - install -Dm644 LICENSE /app/share/licenses/$FLATPAK_ID/medalcraft/LICENSE.txt
+      - install -Dm644 assets/licenses/nnnoiseless.txt assets/fonts/*-LICENSE.txt -t /app/share/licenses/$FLATPAK_ID/medalcraft
+      - install -Dm644 design/prototype/assets/LUCIDE-LICENSE /app/share/licenses/$FLATPAK_ID/medalcraft/Lucide-LICENSE.txt
+      - cargo metadata --offline --locked --format-version 1 --filter-platform x86_64-unknown-linux-gnu --features medalcraft-desktop/gui
+        | python3 scripts/crate-licenses.py /app/share/licenses/$FLATPAK_ID/medalcraft/rust-crates.txt
+    sources:
+      # Flathub needs `type: git` with the address of the repository, the tag and the commit here.
+      - type: archive
+        path: medalcraft.tar
+        strip-components: 0
+      - cargo-sources.json
