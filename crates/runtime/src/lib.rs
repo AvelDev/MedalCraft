@@ -90,7 +90,8 @@ fn screen(config: &Path) -> Screen {
 }
 
 fn second_video(ffmpeg: &Ffmpeg, config: &Path) -> Box<dyn VideoCapturer> {
-    let video = FfmpegVideoCapturer::new(ffmpeg.clone());
+    let video = FfmpegVideoCapturer::new(ffmpeg.clone())
+        .with_output_resolver(Arc::new(displays::duplicated));
     #[cfg(all(target_os = "linux", feature = "linux-native"))]
     if medalcraft_core::session::is_wayland() {
         use medalcraft_platform::linux::{screen::ScreenPortal, second::SharedCapturer};
@@ -162,7 +163,8 @@ pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
     let (screen, pictures) = screen(config);
     let video = FfmpegVideoCapturer::new(ffmpeg.clone())
         .with_pictures(pictures.clone())
-        .with_display_resolver(Arc::new(displays::display_area));
+        .with_display_resolver(Arc::new(displays::display_area))
+        .with_output_resolver(Arc::new(displays::duplicated));
     let library = FsClipLibrary::new(clip_directory(settings), Some(ffmpeg.clone()))?;
     let encoder_ffmpeg = ffmpeg.clone();
     Ok(EngineServices {
@@ -186,7 +188,8 @@ pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
         grabber: Arc::new(
             FfmpegFrameGrabber::new(ffmpeg.clone())
                 .with_pictures(pictures)
-                .with_display_resolver(Arc::new(displays::display_area)),
+                .with_display_resolver(Arc::new(displays::display_area))
+                .with_output_resolver(Arc::new(displays::duplicated)),
         ),
         screen,
         recorder: Arc::new(FfmpegRecorder::new(ffmpeg.clone())),

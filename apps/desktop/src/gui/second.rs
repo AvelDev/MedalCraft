@@ -15,7 +15,7 @@ use medalcraft_core::{
 };
 use medalcraft_engine::{EngineStatus, SecondStatus, same_monitor};
 use medalcraft_platform::{
-    displays::{DisplayInfo, list_displays},
+    displays::{DisplayInfo, duplicated, list_displays},
     screens::SystemScreens,
 };
 use medalcraft_runtime::{locate_ffmpeg, look_at_monitor};
@@ -347,7 +347,8 @@ impl Gui {
         let trial = self.settings.capture.target == TargetMode::TestPattern;
         std::thread::spawn(move || {
             for d in list_displays() {
-                let picture = preview(&ffmpeg, &source(&d, trial), PREVIEW);
+                let target = source(&d, trial);
+                let picture = preview(&ffmpeg, &target, duplicated(&target), PREVIEW);
                 match picture.map(|data| pixels(&data)) {
                     Ok(Some(picture)) => post(move |g| {
                         let image = Image::from_rgba8(picture);
@@ -436,7 +437,8 @@ impl Gui {
             if hidden {
                 std::thread::sleep(LEAVING);
             }
-            let picture = preview(&ffmpeg, &source(&display, trial), (0, 0));
+            let target = source(&display, trial);
+            let picture = preview(&ffmpeg, &target, duplicated(&target), (0, 0));
             post(move |g| {
                 let opened = match picture.map(|data| pixels(&data)) {
                     Ok(Some(p)) => region::open(&display, p, region, |t| g.paint_window(t)),

@@ -1117,9 +1117,6 @@ msgstr "クリップのフォルダーは {size} を使用しています。"
 msgid "Settings saved."
 msgstr "設定を保存しました。"
 
-msgid "Needs Windows 11 or Server 2022."
-msgstr "Windows 11 または Server 2022 が必要です。"
-
 msgid "{display}, main"
 msgstr "{display}、メイン"
 

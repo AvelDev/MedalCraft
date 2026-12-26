@@ -507,7 +507,7 @@ impl Default for HotkeySettings {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum GameAudio {
-    /// Per-process loopback of the detected game (Windows build >= 20348).
+    /// Per-process loopback of the detected game (Windows 10 2004 or newer).
     Application,
     /// Loopback of the default output device.
     System,

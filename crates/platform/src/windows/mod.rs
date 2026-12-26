@@ -85,8 +85,14 @@ impl QpcMapper {
     }
 }
 
-/// Windows build number (e.g. 22631). Process loopback needs >= 20348.
+/// Set to a build number such as 19045 to take the ways of that Windows on a newer one.
+const ENV_BUILD: &str = "MEDALCRAFT_TEST_WINDOWS_BUILD";
+
+/// Windows build number (e.g. 22631).
 pub fn build_number() -> Option<u32> {
+    if let Some(forced) = std::env::var(ENV_BUILD).ok().and_then(|b| b.parse().ok()) {
+        return Some(forced);
+    }
     registry_text("CurrentBuildNumber")?.parse().ok()
 }
 
@@ -114,8 +120,6 @@ fn registry_text(name: &str) -> Option<String> {
     let len = buffer.iter().position(|&c| c == 0).unwrap_or(buffer.len());
     Some(String::from_utf16_lossy(&buffer[..len]).trim().to_owned())
 }
-
-pub const PROCESS_LOOPBACK_MIN_BUILD: u32 = 20348;
 
 #[cfg(test)]
 mod tests {

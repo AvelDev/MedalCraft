@@ -4,12 +4,12 @@
 //! So the conversation is the sum of a stream for each running program, and the track of the
 //! game leaves out the program that is talking. Both follow programs that start and end.
 use super::processes;
-use super::wasapi::{DEVICE_CHECK, Ready, Sink, Stream, capture_thread};
+use super::wasapi::{DEVICE_CHECK, Ready, Sink, Stream, capture_thread, open_program as open};
 use crate::{
     processes::Row as Process,
     programs::{CHANNELS, Mixer, PATIENCE, RATE, time_of},
 };
-use ::wasapi::{AudioClient, DeviceEnumerator, Direction, SessionState};
+use ::wasapi::{DeviceEnumerator, Direction, SessionState};
 use medalcraft_core::{
     audio::{AudioSource, NO_VOICE_TRACK, VOICE_IN_GAME},
     clock::SessionClock,
@@ -192,12 +192,6 @@ impl Watch {
     fn targets(&self) -> Vec<Target> {
         lock(&self.0).clone()
     }
-}
-
-pub(super) fn open(pid: u32, include: bool) -> Result<Stream, String> {
-    AudioClient::new_application_loopback_client(pid, include)
-        .map_err(|e| e.to_string())
-        .and_then(Stream::start)
 }
 
 /// Track of the conversation: never ends and never breaks, whatever the programs do.

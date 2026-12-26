@@ -4,12 +4,12 @@ use crate::{
     ffmpeg::{Ffmpeg, StderrTail},
     host::HostOs,
     mux::{put_in_place, temp_path},
-    video::{DisplayResolver, cut, first_picture, picture_args, raw_input},
+    video::{DisplayResolver, OutputResolver, cut, first_picture, picture_args, raw_input},
 };
 use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
-    video::{CaptureTarget, FrameGrabber, Picture, Pictures},
+    video::{CaptureTarget, FrameGrabber, Output, Picture, Pictures},
 };
 use std::{
     io::{Read, Write},
@@ -37,6 +37,7 @@ const PNG: [&str; 9] = [
 pub struct FfmpegFrameGrabber {
     ffmpeg: Ffmpeg,
     display: Option<DisplayResolver>,
+    output: Option<OutputResolver>,
     pictures: Option<Arc<dyn Pictures>>,
 }
 
@@ -45,12 +46,18 @@ impl FfmpegFrameGrabber {
         Self {
             ffmpeg,
             display: None,
+            output: None,
             pictures: None,
         }
     }
 
     pub fn with_display_resolver(mut self, resolver: DisplayResolver) -> Self {
         self.display = Some(resolver);
+        self
+    }
+
+    pub fn with_output_resolver(mut self, resolver: OutputResolver) -> Self {
+        self.output = Some(resolver);
         self
     }
 
@@ -116,17 +123,39 @@ fn grab(
 }
 
 /// One picture of a source for the settings, as PNG in the memory: it never gets to the disk.
-/// `within` is a bounding box; 0 keeps the full size.
-pub fn preview(ffmpeg: &Ffmpeg, target: &CaptureTarget, within: (u32, u32)) -> Result<Vec<u8>> {
-    let mut args = picture_args(target, false, HostOs::current(), None)?;
-    if within.0 != 0
-        && let Some(at) = args.iter().position(|a| a == "-vf")
-    {
+/// `within` is a bounding box; 0 keeps the full size. `output`: see `OutputResolver`.
+pub fn preview(
+    ffmpeg: &Ffmpeg,
+    target: &CaptureTarget,
+    output: Option<Output>,
+    within: (u32, u32),
+) -> Result<Vec<u8>> {
+    let mut ways = picture_args(target, false, HostOs::current(), None, output.as_ref())?;
+    if within.0 != 0 {
         let (w, h) = within;
         let scale = format!(",scale={w}:{h}:force_original_aspect_ratio=decrease");
-        args[at + 1].push_str(&scale);
+        for args in &mut ways {
+            let filters = args
+                .iter()
+                .position(|a| a == "-vf" || a == "-filter_complex");
+            if let Some(at) = filters {
+                args[at + 1].push_str(&scale);
+            }
+        }
     }
-    grab(ffmpeg, args, None, PATIENCE)
+    grab_first(ffmpeg, ways)
+}
+
+/// The first of these ways that gives a picture.
+fn grab_first(ffmpeg: &Ffmpeg, mut ways: Vec<Vec<String>>) -> Result<Vec<u8>> {
+    let last = ways.pop().unwrap_or_default();
+    for args in ways {
+        match grab(ffmpeg, args, None, PATIENCE) {
+            Ok(data) => return Ok(data),
+            Err(e) => tracing::warn!(error = %e, "the screen is not duplicated"),
+        }
+    }
+    grab(ffmpeg, last, None, PATIENCE)
 }
 
 /// The file appears complete or not at all.
@@ -151,10 +180,12 @@ impl FfmpegFrameGrabber {
             (CaptureTarget::PortalSelection { .. }, Some(p)) => Some(first_picture(p).await?),
             _ => None,
         };
-        let args = match &input {
+        let ffmpeg = self.ffmpeg.clone();
+        let output = self.output.as_ref().and_then(|find| find(&target));
+        let work: Box<dyn FnOnce() -> Result<Vec<u8>> + Send> = match input {
             Some(picture) => {
                 let mut args = vec!["-loglevel".into(), "error".into()];
-                args.extend(raw_input(picture, false));
+                args.extend(raw_input(&picture, false));
                 args.extend(PNG.map(String::from));
                 if let CaptureTarget::PortalSelection {
                     part: Some(part), ..
@@ -164,12 +195,15 @@ impl FfmpegFrameGrabber {
                     let size = (picture.width, picture.height);
                     *filter = format!("{},format=rgb24", cut(*part, size)?);
                 }
-                args
+                Box::new(move || grab(&ffmpeg, args, Some(picture), PATIENCE))
             }
-            None => picture_args(&target, cursor, HostOs::current(), display)?,
+            None => {
+                let os = HostOs::current();
+                let ways = picture_args(&target, cursor, os, display, output.as_ref())?;
+                Box::new(move || grab_first(&ffmpeg, ways))
+            }
         };
-        let ffmpeg = self.ffmpeg.clone();
-        tokio::task::spawn_blocking(move || grab(&ffmpeg, args, input, PATIENCE))
+        tokio::task::spawn_blocking(work)
             .await
             .map_err(|e| Error::backend(format!("screenshot task: {e}")))?
     }
@@ -217,9 +251,9 @@ mod tests {
             let number = |at: usize| u32::from_be_bytes(data[at..at + 4].try_into().unwrap());
             (number(16), number(20))
         };
-        let small = preview(&ffmpeg, &CaptureTarget::SecondPattern, (320, 320)).unwrap();
+        let small = preview(&ffmpeg, &CaptureTarget::SecondPattern, None, (320, 320)).unwrap();
         assert_eq!(size(&small).0, 320);
-        let full = preview(&ffmpeg, &CaptureTarget::TestPattern, (0, 0)).unwrap();
+        let full = preview(&ffmpeg, &CaptureTarget::TestPattern, None, (0, 0)).unwrap();
         assert_eq!(size(&full), (1280, 720));
 
         struct Red;

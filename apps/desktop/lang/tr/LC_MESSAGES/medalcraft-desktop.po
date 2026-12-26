@@ -1117,9 +1117,6 @@ msgstr "Klip klasörü {size} yer kaplıyor."
 msgid "Settings saved."
 msgstr "Ayarlar kaydedildi."
 
-msgid "Needs Windows 11 or Server 2022."
-msgstr "Windows 11 veya Server 2022 gerektirir."
-
 msgid "{display}, main"
 msgstr "{display}, ana ekran"
 

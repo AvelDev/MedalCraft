@@ -1117,9 +1117,6 @@ msgstr "Папката с клипове заема {size}."
 msgid "Settings saved."
 msgstr "Настройките са запазени."
 
-msgid "Needs Windows 11 or Server 2022."
-msgstr "Изисква Windows 11 или Server 2022."
-
 msgid "{display}, main"
 msgstr "{display}, основен"
 

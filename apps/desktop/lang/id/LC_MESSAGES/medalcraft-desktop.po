@@ -1117,9 +1117,6 @@ msgstr "Folder klip memakai {size}."
 msgid "Settings saved."
 msgstr "Pengaturan disimpan."
 
-msgid "Needs Windows 11 or Server 2022."
-msgstr "Memerlukan Windows 11 atau Server 2022."
-
 msgid "{display}, main"
 msgstr "{display}, utama"
 

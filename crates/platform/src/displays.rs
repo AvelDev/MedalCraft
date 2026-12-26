@@ -1,4 +1,4 @@
-use medalcraft_core::video::Area;
+use medalcraft_core::video::{Area, CaptureTarget, Output};
 
 /// A monitor as seen by the capture backend (index order matches FFmpeg's monitor index
 /// on Windows; on X11 the main monitor comes first). Wayland has no main one.
@@ -50,6 +50,24 @@ impl DisplayInfo {
             width: self.width,
             height: self.height,
         }
+    }
+}
+
+/// The monitor of this target for Desktop Duplication, on a Windows that draws a border around
+/// everything recorded in another way. `None` elsewhere and for windows.
+pub fn duplicated(target: &CaptureTarget) -> Option<Output> {
+    #[cfg(all(target_os = "windows", feature = "windows-native"))]
+    {
+        use crate::windows::{build_number, displays};
+        if !displays::draws_border(build_number()) {
+            return None;
+        }
+        displays::output_of(target, &displays::list(), &displays::outputs())
+    }
+    #[cfg(not(all(target_os = "windows", feature = "windows-native")))]
+    {
+        let _ = target;
+        None
     }
 }
 

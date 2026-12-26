@@ -2,8 +2,8 @@
 use super::{
     icon,
     processes::Opened,
-    voice::{NOBODY, Problem, lock, open, sessions},
-    wasapi::{Ready, Sink, Stream, capture_thread},
+    voice::{NOBODY, Problem, lock, sessions},
+    wasapi::{Ready, Sink, Stream, capture_thread, open_program as open},
 };
 use crate::{
     processes::{Row, Table},

@@ -1117,9 +1117,6 @@ msgstr "剪辑文件夹占用 {size}。"
 msgid "Settings saved."
 msgstr "设置已保存。"
 
-msgid "Needs Windows 11 or Server 2022."
-msgstr "需要 Windows 11 或 Server 2022。"
-
 msgid "{display}, main"
 msgstr "{display}，主显示器"
 

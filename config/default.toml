@@ -77,7 +77,7 @@ trash_days = 30
 [audio]
 separate_tracks = true
 include_process_children = true
-game_audio = "system"        # "application" (Windows build >= 20348) | "system" | "off"
+game_audio = "system"        # "application" (Windows 10 2004 or newer) | "system" | "off"
 # The conversation on a track of its own: "auto" (only with game_audio = "system") |
 # "separate" | "together" (with the sound of the system) | "off"
 voice_audio = "auto"
@@ -86,7 +86,7 @@ microphone = "off"           # "off" | "default" | device id/name
 noise_reduction = false      # RNNoise on the microphone track
 bitrate = 160000
 
-# Windows build >= 20348, only with game_audio = "system" and voice_audio not "together".
+# Windows 10 2004 or newer, only with game_audio = "system" and voice_audio not "together".
 # With it every program that makes sound is recorded: at most 11 on tracks of their own, the
 # rest on one shared track. The game always has its own track.
 # "separate" = each on its own track | "together" = on the shared track | "off" = not recorded

@@ -1117,9 +1117,6 @@ msgstr "يشغل مجلد المقاطع {size}."
 msgid "Settings saved."
 msgstr "تم حفظ الإعدادات."
 
-msgid "Needs Windows 11 or Server 2022."
-msgstr "يتطلب Windows 11 أو Server 2022."
-
 msgid "{display}, main"
 msgstr "{display}، الرئيسية"
 

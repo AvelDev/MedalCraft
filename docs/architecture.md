@@ -85,6 +85,11 @@ Gdy nic nie jest wybrane, nie powstaje ani proces, ani bufor. Oba procesy biorą
 nie czeka na następne, a plik ma zmienną liczbę klatek i znacznik w `handler_name`, po którym podgląd, edytor i render wiedzą, że trzymać ostatnią klatkę (`edit::held_filter`).
 Zapis (`second::fit`) rozciąga obraz dokładnie na granice klipu z gry. Drugi obraz, który zaczął się później, stoi na początku; w długim nagraniu jego plik zaczyna się później, a różnicę trzyma `Pair::offset_ms`.
 
+**Windows 10 i żółta ramka.** Przed build 20348 Windows Graphics Capture rysuje ramkę wokół nagrywanego ekranu i nie da się jej wyłączyć (`IsBorderRequired`; od 20348 `gfxcapture` sam ją wyłącza).
+Monitor i jego wycinek bierze tam więc `ddagrab` (Desktop Duplication), także do zrzutów i podglądów. `displays::duplicated` znajduje monitor po uchwycie, bo numer DXGI (karta i wyjście) to nie numer z listy monitorów.
+Bez skalowania obraz zostaje na karcie. Skalowanie, obrócony monitor i monitor innej karty idą przez pamięć (`hwdownload`), bo `scale_d3d11` nie działa na każdej karcie. Gdy `ddagrab` nie ruszy, zostaje `gfxcapture` z ramką.
+Okno gry lub programu nadal bierze `gfxcapture`, z ramką: Desktop Duplication zna tylko cały monitor, więc po Alt+Tab nagrałby inne programy.
+
 Co 2 s silnik sprawdza monitory i okna przez `Screens`. Monitor pamiętany jest po modelu i gnieździe, nie po numerze. Zamknięte lub zminimalizowane okno programu, odłączony monitor, wycinek poza ekranem
 i gra na tym samym ekranie dają stan `NoSecond` i jeden komunikat; nigdy nie nagrywa się wtedy czegoś innego. Pod Waylandem drugi obraz ma w portalu własną zgodę (`linux/second.rs`).
 
@@ -142,7 +147,7 @@ urządzeń, drift correction i resampling są obowiązkiem workerów, nie GUI.
 | --- | --- | --- |
 | Video | Wayland: ScreenCast portal + PipeWire (kopia przez CPU, surowe klatki na stdin FFmpeg); X11: `x11grab` | WGC/D3D11; DXGI jako późniejszy fallback |
 | Okna i aktywne okno | X11: EWMH, PID z XRes; KDE Wayland: skrypt w KWin (`linux/kwin.rs`); inne pulpity: brak | Win32 foreground/window events |
-| Audio aplikacji | połączenia tylko z węzłami PipeWire tej gry; bez PipeWire brak | process loopback i drzewo PID, każdy program osobno, build >=20348 |
+| Audio aplikacji | połączenia tylko z węzłami PipeWire tej gry; bez PipeWire brak | process loopback i drzewo PID, każdy program osobno; Windows 10 od build 19041 po próbie, od 20348 zawsze |
 | Skróty globalne | X11: XGrabKey; Wayland: portal GlobalShortcuts, w zapasie polecenia przez gniazdo jednej instancji | RegisterHotKey |
 | GPU | NVENC / VAAPI / QSV wg drivera | NVENC / AMF / QSV wg drivera |
 
@@ -217,7 +222,7 @@ w MP4 i MKV; pliki bez tych nazw mają role według kolejności.
 - Gdy rozdzielić się nie da, silnik zgłasza `NO_VOICE_TRACK`. Klip bez rozmowy nie dostaje jej pustej ścieżki; długie nagranie ją ma, bo nie wiadomo z góry,
   czy ktoś się odezwie, a edytor ukrywa pasek, na którym jest sama cisza.
 
-**Każdy program osobno.** Domyślne przy „Cały system”, tylko Windows (build ≥ 20348): jedno źródło `AudioSource::EveryProgram`
+**Każdy program osobno.** Domyślne przy „Cały system”, Windows od 10 2004 (build 19041): jedno źródło `AudioSource::EveryProgram`
 zastępuje wtedy ścieżki gry i rozmowy. „Tylko gra”, „Wyłączony” i rozmowa „Razem z grą” działają jak wyżej. Decyzje (`platform/src/programs.rs`)
 nie wywołują systemu, więc testy sprawdzają je na zmyślonych programach; `windows/programs.rs` tylko czyta sesje i procesy i otwiera strumienie.
 
@@ -247,6 +252,8 @@ Okno pyta o ikonę przez `Games.look` (`gui/games.rs`, element `GameMark`). Plik
 
 **Edycja dźwięku.** `part_gain` w `core/src/edit.rs` liczy głośność fragmentów z przejściem 20 ms. Podgląd (`gui/player.rs`, `limiter.rs`) i zapis
 (`capture/src/edit.rs`) stosują ten sam wzór i ogranicznik; test `the_preview_sounds_like_the_finished_file` porównuje wynik.
+Microsoft obiecuje process loopback od build 20348, ale Windows 10 od 2004 (19041) z aktualizacjami też go ma. Tam `wasapi.rs` raz
+otwiera na chwilę oba rodzaje strumieni i dopiero wynik mówi, czy dźwięk programów da się rozdzielić; nieudaną próbę powtarza po 30 s.
 Na starszych Windows jawnie zwracamy Unsupported dla process loopback;
 nie obiecujemy wsparcia wszystkich wydań Windows 10.
 
