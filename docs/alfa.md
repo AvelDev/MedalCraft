@@ -49,7 +49,7 @@ Poza tym używaj programu zwyczajnie: albumy, wyszukiwarka, edytor, kosz, zajęt
 
 1. Otwórz Ustawienia → Zgłoś problem, napisz, co się stało, i wybierz „Przygotuj raport”. Najlepiej od razu po błędzie.
    Po awarii program sam to zaproponuje przy następnym uruchomieniu.
-2. Przejrzyj treść i wybierz „Zapisz raport”. Potem „Kopiuj plik” i wklej go na czacie albo „Pokaż w folderze”.
+2. Przejrzyj treść i wybierz „Zapisz ZIP…” albo „Kopiuj” i wklej plik na czacie.
    Wyślij ZIP do osoby, od której masz program. Dopisz godzinę błędu i nazwę gry, bo w raporcie jej nie ma.
 
 W raporcie są: dzienniki ostatnich uruchomień, wersja programu, dane o sprzęcie (Windows, procesor, pamięć, karta graficzna, monitory,

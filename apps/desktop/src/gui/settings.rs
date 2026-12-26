@@ -11,9 +11,10 @@ use super::{
 use crate::form::{self, FormValues};
 use chrono::Local;
 use medalcraft_core::{
-    config::{EncoderChoice, LANGUAGES, Settings, SizeSettings, StorageSettings},
+    config::{EncoderChoice, LANGUAGES, Settings, SizeSettings, StorageSettings, UiSettings},
     detection::Unsure,
     hotkey::{Hotkey, HotkeyAction, HotkeyOwner},
+    length::{OFFERED, at as length_at},
     library::{ClipKind, ClipRecord},
     video::EncoderBackend,
 };
@@ -200,7 +201,6 @@ impl Gui {
         f.set_software(v.allow_software);
         f.set_cursor(v.draw_cursor);
         f.set_kept(v.kept);
-        f.set_clip(v.clip);
         f.set_clip_minutes(v.clip_minutes.into());
         f.set_clip_seconds(v.clip_seconds.into());
         f.set_hotkey(v.hotkey.into());
@@ -244,6 +244,7 @@ impl Gui {
         f.set_project(v.project.into());
         f.set_community(v.community_preview);
         f.set_on_close(v.on_close);
+        f.set_confirm_overwrite(v.confirm_overwrite);
         f.set_save_sound(v.save_sound);
         f.set_save_sound_volume(v.save_sound_volume);
         f.set_overlay_ready(overlay::SUPPORTED);
@@ -286,7 +287,6 @@ impl Gui {
             )+ };
         }
         follow!(
-            clip: set_clip,
             resolution: set_resolution,
             fps: set_fps,
             bitrate_mbps: set_bitrate,
@@ -295,7 +295,7 @@ impl Gui {
             microphone: set_microphone,
             save_sound: set_save_sound,
         );
-        if old.clip != new.clip {
+        if (&old.clip_minutes, &old.clip_seconds) != (&new.clip_minutes, &new.clip_seconds) {
             f.set_clip_minutes(new.clip_minutes.into());
             f.set_clip_seconds(new.clip_seconds.into());
         }
@@ -317,8 +317,26 @@ impl Gui {
 
     /// The dialog of copying remembers at once; other changes in the form keep waiting.
     pub(super) fn save_sizes(&mut self, change: impl FnOnce(&mut SizeSettings)) {
+        let old = self.settings.sizes.copy_mb;
+        self.save_at_once(|s| change(&mut s.sizes));
+        if self.settings.sizes.copy_mb != old {
+            self.show_sizes();
+        }
+    }
+
+    /// The same for the choices of the editor.
+    pub(super) fn save_ui(&mut self, change: impl FnOnce(&mut UiSettings)) {
+        let old = self.settings.ui.confirm_overwrite;
+        self.save_at_once(|s| change(&mut s.ui));
+        let now = self.settings.ui.confirm_overwrite;
+        if now != old {
+            self.ui.global::<Form>().set_confirm_overwrite(now);
+        }
+    }
+
+    fn save_at_once(&mut self, change: impl FnOnce(&mut Settings)) {
         let mut updated = self.settings.clone();
-        change(&mut updated.sizes);
+        change(&mut updated);
         if updated == self.settings {
             return;
         }
@@ -327,12 +345,8 @@ impl Gui {
             self.problem(&text);
             return;
         }
-        let shown = updated.sizes.copy_mb != self.settings.sizes.copy_mb;
         self.settings = updated.clone();
         self.send(Command::ReloadSettings(Box::new(updated)));
-        if shown {
-            self.show_sizes();
-        }
     }
 
     /// Names of what can be chosen, without touching the choices.
@@ -416,7 +430,6 @@ impl Gui {
             allow_software: f.get_software(),
             draw_cursor: f.get_cursor(),
             kept: f.get_kept(),
-            clip: f.get_clip(),
             clip_minutes: f.get_clip_minutes().to_string(),
             clip_seconds: f.get_clip_seconds().to_string(),
             hotkey: f.get_hotkey().to_string(),
@@ -459,6 +472,7 @@ impl Gui {
             project: f.get_project().to_string(),
             community_preview: f.get_community(),
             on_close: f.get_on_close(),
+            confirm_overwrite: f.get_confirm_overwrite(),
             save_sound: f.get_save_sound(),
             save_sound_volume: f.get_save_sound_volume(),
             overlay: f.get_overlay(),
@@ -630,12 +644,8 @@ impl Gui {
             self.ui.global::<Form>().set_error(text.into());
             return;
         }
-        if updated.clips.clip_seconds == form::NO_LENGTH {
-            let text = format!("{}: {}", tr!("Clip length"), length::wrong());
-            self.ui.global::<Form>().set_error(text.into());
-            return;
-        }
-        if let Some(text) = length::too_much(&updated, &self.settings, self.memory) {
+        if let Some(text) = length::refused(&updated, &self.settings, self.memory) {
+            let text = format!("{}: {text}", tr!("Clip length"));
             self.ui.global::<Form>().set_error(text.into());
             return;
         }
@@ -1003,6 +1013,14 @@ pub fn connect(ui: &MainWindow) {
     let f = ui.global::<Form>();
     f.on_changed(|| with(|g| g.form_changed()));
     f.on_save(|| with(|g| g.save_form(false)));
+    f.on_pick_length(|i| {
+        let offered = usize::try_from(i).ok().and_then(|i| OFFERED.get(i));
+        if let Some(seconds) = offered {
+            with(|g| g.choose_length(*seconds));
+        }
+    });
+    f.on_slide_length(|stop| with(|g| g.choose_length(length_at(stop.max(0.0) as u32))));
+    f.on_step_length(|longer| with(|g| g.step_length(longer)));
     f.on_reset(|| with(|g| g.load_form()));
     f.on_pick_folder(pick_folder);
     f.on_pick_ffmpeg(pick_ffmpeg);

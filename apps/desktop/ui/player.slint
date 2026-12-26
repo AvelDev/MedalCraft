@@ -6,6 +6,53 @@ import { GameMarkBox } from "games.slint";
 import { Lane, LaneView } from "lanes.slint";
 import { Marks, MarkFlags, MarkJumps, MarkClip } from "marks.slint";
 
+// Instead of the picture, while the file is being exchanged.
+export component Overwriting inherits Rectangle {
+    in property <bool> on-picture;
+    VerticalLayout {
+        alignment: center;
+        spacing: 14px;
+        padding: 24px;
+        Txt {
+            text: @tr("Overwriting the original: {}%", round(max(Player.clip.progress, 0) * 100));
+            font-size: 17 * T.pt;
+            font-weight: 600;
+            color: root.on-picture ? T.on-pic : T.tx;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 280px;
+                height: 6px;
+                border-radius: 3px;
+                background: T.line2;
+                Rectangle {
+                    x: 0;
+                    width: parent.width * clamp(Player.clip.progress, 0, 1);
+                    border-radius: parent.border-radius;
+                    background: T.focus;
+                }
+            }
+        }
+        Txt {
+            text: @tr("The clip changes only when the new version is ready and checked. You can do something else in the meantime.");
+            color: root.on-picture ? T.on-pic3 : T.tx2;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            alignment: center;
+            Btn {
+                text: @tr("Cancel");
+                icon: Icons.x;
+                clicked => { App.act("cancel", Player.clip.id); }
+            }
+        }
+    }
+}
+
 // Picture area shared by the player and the editor.
 export component Stage inherits Rectangle {
     in property <bool> rounded: true;
@@ -27,7 +74,7 @@ export component Stage inherits Rectangle {
         source: Player.frame;
         image-fit: contain;
     }
-    if !Player.has-frame && Player.error == "": Icon {
+    if !Player.has-frame && Player.error == "" && !Player.overwriting: Icon {
         size: 32px;
         source: Icons.film;
         color: T.on-pic3;
@@ -44,6 +91,11 @@ export component Stage inherits Rectangle {
             root.clicked();
         }
         double-clicked => { root.double-clicked(); }
+    }
+    if Player.overwriting: Overwriting {
+        width: 100%;
+        height: 100%;
+        on-picture: true;
     }
     @children
 }

@@ -614,10 +614,11 @@ component Dialog inherits PopupWindow {
     height: box.preferred-height;
     property <bool> asks: App.dialog == "purge" || App.dialog == "empty-trash" || App.dialog == "delete-album" || App.dialog == "cleanup" || App.dialog == "delete-account" || App.dialog == "remove-friend" || App.dialog == "block" || App.dialog == "delete-skin";
     property <bool> explains: App.dialog == "tray";
+    property <bool> overwrites: App.dialog == "overwrite";
     property <bool> sounds: App.dialog == "copy-sound";
     property <bool> fits: App.dialog == "fit";
     property <bool> gif: App.dialog == "gif";
-    property <bool> named: !root.asks && !root.explains && !root.sounds && !root.fits && !root.gif && App.dialog != "albums";
+    property <bool> named: !root.asks && !root.explains && !root.overwrites && !root.sounds && !root.fits && !root.gif && App.dialog != "albums";
     property <int> heard: Edit.outputs-on;
     property <string> problem: (App.dialog == "rename" || App.dialog == "rename-skin" || App.dialog == "new-album") && App.dialog-text == "" ? "empty" : ((root.sounds || root.fits) && (Fit.too-long || Fit.error != "")) || (root.gif && Gif.error != "") ? "size" : "";
     // The choice of a size is quick with the keyboard: arrows and Enter.
@@ -676,14 +677,33 @@ component Dialog inherits PopupWindow {
             padding: 22px;
             spacing: 14px;
             heading := Txt {
-                text: root.sounds ? @tr("New clip") : root.fits ? @tr("Copy with a size limit") : root.gif ? @tr("Copy as a GIF") : App.dialog == "rename" || App.dialog == "rename-skin" ? @tr("Rename") : App.dialog == "delete-skin" ? @tr("Delete the skin?") : App.dialog == "albums" ? @tr("Add to an album") : App.dialog == "new-album" ? @tr("New album") : App.dialog == "delete-album" ? @tr("Delete the album?") : App.dialog == "delete-account" ? @tr("Delete the account?") : App.dialog == "remove-friend" ? @tr("Remove from friends?") : App.dialog == "block" ? @tr("Block this person?") : App.dialog == "purge" ? @tr("Delete permanently?") : App.dialog == "cleanup" ? @tr("Turn on the clean-up?") : root.explains ? @tr("MedalCraft keeps running") : @tr("Empty the trash?");
+                text: root.sounds ? @tr("New clip") : root.fits ? @tr("Copy with a size limit") : root.gif ? @tr("Copy as a GIF") : App.dialog == "rename" || App.dialog == "rename-skin" ? @tr("Rename") : App.dialog == "delete-skin" ? @tr("Delete the skin?") : App.dialog == "albums" ? @tr("Add to an album") : App.dialog == "new-album" ? @tr("New album") : App.dialog == "delete-album" ? @tr("Delete the album?") : App.dialog == "delete-account" ? @tr("Delete the account?") : App.dialog == "remove-friend" ? @tr("Remove from friends?") : App.dialog == "block" ? @tr("Block this person?") : App.dialog == "purge" ? @tr("Delete permanently?") : App.dialog == "cleanup" ? @tr("Turn on the clean-up?") : root.overwrites ? @tr("Overwrite the original?") : root.explains ? @tr("MedalCraft keeps running") : @tr("Empty the trash?");
                 font-size: 18 * T.pt;
                 font-weight: 600;
             }
-            if root.asks || App.dialog == "albums": Txt {
+            if root.asks || root.overwrites || App.dialog == "albums": Txt {
                 text: App.dialog-subject;
                 color: T.tx2;
                 wrap: word-wrap;
+            }
+            if root.overwrites: HorizontalLayout {
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    Switch {
+                        label: @tr("Do not ask again");
+                        on <=> App.dialog-mute;
+                    }
+                }
+                Txt {
+                    text: @tr("Do not ask again");
+                    horizontal-stretch: 1;
+                    vertical-alignment: center;
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { App.dialog-mute = !App.dialog-mute; }
+                    }
+                }
             }
             if root.explains: Txt {
                 text: @tr("The window hides in the system tray, next to the clock. The shortcut still saves clips, and a click on the icon brings the window back. You can change this in Settings → App.");
@@ -791,7 +811,7 @@ component Dialog inherits PopupWindow {
                 Btn {
                     kind: root.asks ? "danger" : "pri";
                     enabled: root.problem == "";
-                    text: root.explains ? @tr("Hide the window") : App.dialog == "albums" ? @tr("Done") : App.dialog == "new-album" ? @tr("Create") : App.dialog == "cleanup" ? @tr("Save and clean up") : App.dialog == "block" ? @tr("Block") : root.fits || root.gif ? @tr("Copy") : App.dialog == "remove-friend" ? @tr("Remove") : root.asks ? @tr("Delete") : @tr("Save");
+                    text: root.explains ? @tr("Hide the window") : root.overwrites ? @tr("Overwrite") : App.dialog == "albums" ? @tr("Done") : App.dialog == "new-album" ? @tr("Create") : App.dialog == "cleanup" ? @tr("Save and clean up") : App.dialog == "block" ? @tr("Block") : root.fits || root.gif ? @tr("Copy") : App.dialog == "remove-friend" ? @tr("Remove") : root.asks ? @tr("Delete") : @tr("Save");
                     clicked => { App.dialog-accept(); }
                 }
             }

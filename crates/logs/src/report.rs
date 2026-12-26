@@ -81,23 +81,68 @@ fn list(folder: &Path) -> Vec<PathBuf> {
     found
 }
 
+fn name_at(now: NaiveDateTime) -> String {
+    format!("{PREFIX}{}.zip", now.format("%Y-%m-%d-%H%M"))
+}
+
+/// Name for a report made now.
+pub fn name() -> String {
+    name_at(chrono::Local::now().naive_local())
+}
+
+/// Puts the parts in this very file, chosen by the user.
+pub fn save_to(path: &Path, parts: &[Part]) -> io::Result<()> {
+    write(path, parts, chrono::Local::now().naive_local())?;
+    tracing::info!(files = parts.len(), "report saved in a chosen place");
+    Ok(())
+}
+
+fn write(path: &Path, parts: &[Part], now: NaiveDateTime) -> io::Result<()> {
+    let data = zip(parts, now)?;
+    // Never half of a report under the right name.
+    let unfinished = path.with_added_extension("medalcraft-tmp");
+    std::fs::write(&unfinished, data)
+        .and_then(|()| std::fs::rename(&unfinished, path))
+        .inspect_err(|_| {
+            let _ = std::fs::remove_file(&unfinished);
+        })
+}
+
+/// Lines from the end of the newest log in the text of a report.
+const LAST_LINES: usize = 200;
+
+/// The report as one text, for where a file cannot be given: everything but the logs, and the
+/// end of the newest one.
+pub fn as_text(parts: &[Part]) -> String {
+    let mut out = String::new();
+    let mut logs = 0;
+    for part in parts {
+        let mut text = part.text.as_str();
+        if part.name.starts_with("logs/") {
+            logs += 1;
+            if logs > 1 {
+                continue;
+            }
+            let start = text
+                .rmatch_indices('\n')
+                .nth(LAST_LINES)
+                .map(|(i, _)| i + 1);
+            text = &text[start.unwrap_or(0)..];
+        }
+        out.push_str(&format!("=== {} ===\n{}\n\n", part.name, text.trim_end()));
+    }
+    out
+}
+
 /// Puts the parts in one file in this folder and returns its path.
 pub fn save(folder: &Path, parts: &[Part]) -> io::Result<PathBuf> {
     save_at(folder, parts, chrono::Local::now().naive_local())
 }
 
 fn save_at(folder: &Path, parts: &[Part], now: NaiveDateTime) -> io::Result<PathBuf> {
-    let data = zip(parts, now)?;
     std::fs::create_dir_all(folder)?;
-    let path = folder.join(format!("{PREFIX}{}.zip", now.format("%Y-%m-%d-%H%M")));
-    // Never half of a report under the right name.
-    let unfinished = path.with_extension("tmp");
-    let written = std::fs::write(&unfinished, data)
-        .and_then(|()| std::fs::rename(&unfinished, &path))
-        .inspect_err(|_| {
-            let _ = std::fs::remove_file(&unfinished);
-        });
-    written?;
+    let path = folder.join(name_at(now));
+    write(&path, parts, now)?;
     let old = list(folder);
     for path in &old[..old.len().saturating_sub(KEPT)] {
         let _ = std::fs::remove_file(path);
@@ -208,6 +253,36 @@ mod tests {
         forget(&folder).unwrap();
         assert!(!folder.exists());
         forget(&folder).unwrap();
+    }
+
+    #[test]
+    fn a_report_in_a_chosen_place_is_whole_or_not_there() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("raport ż.zip");
+        fs::write(&path, "starszy").unwrap();
+        let parts = [part("opis.txt", "Bez dźwięku\n")];
+        save_to(&path, &parts).unwrap();
+        assert!(fs::read(&path).unwrap().starts_with(b"PK"));
+        assert!(save_to(&dir.path().join("nie ma/raport.zip"), &parts).is_err());
+        let taken = dir.path().join("folder.zip");
+        fs::create_dir(&taken).unwrap();
+        assert!(save_to(&taken, &parts).is_err());
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 2, "no leftovers");
+        assert!(is_ours(&name()), "{}", name());
+    }
+
+    #[test]
+    fn the_text_has_the_end_of_the_newest_log_only() {
+        let long: String = (0..1000).map(|i| format!("wiersz {i}\n")).collect();
+        let text = as_text(&[
+            part("opis.txt", "Zawiesza się\n"),
+            part("stan.txt", "a = 1\n"),
+            part("logs/nowy.log", &long),
+            part("logs/stary.log", "dawno\n"),
+        ]);
+        let start = "=== opis.txt ===\nZawiesza się\n\n=== stan.txt ===\na = 1\n\n=== logs/nowy.log ===\nwiersz 800\n";
+        assert!(text.starts_with(start), "{text}");
+        assert!(text.ends_with("wiersz 999\n\n") && !text.contains("dawno"));
     }
 
     #[test]

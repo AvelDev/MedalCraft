@@ -85,6 +85,7 @@ impl Gui {
         r.set_files(ModelRc::default());
         r.set_lines(ModelRc::default());
         r.set_shown("".into());
+        r.set_file("".into());
         self.report_state("idle");
     }
 
@@ -96,19 +97,81 @@ impl Gui {
         r.set_shown(name.into());
     }
 
-    fn save_report(&mut self) {
-        match report::save(&self.config_path, &self.reporting.parts) {
-            Ok(path) => {
+    /// In the place that the user chose.
+    fn save_report(&mut self, path: PathBuf) {
+        match report::save_to(&path, &self.reporting.parts) {
+            Ok(()) => {
                 let name = path.file_name().unwrap_or_default().to_string_lossy();
                 self.ui.global::<Report>().set_file(name.as_ref().into());
                 self.reporting.saved = Some(path);
-                self.report_state("saved");
             }
             Err(e) => {
                 tracing::error!(error = %e, "report not saved");
                 self.toast("error", &tr!("Report not saved: {why}", why = e), None);
             }
         }
+    }
+
+    /// The same file, kept with the logs, or its text where the clipboard takes no files.
+    fn copy_report(&mut self) {
+        let parts = std::mem::take(&mut self.reporting.parts);
+        let file = report::save(&self.config_path, &parts).map_err(|e| e.to_string());
+        let copied = file.and_then(|path| {
+            let what = path.display().to_string();
+            self.put_on_clipboard(&what, |c| c.set().file_list(&[path]))
+        });
+        let text = report::as_text(&parts);
+        self.reporting.parts = parts;
+        match copied {
+            Ok(()) => self.toast(
+                "ok",
+                tr!("The ZIP file is copied. Paste it into a message or a folder."),
+                None,
+            ),
+            Err(e) => {
+                tracing::warn!(error = %e, "the report is copied as a text");
+                if self.clipboard(&text, |c| c.set_text(&text)) {
+                    let note = tr!(
+                        "The file could not be copied, so the text of the report was: without older logs. “Save ZIP…” has everything."
+                    );
+                    self.toast("info", note, None);
+                }
+            }
+        }
+    }
+}
+
+fn choose_place(parts: usize) {
+    if parts == 0 {
+        return;
+    }
+    let task = async {
+        let file = rfd::AsyncFileDialog::new()
+            .set_title(tr!("Save the report"))
+            .set_file_name(report::name())
+            .add_filter("ZIP", &["zip"])
+            .save_file()
+            .await;
+        if let Some(file) = file {
+            with(|g| g.save_report(with_ending(file.path())));
+        }
+    };
+    if let Err(e) = slint::spawn_local(task) {
+        tracing::warn!(error = %e, "no file dialog");
+    }
+}
+
+/// Some systems leave the ending to the application. A file that is there already was not in
+/// the question of the system, so it stays.
+fn with_ending(path: &Path) -> PathBuf {
+    let whole = path.with_added_extension("zip");
+    let has = path
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("zip"));
+    if has || whole.exists() {
+        path.to_path_buf()
+    } else {
+        whole
     }
 }
 
@@ -170,7 +233,12 @@ pub fn connect(ui: &MainWindow) {
     });
     r.on_prepare(|| with(Gui::prepare_report));
     r.on_show(|name| with(|g| g.preview_report(&name)));
-    r.on_save(|| with(Gui::save_report));
+    r.on_save(|| {
+        // The dialog must not hold the application.
+        let mut parts = 0;
+        with(|g| parts = g.reporting.parts.len());
+        choose_place(parts);
+    });
     r.on_reveal(|| {
         with(|g| {
             if let Some(path) = &g.reporting.saved {
@@ -178,13 +246,7 @@ pub fn connect(ui: &MainWindow) {
             }
         });
     });
-    r.on_copy(|| {
-        with(|g| {
-            if let Some(path) = g.reporting.saved.clone() {
-                g.copied(&[path], super::pair::Copied::File, None);
-            }
-        });
-    });
+    r.on_copy(|| with(Gui::copy_report));
 }
 
 #[cfg(test)]
@@ -198,6 +260,19 @@ mod tests {
         assert_eq!(lines.len(), 5);
         let joined: String = lines[2..].iter().map(SharedString::as_str).collect();
         assert_eq!(joined, long);
+    }
+
+    #[test]
+    fn a_report_is_always_a_zip() {
+        let dir = tempfile::tempdir().unwrap();
+        let of = |name: &str| {
+            let path = with_ending(&dir.path().join(name));
+            path.file_name().unwrap().to_str().unwrap().to_owned()
+        };
+        assert_eq!((of("a.zip"), of("a.ZIP")), ("a.zip".into(), "a.ZIP".into()));
+        assert_eq!((of("a"), of("a.b")), ("a.zip".into(), "a.b.zip".into()));
+        std::fs::write(dir.path().join("a.zip"), "x").unwrap();
+        assert_eq!(of("a"), "a");
     }
 
     #[test]

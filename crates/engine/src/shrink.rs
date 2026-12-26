@@ -133,7 +133,7 @@ impl Engine {
             })
     }
 
-    fn card(&self, id: &str) -> Option<ClipRecord> {
+    pub(crate) fn card(&self, id: &str) -> Option<ClipRecord> {
         let mut clips = self.status.clips.iter();
         clips.find(|c| c.file(id).is_some()).cloned()
     }

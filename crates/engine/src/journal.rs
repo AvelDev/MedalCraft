@@ -61,6 +61,10 @@ pub(crate) fn command(c: &Command) -> String {
         Command::DeleteAlbum(_) => "delete album".into(),
         Command::ImportClips(files) => format!("import {} files", files.len()),
         Command::SaveCopy { id, .. } => clip("save copy of", id),
+        Command::Overwrite(files) => {
+            let ids: Vec<String> = files.iter().map(|(id, _)| id.clone()).collect();
+            format!("overwrite {}", clips(&ids))
+        }
         Command::PrepareFile(id) => clip("prepare file of", id),
         Command::PrepareBoth { id, megabytes } => {
             format!("{}{}", clip("prepare both files of", id), limit(*megabytes))

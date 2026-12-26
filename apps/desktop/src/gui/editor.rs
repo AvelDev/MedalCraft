@@ -407,7 +407,9 @@ impl Gui {
         };
         let e = self.ui.global::<Edit>();
         e.set_point(lang::point().into());
-        e.set_dirty(live != editing.saved || self.parts_differ());
+        let dirty = live != editing.saved || self.parts_differ();
+        e.set_dirty(dirty);
+        self.show_save(&live, editing.duration_ms, dirty);
         e.set_can_undo(editing.at > 0);
         e.set_can_redo(editing.at + 1 < editing.history.len());
         let mut summary = tr!(
@@ -438,7 +440,7 @@ impl Gui {
         card.is_some_and(|card| !pair::in_step(&card))
     }
 
-    fn commit_edit(&mut self) {
+    pub(super) fn commit_edit(&mut self) {
         if let Some(live) = self.live() {
             self.commit(live);
         }
@@ -658,7 +660,8 @@ impl Gui {
         (!edit.is_noop(editing.duration_ms)).then(|| edit.clone())
     }
 
-    /// save | copy | share
+    /// copy = a new clip. The others keep the changes next to the original, as the finished file
+    /// of the clip: save, and share, which also copies that file.
     pub(super) fn finish_edit(&mut self, how: &str) {
         self.commit_edit();
         let Some(live) = self.live() else { return };
@@ -750,6 +753,7 @@ pub fn connect(ui: &MainWindow) {
             }
         });
     });
+    e.on_choose_save(|overwrite| with(|g| g.choose_save(overwrite)));
     e.on_undo(|| with(|g| g.travel_edits(-1)));
     e.on_redo(|| with(|g| g.travel_edits(1)));
     e.on_last(|n| {
@@ -795,7 +799,11 @@ pub fn connect(ui: &MainWindow) {
     e.on_finish(|how| {
         with(|g| {
             // A new clip leaves the open one as it was.
-            g.finish_edit(&how);
+            if how == "chosen" {
+                g.save_chosen();
+            } else {
+                g.finish_edit(&how);
+            }
             if how != "copy" {
                 g.refresh_library();
             }

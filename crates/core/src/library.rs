@@ -214,6 +214,37 @@ pub fn join_pairs(records: Vec<ClipRecord>) -> Vec<ClipRecord> {
 /// another one.
 pub type FileStamp = (Option<std::time::SystemTime>, u64);
 
+/// An edited version of a clip that is to take the place of its file.
+#[derive(Clone, Debug)]
+pub struct Remade {
+    pub id: String,
+    /// The new file, checked, with what it holds.
+    pub clip: Clip,
+    /// What was done to the old one.
+    pub edit: ClipEdit,
+    /// The old one as it was when the work began.
+    pub was: FileStamp,
+}
+
+/// `Pair::offset_ms` after these edits became the files themselves; `None` = that file stays as
+/// it is. No answer when the pictures would not match any more: another speed, or a game that
+/// begins later than its second picture.
+pub fn offset_after(
+    offset_ms: u64,
+    game: Option<&ClipEdit>,
+    second: Option<&ClipEdit>,
+) -> Option<u64> {
+    // About one picture; rounding must not refuse anything.
+    const NEAR: u64 = 50;
+    let place = |e: Option<&ClipEdit>| e.map_or((0, 100), |e| (e.start_ms, e.speed));
+    let ((game, speed), (second, same)) = (place(game), place(second));
+    let begins = offset_ms + second;
+    if speed != same || begins + NEAR < game {
+        return None;
+    }
+    Some(begins.saturating_sub(game) * 100 / u64::from(speed.max(1)))
+}
+
 /// One metadata change. For two files recorded together, favourites and albums change in both;
 /// the rest belongs to one file.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -280,6 +311,15 @@ pub trait ClipLibrary: Send + Sync {
     /// is not smaller.
     async fn replace(&self, id: &str, made: &Path, was: FileStamp) -> Result<()>;
 
+    /// Work file for an edited version of the clip, on the same disk.
+    fn remade_path(&self, id: &str) -> PathBuf;
+    /// Put edited versions in the place of their originals, all of them or none: one file, or
+    /// both files of a clip. The old files go to the trash as clips of their own. The name, the
+    /// date, albums and favourites stay, the marks move with the picture, and the edit, the
+    /// draft and the uploaded copy are forgotten. After an error everything is as it was,
+    /// together with the new files, so it can be tried again.
+    async fn overwrite(&self, files: &[Remade]) -> Result<Vec<ClipRecord>>;
+
     async fn trash(&self, id: &str) -> Result<()>;
     /// Newest deletion first.
     async fn trashed(&self) -> Result<Vec<ClipRecord>>;
@@ -297,6 +337,29 @@ pub trait ClipLibrary: Send + Sync {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn two_pictures_match_after_their_edits_are_made() {
+        let edit = |start_ms, speed| ClipEdit {
+            start_ms,
+            speed,
+            ..ClipEdit::whole(30_000)
+        };
+        let of = |offset, game: Option<ClipEdit>, second: Option<ClipEdit>| {
+            offset_after(offset, game.as_ref(), second.as_ref())
+        };
+        assert_eq!(of(2_000, None, None), Some(2_000));
+        assert_eq!(of(2_000, Some(edit(500, 100)), None), Some(1_500));
+        assert_eq!(of(2_000, None, Some(edit(500, 100))), Some(2_500));
+        // The same moment in both, also at another speed.
+        let both = (Some(edit(5_000, 200)), Some(edit(3_000, 200)));
+        assert_eq!(of(2_000, both.0, both.1), Some(0));
+        let early = (Some(edit(500, 50)), Some(edit(0, 50)));
+        assert_eq!(of(2_000, early.0, early.1), Some(3_000));
+        assert_eq!(of(0, Some(edit(30, 100)), None), Some(0), "one picture");
+        assert_eq!(of(0, Some(edit(4_000, 100)), None), None);
+        assert_eq!(of(0, None, Some(edit(0, 200))), None);
+    }
 
     #[test]
     fn two_files_recorded_together_are_one_clip() {

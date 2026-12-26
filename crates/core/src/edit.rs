@@ -439,6 +439,17 @@ pub trait ClipEditor: Send + Sync {
         cancel: CancellationToken,
     ) -> Result<()>;
 
+    /// Like `render`, for a file that is to take the place of its source: the result has been
+    /// read back to its end, and its length and tracks are what they should be.
+    async fn remake(
+        &self,
+        source: PathBuf,
+        edit: ClipEdit,
+        destination: PathBuf,
+        progress: RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<Clip>;
+
     /// Saves one picture as PNG, as it looks in the finished clip. `at_ms` is a time in the
     /// source.
     async fn frame(

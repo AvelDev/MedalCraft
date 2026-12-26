@@ -67,13 +67,13 @@ export struct ReportFile {
 // The file about a problem; the user gives it away by hand.
 export global Report {
     in-out property <string> said;
-    // idle | working | ready | saved
+    // idle | working | ready
     in property <string> state: "idle";
     in property <[ReportFile]> files;
     // File with its text on the screen; empty = none
     in-out property <string> shown;
     in property <[string]> lines;
-    // Name of the saved file
+    // Name of the file saved in the chosen place; empty = not saved
     in property <string> file;
     callback open();
     callback edited();
@@ -199,11 +199,13 @@ export global App {
     in property <int> unread;
     in-out property <bool> fullscreen;
 
-    // "" | rename | albums | new-album | purge | empty-trash | delete-album | delete-account | remove-friend | block | cleanup | tray | copy-sound | fit
+    // "" | rename | albums | new-album | purge | empty-trash | delete-album | delete-account | remove-friend | block | cleanup | tray | copy-sound | fit | gif | overwrite
     in-out property <string> dialog;
     in-out property <string> dialog-text;
     in property <string> dialog-subject;
     in property <[CheckItem]> dialog-albums;
+    // Do not ask again
+    in-out property <bool> dialog-mute;
 
     callback go(string);
     callback back();
@@ -385,6 +387,8 @@ export global Player {
     in property <image> frame;
     in property <bool> has-frame;
     in property <string> error;
+    // The file is being exchanged for its edited version.
+    in property <bool> overwriting;
     in property <bool> playing;
     in property <float> position;
     in property <float> duration;
@@ -476,7 +480,11 @@ export global Edit {
     // Volume in percent for the marked place.
     callback add-part(float);
     callback remove-part();
-    // save | copy | share
+    // Saving replaces the clip instead of making another one.
+    in property <bool> overwrites;
+    in property <bool> can-save: true;
+    callback choose-save(bool);
+    // chosen | copy | share
     callback finish(string);
 }
 
@@ -544,11 +552,22 @@ export global Form {
     // The least that is kept in the memory; 0 = as long as the clip
     in-out property <int> kept: 2;
     in property <[string]> kept-model;
-    // Length of a clip; the last one = `clip-minutes` and `clip-seconds`
-    in-out property <int> clip: 1;
-    in property <[string]> clips;
+    // The rarely needed choices of the recording are open.
+    in-out property <bool> more;
+    // Length of a clip: these two texts. The rest follows them.
     in-out property <string> clip-minutes;
     in-out property <string> clip-seconds;
+    // Which of the offered ones it is; -1 = none
+    in-out property <int> clip: 1;
+    in property <[string]> clips;
+    in property <int> clip-length: 30;
+    in property <string> clip-text;
+    // Place on the slider
+    in-out property <float> clip-stop;
+    in property <float> last-stop: 1;
+    callback pick-length(int);
+    callback slide-length(float);
+    callback step-length(bool);
     in property <string> clip-error;
     in property <string> memory-note;
     in property <bool> memory-warns;
@@ -639,6 +658,7 @@ export global Form {
     in-out property <bool> community: true;
     // 0 tray, 1 quit
     in-out property <int> on-close;
+    in-out property <bool> confirm-overwrite: true;
     // Kept by the system, not in the settings file.
     in-out property <bool> autostart;
     in property <bool> autostart-ready;

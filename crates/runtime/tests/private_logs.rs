@@ -345,6 +345,9 @@ async fn nothing_private_reaches_the_logs_and_the_report() {
     .await
     .unwrap();
     let file = report::save(&config_path, &parts).unwrap();
+    // The chosen place may have a name; the log must not tell it.
+    let chosen = home.join("mój raport.zip");
+    report::save_to(&chosen, &parts).unwrap();
     medalcraft_logs::finish();
 
     let words = forbidden(&home);
@@ -358,10 +361,19 @@ async fn nothing_private_reaches_the_logs_and_the_report() {
         check(&part.name, &part.name, &words);
         check(&part.name, &part.text, &words);
     }
+    check("the text", &report::as_text(&parts), &words);
+    assert!(
+        parts[0].text.starts_with("Nie działa plik"),
+        "the description is a file"
+    );
     assert!(!file.file_name().unwrap().to_string_lossy().contains(MARK));
     // Names in the ZIP are not packed.
     let packed = String::from_utf8_lossy(&fs::read(&file).unwrap()).into_owned();
     assert!(!packed.contains(MARK) && !packed.contains("Klipy"));
+    for name in names {
+        assert_eq!(packed.matches(name).count(), 2, "{name}");
+    }
+    assert_eq!(fs::read(&chosen).unwrap()[..4], *b"PK\x03\x04");
     let mut all = String::new();
     for entry in fs::read_dir(&folder).unwrap().flatten() {
         if entry.path().extension().is_some_and(|e| e == "log") {

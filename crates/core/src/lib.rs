@@ -12,6 +12,7 @@ pub mod error;
 pub mod hold;
 pub mod hotkey;
 pub mod label;
+pub mod length;
 pub mod library;
 pub mod look;
 pub mod media;

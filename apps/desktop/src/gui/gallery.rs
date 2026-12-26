@@ -462,7 +462,24 @@ impl Gallery<'_> {
             edit.set_selected(if tool == "text" { 0 } else { -1 });
             self.show(&format!("editor-{tool}"));
         }
+        edit.set_overwrites(true);
+        self.show("editor-overwrite");
+        edit.set_overwrites(false);
         edit.set_open(false);
+        let player = ui.global::<crate::gui::Player>();
+        player.set_overwriting(true);
+        let clip = player.get_clip();
+        player.set_clip(ClipItem {
+            progress: 0.42,
+            ..clip.clone()
+        });
+        self.show("editor-working");
+        app.set_view("clip".into());
+        player.set_has_frame(false);
+        self.show("player-working");
+        player.set_has_frame(true);
+        player.set_clip(clip);
+        player.set_overwriting(false);
     }
 
     fn settings(&self) {
@@ -471,7 +488,7 @@ impl Gallery<'_> {
         app.set_view("settings".into());
         form.set_encoders(strings(&[tr!("Automatic"), "NVIDIA NVENC"]));
         form.set_displays(strings(&["DISPLAY1 (2560×1440)"]));
-        form.set_clips(strings(&["15 s", "30 s", "1 min", tr!("size" => "Custom")]));
+        super::length::show(ui, 90, 120);
         form.set_kept_model(strings(&["30 s", "1 min", "2 min"]));
         form.set_limits(strings(&["10 GB", "100 GB"]));
         form.set_trash_days_model(strings(&["7", "30"]));
@@ -594,6 +611,13 @@ impl Gallery<'_> {
         report.set_lines(strings(&["Windows 11", "", "GPU: test"]));
         self.show("settings-help-preview");
         report.set_shown("".into());
+        report.set_file("MedalCraft-raport-2026-12-24-1530.zip".into());
+        self.show("settings-help-saved");
+        report.set_file("".into());
+        form.set_more(true);
+        super::length::show(ui, 600, 0);
+        form.set_section("record".into());
+        self.show("settings-record-more");
         self.size(800);
         if self.wants("menu-select") {
             form.set_section("app".into());
@@ -739,6 +763,19 @@ impl Gallery<'_> {
                 app.set_dialog("".into());
                 self.o.press_nothing();
             }
+        }
+        if self.wants("dialog-overwrite") {
+            let text = [
+                tr!("The edited version takes the place of this clip."),
+                tr!(
+                    "The old version goes to the trash. You can restore it until you empty the trash."
+                ),
+            ];
+            app.set_dialog_subject(text.join(" ").into());
+            app.set_dialog("overwrite".into());
+            self.show("dialog-overwrite");
+            app.set_dialog("".into());
+            self.o.press_nothing();
         }
     }
 

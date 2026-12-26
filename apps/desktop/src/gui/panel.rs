@@ -8,6 +8,7 @@ use crate::form;
 use medalcraft_core::{
     config::{GameAudio, SecondChoice, SecondGame, SecondSource, Settings, VoiceAudio, plain_name},
     hotkey::HotkeyAction,
+    length::OFFERED,
     memory,
     video::Screens,
 };
@@ -104,7 +105,7 @@ fn values(s: &Settings, game: Option<&str>) -> Values {
     let f = form::from_settings(s, &[], usize::MAX);
     let clip = s.clips.clip_seconds;
     Values {
-        length: place(&with_own(&form::CLIPS, clip), clip),
+        length: place(&with_own(&OFFERED, clip), clip),
         resolution: f.resolution,
         rate: place(&with_own(&RATES, s.capture.fps), s.capture.fps),
         bitrate: f.bitrate_mbps,
@@ -157,7 +158,7 @@ fn changed(old: &Settings, what: &str, v: &Values, around: &Around) -> Settings 
     let at = |list: &[u32], i: i32| usize::try_from(i).ok().and_then(|i| list.get(i).copied());
     match what {
         "length" => {
-            let list = with_own(&form::CLIPS, old.clips.clip_seconds);
+            let list = with_own(&OFFERED, old.clips.clip_seconds);
             s.clips.clip_seconds = at(&list, v.length).unwrap_or(old.clips.clip_seconds);
         }
         "resolution" => {
@@ -257,7 +258,7 @@ fn show_state(q: &Quick, s: &EngineStatus) {
 }
 
 fn show_values(q: &Quick, s: &Settings, game: Option<&str>) {
-    let lengths = with_own(&form::CLIPS, s.clips.clip_seconds);
+    let lengths = with_own(&OFFERED, s.clips.clip_seconds);
     let lengths = lengths.iter().map(|l| text::length(*l).into());
     q.set_lengths(model(lengths.collect()));
     let rates = with_own(&RATES, s.capture.fps);
@@ -519,7 +520,7 @@ impl Gui {
         if new == self.settings {
             return Ok(String::new());
         }
-        if let Some(text) = super::length::too_much(&new, &self.settings, self.memory) {
+        if let Some(text) = super::length::refused(&new, &self.settings, self.memory) {
             return Err(text);
         }
         let failed = |e: medalcraft_core::Error| {

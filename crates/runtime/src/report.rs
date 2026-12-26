@@ -11,7 +11,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-pub use medalcraft_logs::report::Part;
+pub use medalcraft_logs::report::{Part, as_text, name, save_to};
 
 const UNKNOWN: &str = "nieznane";
 /// Characters of the description.

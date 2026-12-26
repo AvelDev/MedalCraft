@@ -132,10 +132,10 @@ pub fn in_step(card: &ClipRecord) -> bool {
 
 /// The other file of a pair.
 pub struct Other {
-    clip: ClipRecord,
-    offset_ms: u64,
+    pub clip: ClipRecord,
+    pub offset_ms: u64,
     /// It is the one with the second screen.
-    is_second: bool,
+    pub is_second: bool,
 }
 
 impl Other {

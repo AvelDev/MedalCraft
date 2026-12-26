@@ -403,8 +403,8 @@ mod tests {
         s.capture.bitrate = 400_000;
         s.audio.bitrate = 32_000;
         s.audio.programs.separate = false;
-        s.clips.clip_seconds = memory::LONGEST_CLIP;
-        let length = Duration::from_secs(memory::LONGEST_CLIP.into());
+        s.clips.clip_seconds = 20 * 60;
+        let length = Duration::from_secs(20 * 60);
         let limits = memory::budget(&s, Some(16 << 30));
         let mut b = buffer(length.as_secs(), limits.game as usize);
         // The most that the encoder may give out, for longer than the clip.

@@ -314,7 +314,9 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                 | EngineEvent::LinkReady { .. }
                 | EngineEvent::MarkAdded { .. }
                 | EngineEvent::NothingToMark
-                | EngineEvent::OverlayAsked => {}
+                | EngineEvent::OverlayAsked
+                | EngineEvent::Overwritten { .. }
+                | EngineEvent::OverwriteFailed { .. } => {}
             }
         }
     });

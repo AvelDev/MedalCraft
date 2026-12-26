@@ -6,7 +6,7 @@ use medalcraft_core::config::{
     Trigger, VoiceAudio,
 };
 use medalcraft_core::hotkey::HotkeyAction;
-use medalcraft_core::memory::{self, LONGEST_CLIP, SHORTEST_CLIP};
+use medalcraft_core::{length, memory};
 use std::path::PathBuf;
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -25,8 +25,6 @@ pub struct FormValues {
     pub draw_cursor: bool,
     /// Place in `KEPT`; the one after them is the file's value.
     pub kept: i32,
-    /// Place in `CLIPS`; the one after them means the two texts.
-    pub clip: i32,
     pub clip_minutes: String,
     pub clip_seconds: String,
     pub hotkey: String,
@@ -76,6 +74,7 @@ pub struct FormValues {
     pub project: String,
     pub community_preview: bool,
     pub on_close: i32,
+    pub confirm_overwrite: bool,
     pub save_sound: bool,
     pub save_sound_volume: i32,
     pub overlay: bool,
@@ -98,8 +97,6 @@ const SAVED_SCREENS: [SaveScreens; 3] = [SaveScreens::Both, SaveScreens::Game, S
 /// value from the file.
 pub const LIMITS: [u32; 8] = [0, 10, 20, 50, 100, 200, 500, 1000];
 pub const TRASH_DAYS: [u32; 5] = [1, 7, 14, 30, 90];
-/// Offered lengths of a clip, in seconds.
-pub const CLIPS: [u32; 6] = [15, 30, 60, 120, 300, 600];
 /// Actions whose keys can be pressed or held in the form.
 pub const HOLDS: [HotkeyAction; 7] = [
     HotkeyAction::SaveClip,
@@ -191,29 +188,6 @@ pub fn size_at(index: i32, own: &str) -> Option<u32> {
 /// Refused when the settings are saved.
 pub const NO_LENGTH: u32 = u32::MAX;
 
-/// Minutes and seconds for the two fields.
-pub fn length_texts(seconds: u32) -> (String, String) {
-    ((seconds / 60).to_string(), (seconds % 60).to_string())
-}
-
-/// A length written by hand, where one of the fields may stay empty. An unusual value that is
-/// already in the settings, `now`, stays correct.
-pub fn own_length(minutes: &str, seconds: &str, now: u32) -> Option<u32> {
-    let (minutes, seconds) = (minutes.trim(), seconds.trim());
-    if minutes.is_empty() && seconds.is_empty() {
-        return None;
-    }
-    let number = |text: &str| match text {
-        "" => Some(0),
-        _ if text.bytes().all(|b| b.is_ascii_digit()) => text.parse::<u32>().ok(),
-        _ => None,
-    };
-    let all = number(minutes)?
-        .checked_mul(60)?
-        .checked_add(number(seconds)?)?;
-    ((SHORTEST_CLIP..=LONGEST_CLIP).contains(&all) || all == now).then_some(all)
-}
-
 /// What the settings do about the conversation. The one that decides by itself has no place
 /// in the form, so it is shown as what it decides.
 fn voice(s: &AudioSettings) -> i32 {
@@ -258,7 +232,7 @@ pub fn from_settings(
     };
     let (copy_size, copy_own) = s.sizes.copy_mb.map_or((-1, String::new()), size_place);
     let (shrink_size, shrink_own) = size_place(s.sizes.shrink_mb);
-    let (clip_minutes, clip_seconds) = length_texts(s.clips.clip_seconds);
+    let (clip_minutes, clip_seconds) = length::texts(s.clips.clip_seconds);
     FormValues {
         trigger: index_of(
             &[Trigger::Games, Trigger::Always, Trigger::Manual],
@@ -286,7 +260,6 @@ pub fn from_settings(
         allow_software: c.allow_software_fallback,
         draw_cursor: c.draw_cursor,
         kept: offered(&KEPT, s.replay.duration_seconds),
-        clip: offered(&CLIPS, s.clips.clip_seconds),
         clip_minutes,
         clip_seconds,
         hotkey: s.clips.hotkey.clone(),
@@ -338,6 +311,7 @@ pub fn from_settings(
         project: s.community.project.clone(),
         community_preview: s.ui.community_preview,
         on_close: index_of(&CLOSE_ACTIONS, &s.ui.on_close),
+        confirm_overwrite: s.ui.confirm_overwrite,
         save_sound: s.ui.save_sound,
         save_sound_volume: s.ui.save_sound_volume.into(),
         overlay: s.ui.overlay,
@@ -393,10 +367,7 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.capture.allow_software_fallback = f.allow_software;
     s.capture.draw_cursor = f.draw_cursor;
     s.replay.duration_seconds = pick(&KEPT, f.kept, s.replay.duration_seconds);
-    s.clips.clip_seconds = usize::try_from(f.clip)
-        .ok()
-        .and_then(|i| CLIPS.get(i).copied())
-        .or_else(|| own_length(&f.clip_minutes, &f.clip_seconds, s.clips.clip_seconds))
+    s.clips.clip_seconds = length::written(&f.clip_minutes, &f.clip_seconds, s.clips.clip_seconds)
         .unwrap_or(NO_LENGTH);
     s.clips.hotkey = f.hotkey.trim().to_owned();
     s.hotkeys.recording = f.recording_hotkey.trim().to_owned();
@@ -462,6 +433,7 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.community.project = f.project.trim().to_owned();
     s.ui.community_preview = f.community_preview;
     s.ui.on_close = pick(&CLOSE_ACTIONS, f.on_close, CloseAction::Tray);
+    s.ui.confirm_overwrite = f.confirm_overwrite;
     s.ui.save_sound = f.save_sound;
     s.ui.save_sound_volume = f.save_sound_volume.clamp(0, 100) as u8;
     s.ui.overlay = f.overlay;
@@ -513,6 +485,7 @@ mod tests {
         s.ui.community_preview = false;
         s.ffmpeg.path = "C:/narzędzia/ffmpeg.exe".into();
         s.ui.on_close = CloseAction::Quit;
+        s.ui.confirm_overwrite = false;
         s.ui.save_sound = false;
         s.ui.save_sound_volume = 35;
         s.ui.overlay = false;
@@ -595,10 +568,11 @@ mod tests {
     }
 
     #[test]
-    fn a_length_is_offered_or_written_by_hand() {
+    fn a_length_is_what_the_two_fields_say() {
         let mut s = Settings::default();
         let f = from_settings(&s, &[], 1);
-        assert_eq!((f.clip, f.kept), (1, 2), "30 seconds of the 2 minutes");
+        let texts = (&*f.clip_minutes, &*f.clip_seconds, f.kept);
+        assert_eq!(texts, ("0", "30", 2), "30 seconds of the 2 minutes");
         // Whatever is in the file stays, also when it is more than the form allows.
         for (clip, kept) in [(47, 90), (1, 0), (3600, 3600), (90, 7)] {
             (s.clips.clip_seconds, s.replay.duration_seconds) = (clip, kept);
@@ -608,7 +582,6 @@ mod tests {
             s.second.max_bytes = 20 << 20;
             s.second.bitrate = 5_500_000;
             let f = from_settings(&s, &[], 1);
-            assert_eq!(f.clip, CLIPS.len() as i32);
             assert_eq!(to_settings(&s, &f, &[]), s);
         }
         let mut f = from_settings(&s, &[], 1);
@@ -622,24 +595,6 @@ mod tests {
         assert_ne!(long.replay.max_bytes, 20 << 20, "the limit gave way");
         assert_eq!(write("0", "20").replay.max_bytes, 20 << 20);
         assert!(write("", "").validate().is_err(), "nothing takes its place");
-
-        let of = |minutes, seconds| own_length(minutes, seconds, 30);
-        assert_eq!(of("2", ""), Some(120));
-        assert_eq!((of("", "45"), of(" 0 ", "90")), (Some(45), Some(90)));
-        assert_eq!((of("0", "5"), of("20", "0")), (Some(5), Some(1200)));
-        for (minutes, seconds) in [
-            ("", ""),
-            ("0", "4"),
-            ("20", "1"),
-            ("-1", "90"),
-            ("+1", "0"),
-            ("1.5", ""),
-            ("1", "x"),
-            ("99999999999", "0"),
-            ("4294967295", "0"),
-        ] {
-            assert_eq!(of(minutes, seconds), None, "{minutes}:{seconds}");
-        }
     }
 
     #[test]

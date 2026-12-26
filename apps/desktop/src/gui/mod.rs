@@ -25,6 +25,7 @@ mod news;
 #[cfg(test)]
 mod offscreen;
 mod overlay;
+mod overwrite;
 mod pair;
 mod panel;
 mod player;
@@ -181,6 +182,11 @@ impl Thumbnails {
         let image = hit.1.clone();
         ready.push_back(hit);
         Some(image)
+    }
+
+    /// The file has another picture now.
+    fn forget(&self, path: &Path) {
+        self.ready.borrow_mut().retain(|(p, _)| p != path);
     }
 
     fn keep(&self, path: PathBuf, image: Image) {
@@ -368,6 +374,8 @@ struct Gui {
     at: usize,
     viewer: Viewer,
     editing: Option<Editing>,
+    /// Files that the engine exchanges for their edited versions now.
+    overwriting: Vec<String>,
     lanes: lanes::Lanes,
     community: demo::Community,
     account: account::Session,
@@ -1046,7 +1054,8 @@ impl Gui {
         }
         let mut cards = self.status.clips.iter();
         let Some(card) = cards.find(|c| c.file(&place.clip).is_some()).cloned() else {
-            if self.status.library_ready {
+            // A new version can have another id; the engine tells it in a moment.
+            if self.status.library_ready && !self.overwriting.contains(&place.clip) {
                 self.viewer.close();
                 self.editing = None;
                 self.history.retain(|p| p.clip != place.clip);
@@ -1208,7 +1217,10 @@ impl Gui {
         app.set_can_forward(self.at + 1 < self.history.len());
         let edit = self.ui.global::<Edit>();
         edit.set_open(false);
+        self.show_overwriting();
         match place.view.as_str() {
+            // The file is not touched before the work ends; then this comes again.
+            "clip" | "editor" if self.is_overwritten(&place.clip) => self.reset_stage(),
             "clip" => self.open_player(&place.clip),
             "friends" => self.load_friends(),
             "news" => self.read_news(),
@@ -1508,6 +1520,8 @@ impl Gui {
                 self.toast("ok", &text, None);
                 self.notice("ok", &text, &c.id);
             }
+            EngineEvent::Overwritten { ids, clips } => self.overwritten(&ids, &clips),
+            EngineEvent::OverwriteFailed { ids, why } => self.not_overwritten(&ids, why.as_deref()),
             EngineEvent::FileReady {
                 clip_id,
                 path,
@@ -1680,21 +1694,30 @@ impl Gui {
     /// The clipboard object stays alive: on Linux it serves the copied data.
     /// Trials must not take the clipboard from the person at the computer: with
     /// `MEDALCRAFT_TEST_CLIPBOARD` they write `what` to that file instead.
+    fn put_on_clipboard(
+        &mut self,
+        what: &str,
+        f: impl FnOnce(&mut arboard::Clipboard) -> Result<(), arboard::Error>,
+    ) -> Result<(), String> {
+        if let Some(file) = std::env::var_os("MEDALCRAFT_TEST_CLIPBOARD") {
+            return std::fs::write(file, what).map_err(|e| e.to_string());
+        }
+        if self.clipboard.is_none() {
+            self.clipboard = arboard::Clipboard::new().ok();
+        }
+        match &mut self.clipboard {
+            Some(c) => f(c).map_err(|e| e.to_string()),
+            None => Err(tr!("the clipboard is unavailable").into()),
+        }
+    }
+
+    /// Tells the user when it does not work.
     fn clipboard(
         &mut self,
         what: &str,
         f: impl FnOnce(&mut arboard::Clipboard) -> Result<(), arboard::Error>,
     ) -> bool {
-        if let Some(file) = std::env::var_os("MEDALCRAFT_TEST_CLIPBOARD") {
-            return std::fs::write(file, what).is_ok();
-        }
-        if self.clipboard.is_none() {
-            self.clipboard = arboard::Clipboard::new().ok();
-        }
-        let result = match &mut self.clipboard {
-            Some(c) => f(c).map_err(|e| e.to_string()),
-            None => Err(tr!("the clipboard is unavailable").into()),
-        };
+        let result = self.put_on_clipboard(what, f);
         if let Err(e) = &result {
             self.toast("error", &tr!("Not copied: {why}", why = e), None);
         }
@@ -2052,6 +2075,14 @@ impl Gui {
                 }
             }
             "fit" => self.accept_size(),
+            "overwrite" => {
+                if app.get_dialog_mute() {
+                    self.save_ui(|ui| ui.confirm_overwrite = false);
+                }
+                if subject.first() == self.editing_id().as_ref() {
+                    self.overwrite();
+                }
+            }
             _ => {}
         }
     }
@@ -2198,7 +2229,7 @@ impl Gui {
                 "f" => self.ui.invoke_focus_search(),
                 "z" if editing && !shift => self.travel_edits(-1),
                 "y" | "z" if editing => self.travel_edits(1),
-                "s" if editing => self.finish_edit("save"),
+                "s" if editing => self.save_chosen(),
                 // The picture that is on the screen; a card means both.
                 "c" if editing => self.finish_edit("share"),
                 "c" if opened => self.share_file(&place.clip),
@@ -2732,6 +2763,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         at: 0,
         viewer,
         editing: None,
+        overwriting: Vec::new(),
         lanes: lanes::Lanes::default(),
         later: HashSet::new(),
         toasts,
