@@ -138,16 +138,19 @@ pub enum HotkeyAction {
     SaveGame,
     /// A clip of the second picture alone.
     SaveSecond,
+    /// Show or close the quick settings above the game.
+    Overlay,
 }
 
 impl HotkeyAction {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::SaveClip,
         Self::ToggleRecording,
         Self::TakeScreenshot,
         Self::AddMark,
         Self::SaveGame,
         Self::SaveSecond,
+        Self::Overlay,
     ];
 }
 

@@ -11,6 +11,7 @@ pub mod hotkeys;
 pub mod icon;
 pub mod instance;
 pub mod overlay;
+pub mod panel;
 pub mod processes;
 mod programs;
 pub mod stores;

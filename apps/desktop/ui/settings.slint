@@ -877,6 +877,17 @@ export component SettingsView inherits Rectangle {
                     }
                 }
                 Row {
+                    title: @tr("Quick settings over the game");
+                    text: Form.keys-by == "nobody" ? Form.overlay-command : @tr("Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window.");
+                    Keys {
+                        label: @tr("Shortcut for the quick settings over the game");
+                        optional: true;
+                        assigned: Form.overlay-key;
+                        command: Form.overlay-command;
+                        value <=> Form.overlay-hotkey;
+                    }
+                }
+                Row {
                     title: @tr("Clip length");
                     text: @tr("“Save clip” saves this much of what has just happened.");
                     LengthSelect { }

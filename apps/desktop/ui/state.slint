@@ -540,6 +540,7 @@ export global Form {
     in-out property <string> mark-hotkey;
     in-out property <string> game-only-hotkey;
     in-out property <string> second-only-hotkey;
+    in-out property <string> overlay-hotkey;
     // Who decides about the keys: application | asked | desktop | nobody
     in property <string> keys-by: "application";
     // Why some of them do not work, for keys of the application
@@ -554,6 +555,7 @@ export global Form {
     in property <string> mark-key;
     in property <string> game-only-key;
     in property <string> second-only-key;
+    in property <string> overlay-key;
     // For keys of the desktop: clip | recording | screenshot | mark
     in property <string> clip-command;
     in property <string> recording-command;
@@ -561,6 +563,7 @@ export global Form {
     in property <string> mark-command;
     in property <string> game-only-command;
     in property <string> second-only-command;
+    in property <string> overlay-command;
     callback copy-text(string);
     // Size of copied files: 0 ask, 1 no limit, 2–5 offered sizes, 6 = `copy-own`
     in-out property <int> copy-size;

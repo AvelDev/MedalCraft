@@ -385,6 +385,15 @@ impl Gui {
         }
     }
 
+    /// The same for a window with icons.
+    pub(super) fn paint_icons(&self, to: &Icons) {
+        if let Some((skin, _)) = &*self.looks.shown.borrow()
+            && skin.icons != Skin::default().icons
+        {
+            icons::choose(to, skin.icons);
+        }
+    }
+
     pub(super) fn load_look(&self) {
         *self.looks.draft.borrow_mut() = self.settings.look.clone();
         self.show_look();

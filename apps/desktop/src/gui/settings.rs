@@ -151,20 +151,29 @@ impl Gui {
         f.set_mark_key(key(HotkeyAction::AddMark).into());
         f.set_game_only_key(key(HotkeyAction::SaveGame).into());
         f.set_second_only_key(key(HotkeyAction::SaveSecond).into());
+        f.set_overlay_key(key(HotkeyAction::Overlay).into());
     }
 
     fn show_commands(&self) {
         let f = self.ui.global::<Form>();
         let own = settings_io::profile(&self.config_path).is_some();
         let config = own.then_some(self.config_path.as_path());
-        let [clip, recording, screenshot, mark, game_only, second_only] =
-            crate::COMMANDS.map(|(_, name)| command(&program(), config, name).into());
+        let [
+            clip,
+            recording,
+            screenshot,
+            mark,
+            game_only,
+            second_only,
+            overlay,
+        ] = crate::COMMANDS.map(|(_, name)| command(&program(), config, name).into());
         f.set_clip_command(clip);
         f.set_recording_command(recording);
         f.set_screenshot_command(screenshot);
         f.set_mark_command(mark);
         f.set_game_only_command(game_only);
         f.set_second_only_command(second_only);
+        f.set_overlay_command(overlay);
     }
 
     fn copy_command(&mut self, text: &str) {
@@ -199,6 +208,7 @@ impl Gui {
         f.set_mark_hotkey(v.mark_hotkey.into());
         f.set_game_only_hotkey(v.game_only_hotkey.into());
         f.set_second_only_hotkey(v.second_only_hotkey.into());
+        f.set_overlay_hotkey(v.overlay_hotkey.into());
         f.set_second_save(v.second_save);
         f.set_second_fps(v.second_fps);
         f.set_second_resolution(v.second_resolution);
@@ -245,6 +255,42 @@ impl Gui {
         self.load_look();
         self.follow_lengths();
         self.refresh_storage();
+    }
+
+    /// The quick settings above the game have saved a change. What the user is changing in the
+    /// form stays, apart from the same settings.
+    pub(super) fn follow_quick(&self, old: &Settings) {
+        let f = self.ui.global::<Form>();
+        if !f.get_dirty() {
+            return self.load_form();
+        }
+        let of = |s: &Settings| form::from_settings(s, &self.microphones, self.displays);
+        let (old, new) = (of(old), of(&self.settings));
+        macro_rules! follow {
+            ($($name:ident: $set:ident),+ $(,)?) => { $(
+                if old.$name != new.$name {
+                    f.$set(new.$name.into());
+                }
+            )+ };
+        }
+        follow!(
+            clip: set_clip,
+            resolution: set_resolution,
+            fps: set_fps,
+            bitrate_mbps: set_bitrate,
+            game_audio: set_game_audio,
+            voice: set_voice,
+            microphone: set_microphone,
+            save_sound: set_save_sound,
+        );
+        if old.clip != new.clip {
+            f.set_clip_minutes(new.clip_minutes.into());
+            f.set_clip_seconds(new.clip_seconds.into());
+        }
+        if (old.second_choice, old.second_games) != (new.second_choice, new.second_games) {
+            self.load_second();
+        }
+        self.form_changed();
     }
 
     fn show_sizes(&self) {
@@ -354,6 +400,7 @@ impl Gui {
             mark_hotkey: f.get_mark_hotkey().to_string(),
             game_only_hotkey: f.get_game_only_hotkey().to_string(),
             second_only_hotkey: f.get_second_only_hotkey().to_string(),
+            overlay_hotkey: f.get_overlay_hotkey().to_string(),
             second_save: f.get_second_save(),
             second_fps: f.get_second_fps(),
             second_resolution: f.get_second_resolution(),

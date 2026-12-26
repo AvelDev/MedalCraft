@@ -32,6 +32,7 @@ pub struct FormValues {
     pub mark_hotkey: String,
     pub game_only_hotkey: String,
     pub second_only_hotkey: String,
+    pub overlay_hotkey: String,
     pub second_save: i32,
     pub second_fps: i32,
     pub second_resolution: i32,
@@ -270,6 +271,7 @@ pub fn from_settings(
         mark_hotkey: s.hotkeys.mark.clone(),
         game_only_hotkey: s.hotkeys.game_only.clone(),
         second_only_hotkey: s.hotkeys.second_only.clone(),
+        overlay_hotkey: s.hotkeys.overlay.clone(),
         second_save: index_of(&SAVED_SCREENS, &s.second.save),
         second_fps: clamp_i32(s.second.fps),
         second_resolution: SECOND_RESOLUTIONS
@@ -375,6 +377,7 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.hotkeys.mark = f.mark_hotkey.trim().to_owned();
     s.hotkeys.game_only = f.game_only_hotkey.trim().to_owned();
     s.hotkeys.second_only = f.second_only_hotkey.trim().to_owned();
+    s.hotkeys.overlay = f.overlay_hotkey.trim().to_owned();
     s.second.save = pick(&SAVED_SCREENS, f.second_save, SaveScreens::Both);
     s.second.fps = to_u32(f.second_fps);
     (s.second.width, s.second.height) = pick(
@@ -489,6 +492,7 @@ mod tests {
         s.hotkeys.mark = "Alt+F3".into();
         s.hotkeys.game_only = "Alt+F4".into();
         s.hotkeys.second_only = "Alt+F5".into();
+        s.hotkeys.overlay = "Alt+F6".into();
         s.second.save = SaveScreens::Second;
         s.second.fps = 60;
         (s.second.width, s.second.height) = (1280, 720);

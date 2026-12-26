@@ -101,6 +101,11 @@ rekord ma typ (klip, nagranie, zrzut); brak typu w starych metadanych oznacza kl
 Nakładka (`crates/platform/src/windows/overlay.rs`) to osobne okno z własnym wątkiem. Nie wchodzi do procesu gry, nie bierze fokusu ani kliknięć,
 a `WDA_EXCLUDEFROMCAPTURE` wyłącza je z przechwytywania. Kartę rysuje GDI+ (`card.rs`) raz na komunikat; potem okno tylko się przesuwa i zanika. O treści decyduje `gui/overlay.rs` na podstawie zdarzeń silnika, więc działa też bez okna programu.
 
+Szybkie ustawienia nad grą (`gui/panel.rs`, `ui/panel.slint`) to zwykłe okno Slinta na cały monitor gry, przezroczyste na środku. Otwiera je skrót `hotkeys.overlay`
+(domyślnie wyłączony) przez zdarzenie `OverlayAsked`; ten sam skrót, Esc albo kliknięcie w pusty środek zamyka. Okno bierze klawiaturę i mysz, a po zamknięciu oddaje fokus grze.
+Zmiana idzie tą samą drogą co w ustawieniach: sprawdzenie, plik, `ReloadSettings`. To, czego wymaga system (miejsce nad grą, brak na pasku zadań, wyłączenie z nagrań), robi
+`crates/platform/src/panel.rs`. Pod Waylandem okna rysowane bez karty graficznej są nieprzezroczyste, więc panel jest tam małym, pełnym oknem.
+
 Po zmianie listy gier silnik uruchamia wykrywanie od nowa i przekazuje mu znane gry. Gra, która przestała się liczyć, daje zwykłe `GameExited`,
 więc nagrywanie i długie nagranie kończą się tak samo jak po wyjściu z gry.
 

@@ -1646,6 +1646,8 @@ async fn moments_of_a_recording_are_marked() {
     .await;
     press(&h, HotkeyAction::AddMark).await;
     next_event(&mut events, |e| matches!(e, EngineEvent::NothingToMark)).await;
+    press(&h, HotkeyAction::Overlay).await;
+    next_event(&mut events, |e| matches!(e, EngineEvent::OverlayAsked)).await;
     press(&h, HotkeyAction::ToggleRecording).await;
     wait_for(&h.handle, "recording", |s| {
         s.recording.as_ref().is_some_and(|r| r.bytes > 5000)

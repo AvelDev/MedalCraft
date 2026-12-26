@@ -32,6 +32,7 @@ screenshot = "Ctrl+F8"       # full-size PNG in the folder of the game
 mark = ""                    # marks a moment of a long recording
 game_only = ""               # saves only the game, whatever second.save says
 second_only = ""             # saves only the second picture
+overlay = ""                 # shows and closes the quick settings over the game
 
 [second]                     # another picture recorded next to the game, in a file of its own
 save = "both"                # what clips.hotkey saves: "both" | "game" | "second"

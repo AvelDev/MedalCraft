@@ -106,6 +106,7 @@ mod imp {
             Request::Press(HotkeyAction::AddMark) => b'm',
             Request::Press(HotkeyAction::SaveGame) => b'g',
             Request::Press(HotkeyAction::SaveSecond) => b'2',
+            Request::Press(HotkeyAction::Overlay) => b'o',
         }
     }
 
