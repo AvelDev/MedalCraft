@@ -1018,6 +1018,15 @@ msgstr "詳しくは MedalCraft で"
 msgid "saves the last {time} of the whole screen"
 msgstr "画面全体の直前の {time}を保存"
 
+msgid "saves the last {time} of everything in the area"
+msgstr "選んだ範囲全体の直前の {time}を保存"
+
+msgid "held down saves the last {time} of everything in the area"
+msgstr "長押しで選んだ範囲全体の直前の {time}を保存"
+
+msgid "Everything in the chosen part of the screen"
+msgstr "画面の選んだ範囲にあるものすべて"
+
 msgid "saves the last {time}"
 msgstr "直前の {time}を保存"
 

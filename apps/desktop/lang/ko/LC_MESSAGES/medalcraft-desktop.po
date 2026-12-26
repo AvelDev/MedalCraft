@@ -1018,6 +1018,15 @@ msgstr "자세한 내용은 MedalCraft에서 확인하세요"
 msgid "saves the last {time} of the whole screen"
 msgstr "전체 화면의 마지막 {time}를 저장"
 
+msgid "saves the last {time} of everything in the area"
+msgstr "선택한 부분 전체의 마지막 {time}를 저장"
+
+msgid "held down saves the last {time} of everything in the area"
+msgstr "길게 누르면 선택한 부분 전체의 마지막 {time}를 저장"
+
+msgid "Everything in the chosen part of the screen"
+msgstr "화면의 선택한 부분에 있는 모든 것"
+
 msgid "saves the last {time}"
 msgstr "마지막 {time}를 저장"
 

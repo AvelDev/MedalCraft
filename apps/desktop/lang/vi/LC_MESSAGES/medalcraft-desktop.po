@@ -1018,6 +1018,15 @@ msgstr "Xem chi tiết trong MedalCraft"
 msgid "saves the last {time} of the whole screen"
 msgstr "lưu {time} gần nhất của toàn bộ màn hình"
 
+msgid "saves the last {time} of everything in the area"
+msgstr "lưu {time} gần nhất của mọi thứ trong phần đã chọn"
+
+msgid "held down saves the last {time} of everything in the area"
+msgstr "khi giữ sẽ lưu {time} gần nhất của mọi thứ trong phần đã chọn"
+
+msgid "Everything in the chosen part of the screen"
+msgstr "Mọi thứ trong phần màn hình đã chọn"
+
 msgid "saves the last {time}"
 msgstr "lưu {time} gần nhất"
 

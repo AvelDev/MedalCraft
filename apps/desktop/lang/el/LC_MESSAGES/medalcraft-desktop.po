@@ -1018,6 +1018,15 @@ msgstr "Δείτε λεπτομέρειες στο MedalCraft"
 msgid "saves the last {time} of the whole screen"
 msgstr "αποθηκεύει τα τελευταία {time} όλης της οθόνης"
 
+msgid "saves the last {time} of everything in the area"
+msgstr "αποθηκεύει τα τελευταία {time} από όλα στο επιλεγμένο μέρος"
+
+msgid "held down saves the last {time} of everything in the area"
+msgstr "με κράτημα αποθηκεύει τα τελευταία {time} από όλα στο επιλεγμένο μέρος"
+
+msgid "Everything in the chosen part of the screen"
+msgstr "Όλα στο επιλεγμένο μέρος της οθόνης"
+
 msgid "saves the last {time}"
 msgstr "αποθηκεύει τα τελευταία {time}"
 

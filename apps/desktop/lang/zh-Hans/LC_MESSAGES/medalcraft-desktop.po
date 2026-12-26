@@ -1018,6 +1018,15 @@ msgstr "请在 MedalCraft 中查看详情"
 msgid "saves the last {time} of the whole screen"
 msgstr "保存整个屏幕的最后 {time}"
 
+msgid "saves the last {time} of everything in the area"
+msgstr "保存所选部分全部内容的最后 {time}"
+
+msgid "held down saves the last {time} of everything in the area"
+msgstr "按住可保存所选部分全部内容的最后 {time}"
+
+msgid "Everything in the chosen part of the screen"
+msgstr "屏幕所选部分中的所有内容"
+
 msgid "saves the last {time}"
 msgstr "保存最后 {time}"
 

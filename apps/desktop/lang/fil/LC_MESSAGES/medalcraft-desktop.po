@@ -1018,6 +1018,15 @@ msgstr "Tingnan ang mga detalye sa MedalCraft"
 msgid "saves the last {time} of the whole screen"
 msgstr "sine-save ang huling {time} ng buong screen"
 
+msgid "saves the last {time} of everything in the area"
+msgstr "sine-save ang huling {time} ng lahat sa napiling bahagi"
+
+msgid "held down saves the last {time} of everything in the area"
+msgstr "kapag na-hold, sine-save ang huling {time} ng lahat sa napiling bahagi"
+
+msgid "Everything in the chosen part of the screen"
+msgstr "Lahat ng nasa napiling bahagi ng screen"
+
 msgid "saves the last {time}"
 msgstr "sine-save ang huling {time}"
 

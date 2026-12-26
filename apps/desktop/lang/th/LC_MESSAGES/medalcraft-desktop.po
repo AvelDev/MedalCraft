@@ -1018,6 +1018,15 @@ msgstr "ดูรายละเอียดใน MedalCraft"
 msgid "saves the last {time} of the whole screen"
 msgstr "บันทึก {time}ล่าสุดของทั้งหน้าจอ"
 
+msgid "saves the last {time} of everything in the area"
+msgstr "บันทึก {time}ล่าสุดของทุกอย่างในส่วนที่เลือก"
+
+msgid "held down saves the last {time} of everything in the area"
+msgstr "กดค้างเพื่อบันทึก {time}ล่าสุดของทุกอย่างในส่วนที่เลือก"
+
+msgid "Everything in the chosen part of the screen"
+msgstr "ทุกอย่างในส่วนของจอที่เลือก"
+
 msgid "saves the last {time}"
 msgstr "บันทึก {time}ล่าสุด"
 

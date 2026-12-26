@@ -1018,6 +1018,15 @@ msgstr "Lihat detailnya di MedalCraft"
 msgid "saves the last {time} of the whole screen"
 msgstr "menyimpan {time} terakhir dari seluruh layar"
 
+msgid "saves the last {time} of everything in the area"
+msgstr "menyimpan {time} terakhir dari semua di bagian yang dipilih"
+
+msgid "held down saves the last {time} of everything in the area"
+msgstr "jika ditahan, menyimpan {time} terakhir dari semua di bagian yang dipilih"
+
+msgid "Everything in the chosen part of the screen"
+msgstr "Semua di bagian layar yang dipilih"
+
 msgid "saves the last {time}"
 msgstr "menyimpan {time} terakhir"
 

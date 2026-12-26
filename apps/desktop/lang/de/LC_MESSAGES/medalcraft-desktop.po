@@ -1018,6 +1018,15 @@ msgstr "Mehr dazu in MedalCraft"
 msgid "saves the last {time} of the whole screen"
 msgstr "speichert die letzten {time} des ganzen Bildschirms"
 
+msgid "saves the last {time} of everything in the area"
+msgstr "speichert die letzten {time} von allem im gewählten Teil"
+
+msgid "held down saves the last {time} of everything in the area"
+msgstr "gedrückt halten speichert die letzten {time} von allem im gewählten Teil"
+
+msgid "Everything in the chosen part of the screen"
+msgstr "Alles im gewählten Teil des Bildschirms"
+
 msgid "saves the last {time}"
 msgstr "speichert die letzten {time}"
 

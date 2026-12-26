@@ -1018,6 +1018,15 @@ msgstr "Ayrıntılar MedalCraft’ta"
 msgid "saves the last {time} of the whole screen"
 msgstr "tüm ekranın son {time} kadarını kaydeder"
 
+msgid "saves the last {time} of everything in the area"
+msgstr "seçilen bölümdeki her şeyin son {time} kadarını kaydeder"
+
+msgid "held down saves the last {time} of everything in the area"
+msgstr "basılı tutunca seçilen bölümdeki her şeyin son {time} kadarını kaydeder"
+
+msgid "Everything in the chosen part of the screen"
+msgstr "Ekranın seçilen bölümündeki her şey"
+
 msgid "saves the last {time}"
 msgstr "son {time} için klip kaydeder"
 

@@ -1018,6 +1018,15 @@ msgstr "Vezi detaliile în MedalCraft"
 msgid "saves the last {time} of the whole screen"
 msgstr "salvează ultimele {time} din tot ecranul"
 
+msgid "saves the last {time} of everything in the area"
+msgstr "salvează ultimele {time} din tot ce e în partea aleasă"
+
+msgid "held down saves the last {time} of everything in the area"
+msgstr "ținut apăsat, salvează ultimele {time} din tot ce e în partea aleasă"
+
+msgid "Everything in the chosen part of the screen"
+msgstr "Tot ce e în partea aleasă a ecranului"
+
 msgid "saves the last {time}"
 msgstr "salvează ultimele {time}"
 
