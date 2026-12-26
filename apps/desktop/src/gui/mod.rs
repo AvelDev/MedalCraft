@@ -38,6 +38,8 @@ mod shelf;
 mod sound;
 mod text;
 mod tray;
+#[cfg(feature = "updates")]
+mod updates;
 mod vitals;
 mod welcome;
 
@@ -2472,6 +2474,8 @@ pub fn close_others() -> Result<i32, Box<dyn std::error::Error>> {
 /// The installer replaces the file only after the normal end of the application.
 fn quit_for_installer() {
     tracing::info!("asked to end");
+    #[cfg(feature = "updates")]
+    updates::replaced();
     // The event loop may not exist yet.
     while slint::invoke_from_event_loop(|| {
         let _ = slint::quit_event_loop();
@@ -2713,6 +2717,10 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         ui.show()?;
     }
     with(Gui::offer_report);
+    #[cfg(feature = "updates")]
+    let updates = (!own_settings)
+        .then(|| updates::start(runtime.handle(), settings_io::data_dir().join("updates")))
+        .flatten();
     tracing::info!(background, "ready");
     // Goes on while the window or the tray icon exists.
     slint::run_event_loop()?;
@@ -2728,6 +2736,8 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         let gui = g.borrow_mut().take()?;
         gui.engine.zip(gui.engine_task)
     });
+    #[cfg(feature = "updates")]
+    let last = engine.as_ref().map(|(h, _)| h.clone());
     if let Some((h, mut task)) = engine {
         runtime.block_on(async {
             let _ = h.send(Command::Shutdown).await;
@@ -2740,6 +2750,14 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         });
     }
     runtime.shutdown_timeout(Duration::from_secs(2));
+    #[cfg(feature = "updates")]
+    if let Some(updates) = updates {
+        let status = last.map(|h| h.status());
+        updates.install(medalcraft_updates::policy::Work {
+            files: status.map_or(0, |s| s.saving + s.making),
+            ..Default::default()
+        });
+    }
     tracing::info!("closed");
     Ok(())
 }

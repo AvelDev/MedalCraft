@@ -121,7 +121,8 @@ end;
 
 function EndedSilently: Boolean;
 begin
-  Result := WasRunning and WizardSilent;
+  { `startagain`: an update from inside the application, which has already ended. }
+  Result := WizardSilent and (WasRunning or (ExpandConstant('{param:startagain|0}') = '1'));
 end;
 
 function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo,
