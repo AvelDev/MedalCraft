@@ -254,6 +254,42 @@ async fn a_clip_and_a_recording_keep_the_times_of_every_packet() {
     same_times(&ffmpeg, &files[0], &all);
 }
 
+/// A screen gives a picture only when something changes, so the last one may stay for long.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_picture_that_stands_still_lasts_until_the_end_of_the_clip() {
+    let Some(ffmpeg) = ffmpeg() else { return };
+    let dir = tempfile::tempdir().unwrap();
+    let mut all = from_first_picture(packets(&ffmpeg, (320, 180), Duration::from_secs(7)));
+    let mut seen = 0;
+    all.retain(|p| {
+        seen += u32::from(p.codec.is_video());
+        !p.codec.is_video() || seen <= 6
+    });
+    let last = all.iter_mut().rfind(|p| p.codec.is_video()).unwrap();
+    last.duration = Duration::from_millis(2_300);
+    let clip = dir.path().join("a.mp4");
+    let options = MuxOptions {
+        held_fps: Some(30),
+        ..MuxOptions::default()
+    };
+    FfmpegClipMuxer::new(ffmpeg.clone())
+        .write(all, clip.clone(), options)
+        .await
+        .unwrap();
+    decodes(&ffmpeg, &clip);
+    let lasts = [
+        "-select_streams",
+        "v",
+        "-show_entries",
+        "packet=duration_time",
+    ];
+    let lasts = probe(&ffmpeg, &clip, &lasts);
+    let last = lasts.lines().last().unwrap().trim_end_matches(',');
+    let last: f64 = last.trim().parse().unwrap();
+    assert!((last - 2.3).abs() < 0.001, "{last}");
+    assert!(inspect(&ffmpeg, &clip).unwrap().held);
+}
+
 /// Records for a while and gives what the buffer holds.
 async fn capture(
     ffmpeg: &Ffmpeg,

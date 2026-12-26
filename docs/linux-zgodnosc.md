@@ -98,7 +98,7 @@ Celowo nie ma: `org.freedesktop.Flatpak`, `--filesystem=home` ani `host`, `--dev
 
 ## Co sprawdzić na CachyOS
 
-1. `scripts/package-flatpak.sh dist` buduje pakiet, a `ffmpeg -encoders` w środku ma `h264_vaapi`, `h264_nvenc`, `libx264` i `aac`.
+1. `scripts/package-flatpak.sh dist` buduje pakiet, a `ffmpeg -encoders` w środku ma `h264_vaapi`, `h264_nvenc`, `libx264` i `aac`, a `ffmpeg -decoders` ma `libdav1d` (bez niego nie da się obejrzeć ani edytować klipów AV1).
 2. Gra z Protona, gra natywna ze Steam, gra z Heroic i z Lutris: nazwa, start nagrania, koniec z grą.
 3. Komunikat nad grą na pełnym ekranie: widać go, nie zabiera kliknięć i nie ma go w klipie z całego monitora.
 4. Zgoda na ekran pyta raz, także po ponownym uruchomieniu programu.

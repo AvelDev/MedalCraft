@@ -36,7 +36,7 @@ use tokio_util::sync::CancellationToken;
 pub type DisplayResolver = Arc<dyn Fn(&str) -> Option<Area> + Send + Sync>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Frames {
+pub(crate) enum Frames {
     /// D3D11 textures (ddagrab / gfxcapture).
     D3d11,
     Cpu,
@@ -378,7 +378,7 @@ fn session_time() -> String {
     format!("setpts='if(lt(N,30),st(0,if(N,min(ld(0),{away}),{away})));PTS+ld(0)'")
 }
 
-fn encoder_args(
+pub(crate) fn encoder_args(
     config: &VideoConfig,
     frames: Frames,
     scale: Option<String>,
@@ -496,8 +496,7 @@ fn encoder_args(
             args.extend(rate);
         }
         EncoderBackend::Software if enc.codec == Codec::Av1 => {
-            args.extend(software_av1().iter().map(|a| s(a)));
-            args.extend(rate);
+            args.extend(software_av1(name, bitrate, &rate));
         }
         EncoderBackend::Software => {
             args.extend([s("-preset"), s("veryfast")]);

@@ -3,11 +3,15 @@
 use crate::{
     ffmpeg::{Ffmpeg, StderrTail},
     host::HostOs,
+    video::{Frames, encoder_args},
 };
 use medalcraft_core::{
     Error, Result,
     media::Codec,
-    video::{EncoderBackend, EncoderCapability, HardwareEncoder},
+    video::{
+        CaptureTarget, EncoderBackend, EncoderCapability, EncoderConfig, HardwareEncoder,
+        VideoConfig,
+    },
 };
 use std::{
     collections::HashSet,
@@ -59,27 +63,53 @@ pub fn gpu_import(os: HostOs, backend: EncoderBackend) -> bool {
 
 /// Speed of the AV1 encoders of the processor. Both must keep up with a live picture and give
 /// every picture at once: those held back would be placed that much later than the sound.
-pub(crate) fn software_av1() -> &'static [&'static str] {
-    if cfg!(windows) {
-        &[
-            "-usage",
-            "realtime",
-            "-cpu-used",
-            "8",
-            "-row-mt",
-            "1",
-            "-lag-in-frames",
-            "0",
-        ]
-    } else {
-        // SVT-AV1 has no variable bitrate without a delay.
-        &[
-            "-preset",
-            "10",
-            "-svtav1-params",
-            "pred-struct=1:rc=2:scd=0",
-        ]
+/// `rate` is what the other encoders get, with the highest bitrate and the buffer.
+pub(crate) fn software_av1(name: &str, bitrate: u32, rate: &[String]) -> Vec<String> {
+    if name == "libsvtav1" {
+        // SVT-AV1 has no variable bitrate without a delay, and before 3.0 it refuses to start
+        // with a highest bitrate next to a constant one.
+        let args = "-preset 10 -svtav1-params pred-struct=1:rc=2:scd=0 -b:v";
+        let args = args.split(' ').map(String::from);
+        return args.chain([bitrate.to_string()]).collect();
     }
+    let args = "-usage realtime -cpu-used 8 -row-mt 1 -lag-in-frames 0";
+    let args = args.split(' ').map(String::from);
+    args.chain(rate.iter().cloned()).collect()
+}
+
+/// What the test of an encoder adds after its input. AV1 is tried with the options of a real
+/// recording, because an encoder may work and still refuse one of them.
+fn test_args(backend: EncoderBackend, codec: Codec, name: &str) -> Result<Vec<String>> {
+    if codec == Codec::Av1 {
+        return encoder_args(
+            &VideoConfig {
+                target: CaptureTarget::TestPattern,
+                width: 1280,
+                height: 720,
+                fps: 30,
+                encoder: EncoderConfig {
+                    backend,
+                    codec,
+                    bitrate: 2_000_000,
+                    keyframe_interval: Duration::from_secs(2),
+                },
+                draw_cursor: false,
+                paired: false,
+                sparse: false,
+            },
+            Frames::Cpu,
+            None,
+        );
+    }
+    let format = match backend {
+        EncoderBackend::Vaapi => ["-vf", "format=nv12,hwupload"],
+        _ => ["-pix_fmt", "yuv420p"],
+    };
+    Ok(format
+        .into_iter()
+        .chain(["-c:v", name])
+        .map(String::from)
+        .collect())
 }
 
 pub const VAAPI_DEVICE: &str = "/dev/dri/renderD128";
@@ -166,15 +196,7 @@ impl FfmpegEncoderProbe {
             "-frames:v",
             "3",
         ]);
-        if backend == EncoderBackend::Vaapi {
-            cmd.args(["-vf", "format=nv12,hwupload"]);
-        } else {
-            cmd.args(["-pix_fmt", "yuv420p"]);
-        }
-        cmd.args(["-c:v", name]);
-        if (backend, codec) == (EncoderBackend::Software, Codec::Av1) {
-            cmd.args(software_av1()).args(["-b:v", "2000000"]);
-        }
+        cmd.args(test_args(backend, codec, name)?);
         cmd.args(["-f", "null", "-"]);
         let mut child = cmd
             .stdin(Stdio::null())
@@ -290,6 +312,35 @@ mod tests {
         assert_eq!(works, [(0, true), (1, true), (2, false)]);
         let tries: Vec<_> = tries.iter().map(|t| t.load(Ordering::SeqCst)).collect();
         assert_eq!(tries, [1, 2, 1]);
+    }
+
+    #[test]
+    fn av1_is_tried_with_the_options_of_a_recording() {
+        let rate = ["-b:v", "9", "-maxrate", "13", "-bufsize", "18"].map(String::from);
+        let svt = software_av1("libsvtav1", 9, &rate).join(" ");
+        assert!(svt.ends_with("scd=0 -b:v 9"), "{svt}");
+        let aom = software_av1("libaom-av1", 9, &rate).join(" ");
+        assert!(aom.ends_with("-lag-in-frames 0 -b:v 9 -maxrate 13 -bufsize 18"));
+
+        for backend in [EncoderBackend::Nvenc, EncoderBackend::Software] {
+            let name = encoder_name(backend, Codec::Av1).unwrap();
+            let tried = test_args(backend, Codec::Av1, name).unwrap().join(" ");
+            assert!(tried.contains(&format!("-c:v {name} ")), "{tried}");
+            assert!(tried.contains("-b:v 2000000") && tried.contains("-force_key_frames"));
+        }
+        let old = test_args(EncoderBackend::Vaapi, Codec::H264, "h264_vaapi").unwrap();
+        assert_eq!(old.join(" "), "-vf format=nv12,hwupload -c:v h264_vaapi");
+
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            eprintln!("skipped: no ffmpeg");
+            return;
+        };
+        let name = encoder_name(EncoderBackend::Software, Codec::Av1).unwrap();
+        let list = ffmpeg.run(["-encoders"]).unwrap();
+        if parse_encoder_list(&String::from_utf8_lossy(&list)).contains(name) {
+            FfmpegEncoderProbe::test_encode(&ffmpeg, EncoderBackend::Software, Codec::Av1, name)
+                .unwrap();
+        }
     }
 
     #[test]

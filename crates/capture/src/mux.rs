@@ -253,6 +253,8 @@ fn ffmpeg_args(
     let mut args = stream_args(tracks, options, output, &[], "+faststart");
     if let Some(last) = last {
         let ticks = ts::duration_to_ticks(last);
+        // The clock of the packets is not the same in a transport stream and in Matroska.
+        let ticks = format!("{ticks}/{}/TB", ts::CLOCK_HZ);
         let bsf = format!("setts=duration=if(eq(NEXT_PTS\\,NOPTS)\\,{ticks}\\,DURATION)");
         let file = args.len() - 1;
         args.splice(file..file, ["-bsf:v".into(), bsf]);
@@ -593,7 +595,7 @@ mod tests {
         let args = ffmpeg_args(&tracks, &titled, None, Path::new("out.mp4"));
         let held = Some(Duration::from_secs(2));
         let long = ffmpeg_args(&tracks, &titled, held, Path::new("out.mp4")).join(" ");
-        assert!(long.contains("180000") && long.ends_with("out.mp4"));
+        assert!(long.contains("180000/90000/TB") && long.ends_with("out.mp4"));
         let joined = args.join(" ");
         assert!(joined.contains(
             "-map 0:a -c copy -metadata:s:a:1 title=Mikrofon -metadata:s:a:1 handler_name=Mikrofon"
