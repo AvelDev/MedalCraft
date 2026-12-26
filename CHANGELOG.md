@@ -4,6 +4,24 @@ Ten plik powstaje z `apps/desktop/src/gui/releases.rs`, tak samo jak strona „C
 jak go odświeżyć, mówi [docs/development.md](docs/development.md#wydanie).
 Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go program, plik exe i instalator.
 
+## [0.1.0-alpha.6] - 2026-12-26
+
+### Dodane
+
+- Skrót może działać dopiero po przytrzymaniu klawiszy, więc przypadkowe naciśnięcie nic nie zrobi.
+- Szybkie ustawienia nad grą pod własnym skrótem. Są wyłączone, dopóki go nie ustawisz.
+- Menu nagrywania na górnym pasku nagrywa ekran albo jego fragment, także bez gry.
+- Długość klipu można wybrać też w Nagrywaniu: jednym kliknięciem, suwakiem albo wpisując ją.
+- Mniejsze klipy w formacie AV1, jeśli obsługuje go karta graficzna.
+- Edytor może nadpisać oryginalny klip. Stara wersja trafia do kosza.
+
+### Zmienione
+
+- Dźwięk i komunikat pojawiają się od razu po użyciu skrótu. Gdy zapis się nie uda, powie o tym kolejny komunikat.
+- Komunikaty nad grą mają nowy wygląd i prześwituje przez nie gra.
+- Raport o problemie to jeden plik ZIP. Wybierasz, gdzie go zapisać, albo kopiujesz go jednym kliknięciem.
+- Instalator podpowiada język systemu, a MedalCraft przy pierwszym uruchomieniu używa wybranego.
+
 ## [0.1.0-alpha.5] - 2026-12-26
 
 ### Dodane

@@ -1216,7 +1216,7 @@ mod tests {
         let old = coder(EncoderBackend::Nvenc, "hevc_nvenc");
         let processor = coder(EncoderBackend::Software, "libaom-av1");
         assert_eq!(av1_note(&[card, processor.clone()]), "");
-        assert!(av1_note(&[old.clone(), processor]).contains("only the processor"));
+        assert!(av1_note(&[old.clone(), processor]).contains("The processor can"));
         assert!(av1_note(&[old]).contains("recorded in H.264"));
     }
 

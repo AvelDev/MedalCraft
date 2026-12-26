@@ -288,9 +288,6 @@ msgstr "重做，Ctrl+Y"
 msgid "Save as a new clip"
 msgstr "另存為新剪輯"
 
-msgid "The original stays unchanged"
-msgstr "原本的剪輯不會變動"
-
 msgid "No limit"
 msgstr "無上限"
 
@@ -690,9 +687,6 @@ msgstr "秒"
 
 msgid "Clip length"
 msgstr "剪輯長度"
-
-msgid "“Save clip” saves this much of what has just happened."
-msgstr "「儲存剪輯」會儲存剛剛發生的這麼長的內容。"
 
 msgid "Clip folder"
 msgstr "剪輯資料夾"
@@ -2300,3 +2294,267 @@ msgstr "檢視已用的磁碟空間，並為其設定上限。"
 
 msgid "A problem report that you can read before you send it to anyone."
 msgstr "問題報告，傳送給他人之前可以先閱讀。"
+
+msgid "Screen"
+msgstr "螢幕"
+
+msgid "Record the screen or a part of it"
+msgstr "錄製整個螢幕或其中一部分"
+
+msgid "Overwrite the original?"
+msgstr "要覆寫原剪輯嗎？"
+
+msgid "Do not ask again"
+msgstr "不要再詢問"
+
+msgid "Overwrite"
+msgstr "覆寫"
+
+msgid "During a game hold {}, and the last moments are saved as a clip."
+msgstr "玩遊戲時按住 {}，剛才的精彩時刻就會儲存成剪輯。"
+
+msgid "Overwrite the original"
+msgstr "覆寫原剪輯"
+
+msgid "The edited version replaces this clip, and the old one goes to the trash"
+msgstr "編輯後的版本會取代這個剪輯，舊版本移到垃圾桶"
+
+msgid "Makes another clip, and this one stays as it is"
+msgstr "另外產生一個剪輯，這個剪輯保持不變"
+
+msgid "What saving does"
+msgstr "儲存方式"
+
+msgid "Shorter clip"
+msgstr "縮短剪輯"
+
+msgid "Longer clip"
+msgstr "加長剪輯"
+
+msgid "“Save clip” will save the last {}."
+msgstr "「儲存剪輯」會儲存最後 {}。"
+
+msgid "Holding {0} will save the last {1}."
+msgstr "按住 {0} 會儲存最後 {1}。"
+
+msgid "{0} will save the last {1}."
+msgstr "{0} 會儲存最後 {1}。"
+
+msgid "Start a long recording with the button in the top bar or by holding {}."
+msgstr "使用頂端列的按鈕或按住 {} 開始長時間錄製。"
+
+msgid "During a game hold {}."
+msgstr "玩遊戲時按住 {}。"
+
+msgid "Open MedalCraft"
+msgstr "開啟 MedalCraft"
+
+msgid "Choose it in MedalCraft first."
+msgstr "請先在 MedalCraft 中選擇。"
+
+msgid "Changes are saved at once. Changing the sound, the quality or the second screen restarts the recording, and the buffer fills from the beginning."
+msgstr "變更會立即儲存。變更聲音、畫質或第二螢幕會重新開始錄製，緩衝也會從頭填滿。"
+
+msgid "Quick settings"
+msgstr "快速設定"
+
+msgid "Close"
+msgstr "關閉"
+
+msgid "Back to the game"
+msgstr "返回遊戲"
+
+msgid "Overwriting the original: {}%"
+msgstr "正在覆寫原剪輯：{}%"
+
+msgid "The clip changes only when the new version is ready and checked. You can do something else in the meantime."
+msgstr "新版本完成並通過檢查後，剪輯才會變更。這段時間你可以做別的事。"
+
+msgid "Save ZIP…"
+msgstr "儲存 ZIP…"
+
+msgid "Copy the ZIP file"
+msgstr "複製 ZIP 檔案"
+
+msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
+msgstr "一個 ZIP 檔案，包含下方清單中的所有內容。請傳送給提供這個程式給你的人。"
+
+msgid "Press"
+msgstr "按下"
+
+msgid "Hold"
+msgstr "按住"
+
+msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
+msgstr "所選部分中顯示的所有內容都會錄製，包括其他應用程式和通知。錄製時機由上方的模式決定。"
+
+msgid "AV1 files are smaller at the same quality, but some programs and older phones cannot play them."
+msgstr "相同畫質下 AV1 檔案較小，但部分程式和舊手機無法播放。"
+
+msgid "AV1 (unavailable)"
+msgstr "AV1（無法使用）"
+
+msgid "Quick settings over the game"
+msgstr "遊戲上方的快速設定"
+
+msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
+msgstr "在螢幕邊緣顯示錄製狀態和剪輯設定。按同一個快速鍵或 Esc 即可關閉。在此之前，遊戲收不到鍵盤和滑鼠輸入。獨佔全螢幕的遊戲可能會遮住這些設定或最小化：請使用無邊框視窗。"
+
+msgid "Shortcut for the quick settings over the game"
+msgstr "遊戲上方快速設定的快速鍵"
+
+msgid "Hold time"
+msgstr "按住時間"
+
+msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
+msgstr "設為「按住」的快速鍵要按住這麼久才會生效。按得更短則沒有任何作用。"
+
+msgid "Ask before overwriting"
+msgstr "覆寫前詢問"
+
+msgid "When “Overwrite the original” is chosen in the editor. The old version goes to the trash either way."
+msgstr "在編輯器中選擇「覆寫原剪輯」時詢問。無論如何，舊版本都會移到垃圾桶。"
+
+msgid "Record the screen"
+msgstr "錄製螢幕"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you hold the shortcut. The files stay on this computer."
+msgstr "MedalCraft 會將你最近幾分鐘的遊戲畫面保留在記憶體中，按住快速鍵就會存成剪輯。檔案只會留在這台電腦上。"
+
+msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "精彩時刻過後，立刻在遊戲中按住這個快速鍵。按一下欄位即可變更。"
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
+msgstr "精彩時刻過後，立刻在遊戲中按住這個快速鍵。按鍵由系統指派；你可以在「設定 → 按鍵和長度」中變更。"
+
+msgid "Now hold {} or press “Save clip”."
+msgstr "現在按住 {} 或按「儲存剪輯」。"
+
+msgid "Record the screen: {monitor}"
+msgstr "錄製螢幕：{monitor}"
+
+msgid "Record a part of the screen: {monitor}"
+msgstr "錄製螢幕的一部分：{monitor}"
+
+msgid "Record the same part again: {size}"
+msgstr "再次錄製同一部分：{size}"
+
+msgid "Recording the screen"
+msgstr "正在錄製螢幕"
+
+msgid "The edited version takes the place of this clip."
+msgstr "編輯後的版本會取代這個剪輯。"
+
+msgid "The old version goes to the trash. You can restore it until you empty the trash."
+msgstr "舊版本會移到垃圾桶。清空垃圾桶之前都可以還原。"
+
+msgid "The app keeps the last {time} in memory for longer clips, about {size} while recording."
+msgstr "應用程式會在記憶體中保留最後 {time}，用於較長的剪輯，錄製時約使用 {size}。"
+
+msgid "This clip is already being saved."
+msgstr "這個剪輯已在儲存中。"
+
+msgid "held down saves the last {time} of the whole screen"
+msgstr "按住可儲存整個螢幕的最後 {time}"
+
+msgid "held down saves the last {time}"
+msgstr "按住可儲存最後 {time}"
+
+msgid "held down stops the recording"
+msgstr "按住可停止錄製"
+
+msgid "The two screens would no longer match. Turn on “The same start, end and speed on both screens” or save a new clip."
+msgstr "兩個螢幕將不再相符。請開啟「兩個螢幕使用相同的開頭、結尾和速度」或另存為新剪輯。"
+
+msgid "The edited versions take the place of both files of this clip: the game and the second screen."
+msgstr "編輯後的版本會取代這個剪輯的兩個檔案：遊戲和第二螢幕。"
+
+msgid "The old version goes to the trash. You can restore it until the clean-up removes it or you empty the trash."
+msgstr "舊版本會移到垃圾桶。在自動清理將它刪除或你清空垃圾桶之前都可以還原。"
+
+msgid "The original is overwritten. The old version is in the trash."
+msgstr "已覆寫原剪輯。舊版本在垃圾桶中。"
+
+msgid "The original was not changed: {why}"
+msgstr "原剪輯未變更：{why}"
+
+msgid "Cancelled. The original was not changed."
+msgstr "已取消。原剪輯未變更。"
+
+msgid "This system cannot show the quick settings over the game."
+msgstr "這個系統無法在遊戲上方顯示快速設定。"
+
+msgid "Saved. The recording starts again and the buffer fills from the beginning."
+msgstr "已儲存。錄製重新開始，緩衝從頭填滿。"
+
+msgid "A shortcut can work only when you hold its keys, so a press by accident does nothing."
+msgstr "快速鍵可以設為按住才生效，不小心按到不會有任何作用。"
+
+msgid "Quick settings over the game, with a shortcut of their own. They are off until you set it."
+msgstr "遊戲上方的快速設定，有自己的快速鍵。在你設定快速鍵之前保持關閉。"
+
+msgid "The recording menu in the top bar records the screen or a part of it, also without a game."
+msgstr "頂端列的錄製選單可以錄製整個螢幕或其中一部分，沒有遊戲時也行。"
+
+msgid "The clip length can also be set in Recording: with one click, a slider or by hand."
+msgstr "剪輯長度也可以在「錄製」中設定：按一下、拖曳滑桿或手動輸入。"
+
+msgid "Smaller clips in the AV1 format, if your graphics card supports it."
+msgstr "如果顯示卡支援，可以用 AV1 格式錄製較小的剪輯。"
+
+msgid "The editor can overwrite the original clip. The old version goes to the trash."
+msgstr "編輯器可以覆寫原剪輯。舊版本會移到垃圾桶。"
+
+msgid "The sound and the message come right after the shortcut. If saving fails, another message says so."
+msgstr "使用快速鍵後會立刻發出聲音並顯示訊息。如果儲存失敗，會有另一則訊息告訴你。"
+
+msgid "Messages over the game have a new look and let the game show through."
+msgstr "遊戲上方的訊息有了新外觀，並能透出後面的遊戲畫面。"
+
+msgid "The problem report is one ZIP file. You choose where to save it, or copy it with one click."
+msgstr "問題報告是一個 ZIP 檔案。你可以選擇儲存位置，也可以按一下就複製。"
+
+msgid "The installer suggests the language of your system, and MedalCraft first starts in the one you choose."
+msgstr "安裝程式會建議系統語言，MedalCraft 首次啟動時使用你選擇的語言。"
+
+msgid "The ZIP file is copied. Paste it into a message or a folder."
+msgstr "已複製 ZIP 檔案。請貼到訊息或資料夾中。"
+
+msgid "The file could not be copied, so the text of the report was copied instead, without older logs. “Save ZIP…” has everything."
+msgstr "無法複製檔案，因此改為複製報告的文字，不含較舊的記錄。「儲存 ZIP…」包含全部內容。"
+
+msgid "Record a part of the screen"
+msgstr "錄製螢幕的一部分"
+
+msgid "The graphics card in this computer cannot encode AV1. The processor can, but that puts a load on it while you play."
+msgstr "這台電腦的顯示卡無法編碼 AV1。處理器可以，但會在你玩遊戲時增加負擔。"
+
+msgid "The graphics card in this computer cannot encode AV1, so clips would be recorded in H.264."
+msgstr "這台電腦的顯示卡無法編碼 AV1，因此剪輯會以 H.264 錄製。"
+
+msgid "The shortcut for the quick settings over the game does not work: {why}"
+msgstr "遊戲上方快速設定的快速鍵無法使用：{why}"
+
+msgid "another recording is already in progress"
+msgstr "另一個錄製正在進行"
+
+msgid "The new file did not pass the check. Try again or save a new clip."
+msgstr "新檔案未通過檢查。請再試一次或另存為新剪輯。"
+
+msgid "Another program changed the file in the meantime."
+msgstr "這段時間另一個程式變更了檔案。"
+
+msgid "The two screens would no longer match."
+msgstr "兩個螢幕將不再相符。"
+
+msgid "Recording in H.264, because no encoder allowed in the settings can make AV1 on this computer. You can change it in Settings → Recording."
+msgstr "正在以 H.264 錄製，因為設定中允許的編碼器在這台電腦上都不支援 AV1。你可以在「設定 → 錄製」中變更。"
+
+msgid "Start a game. Hold {hotkey} to save its last moments."
+msgstr "啟動一個遊戲。按住 {hotkey} 儲存剛才的精彩時刻。"
+
+msgid "Your desktop will ask what to share. Choose the same there."
+msgstr "桌面會詢問要分享什麼。請在那裡選擇相同的內容。"
+
+msgid "Another monitor was chosen in the window of the desktop than in the settings."
+msgstr "在桌面視窗中選擇的螢幕與設定中的不同。"

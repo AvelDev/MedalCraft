@@ -288,9 +288,6 @@ msgstr "Повтори, Ctrl+Y"
 msgid "Save as a new clip"
 msgstr "Запази като нов клип"
 
-msgid "The original stays unchanged"
-msgstr "Оригиналът остава непроменен"
-
 msgid "No limit"
 msgstr "Без ограничение"
 
@@ -690,9 +687,6 @@ msgstr "с"
 
 msgid "Clip length"
 msgstr "Дължина на клипа"
-
-msgid "“Save clip” saves this much of what has just happened."
-msgstr "„Запази клип“ запазва толкова от току-що случилото се."
 
 msgid "Clip folder"
 msgstr "Папка с клипове"
@@ -2305,3 +2299,267 @@ msgstr "Преглед на заетото място на диска и лим�
 
 msgid "A problem report that you can read before you send it to anyone."
 msgstr "Доклад за проблем, който можете да прочетете, преди да го изпратите на някого."
+
+msgid "Screen"
+msgstr "Екран"
+
+msgid "Record the screen or a part of it"
+msgstr "Запишете екрана или част от него"
+
+msgid "Overwrite the original?"
+msgstr "Да се замени ли оригиналът?"
+
+msgid "Do not ask again"
+msgstr "Не питай повече"
+
+msgid "Overwrite"
+msgstr "Замени"
+
+msgid "During a game hold {}, and the last moments are saved as a clip."
+msgstr "Докато играете, задръжте {} и последните моменти ще се запазят като клип."
+
+msgid "Overwrite the original"
+msgstr "Замени оригинала"
+
+msgid "The edited version replaces this clip, and the old one goes to the trash"
+msgstr "Редактираната версия заменя този клип, а старият отива в кошчето"
+
+msgid "Makes another clip, and this one stays as it is"
+msgstr "Създава още един клип, а този остава както е"
+
+msgid "What saving does"
+msgstr "Какво прави запазването"
+
+msgid "Shorter clip"
+msgstr "По-къс клип"
+
+msgid "Longer clip"
+msgstr "По-дълъг клип"
+
+msgid "“Save clip” will save the last {}."
+msgstr "„Запази клип“ ще запази последните {}."
+
+msgid "Holding {0} will save the last {1}."
+msgstr "Задържането на {0} ще запази последните {1}."
+
+msgid "{0} will save the last {1}."
+msgstr "{0} ще запази последните {1}."
+
+msgid "Start a long recording with the button in the top bar or by holding {}."
+msgstr "Започнете дълъг запис с бутона в горната лента или като задържите {}."
+
+msgid "During a game hold {}."
+msgstr "Докато играете, задръжте {}."
+
+msgid "Open MedalCraft"
+msgstr "Отвори MedalCraft"
+
+msgid "Choose it in MedalCraft first."
+msgstr "Първо го изберете в MedalCraft."
+
+msgid "Changes are saved at once. Changing the sound, the quality or the second screen restarts the recording, and the buffer fills from the beginning."
+msgstr "Промените се запазват веднага. При смяна на звука, качеството или втория екран записът започва отново, а буферът се пълни от начало."
+
+msgid "Quick settings"
+msgstr "Бързи настройки"
+
+msgid "Close"
+msgstr "Затвори"
+
+msgid "Back to the game"
+msgstr "Назад към играта"
+
+msgid "Overwriting the original: {}%"
+msgstr "Оригиналът се заменя: {}%"
+
+msgid "The clip changes only when the new version is ready and checked. You can do something else in the meantime."
+msgstr "Клипът се променя едва когато новата версия е готова и проверена. Междувременно можете да правите друго."
+
+msgid "Save ZIP…"
+msgstr "Запази ZIP…"
+
+msgid "Copy the ZIP file"
+msgstr "Копирай ZIP файла"
+
+msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
+msgstr "Един ZIP файл с всичко от списъка по-долу. Изпратете го на човека, от когото имате програмата."
+
+msgid "Press"
+msgstr "Натискане"
+
+msgid "Hold"
+msgstr "Задържане"
+
+msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
+msgstr "Записва се всичко, което се вижда в избраната част, включително други програми и известия. Режимът по-горе определя кога."
+
+msgid "AV1 files are smaller at the same quality, but some programs and older phones cannot play them."
+msgstr "Файловете AV1 са по-малки при същото качество, но някои програми и по-стари телефони не могат да ги пуснат."
+
+msgid "AV1 (unavailable)"
+msgstr "AV1 (недостъпен)"
+
+msgid "Quick settings over the game"
+msgstr "Бързи настройки върху играта"
+
+msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
+msgstr "Показва състоянието на записа и настройките на клипа по краищата на екрана. Същата комбинация или Esc ги затваря. Дотогава играта не получава клавиатурата и мишката. Игра в изключителен режим на цял екран може да ги закрие или да се минимизира: използвайте прозорец без рамка."
+
+msgid "Shortcut for the quick settings over the game"
+msgstr "Клавишна комбинация за бързите настройки върху играта"
+
+msgid "Hold time"
+msgstr "Време на задържане"
+
+msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
+msgstr "Комбинация с избор „Задържане“ действа, след като клавишите ѝ са натиснати толкова време. По-кратко натискане не прави нищо."
+
+msgid "Ask before overwriting"
+msgstr "Питай преди замяна"
+
+msgid "When “Overwrite the original” is chosen in the editor. The old version goes to the trash either way."
+msgstr "Когато в редактора е избрано „Замени оригинала“. Старата версия и в двата случая отива в кошчето."
+
+msgid "Record the screen"
+msgstr "Запиши екрана"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you hold the shortcut. The files stay on this computer."
+msgstr "MedalCraft пази в паметта последните минути от играта и запазва клип, когато задържите клавишната комбинация. Файловете остават на този компютър."
+
+msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "Задръжте тази комбинация в играта веднага след хубав момент. Щракнете върху полето, за да я смените."
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
+msgstr "Задръжте тази комбинация в играта веднага след хубав момент. Клавишите са зададени от системата; можете да ги смените в Настройки → Клавиши и дължина."
+
+msgid "Now hold {} or press “Save clip”."
+msgstr "Сега задръжте {} или натиснете „Запази клип“."
+
+msgid "Record the screen: {monitor}"
+msgstr "Запиши екрана: {monitor}"
+
+msgid "Record a part of the screen: {monitor}"
+msgstr "Запиши част от екрана: {monitor}"
+
+msgid "Record the same part again: {size}"
+msgstr "Запиши отново същата част: {size}"
+
+msgid "Recording the screen"
+msgstr "Екранът се записва"
+
+msgid "The edited version takes the place of this clip."
+msgstr "Редактираната версия заема мястото на този клип."
+
+msgid "The old version goes to the trash. You can restore it until you empty the trash."
+msgstr "Старата версия отива в кошчето. Можете да я възстановите, докато не изпразните кошчето."
+
+msgid "The app keeps the last {time} in memory for longer clips, about {size} while recording."
+msgstr "Програмата пази в паметта последните {time} за по-дълги клипове, около {size} по време на запис."
+
+msgid "This clip is already being saved."
+msgstr "Този клип вече се запазва."
+
+msgid "held down saves the last {time} of the whole screen"
+msgstr "при задържане запазва последните {time} от целия екран"
+
+msgid "held down saves the last {time}"
+msgstr "при задържане запазва последните {time}"
+
+msgid "held down stops the recording"
+msgstr "при задържане спира записа"
+
+msgid "The two screens would no longer match. Turn on “The same start, end and speed on both screens” or save a new clip."
+msgstr "Двата екрана вече няма да съвпадат. Включете „Еднакво начало, край и скорост на двата екрана“ или запазете нов клип."
+
+msgid "The edited versions take the place of both files of this clip: the game and the second screen."
+msgstr "Редактираните версии заемат мястото на двата файла на този клип: играта и втория екран."
+
+msgid "The old version goes to the trash. You can restore it until the clean-up removes it or you empty the trash."
+msgstr "Старата версия отива в кошчето. Можете да я възстановите, докато почистването не я изтрие или не изпразните кошчето."
+
+msgid "The original is overwritten. The old version is in the trash."
+msgstr "Оригиналът е заменен. Старата версия е в кошчето."
+
+msgid "The original was not changed: {why}"
+msgstr "Оригиналът не е променен: {why}"
+
+msgid "Cancelled. The original was not changed."
+msgstr "Отказано. Оригиналът не е променен."
+
+msgid "This system cannot show the quick settings over the game."
+msgstr "Тази система не може да покаже бързите настройки върху играта."
+
+msgid "Saved. The recording starts again and the buffer fills from the beginning."
+msgstr "Запазено. Записът започва отново, а буферът се пълни от начало."
+
+msgid "A shortcut can work only when you hold its keys, so a press by accident does nothing."
+msgstr "Комбинация може да действа само при задържане на клавишите, така че случайно натискане не прави нищо."
+
+msgid "Quick settings over the game, with a shortcut of their own. They are off until you set it."
+msgstr "Бързи настройки върху играта със собствена клавишна комбинация. Изключени са, докато не я зададете."
+
+msgid "The recording menu in the top bar records the screen or a part of it, also without a game."
+msgstr "Менюто за запис в горната лента записва екрана или част от него, и без игра."
+
+msgid "The clip length can also be set in Recording: with one click, a slider or by hand."
+msgstr "Дължината на клипа се избира и в „Запис“: с едно щракване, с плъзгач или на ръка."
+
+msgid "Smaller clips in the AV1 format, if your graphics card supports it."
+msgstr "По-малки клипове във формат AV1, ако видеокартата ви го поддържа."
+
+msgid "The editor can overwrite the original clip. The old version goes to the trash."
+msgstr "Редакторът може да замени оригиналния клип. Старата версия отива в кошчето."
+
+msgid "The sound and the message come right after the shortcut. If saving fails, another message says so."
+msgstr "Звукът и съобщението идват веднага след клавишната комбинация. Ако запазването не успее, друго съобщение го казва."
+
+msgid "Messages over the game have a new look and let the game show through."
+msgstr "Съобщенията върху играта имат нов вид и играта прозира през тях."
+
+msgid "The problem report is one ZIP file. You choose where to save it, or copy it with one click."
+msgstr "Отчетът за проблем е един ZIP файл. Избирате къде да го запазите или го копирате с едно щракване."
+
+msgid "The installer suggests the language of your system, and MedalCraft first starts in the one you choose."
+msgstr "Инсталаторът предлага езика на системата, а MedalCraft тръгва за първи път на избрания от вас."
+
+msgid "The ZIP file is copied. Paste it into a message or a folder."
+msgstr "ZIP файлът е копиран. Поставете го в съобщение или папка."
+
+msgid "The file could not be copied, so the text of the report was copied instead, without older logs. “Save ZIP…” has everything."
+msgstr "Файлът не можа да се копира, затова е копиран текстът на отчета, без по-старите дневници. „Запази ZIP…“ съдържа всичко."
+
+msgid "Record a part of the screen"
+msgstr "Запиши част от екрана"
+
+msgid "The graphics card in this computer cannot encode AV1. The processor can, but that puts a load on it while you play."
+msgstr "Видеокартата в този компютър не може да кодира AV1. Процесорът може, но това го натоварва, докато играете."
+
+msgid "The graphics card in this computer cannot encode AV1, so clips would be recorded in H.264."
+msgstr "Видеокартата в този компютър не може да кодира AV1, затова клиповете ще се записват в H.264."
+
+msgid "The shortcut for the quick settings over the game does not work: {why}"
+msgstr "Клавишната комбинация за бързите настройки върху играта не работи: {why}"
+
+msgid "another recording is already in progress"
+msgstr "вече тече друг запис"
+
+msgid "The new file did not pass the check. Try again or save a new clip."
+msgstr "Новият файл не премина проверката. Опитайте отново или запазете нов клип."
+
+msgid "Another program changed the file in the meantime."
+msgstr "Междувременно друга програма е променила файла."
+
+msgid "The two screens would no longer match."
+msgstr "Двата екрана вече няма да съвпадат."
+
+msgid "Recording in H.264, because no encoder allowed in the settings can make AV1 on this computer. You can change it in Settings → Recording."
+msgstr "Записва се в H.264, защото никой кодер, позволен в настройките, не поддържа AV1 на този компютър. Можете да го промените в Настройки → Запис."
+
+msgid "Start a game. Hold {hotkey} to save its last moments."
+msgstr "Стартирайте игра. Задръжте {hotkey}, за да запазите последните ѝ моменти."
+
+msgid "Your desktop will ask what to share. Choose the same there."
+msgstr "Работният плот ще попита какво да се сподели. Изберете там същото."
+
+msgid "Another monitor was chosen in the window of the desktop than in the settings."
+msgstr "В прозореца на работния плот е избран друг монитор, а не този от настройките."

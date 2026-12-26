@@ -3,6 +3,7 @@
 //! shows it. One short sentence for a player each, translated into every language.
 use super::lang::text_id;
 
+#[derive(Clone, Copy)]
 pub struct Change {
     /// Page of the settings where it is found, or empty
     pub section: &'static str,

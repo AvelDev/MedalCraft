@@ -288,9 +288,6 @@ msgstr "다시 실행, Ctrl+Y"
 msgid "Save as a new clip"
 msgstr "새 클립으로 저장"
 
-msgid "The original stays unchanged"
-msgstr "원본은 그대로 유지됩니다"
-
 msgid "No limit"
 msgstr "한도 없음"
 
@@ -690,9 +687,6 @@ msgstr "초"
 
 msgid "Clip length"
 msgstr "클립 길이"
-
-msgid "“Save clip” saves this much of what has just happened."
-msgstr "“클립 저장”이 방금 일어난 일을 이만큼 저장합니다."
 
 msgid "Clip folder"
 msgstr "클립 폴더"
@@ -2300,3 +2294,267 @@ msgstr "사용 중인 디스크 공간 보기와 그 한도."
 
 msgid "A problem report that you can read before you send it to anyone."
 msgstr "누군가에게 보내기 전에 직접 읽어 볼 수 있는 문제 보고서."
+
+msgid "Screen"
+msgstr "화면"
+
+msgid "Record the screen or a part of it"
+msgstr "화면 전체 또는 일부 녹화"
+
+msgid "Overwrite the original?"
+msgstr "원본을 덮어쓸까요?"
+
+msgid "Do not ask again"
+msgstr "다시 묻지 않기"
+
+msgid "Overwrite"
+msgstr "덮어쓰기"
+
+msgid "During a game hold {}, and the last moments are saved as a clip."
+msgstr "게임 중에 {} 키를 길게 누르면 마지막 순간이 클립으로 저장됩니다."
+
+msgid "Overwrite the original"
+msgstr "원본 덮어쓰기"
+
+msgid "The edited version replaces this clip, and the old one goes to the trash"
+msgstr "편집한 버전이 이 클립을 대신하고 이전 클립은 휴지통으로 이동합니다"
+
+msgid "Makes another clip, and this one stays as it is"
+msgstr "새 클립을 하나 더 만들고 이 클립은 그대로 둡니다"
+
+msgid "What saving does"
+msgstr "저장 방식"
+
+msgid "Shorter clip"
+msgstr "더 짧은 클립"
+
+msgid "Longer clip"
+msgstr "더 긴 클립"
+
+msgid "“Save clip” will save the last {}."
+msgstr "“클립 저장”을 누르면 마지막 {}를 저장합니다."
+
+msgid "Holding {0} will save the last {1}."
+msgstr "{0} 키를 길게 누르면 마지막 {1}를 저장합니다."
+
+msgid "{0} will save the last {1}."
+msgstr "{0} 키는 마지막 {1}를 저장합니다."
+
+msgid "Start a long recording with the button in the top bar or by holding {}."
+msgstr "위쪽 막대의 버튼을 누르거나 {} 키를 길게 눌러 긴 녹화를 시작하세요."
+
+msgid "During a game hold {}."
+msgstr "게임 중에 {} 키를 길게 누르세요."
+
+msgid "Open MedalCraft"
+msgstr "MedalCraft 열기"
+
+msgid "Choose it in MedalCraft first."
+msgstr "먼저 MedalCraft에서 선택하세요."
+
+msgid "Changes are saved at once. Changing the sound, the quality or the second screen restarts the recording, and the buffer fills from the beginning."
+msgstr "변경 사항은 바로 저장됩니다. 소리, 화질 또는 두 번째 화면을 바꾸면 녹화가 다시 시작되고 버퍼가 처음부터 채워집니다."
+
+msgid "Quick settings"
+msgstr "빠른 설정"
+
+msgid "Close"
+msgstr "닫기"
+
+msgid "Back to the game"
+msgstr "게임으로 돌아가기"
+
+msgid "Overwriting the original: {}%"
+msgstr "원본 덮어쓰는 중: {}%"
+
+msgid "The clip changes only when the new version is ready and checked. You can do something else in the meantime."
+msgstr "새 버전이 준비되고 확인이 끝나야 클립이 바뀝니다. 그동안 다른 일을 해도 됩니다."
+
+msgid "Save ZIP…"
+msgstr "ZIP 저장…"
+
+msgid "Copy the ZIP file"
+msgstr "ZIP 파일 복사"
+
+msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
+msgstr "아래 목록의 모든 내용이 담긴 ZIP 파일 하나입니다. 이 프로그램을 준 사람에게 보내세요."
+
+msgid "Press"
+msgstr "누르기"
+
+msgid "Hold"
+msgstr "길게 누르기"
+
+msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
+msgstr "선택한 부분에 보이는 모든 것이 다른 앱과 알림까지 포함해 녹화됩니다. 언제 녹화할지는 위의 모드가 정합니다."
+
+msgid "AV1 files are smaller at the same quality, but some programs and older phones cannot play them."
+msgstr "AV1 파일은 같은 화질에서 더 작지만 일부 프로그램과 오래된 휴대폰에서는 재생되지 않습니다."
+
+msgid "AV1 (unavailable)"
+msgstr "AV1(사용할 수 없음)"
+
+msgid "Quick settings over the game"
+msgstr "게임 위의 빠른 설정"
+
+msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
+msgstr "녹화 상태와 클립 설정을 화면 가장자리에 표시합니다. 같은 단축키나 Esc로 닫습니다. 그때까지 게임은 키보드와 마우스 입력을 받지 못합니다. 전용 전체 화면 게임은 설정을 가리거나 최소화될 수 있으니 테두리 없는 창을 사용하세요."
+
+msgid "Shortcut for the quick settings over the game"
+msgstr "게임 위의 빠른 설정 단축키"
+
+msgid "Hold time"
+msgstr "누르는 시간"
+
+msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
+msgstr "“길게 누르기”로 설정한 단축키는 키를 이 시간 동안 누르고 있어야 작동합니다. 더 짧게 누르면 아무 일도 일어나지 않습니다."
+
+msgid "Ask before overwriting"
+msgstr "덮어쓰기 전에 묻기"
+
+msgid "When “Overwrite the original” is chosen in the editor. The old version goes to the trash either way."
+msgstr "편집기에서 “원본 덮어쓰기”를 선택했을 때 묻습니다. 어느 경우든 이전 버전은 휴지통으로 이동합니다."
+
+msgid "Record the screen"
+msgstr "화면 녹화"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you hold the shortcut. The files stay on this computer."
+msgstr "MedalCraft는 게임의 마지막 몇 분을 메모리에 보관하고, 단축키를 길게 누르면 클립으로 저장합니다. 파일은 이 컴퓨터에 남습니다."
+
+msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "멋진 순간 직후 게임에서 이 단축키를 길게 누르세요. 바꾸려면 입력란을 클릭하세요."
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
+msgstr "멋진 순간 직후 게임에서 이 단축키를 길게 누르세요. 키는 시스템이 지정했으며 설정 → 단축키 및 길이에서 바꿀 수 있습니다."
+
+msgid "Now hold {} or press “Save clip”."
+msgstr "이제 {} 키를 길게 누르거나 “클립 저장”을 누르세요."
+
+msgid "Record the screen: {monitor}"
+msgstr "화면 녹화: {monitor}"
+
+msgid "Record a part of the screen: {monitor}"
+msgstr "화면 일부 녹화: {monitor}"
+
+msgid "Record the same part again: {size}"
+msgstr "같은 부분 다시 녹화: {size}"
+
+msgid "Recording the screen"
+msgstr "화면 녹화 중"
+
+msgid "The edited version takes the place of this clip."
+msgstr "편집한 버전이 이 클립을 대신합니다."
+
+msgid "The old version goes to the trash. You can restore it until you empty the trash."
+msgstr "이전 버전은 휴지통으로 이동합니다. 휴지통을 비우기 전까지 복원할 수 있습니다."
+
+msgid "The app keeps the last {time} in memory for longer clips, about {size} while recording."
+msgstr "더 긴 클립을 위해 마지막 {time} 분량을 메모리에 보관하며, 녹화하는 동안 약 {size}를 사용합니다."
+
+msgid "This clip is already being saved."
+msgstr "이 클립은 이미 저장 중입니다."
+
+msgid "held down saves the last {time} of the whole screen"
+msgstr "길게 누르면 전체 화면의 마지막 {time}를 저장"
+
+msgid "held down saves the last {time}"
+msgstr "길게 누르면 마지막 {time}를 저장"
+
+msgid "held down stops the recording"
+msgstr "길게 누르면 녹화를 중지"
+
+msgid "The two screens would no longer match. Turn on “The same start, end and speed on both screens” or save a new clip."
+msgstr "두 화면이 더 이상 맞지 않게 됩니다. “두 화면에 같은 시작, 끝, 속도”를 켜거나 새 클립으로 저장하세요."
+
+msgid "The edited versions take the place of both files of this clip: the game and the second screen."
+msgstr "편집한 버전이 이 클립의 두 파일, 게임과 두 번째 화면을 모두 대신합니다."
+
+msgid "The old version goes to the trash. You can restore it until the clean-up removes it or you empty the trash."
+msgstr "이전 버전은 휴지통으로 이동합니다. 자동 정리로 삭제되거나 휴지통을 비우기 전까지 복원할 수 있습니다."
+
+msgid "The original is overwritten. The old version is in the trash."
+msgstr "원본을 덮어썼습니다. 이전 버전은 휴지통에 있습니다."
+
+msgid "The original was not changed: {why}"
+msgstr "원본이 변경되지 않았습니다: {why}"
+
+msgid "Cancelled. The original was not changed."
+msgstr "취소했습니다. 원본은 변경되지 않았습니다."
+
+msgid "This system cannot show the quick settings over the game."
+msgstr "이 시스템에서는 게임 위에 빠른 설정을 표시할 수 없습니다."
+
+msgid "Saved. The recording starts again and the buffer fills from the beginning."
+msgstr "저장했습니다. 녹화가 다시 시작되고 버퍼가 처음부터 채워집니다."
+
+msgid "A shortcut can work only when you hold its keys, so a press by accident does nothing."
+msgstr "단축키가 길게 누를 때만 작동하게 할 수 있어 실수로 눌러도 아무 일이 없습니다."
+
+msgid "Quick settings over the game, with a shortcut of their own. They are off until you set it."
+msgstr "전용 단축키로 여는 게임 위의 빠른 설정. 단축키를 정하기 전까지는 꺼져 있습니다."
+
+msgid "The recording menu in the top bar records the screen or a part of it, also without a game."
+msgstr "위쪽 막대의 녹화 메뉴에서 게임 없이도 화면 전체나 일부를 녹화할 수 있습니다."
+
+msgid "The clip length can also be set in Recording: with one click, a slider or by hand."
+msgstr "클립 길이를 녹화에서도 정할 수 있습니다. 한 번의 클릭, 슬라이더 또는 직접 입력으로 고르세요."
+
+msgid "Smaller clips in the AV1 format, if your graphics card supports it."
+msgstr "그래픽 카드가 지원하면 AV1 형식으로 더 작은 클립을 만듭니다."
+
+msgid "The editor can overwrite the original clip. The old version goes to the trash."
+msgstr "편집기에서 원본 클립을 덮어쓸 수 있습니다. 이전 버전은 휴지통으로 이동합니다."
+
+msgid "The sound and the message come right after the shortcut. If saving fails, another message says so."
+msgstr "단축키를 쓰면 바로 소리와 메시지가 나옵니다. 저장에 실패하면 다른 메시지로 알려 줍니다."
+
+msgid "Messages over the game have a new look and let the game show through."
+msgstr "게임 위의 메시지가 새로운 모습으로 바뀌었고 뒤의 게임이 비쳐 보입니다."
+
+msgid "The problem report is one ZIP file. You choose where to save it, or copy it with one click."
+msgstr "문제 보고서는 ZIP 파일 하나입니다. 저장할 위치를 고르거나 한 번의 클릭으로 복사하세요."
+
+msgid "The installer suggests the language of your system, and MedalCraft first starts in the one you choose."
+msgstr "설치 프로그램이 시스템 언어를 제안하고, MedalCraft는 선택한 언어로 처음 시작합니다."
+
+msgid "The ZIP file is copied. Paste it into a message or a folder."
+msgstr "ZIP 파일을 복사했습니다. 메시지나 폴더에 붙여 넣으세요."
+
+msgid "The file could not be copied, so the text of the report was copied instead, without older logs. “Save ZIP…” has everything."
+msgstr "파일을 복사할 수 없어 보고서의 텍스트를 대신 복사했습니다. 이전 로그는 빠져 있습니다. “ZIP 저장…”에는 모두 들어 있습니다."
+
+msgid "Record a part of the screen"
+msgstr "화면 일부 녹화"
+
+msgid "The graphics card in this computer cannot encode AV1. The processor can, but that puts a load on it while you play."
+msgstr "이 컴퓨터의 그래픽 카드는 AV1을 인코딩할 수 없습니다. 프로세서는 가능하지만 게임하는 동안 부하가 걸립니다."
+
+msgid "The graphics card in this computer cannot encode AV1, so clips would be recorded in H.264."
+msgstr "이 컴퓨터의 그래픽 카드는 AV1을 인코딩할 수 없어 클립이 H.264로 녹화됩니다."
+
+msgid "The shortcut for the quick settings over the game does not work: {why}"
+msgstr "게임 위의 빠른 설정 단축키가 작동하지 않습니다: {why}"
+
+msgid "another recording is already in progress"
+msgstr "다른 녹화가 이미 진행 중입니다"
+
+msgid "The new file did not pass the check. Try again or save a new clip."
+msgstr "새 파일이 확인을 통과하지 못했습니다. 다시 시도하거나 새 클립으로 저장하세요."
+
+msgid "Another program changed the file in the meantime."
+msgstr "그사이 다른 프로그램이 파일을 변경했습니다."
+
+msgid "The two screens would no longer match."
+msgstr "두 화면이 더 이상 맞지 않게 됩니다."
+
+msgid "Recording in H.264, because no encoder allowed in the settings can make AV1 on this computer. You can change it in Settings → Recording."
+msgstr "설정에서 허용된 인코더 중 이 컴퓨터에서 AV1을 지원하는 것이 없어 H.264로 녹화합니다. 설정 → 녹화에서 바꿀 수 있습니다."
+
+msgid "Start a game. Hold {hotkey} to save its last moments."
+msgstr "게임을 시작하세요. {hotkey} 키를 길게 누르면 마지막 순간이 저장됩니다."
+
+msgid "Your desktop will ask what to share. Choose the same there."
+msgstr "데스크톱에서 무엇을 공유할지 묻습니다. 거기서도 같은 것을 선택하세요."
+
+msgid "Another monitor was chosen in the window of the desktop than in the settings."
+msgstr "데스크톱 창에서 설정과 다른 모니터를 선택했습니다."

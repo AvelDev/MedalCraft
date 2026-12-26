@@ -439,9 +439,14 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
         assert!(is_open());
         o.press(Key::Tab);
         o.press(Key::Return);
-        assert_eq!(*opened.borrow(), "look");
+        let newest = &RELEASES[0];
+        let entries = [newest.added, newest.changed, newest.fixed].concat();
+        let links: Vec<&str> = entries.iter().map(|c| c.section).collect();
+        let links: Vec<&str> = links.into_iter().filter(|s| !s.is_empty()).collect();
+        assert_eq!(*opened.borrow(), links[0]);
         // The focus is never out of sight.
-        for _ in 0..7 {
+        // The other links of the newest version, then four headings.
+        for _ in 0..links.len() - 1 + 4 {
             o.press(Key::Tab);
         }
         o.press(Key::Return);

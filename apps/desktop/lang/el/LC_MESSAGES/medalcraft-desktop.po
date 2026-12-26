@@ -288,9 +288,6 @@ msgstr "Επανάληψη, Ctrl+Y"
 msgid "Save as a new clip"
 msgstr "Αποθήκευση ως νέο κλιπ"
 
-msgid "The original stays unchanged"
-msgstr "Το αρχικό μένει αμετάβλητο"
-
 msgid "No limit"
 msgstr "Χωρίς όριο"
 
@@ -690,9 +687,6 @@ msgstr "δ"
 
 msgid "Clip length"
 msgstr "Διάρκεια κλιπ"
-
-msgid "“Save clip” saves this much of what has just happened."
-msgstr "Η «Αποθήκευση κλιπ» αποθηκεύει τόσο από ό,τι μόλις συνέβη."
 
 msgid "Clip folder"
 msgstr "Φάκελος κλιπ"
@@ -2305,3 +2299,267 @@ msgstr "Προβολή του χώρου που χρησιμοποιείται �
 
 msgid "A problem report that you can read before you send it to anyone."
 msgstr "Μια αναφορά προβλήματος που μπορείτε να διαβάσετε πριν τη στείλετε σε κάποιον."
+
+msgid "Screen"
+msgstr "Οθόνη"
+
+msgid "Record the screen or a part of it"
+msgstr "Καταγραφή της οθόνης ή ενός μέρους της"
+
+msgid "Overwrite the original?"
+msgstr "Αντικατάσταση του πρωτοτύπου;"
+
+msgid "Do not ask again"
+msgstr "Να μην ερωτηθώ ξανά"
+
+msgid "Overwrite"
+msgstr "Αντικατάσταση"
+
+msgid "During a game hold {}, and the last moments are saved as a clip."
+msgstr "Κατά τη διάρκεια ενός παιχνιδιού κρατήστε πατημένο το {} και οι τελευταίες στιγμές θα αποθηκευτούν ως κλιπ."
+
+msgid "Overwrite the original"
+msgstr "Αντικατάσταση του πρωτοτύπου"
+
+msgid "The edited version replaces this clip, and the old one goes to the trash"
+msgstr "Η επεξεργασμένη έκδοση αντικαθιστά αυτό το κλιπ και το παλιό πηγαίνει στον κάδο"
+
+msgid "Makes another clip, and this one stays as it is"
+msgstr "Δημιουργεί ένα ακόμη κλιπ και αυτό μένει όπως είναι"
+
+msgid "What saving does"
+msgstr "Τι κάνει η αποθήκευση"
+
+msgid "Shorter clip"
+msgstr "Συντομότερο κλιπ"
+
+msgid "Longer clip"
+msgstr "Μεγαλύτερο κλιπ"
+
+msgid "“Save clip” will save the last {}."
+msgstr "Η «Αποθήκευση κλιπ» θα αποθηκεύσει τα τελευταία {}."
+
+msgid "Holding {0} will save the last {1}."
+msgstr "Κρατώντας πατημένο το {0} θα αποθηκευτούν τα τελευταία {1}."
+
+msgid "{0} will save the last {1}."
+msgstr "Το {0} θα αποθηκεύσει τα τελευταία {1}."
+
+msgid "Start a long recording with the button in the top bar or by holding {}."
+msgstr "Ξεκινήστε μια μεγάλη καταγραφή με το κουμπί στην επάνω γραμμή ή κρατώντας πατημένο το {}."
+
+msgid "During a game hold {}."
+msgstr "Κατά τη διάρκεια ενός παιχνιδιού κρατήστε πατημένο το {}."
+
+msgid "Open MedalCraft"
+msgstr "Άνοιγμα του MedalCraft"
+
+msgid "Choose it in MedalCraft first."
+msgstr "Επιλέξτε την πρώτα στο MedalCraft."
+
+msgid "Changes are saved at once. Changing the sound, the quality or the second screen restarts the recording, and the buffer fills from the beginning."
+msgstr "Οι αλλαγές αποθηκεύονται αμέσως. Αν αλλάξετε τον ήχο, την ποιότητα ή τη δεύτερη οθόνη, η καταγραφή ξεκινά ξανά και η μνήμη γεμίζει από την αρχή."
+
+msgid "Quick settings"
+msgstr "Γρήγορες ρυθμίσεις"
+
+msgid "Close"
+msgstr "Κλείσιμο"
+
+msgid "Back to the game"
+msgstr "Πίσω στο παιχνίδι"
+
+msgid "Overwriting the original: {}%"
+msgstr "Αντικατάσταση του πρωτοτύπου: {}%"
+
+msgid "The clip changes only when the new version is ready and checked. You can do something else in the meantime."
+msgstr "Το κλιπ αλλάζει μόνο όταν η νέα έκδοση είναι έτοιμη και ελεγμένη. Στο μεταξύ μπορείτε να κάνετε κάτι άλλο."
+
+msgid "Save ZIP…"
+msgstr "Αποθήκευση ZIP…"
+
+msgid "Copy the ZIP file"
+msgstr "Αντιγραφή του αρχείου ZIP"
+
+msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
+msgstr "Ένα αρχείο ZIP με όλα όσα είναι στη λίστα παρακάτω. Στείλτε το στο άτομο που σας έδωσε το πρόγραμμα."
+
+msgid "Press"
+msgstr "Πάτημα"
+
+msgid "Hold"
+msgstr "Κράτημα"
+
+msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
+msgstr "Καταγράφονται όλα όσα φαίνονται στο επιλεγμένο μέρος, μαζί με άλλες εφαρμογές και ειδοποιήσεις. Το πότε το ορίζει η παραπάνω λειτουργία."
+
+msgid "AV1 files are smaller at the same quality, but some programs and older phones cannot play them."
+msgstr "Τα αρχεία AV1 είναι μικρότερα με την ίδια ποιότητα, αλλά ορισμένα προγράμματα και παλιότερα τηλέφωνα δεν μπορούν να τα αναπαράγουν."
+
+msgid "AV1 (unavailable)"
+msgstr "AV1 (μη διαθέσιμο)"
+
+msgid "Quick settings over the game"
+msgstr "Γρήγορες ρυθμίσεις πάνω από το παιχνίδι"
+
+msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
+msgstr "Δείχνει την κατάσταση της καταγραφής και τις ρυθμίσεις του κλιπ στις άκρες της οθόνης. Η ίδια συντόμευση ή το Esc τις κλείνει. Μέχρι τότε το παιχνίδι δεν λαμβάνει πληκτρολόγιο και ποντίκι. Ένα παιχνίδι σε αποκλειστική πλήρη οθόνη μπορεί να τις καλύψει ή να ελαχιστοποιηθεί: χρησιμοποιήστε παράθυρο χωρίς περίγραμμα."
+
+msgid "Shortcut for the quick settings over the game"
+msgstr "Συντόμευση για τις γρήγορες ρυθμίσεις πάνω από το παιχνίδι"
+
+msgid "Hold time"
+msgstr "Χρόνος κρατήματος"
+
+msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
+msgstr "Μια συντόμευση με «Κράτημα» λειτουργεί αφού τα πλήκτρα της μείνουν πατημένα για τόσο χρόνο. Ένα συντομότερο πάτημα δεν κάνει τίποτα."
+
+msgid "Ask before overwriting"
+msgstr "Ερώτηση πριν από την αντικατάσταση"
+
+msgid "When “Overwrite the original” is chosen in the editor. The old version goes to the trash either way."
+msgstr "Όταν στον επεξεργαστή είναι επιλεγμένο «Αντικατάσταση του πρωτοτύπου». Η παλιά έκδοση πηγαίνει έτσι κι αλλιώς στον κάδο."
+
+msgid "Record the screen"
+msgstr "Καταγραφή της οθόνης"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you hold the shortcut. The files stay on this computer."
+msgstr "Το MedalCraft κρατά στη μνήμη τα τελευταία λεπτά του παιχνιδιού σας και αποθηκεύει ένα κλιπ όταν κρατάτε πατημένη τη συντόμευση. Τα αρχεία μένουν σε αυτόν τον υπολογιστή."
+
+msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "Κρατήστε πατημένη αυτή τη συντόμευση στο παιχνίδι αμέσως μετά από μια καλή στιγμή. Κάντε κλικ στο πλαίσιο για να την αλλάξετε."
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
+msgstr "Κρατήστε πατημένη αυτή τη συντόμευση στο παιχνίδι αμέσως μετά από μια καλή στιγμή. Τα πλήκτρα τα όρισε το σύστημα· μπορείτε να τα αλλάξετε στις Ρυθμίσεις → Συντομεύσεις και διάρκεια."
+
+msgid "Now hold {} or press “Save clip”."
+msgstr "Τώρα κρατήστε πατημένο το {} ή πατήστε «Αποθήκευση κλιπ»."
+
+msgid "Record the screen: {monitor}"
+msgstr "Καταγραφή της οθόνης: {monitor}"
+
+msgid "Record a part of the screen: {monitor}"
+msgstr "Καταγραφή μέρους της οθόνης: {monitor}"
+
+msgid "Record the same part again: {size}"
+msgstr "Καταγραφή του ίδιου μέρους ξανά: {size}"
+
+msgid "Recording the screen"
+msgstr "Γίνεται καταγραφή της οθόνης"
+
+msgid "The edited version takes the place of this clip."
+msgstr "Η επεξεργασμένη έκδοση παίρνει τη θέση αυτού του κλιπ."
+
+msgid "The old version goes to the trash. You can restore it until you empty the trash."
+msgstr "Η παλιά έκδοση πηγαίνει στον κάδο. Μπορείτε να την επαναφέρετε μέχρι να αδειάσετε τον κάδο."
+
+msgid "The app keeps the last {time} in memory for longer clips, about {size} while recording."
+msgstr "Η εφαρμογή κρατά στη μνήμη τα τελευταία {time} για μεγαλύτερα κλιπ, περίπου {size} κατά την καταγραφή."
+
+msgid "This clip is already being saved."
+msgstr "Αυτό το κλιπ αποθηκεύεται ήδη."
+
+msgid "held down saves the last {time} of the whole screen"
+msgstr "με κράτημα αποθηκεύει τα τελευταία {time} όλης της οθόνης"
+
+msgid "held down saves the last {time}"
+msgstr "με κράτημα αποθηκεύει τα τελευταία {time}"
+
+msgid "held down stops the recording"
+msgstr "με κράτημα σταματά την καταγραφή"
+
+msgid "The two screens would no longer match. Turn on “The same start, end and speed on both screens” or save a new clip."
+msgstr "Οι δύο οθόνες δεν θα ταίριαζαν πια. Ενεργοποιήστε το «Ίδια αρχή, τέλος και ταχύτητα και στις δύο οθόνες» ή αποθηκεύστε νέο κλιπ."
+
+msgid "The edited versions take the place of both files of this clip: the game and the second screen."
+msgstr "Οι επεξεργασμένες εκδόσεις παίρνουν τη θέση και των δύο αρχείων αυτού του κλιπ: του παιχνιδιού και της δεύτερης οθόνης."
+
+msgid "The old version goes to the trash. You can restore it until the clean-up removes it or you empty the trash."
+msgstr "Η παλιά έκδοση πηγαίνει στον κάδο. Μπορείτε να την επαναφέρετε μέχρι να τη διαγράψει ο καθαρισμός ή να αδειάσετε τον κάδο."
+
+msgid "The original is overwritten. The old version is in the trash."
+msgstr "Το πρωτότυπο αντικαταστάθηκε. Η παλιά έκδοση είναι στον κάδο."
+
+msgid "The original was not changed: {why}"
+msgstr "Το πρωτότυπο δεν άλλαξε: {why}"
+
+msgid "Cancelled. The original was not changed."
+msgstr "Ακυρώθηκε. Το πρωτότυπο δεν άλλαξε."
+
+msgid "This system cannot show the quick settings over the game."
+msgstr "Αυτό το σύστημα δεν μπορεί να δείξει τις γρήγορες ρυθμίσεις πάνω από το παιχνίδι."
+
+msgid "Saved. The recording starts again and the buffer fills from the beginning."
+msgstr "Αποθηκεύτηκε. Η καταγραφή ξεκινά ξανά και η μνήμη γεμίζει από την αρχή."
+
+msgid "A shortcut can work only when you hold its keys, so a press by accident does nothing."
+msgstr "Μια συντόμευση μπορεί να λειτουργεί μόνο όταν κρατάτε τα πλήκτρα της, ώστε ένα τυχαίο πάτημα να μην κάνει τίποτα."
+
+msgid "Quick settings over the game, with a shortcut of their own. They are off until you set it."
+msgstr "Γρήγορες ρυθμίσεις πάνω από το παιχνίδι, με δική τους συντόμευση. Είναι ανενεργές μέχρι να την ορίσετε."
+
+msgid "The recording menu in the top bar records the screen or a part of it, also without a game."
+msgstr "Το μενού καταγραφής στην επάνω γραμμή καταγράφει την οθόνη ή ένα μέρος της, και χωρίς παιχνίδι."
+
+msgid "The clip length can also be set in Recording: with one click, a slider or by hand."
+msgstr "Η διάρκεια του κλιπ επιλέγεται και στην Καταγραφή: με ένα κλικ, με ρυθμιστικό ή με πληκτρολόγηση."
+
+msgid "Smaller clips in the AV1 format, if your graphics card supports it."
+msgstr "Μικρότερα κλιπ σε μορφή AV1, αν την υποστηρίζει η κάρτα γραφικών σας."
+
+msgid "The editor can overwrite the original clip. The old version goes to the trash."
+msgstr "Ο επεξεργαστής μπορεί να αντικαταστήσει το αρχικό κλιπ. Η παλιά έκδοση πηγαίνει στον κάδο."
+
+msgid "The sound and the message come right after the shortcut. If saving fails, another message says so."
+msgstr "Ο ήχος και το μήνυμα έρχονται αμέσως μετά τη συντόμευση. Αν η αποθήκευση αποτύχει, το λέει άλλο μήνυμα."
+
+msgid "Messages over the game have a new look and let the game show through."
+msgstr "Τα μηνύματα πάνω από το παιχνίδι έχουν νέα εμφάνιση και αφήνουν το παιχνίδι να φαίνεται."
+
+msgid "The problem report is one ZIP file. You choose where to save it, or copy it with one click."
+msgstr "Η αναφορά προβλήματος είναι ένα αρχείο ZIP. Επιλέγετε πού θα αποθηκευτεί ή το αντιγράφετε με ένα κλικ."
+
+msgid "The installer suggests the language of your system, and MedalCraft first starts in the one you choose."
+msgstr "Το πρόγραμμα εγκατάστασης προτείνει τη γλώσσα του συστήματος και το MedalCraft ξεκινά σε όποια επιλέξετε."
+
+msgid "The ZIP file is copied. Paste it into a message or a folder."
+msgstr "Το αρχείο ZIP αντιγράφηκε. Επικολλήστε το σε ένα μήνυμα ή σε έναν φάκελο."
+
+msgid "The file could not be copied, so the text of the report was copied instead, without older logs. “Save ZIP…” has everything."
+msgstr "Δεν ήταν δυνατή η αντιγραφή του αρχείου, οπότε αντιγράφηκε το κείμενο της αναφοράς, χωρίς τα παλιότερα αρχεία καταγραφής. Το «Αποθήκευση ZIP…» τα έχει όλα."
+
+msgid "Record a part of the screen"
+msgstr "Καταγραφή μέρους της οθόνης"
+
+msgid "The graphics card in this computer cannot encode AV1. The processor can, but that puts a load on it while you play."
+msgstr "Η κάρτα γραφικών αυτού του υπολογιστή δεν μπορεί να κωδικοποιήσει AV1. Ο επεξεργαστής μπορεί, αλλά αυτό τον επιβαρύνει ενώ παίζετε."
+
+msgid "The graphics card in this computer cannot encode AV1, so clips would be recorded in H.264."
+msgstr "Η κάρτα γραφικών αυτού του υπολογιστή δεν μπορεί να κωδικοποιήσει AV1, οπότε τα κλιπ θα καταγράφονταν σε H.264."
+
+msgid "The shortcut for the quick settings over the game does not work: {why}"
+msgstr "Η συντόμευση για τις γρήγορες ρυθμίσεις πάνω από το παιχνίδι δεν λειτουργεί: {why}"
+
+msgid "another recording is already in progress"
+msgstr "εκτελείται ήδη άλλη καταγραφή"
+
+msgid "The new file did not pass the check. Try again or save a new clip."
+msgstr "Το νέο αρχείο δεν πέρασε τον έλεγχο. Δοκιμάστε ξανά ή αποθηκεύστε νέο κλιπ."
+
+msgid "Another program changed the file in the meantime."
+msgstr "Στο μεταξύ άλλο πρόγραμμα άλλαξε το αρχείο."
+
+msgid "The two screens would no longer match."
+msgstr "Οι δύο οθόνες δεν θα ταίριαζαν πια."
+
+msgid "Recording in H.264, because no encoder allowed in the settings can make AV1 on this computer. You can change it in Settings → Recording."
+msgstr "Η καταγραφή γίνεται σε H.264, επειδή κανένας κωδικοποιητής που επιτρέπεται στις ρυθμίσεις δεν υποστηρίζει AV1 σε αυτόν τον υπολογιστή. Μπορείτε να το αλλάξετε στις Ρυθμίσεις → Καταγραφή."
+
+msgid "Start a game. Hold {hotkey} to save its last moments."
+msgstr "Ξεκινήστε ένα παιχνίδι. Κρατήστε πατημένο το {hotkey} για να αποθηκεύσετε τις τελευταίες στιγμές του."
+
+msgid "Your desktop will ask what to share. Choose the same there."
+msgstr "Η επιφάνεια εργασίας θα ρωτήσει τι θα κοινοποιηθεί. Επιλέξτε εκεί το ίδιο."
+
+msgid "Another monitor was chosen in the window of the desktop than in the settings."
+msgstr "Στο παράθυρο της επιφάνειας εργασίας επιλέχθηκε άλλη οθόνη από αυτή των ρυθμίσεων."

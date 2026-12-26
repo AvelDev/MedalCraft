@@ -288,9 +288,6 @@ msgstr "إعادة، Ctrl+Y"
 msgid "Save as a new clip"
 msgstr "حفظ كمقطع جديد"
 
-msgid "The original stays unchanged"
-msgstr "يبقى الأصل دون تغيير"
-
 msgid "No limit"
 msgstr "بلا حد"
 
@@ -690,9 +687,6 @@ msgstr "ث"
 
 msgid "Clip length"
 msgstr "مدة المقطع"
-
-msgid "“Save clip” saves this much of what has just happened."
-msgstr "يحفظ “حفظ المقطع” هذه المدة مما حدث للتو."
 
 msgid "Clip folder"
 msgstr "مجلد المقاطع"
@@ -2325,3 +2319,267 @@ msgstr "عرض المساحة المستخدمة على القرص، وحد له
 
 msgid "A problem report that you can read before you send it to anyone."
 msgstr "تقرير عن مشكلة يمكنك قراءته قبل إرساله إلى أي شخص."
+
+msgid "Screen"
+msgstr "الشاشة"
+
+msgid "Record the screen or a part of it"
+msgstr "تسجيل الشاشة أو جزء منها"
+
+msgid "Overwrite the original?"
+msgstr "هل تريد استبدال الأصل؟"
+
+msgid "Do not ask again"
+msgstr "عدم السؤال مجددًا"
+
+msgid "Overwrite"
+msgstr "استبدال"
+
+msgid "During a game hold {}, and the last moments are saved as a clip."
+msgstr "أثناء اللعب اضغط مطولًا على {}، وستُحفظ اللحظات الأخيرة كمقطع."
+
+msgid "Overwrite the original"
+msgstr "استبدال الأصل"
+
+msgid "The edited version replaces this clip, and the old one goes to the trash"
+msgstr "تحل النسخة المعدّلة محل هذا المقطع، وينتقل القديم إلى المهملات"
+
+msgid "Makes another clip, and this one stays as it is"
+msgstr "ينشئ مقطعًا آخر، ويبقى هذا المقطع كما هو"
+
+msgid "What saving does"
+msgstr "ما يفعله الحفظ"
+
+msgid "Shorter clip"
+msgstr "مقطع أقصر"
+
+msgid "Longer clip"
+msgstr "مقطع أطول"
+
+msgid "“Save clip” will save the last {}."
+msgstr "سيحفظ \"حفظ المقطع\" آخر {}."
+
+msgid "Holding {0} will save the last {1}."
+msgstr "سيحفظ الضغط المطول على {0} آخر {1}."
+
+msgid "{0} will save the last {1}."
+msgstr "سيحفظ {0} آخر {1}."
+
+msgid "Start a long recording with the button in the top bar or by holding {}."
+msgstr "ابدأ تسجيلًا طويلًا بالزر في الشريط العلوي أو بالضغط المطول على {}."
+
+msgid "During a game hold {}."
+msgstr "أثناء اللعب اضغط مطولًا على {}."
+
+msgid "Open MedalCraft"
+msgstr "فتح MedalCraft"
+
+msgid "Choose it in MedalCraft first."
+msgstr "اخترها أولًا في MedalCraft."
+
+msgid "Changes are saved at once. Changing the sound, the quality or the second screen restarts the recording, and the buffer fills from the beginning."
+msgstr "تُحفظ التغييرات فورًا. عند تغيير الصوت أو الجودة أو الشاشة الثانية يبدأ التسجيل من جديد، ويمتلئ المخزن المؤقت من البداية."
+
+msgid "Quick settings"
+msgstr "إعدادات سريعة"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Back to the game"
+msgstr "العودة إلى اللعبة"
+
+msgid "Overwriting the original: {}%"
+msgstr "جارٍ استبدال الأصل: {}%"
+
+msgid "The clip changes only when the new version is ready and checked. You can do something else in the meantime."
+msgstr "لا يتغير المقطع إلا بعد أن تصبح النسخة الجديدة جاهزة ومفحوصة. يمكنك فعل شيء آخر في هذه الأثناء."
+
+msgid "Save ZIP…"
+msgstr "حفظ ZIP…"
+
+msgid "Copy the ZIP file"
+msgstr "نسخ ملف ZIP"
+
+msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
+msgstr "ملف ZIP واحد فيه كل ما في القائمة أدناه. أرسله إلى الشخص الذي أعطاك البرنامج."
+
+msgid "Press"
+msgstr "ضغط"
+
+msgid "Hold"
+msgstr "ضغط مطول"
+
+msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
+msgstr "يُسجَّل كل ما يظهر في الجزء المختار، بما في ذلك التطبيقات الأخرى والإشعارات. الوضع أعلاه يحدد متى."
+
+msgid "AV1 files are smaller at the same quality, but some programs and older phones cannot play them."
+msgstr "ملفات AV1 أصغر بالجودة نفسها، لكن بعض البرامج والهواتف القديمة لا تستطيع تشغيلها."
+
+msgid "AV1 (unavailable)"
+msgstr "AV1 (غير متاح)"
+
+msgid "Quick settings over the game"
+msgstr "إعدادات سريعة فوق اللعبة"
+
+msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
+msgstr "تعرض حالة التسجيل وإعدادات المقطع عند حواف الشاشة. يغلقها الاختصار نفسه أو Esc. حتى ذلك الحين لا تستقبل اللعبة لوحة المفاتيح والفأرة. قد تغطيها لعبة في وضع ملء الشاشة الحصري أو تتصغّر اللعبة: استخدم نافذة بلا حدود."
+
+msgid "Shortcut for the quick settings over the game"
+msgstr "اختصار الإعدادات السريعة فوق اللعبة"
+
+msgid "Hold time"
+msgstr "مدة الضغط المطول"
+
+msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
+msgstr "يعمل الاختصار المضبوط على \"ضغط مطول\" عندما تبقى مفاتيحه مضغوطة طوال هذه المدة. الضغط الأقصر لا يفعل شيئًا."
+
+msgid "Ask before overwriting"
+msgstr "السؤال قبل الاستبدال"
+
+msgid "When “Overwrite the original” is chosen in the editor. The old version goes to the trash either way."
+msgstr "عند اختيار \"استبدال الأصل\" في المحرر. تنتقل النسخة القديمة إلى المهملات في كل الأحوال."
+
+msgid "Record the screen"
+msgstr "تسجيل الشاشة"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you hold the shortcut. The files stay on this computer."
+msgstr "يحتفظ MedalCraft بآخر دقائق لعبك في الذاكرة ويحفظ مقطعًا عند الضغط المطول على الاختصار. تبقى الملفات على هذا الكمبيوتر."
+
+msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "اضغط مطولًا على هذا الاختصار في اللعبة مباشرة بعد لحظة مميزة. انقر على الحقل لتغييره."
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
+msgstr "اضغط مطولًا على هذا الاختصار في اللعبة مباشرة بعد لحظة مميزة. عيّن النظام المفاتيح؛ يمكنك تغييرها في الإعدادات ← الاختصارات والمدة."
+
+msgid "Now hold {} or press “Save clip”."
+msgstr "اضغط الآن مطولًا على {} أو اضغط \"حفظ المقطع\"."
+
+msgid "Record the screen: {monitor}"
+msgstr "تسجيل الشاشة: {monitor}"
+
+msgid "Record a part of the screen: {monitor}"
+msgstr "تسجيل جزء من الشاشة: {monitor}"
+
+msgid "Record the same part again: {size}"
+msgstr "تسجيل الجزء نفسه مرة أخرى: {size}"
+
+msgid "Recording the screen"
+msgstr "جارٍ تسجيل الشاشة"
+
+msgid "The edited version takes the place of this clip."
+msgstr "تحل النسخة المعدّلة محل هذا المقطع."
+
+msgid "The old version goes to the trash. You can restore it until you empty the trash."
+msgstr "تنتقل النسخة القديمة إلى المهملات. يمكنك استعادتها إلى أن تفرغ المهملات."
+
+msgid "The app keeps the last {time} in memory for longer clips, about {size} while recording."
+msgstr "يحتفظ التطبيق بآخر {time} في الذاكرة للمقاطع الأطول، نحو {size} أثناء التسجيل."
+
+msgid "This clip is already being saved."
+msgstr "يجري حفظ هذا المقطع بالفعل."
+
+msgid "held down saves the last {time} of the whole screen"
+msgstr "بالضغط المطول يحفظ آخر {time} من الشاشة بأكملها"
+
+msgid "held down saves the last {time}"
+msgstr "بالضغط المطول يحفظ آخر {time}"
+
+msgid "held down stops the recording"
+msgstr "بالضغط المطول يوقف التسجيل"
+
+msgid "The two screens would no longer match. Turn on “The same start, end and speed on both screens” or save a new clip."
+msgstr "لن تتطابق الشاشتان بعد ذلك. فعّل \"البداية والنهاية والسرعة نفسها على كلتا الشاشتين\" أو احفظ مقطعًا جديدًا."
+
+msgid "The edited versions take the place of both files of this clip: the game and the second screen."
+msgstr "تحل النسختان المعدّلتان محل ملفَي هذا المقطع: اللعبة والشاشة الثانية."
+
+msgid "The old version goes to the trash. You can restore it until the clean-up removes it or you empty the trash."
+msgstr "تنتقل النسخة القديمة إلى المهملات. يمكنك استعادتها إلى أن يحذفها التنظيف أو تفرغ المهملات."
+
+msgid "The original is overwritten. The old version is in the trash."
+msgstr "تم استبدال الأصل. النسخة القديمة في المهملات."
+
+msgid "The original was not changed: {why}"
+msgstr "لم يتغير الأصل: {why}"
+
+msgid "Cancelled. The original was not changed."
+msgstr "تم الإلغاء. لم يتغير الأصل."
+
+msgid "This system cannot show the quick settings over the game."
+msgstr "لا يستطيع هذا النظام عرض الإعدادات السريعة فوق اللعبة."
+
+msgid "Saved. The recording starts again and the buffer fills from the beginning."
+msgstr "تم الحفظ. يبدأ التسجيل من جديد ويمتلئ المخزن المؤقت من البداية."
+
+msgid "A shortcut can work only when you hold its keys, so a press by accident does nothing."
+msgstr "يمكن أن يعمل الاختصار بالضغط المطول فقط، فلا يفعل الضغط غير المقصود شيئًا."
+
+msgid "Quick settings over the game, with a shortcut of their own. They are off until you set it."
+msgstr "إعدادات سريعة فوق اللعبة لها اختصار خاص. تبقى متوقفة إلى أن تحدده."
+
+msgid "The recording menu in the top bar records the screen or a part of it, also without a game."
+msgstr "تسجل قائمة التسجيل في الشريط العلوي الشاشة أو جزءًا منها، حتى دون لعبة."
+
+msgid "The clip length can also be set in Recording: with one click, a slider or by hand."
+msgstr "يمكن ضبط مدة المقطع أيضًا في التسجيل: بنقرة واحدة أو بشريط تمرير أو بكتابتها."
+
+msgid "Smaller clips in the AV1 format, if your graphics card supports it."
+msgstr "مقاطع أصغر بتنسيق AV1، إذا كانت بطاقة الرسومات لديك تدعمه."
+
+msgid "The editor can overwrite the original clip. The old version goes to the trash."
+msgstr "يستطيع المحرر استبدال المقطع الأصلي. تنتقل النسخة القديمة إلى المهملات."
+
+msgid "The sound and the message come right after the shortcut. If saving fails, another message says so."
+msgstr "يأتي الصوت والرسالة مباشرة بعد الاختصار. إذا فشل الحفظ، تخبرك رسالة أخرى بذلك."
+
+msgid "Messages over the game have a new look and let the game show through."
+msgstr "للرسائل فوق اللعبة مظهر جديد وتظهر اللعبة من خلالها."
+
+msgid "The problem report is one ZIP file. You choose where to save it, or copy it with one click."
+msgstr "تقرير المشكلة ملف ZIP واحد. تختار مكان حفظه أو تنسخه بنقرة واحدة."
+
+msgid "The installer suggests the language of your system, and MedalCraft first starts in the one you choose."
+msgstr "يقترح برنامج التثبيت لغة نظامك، ويبدأ MedalCraft أول مرة باللغة التي تختارها."
+
+msgid "The ZIP file is copied. Paste it into a message or a folder."
+msgstr "تم نسخ ملف ZIP. الصقه في رسالة أو مجلد."
+
+msgid "The file could not be copied, so the text of the report was copied instead, without older logs. “Save ZIP…” has everything."
+msgstr "تعذر نسخ الملف، لذلك نُسخ نص التقرير بدلًا منه، دون السجلات الأقدم. \"حفظ ZIP…\" فيه كل شيء."
+
+msgid "Record a part of the screen"
+msgstr "تسجيل جزء من الشاشة"
+
+msgid "The graphics card in this computer cannot encode AV1. The processor can, but that puts a load on it while you play."
+msgstr "لا تستطيع بطاقة الرسومات في هذا الكمبيوتر ترميز AV1. يستطيع المعالج ذلك، لكنه يزيد الحمل عليه أثناء اللعب."
+
+msgid "The graphics card in this computer cannot encode AV1, so clips would be recorded in H.264."
+msgstr "لا تستطيع بطاقة الرسومات في هذا الكمبيوتر ترميز AV1، لذلك ستُسجَّل المقاطع بترميز H.264."
+
+msgid "The shortcut for the quick settings over the game does not work: {why}"
+msgstr "لا يعمل اختصار الإعدادات السريعة فوق اللعبة: {why}"
+
+msgid "another recording is already in progress"
+msgstr "هناك تسجيل آخر قيد التنفيذ بالفعل"
+
+msgid "The new file did not pass the check. Try again or save a new clip."
+msgstr "لم يجتز الملف الجديد الفحص. حاول مجددًا أو احفظ مقطعًا جديدًا."
+
+msgid "Another program changed the file in the meantime."
+msgstr "غيّر برنامج آخر الملف في هذه الأثناء."
+
+msgid "The two screens would no longer match."
+msgstr "لن تتطابق الشاشتان بعد ذلك."
+
+msgid "Recording in H.264, because no encoder allowed in the settings can make AV1 on this computer. You can change it in Settings → Recording."
+msgstr "يجري التسجيل بترميز H.264، لأن أي مرمّز مسموح به في الإعدادات لا يدعم AV1 على هذا الكمبيوتر. يمكنك تغيير ذلك في الإعدادات ← التسجيل."
+
+msgid "Start a game. Hold {hotkey} to save its last moments."
+msgstr "ابدأ لعبة. اضغط مطولًا على {hotkey} لحفظ لحظاتها الأخيرة."
+
+msgid "Your desktop will ask what to share. Choose the same there."
+msgstr "سيسألك سطح المكتب عما تريد مشاركته. اختر الشيء نفسه هناك."
+
+msgid "Another monitor was chosen in the window of the desktop than in the settings."
+msgstr "اختيرت في نافذة سطح المكتب شاشة غير التي في الإعدادات."

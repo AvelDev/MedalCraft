@@ -288,9 +288,6 @@ msgstr "Refă, Ctrl+Y"
 msgid "Save as a new clip"
 msgstr "Salvează ca un clip nou"
 
-msgid "The original stays unchanged"
-msgstr "Originalul rămâne neschimbat"
-
 msgid "No limit"
 msgstr "Fără limită"
 
@@ -690,9 +687,6 @@ msgstr "s"
 
 msgid "Clip length"
 msgstr "Durata clipului"
-
-msgid "“Save clip” saves this much of what has just happened."
-msgstr "„Salvează clipul” salvează atât din ce tocmai s-a întâmplat."
 
 msgid "Clip folder"
 msgstr "Dosarul cu clipuri"
@@ -2310,3 +2304,267 @@ msgstr "O vedere a spațiului ocupat pe disc și o limită pentru el."
 
 msgid "A problem report that you can read before you send it to anyone."
 msgstr "Un raport despre o problemă, pe care îl poți citi înainte să îl trimiți cuiva."
+
+msgid "Screen"
+msgstr "Ecran"
+
+msgid "Record the screen or a part of it"
+msgstr "Înregistrează ecranul sau o parte din el"
+
+msgid "Overwrite the original?"
+msgstr "Suprascrii originalul?"
+
+msgid "Do not ask again"
+msgstr "Nu mai întreba"
+
+msgid "Overwrite"
+msgstr "Suprascrie"
+
+msgid "During a game hold {}, and the last moments are saved as a clip."
+msgstr "În timpul jocului ține apăsat {}, iar ultimele momente se salvează ca un clip."
+
+msgid "Overwrite the original"
+msgstr "Suprascrie originalul"
+
+msgid "The edited version replaces this clip, and the old one goes to the trash"
+msgstr "Versiunea editată înlocuiește acest clip, iar cel vechi ajunge în coșul de gunoi"
+
+msgid "Makes another clip, and this one stays as it is"
+msgstr "Creează alt clip, iar acesta rămâne așa cum este"
+
+msgid "What saving does"
+msgstr "Ce face salvarea"
+
+msgid "Shorter clip"
+msgstr "Clip mai scurt"
+
+msgid "Longer clip"
+msgstr "Clip mai lung"
+
+msgid "“Save clip” will save the last {}."
+msgstr "„Salvează clipul” va salva ultimele {}."
+
+msgid "Holding {0} will save the last {1}."
+msgstr "Dacă ții apăsat {0}, se vor salva ultimele {1}."
+
+msgid "{0} will save the last {1}."
+msgstr "{0} va salva ultimele {1}."
+
+msgid "Start a long recording with the button in the top bar or by holding {}."
+msgstr "Pornește o înregistrare lungă cu butonul din bara de sus sau ținând apăsat {}."
+
+msgid "During a game hold {}."
+msgstr "În timpul jocului ține apăsat {}."
+
+msgid "Open MedalCraft"
+msgstr "Deschide MedalCraft"
+
+msgid "Choose it in MedalCraft first."
+msgstr "Alege-l mai întâi în MedalCraft."
+
+msgid "Changes are saved at once. Changing the sound, the quality or the second screen restarts the recording, and the buffer fills from the beginning."
+msgstr "Modificările se salvează imediat. Dacă schimbi sunetul, calitatea sau al doilea ecran, înregistrarea repornește, iar bufferul se umple de la început."
+
+msgid "Quick settings"
+msgstr "Setări rapide"
+
+msgid "Close"
+msgstr "Închide"
+
+msgid "Back to the game"
+msgstr "Înapoi la joc"
+
+msgid "Overwriting the original: {}%"
+msgstr "Se suprascrie originalul: {}%"
+
+msgid "The clip changes only when the new version is ready and checked. You can do something else in the meantime."
+msgstr "Clipul se schimbă abia când noua versiune este gata și verificată. Între timp poți face altceva."
+
+msgid "Save ZIP…"
+msgstr "Salvează ZIP…"
+
+msgid "Copy the ZIP file"
+msgstr "Copiază fișierul ZIP"
+
+msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
+msgstr "Un singur fișier ZIP cu tot ce este în lista de mai jos. Trimite-l persoanei de la care ai programul."
+
+msgid "Press"
+msgstr "Apasă"
+
+msgid "Hold"
+msgstr "Ține apăsat"
+
+msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
+msgstr "Se înregistrează tot ce se vede în partea aleasă, inclusiv alte aplicații și notificări. Modul de mai sus decide când."
+
+msgid "AV1 files are smaller at the same quality, but some programs and older phones cannot play them."
+msgstr "Fișierele AV1 sunt mai mici la aceeași calitate, dar unele programe și telefoane mai vechi nu le pot reda."
+
+msgid "AV1 (unavailable)"
+msgstr "AV1 (indisponibil)"
+
+msgid "Quick settings over the game"
+msgstr "Setări rapide peste joc"
+
+msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
+msgstr "Arată starea înregistrării și setările clipului la marginile ecranului. Aceeași scurtătură sau Esc le închide. Până atunci jocul nu primește tastatura și mouse-ul. Un joc pe ecran complet exclusiv le poate acoperi sau se poate minimiza: folosește o fereastră fără margini."
+
+msgid "Shortcut for the quick settings over the game"
+msgstr "Scurtătura pentru setările rapide peste joc"
+
+msgid "Hold time"
+msgstr "Timp de apăsare"
+
+msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
+msgstr "O scurtătură cu „Ține apăsat” funcționează abia după ce tastele ei stau apăsate atât timp. O apăsare mai scurtă nu face nimic."
+
+msgid "Ask before overwriting"
+msgstr "Întreabă înainte de suprascriere"
+
+msgid "When “Overwrite the original” is chosen in the editor. The old version goes to the trash either way."
+msgstr "Când în editor este ales „Suprascrie originalul”. Versiunea veche ajunge oricum în coșul de gunoi."
+
+msgid "Record the screen"
+msgstr "Înregistrează ecranul"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you hold the shortcut. The files stay on this computer."
+msgstr "MedalCraft păstrează în memorie ultimele minute din joc și salvează un clip când ții apăsată scurtătura. Fișierele rămân pe acest computer."
+
+msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "Ține apăsată această scurtătură în joc imediat după un moment bun. Dă clic pe câmp ca să o schimbi."
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
+msgstr "Ține apăsată această scurtătură în joc imediat după un moment bun. Tastele au fost atribuite de sistem; le poți schimba în Setări → Scurtături și durată."
+
+msgid "Now hold {} or press “Save clip”."
+msgstr "Acum ține apăsat {} sau apasă „Salvează clipul”."
+
+msgid "Record the screen: {monitor}"
+msgstr "Înregistrează ecranul: {monitor}"
+
+msgid "Record a part of the screen: {monitor}"
+msgstr "Înregistrează o parte din ecran: {monitor}"
+
+msgid "Record the same part again: {size}"
+msgstr "Înregistrează din nou aceeași parte: {size}"
+
+msgid "Recording the screen"
+msgstr "Se înregistrează ecranul"
+
+msgid "The edited version takes the place of this clip."
+msgstr "Versiunea editată ia locul acestui clip."
+
+msgid "The old version goes to the trash. You can restore it until you empty the trash."
+msgstr "Versiunea veche ajunge în coșul de gunoi. O poți restaura până când golești coșul."
+
+msgid "The app keeps the last {time} in memory for longer clips, about {size} while recording."
+msgstr "Aplicația păstrează în memorie ultimele {time} pentru clipuri mai lungi, aproximativ {size} în timpul înregistrării."
+
+msgid "This clip is already being saved."
+msgstr "Acest clip se salvează deja."
+
+msgid "held down saves the last {time} of the whole screen"
+msgstr "ținut apăsat, salvează ultimele {time} din tot ecranul"
+
+msgid "held down saves the last {time}"
+msgstr "ținut apăsat, salvează ultimele {time}"
+
+msgid "held down stops the recording"
+msgstr "ținut apăsat, oprește înregistrarea"
+
+msgid "The two screens would no longer match. Turn on “The same start, end and speed on both screens” or save a new clip."
+msgstr "Cele două ecrane nu s-ar mai potrivi. Activează „Același început, sfârșit și aceeași viteză pe ambele ecrane” sau salvează un clip nou."
+
+msgid "The edited versions take the place of both files of this clip: the game and the second screen."
+msgstr "Versiunile editate iau locul ambelor fișiere ale acestui clip: jocul și al doilea ecran."
+
+msgid "The old version goes to the trash. You can restore it until the clean-up removes it or you empty the trash."
+msgstr "Versiunea veche ajunge în coșul de gunoi. O poți restaura până când o șterge curățarea sau golești coșul."
+
+msgid "The original is overwritten. The old version is in the trash."
+msgstr "Originalul a fost suprascris. Versiunea veche este în coșul de gunoi."
+
+msgid "The original was not changed: {why}"
+msgstr "Originalul nu a fost modificat: {why}"
+
+msgid "Cancelled. The original was not changed."
+msgstr "Anulat. Originalul nu a fost modificat."
+
+msgid "This system cannot show the quick settings over the game."
+msgstr "Acest sistem nu poate afișa setările rapide peste joc."
+
+msgid "Saved. The recording starts again and the buffer fills from the beginning."
+msgstr "Salvat. Înregistrarea repornește, iar bufferul se umple de la început."
+
+msgid "A shortcut can work only when you hold its keys, so a press by accident does nothing."
+msgstr "O scurtătură poate funcționa doar când îi ții tastele apăsate, așa că o apăsare din greșeală nu face nimic."
+
+msgid "Quick settings over the game, with a shortcut of their own. They are off until you set it."
+msgstr "Setări rapide peste joc, cu o scurtătură proprie. Sunt oprite până când o alegi."
+
+msgid "The recording menu in the top bar records the screen or a part of it, also without a game."
+msgstr "Meniul de înregistrare din bara de sus înregistrează ecranul sau o parte din el, și fără joc."
+
+msgid "The clip length can also be set in Recording: with one click, a slider or by hand."
+msgstr "Durata clipului se poate alege și în Înregistrare: cu un clic, cu un glisor sau de mână."
+
+msgid "Smaller clips in the AV1 format, if your graphics card supports it."
+msgstr "Clipuri mai mici în formatul AV1, dacă placa ta video îl acceptă."
+
+msgid "The editor can overwrite the original clip. The old version goes to the trash."
+msgstr "Editorul poate suprascrie clipul original. Versiunea veche ajunge în coșul de gunoi."
+
+msgid "The sound and the message come right after the shortcut. If saving fails, another message says so."
+msgstr "Sunetul și mesajul vin imediat după scurtătură. Dacă salvarea nu reușește, un alt mesaj spune asta."
+
+msgid "Messages over the game have a new look and let the game show through."
+msgstr "Mesajele de peste joc au un aspect nou și lasă jocul să se vadă prin ele."
+
+msgid "The problem report is one ZIP file. You choose where to save it, or copy it with one click."
+msgstr "Raportul despre o problemă este un singur fișier ZIP. Alegi unde îl salvezi sau îl copiezi cu un clic."
+
+msgid "The installer suggests the language of your system, and MedalCraft first starts in the one you choose."
+msgstr "Programul de instalare propune limba sistemului, iar MedalCraft pornește prima dată în limba aleasă."
+
+msgid "The ZIP file is copied. Paste it into a message or a folder."
+msgstr "Fișierul ZIP a fost copiat. Lipește-l într-un mesaj sau într-un dosar."
+
+msgid "The file could not be copied, so the text of the report was copied instead, without older logs. “Save ZIP…” has everything."
+msgstr "Fișierul nu a putut fi copiat, așa că s-a copiat textul raportului, fără jurnalele mai vechi. „Salvează ZIP…” conține tot."
+
+msgid "Record a part of the screen"
+msgstr "Înregistrează o parte din ecran"
+
+msgid "The graphics card in this computer cannot encode AV1. The processor can, but that puts a load on it while you play."
+msgstr "Placa video din acest computer nu poate codifica AV1. Procesorul poate, dar asta îl solicită în timp ce joci."
+
+msgid "The graphics card in this computer cannot encode AV1, so clips would be recorded in H.264."
+msgstr "Placa video din acest computer nu poate codifica AV1, așa că clipurile s-ar înregistra în H.264."
+
+msgid "The shortcut for the quick settings over the game does not work: {why}"
+msgstr "Scurtătura pentru setările rapide peste joc nu funcționează: {why}"
+
+msgid "another recording is already in progress"
+msgstr "altă înregistrare este deja în curs"
+
+msgid "The new file did not pass the check. Try again or save a new clip."
+msgstr "Fișierul nou nu a trecut verificarea. Încearcă din nou sau salvează un clip nou."
+
+msgid "Another program changed the file in the meantime."
+msgstr "Alt program a modificat fișierul între timp."
+
+msgid "The two screens would no longer match."
+msgstr "Cele două ecrane nu s-ar mai potrivi."
+
+msgid "Recording in H.264, because no encoder allowed in the settings can make AV1 on this computer. You can change it in Settings → Recording."
+msgstr "Se înregistrează în H.264, pentru că niciun codificator permis în setări nu acceptă AV1 pe acest computer. Poți schimba asta în Setări → Înregistrare."
+
+msgid "Start a game. Hold {hotkey} to save its last moments."
+msgstr "Pornește un joc. Ține apăsat {hotkey} ca să-i salvezi ultimele momente."
+
+msgid "Your desktop will ask what to share. Choose the same there."
+msgstr "Desktopul va întreba ce să partajezi. Alege acolo același lucru."
+
+msgid "Another monitor was chosen in the window of the desktop than in the settings."
+msgstr "În fereastra desktopului a fost ales alt monitor decât în setări."
