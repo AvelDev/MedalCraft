@@ -217,6 +217,10 @@ impl Gallery<'_> {
         ]));
         lib.set_rows(rows(6, 3, |_| {}));
         self.show("library");
+        app.set_recording(true);
+        app.set_recording_time("1:02:45".into());
+        self.show("library-recording");
+        app.set_recording(false);
         if self.wants("library-focus") {
             for _ in 0..12 {
                 self.o.press(Key::Tab);

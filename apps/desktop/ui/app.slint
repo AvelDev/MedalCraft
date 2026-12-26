@@ -351,6 +351,8 @@ component NoticeMenu inherits PopupWindow {
 component TopBar inherits Rectangle {
     height: T.top;
     min-width: 0px;
+    // A large text in a small window: only what cannot be missed stays.
+    property <bool> cramped: root.width < 760 * T.pt;
     public function focus-search() {
         search.focus();
         search.select-all();
@@ -372,7 +374,7 @@ component TopBar inherits Rectangle {
             enabled: App.can-forward;
             clicked => { App.forward(); }
         }
-        Rectangle { width: 8px; }
+        Rectangle { width: root.cramped ? 0px : 8px; }
         state := Press {
             horizontal-stretch: 0;
             label: App.state-text;
@@ -395,7 +397,7 @@ component TopBar inherits Rectangle {
                         background: App.capturing ? T.rec : App.state-kind == "error" ? T.warn : T.tx3;
                     }
                 }
-                Txt {
+                if !(root.cramped && App.recording && App.state-kind != "error"): Txt {
                     text: App.state-kind == "error" ? @tr("Recording problem") : App.capturing ? @tr("state" => "Recording") : App.state-text;
                     font-weight: 600;
                     // In a narrow window the name of the game gives way.
@@ -440,10 +442,10 @@ component TopBar inherits Rectangle {
                 background: T.rec;
             }
             HorizontalLayout {
-                padding-left: 6px;
+                padding-left: root.cramped ? 14px : 6px;
                 padding-right: 14px;
                 spacing: 9px;
-                if App.hotkey != "": VerticalLayout {
+                if App.hotkey != "" && !root.cramped: VerticalLayout {
                     alignment: center;
                     Rectangle {
                         height: 24 * T.u;
@@ -525,7 +527,10 @@ component TopBar inherits Rectangle {
         if App.recording: AddMark { }
         Rectangle { horizontal-stretch: 1; }
         search := Field {
-            width: root.width > 1000 * T.pt ? 316 * T.pt : 210px;
+            // With a large text it gives way too, so the bell stays in the window.
+            preferred-width: root.width > 1000 * T.pt ? 316 * T.pt : 210px;
+            min-width: root.width > 1000 * T.pt || T.pt <= 1px ? self.preferred-width : 80px;
+            max-width: self.preferred-width;
             icon: Icons.search;
             placeholder: root.width > 1000 * T.pt ? @tr("Search clips and games") : @tr("Search");
             clearable: true;
