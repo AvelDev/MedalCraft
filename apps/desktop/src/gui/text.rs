@@ -887,6 +887,12 @@ fn translate_cause(message: &str) -> String {
             ),
         ),
         (
+            "permission denied: another monitor was chosen",
+            text_id!(
+                "Another monitor was chosen in the window of the desktop than in the settings."
+            ),
+        ),
+        (
             "permission denied: the screen was not shared",
             text_id!(
                 "Not recording, because the system was not allowed to share the screen. Choose “Start recording” in the menu at the top of the window and it asks again."

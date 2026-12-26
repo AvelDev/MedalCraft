@@ -301,7 +301,27 @@ fn build_source(
         (
             CaptureTarget::Display(_) | CaptureTarget::Window(_) | CaptureTarget::Monitor { .. },
             HostOs::Wayland,
-        ) => Err(Error::unsupported("recording the screen under Wayland")),
+        ) => {
+            let first =
+                first.ok_or_else(|| Error::unsupported("recording the screen under Wayland"))?;
+            let mut filter = format!("fps={fps},");
+            if let CaptureTarget::Monitor {
+                part: Some(part), ..
+            } = target
+            {
+                let r = part
+                    .within((first.width, first.height))
+                    .ok_or_else(|| Error::unsupported("the part is outside the monitor"))?;
+                filter.push_str(&format!("crop={}:{}:{}:{},", r.width, r.height, r.x, r.y));
+            }
+            let window = matches!(target, CaptureTarget::Window(_));
+            Ok(Source {
+                args: raw_input(first, true),
+                frames: Frames::Cpu,
+                label: "portal".into(),
+                scale_filter: Some(filter + &fit_filter(bound, window)),
+            })
+        }
         (CaptureTarget::Process(_), _) => Err(Error::unsupported(
             "resolve the process to a window selector before starting capture",
         )),
@@ -928,6 +948,12 @@ impl VideoCapturer for FfmpegVideoCapturer {
             (CaptureTarget::PortalSelection { .. }, Some(p)) => {
                 Some((Arc::clone(p), first_picture(p).await?))
             }
+            // Of the second picture, which the desktop shares as well.
+            (CaptureTarget::Monitor { .. } | CaptureTarget::Window(_), Some(p))
+                if self.os == HostOs::Wayland =>
+            {
+                Some((Arc::clone(p), first_picture(p).await?))
+            }
             _ => None,
         };
         let fed = pictures.is_some();
@@ -1258,6 +1284,41 @@ mod tests {
         c.target = CaptureTarget::PortalSelection { window: false };
         assert!(!args(&c).unwrap().0.join(" ").contains("pad="));
         assert!(build_args(&c, HostOs::Wayland, None, None).is_err());
+    }
+
+    #[test]
+    fn the_second_picture_comes_from_the_portal_too() {
+        let area = Area {
+            x: 1920,
+            y: 0,
+            width: 1280,
+            height: 720,
+        };
+        let target = |x| CaptureTarget::Monitor {
+            handle: 0,
+            area,
+            part: Some(Region {
+                x,
+                y: 30,
+                width: 640,
+                height: 360,
+            }),
+        };
+        let shared = Picture {
+            height: 720,
+            ..picture(1, 1280)
+        };
+        let args = |x| {
+            let mut c = config(target(x), EncoderBackend::Software, 1920, 1080);
+            c.paired = true;
+            build_args(&c, HostOs::Wayland, None, Some(&shared)).map(|a| a.0.join(" "))
+        };
+        let a = args(200).unwrap();
+        assert!(a.contains("-video_size 1280x720 "), "{a}");
+        assert!(a.contains("fps=60,crop=640:360:200:30,scale="), "{a}");
+        assert!(a.contains("RTCTIME"));
+        // Another monitor has a smaller picture.
+        assert!(args(1270).is_err());
     }
 
     #[test]

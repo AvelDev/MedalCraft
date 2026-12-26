@@ -80,7 +80,7 @@ nie czeka na następne, a plik ma zmienną liczbę klatek i znacznik w `handler_
 Zapis (`second::fit`) rozciąga obraz dokładnie na granice klipu z gry. Drugi obraz, który zaczął się później, stoi na początku; w długim nagraniu jego plik zaczyna się później, a różnicę trzyma `Pair::offset_ms`.
 
 Co 2 s silnik sprawdza monitory i okna przez `Screens`. Monitor pamiętany jest po modelu i gnieździe, nie po numerze. Zamknięte lub zminimalizowane okno programu, odłączony monitor, wycinek poza ekranem
-i gra na tym samym ekranie dają stan `NoSecond` i jeden komunikat; nigdy nie nagrywa się wtedy czegoś innego. Pod Waylandem drugi obraz jest niedostępny.
+i gra na tym samym ekranie dają stan `NoSecond` i jeden komunikat; nigdy nie nagrywa się wtedy czegoś innego. Pod Waylandem drugi obraz ma w portalu własną zgodę (`linux/second.rs`).
 
 W bibliotece para to dwa pliki z tym samym `Pair::id` w metadanych. `library::join_pairs` składa je w jeden rekord (`ClipRecord::second`), a kosz, przywracanie, nazwa, ulubione, albumy i limit miejsca działają na obu.
 Edycje i szkice należą do plików. Gdy jednego pliku brakuje, drugi jest zwykłym klipem. Film z dwóch obrazów robi `capture/src/edit/compose.rs` z zapisanych edycji obu.
@@ -119,7 +119,7 @@ urządzeń, drift correction i resampling są obowiązkiem workerów, nie GUI.
 | Obszar | Linux | Windows |
 | --- | --- | --- |
 | Video | Wayland: ScreenCast portal + PipeWire (kopia przez CPU, surowe klatki na stdin FFmpeg); X11: `x11grab` | WGC/D3D11; DXGI jako późniejszy fallback |
-| Okna i aktywne okno | X11: EWMH, PID z XRes; Wayland zależne od compositora/uprawnień | Win32 foreground/window events |
+| Okna i aktywne okno | X11: EWMH, PID z XRes; KDE Wayland: skrypt w KWin (`linux/kwin.rs`); inne pulpity: brak | Win32 foreground/window events |
 | Audio aplikacji | połączenia tylko z węzłami PipeWire tej gry; bez PipeWire brak | process loopback i drzewo PID, każdy program osobno, build >=20348 |
 | Skróty globalne | X11: XGrabKey; Wayland: portal GlobalShortcuts, w zapasie polecenia przez gniazdo jednej instancji | RegisterHotKey |
 | GPU | NVENC / VAAPI / QSV wg drivera | NVENC / AMF / QSV wg drivera |
@@ -165,7 +165,7 @@ Na Windows procesy otwieramy wyłącznie z `PROCESS_QUERY_LIMITED_INFORMATION`, 
 które prosi o `PROCESS_VM_READ`. Skan bierze same numery procesów, a szczegóły tylko nowych.
 
 Gra ze sklepu liczy się na Windows dopiero, gdy ma okno. Procesy o tej samej nazwie gry to jedna gra; gdy launcher się zamknie, zastępuje go proces z oknem.
-Z kilku gier nagrywana jest ta na wierzchu, a długie nagranie zostaje przy swojej. Pod Waylandem cudzych okien nie widać: pliki silnika i załadowana biblioteka
+Z kilku gier nagrywana jest ta na wierzchu, a długie nagranie zostaje przy swojej. Pod Waylandem poza KDE cudzych okien nie widać: pliki silnika i załadowana biblioteka
 graficzna dają grę, a o nieznane programy nie pytamy.
 
 Niepewny program wysyła `GameEvent::Unsure`. Silnik go nie nagrywa i raz ogłasza `GameUnsure`; pytanie trafia do `detection.unsure`,
@@ -210,7 +210,7 @@ nie wywołują systemu, więc testy sprawdzają je na zmyślonych programach; `w
 - Zapis pomija ścieżki, na których przez cały plik była cisza, także mikrofon. Długie nagranie robi to na końcu.
 - Kim jest ścieżka, mówi jej tytuł w pliku: `Muzyka: Spotify [Spotify.exe]`. Przechodzi przez edycję, kopię i import; ta sama lista jest w metadanych klipu (`slots`).
   Nazwy programów nie trafiają do logów ani raportu.
-- Gdy rozdzielić się nie da (starszy Windows, Linux), zostaje podział na grę i rozmowę, a ustawienia to mówią.
+- Gdy rozdzielić się nie da (starszy Windows, Linux bez PipeWire), zostaje podział na grę i rozmowę, a ustawienia to mówią.
 
 **Ikony programów.** `platform/src/icons.rs` bierze ikonę z pliku exe na osobnym wątku i zapisuje PNG do 128 px w `.medalcraft/icons` w bibliotece.
 Klip pokazuje ją także po odinstalowaniu programu. Bez ikony jest symbol rodzaju: nuta, przeglądarka, rozmowa. Nic nie jest pobierane z sieci.

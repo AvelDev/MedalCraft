@@ -10,14 +10,15 @@ use super::{
 use medalcraft_capture::screenshot::preview;
 use medalcraft_core::{
     config::{Region, SecondChoice, SecondGame, SecondSettings, SecondSource, TargetMode},
-    video::{CaptureTarget, Monitor, Screens},
+    session::is_wayland,
+    video::{CaptureTarget, Monitor, Picture, PixelFormat, Screens},
 };
 use medalcraft_engine::{EngineStatus, SecondStatus, same_monitor};
 use medalcraft_platform::{
     displays::{DisplayInfo, list_displays},
     screens::SystemScreens,
 };
-use medalcraft_runtime::locate_ffmpeg;
+use medalcraft_runtime::{locate_ffmpeg, look_at_monitor};
 use slint::{ComponentHandle, Image, Model, Rgba8Pixel, SharedPixelBuffer, SharedString};
 use std::{cell::RefCell, collections::HashMap, time::Duration};
 
@@ -177,6 +178,17 @@ fn pixels(png: &[u8]) -> Option<Pixels> {
     Some(Pixels::clone_from_slice(picture.as_raw(), w, h))
 }
 
+fn shared_pixels(picture: &Picture) -> Pixels {
+    let mut data = picture.data.as_ref().clone();
+    for p in data.as_chunks_mut::<4>().0 {
+        if picture.format == PixelFormat::Bgrx {
+            p.swap(0, 2);
+        }
+        p[3] = 255;
+    }
+    Pixels::clone_from_slice(&data, picture.width, picture.height)
+}
+
 impl Gui {
     pub(super) fn load_second(&self) {
         self.second.draft.replace(Draft::of(&self.settings.second));
@@ -287,7 +299,14 @@ impl Gui {
         // Off while something is chosen: there is no game yet.
         let waits = s.second == SecondStatus::Off && self.settings.second.is_used();
         f.set_second_status(if waits {
-            tr!("Waits for the recording of a game.").into()
+            let mut text = tr!("Waits for the recording of a game.").to_owned();
+            if is_wayland() {
+                text.push(' ');
+                text.push_str(tr!(
+                    "Your desktop will ask what to share. Choose the same there."
+                ));
+            }
+            text.into()
         } else {
             text.into()
         });
@@ -298,6 +317,8 @@ impl Gui {
         let wanted = self.second.draft.borrow().shown().source;
         if !matches!(wanted, SecondSource::Monitor | SecondSource::Region)
             || SystemScreens.unsupported().is_some()
+            // The desktop would ask about every monitor.
+            || is_wayland()
         {
             return;
         }
@@ -373,6 +394,9 @@ impl Gui {
             Err(e) => return self.problem(&text::translate(&e.to_string())),
         };
         let trial = self.settings.capture.target == TargetMode::TestPattern;
+        if is_wayland() && !trial {
+            return self.draw_on_shared(display, choice.region);
+        }
         // The own window would cover what the user wants to mark.
         let window = self.ui.window();
         let hidden = region::overlaps(window.position(), window.size(), display.area());
@@ -397,6 +421,32 @@ impl Gui {
                     }
                     Err(e) => {
                         g.ui.window().set_minimized(false);
+                        let why = text::translate(&e);
+                        g.problem(&tr!("The screen cannot be shown: {why}", why = why));
+                    }
+                }
+            });
+        });
+    }
+
+    /// Our window stays: it would not come back by itself.
+    fn draw_on_shared(&self, display: DisplayInfo, region: Region) {
+        let config = self.config_path.clone();
+        self.runtime.spawn(async move {
+            let picture = look_at_monitor(&config, &display).await;
+            let picture = picture.map(|p| shared_pixels(&p));
+            post(move |g| {
+                let opened = match picture {
+                    Ok(p) => {
+                        let mut display = display;
+                        (display.width, display.height) = (p.width(), p.height());
+                        region::open(&display, p, region, |t| g.paint_window(t))
+                    }
+                    Err(e) => Err(e.to_string()),
+                };
+                match opened {
+                    Ok(picking) => g.second.picking = Some(picking),
+                    Err(e) => {
                         let why = text::translate(&e);
                         g.problem(&tr!("The screen cannot be shown: {why}", why = why));
                     }

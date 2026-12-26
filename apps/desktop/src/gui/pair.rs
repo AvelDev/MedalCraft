@@ -1,5 +1,5 @@
 //! A clip with two pictures in the player, in the editor and on its way to the clipboard.
-use super::{Edit, Gui, Place, lang::tr};
+use super::{Edit, Gui, Place, clipboard::What, lang::tr};
 use medalcraft_core::{
     edit::{ClipEdit, Layout, MIN_LENGTH_MS},
     library::{ClipPatch, ClipRecord},
@@ -262,7 +262,9 @@ impl Gui {
     /// `megabytes` is the limit that was used, for files that have one.
     pub(super) fn copied(&mut self, files: &[PathBuf], what: Copied, megabytes: Option<u32>) {
         let names: Vec<_> = files.iter().map(|f| f.to_string_lossy()).collect();
-        if self.clipboard(&names.join("\n"), |c| c.set().file_list(files)) {
+        if self.copy_from_window(What::Files(files))
+            || self.clipboard(&names.join("\n"), |c| c.set().file_list(files))
+        {
             let size = megabytes.map(size_used);
             let text = [Some(what.text().to_owned()), size];
             let text: Vec<String> = text.into_iter().flatten().collect();

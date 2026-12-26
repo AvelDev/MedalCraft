@@ -26,7 +26,13 @@ impl Autostart {
 #[cfg(all(target_os = "windows", feature = "windows-native"))]
 use crate::windows::autostart as imp;
 
-#[cfg(not(all(target_os = "windows", feature = "windows-native")))]
+#[cfg(all(target_os = "linux", feature = "linux-native"))]
+use crate::linux::autostart as imp;
+
+#[cfg(not(any(
+    all(target_os = "linux", feature = "linux-native"),
+    all(target_os = "windows", feature = "windows-native")
+)))]
 mod imp {
     use std::{io, path::Path};
 

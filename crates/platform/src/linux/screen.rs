@@ -143,11 +143,21 @@ impl Drop for Live {
     }
 }
 
+const OTHER_MONITOR: &str = "another monitor was chosen";
+
 pub struct ScreenPortal {
     secrets: Secrets,
     live: Mutex<Option<(ScreenRequest, Weak<Live>)>>,
     /// One question at a time.
     asking: tokio::sync::Mutex<()>,
+    /// For the second picture, which has consents of its own.
+    second: Option<Second>,
+}
+
+#[derive(Default)]
+struct Second {
+    /// Corner of the monitor that is shared now.
+    place: Mutex<Option<(i32, i32)>>,
 }
 
 impl ScreenPortal {
@@ -156,7 +166,42 @@ impl ScreenPortal {
             secrets: Secrets::new(profile),
             live: Mutex::default(),
             asking: tokio::sync::Mutex::default(),
+            second: None,
         }
+    }
+
+    pub fn for_second(profile: Option<&str>) -> Self {
+        Self {
+            second: Some(Second::default()),
+            ..Self::new(profile)
+        }
+    }
+
+    /// Like `ask`, but only the monitor with this corner will do. The desktop shows its own
+    /// list, and nobody can tell it which one is wanted.
+    pub async fn share(
+        &self,
+        request: ScreenRequest,
+        place: Option<(i32, i32)>,
+    ) -> Result<Arc<dyn ScreenPermit>> {
+        let _one = self.asking.lock().await;
+        let shown = || {
+            let second = self.second.as_ref()?;
+            *second.place.lock().unwrap_or_else(PoisonError::into_inner)
+        };
+        if let Some((known, live)) = self.current()
+            && (known, shown()) == (request, place)
+            && live.is_alive()
+        {
+            return Ok(live);
+        }
+        let live = self.open(request, place).await?;
+        if let Some(second) = &self.second {
+            *second.place.lock().unwrap_or_else(PoisonError::into_inner) = place;
+        }
+        *self.live.lock().unwrap_or_else(PoisonError::into_inner) =
+            Some((request, Arc::downgrade(&live)));
+        Ok(live)
     }
 
     fn current(&self) -> Option<(ScreenRequest, Arc<Live>)> {
@@ -165,7 +210,25 @@ impl ScreenPortal {
         Some((*request, live.upgrade()?))
     }
 
-    async fn open(&self, request: ScreenRequest) -> Result<Arc<Live>> {
+    async fn open(&self, request: ScreenRequest, place: Option<(i32, i32)>) -> Result<Arc<Live>> {
+        match self.open_once(request, place).await {
+            // The consent was for a monitor chosen before; the desktop asks about this one.
+            Err(Error::InvalidState(OTHER_MONITOR)) => {}
+            other => return other,
+        }
+        match self.open_once(request, place).await {
+            Err(Error::InvalidState(OTHER_MONITOR)) => {
+                Err(Error::PermissionDenied(OTHER_MONITOR.into()))
+            }
+            other => other,
+        }
+    }
+
+    async fn open_once(
+        &self,
+        request: ScreenRequest,
+        place: Option<(i32, i32)>,
+    ) -> Result<Arc<Live>> {
         super::register().await;
         let portal = Screencast::new().await.map_err(no_portal)?;
         let kind = if request.window {
@@ -185,7 +248,10 @@ impl ScreenPortal {
             CursorMode::HIDDEN
         };
         let cursors = portal.available_cursor_modes().await.unwrap_or_default();
-        let key = super::secrets::screen_key(request.window);
+        let mut key = super::secrets::screen_key(request.window);
+        if self.second.is_some() {
+            key = super::secrets::second_key(request.window);
+        }
         let token = self.secrets.get(key).await;
         let session = portal
             .create_session(Default::default())
@@ -213,17 +279,27 @@ impl ScreenPortal {
             .await
             .and_then(|r| r.response())
             .map_err(failed)?;
+        let stream = given
+            .streams()
+            .first()
+            .ok_or_else(|| Error::PermissionDenied("no source was chosen".into()))?;
+        if let (Some(wanted), Some(chosen)) = (place, stream.position())
+            && wanted != chosen
+        {
+            self.secrets.remove(key);
+            // Without a consent from before the user has chosen it just now.
+            return Err(match token {
+                Some(_) => Error::InvalidState(OTHER_MONITOR),
+                None => Error::PermissionDenied(OTHER_MONITOR.into()),
+            });
+        }
         // A token works once; the answer brings the next one.
         match given.restore_token() {
             Some(new) => self.secrets.set(key, new.to_owned()),
             None if token.is_some() => self.secrets.remove(key),
             None => {}
         }
-        let node = given
-            .streams()
-            .first()
-            .ok_or_else(|| Error::PermissionDenied("no source was chosen".into()))?
-            .pipe_wire_node_id();
+        let node = stream.pipe_wire_node_id();
         let remote = portal
             .open_pipe_wire_remote(handle, Default::default())
             .await
@@ -272,7 +348,7 @@ impl ScreenAccess for ScreenPortal {
         {
             return Ok(live);
         }
-        let live = self.open(request).await?;
+        let live = self.open(request, None).await?;
         *self.live.lock().unwrap_or_else(PoisonError::into_inner) =
             Some((request, Arc::downgrade(&live)));
         Ok(live)

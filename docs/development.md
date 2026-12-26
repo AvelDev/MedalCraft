@@ -208,10 +208,20 @@ Skrypt buduje program, pobiera FFmpeg, zbiera licencje i tworzy `MedalCraft-<wer
 Potrzebuje pakietów z rozdziału „Linux”, `python3` i `curl`; appimagetool i jego runtime pobiera sam, z przypiętą sumą. Nie używa FUSE.
 Program wymaga glibc co najmniej z systemu, w którym powstał, więc buduj na Ubuntu 24.04 (glibc 2.39).
 
-Wybraliśmy AppImage, bo Flatpak zamyka aplikację we własnej przestrzeni procesów: nie widać w niej `/proc` gier,
-od którego zależą wykrywanie gier i dźwięk „Tylko gra”. libpipewire, fontconfig, ALSA i D-Bus paczka bierze z systemu.
+W wydaniach jest AppImage: Flatpak zamyka aplikację we własnej przestrzeni procesów i nie widać w niej `/proc` gier, więc wykrywa je tylko w KDE, przez KWin. libpipewire, fontconfig, ALSA i D-Bus paczka bierze z systemu.
 Uruchomiony AppImage dopisuje się do menu (`~/.local/share/applications`), bo bez pliku `.desktop` portale nie dają skrótów
 i nie znają nazwy. Cudzego wpisu o tej nazwie nie zmienia, a `--remove-data` usuwa własny.
+
+### Flatpak
+
+`scripts/package-flatpak.sh dist` buduje z ostatniego commita pakiet z manifestu `packaging/flatpak/io.github.aveldev.MedalCraft.yml`. Potrzebne narzędzia
+i środowisko wymienia [docs/instalacja-linux.md](instalacja-linux.md#flatpak), a uprawnienia [docs/linux-zgodnosc.md](linux-zgodnosc.md#uprawnienia-pakietu-flatpak).
+Budowanie nie ma sieci: `scripts/cargo-sources.py` spisuje crate'y z `Cargo.lock` jako źródła z sumami. FFmpeg 9.0.2, x264 i x265 powstają z kodu, bo FFmpeg ze środowiska ich nie ma.
+Rust pochodzi z rozszerzenia SDK, więc bywa nowszy niż w `rust-toolchain.toml`.
+`--sources-only` zatrzymuje się przed budowaniem i zostawia folder dla `flatpak-builder-lint`.
+
+Przy nowej wersji dopisz ją w `<releases>` w `packaging/linux/io.github.aveldev.MedalCraft.metainfo.xml`; skrypt ostrzega, gdy jej brakuje.
+Przed zgłoszeniem na Flathub potrzebne są jeszcze: zrzuty ekranu w metadanych (adres z tagiem, nie z gałęzią), źródło `type: git` z tagiem w manifeście i próby na prawdziwym komputerze.
 
 Metadane sprawdzisz poleceniami `desktop-file-validate` i `appstreamcli validate --no-net` na plikach z `packaging/linux/`.
 

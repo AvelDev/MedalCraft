@@ -65,6 +65,10 @@ mod native {
             self.0.values().cloned().collect()
         }
 
+        pub fn is_settled(&self, _: &Row) -> bool {
+            true
+        }
+
         pub fn describe(&self, row: &Row) -> ProcessFacts {
             let opened = Opened::new(row.pid);
             // Only a program that runs others has to tell which one it runs.
@@ -98,6 +102,10 @@ mod portable {
         }
 
         pub fn refresh(&mut self) -> Vec<Row> {
+            #[cfg(all(target_os = "linux", feature = "linux-native"))]
+            if crate::linux::sandbox::inside() {
+                return crate::linux::kwin::rows();
+            }
             let mut kind = ProcessRefreshKind::nothing()
                 .with_exe(UpdateKind::OnlyIfNotSet)
                 .with_cmd(UpdateKind::OnlyIfNotSet)
@@ -127,13 +135,31 @@ mod portable {
 
         /// Runs a file and belongs to the user of this program.
         pub fn is_mine(&self, row: &Row) -> bool {
+            #[cfg(all(target_os = "linux", feature = "linux-native"))]
+            if crate::linux::sandbox::inside() {
+                return true;
+            }
             let user = |pid: Pid| self.0.process(pid)?.user_id();
             self.process(row).is_some_and(|p| {
                 p.exe().is_some() && p.user_id() == user(Pid::from_u32(std::process::id()))
             })
         }
 
+        /// False when a new look at a process that is no game may tell more.
+        pub fn is_settled(&self, row: &Row) -> bool {
+            #[cfg(all(target_os = "linux", feature = "linux-native"))]
+            if crate::linux::sandbox::inside() {
+                return !crate::linux::kwin::has_news(row.pid);
+            }
+            let _ = row;
+            true
+        }
+
         pub fn describe(&self, row: &Row) -> ProcessFacts {
+            #[cfg(all(target_os = "linux", feature = "linux-native"))]
+            if crate::linux::sandbox::inside() {
+                return crate::linux::kwin::describe(row);
+            }
             let Some(p) = self.process(row) else {
                 return ProcessFacts::default();
             };

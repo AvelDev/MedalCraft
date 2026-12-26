@@ -45,6 +45,7 @@ struct VideoControl {
     targets: Arc<Mutex<Vec<CaptureTarget>>>,
     fail_windows: Arc<AtomicBool>,
     fail_displays: Arc<AtomicBool>,
+    refuse: Arc<AtomicBool>,
     probe: Probe,
 }
 
@@ -77,6 +78,9 @@ impl VideoCapturer for FakeVideo {
             && self.control.fail_displays.load(Ordering::SeqCst)
         {
             return Err(Error::backend("no display"));
+        }
+        if self.control.refuse.load(Ordering::SeqCst) {
+            return Err(Error::PermissionDenied("the screen was not shared".into()));
         }
         self.control.starts.fetch_add(1, Ordering::SeqCst);
         self.control.running.store(true, Ordering::SeqCst);
@@ -2681,6 +2685,43 @@ async fn problems_of_the_second_picture_do_not_touch_the_game() {
     })
     .await;
     assert_eq!(h.video.starts.load(Ordering::SeqCst), starts);
+    finish(h).await;
+}
+
+/// Under Wayland the desktop asks in a window over the game.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn who_does_not_share_the_second_screen_is_not_asked_again() {
+    let mut settings = two_pictures();
+    let h = harness(settings.clone());
+    h.second.refuse.store(true, Ordering::SeqCst);
+    let (questions, second) = (Arc::clone(&h.second.targets), Arc::clone(&h.second.running));
+    let asked = move || questions.lock().unwrap().len();
+    // It may have started before the refusal was set.
+    second.store(false, Ordering::SeqCst);
+    wait_for(&h.handle, "the refusal", |s| {
+        matches!(&s.second, SecondStatus::Missing(NoSecond::Failed(e)) if e.contains("not shared"))
+    })
+    .await;
+    let before = asked();
+    tokio::time::sleep(Duration::from_millis(700)).await;
+    assert_eq!(asked(), before);
+    // Another choice is another question.
+    h.second.refuse.store(false, Ordering::SeqCst);
+    settings.second.choice.source = SecondSource::Region;
+    settings.second.choice.region = Region {
+        x: 0,
+        y: 0,
+        width: 640,
+        height: 360,
+    };
+    h.handle
+        .send(Command::ReloadSettings(Box::new(settings)))
+        .await
+        .unwrap();
+    wait_for(&h.handle, "the region", |s| {
+        s.second == SecondStatus::Recording
+    })
+    .await;
     finish(h).await;
 }
 

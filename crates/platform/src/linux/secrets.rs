@@ -13,6 +13,15 @@ pub(super) fn screen_key(window: bool) -> &'static str {
     }
 }
 
+/// The second picture is another monitor or window.
+pub(super) fn second_key(window: bool) -> &'static str {
+    if window {
+        "second-window"
+    } else {
+        "second-monitor"
+    }
+}
+
 /// Without a keyring the consents last until the application ends.
 pub(super) struct Secrets {
     service: String,
@@ -88,9 +97,13 @@ impl Secrets {
 /// Forget the consents of a profile. Not for a running application.
 pub fn forget(profile: Option<&str>) -> medalcraft_core::Result<()> {
     let service = Secrets::new(profile).service;
-    for window in [false, true] {
-        match keyring::Entry::new(&service, screen_key(window)).and_then(|e| e.delete_credential())
-        {
+    for key in [
+        screen_key(false),
+        screen_key(true),
+        second_key(false),
+        second_key(true),
+    ] {
+        match keyring::Entry::new(&service, key).and_then(|e| e.delete_credential()) {
             Ok(()) | Err(keyring::Error::NoEntry) => {}
             Err(e) => {
                 return Err(medalcraft_core::Error::Storage(format!(

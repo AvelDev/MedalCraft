@@ -2,6 +2,7 @@
 use super::{
     App, Form, GameEntry, Gui, Lib, MainWindow, ONLINE, Place, ProgramChoice, Question, Share,
     SpaceRow,
+    clipboard::What,
     lang::{self, tr},
     length, model, post, second,
     shelf::{self, Sort},
@@ -157,8 +158,13 @@ impl Gui {
         let f = self.ui.global::<Form>();
         let own = settings_io::profile(&self.config_path).is_some();
         let config = own.then_some(self.config_path.as_path());
+        let flatpak = std::env::var_os("FLATPAK_ID");
         let [clip, recording, screenshot, mark, game_only, second_only] =
-            crate::COMMANDS.map(|(_, name)| command(&program(), config, name).into());
+            crate::COMMANDS.map(|(_, name)| match &flatpak {
+                // The desktop does not see the file of the program.
+                Some(id) => format!("flatpak run {}", command(Path::new(id), config, name)).into(),
+                None => command(&program(), config, name).into(),
+            });
         f.set_clip_command(clip);
         f.set_recording_command(recording);
         f.set_screenshot_command(screenshot);
@@ -168,7 +174,7 @@ impl Gui {
     }
 
     fn copy_command(&mut self, text: &str) {
-        if self.clipboard(text, |c| c.set_text(text)) {
+        if self.copy_from_window(What::Text(text)) || self.clipboard(text, |c| c.set_text(text)) {
             self.toast("ok", tr!("Command copied."), None);
         }
     }

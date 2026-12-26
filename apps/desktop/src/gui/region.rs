@@ -273,7 +273,12 @@ pub fn open(
     });
     let at = PhysicalPosition::new(display.x, display.y);
     let size = PhysicalSize::new(display.width, display.height);
+    let shared = medalcraft_core::session::is_wayland();
     let cover = move |ui: &RegionPicker| {
+        if shared {
+            // No window may choose its place there.
+            return ui.window().set_fullscreen(true);
+        }
         ui.window().set_position(at);
         ui.window().set_size(size);
     };

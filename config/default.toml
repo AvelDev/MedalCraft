@@ -117,7 +117,7 @@ on_close = "tray"            # closing the window: "tray" (keep recording) | "qu
 tray_explained = false       # set after the first closing explained the icon
 save_sound = true            # short sound after a clip is saved, another after a failure
 save_sound_volume = 60       # 0-100
-overlay = true               # short messages above the game, left out of recordings (Windows)
+overlay = true               # short messages above the game, left out of recordings (Windows, KDE Plasma 6.6)
 overlay_place = "top-right"  # "top-left" | "top" | "top-right" | "bottom-left" | "bottom" | "bottom-right"
 # Without a settings file: the language chosen in the installer, else that of the system.
 # ar | bg | de | el | en | es | fil | fr | id | it | ja | ko | nl | pl | pt-BR | ro | ru | th | tr | vi | zh-Hans | zh-Hant
