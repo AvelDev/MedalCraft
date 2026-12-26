@@ -515,6 +515,25 @@ impl Gallery<'_> {
         }
     }
 
+    fn news(&self) {
+        let ui = &self.o.ui;
+        let news = ui.global::<crate::gui::News>();
+        news.set_unread(true);
+        self.show("news-mark");
+        news.set_unread(false);
+        super::news::show_next(ui);
+        ui.global::<App>().set_view("news".into());
+        self.show("news");
+        for i in 0..slint::Model::row_count(&news.get_releases()) {
+            let mut release = slint::Model::row_data(&news.get_releases(), i).unwrap();
+            release.open = true;
+            slint::Model::set_row_data(&news.get_releases(), i, release);
+        }
+        self.size(2100);
+        self.show("news-all");
+        self.size(800);
+    }
+
     fn community(&self) {
         let ui = &self.o.ui;
         let app = ui.global::<App>();
@@ -640,6 +659,7 @@ impl Gallery<'_> {
         self.player();
         self.editor();
         self.settings();
+        self.news();
         self.welcome();
         self.dialogs();
         self.community();

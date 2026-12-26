@@ -2169,3 +2169,136 @@ msgstr "Aspecto exportado: {name}"
 
 msgid "Background"
 msgstr "Fondo"
+
+msgid "What's new"
+msgstr "Novedades"
+
+msgid "What's new, not read yet"
+msgstr "Novedades, aún sin leer"
+
+msgid "The changes in every version, the newest first."
+msgstr "Los cambios de cada versión, de la más reciente a la más antigua."
+
+msgid "Open in the settings"
+msgstr "Abrir en los ajustes"
+
+msgctxt "changes"
+msgid "Added"
+msgstr "Añadido"
+
+msgctxt "changes"
+msgid "Changed"
+msgstr "Cambiado"
+
+msgctxt "changes"
+msgid "Fixed"
+msgstr "Corregido"
+
+msgctxt "version"
+msgid "Installed"
+msgstr "Instalada"
+
+msgid "A light and a dark look, or the one of the system, with palettes and your own colors."
+msgstr "Un aspecto claro, oscuro o como el del sistema, con paletas y tus propios colores."
+
+msgid "A choice of the font, text size, icons, spacing and width of the bars."
+msgstr "Elección de fuente, tamaño del texto, iconos, espaciado y anchura de las barras."
+
+msgid "Your own skins, which you can save, export to a file and import."
+msgstr "Tus propios aspectos, que puedes guardar, exportar a un archivo e importar."
+
+msgid "Optional seasonal decorations. They do not move while you play."
+msgstr "Decoraciones de temporada opcionales. No se mueven mientras juegas."
+
+msgid "Ctrl+Shift+F12 brings the default look back."
+msgstr "Ctrl+Shift+F12 restaura el aspecto predeterminado."
+
+msgid "The page “What's new” with the changes of every version."
+msgstr "La página «Novedades» con los cambios de cada versión."
+
+msgid "Saving the settings keeps a bitrate and a memory limit entered in their file."
+msgstr "Al guardar los ajustes se conservan la tasa de bits y el límite de memoria escritos en su archivo."
+
+msgid "A second screen recorded next to the game: a monitor, a program or a part of the screen."
+msgstr "Una segunda pantalla grabada junto al juego: un monitor, un programa o una parte de la pantalla."
+
+msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
+msgstr "Las dos imágenes son un solo clip en la biblioteca. Puedes copiar los dos archivos, uno de ellos o un vídeo conjunto."
+
+msgid "Copying a clip asks for the largest file size and can remember your choice."
+msgstr "Al copiar un clip se pregunta el tamaño máximo del archivo y se puede recordar tu elección."
+
+msgid "New clips can be made smaller automatically."
+msgstr "Los clips nuevos se pueden reducir automáticamente."
+
+msgid "On Windows 11, music, browsers and other programs have their own audio tracks."
+msgstr "En Windows 11, la música, los navegadores y otros programas tienen sus propias pistas de audio."
+
+msgid "The volume of each program can be set in the player and the editor."
+msgstr "El volumen de cada programa se puede ajustar en el reproductor y en el editor."
+
+msgid "Any clip length from 5 seconds to 20 minutes."
+msgstr "Cualquier duración del clip, de 5 segundos a 20 minutos."
+
+msgid "Icons of games and programs next to their names."
+msgstr "Iconos de juegos y programas junto a sus nombres."
+
+msgid "Ctrl+C copies the open or selected clip."
+msgstr "Ctrl+C copia el clip abierto o seleccionado."
+
+msgid "The option “Whole system” now records programs on separate tracks."
+msgstr "La opción «Todo el sistema» ahora graba los programas en pistas separadas."
+
+msgid "Clips longer than about 2 minutes are no longer cut short."
+msgstr "Los clips de más de unos 2 minutos ya no se cortan."
+
+msgid "The interface in 22 languages, changed without a restart."
+msgstr "La interfaz en 22 idiomas, que se cambia sin reiniciar."
+
+msgid "English is now the default language."
+msgstr "El inglés es ahora el idioma predeterminado."
+
+msgid "Simplified Chinese characters are shown in the names of clips and games."
+msgstr "Los caracteres chinos simplificados se muestran en los nombres de clips y juegos."
+
+msgid "The game window is recorded by default instead of the whole screen."
+msgstr "De forma predeterminada se graba la ventana del juego en lugar de toda la pantalla."
+
+msgid "The overlay shows the name of the game, the shortcut and a preview of the saved clip."
+msgstr "La interfaz superpuesta muestra el nombre del juego, el atajo y una vista previa del clip guardado."
+
+msgid "A game window that is not 16:9 is recorded without black bars."
+msgstr "Una ventana de juego que no es 16:9 se graba sin barras negras."
+
+msgid "Saving the last moments of a game with one shortcut."
+msgstr "Guardar los últimos momentos de un juego con un solo atajo."
+
+msgid "Long recordings with markers, and screenshots."
+msgstr "Grabaciones largas con marcadores y capturas de pantalla."
+
+msgid "Separate tracks for the game, the microphone and, on Windows 11, the voice chat."
+msgstr "Pistas separadas para el juego, el micrófono y, en Windows 11, el chat de voz."
+
+msgid "Optional noise reduction for the microphone."
+msgstr "Reducción de ruido opcional para el micrófono."
+
+msgid "A library with albums, favorites and a trash."
+msgstr "Una biblioteca con álbumes, favoritos y papelera."
+
+msgid "An editor with trimming, cropping, texts, filters, speed and volume."
+msgstr "Un editor con recorte, encuadre, textos, filtros, velocidad y volumen."
+
+msgid "Copying a clip with a size limit, and up to 10 seconds of it as a GIF."
+msgstr "Copiar un clip con un límite de tamaño, y hasta 10 segundos como GIF."
+
+msgid "An overlay and a sound confirm that a clip is saved."
+msgstr "Una interfaz superpuesta y un sonido confirman que se ha guardado un clip."
+
+msgid "Recording continues in the system tray after the window is closed."
+msgstr "La grabación continúa en la bandeja del sistema después de cerrar la ventana."
+
+msgid "A view of the disk space used, and a limit for it."
+msgstr "Una vista del espacio ocupado en el disco y un límite para él."
+
+msgid "A problem report that you can read before you send it to anyone."
+msgstr "Un informe de problemas que puedes leer antes de enviárselo a alguien."

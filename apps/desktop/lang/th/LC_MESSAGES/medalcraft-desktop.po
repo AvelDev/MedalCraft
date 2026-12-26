@@ -2164,3 +2164,136 @@ msgstr "ส่งออกสกินแล้ว: {name}"
 
 msgid "Background"
 msgstr "พื้นหลัง"
+
+msgid "What's new"
+msgstr "มีอะไรใหม่"
+
+msgid "What's new, not read yet"
+msgstr "มีอะไรใหม่ ยังไม่ได้อ่าน"
+
+msgid "The changes in every version, the newest first."
+msgstr "การเปลี่ยนแปลงในแต่ละเวอร์ชัน เรียงจากใหม่ล่าสุด"
+
+msgid "Open in the settings"
+msgstr "เปิดในการตั้งค่า"
+
+msgctxt "changes"
+msgid "Added"
+msgstr "เพิ่ม"
+
+msgctxt "changes"
+msgid "Changed"
+msgstr "เปลี่ยน"
+
+msgctxt "changes"
+msgid "Fixed"
+msgstr "แก้ไข"
+
+msgctxt "version"
+msgid "Installed"
+msgstr "ติดตั้งอยู่"
+
+msgid "A light and a dark look, or the one of the system, with palettes and your own colors."
+msgstr "รูปลักษณ์สว่าง มืด หรือตามระบบ พร้อมชุดสีและสีของคุณเอง"
+
+msgid "A choice of the font, text size, icons, spacing and width of the bars."
+msgstr "เลือกฟอนต์ ขนาดข้อความ ไอคอน ระยะห่าง และความกว้างของแถบได้"
+
+msgid "Your own skins, which you can save, export to a file and import."
+msgstr "สกินของคุณเอง ที่บันทึก ส่งออกเป็นไฟล์ และนำเข้าได้"
+
+msgid "Optional seasonal decorations. They do not move while you play."
+msgstr "ของตกแต่งตามฤดูกาลที่เลือกเปิดได้ และจะไม่เคลื่อนไหวขณะคุณเล่นเกม"
+
+msgid "Ctrl+Shift+F12 brings the default look back."
+msgstr "Ctrl+Shift+F12 คืนรูปลักษณ์เริ่มต้น"
+
+msgid "The page “What's new” with the changes of every version."
+msgstr "หน้า “มีอะไรใหม่” ที่แสดงการเปลี่ยนแปลงในแต่ละเวอร์ชัน"
+
+msgid "Saving the settings keeps a bitrate and a memory limit entered in their file."
+msgstr "การบันทึกการตั้งค่าจะคงบิตเรตและขีดจำกัดหน่วยความจำที่เขียนไว้ในไฟล์"
+
+msgid "A second screen recorded next to the game: a monitor, a program or a part of the screen."
+msgstr "จอที่สองที่บันทึกคู่กับเกม: จอภาพ โปรแกรม หรือบางส่วนของหน้าจอ"
+
+msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
+msgstr "ทั้งสองภาพเป็นคลิปเดียวในคลัง คุณคัดลอกทั้งสองไฟล์ ไฟล์เดียว หรือวิดีโอรวมได้"
+
+msgid "Copying a clip asks for the largest file size and can remember your choice."
+msgstr "เมื่อคัดลอกคลิป แอปจะถามขนาดไฟล์สูงสุดและจำตัวเลือกของคุณได้"
+
+msgid "New clips can be made smaller automatically."
+msgstr "ย่อขนาดคลิปใหม่โดยอัตโนมัติได้"
+
+msgid "On Windows 11, music, browsers and other programs have their own audio tracks."
+msgstr "ใน Windows 11 เพลง เบราว์เซอร์ และโปรแกรมอื่นมีแทร็กเสียงของตัวเอง"
+
+msgid "The volume of each program can be set in the player and the editor."
+msgstr "ปรับระดับเสียงของแต่ละโปรแกรมได้ในตัวเล่นและตัวแก้ไข"
+
+msgid "Any clip length from 5 seconds to 20 minutes."
+msgstr "ความยาวคลิปเท่าใดก็ได้ตั้งแต่ 5 วินาทีถึง 20 นาที"
+
+msgid "Icons of games and programs next to their names."
+msgstr "ไอคอนของเกมและโปรแกรมข้างชื่อ"
+
+msgid "Ctrl+C copies the open or selected clip."
+msgstr "Ctrl+C คัดลอกคลิปที่เปิดหรือเลือกอยู่"
+
+msgid "The option “Whole system” now records programs on separate tracks."
+msgstr "ตัวเลือก “ทั้งระบบ” บันทึกโปรแกรมในแทร็กแยกกันแล้ว"
+
+msgid "Clips longer than about 2 minutes are no longer cut short."
+msgstr "คลิปที่ยาวเกินประมาณ 2 นาทีจะไม่ถูกตัดอีก"
+
+msgid "The interface in 22 languages, changed without a restart."
+msgstr "หน้าจอโปรแกรมใน 22 ภาษา เปลี่ยนได้โดยไม่ต้องเริ่มใหม่"
+
+msgid "English is now the default language."
+msgstr "ภาษาเริ่มต้นตอนนี้คือภาษาอังกฤษ"
+
+msgid "Simplified Chinese characters are shown in the names of clips and games."
+msgstr "อักษรจีนตัวย่อแสดงในชื่อคลิปและเกมแล้ว"
+
+msgid "The game window is recorded by default instead of the whole screen."
+msgstr "บันทึกหน้าต่างเกมเป็นค่าเริ่มต้นแทนทั้งหน้าจอ"
+
+msgid "The overlay shows the name of the game, the shortcut and a preview of the saved clip."
+msgstr "โอเวอร์เลย์แสดงชื่อเกม ปุ่มลัด และภาพตัวอย่างของคลิปที่บันทึก"
+
+msgid "A game window that is not 16:9 is recorded without black bars."
+msgstr "หน้าต่างเกมที่ไม่ใช่ 16:9 ถูกบันทึกโดยไม่มีแถบดำ"
+
+msgid "Saving the last moments of a game with one shortcut."
+msgstr "บันทึกช่วงเวลาสุดท้ายของเกมด้วยปุ่มลัดเดียว"
+
+msgid "Long recordings with markers, and screenshots."
+msgstr "การบันทึกแบบยาวพร้อมเครื่องหมาย และภาพหน้าจอ"
+
+msgid "Separate tracks for the game, the microphone and, on Windows 11, the voice chat."
+msgstr "แทร็กแยกสำหรับเกม ไมโครโฟน และแชทเสียงใน Windows 11"
+
+msgid "Optional noise reduction for the microphone."
+msgstr "การลดเสียงรบกวนของไมโครโฟนที่เลือกเปิดได้"
+
+msgid "A library with albums, favorites and a trash."
+msgstr "คลังที่มีอัลบั้ม รายการโปรด และถังขยะ"
+
+msgid "An editor with trimming, cropping, texts, filters, speed and volume."
+msgstr "ตัวแก้ไขที่ตัดความยาว ครอบภาพ ใส่ข้อความ ฟิลเตอร์ ปรับความเร็วและระดับเสียงได้"
+
+msgid "Copying a clip with a size limit, and up to 10 seconds of it as a GIF."
+msgstr "คัดลอกคลิปแบบจำกัดขนาด และสูงสุด 10 วินาทีเป็น GIF"
+
+msgid "An overlay and a sound confirm that a clip is saved."
+msgstr "โอเวอร์เลย์และเสียงยืนยันว่าบันทึกคลิปแล้ว"
+
+msgid "Recording continues in the system tray after the window is closed."
+msgstr "การบันทึกดำเนินต่อในถาดระบบหลังปิดหน้าต่าง"
+
+msgid "A view of the disk space used, and a limit for it."
+msgstr "ดูพื้นที่ดิสก์ที่ใช้ และตั้งขีดจำกัดได้"
+
+msgid "A problem report that you can read before you send it to anyone."
+msgstr "รายงานปัญหาที่คุณอ่านได้ก่อนส่งให้ใคร"

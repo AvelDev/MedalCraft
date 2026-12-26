@@ -164,7 +164,10 @@ pub const RELEASES: &[Release] = &[
                 "audio",
                 text_id!("Optional noise reduction for the microphone."),
             ),
-            at("", text_id!("A library with albums, favorites and a trash.")),
+            at(
+                "",
+                text_id!("A library with albums, favorites and a trash."),
+            ),
             at(
                 "",
                 text_id!("An editor with trimming, cropping, texts, filters, speed and volume."),

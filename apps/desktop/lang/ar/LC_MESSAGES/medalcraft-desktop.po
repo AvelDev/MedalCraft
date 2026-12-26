@@ -2189,3 +2189,136 @@ msgstr "تم تصدير السمة: {name}"
 
 msgid "Background"
 msgstr "الخلفية"
+
+msgid "What's new"
+msgstr "الجديد"
+
+msgid "What's new, not read yet"
+msgstr "الجديد، لم يُقرأ بعد"
+
+msgid "The changes in every version, the newest first."
+msgstr "التغييرات في كل إصدار، بدءًا من الأحدث."
+
+msgid "Open in the settings"
+msgstr "الفتح في الإعدادات"
+
+msgctxt "changes"
+msgid "Added"
+msgstr "إضافات"
+
+msgctxt "changes"
+msgid "Changed"
+msgstr "تغييرات"
+
+msgctxt "changes"
+msgid "Fixed"
+msgstr "إصلاحات"
+
+msgctxt "version"
+msgid "Installed"
+msgstr "مُثبَّت"
+
+msgid "A light and a dark look, or the one of the system, with palettes and your own colors."
+msgstr "مظهر فاتح أو داكن أو مثل مظهر النظام، مع لوحات ألوان وألوان خاصة بك."
+
+msgid "A choice of the font, text size, icons, spacing and width of the bars."
+msgstr "اختيار الخط وحجم النص والأيقونات والمسافات وعرض الأشرطة."
+
+msgid "Your own skins, which you can save, export to a file and import."
+msgstr "سمات خاصة بك يمكنك حفظها وتصديرها إلى ملف واستيرادها."
+
+msgid "Optional seasonal decorations. They do not move while you play."
+msgstr "زينة موسمية اختيارية. لا تتحرك أثناء اللعب."
+
+msgid "Ctrl+Shift+F12 brings the default look back."
+msgstr "يعيد Ctrl+Shift+F12 المظهر الافتراضي."
+
+msgid "The page “What's new” with the changes of every version."
+msgstr "صفحة «الجديد» التي تعرض التغييرات في كل إصدار."
+
+msgid "Saving the settings keeps a bitrate and a memory limit entered in their file."
+msgstr "يحافظ حفظ الإعدادات على معدل البت وحد الذاكرة المكتوبين في ملفها."
+
+msgid "A second screen recorded next to the game: a monitor, a program or a part of the screen."
+msgstr "شاشة ثانية تُسجَّل مع اللعبة: شاشة عرض أو برنامج أو جزء من الشاشة."
+
+msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
+msgstr "الصورتان مقطع واحد في المكتبة. يمكنك نسخ الملفين معًا أو أحدهما أو فيديو مشترك."
+
+msgid "Copying a clip asks for the largest file size and can remember your choice."
+msgstr "عند نسخ مقطع يُسأل عن أكبر حجم للملف، ويمكن تذكُّر اختيارك."
+
+msgid "New clips can be made smaller automatically."
+msgstr "يمكن تصغير المقاطع الجديدة تلقائيًا."
+
+msgid "On Windows 11, music, browsers and other programs have their own audio tracks."
+msgstr "في Windows 11، للموسيقى والمتصفحات والبرامج الأخرى مسارات صوت خاصة بها."
+
+msgid "The volume of each program can be set in the player and the editor."
+msgstr "يمكن ضبط مستوى صوت كل برنامج في المشغّل والمحرر."
+
+msgid "Any clip length from 5 seconds to 20 minutes."
+msgstr "أي طول للمقطع من 5 ثوانٍ إلى 20 دقيقة."
+
+msgid "Icons of games and programs next to their names."
+msgstr "أيقونات الألعاب والبرامج بجانب أسمائها."
+
+msgid "Ctrl+C copies the open or selected clip."
+msgstr "ينسخ Ctrl+C المقطع المفتوح أو المحدد."
+
+msgid "The option “Whole system” now records programs on separate tracks."
+msgstr "يسجل خيار «النظام بأكمله» الآن البرامج في مسارات منفصلة."
+
+msgid "Clips longer than about 2 minutes are no longer cut short."
+msgstr "لم تعد المقاطع الأطول من دقيقتين تقريبًا تُقتطع."
+
+msgid "The interface in 22 languages, changed without a restart."
+msgstr "واجهة بـ 22 لغة، تتغير دون إعادة التشغيل."
+
+msgid "English is now the default language."
+msgstr "الإنجليزية هي اللغة الافتراضية الآن."
+
+msgid "Simplified Chinese characters are shown in the names of clips and games."
+msgstr "تظهر الأحرف الصينية المبسطة في أسماء المقاطع والألعاب."
+
+msgid "The game window is recorded by default instead of the whole screen."
+msgstr "تُسجَّل نافذة اللعبة افتراضيًا بدلًا من الشاشة بأكملها."
+
+msgid "The overlay shows the name of the game, the shortcut and a preview of the saved clip."
+msgstr "تعرض الواجهة فوق اللعبة اسم اللعبة والاختصار ومعاينة للمقطع المحفوظ."
+
+msgid "A game window that is not 16:9 is recorded without black bars."
+msgstr "تُسجَّل نافذة اللعبة التي ليست بنسبة 16:9 دون أشرطة سوداء."
+
+msgid "Saving the last moments of a game with one shortcut."
+msgstr "حفظ اللحظات الأخيرة من اللعبة باختصار واحد."
+
+msgid "Long recordings with markers, and screenshots."
+msgstr "تسجيلات طويلة بعلامات، ولقطات شاشة."
+
+msgid "Separate tracks for the game, the microphone and, on Windows 11, the voice chat."
+msgstr "مسارات منفصلة للعبة والميكروفون، وللمحادثة الصوتية في Windows 11."
+
+msgid "Optional noise reduction for the microphone."
+msgstr "تقليل ضوضاء اختياري للميكروفون."
+
+msgid "A library with albums, favorites and a trash."
+msgstr "مكتبة بألبومات ومفضلة ومهملات."
+
+msgid "An editor with trimming, cropping, texts, filters, speed and volume."
+msgstr "محرر لتقصير المقطع واقتصاص الصورة وإضافة النصوص والمرشحات وضبط السرعة والصوت."
+
+msgid "Copying a clip with a size limit, and up to 10 seconds of it as a GIF."
+msgstr "نسخ مقطع بحد للحجم، وحتى 10 ثوانٍ منه بصيغة GIF."
+
+msgid "An overlay and a sound confirm that a clip is saved."
+msgstr "تؤكد الواجهة فوق اللعبة وصوت تنبيه حفظ المقطع."
+
+msgid "Recording continues in the system tray after the window is closed."
+msgstr "يستمر التسجيل في منطقة الإشعارات بعد إغلاق النافذة."
+
+msgid "A view of the disk space used, and a limit for it."
+msgstr "عرض المساحة المستخدمة على القرص، وحد لها."
+
+msgid "A problem report that you can read before you send it to anyone."
+msgstr "تقرير عن مشكلة يمكنك قراءته قبل إرساله إلى أي شخص."

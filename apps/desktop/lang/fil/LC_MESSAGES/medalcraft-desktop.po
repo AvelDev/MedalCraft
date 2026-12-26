@@ -2169,3 +2169,136 @@ msgstr "Na-export ang skin: {name}"
 
 msgid "Background"
 msgstr "Background"
+
+msgid "What's new"
+msgstr "Ano ang bago"
+
+msgid "What's new, not read yet"
+msgstr "Ano ang bago, hindi pa nababasa"
+
+msgid "The changes in every version, the newest first."
+msgstr "Ang mga pagbabago sa bawat bersyon, pinakabago ang una."
+
+msgid "Open in the settings"
+msgstr "Buksan sa mga setting"
+
+msgctxt "changes"
+msgid "Added"
+msgstr "Idinagdag"
+
+msgctxt "changes"
+msgid "Changed"
+msgstr "Binago"
+
+msgctxt "changes"
+msgid "Fixed"
+msgstr "Inayos"
+
+msgctxt "version"
+msgid "Installed"
+msgstr "Naka-install"
+
+msgid "A light and a dark look, or the one of the system, with palettes and your own colors."
+msgstr "Maliwanag o madilim na hitsura, o katulad ng sa system, na may mga palette at sarili mong kulay."
+
+msgid "A choice of the font, text size, icons, spacing and width of the bars."
+msgstr "Pagpili ng font, laki ng teksto, mga icon, pagitan at lapad ng mga bar."
+
+msgid "Your own skins, which you can save, export to a file and import."
+msgstr "Sarili mong mga skin, na puwedeng i-save, i-export sa file at i-import."
+
+msgid "Optional seasonal decorations. They do not move while you play."
+msgstr "Mga opsyonal na dekorasyon sa bawat panahon. Hindi gumagalaw habang naglalaro ka."
+
+msgid "Ctrl+Shift+F12 brings the default look back."
+msgstr "Ibinabalik ng Ctrl+Shift+F12 ang default na hitsura."
+
+msgid "The page “What's new” with the changes of every version."
+msgstr "Ang page na “Ano ang bago” na may mga pagbabago sa bawat bersyon."
+
+msgid "Saving the settings keeps a bitrate and a memory limit entered in their file."
+msgstr "Kapag nag-save ng mga setting, nananatili ang bitrate at limit ng memory na nakasulat sa file nito."
+
+msgid "A second screen recorded next to the game: a monitor, a program or a part of the screen."
+msgstr "Pangalawang screen na nire-record kasabay ng laro: monitor, program o bahagi ng screen."
+
+msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
+msgstr "Iisang clip sa library ang dalawang larawan. Puwede mong kopyahin ang dalawang file, isa sa mga ito o pinagsamang video."
+
+msgid "Copying a clip asks for the largest file size and can remember your choice."
+msgstr "Itinatanong ng pagkopya ng clip ang pinakamalaking laki ng file at natatandaan nito ang pinili mo."
+
+msgid "New clips can be made smaller automatically."
+msgstr "Puwedeng awtomatikong paliitin ang mga bagong clip."
+
+msgid "On Windows 11, music, browsers and other programs have their own audio tracks."
+msgstr "Sa Windows 11, may sariling audio track ang musika, mga browser at iba pang program."
+
+msgid "The volume of each program can be set in the player and the editor."
+msgstr "Maitatakda ang volume ng bawat program sa player at sa editor."
+
+msgid "Any clip length from 5 seconds to 20 minutes."
+msgstr "Anumang haba ng clip mula 5 segundo hanggang 20 minuto."
+
+msgid "Icons of games and programs next to their names."
+msgstr "Mga icon ng mga laro at program sa tabi ng pangalan ng mga ito."
+
+msgid "Ctrl+C copies the open or selected clip."
+msgstr "Kinokopya ng Ctrl+C ang nakabukas o napiling clip."
+
+msgid "The option “Whole system” now records programs on separate tracks."
+msgstr "Nire-record na ngayon ng opsyong “Buong system” ang mga program sa magkakahiwalay na track."
+
+msgid "Clips longer than about 2 minutes are no longer cut short."
+msgstr "Hindi na napuputol ang mga clip na mas mahaba sa mga 2 minuto."
+
+msgid "The interface in 22 languages, changed without a restart."
+msgstr "Ang interface sa 22 wika, napapalitan nang hindi nagre-restart."
+
+msgid "English is now the default language."
+msgstr "English na ngayon ang default na wika."
+
+msgid "Simplified Chinese characters are shown in the names of clips and games."
+msgstr "Nakikita ang mga Simplified Chinese na character sa pangalan ng mga clip at laro."
+
+msgid "The game window is recorded by default instead of the whole screen."
+msgstr "Ang window ng laro ang nire-record bilang default, hindi ang buong screen."
+
+msgid "The overlay shows the name of the game, the shortcut and a preview of the saved clip."
+msgstr "Ipinapakita ng overlay ang pangalan ng laro, ang shortcut at ang preview ng na-save na clip."
+
+msgid "A game window that is not 16:9 is recorded without black bars."
+msgstr "Nire-record nang walang itim na bar ang window ng laro na hindi 16:9."
+
+msgid "Saving the last moments of a game with one shortcut."
+msgstr "Pag-save ng mga huling sandali ng laro sa isang shortcut."
+
+msgid "Long recordings with markers, and screenshots."
+msgstr "Mahahabang recording na may mga marker, at mga screenshot."
+
+msgid "Separate tracks for the game, the microphone and, on Windows 11, the voice chat."
+msgstr "Magkakahiwalay na track para sa laro, mikropono at, sa Windows 11, voice chat."
+
+msgid "Optional noise reduction for the microphone."
+msgstr "Opsyonal na pagbabawas ng ingay para sa mikropono."
+
+msgid "A library with albums, favorites and a trash."
+msgstr "Library na may mga album, paborito at basurahan."
+
+msgid "An editor with trimming, cropping, texts, filters, speed and volume."
+msgstr "Editor na may pag-trim, pag-crop, teksto, filter, bilis at volume."
+
+msgid "Copying a clip with a size limit, and up to 10 seconds of it as a GIF."
+msgstr "Pagkopya ng clip na may limit sa laki, at hanggang 10 segundo nito bilang GIF."
+
+msgid "An overlay and a sound confirm that a clip is saved."
+msgstr "Kinukumpirma ng overlay at tunog na na-save ang clip."
+
+msgid "Recording continues in the system tray after the window is closed."
+msgstr "Tuloy ang pag-record sa system tray pagkasara ng window."
+
+msgid "A view of the disk space used, and a limit for it."
+msgstr "Pagtingin sa nagamit na espasyo sa disk, at limit para dito."
+
+msgid "A problem report that you can read before you send it to anyone."
+msgstr "Ulat ng problema na mababasa mo bago mo ipadala kaninuman."

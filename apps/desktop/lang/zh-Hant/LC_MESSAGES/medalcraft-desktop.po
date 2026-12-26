@@ -2164,3 +2164,136 @@ msgstr "外觀主題已匯出：{name}"
 
 msgid "Background"
 msgstr "背景"
+
+msgid "What's new"
+msgstr "新內容"
+
+msgid "What's new, not read yet"
+msgstr "新內容，尚未閱讀"
+
+msgid "The changes in every version, the newest first."
+msgstr "每個版本的變更，最新的在前。"
+
+msgid "Open in the settings"
+msgstr "在設定中開啟"
+
+msgctxt "changes"
+msgid "Added"
+msgstr "新增"
+
+msgctxt "changes"
+msgid "Changed"
+msgstr "變更"
+
+msgctxt "changes"
+msgid "Fixed"
+msgstr "修正"
+
+msgctxt "version"
+msgid "Installed"
+msgstr "已安裝"
+
+msgid "A light and a dark look, or the one of the system, with palettes and your own colors."
+msgstr "淺色、深色或跟隨系統的外觀，附有配色和自訂顏色。"
+
+msgid "A choice of the font, text size, icons, spacing and width of the bars."
+msgstr "可選擇字型、文字大小、圖示、間距和列的寬度。"
+
+msgid "Your own skins, which you can save, export to a file and import."
+msgstr "自己的外觀主題，可以儲存、匯出為檔案和匯入。"
+
+msgid "Optional seasonal decorations. They do not move while you play."
+msgstr "可選的季節裝飾，玩遊戲時不會移動。"
+
+msgid "Ctrl+Shift+F12 brings the default look back."
+msgstr "按 Ctrl+Shift+F12 恢復預設外觀。"
+
+msgid "The page “What's new” with the changes of every version."
+msgstr "「新內容」頁面，列出每個版本的變更。"
+
+msgid "Saving the settings keeps a bitrate and a memory limit entered in their file."
+msgstr "儲存設定時，會保留寫在設定檔中的位元率和記憶體上限。"
+
+msgid "A second screen recorded next to the game: a monitor, a program or a part of the screen."
+msgstr "與遊戲一起錄製的第二螢幕：顯示器、程式或螢幕的一部分。"
+
+msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
+msgstr "兩個畫面在媒體庫中是一個剪輯。可以複製兩個檔案、其中一個，或合成的影片。"
+
+msgid "Copying a clip asks for the largest file size and can remember your choice."
+msgstr "複製剪輯時會詢問檔案大小上限，並可記住你的選擇。"
+
+msgid "New clips can be made smaller automatically."
+msgstr "新剪輯可以自動縮小。"
+
+msgid "On Windows 11, music, browsers and other programs have their own audio tracks."
+msgstr "在 Windows 11 上，音樂、瀏覽器和其他程式有各自的音軌。"
+
+msgid "The volume of each program can be set in the player and the editor."
+msgstr "可以在播放器和編輯器中設定每個程式的音量。"
+
+msgid "Any clip length from 5 seconds to 20 minutes."
+msgstr "剪輯長度可任意設定，從 5 秒到 20 分鐘。"
+
+msgid "Icons of games and programs next to their names."
+msgstr "遊戲和程式的名稱旁顯示圖示。"
+
+msgid "Ctrl+C copies the open or selected clip."
+msgstr "Ctrl+C 複製開啟或選取的剪輯。"
+
+msgid "The option “Whole system” now records programs on separate tracks."
+msgstr "「整個系統」選項現在會將各程式錄製到獨立的音軌。"
+
+msgid "Clips longer than about 2 minutes are no longer cut short."
+msgstr "超過約 2 分鐘的剪輯不再被截短。"
+
+msgid "The interface in 22 languages, changed without a restart."
+msgstr "介面支援 22 種語言，切換時不需重新啟動。"
+
+msgid "English is now the default language."
+msgstr "預設語言現在是英文。"
+
+msgid "Simplified Chinese characters are shown in the names of clips and games."
+msgstr "剪輯和遊戲名稱中的簡體中文字元可以正常顯示。"
+
+msgid "The game window is recorded by default instead of the whole screen."
+msgstr "預設錄製遊戲視窗，而不是整個螢幕。"
+
+msgid "The overlay shows the name of the game, the shortcut and a preview of the saved clip."
+msgstr "內嵌介面顯示遊戲名稱、快速鍵和已儲存剪輯的預覽。"
+
+msgid "A game window that is not 16:9 is recorded without black bars."
+msgstr "非 16:9 的遊戲視窗錄製時沒有黑邊。"
+
+msgid "Saving the last moments of a game with one shortcut."
+msgstr "用一個快速鍵儲存遊戲的最後時刻。"
+
+msgid "Long recordings with markers, and screenshots."
+msgstr "帶標記的長時間錄製和螢幕擷取畫面。"
+
+msgid "Separate tracks for the game, the microphone and, on Windows 11, the voice chat."
+msgstr "遊戲、麥克風以及 Windows 11 上的語音聊天使用獨立的音軌。"
+
+msgid "Optional noise reduction for the microphone."
+msgstr "可選的麥克風降噪。"
+
+msgid "A library with albums, favorites and a trash."
+msgstr "附有相簿、最愛和垃圾桶的媒體庫。"
+
+msgid "An editor with trimming, cropping, texts, filters, speed and volume."
+msgstr "編輯器支援縮短、剪裁、文字、濾鏡、速度和音量。"
+
+msgid "Copying a clip with a size limit, and up to 10 seconds of it as a GIF."
+msgstr "依大小上限複製剪輯，最長 10 秒可複製為 GIF。"
+
+msgid "An overlay and a sound confirm that a clip is saved."
+msgstr "內嵌介面和聲音會確認剪輯已儲存。"
+
+msgid "Recording continues in the system tray after the window is closed."
+msgstr "關閉視窗後，錄製會在系統匣中繼續。"
+
+msgid "A view of the disk space used, and a limit for it."
+msgstr "檢視已用的磁碟空間，並為其設定上限。"
+
+msgid "A problem report that you can read before you send it to anyone."
+msgstr "問題報告，傳送給他人之前可以先閱讀。"

@@ -2169,3 +2169,136 @@ msgstr "Темата е експортирана: {name}"
 
 msgid "Background"
 msgstr "Фон"
+
+msgid "What's new"
+msgstr "Какво ново"
+
+msgid "What's new, not read yet"
+msgstr "Какво ново, още непрочетено"
+
+msgid "The changes in every version, the newest first."
+msgstr "Промените във всяка версия, като се започне от най-новата."
+
+msgid "Open in the settings"
+msgstr "Отваряне в настройките"
+
+msgctxt "changes"
+msgid "Added"
+msgstr "Добавено"
+
+msgctxt "changes"
+msgid "Changed"
+msgstr "Променено"
+
+msgctxt "changes"
+msgid "Fixed"
+msgstr "Поправено"
+
+msgctxt "version"
+msgid "Installed"
+msgstr "Инсталирана"
+
+msgid "A light and a dark look, or the one of the system, with palettes and your own colors."
+msgstr "Светъл и тъмен изглед или като на системата, с палитри и собствени цветове."
+
+msgid "A choice of the font, text size, icons, spacing and width of the bars."
+msgstr "Избор на шрифт, размер на текста, икони, разстояния и ширина на лентите."
+
+msgid "Your own skins, which you can save, export to a file and import."
+msgstr "Собствени теми, които можете да запазите, експортирате във файл и импортирате."
+
+msgid "Optional seasonal decorations. They do not move while you play."
+msgstr "Сезонни украси по желание. Докато играете, те не се движат."
+
+msgid "Ctrl+Shift+F12 brings the default look back."
+msgstr "Ctrl+Shift+F12 връща изгледа по подразбиране."
+
+msgid "The page “What's new” with the changes of every version."
+msgstr "Страницата „Какво ново“ с промените във всяка версия."
+
+msgid "Saving the settings keeps a bitrate and a memory limit entered in their file."
+msgstr "Запазването на настройките не променя битрейта и лимита на паметта, въведени в техния файл."
+
+msgid "A second screen recorded next to the game: a monitor, a program or a part of the screen."
+msgstr "Втори екран, записван заедно с играта: монитор, програма или част от екрана."
+
+msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
+msgstr "Двете картини са един клип в библиотеката. Можете да копирате двата файла, единия от тях или общо видео."
+
+msgid "Copying a clip asks for the largest file size and can remember your choice."
+msgstr "При копиране на клип се пита за най-големия размер на файла и изборът може да се запомни."
+
+msgid "New clips can be made smaller automatically."
+msgstr "Новите клипове могат да се намаляват автоматично."
+
+msgid "On Windows 11, music, browsers and other programs have their own audio tracks."
+msgstr "В Windows 11 музиката, браузърите и другите програми имат собствени звукови пътечки."
+
+msgid "The volume of each program can be set in the player and the editor."
+msgstr "Силата на звука на всяка програма се настройва в плейъра и редактора."
+
+msgid "Any clip length from 5 seconds to 20 minutes."
+msgstr "Произволна дължина на клипа от 5 секунди до 20 минути."
+
+msgid "Icons of games and programs next to their names."
+msgstr "Икони на игри и програми до имената им."
+
+msgid "Ctrl+C copies the open or selected clip."
+msgstr "Ctrl+C копира отворения или избрания клип."
+
+msgid "The option “Whole system” now records programs on separate tracks."
+msgstr "Опцията „Цялата система“ вече записва програмите на отделни пътечки."
+
+msgid "Clips longer than about 2 minutes are no longer cut short."
+msgstr "Клиповете, по-дълги от около 2 минути, вече не се отрязват."
+
+msgid "The interface in 22 languages, changed without a restart."
+msgstr "Интерфейс на 22 езика, който се сменя без рестартиране."
+
+msgid "English is now the default language."
+msgstr "Езикът по подразбиране вече е английски."
+
+msgid "Simplified Chinese characters are shown in the names of clips and games."
+msgstr "Опростените китайски знаци се виждат в имената на клипове и игри."
+
+msgid "The game window is recorded by default instead of the whole screen."
+msgstr "По подразбиране се записва прозорецът на играта, а не целият екран."
+
+msgid "The overlay shows the name of the game, the shortcut and a preview of the saved clip."
+msgstr "Наслагването показва името на играта, клавишната комбинация и преглед на запазения клип."
+
+msgid "A game window that is not 16:9 is recorded without black bars."
+msgstr "Прозорец на игра, който не е 16:9, се записва без черни ленти."
+
+msgid "Saving the last moments of a game with one shortcut."
+msgstr "Запазване на последните моменти от играта с една клавишна комбинация."
+
+msgid "Long recordings with markers, and screenshots."
+msgstr "Дълги записи с маркери и екранни снимки."
+
+msgid "Separate tracks for the game, the microphone and, on Windows 11, the voice chat."
+msgstr "Отделни пътечки за играта, микрофона и, в Windows 11, гласовия чат."
+
+msgid "Optional noise reduction for the microphone."
+msgstr "Намаляване на шума на микрофона по избор."
+
+msgid "A library with albums, favorites and a trash."
+msgstr "Библиотека с албуми, любими и кошче."
+
+msgid "An editor with trimming, cropping, texts, filters, speed and volume."
+msgstr "Редактор със съкращаване, изрязване, текстове, филтри, скорост и сила на звука."
+
+msgid "Copying a clip with a size limit, and up to 10 seconds of it as a GIF."
+msgstr "Копиране на клип с ограничение на размера, а до 10 секунди и като GIF."
+
+msgid "An overlay and a sound confirm that a clip is saved."
+msgstr "Наслагване и звук потвърждават, че клипът е запазен."
+
+msgid "Recording continues in the system tray after the window is closed."
+msgstr "Записът продължава в системната област, след като прозорецът се затвори."
+
+msgid "A view of the disk space used, and a limit for it."
+msgstr "Преглед на заетото място на диска и лимит за него."
+
+msgid "A problem report that you can read before you send it to anyone."
+msgstr "Доклад за проблем, който можете да прочетете, преди да го изпратите на някого."

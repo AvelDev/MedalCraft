@@ -2164,3 +2164,136 @@ msgstr "스킨 내보냄: {name}"
 
 msgid "Background"
 msgstr "배경"
+
+msgid "What's new"
+msgstr "새로운 기능"
+
+msgid "What's new, not read yet"
+msgstr "새로운 기능, 아직 읽지 않음"
+
+msgid "The changes in every version, the newest first."
+msgstr "각 버전의 변경 사항을 최신 순으로 보여 줍니다."
+
+msgid "Open in the settings"
+msgstr "설정에서 열기"
+
+msgctxt "changes"
+msgid "Added"
+msgstr "추가됨"
+
+msgctxt "changes"
+msgid "Changed"
+msgstr "변경됨"
+
+msgctxt "changes"
+msgid "Fixed"
+msgstr "수정됨"
+
+msgctxt "version"
+msgid "Installed"
+msgstr "설치됨"
+
+msgid "A light and a dark look, or the one of the system, with palettes and your own colors."
+msgstr "밝은 모양, 어두운 모양 또는 시스템과 같은 모양을 팔레트와 원하는 색으로 꾸밀 수 있습니다."
+
+msgid "A choice of the font, text size, icons, spacing and width of the bars."
+msgstr "글꼴, 글자 크기, 아이콘, 간격, 막대 너비를 고를 수 있습니다."
+
+msgid "Your own skins, which you can save, export to a file and import."
+msgstr "나만의 스킨을 저장하고 파일로 내보내거나 가져올 수 있습니다."
+
+msgid "Optional seasonal decorations. They do not move while you play."
+msgstr "원하면 켤 수 있는 계절 장식입니다. 게임 중에는 움직이지 않습니다."
+
+msgid "Ctrl+Shift+F12 brings the default look back."
+msgstr "Ctrl+Shift+F12로 기본 모양을 되돌립니다."
+
+msgid "The page “What's new” with the changes of every version."
+msgstr "각 버전의 변경 사항을 담은 “새로운 기능” 페이지입니다."
+
+msgid "Saving the settings keeps a bitrate and a memory limit entered in their file."
+msgstr "설정을 저장해도 설정 파일에 적은 비트레이트와 메모리 한도가 유지됩니다."
+
+msgid "A second screen recorded next to the game: a monitor, a program or a part of the screen."
+msgstr "게임과 함께 녹화하는 두 번째 화면: 모니터, 프로그램 또는 화면의 일부."
+
+msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
+msgstr "두 영상은 라이브러리에서 하나의 클립입니다. 두 파일, 하나의 파일 또는 합친 동영상을 복사할 수 있습니다."
+
+msgid "Copying a clip asks for the largest file size and can remember your choice."
+msgstr "클립을 복사할 때 최대 파일 크기를 묻고 선택을 기억할 수 있습니다."
+
+msgid "New clips can be made smaller automatically."
+msgstr "새 클립을 자동으로 줄일 수 있습니다."
+
+msgid "On Windows 11, music, browsers and other programs have their own audio tracks."
+msgstr "Windows 11에서는 음악, 브라우저, 다른 프로그램이 각자의 오디오 트랙에 녹음됩니다."
+
+msgid "The volume of each program can be set in the player and the editor."
+msgstr "각 프로그램의 음량을 플레이어와 편집기에서 조절할 수 있습니다."
+
+msgid "Any clip length from 5 seconds to 20 minutes."
+msgstr "5초에서 20분까지 원하는 클립 길이를 정할 수 있습니다."
+
+msgid "Icons of games and programs next to their names."
+msgstr "게임과 프로그램 이름 옆에 아이콘이 표시됩니다."
+
+msgid "Ctrl+C copies the open or selected clip."
+msgstr "Ctrl+C로 열려 있거나 선택한 클립을 복사합니다."
+
+msgid "The option “Whole system” now records programs on separate tracks."
+msgstr "“전체 시스템” 옵션이 이제 프로그램을 별도 트랙에 녹음합니다."
+
+msgid "Clips longer than about 2 minutes are no longer cut short."
+msgstr "약 2분보다 긴 클립이 더 이상 잘리지 않습니다."
+
+msgid "The interface in 22 languages, changed without a restart."
+msgstr "다시 시작하지 않고 바꿀 수 있는 22개 언어의 인터페이스입니다."
+
+msgid "English is now the default language."
+msgstr "이제 기본 언어는 영어입니다."
+
+msgid "Simplified Chinese characters are shown in the names of clips and games."
+msgstr "클립과 게임 이름에 중국어 간체가 표시됩니다."
+
+msgid "The game window is recorded by default instead of the whole screen."
+msgstr "기본으로 전체 화면 대신 게임 창을 녹화합니다."
+
+msgid "The overlay shows the name of the game, the shortcut and a preview of the saved clip."
+msgstr "오버레이에 게임 이름, 단축키, 저장된 클립의 미리 보기가 표시됩니다."
+
+msgid "A game window that is not 16:9 is recorded without black bars."
+msgstr "16:9가 아닌 게임 창을 검은 띠 없이 녹화합니다."
+
+msgid "Saving the last moments of a game with one shortcut."
+msgstr "단축키 하나로 게임의 마지막 순간을 저장합니다."
+
+msgid "Long recordings with markers, and screenshots."
+msgstr "마커가 있는 긴 녹화와 스크린샷."
+
+msgid "Separate tracks for the game, the microphone and, on Windows 11, the voice chat."
+msgstr "게임, 마이크, 그리고 Windows 11에서는 음성 채팅까지 별도 트랙에 녹음합니다."
+
+msgid "Optional noise reduction for the microphone."
+msgstr "마이크 소음 억제를 선택해서 쓸 수 있습니다."
+
+msgid "A library with albums, favorites and a trash."
+msgstr "앨범, 즐겨찾기, 휴지통이 있는 라이브러리."
+
+msgid "An editor with trimming, cropping, texts, filters, speed and volume."
+msgstr "길이 자르기, 화면 자르기, 텍스트, 필터, 속도, 음량을 다루는 편집기."
+
+msgid "Copying a clip with a size limit, and up to 10 seconds of it as a GIF."
+msgstr "크기 제한을 두고 클립을 복사하고, 최대 10초는 GIF로도 복사합니다."
+
+msgid "An overlay and a sound confirm that a clip is saved."
+msgstr "오버레이와 소리로 클립이 저장되었음을 알려 줍니다."
+
+msgid "Recording continues in the system tray after the window is closed."
+msgstr "창을 닫아도 시스템 트레이에서 녹화가 계속됩니다."
+
+msgid "A view of the disk space used, and a limit for it."
+msgstr "사용 중인 디스크 공간 보기와 그 한도."
+
+msgid "A problem report that you can read before you send it to anyone."
+msgstr "누군가에게 보내기 전에 직접 읽어 볼 수 있는 문제 보고서."

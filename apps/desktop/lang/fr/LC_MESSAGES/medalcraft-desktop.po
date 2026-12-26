@@ -2169,3 +2169,136 @@ msgstr "Thème exporté : {name}"
 
 msgid "Background"
 msgstr "Arrière-plan"
+
+msgid "What's new"
+msgstr "Nouveautés"
+
+msgid "What's new, not read yet"
+msgstr "Nouveautés, pas encore lues"
+
+msgid "The changes in every version, the newest first."
+msgstr "Les changements de chaque version, de la plus récente à la plus ancienne."
+
+msgid "Open in the settings"
+msgstr "Ouvrir dans les paramètres"
+
+msgctxt "changes"
+msgid "Added"
+msgstr "Ajouté"
+
+msgctxt "changes"
+msgid "Changed"
+msgstr "Modifié"
+
+msgctxt "changes"
+msgid "Fixed"
+msgstr "Corrigé"
+
+msgctxt "version"
+msgid "Installed"
+msgstr "Installée"
+
+msgid "A light and a dark look, or the one of the system, with palettes and your own colors."
+msgstr "Une apparence claire, sombre ou celle du système, avec des palettes et vos propres couleurs."
+
+msgid "A choice of the font, text size, icons, spacing and width of the bars."
+msgstr "Le choix de la police, de la taille du texte, des icônes, des espacements et de la largeur des barres."
+
+msgid "Your own skins, which you can save, export to a file and import."
+msgstr "Vos propres thèmes, à enregistrer, exporter dans un fichier et importer."
+
+msgid "Optional seasonal decorations. They do not move while you play."
+msgstr "Des décorations de saison facultatives. Elles restent immobiles pendant que vous jouez."
+
+msgid "Ctrl+Shift+F12 brings the default look back."
+msgstr "Ctrl+Shift+F12 rétablit l’apparence par défaut."
+
+msgid "The page “What's new” with the changes of every version."
+msgstr "La page « Nouveautés » avec les changements de chaque version."
+
+msgid "Saving the settings keeps a bitrate and a memory limit entered in their file."
+msgstr "L’enregistrement des paramètres conserve le débit et la limite de mémoire saisis dans leur fichier."
+
+msgid "A second screen recorded next to the game: a monitor, a program or a part of the screen."
+msgstr "Un deuxième écran enregistré à côté du jeu : un moniteur, un programme ou une partie de l’écran."
+
+msgid "Both pictures are one clip in the library. You can copy both files, one of them or a joint video."
+msgstr "Les deux images forment un seul clip dans la bibliothèque. Vous pouvez copier les deux fichiers, l’un d’eux ou une vidéo commune."
+
+msgid "Copying a clip asks for the largest file size and can remember your choice."
+msgstr "La copie d’un clip demande la taille maximale du fichier et peut retenir votre choix."
+
+msgid "New clips can be made smaller automatically."
+msgstr "Les nouveaux clips peuvent être réduits automatiquement."
+
+msgid "On Windows 11, music, browsers and other programs have their own audio tracks."
+msgstr "Sous Windows 11, la musique, les navigateurs et les autres programmes ont leurs propres pistes audio."
+
+msgid "The volume of each program can be set in the player and the editor."
+msgstr "Le volume de chaque programme se règle dans le lecteur et l’éditeur."
+
+msgid "Any clip length from 5 seconds to 20 minutes."
+msgstr "Une durée de clip libre, de 5 secondes à 20 minutes."
+
+msgid "Icons of games and programs next to their names."
+msgstr "Les icônes des jeux et des programmes à côté de leur nom."
+
+msgid "Ctrl+C copies the open or selected clip."
+msgstr "Ctrl+C copie le clip ouvert ou sélectionné."
+
+msgid "The option “Whole system” now records programs on separate tracks."
+msgstr "L’option « Tout le système » enregistre maintenant les programmes sur des pistes séparées."
+
+msgid "Clips longer than about 2 minutes are no longer cut short."
+msgstr "Les clips de plus de 2 minutes environ ne sont plus coupés."
+
+msgid "The interface in 22 languages, changed without a restart."
+msgstr "L’interface en 22 langues, modifiable sans redémarrage."
+
+msgid "English is now the default language."
+msgstr "L’anglais est maintenant la langue par défaut."
+
+msgid "Simplified Chinese characters are shown in the names of clips and games."
+msgstr "Les caractères chinois simplifiés s’affichent dans les noms des clips et des jeux."
+
+msgid "The game window is recorded by default instead of the whole screen."
+msgstr "La fenêtre du jeu est enregistrée par défaut, et non tout l’écran."
+
+msgid "The overlay shows the name of the game, the shortcut and a preview of the saved clip."
+msgstr "L’overlay affiche le nom du jeu, le raccourci et un aperçu du clip enregistré."
+
+msgid "A game window that is not 16:9 is recorded without black bars."
+msgstr "Une fenêtre de jeu qui n’est pas en 16:9 est enregistrée sans bandes noires."
+
+msgid "Saving the last moments of a game with one shortcut."
+msgstr "L’enregistrement des derniers instants d’un jeu avec un seul raccourci."
+
+msgid "Long recordings with markers, and screenshots."
+msgstr "Des enregistrements longs avec repères, et des captures d’écran."
+
+msgid "Separate tracks for the game, the microphone and, on Windows 11, the voice chat."
+msgstr "Des pistes séparées pour le jeu, le microphone et, sous Windows 11, la conversation vocale."
+
+msgid "Optional noise reduction for the microphone."
+msgstr "Une réduction du bruit facultative pour le microphone."
+
+msgid "A library with albums, favorites and a trash."
+msgstr "Une bibliothèque avec albums, favoris et corbeille."
+
+msgid "An editor with trimming, cropping, texts, filters, speed and volume."
+msgstr "Un éditeur pour couper, recadrer, ajouter des textes et des filtres, régler la vitesse et le volume."
+
+msgid "Copying a clip with a size limit, and up to 10 seconds of it as a GIF."
+msgstr "La copie d’un clip avec une limite de taille, et jusqu’à 10 secondes en GIF."
+
+msgid "An overlay and a sound confirm that a clip is saved."
+msgstr "Un overlay et un son confirment qu’un clip est enregistré."
+
+msgid "Recording continues in the system tray after the window is closed."
+msgstr "L’enregistrement continue dans la zone de notification après la fermeture de la fenêtre."
+
+msgid "A view of the disk space used, and a limit for it."
+msgstr "Une vue de l’espace disque utilisé, et une limite pour celui-ci."
+
+msgid "A problem report that you can read before you send it to anyone."
+msgstr "Un rapport de problème que vous pouvez lire avant de l’envoyer à quelqu’un."
