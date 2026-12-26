@@ -5,6 +5,7 @@
 //! `with`, always on the UI thread.
 mod account;
 mod broken;
+mod clipboard;
 mod demo;
 mod editor;
 mod fit;
@@ -41,6 +42,8 @@ mod shelf;
 mod sound;
 mod text;
 mod tray;
+#[cfg(feature = "updates")]
+mod updates;
 mod vitals;
 mod welcome;
 
@@ -48,6 +51,7 @@ mod welcome;
 pub(crate) use text::clips_label;
 
 use chrono::Local;
+use clipboard::What;
 use editor::Editing;
 use lang::{tr, trn};
 use medalcraft_core::{
@@ -402,6 +406,8 @@ struct Gui {
     /// Clips the open dialog is about.
     subject: Vec<String>,
     clipboard: Option<arboard::Clipboard>,
+    #[cfg(all(target_os = "linux", feature = "linux-native"))]
+    shared_clipboard: clipboard::Shared,
     copying: fit::Copying,
 }
 
@@ -1309,6 +1315,10 @@ impl Gui {
     fn copy_picture(path: PathBuf) {
         std::thread::spawn(move || {
             let picture = decode(&path);
+            let shared = picture
+                .as_ref()
+                .filter(|_| medalcraft_core::session::is_wayland());
+            let png = shared.and_then(png);
             post(move |g| {
                 let Some(p) = picture else {
                     g.toast("error", tr!("Not copied: the file is damaged."), None);
@@ -1319,7 +1329,9 @@ impl Gui {
                     height: p.height() as usize,
                     bytes: p.as_bytes().into(),
                 };
-                if g.clipboard("picture", |c| c.set_image(data)) {
+                if png.is_some_and(|png| g.copy_from_window(What::Png(png)))
+                    || g.clipboard("picture", |c| c.set_image(data))
+                {
                     g.toast("ok", tr!("Picture copied. Paste it with Ctrl+V."), None);
                 }
             });
@@ -1551,7 +1563,9 @@ impl Gui {
                 self.unsaved(tr!("The game is saved, but the second screen is not: {why}", why = why));
             }
             EngineEvent::LinkReady { clip_id, url } => {
-                if self.clipboard(&url, |c| c.set_text(&url)) {
+                if self.copy_from_window(What::Text(&url))
+                    || self.clipboard(&url, |c| c.set_text(&url))
+                {
                     self.toast("ok", tr!("Link copied. Paste it in a chat."), None);
                     if let Some(c) = self.clip(&clip_id) {
                         self.notice("ok", &tr!("Link ready: {title}", title = c.title), &clip_id);
@@ -2344,6 +2358,15 @@ fn decode(path: &Path) -> Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>> {
     Image::load_from_path(path).ok()?.to_rgba8()
 }
 
+/// For other programs, which do not know our pixels.
+fn png(picture: &slint::SharedPixelBuffer<slint::Rgba8Pixel>) -> Option<Vec<u8>> {
+    let (w, h) = (picture.width(), picture.height());
+    let picture = image::RgbaImage::from_raw(w, h, picture.as_bytes().to_vec())?;
+    let mut data = std::io::Cursor::new(Vec::new());
+    let result = picture.write_to(&mut data, image::ImageFormat::Png);
+    result.ok().map(|()| data.into_inner())
+}
+
 fn open_path(path: &Path) {
     let program = if cfg!(windows) {
         "explorer"
@@ -2577,6 +2600,8 @@ pub fn close_others() -> Result<i32, Box<dyn std::error::Error>> {
 /// The installer replaces the file only after the normal end of the application.
 fn quit_for_installer() {
     tracing::info!("asked to end");
+    #[cfg(feature = "updates")]
+    updates::replaced();
     // The event loop may not exist yet.
     while slint::invoke_from_event_loop(|| {
         let _ = slint::quit_event_loop();
@@ -2609,7 +2634,12 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         return match instance::start_quietly(&key) {
             Start::First(_lock) => {
                 #[cfg(all(target_os = "linux", feature = "linux-native"))]
-                medalcraft_platform::linux::menu::remove()?;
+                {
+                    medalcraft_platform::linux::menu::remove()?;
+                    if let Some(a) = autostart.filter(Autostart::enabled) {
+                        a.set(false)?;
+                    }
+                }
                 Ok(medalcraft_runtime::forget(&config_path)?)
             }
             _ => Err("MedalCraft is running".into()),
@@ -2648,7 +2678,13 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     let mut listening = false;
     let mut background = options.background;
     let (mut settings, old_file) = match settings_io::load(&config_path) {
-        Ok(s) => (s, None),
+        Ok(mut s) => {
+            // Saved with the first change of the settings; an update finds it there.
+            if !config_path.exists() {
+                s.ui.language = lang::first().into();
+            }
+            (s, None)
+        }
         Err(rejected) => {
             let opened = || {
                 listen(&mut instance);
@@ -2778,6 +2814,8 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         window_look: None,
         subject: Vec::new(),
         clipboard: None,
+        #[cfg(all(target_os = "linux", feature = "linux-native"))]
+        shared_clipboard: clipboard::Shared::default(),
         copying: fit::Copying::default(),
     };
     let background = background && gui.starts_hidden();
@@ -2816,6 +2854,10 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         ui.show()?;
     }
     with(Gui::offer_report);
+    #[cfg(feature = "updates")]
+    let updates = (!own_settings)
+        .then(|| updates::start(runtime.handle(), settings_io::data_dir().join("updates")))
+        .flatten();
     tracing::info!(background, "ready");
     // Goes on while the window or the tray icon exists.
     slint::run_event_loop()?;
@@ -2831,6 +2873,8 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         let gui = g.borrow_mut().take()?;
         gui.engine.zip(gui.engine_task)
     });
+    #[cfg(feature = "updates")]
+    let last = engine.as_ref().map(|(h, _)| h.clone());
     if let Some((h, mut task)) = engine {
         runtime.block_on(async {
             let _ = h.send(Command::Shutdown).await;
@@ -2843,6 +2887,16 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         });
     }
     runtime.shutdown_timeout(Duration::from_secs(2));
+    #[cfg(all(target_os = "linux", feature = "linux-native"))]
+    medalcraft_platform::linux::kwin::stop();
+    #[cfg(feature = "updates")]
+    if let Some(updates) = updates {
+        let status = last.map(|h| h.status());
+        updates.install(medalcraft_updates::policy::Work {
+            files: status.map_or(0, |s| s.saving + s.making),
+            ..Default::default()
+        });
+    }
     tracing::info!("closed");
     Ok(())
 }

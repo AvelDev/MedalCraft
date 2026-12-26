@@ -1,11 +1,15 @@
 //! Sound of chosen programs: PipeWire knows which program plays which stream, so only the
 //! streams of the game are linked to ours. When none belongs to it for sure, nothing is
 //! recorded and `problem` says so; the whole system is never taken instead. The conversation
-//! and the system without it are recorded the same way, each with a stream of its own.
+//! and the system without it are recorded the same way, each with a stream of its own. For
+//! every program on its own track one stream has a pair of channels for each of them, and
+//! PipeWire adds up those that share one.
+use super::sandbox;
+use crate::programs::{Tracks, WIDTH};
 use ::pipewire::{
     self as pw,
     link::Link,
-    node::{Node, NodeChangeMask, NodeListener},
+    node::{Node, NodeChangeMask, NodeListener, NodeState},
     properties::properties,
     registry::GlobalObject,
     spa::{
@@ -27,14 +31,15 @@ use medalcraft_core::{
         TrackRoute,
     },
     clock::SessionClock,
-    config::plain_name,
+    config::{ProgramSounds, plain_name},
     label,
     media::TrackId,
+    programs::TrackNames,
 };
 use std::{
     cell::RefCell,
     collections::{BTreeMap, BTreeSet},
-    path::Path,
+    path::{Path, PathBuf},
     rc::Rc,
     sync::{Arc, Mutex, PoisonError},
     thread::JoinHandle,
@@ -73,7 +78,11 @@ struct Family {
     children: bool,
 }
 
+/// `None` in a sandbox, whose table counts its own processes with the same numbers.
 fn proc_file(pid: u32, name: &str) -> Option<Vec<u8>> {
+    if sandbox::inside() {
+        return None;
+    }
     std::fs::read(format!("/proc/{pid}/{name}")).ok()
 }
 
@@ -111,6 +120,10 @@ fn own_number(status: &str) -> Option<u32> {
 
 /// Every process that may have said "I am `claimed`, running `binary`".
 fn claimants(claimed: u32, binary: Option<&str>) -> Vec<u32> {
+    if sandbox::inside() {
+        // Nobody can check it. It is wrong only for a program in another sandbox.
+        return vec![claimed];
+    }
     let Ok(entries) = std::fs::read_dir("/proc") else {
         return Vec::new();
     };
@@ -169,7 +182,12 @@ enum Wanted {
     Voice(Vec<String>),
     /// Everything but them.
     Rest(Vec<String>),
+    /// Every program on its own track.
+    Each(ProgramSounds),
 }
+
+/// Running games as (file name, name).
+type Games = Arc<Mutex<Vec<(String, String)>>>;
 
 impl Wanted {
     fn from_source(source: &AudioSource) -> Option<Self> {
@@ -184,6 +202,7 @@ impl Wanted {
             })),
             AudioSource::Programs(names) => Some(Self::Voice(plain(names))),
             AudioSource::SystemWithout(names) => Some(Self::Rest(plain(names))),
+            AudioSource::EveryProgram(sounds) => Some(Self::Each(sounds.clone())),
             _ => None,
         }
     }
@@ -191,7 +210,15 @@ impl Wanted {
     fn node_name(&self) -> &'static str {
         match self {
             Self::Voice(_) => "medalcraft-voice",
+            Self::Each(_) => "medalcraft-programs",
             _ => "medalcraft-game",
+        }
+    }
+
+    fn channels(&self) -> u16 {
+        match self {
+            Self::Each(_) => WIDTH as u16,
+            _ => CHANNELS,
         }
     }
 
@@ -204,18 +231,43 @@ impl Wanted {
             Self::Rest(names) => {
                 *player != Player::default() && !player.repeats && !talks(names, player)
             }
+            Self::Each(_) => !player.repeats && file_of(player).is_some(),
         }
     }
+}
+
+/// The program file behind a checked number.
+fn program(pid: u32) -> Option<PathBuf> {
+    if sandbox::inside() {
+        return None;
+    }
+    std::fs::read_link(format!("/proc/{pid}/exe")).ok()
 }
 
 fn talks(names: &[String], player: &Player) -> bool {
     let named = |file: &str| names.contains(&plain_name(file));
     player.binary.as_deref().is_some_and(named)
-        || player.pid.is_some_and(|pid| {
-            let exe = std::fs::read_link(format!("/proc/{pid}/exe"));
-            let file = exe.as_deref().ok().and_then(Path::file_name);
+        || player.pid.and_then(program).is_some_and(|path| {
+            let file = path.file_name();
             file.is_some_and(|f| named(&f.to_string_lossy()))
         })
+}
+
+/// File name of the program that plays. Wine runs every program with the same loader, but
+/// tells PulseAudio which one it is.
+fn file_of(player: &Player) -> Option<String> {
+    let checked = || {
+        let path = player.pid.and_then(program)?;
+        Some(path.file_name()?.to_string_lossy().into_owned())
+    };
+    let file = player.binary.clone().or_else(checked);
+    let loader = |f: &String| f.starts_with("wine") || f.ends_with("-preloader");
+    let file = match file {
+        Some(f) if loader(&f) && player.name.to_lowercase().ends_with(".exe") => None,
+        file => file,
+    };
+    file.or_else(|| Some(player.name.clone()))
+        .filter(|f| !f.is_empty())
 }
 
 // ---------------------------------------------------------------------------------------
@@ -246,6 +298,10 @@ fn sides(channel: &str) -> &'static [usize] {
 struct Playing {
     player: Player,
     ours: bool,
+    /// Our first input for it.
+    place: usize,
+    /// It has played since it is known.
+    running: bool,
     looked: Option<Instant>,
     /// Its outputs, with the names of the channels.
     ports: BTreeMap<u32, String>,
@@ -256,11 +312,13 @@ struct Playing {
 
 struct Graph {
     wanted: Wanted,
+    /// Who gets which track, for `Wanted::Each`.
+    tracks: Option<(Tracks, Games)>,
     playing: BTreeMap<u32, Playing>,
     /// Checked numbers of the processes behind the clients.
     clients: BTreeMap<u32, u32>,
-    /// Our inputs, left and right.
-    inputs: [Option<u32>; 2],
+    /// Our inputs, left and right of every track.
+    inputs: Vec<Option<u32>>,
     /// Inputs can be announced before we know our own number: node, port, channel.
     unknown: Vec<(u32, u32, String)>,
     since: Instant,
@@ -292,31 +350,55 @@ fn player(props: &DictRef, clients: &BTreeMap<u32, u32>) -> Player {
 impl Graph {
     fn new(wanted: Wanted) -> Self {
         Self {
+            inputs: vec![None; wanted.channels().into()],
             wanted,
+            tracks: None,
             playing: BTreeMap::new(),
             clients: BTreeMap::new(),
-            inputs: [None; 2],
             unknown: Vec::new(),
             since: Instant::now(),
             heard: false,
         }
     }
 
-    /// The wanted outputs that are not linked yet: node, port, channel of ours.
+    /// The wanted outputs that are not linked yet: node, port, input of ours.
     fn missing(&mut self, me: u32) -> Vec<(u32, u32, usize)> {
         for (node, port, channel) in std::mem::take(&mut self.unknown) {
-            if node == me {
-                for side in sides(&channel) {
-                    self.inputs[*side].get_or_insert(port);
-                }
+            if node != me {
+                continue;
             }
+            if let Wanted::Each(_) = self.wanted {
+                let number = channel.strip_prefix("AUX").and_then(|n| n.parse().ok());
+                if let Some(input) = number.and_then(|n: usize| self.inputs.get_mut(n)) {
+                    *input = Some(port);
+                }
+                continue;
+            }
+            for side in sides(&channel) {
+                self.inputs[*side].get_or_insert(port);
+            }
+        }
+        if let Some((tracks, games)) = &mut self.tracks {
+            tracks.set_games(games.lock().unwrap_or_else(PoisonError::into_inner).clone());
         }
         let mut missing = Vec::new();
         for (id, p) in &mut self.playing {
             let again = |t: Instant| !p.ours && t.elapsed() > SECOND_LOOK;
             if p.looked.is_none_or(again) {
                 p.looked = Some(Instant::now());
-                let ours = self.wanted.plays(&p.player);
+                let mut ours = self.wanted.plays(&p.player);
+                if let Some((tracks, _)) = self.tracks.as_mut().filter(|_| ours) {
+                    // Only a program that is heard gets a track.
+                    let file = file_of(&p.player).filter(|_| p.running || p.ours);
+                    let path = p.player.pid.and_then(program);
+                    let track = file.and_then(|f| tracks.track_of(&f, None, path));
+                    let place = track.map_or(p.place, |t| usize::from(t) * 2);
+                    if place != p.place {
+                        p.links.clear();
+                        p.place = place;
+                    }
+                    ours = track.is_some();
+                }
                 if ours && !p.ours {
                     let track = self.wanted.node_name();
                     let program = label::program(&p.player.name);
@@ -332,8 +414,9 @@ impl Graph {
             self.heard = true;
             for (port, channel) in &p.ports {
                 for side in sides(channel) {
-                    if !p.links.contains_key(&(*port, *side)) {
-                        missing.push((*id, *port, *side));
+                    let input = p.place + side;
+                    if !p.links.contains_key(&(*port, input)) {
+                        missing.push((*id, *port, input));
                     }
                 }
             }
@@ -381,14 +464,20 @@ fn broken(e: pw::Error) -> Error {
     Error::backend(format!("PipeWire: {e}"))
 }
 
-fn format() -> Result<Vec<u8>> {
+fn format(channels: u16) -> Result<Vec<u8>> {
     let mut info = AudioInfoRaw::new();
     info.set_format(AudioFormat::F32LE);
     info.set_rate(RATE);
-    info.set_channels(CHANNELS.into());
+    info.set_channels(channels.into());
     let mut positions = [0; 64];
-    positions[LEFT] = pw::spa::sys::SPA_AUDIO_CHANNEL_FL;
-    positions[RIGHT] = pw::spa::sys::SPA_AUDIO_CHANNEL_FR;
+    if channels == CHANNELS {
+        positions[LEFT] = pw::spa::sys::SPA_AUDIO_CHANNEL_FL;
+        positions[RIGHT] = pw::spa::sys::SPA_AUDIO_CHANNEL_FR;
+    } else {
+        for (i, p) in (0..).zip(&mut positions[..channels.into()]) {
+            *p = pw::spa::sys::SPA_AUDIO_CHANNEL_AUX0 + i;
+        }
+    }
     info.set_position(positions);
     let object = Object {
         type_: SpaTypes::ObjectParamFormat.as_raw(),
@@ -401,8 +490,8 @@ fn format() -> Result<Vec<u8>> {
         .map_err(|e| Error::backend(format!("PipeWire parameter: {e:?}")))
 }
 
-fn duration(samples: usize) -> Duration {
-    let frames = (samples / usize::from(CHANNELS)) as u64;
+fn duration(samples: usize, channels: u16) -> Duration {
+    let frames = (samples / usize::from(channels)) as u64;
     Duration::from_nanos(frames * 1_000_000_000 / u64::from(RATE))
 }
 
@@ -420,7 +509,12 @@ fn cycle(stream: &pw::stream::Stream) -> Duration {
 }
 
 /// Buffers that waited for us end where the newest one ends.
-fn take(stream: &pw::stream::Stream, track: TrackId, tx: &mpsc::Sender<AudioPacket>) {
+fn take(
+    stream: &pw::stream::Stream,
+    track: TrackId,
+    channels: u16,
+    tx: &mpsc::Sender<AudioPacket>,
+) {
     let mut waiting = Vec::new();
     while let Some(mut buffer) = stream.dequeue_buffer() {
         let Some(data) = buffer.datas_mut().first_mut() else {
@@ -436,15 +530,15 @@ fn take(stream: &pw::stream::Stream, track: TrackId, tx: &mpsc::Sender<AudioPack
     let Some(last) = waiting.last() else {
         return;
     };
-    let all: Duration = waiting.iter().map(|s| duration(s.len())).sum();
-    let mut pts = (cycle(stream) + duration(last.len())).saturating_sub(all);
+    let all: Duration = waiting.iter().map(|s| duration(s.len(), channels)).sum();
+    let mut pts = (cycle(stream) + duration(last.len(), channels)).saturating_sub(all);
     for samples in waiting {
-        let length = duration(samples.len());
+        let length = duration(samples.len(), channels);
         let packet = AudioPacket {
             track,
             pts,
             sample_rate: RATE,
-            channels: CHANNELS,
+            channels,
             samples: Arc::from(samples),
         };
         pts += length;
@@ -491,6 +585,12 @@ fn on_global(
             let listener = node
                 .add_listener_local()
                 .info(move |info| {
+                    if matches!(info.state(), NodeState::Running) {
+                        let mut graph = known.borrow_mut();
+                        if let Some(p) = graph.playing.get_mut(&id).filter(|p| !p.running) {
+                            (p.running, p.looked) = (true, None);
+                        }
+                    }
                     // Other news come with an empty list.
                     if !info.change_mask().contains(NodeChangeMask::PROPS) {
                         return;
@@ -534,6 +634,7 @@ fn on_remove(graph: &RefCell<Graph>, id: u32) {
 /// Runs until `stop`, or until PipeWire goes away.
 fn record(
     wanted: &Wanted,
+    tracks: Option<(Tracks, Games)>,
     track: TrackId,
     tx: &mpsc::Sender<AudioPacket>,
     problem: &Problem,
@@ -577,12 +678,12 @@ fn record(
         .add_local_listener::<()>()
         .state_changed(|_, (), old, new| tracing::debug!(?old, ?new, "stream of sound"))
         .process({
-            let tx = tx.clone();
-            move |stream, ()| take(stream, track, &tx)
+            let (tx, channels) = (tx.clone(), wanted.channels());
+            move |stream, ()| take(stream, track, channels, &tx)
         })
         .register()
         .map_err(broken)?;
-    let format = format()?;
+    let format = format(wanted.channels())?;
     let mut params: Vec<&Pod> = Pod::from_bytes(&format).into_iter().collect();
     // Not in the realtime thread: a hiccup of ours must not be heard in the game.
     let flags = StreamFlags::MAP_BUFFERS;
@@ -590,7 +691,9 @@ fn record(
         .connect(Direction::Input, None, flags, &mut params)
         .map_err(broken)?;
 
-    let graph = Rc::new(RefCell::new(Graph::new(wanted.clone())));
+    let mut graph = Graph::new(wanted.clone());
+    graph.tracks = tracks;
+    let graph = Rc::new(RefCell::new(graph));
     let registry = core.get_registry_rc().map_err(broken)?;
     let _registry_listener = registry
         .add_listener_local()
@@ -648,6 +751,8 @@ pub struct GameAudioCapturer {
     own: Vec<(Wanted, TrackId, Problem)>,
     others: bool,
     running: Vec<(CancellationToken, JoinHandle<()>)>,
+    names: TrackNames,
+    games: Games,
 }
 
 impl GameAudioCapturer {
@@ -657,6 +762,8 @@ impl GameAudioCapturer {
             own: Vec::new(),
             others: false,
             running: Vec::new(),
+            names: TrackNames::default(),
+            games: Games::default(),
         }
     }
 }
@@ -678,6 +785,7 @@ impl AudioCapturer for GameAudioCapturer {
         capabilities.per_application = plays;
         capabilities.process_tree = plays;
         capabilities.system_without = plays;
+        capabilities.every_program = plays;
         Ok(capabilities)
     }
 
@@ -718,19 +826,29 @@ impl AudioCapturer for GameAudioCapturer {
         for (wanted, track, problem) in self.own.iter().cloned() {
             let stop = cancel.child_token();
             let (stopped, packets) = (stop.clone(), packets.clone());
+            let (names, games) = (self.names.clone(), Arc::clone(&self.games));
             let thread = std::thread::Builder::new()
                 .name(wanted.node_name().into())
                 .spawn(move || {
+                    let channels = wanted.channels();
                     // The track begins with the recording, also when nobody plays yet.
                     let _ = packets.try_send(AudioPacket {
                         track,
                         pts: SessionClock::now(),
                         sample_rate: RATE,
-                        channels: CHANNELS,
-                        samples: Arc::from([0.0; 960]),
+                        channels,
+                        samples: Arc::from(vec![0.0; 480 * usize::from(channels)]),
                     });
                     while !stopped.is_cancelled() && !packets.is_closed() {
-                        if let Err(e) = record(&wanted, track, &packets, &problem, &stopped) {
+                        let tracks = match &wanted {
+                            Wanted::Each(sounds) => {
+                                let tracks = Tracks::new(sounds.clone(), names.clone());
+                                Some((tracks, Arc::clone(&games)))
+                            }
+                            _ => None,
+                        };
+                        let done = record(&wanted, tracks, track, &packets, &problem, &stopped);
+                        if let Err(e) = done {
                             tracing::warn!(error = %e, "no sound of the programs");
                             tell(&problem, Some(NO_SERVER.into()));
                         }
@@ -751,6 +869,18 @@ impl AudioCapturer for GameAudioCapturer {
             let problem = problem.lock();
             problem.unwrap_or_else(PoisonError::into_inner).clone()
         })
+    }
+
+    fn programs(&self) -> TrackNames {
+        self.names.clone()
+    }
+
+    fn forget_programs(&mut self) {
+        self.names = TrackNames::default();
+    }
+
+    fn games(&self, games: Vec<(String, String)>) {
+        *self.games.lock().unwrap_or_else(PoisonError::into_inner) = games;
     }
 
     async fn stop(&mut self) -> Result<()> {
@@ -1014,5 +1144,50 @@ mod tests {
         (p.player, p.looked) = (program("Discord"), None);
         assert!(graph.missing(9).is_empty());
         assert_eq!(graph.problem(), None);
+    }
+
+    #[test]
+    fn every_program_has_its_own_pair_of_inputs() {
+        let names = TrackNames::default();
+        let sounds = ProgramSounds::default();
+        let mut graph = Graph::new(Wanted::Each(sounds.clone()));
+        graph.tracks = Some((Tracks::new(sounds, names.clone()), Games::default()));
+        graph.unknown = (0..WIDTH as u32)
+            .map(|n| (9, n, format!("AUX{n}")))
+            .collect();
+        let program = |binary: &str, name: &str| Player {
+            name: name.into(),
+            binary: Some(binary.into()),
+            ..Player::default()
+        };
+        let quiet = playing(program("cisza", "Cisza"), &["FL"]);
+        graph.playing.insert(20, quiet);
+        for (id, player) in [
+            (21, program("firefox", "Firefox")),
+            (22, program("wine64-preloader", "Gra.exe")),
+            (23, program("firefox", "Firefox")),
+        ] {
+            let mut p = playing(player, &["FL", "FR"]);
+            p.running = true;
+            graph.playing.insert(id, p);
+        }
+        assert_eq!(
+            graph.missing(9),
+            [
+                (21, 100, 0),
+                (21, 101, 1),
+                (22, 100, 2),
+                (22, 101, 3),
+                (23, 100, 0),
+                (23, 101, 1),
+            ]
+        );
+        assert_eq!(graph.inputs[WIDTH - 1], Some(WIDTH as u32 - 1));
+        let files = names.slots().into_values().map(|p| p.file);
+        assert_eq!(files.collect::<Vec<_>>(), ["firefox", "Gra.exe"]);
+        // It begins to play.
+        let p = graph.playing.get_mut(&20).unwrap();
+        (p.running, p.looked) = (true, None);
+        assert!(graph.missing(9).contains(&(20, 100, 4)));
     }
 }

@@ -42,16 +42,29 @@ pub fn position(place: OverlayPlace, area: Area, size: (i32, i32), margin: i32) 
     (x, y)
 }
 
-/// Whether this system can show the message without recording it.
-pub const SUPPORTED: bool = cfg!(all(target_os = "windows", feature = "windows-native"));
+/// Whether this build can show the message. Windows leaves it out of the recordings; on Linux
+/// only KDE Plasma can, see docs/linux-zgodnosc.md.
+pub const SUPPORTED: bool = cfg!(any(
+    all(target_os = "windows", feature = "windows-native"),
+    all(target_os = "linux", feature = "linux-native")
+));
+
+#[cfg(all(target_os = "linux", feature = "linux-native"))]
+pub use crate::linux::overlay::Overlay;
 
 #[cfg(all(target_os = "windows", feature = "windows-native"))]
 pub use crate::windows::overlay::Overlay;
 
-#[cfg(not(all(target_os = "windows", feature = "windows-native")))]
+#[cfg(not(any(
+    all(target_os = "windows", feature = "windows-native"),
+    all(target_os = "linux", feature = "linux-native")
+)))]
 pub struct Overlay(());
 
-#[cfg(not(all(target_os = "windows", feature = "windows-native")))]
+#[cfg(not(any(
+    all(target_os = "windows", feature = "windows-native"),
+    all(target_os = "linux", feature = "linux-native")
+)))]
 impl Overlay {
     pub fn start() -> medalcraft_core::Result<Self> {
         Err(medalcraft_core::Error::unsupported("the overlay"))

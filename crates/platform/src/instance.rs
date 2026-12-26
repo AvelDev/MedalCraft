@@ -82,7 +82,8 @@ mod imp {
     use super::{Answer, Instance, Pressed, Request, Start};
     use medalcraft_core::hotkey::HotkeyAction;
     use std::{
-        io::{ErrorKind, Read, Result, Write},
+        fs::TryLockError,
+        io::{Error, ErrorKind, Read, Result, Write},
         os::{
             linux::net::SocketAddrExt,
             unix::{
@@ -90,11 +91,13 @@ mod imp {
                 net::{SocketAddr, UnixListener, UnixStream},
             },
         },
+        path::PathBuf,
         time::{Duration, Instant},
     };
 
-    /// A name in the abstract namespace: no file, freed with the process.
-    pub struct Lock(UnixListener);
+    /// A name in the abstract namespace: no file, freed with the process. Flatpak has a
+    /// namespace for every copy of the application, so there it is a file next to a lock.
+    pub struct Lock(UnixListener, #[allow(dead_code)] Option<std::fs::File>);
 
     /// One byte says it all; an older version understands every one as `Show`.
     fn byte(request: Request) -> u8 {
@@ -117,7 +120,44 @@ mod imp {
             .find(|r| self::byte(*r) == byte)
     }
 
+    /// The folder that all copies in Flatpak share.
+    fn shared() -> Option<PathBuf> {
+        let id = std::env::var_os("FLATPAK_ID")?;
+        let folder = PathBuf::from(std::env::var_os("XDG_RUNTIME_DIR")?);
+        Some(folder.join("app").join(id)).filter(|f| f.is_dir())
+    }
+
+    /// `None`: another copy holds it. The lock ends with the process, the socket stays behind.
+    pub(super) fn bind(key: &str, name: &SocketAddr) -> Result<Option<Lock>> {
+        let taken = |e: Error| match e.kind() {
+            ErrorKind::AddrInUse => Ok(None),
+            _ => Err(e),
+        };
+        let Some(path) = name.as_pathname() else {
+            let listener = UnixListener::bind_addr(name);
+            return listener.map_or_else(taken, |l| Ok(Some(Lock(l, None))));
+        };
+        let lock = path.with_file_name(format!("medalcraft-{key}.lock"));
+        let lock = std::fs::File::options()
+            .create(true)
+            .append(true)
+            .open(lock)?;
+        match lock.try_lock() {
+            Ok(()) => {}
+            Err(TryLockError::WouldBlock) => return Ok(None),
+            Err(TryLockError::Error(e)) => return Err(e),
+        }
+        match std::fs::remove_file(path) {
+            Err(e) if e.kind() != ErrorKind::NotFound => return Err(e),
+            _ => {}
+        }
+        Ok(Some(Lock(UnixListener::bind_addr(name)?, Some(lock))))
+    }
+
     fn name(key: &str) -> Result<SocketAddr> {
+        if let Some(folder) = shared() {
+            return SocketAddr::from_pathname(folder.join(format!("medalcraft-{key}.socket")));
+        }
         let user = std::fs::metadata("/proc/self")?.uid();
         SocketAddr::from_abstract_name(format!("medalcraft-{user}-{key}"))
     }
@@ -157,10 +197,8 @@ mod imp {
         let name = name(key)?;
         let end = Instant::now() + patience.unwrap_or_default();
         loop {
-            match UnixListener::bind_addr(&name) {
-                Ok(l) => return Ok(Start::First(Instance(Some(Lock(l))))),
-                Err(e) if e.kind() == ErrorKind::AddrInUse => {}
-                Err(e) => return Err(e),
+            if let Some(lock) = bind(key, &name)? {
+                return Ok(Start::First(Instance(Some(lock))));
             }
             let left = end.saturating_duration_since(Instant::now());
             if left.is_zero() {
@@ -181,7 +219,9 @@ mod imp {
     pub fn press(key: &str, action: HotkeyAction) -> Result<Pressed> {
         let mut first = match UnixStream::connect_addr(&name(key)?) {
             Ok(s) => s,
-            Err(e) if e.kind() == ErrorKind::ConnectionRefused => return Ok(Pressed::NotRunning),
+            Err(e) if matches!(e.kind(), ErrorKind::ConnectionRefused | ErrorKind::NotFound) => {
+                return Ok(Pressed::NotRunning);
+            }
             Err(e) => return Err(e),
         };
         first.set_read_timeout(Some(Duration::from_secs(10)))?;
@@ -318,12 +358,29 @@ mod tests {
             r != Request::Press(HotkeyAction::TakeScreenshot)
         });
         let answers = all.map(|a| press(&key, a).unwrap());
-        use Pressed::{Done, NoAnswer};
-        assert_eq!(answers, [Done, Done, NoAnswer, Done]);
+        let wanted = all.map(|a| match a {
+            HotkeyAction::TakeScreenshot => Pressed::NoAnswer,
+            _ => Pressed::Done,
+        });
+        assert_eq!(answers, wanted);
         let heard: Vec<_> = requests.try_iter().collect();
         assert_eq!(heard, all.map(Request::Press));
         drop(first);
         assert_eq!(press(&key, all[0]).unwrap(), Pressed::NotRunning);
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn copies_in_a_sandbox_meet_in_a_file() {
+        let folder = tempfile::tempdir().unwrap();
+        let name = std::os::unix::net::SocketAddr::from_pathname(folder.path().join("a.socket"));
+        let name = name.unwrap();
+        let first = imp::bind("a", &name).unwrap();
+        assert!(first.is_some() && imp::bind("a", &name).unwrap().is_none());
+        drop(first);
+        // The file of the socket is still there, as after a crash.
+        assert!(folder.path().join("a.socket").exists());
+        assert!(imp::bind("a", &name).unwrap().is_some());
     }
 
     #[test]

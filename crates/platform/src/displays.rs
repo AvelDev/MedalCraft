@@ -1,7 +1,7 @@
 use medalcraft_core::video::Area;
 
 /// A monitor as seen by the capture backend (index order matches FFmpeg's monitor index
-/// on Windows; on X11 the main monitor comes first).
+/// on Windows; on X11 the main monitor comes first). Wayland has no main one.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DisplayInfo {
     pub index: u32,
@@ -27,7 +27,11 @@ pub fn list_displays() -> Vec<DisplayInfo> {
     }
     #[cfg(all(target_os = "linux", feature = "linux-native"))]
     {
-        crate::linux::x11::monitors()
+        if medalcraft_core::session::is_wayland() {
+            crate::linux::wayland::monitors()
+        } else {
+            crate::linux::x11::monitors()
+        }
     }
     #[cfg(not(any(
         all(target_os = "linux", feature = "linux-native"),

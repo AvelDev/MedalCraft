@@ -4,7 +4,7 @@
 use crate::{Engine, EngineEvent, journal, policy};
 use medalcraft_core::{
     Result,
-    config::{Region, SecondChoice, SecondSource, Settings, TargetMode},
+    config::{Region, SecondChoice, SecondSource, Settings},
     media::{Codec, EncodedPacket},
     video::{
         CaptureTarget, EncoderConfig, Monitor, ReplayBuffer, ReplayConfig, Screens, VideoCapturer,
@@ -59,6 +59,8 @@ pub(crate) const LOOK_EVERY: Duration = Duration::from_millis(if cfg!(test) { 10
 const FIRST_BACKOFF: Duration = Duration::from_millis(if cfg!(test) { 100 } else { 2000 });
 const MAX_BACKOFF: Duration = Duration::from_secs(60);
 const STABLE: Duration = Duration::from_secs(30);
+/// How `Error::PermissionDenied` begins.
+const REFUSED: &str = "permission denied";
 const PACKET_QUEUE: usize = 1024;
 /// Smallest step between two pictures in a file: more than a tick of its clock.
 const STEP: Duration = Duration::from_micros(12);
@@ -86,6 +88,8 @@ pub(crate) struct Second {
     back_rx: mpsc::Receiver<Returned>,
     look_at: Instant,
     backoff: Duration,
+    /// The user did not agree to share this one. Asked again with the next recording.
+    refused: Option<SecondChoice>,
     /// The user knows.
     told: Option<NoSecond>,
     /// End of the newest picture.
@@ -112,6 +116,7 @@ impl Second {
             back_rx,
             look_at: Instant::now(),
             backoff: FIRST_BACKOFF,
+            refused: None,
             told: None,
             seen: Duration::ZERO,
         }
@@ -363,7 +368,6 @@ impl Engine {
                 .second
                 .as_ref()
                 .is_some_and(|s| s.unsupported().is_none())
-            && (self.settings.capture.target == TargetMode::TestPattern || !self.screen.is_needed())
     }
 
     /// Follows the settings, the game, the monitors and the windows.
@@ -391,6 +395,16 @@ impl Engine {
         if second.look_at > Instant::now() {
             return;
         }
+        if second.refused.as_ref() == Some(&choice) {
+            // A closed window ends the sharing too, and it may be opened again.
+            let closed = choice.source == SecondSource::Window
+                && second.screens.window_of(&choice.program).is_none();
+            if !closed {
+                second.look_at = Instant::now() + LOOK_EVERY;
+                return;
+            }
+        }
+        second.refused = None;
         second.look_at = Instant::now() + LOOK_EVERY;
         if let Some(why) = second
             .unsupported()
@@ -447,6 +461,7 @@ impl Engine {
     pub(crate) fn stop_second(&mut self) {
         if let Some(second) = &mut self.second {
             second.stop();
+            second.refused = None;
             second.told = None;
             second.backoff = FIRST_BACKOFF;
             second.look_at = Instant::now();
@@ -476,7 +491,12 @@ impl Engine {
     }
 
     fn second_failed(&mut self, message: String) {
+        let refused = message.starts_with(REFUSED).then(|| {
+            let file = self.current_game().map(|g| g.file.as_str());
+            self.settings.second.choice_for(file).clone()
+        });
         if let Some(second) = &mut self.second {
+            second.refused = refused;
             second.look_at = Instant::now() + second.backoff;
             second.backoff = (second.backoff * 2).min(MAX_BACKOFF);
         }
@@ -545,6 +565,9 @@ impl Engine {
         tracing::info!(%message, "the second picture ended");
         let quick = running.since.elapsed() < STABLE;
         second.stop();
+        if message.starts_with(REFUSED) {
+            return self.second_failed(message);
+        }
         if quick {
             second.look_at = Instant::now() + second.backoff;
             second.backoff = (second.backoff * 2).min(MAX_BACKOFF);

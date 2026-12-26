@@ -23,7 +23,7 @@ use medalcraft_core::{
     audio::AudioCapturer,
     community::Community,
     config::{GameAudio, Settings, TargetMode},
-    video::{EncoderBackend, HardwareEncoder, Pictures, ScreenAccess},
+    video::{EncoderBackend, HardwareEncoder, Picture, Pictures, ScreenAccess, VideoCapturer},
 };
 use medalcraft_engine::{EngineServices, SecondServices, config::clip_directory};
 use medalcraft_platform::{
@@ -89,6 +89,35 @@ fn screen(config: &Path) -> Screen {
     (None, None)
 }
 
+fn second_video(ffmpeg: &Ffmpeg, config: &Path) -> Box<dyn VideoCapturer> {
+    let video = FfmpegVideoCapturer::new(ffmpeg.clone());
+    #[cfg(all(target_os = "linux", feature = "linux-native"))]
+    if medalcraft_core::session::is_wayland() {
+        use medalcraft_platform::linux::{screen::ScreenPortal, second::SharedCapturer};
+        let profile = medalcraft_engine::config::profile(config);
+        let portal = Arc::new(ScreenPortal::for_second(profile.as_deref()));
+        let video = video.with_pictures(Some(portal.clone()));
+        return Box::new(SharedCapturer::new(Box::new(video), portal));
+    }
+    let _ = config;
+    Box::new(video)
+}
+
+/// A monitor as the desktop shares it under Wayland. It may ask the user first.
+pub async fn look_at_monitor(config: &Path, monitor: &displays::DisplayInfo) -> Result<Picture> {
+    #[cfg(all(target_os = "linux", feature = "linux-native"))]
+    {
+        let profile = medalcraft_engine::config::profile(config);
+        let place = (monitor.x, monitor.y);
+        medalcraft_platform::linux::second::look(profile.as_deref(), place).await
+    }
+    #[cfg(not(all(target_os = "linux", feature = "linux-native")))]
+    {
+        let _ = (config, monitor);
+        Err(Error::unsupported("a picture from the desktop"))
+    }
+}
+
 pub fn locate_ffmpeg(settings: &Settings) -> Result<Ffmpeg> {
     Ffmpeg::locate(Some(&settings.ffmpeg.path))
 }
@@ -139,7 +168,7 @@ pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
     Ok(EngineServices {
         video: Box::new(video),
         second: Some(SecondServices {
-            video: Box::new(FfmpegVideoCapturer::new(ffmpeg.clone())),
+            video: second_video(&ffmpeg, config),
             buffer: Box::new(GopReplayBuffer::default()),
             screens: Arc::new(SystemScreens),
         }),

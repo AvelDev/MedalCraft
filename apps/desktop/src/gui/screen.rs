@@ -9,15 +9,9 @@ use super::{
     second::{Purpose, connected, name, pixels, region_text},
     settings_io, text, with,
 };
-use medalcraft_core::{
-    config::{CaptureSettings, Region, ScreenPart, TargetMode},
-    video::Screens,
-};
+use medalcraft_core::config::{CaptureSettings, Region, ScreenPart, TargetMode};
 use medalcraft_engine::Command;
-use medalcraft_platform::{
-    displays::{DisplayInfo, list_displays},
-    screens::SystemScreens,
-};
+use medalcraft_platform::displays::{DisplayInfo, list_displays};
 use slint::{ComponentHandle, SharedString};
 use std::{
     cell::RefCell,
@@ -44,7 +38,7 @@ pub struct Screen {
 
 /// The system shows its own list of monitors, so there is nothing to choose here.
 fn shared_by_the_desktop() -> bool {
-    SystemScreens.unsupported().is_some()
+    medalcraft_core::session::is_wayland()
 }
 
 /// Names that tell one monitor from another.
