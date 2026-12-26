@@ -104,7 +104,7 @@ export component AccountSection inherits VerticalLayout {
             title: @tr("Nickname");
             text: @tr("3 to 20 characters: letters, digits, a dot, a hyphen and an underscore.");
             Field {
-                width: 260px;
+                width: 260 * T.pt;
                 label: @tr("Nickname");
                 text <=> Account.new-nick;
                 escaped => { App.release-focus(); }
@@ -114,7 +114,7 @@ export component AccountSection inherits VerticalLayout {
             title: @tr("Invitation");
             text: @tr("A code from the person who runs the community. It works once.");
             Field {
-                width: 260px;
+                width: 260 * T.pt;
                 label: @tr("Invitation");
                 placeholder: "XXXXX-XXXXX-XXXXX-XXXXX";
                 text <=> Account.invite;
@@ -171,7 +171,7 @@ export component AccountSection inherits VerticalLayout {
                     background: Account.has-avatar ? transparent : T.up2;
                     if !Account.has-avatar: Txt {
                         text: Account.initial;
-                        font-size: 20px;
+                        font-size: 20 * T.pt;
                         font-weight: 600;
                         horizontal-alignment: center;
                         width: 100%;
@@ -214,7 +214,7 @@ export component AccountSection inherits VerticalLayout {
             HorizontalLayout {
                 spacing: 8px;
                 Field {
-                    width: 200px;
+                    width: 200 * T.pt;
                     label: @tr("Nickname");
                     text <=> Account.new-nick;
                     accepted => { Account.rename(); }
@@ -265,7 +265,7 @@ export component AccountSection inherits VerticalLayout {
         title: @tr("Address");
         text: Form.server == "" ? @tr("Without an address the community is off and the app does not connect to any community server.") : @tr("You get it from the person who runs the community.");
         Field {
-            width: 320px;
+            width: 320 * T.pt;
             label: @tr("Server address");
             placeholder: "https://…/v1";
             text <=> Form.server;
@@ -277,7 +277,7 @@ export component AccountSection inherits VerticalLayout {
         title: @tr("Project");
         text: @tr("Every server and project has its own sign-in.");
         Field {
-            width: 320px;
+            width: 320 * T.pt;
             label: @tr("Project ID");
             text <=> Form.project;
             edited => { Form.changed(); }

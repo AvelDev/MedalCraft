@@ -12,7 +12,7 @@ export struct MenuItem {
 
 export component Txt inherits Text {
     color: T.tx;
-    font-size: 14px;
+    font-size: 14 * T.pt;
     vertical-alignment: center;
     overflow: elide;
 }
@@ -120,14 +120,14 @@ export component Btn inherits Press {
     in property <string> kind: "plain";
     in property <bool> small;
     horizontal-stretch: 0;
-    height: small ? 30px : 36px;
+    height: small ? 30 * T.u : 36 * T.u;
     label: text;
     opacity: root.enabled ? 1 : 0.45;
 
     Rectangle {
         border-radius: root.radius;
         background: root.kind == "pri" ? (root.hover ? T.pri-h : T.pri)
-            : root.kind == "danger" ? (root.hover ? #4a2229 : T.bad-bg)
+            : root.kind == "danger" ? (root.hover ? T.bad-h : T.bad-bg)
             : root.kind == "ghost" ? (root.hover ? T.up : transparent)
             : (root.hover ? T.up2 : T.up);
         border-width: root.kind == "plain" ? 1px : 0px;
@@ -150,9 +150,9 @@ export component Btn inherits Press {
         }
         label-text := Txt {
             text: root.text;
-            font-size: root.small ? 13px : 14px;
+            font-size: root.small ? 13 * T.pt : 14 * T.pt;
             font-weight: 600;
-            color: root.kind == "pri" ? white : root.kind == "danger" ? T.bad : T.tx;
+            color: root.kind == "pri" ? T.on-pri : root.kind == "danger" ? T.bad : T.tx;
         }
     }
 }
@@ -216,11 +216,11 @@ component MenuRow inherits Press {
     in property <MenuItem> item;
     // The entries are games, apart from the one without an id.
     in property <bool> games;
-    height: 34px;
-    radius: 6px;
+    height: 34 * T.u;
+    radius: T.r6;
     label: item.text;
     Rectangle {
-        border-radius: 6px;
+        border-radius: T.r6;
         background: root.hover || root.focused ? T.up2 : transparent;
         border-width: root.focused ? 2px : 0px;
         border-color: T.focus;
@@ -251,7 +251,7 @@ export component Menu inherits PopupWindow {
     in property <bool> games;
     in property <length> max-list-height: 360px;
     in property <bool> by-key;
-    in property <length> long: 224px;
+    in property <length> long: 224 * T.pt;
     callback picked(string);
     width: root.long;
     height: min(list.preferred-height, max-list-height) + 14px;
@@ -260,7 +260,7 @@ export component Menu inherits PopupWindow {
         background: T.card;
         border-width: 1px;
         border-color: T.line2;
-        border-radius: 10px;
+        border-radius: T.r10;
         Flickable {
             x: 7px;
             y: 7px;
@@ -303,10 +303,10 @@ export component Dropdown inherits Press {
     in property <bool> active;
     in property <bool> framed;
     in property <bool> align-right;
-    in property <length> menu-width: 224px;
+    in property <length> menu-width: 224 * T.pt;
     horizontal-stretch: 0;
     callback picked(string);
-    height: 36px;
+    height: 36 * T.u;
     label: text;
     clicked => {
         menu.show();
@@ -368,11 +368,11 @@ component SelectRow inherits Press {
             self.focus();
         }
     }
-    height: 34px;
-    radius: 6px;
+    height: 34 * T.u;
+    radius: T.r6;
     label: text;
     Rectangle {
-        border-radius: 6px;
+        border-radius: T.r6;
         background: root.hover || root.focused ? T.up2 : transparent;
         border-width: root.focused ? 2px : 0px;
         border-color: T.focus;
@@ -398,8 +398,8 @@ export component Select inherits Press {
     property <string> game: games.length > index && index >= 0 ? games[index] : "";
     in-out property <int> index;
     callback picked(int);
-    height: 36px;
-    width: 260px;
+    height: 36 * T.u;
+    width: 260 * T.pt;
     // Name of the setting for a screen reader.
     in property <string> title;
     label: title != "" ? title + ": " + model[index] : model[index];
@@ -426,31 +426,31 @@ export component Select inherits Press {
     }
     Icon {
         x: parent.width - 28px;
-        y: 10px;
+        y: (parent.height - self.height) / 2;
         size: 16px;
         source: Icons.chevron-down;
     }
     popup := PopupWindow {
         y: root.height + 6px;
         width: root.width;
-        height: min(root.model.length * 34px, 306px) + 14px;
+        height: min(root.model.length, 9) * 34 * T.u + 14px;
         close-policy: close-on-click-outside;
         Rectangle {
             background: T.card;
             border-width: 1px;
             border-color: T.line2;
-            border-radius: 10px;
+            border-radius: T.r10;
             Flickable {
                 x: 7px;
                 y: 7px;
                 width: parent.width - 14px;
                 height: parent.height - 14px;
-                content-height: root.model.length * 34px;
+                content-height: root.model.length * 34 * T.u;
                 keys := MenuKeys {
                     count: root.model.length;
                     first: root.by-key ? max(root.index, 0) : -1;
                 for t[i] in root.model: SelectRow {
-                    y: i * 34px;
+                    y: i * 34 * T.u;
                     text: t;
                     game: root.games.length > i ? root.games[i] : "";
                     current: i == root.index;
@@ -477,10 +477,10 @@ component SegItem inherits Press {
     in property <bool> tight;
     checkable: true;
     accessible-role: checkbox;
-    radius: 6px;
+    radius: T.r6;
     label: text;
     Rectangle {
-        border-radius: 6px;
+        border-radius: T.r6;
         background: root.checked ? T.up2 : root.hover ? T.up : transparent;
     }
     HorizontalLayout {
@@ -489,7 +489,7 @@ component SegItem inherits Press {
         alignment: center;
         Txt {
             text: root.text;
-            font-size: 13px;
+            font-size: 13 * T.pt;
             font-weight: 500;
             color: root.checked ? T.tx : T.tx2;
         }
@@ -506,7 +506,7 @@ export component Seg inherits Rectangle {
     // Many short names in a narrow place
     in property <bool> tight;
     callback picked(int);
-    height: 36px;
+    height: 36 * T.u;
     horizontal-stretch: 0;
     Rectangle {
         border-radius: T.r;
@@ -548,7 +548,7 @@ export component PlacePicker inherits Rectangle {
         y: i < 3 ? 8px : parent.height - self.height - 8px;
         width: 66px;
         height: 32px;
-        radius: 6px;
+        radius: T.r6;
         label: name;
         checkable: true;
         checked: i == root.index;
@@ -558,7 +558,7 @@ export component PlacePicker inherits Rectangle {
             root.picked(i);
         }
         Rectangle {
-            border-radius: 6px;
+            border-radius: T.r6;
             border-width: 1px;
             border-color: parent.checked ? T.pri-h : T.line;
             background: parent.checked ? T.pri-h : parent.hover ? T.up2 : T.up;
@@ -591,7 +591,7 @@ export component Switch inherits Press {
             width: 18px;
             height: 18px;
             border-radius: 9px;
-            background: white;
+            background: root.on ? T.on-pri : T.knob-off;
             animate x { duration: T.fast; easing: ease-out; }
         }
     }
@@ -603,6 +603,11 @@ export component Slide inherits Rectangle {
     in property <float> maximum: 100;
     in property <float> step: 1;
     in property <bool> enabled: true;
+    // Of the line; the knob grows with it.
+    in property <length> thick: 4px;
+    property <length> knob: max(14px, thick + 8px);
+    // The lanes of the editor cut the empty part under the line.
+    property <length> middle: self.height < 24px ? 12px : self.height / 2;
     in-out property <float> value;
     out property <bool> focused: fs.has-focus;
     callback moved(float);
@@ -652,24 +657,24 @@ export component Slide inherits Rectangle {
         }
     }
     Rectangle {
-        y: 10px;
-        height: 4px;
-        border-radius: 2px;
+        y: root.middle - self.height / 2;
+        height: root.thick;
+        border-radius: T.pill(self.height);
         background: T.line2;
         Rectangle {
             x: 0;
             width: parent.width * root.part;
-            border-radius: 2px;
+            border-radius: parent.border-radius;
             background: T.focus;
         }
     }
     Rectangle {
-        x: (parent.width - 14px) * root.part;
-        y: 5px;
-        width: 14px;
-        height: 14px;
-        border-radius: 7px;
-        background: white;
+        x: (parent.width - self.width) * root.part;
+        y: root.middle - self.height / 2;
+        width: root.knob;
+        height: root.knob;
+        border-radius: root.knob / 2;
+        background: T.knob;
         border-width: fs.has-focus ? 3px : 0px;
         border-color: T.focus;
     }
@@ -677,7 +682,7 @@ export component Slide inherits Rectangle {
         enabled: root.enabled;
         mouse-cursor: pointer;
         function follow() {
-            root.put(root.minimum + (self.mouse-x - 7px) / max(self.width - 14px, 1px) * (root.maximum - root.minimum));
+            root.put(root.minimum + (self.mouse-x - root.knob / 2) / max(self.width - root.knob, 1px) * (root.maximum - root.minimum));
         }
         pointer-event(e) => {
             if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
@@ -706,7 +711,7 @@ export component Field inherits Rectangle {
     // Without a focused item no shortcut works, so give the focus back.
     callback escaped();
     callback down();
-    height: 36px;
+    height: 36 * T.u;
     min-width: 80px;
     forward-focus: input;
     public function select-all() {
@@ -741,10 +746,10 @@ export component Field inherits Rectangle {
                 width: 100%;
                 height: 100%;
                 vertical-alignment: center;
-                font-size: 14px;
+                font-size: 14 * T.pt;
                 color: T.tx;
                 selection-background-color: T.pri;
-                selection-foreground-color: white;
+                selection-foreground-color: T.on-pri;
                 accessible-label: root.label;
                 edited => {
                     root.edited(self.text);
@@ -769,7 +774,7 @@ export component Field inherits Rectangle {
         if root.clearable && input.text != "": VerticalLayout {
             alignment: center;
             IconBtn {
-                size: 30px;
+                size: 30 * T.u;
                 icon-size: 14px;
                 icon: Icons.x;
                 tip: @tr("Clear");
@@ -797,7 +802,7 @@ export component SizePick inherits VerticalLayout {
     property <int> first: free ? 0 : 1;
     spacing: 8px;
     frame := Rectangle {
-        height: 69px;
+        height: 7px + 62 * T.u;
         border-radius: T.r;
         border-width: 1px;
         border-color: T.line;
@@ -809,9 +814,9 @@ export component SizePick inherits VerticalLayout {
             visible: self.at >= 0;
             enabled: self.at >= 0;
             x: 3px + mod(max(self.at, 0), 3) * (frame.width - 4px) / 3;
-            y: self.at < 3 ? 3px : 35px;
+            y: self.at < 3 ? 3px : 4px + 31 * T.u;
             width: (frame.width - 10px) / 3;
-            height: 31px;
+            height: 31 * T.u;
             text: t;
             checked: i == root.index;
             clicked => {
@@ -831,7 +836,7 @@ export component SizePick inherits VerticalLayout {
     }
     if root.index == 5 && root.error != "": Txt {
         text: root.error;
-        font-size: 13px;
+        font-size: 13 * T.pt;
         color: T.warn;
         wrap: word-wrap;
     }
@@ -841,6 +846,8 @@ export component Empty inherits Rectangle {
     in property <image> icon;
     in property <string> title;
     in property <string> text;
+    // Black under it in every skin
+    in property <bool> on-picture;
     VerticalLayout {
         x: 0;
         y: 0;
@@ -851,13 +858,14 @@ export component Empty inherits Rectangle {
             Icon {
                 size: 34px;
                 source: root.icon;
-                color: T.tx3;
+                color: root.on-picture ? T.on-pic3 : T.tx3;
             }
         }
         Rectangle { height: 6px; }
         Txt {
             text: root.title;
-            font-size: 18px;
+            color: root.on-picture ? T.on-pic-tx : T.tx;
+            font-size: 18 * T.pt;
             font-weight: 600;
             horizontal-alignment: center;
         }
@@ -865,8 +873,8 @@ export component Empty inherits Rectangle {
             alignment: center;
             Txt {
                 text: root.text;
-                color: T.tx2;
-                width: min(root.width - 40px, 460px);
+                color: root.on-picture ? T.on-pic2 : T.tx2;
+                width: min(root.width - 40px, 460 * T.pt);
                 horizontal-alignment: center;
                 wrap: word-wrap;
             }
@@ -885,13 +893,15 @@ export component Corners inherits Rectangle {
     in property <color> outside: T.bg;
     in property <color> line: T.line;
     in property <length> radius: T.r2;
+    // Enough to cover the corner of the picture
+    property <length> wide: max(8px, radius / 2);
     Rectangle {
-        x: -8px;
-        y: -8px;
-        width: parent.width + 16px;
-        height: parent.height + 16px;
-        border-width: 8px;
-        border-radius: root.radius + 8px;
+        x: -root.wide;
+        y: -root.wide;
+        width: parent.width + 2 * root.wide;
+        height: parent.height + 2 * root.wide;
+        border-width: root.wide;
+        border-radius: root.radius + root.wide;
         border-color: root.outside;
     }
     Rectangle {
@@ -903,20 +913,20 @@ export component Corners inherits Rectangle {
 
 export component Badge inherits Rectangle {
     in property <string> text;
-    height: 22px;
+    height: 22 * T.u;
     horizontal-stretch: 0;
     Rectangle {
-        border-radius: 6px;
-        background: #0b0b0ee0;
+        border-radius: T.r6;
+        background: T.badge;
     }
     HorizontalLayout {
         padding-left: 7px;
         padding-right: 7px;
         Txt {
             text: root.text;
-            font-size: 12px;
+            font-size: 12 * T.pt;
             font-weight: 600;
-            color: white;
+            color: T.on-pic;
         }
     }
 }
@@ -924,13 +934,13 @@ export component Badge inherits Rectangle {
 export component Pill inherits Press {
     in property <string> text;
     in property <int> count: -1;
-    height: 36px;
-    radius: 18px;
+    height: 36 * T.u;
+    radius: T.pill(self.height);
     checkable: true;
     accessible-role: checkbox;
     label: text;
     Rectangle {
-        border-radius: 18px;
+        border-radius: root.radius;
         background: root.checked ? T.tx : root.hover ? T.up : transparent;
     }
     HorizontalLayout {
@@ -944,8 +954,8 @@ export component Pill inherits Press {
         }
         if root.count >= 0: Txt {
             text: root.count;
-            font-size: 12px;
-            color: root.checked ? #4b4b57 : T.tx3;
+            font-size: 12 * T.pt;
+            color: root.checked ? T.on-tx : T.tx3;
         }
     }
 }
@@ -955,7 +965,7 @@ export component Row inherits Rectangle {
     in property <string> text;
     // The title is the name of a game.
     in property <bool> game;
-    min-height: 64px;
+    min-height: 64 * T.u;
     HorizontalLayout {
         padding-top: 12px;
         padding-bottom: 12px;
@@ -968,14 +978,14 @@ export component Row inherits Rectangle {
             alignment: center;
             spacing: 3px;
             horizontal-stretch: 1;
-            min-width: 160px;
+            min-width: 160 * T.pt;
             Txt {
                 text: root.title;
                 font-weight: 600;
             }
             if root.text != "": Txt {
                 text: root.text;
-                font-size: 13px;
+                font-size: 13 * T.pt;
                 color: T.tx2;
                 wrap: word-wrap;
             }
@@ -993,14 +1003,14 @@ export component Row inherits Rectangle {
 }
 
 export component Head inherits Txt {
-    font-size: 16px;
+    font-size: 16 * T.pt;
     font-weight: 600;
-    height: 52px;
+    height: 52 * T.u;
     vertical-alignment: bottom;
 }
 
 export component Note inherits Txt {
-    font-size: 13px;
+    font-size: 13 * T.pt;
     color: T.tx2;
     wrap: word-wrap;
 }

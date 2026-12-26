@@ -61,7 +61,7 @@ component LengthSelect inherits VerticalLayout {
         Txt { text: @tr("s"); color: T.tx2; }
     }
     if Form.clip-error != "": Note {
-        width: 260px;
+        width: 260 * T.pt;
         text: Form.clip-error;
         color: T.bad;
     }
@@ -72,8 +72,8 @@ export component HotkeyBox inherits Rectangle {
     in-out property <string> value;
     in property <bool> optional;
     property <bool> listening;
-    width: 260px;
-    height: 40px;
+    width: 260 * T.pt;
+    height: 40 * T.u;
     border-radius: T.r;
     border-width: keys.has-focus ? 2px : 1px;
     border-color: keys.has-focus ? T.focus : T.line2;
@@ -132,9 +132,9 @@ export component HotkeyBox inherits Rectangle {
         }
     }
     if root.optional && root.value != "" && !root.listening: IconBtn {
-        x: parent.width - 36px;
-        y: 4px;
-        size: 32px;
+        x: parent.width - self.width - 4px;
+        y: 4 * T.u;
+        size: 32 * T.u;
         icon-size: 15px;
         icon: Icons.x;
         tip: @tr("Remove the shortcut");
@@ -153,8 +153,8 @@ export component Keys inherits Rectangle {
     in property <bool> optional;
     in property <string> assigned;
     in property <string> command;
-    width: 260px;
-    height: 40px;
+    width: 260 * T.pt;
+    height: 40 * T.u;
     if Form.keys-by == "application": HotkeyBox {
         label: root.label;
         optional: root.optional;
@@ -191,7 +191,7 @@ component DiskUse inherits VerticalLayout {
     spacing: 10px;
     Rectangle {
         height: 10px;
-        border-radius: 5px;
+        border-radius: T.r5;
         background: T.up2;
         clip: true;
         accessible-role: image;
@@ -206,13 +206,13 @@ component DiskUse inherits VerticalLayout {
     }
     // In columns, so that no number is cut.
     legend := Rectangle {
-        property <length> column: min(240px, self.width / 3);
-        height: 42px;
+        property <length> column: min(240 * T.pt, self.width / 3);
+        height: 42 * T.u;
         for s[i] in Form.shares: HorizontalLayout {
             x: Math.mod(i, 3) * legend.column;
-            y: floor(i / 3) * 24px;
+            y: floor(i / 3) * 24 * T.u;
             width: legend.column;
-            height: 18px;
+            height: 18 * T.u;
             spacing: 7px;
             VerticalLayout {
                 alignment: center;
@@ -225,13 +225,13 @@ component DiskUse inherits VerticalLayout {
             }
             Txt {
                 text: s.name + ": " + s.size;
-                font-size: 13px;
+                font-size: 13 * T.pt;
             }
         }
     }
     Txt {
         text: Form.disk-text;
-        font-size: 13px;
+        font-size: 13 * T.pt;
         color: Form.disk-low ? T.warn : T.tx2;
         wrap: word-wrap;
     }
@@ -240,7 +240,7 @@ component DiskUse inherits VerticalLayout {
 component SpaceLine inherits Rectangle {
     in property <SpaceRow> entry;
     callback clicked();
-    height: 44px;
+    height: 44 * T.u;
     HorizontalLayout {
         spacing: 16px;
         if root.entry.game != "" && root.entry.game == root.entry.name: GameMarkBox {
@@ -256,11 +256,11 @@ component SpaceLine inherits Rectangle {
         Txt {
             text: root.entry.detail;
             color: T.tx3;
-            font-size: 13px;
+            font-size: 13 * T.pt;
             overflow: elide;
         }
         Txt {
-            width: 70px;
+            width: 70 * T.pt;
             text: root.entry.size;
             horizontal-alignment: right;
         }
@@ -285,7 +285,7 @@ component UnsureRow inherits Rectangle {
     in property <string> name;
     in property <string> file;
     callback answered(string);
-    height: 48px;
+    height: 48 * T.u;
     HorizontalLayout {
         spacing: 8px;
         GameName {
@@ -332,9 +332,9 @@ export component SettingsPanel inherits Rectangle {
         alignment: start;
         Txt {
             text: "  " + @tr("Settings");
-            font-size: 17px;
+            font-size: 17 * T.pt;
             font-weight: 600;
-            height: 58px;
+            height: 58 * T.u;
         }
         for s in [
             { id: "record", text: @tr("Recording"), icon: Icons.video },
@@ -370,10 +370,10 @@ export component SettingsPanel inherits Rectangle {
     }
     Txt {
         x: 18px;
-        y: parent.height - 40px;
-        height: 24px;
+        y: parent.height - self.height - 16px;
+        height: 24 * T.u;
         text: "MedalCraft " + App.version + ", GPL-3.0";
-        font-size: 12px;
+        font-size: 12 * T.pt;
         color: T.tx3;
     }
 }
@@ -384,7 +384,7 @@ export component SettingsView inherits Rectangle {
     property <bool> preview: Form.section == "help" && Report.shown != "";
     if root.preview: ReportPreview {
         width: 100%;
-        height: parent.height - (Form.dirty || Form.error != "" ? 68px : 0px);
+        height: parent.height - (Form.dirty || Form.error != "" ? 68 * T.u : 0px);
         y: 0;
     }
     ScrollView {
@@ -392,7 +392,7 @@ export component SettingsView inherits Rectangle {
         x: 0;
         y: 0;
         width: 100%;
-        height: parent.height - (Form.dirty || Form.error != "" ? 68px : 0px);
+        height: parent.height - (Form.dirty || Form.error != "" ? 68 * T.u : 0px);
         content-width: self.visible-width;
         content-height: page.preferred-height;
         page := VerticalLayout {
@@ -405,9 +405,9 @@ export component SettingsView inherits Rectangle {
             alignment: start;
             Txt {
                 text: Form.section == "record" ? @tr("Recording") : Form.section == "second" ? @tr("Second screen") : Form.section == "games" ? @tr("Games") : Form.section == "audio" ? @tr("Audio") : Form.section == "keys" ? @tr("Shortcuts and length") : Form.section == "storage" ? @tr("Storage") : Form.section == "drive" ? "Google Drive" : Form.section == "account" ? @tr("Community") : Form.section == "look" ? @tr("App") : Form.section == "help" ? @tr("Report a problem") : @tr("Diagnostics");
-                font-size: 22px;
+                font-size: 22 * T.pt;
                 font-weight: 600;
-                height: 36px;
+                height: 36 * T.u;
             }
             if Form.section == "record": VerticalLayout {
                 Head { text: @tr("When and what to record"); }
@@ -909,9 +909,9 @@ export component SettingsView inherits Rectangle {
                 }
                 Txt {
                     text: @tr("The new folder works after the app is restarted.");
-                    font-size: 13px;
+                    font-size: 13 * T.pt;
                     color: T.tx3;
-                    height: 44px;
+                    height: 44 * T.u;
                 }
                 Head { text: @tr("Limit and clean-up"); }
                 Row {
@@ -995,10 +995,10 @@ export component SettingsView inherits Rectangle {
                 }
                 Txt {
                     text: @tr("Work files are also thumbnails, clip details, drafts and the recording in progress. The logs of the program are in a separate folder and take {}.", Form.logs);
-                    font-size: 13px;
+                    font-size: 13 * T.pt;
                     color: T.tx3;
                     wrap: word-wrap;
-                    height: 56px;
+                    height: 56 * T.u;
                 }
             }
             if Form.section == "drive": VerticalLayout {
@@ -1015,7 +1015,7 @@ export component SettingsView inherits Rectangle {
                     title: "OAuth client ID";
                     text: @tr("The ID of a Desktop app from Google Cloud.");
                     Field {
-                        width: 320px;
+                        width: 320 * T.pt;
                         label: "OAuth client ID";
                         placeholder: "….apps.googleusercontent.com";
                         text <=> Form.client-id;
@@ -1040,10 +1040,10 @@ export component SettingsView inherits Rectangle {
                 }
                 Txt {
                     text: @tr("“Upload and copy link” shares the file with everybody who has the link. You can withdraw the access in Google Drive.");
-                    font-size: 13px;
+                    font-size: 13 * T.pt;
                     color: T.tx3;
                     wrap: word-wrap;
-                    height: 56px;
+                    height: 56 * T.u;
                 }
             }
             if Form.section == "account": AccountSection { }
@@ -1119,19 +1119,19 @@ export component SettingsView inherits Rectangle {
                         spacing: 10px;
                         Txt {
                             text: Form.probe;
-                            font-size: 13px;
+                            font-size: 13 * T.pt;
                             color: T.tx2;
                             wrap: word-wrap;
                         }
                         if App.pipeline != "": Txt {
                             text: @tr("Now: {}", App.pipeline);
-                            font-size: 13px;
+                            font-size: 13 * T.pt;
                             color: T.tx2;
                             wrap: word-wrap;
                         }
                         Txt {
                             text: @tr("Configuration: {}", Form.config-path);
-                            font-size: 13px;
+                            font-size: 13 * T.pt;
                             color: T.tx3;
                             wrap: char-wrap;
                         }
@@ -1162,7 +1162,7 @@ export component SettingsView inherits Rectangle {
     }
     if Form.dirty || Form.error != "": Rectangle {
         y: parent.height - self.height;
-        height: 68px;
+        height: 68 * T.u;
         background: T.shell;
         Rectangle {
             y: 0;
@@ -1172,7 +1172,7 @@ export component SettingsView inherits Rectangle {
         HorizontalLayout {
             width: min(parent.width, 880px);
             x: 0;
-            padding: 16px;
+            padding: 16 * T.u;
             padding-left: 36px;
             padding-right: 36px;
             spacing: 10px;

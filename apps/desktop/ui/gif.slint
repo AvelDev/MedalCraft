@@ -21,7 +21,7 @@ export component GifChoice inherits VerticalLayout {
     init => { Gif.changed(); }
     Txt {
         text: @tr("Length");
-        font-size: 13px;
+        font-size: 13 * T.pt;
         color: T.tx2;
     }
     Seg {
@@ -32,13 +32,13 @@ export component GifChoice inherits VerticalLayout {
     }
     Txt {
         text: Gif.note;
-        font-size: 13px;
+        font-size: 13 * T.pt;
         color: T.tx2;
         wrap: word-wrap;
     }
     Txt {
         text: @tr("Largest file size");
-        font-size: 13px;
+        font-size: 13 * T.pt;
         color: T.tx2;
     }
     SizePick {

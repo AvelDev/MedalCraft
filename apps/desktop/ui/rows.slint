@@ -12,7 +12,7 @@ export component Amount inherits Rectangle {
     in property <string> unit;
     in property <string> label;
     in-out property <int> value;
-    width: 300px;
+    width: 300 * T.pt;
     HorizontalLayout {
         spacing: 14px;
         VerticalLayout {
@@ -31,7 +31,7 @@ export component Amount inherits Rectangle {
         }
         Txt {
             text: root.value + " " + root.unit;
-            width: 72px;
+            width: 72 * T.pt;
             horizontal-alignment: right;
             color: T.tx2;
         }
@@ -45,7 +45,7 @@ export component RuleSeg inherits Seg {
 
 export component RuleRow inherits Rectangle {
     in property <ProgramChoice> item;
-    height: 48px;
+    height: 48 * T.u;
     HorizontalLayout {
         spacing: 16px;
         Txt {
@@ -94,7 +94,7 @@ export component GameName inherits HorizontalLayout {
     }
     if root.file != "" && root.file != root.name: Txt {
         text: root.file;
-        font-size: 13px;
+        font-size: 13 * T.pt;
         color: T.tx3;
         horizontal-stretch: 1;
     }
@@ -106,7 +106,7 @@ export component GameRow inherits Rectangle {
     in property <string> file;
     in property <string> action;
     callback clicked();
-    height: 48px;
+    height: 48 * T.u;
     HorizontalLayout {
         spacing: 24px;
         GameName {

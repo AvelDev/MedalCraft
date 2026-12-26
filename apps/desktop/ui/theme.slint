@@ -1,29 +1,95 @@
-// Design tokens. Values come from design/prototype/css/app.css.
+// Design tokens. The defaults are the look from design/prototype/css/app.css; Rust replaces
+// them when another skin is chosen (src/gui/look.rs). Every colour, size of text and height of
+// a control in the other files comes from here: a test in src/gui/look.rs keeps it so.
 export global T {
-    out property <color> bg: #0f0f12;
-    out property <color> shell: #131317;
-    out property <color> card: #18181d;
-    out property <color> up: #202027;
-    out property <color> up2: #2a2a33;
-    // Behind pictures of others that are nearly black
-    out property <color> plate: #dcdce4;
-    out property <color> line: #26262d;
-    out property <color> line2: #393943;
-    out property <color> tx: #f3f3f6;
-    out property <color> tx2: #b4b4c0;
-    out property <color> tx3: #92929f;
-    out property <color> pri: #6d28d9;
-    out property <color> pri-h: #7c3aed;
-    out property <color> pri-tx: #c4b0fb;
-    out property <color> pri-bg: #241a3d;
-    out property <color> focus: #a78bfa;
-    out property <color> rec: #ef4444;
-    out property <color> bad: #ff8f8f;
-    out property <color> bad-bg: #3a1b20;
-    out property <color> ok: #4ade80;
-    out property <color> warn: #fbbf24;
-    out property <length> r: 8px;
-    out property <length> r2: 12px;
+    in property <bool> light;
+    in property <color> bg: #0f0f12;
+    in property <color> shell: #131317;
+    // The list next to a view
+    in property <color> panel: #17171c;
+    in property <color> card: #18181d;
+    in property <color> up: #202027;
+    in property <color> up2: #2a2a33;
+    // Behind pictures of others that would not be seen on `bg`
+    in property <color> plate: #dcdce4;
+    in property <color> line: #26262d;
+    in property <color> line2: #393943;
+    in property <color> tx: #f3f3f6;
+    in property <color> tx2: #b4b4c0;
+    in property <color> tx3: #92929f;
+    // On `tx`
+    in property <color> on-tx: #4b4b57;
+    in property <color> pri: #6d28d9;
+    in property <color> pri-h: #7c3aed;
+    // Signs and names of buttons on `pri` and `pri-h`, and other texts there
+    in property <color> on-pri: #ffffff;
+    in property <color> on-pri-tx: #f3f3f6;
+    in property <color> pri-tx: #c4b0fb;
+    in property <color> pri-bg: #241a3d;
+    in property <color> pri-dim: #3b2a63;
+    in property <color> focus: #a78bfa;
+    // Knobs of the sliders, and of a switch that is off
+    in property <color> knob: #ffffff;
+    in property <color> knob-off: #ffffff;
+    // The playhead
+    in property <color> head: #ffffff;
+    in property <color> rec: #ef4444;
+    in property <color> bad: #ff8f8f;
+    in property <color> bad-bg: #3a1b20;
+    in property <color> bad-h: #4a2229;
+    in property <color> bad-line: #6b2f37;
+    in property <color> ok: #4ade80;
+    in property <color> warn: #fbbf24;
+    // Over the parts of the timeline that are cut off or have another volume
+    out property <color> cut: self.bg.with-alpha(0.7843137);
+    out property <color> part: self.bg.with-alpha(0.6588235);
+
+    // Behind and over films and pictures: the same in every skin, because a picture is not
+    // lighter in a light one.
+    out property <color> pic: #08080a;
+    out property <color> screen: #000000;
+    out property <color> on-pic: #ffffff;
+    out property <color> on-pic-tx: #f3f3f6;
+    out property <color> on-pic2: #b4b4c0;
+    out property <color> on-pic3: #92929f;
+    out property <color> badge: #0b0b0ee0;
+    out property <color> tag: #0b0b0ed0;
+    out property <color> pic-btn: #0b0b0ec0;
+    out property <color> pic-dot: #0b0b0eb0;
+    out property <color> pic-ring: #ffffffc0;
+    out property <color> crop: #000000a8;
+    out property <color> star: #fbbf24;
+    // Over the window under a question
+    out property <color> shade: #000000a0;
+    // The letter on the tile of a game
+    out property <color> on-mark: #ffffff;
+
+    // Sizes of texts are multiples of `pt`, and so are the widths that a text has to fit in.
+    // Heights of controls and rows are multiples of `u`, which the density changes too.
+    in property <float> text: 1;
+    in property <float> density: 1;
+    out property <length> pt: 1px * self.text;
+    out property <length> u: 1px * self.text * self.density;
+
+    in property <float> round: 1;
+    out property <length> r4: 4px * self.round;
+    out property <length> r5: 5px * self.round;
+    out property <length> r6: 6px * self.round;
+    out property <length> r: 8px * self.round;
+    out property <length> r10: 10px * self.round;
+    out property <length> r2: 12px * self.round;
+    // Of a control with half circles on its sides
+    public pure function pill(height: length) -> length {
+        return height / 2 * min(self.round, 1);
+    }
+
+    in property <length> rail: 72px;
+    in property <length> bar: 4px;
+    in property <float> timeline: 1;
+    // Height of the bar at the top
+    out property <length> top: 56 * self.u;
+
+    in property <string> font: "Inter";
     out property <duration> fast: 120ms;
 }
 

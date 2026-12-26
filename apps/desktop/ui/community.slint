@@ -7,7 +7,7 @@ import { Txt, Icon, Press, Btn, IconBtn, Pill, Field, Empty, Corners, Badge } fr
 import { ClipCard } from "library.slint";
 
 component SampleTag inherits Rectangle {
-    height: 28px;
+    height: 28 * T.u;
     width: tag.preferred-width;
     border-radius: T.r;
     border-width: 1px;
@@ -25,7 +25,7 @@ component SampleTag inherits Rectangle {
         }
         Txt {
             text: @tr("Sample data");
-            font-size: 12.5px;
+            font-size: 12.5 * T.pt;
             color: T.tx2;
         }
     }
@@ -40,14 +40,14 @@ component GameIcon inherits Rectangle {
     Icon {
         size: root.size * 0.68;
         source: root.source;
-        color: white;
+        color: T.on-mark;
     }
 }
 
 component PostCard inherits Rectangle {
     in property <Post> post;
     property <length> pic: self.width * 9 / 16;
-    height: pic + 146px;
+    height: pic + 146 * T.u;
     Rectangle {
         background: T.card;
         border-radius: T.r2;
@@ -73,32 +73,32 @@ component PostCard inherits Rectangle {
     Corners { }
     Image {
         x: 12px;
-        y: root.pic + 12px;
+        y: root.pic + 12 * T.u;
         width: 34px;
         height: 34px;
         source: root.post.avatar;
     }
     Txt {
         x: 56px;
-        y: root.pic + 10px;
+        y: root.pic + 10 * T.u;
         width: parent.width - 68px;
-        height: 22px;
+        height: 22 * T.u;
         text: root.post.title;
         font-weight: 600;
     }
     Txt {
         x: 56px;
-        y: root.pic + 32px;
+        y: root.pic + 32 * T.u;
         width: parent.width - 68px;
-        height: 20px;
+        height: 20 * T.u;
         text: root.post.author + "   " + root.post.when;
-        font-size: 13px;
+        font-size: 13 * T.pt;
         color: T.tx2;
     }
     HorizontalLayout {
         x: 56px;
-        y: root.pic + 56px;
-        height: 20px;
+        y: root.pic + 56 * T.u;
+        height: 20 * T.u;
         spacing: 8px;
         alignment: start;
         GameIcon {
@@ -107,15 +107,15 @@ component PostCard inherits Rectangle {
         }
         Txt {
             text: root.post.game;
-            font-size: 13px;
+            font-size: 13 * T.pt;
             color: T.tx3;
         }
     }
     HorizontalLayout {
         x: 4px;
-        y: root.pic + 98px;
+        y: root.pic + 98 * T.u;
         width: parent.width - 8px;
-        height: 36px;
+        height: 36 * T.u;
         Btn {
             kind: "ghost";
             text: root.post.likes;
@@ -144,7 +144,7 @@ component PostGrid inherits Rectangle {
     in property <[Post]> posts;
     property <int> columns: max(1, floor((self.width + 18px) / 298px));
     property <length> cell: (self.width - (columns - 1) * 18px) / columns;
-    property <length> line: cell * 9 / 16 + 164px;
+    property <length> line: cell * 9 / 16 + 146 * T.u + 18px;
     height: ceil(posts.length / columns) * line;
     for p[i] in root.posts: PostCard {
         x: mod(i, root.columns) * (root.cell + 18px);
@@ -156,7 +156,7 @@ component PostGrid inherits Rectangle {
 
 component FreshLine inherits Press {
     in property <ClipItem> item;
-    height: 50px;
+    height: 50 * T.u;
     label: @tr("Play: {}", item.title);
     clicked => { App.act("open", root.item.id); }
     Rectangle {
@@ -168,8 +168,8 @@ component FreshLine inherits Press {
         padding-right: 4px;
         spacing: 11px;
         Rectangle {
-            width: 66px;
-            background: #08080a;
+            width: (50 * T.u - 12px) * 66 / 38;
+            background: T.pic;
             Image {
                 width: 100%;
                 height: 100%;
@@ -177,7 +177,7 @@ component FreshLine inherits Press {
                 image-fit: cover;
             }
             Corners {
-                radius: 5px;
+                radius: T.r5;
                 outside: root.hover ? T.up : T.shell;
             }
         }
@@ -187,19 +187,19 @@ component FreshLine inherits Press {
             horizontal-stretch: 1;
             Txt {
                 text: root.item.title;
-                font-size: 13px;
+                font-size: 13 * T.pt;
                 font-weight: 600;
             }
             Txt {
                 text: root.item.when;
-                font-size: 12px;
+                font-size: 12 * T.pt;
                 color: T.tx3;
             }
         }
         VerticalLayout {
             alignment: center;
             IconBtn {
-                size: 32px;
+                size: 32 * T.u;
                 icon-size: 16px;
                 icon: root.item.status == "cloud" ? Icons.link : Icons.copy;
                 tip: root.item.primary;
@@ -214,11 +214,11 @@ export component HomePanel inherits Rectangle {
         padding: 12px;
         padding-top: 0px;
         HorizontalLayout {
-            height: 58px;
+            height: 58 * T.u;
             padding-left: 6px;
             Txt {
                 text: @tr("New on this computer");
-                font-size: 16px;
+                font-size: 16 * T.pt;
                 font-weight: 600;
             }
         }
@@ -228,14 +228,14 @@ export component HomePanel inherits Rectangle {
             body := VerticalLayout {
                 alignment: start;
                 for c[i] in Lib.recent: Rectangle {
-                    height: i < 4 ? 50px : 0px;
+                    height: i < 4 ? 50 * T.u : 0px;
                     if i < 4: FreshLine {
                         item: c;
                     }
                 }
                 if Lib.recent.length == 0: Txt {
                     text: @tr("Saved clips will appear here.");
-                    font-size: 13px;
+                    font-size: 13 * T.pt;
                     color: T.tx3;
                     wrap: word-wrap;
                 }
@@ -255,15 +255,15 @@ component LocalHome inherits Rectangle {
     property <length> inner: self.width - 48px;
     property <int> columns: max(1, floor((inner + 18px) / 298px));
     property <length> cell: (inner - (columns - 1) * 18px) / columns;
-    property <length> line: cell * 9 / 16 + 152px;
+    property <length> line: cell * 9 / 16 + 134 * T.u + 18px;
     HorizontalLayout {
         x: 24px;
         y: 18px;
         width: root.inner;
-        height: 40px;
+        height: 40 * T.u;
         Txt {
             text: @tr("Recent clips");
-            font-size: 22px;
+            font-size: 22 * T.pt;
             font-weight: 600;
             horizontal-stretch: 1;
         }
@@ -280,9 +280,9 @@ component LocalHome inherits Rectangle {
     }
     if Lib.recent.length > 0: ScrollView {
         x: 16px;
-        y: 76px;
+        y: 36px + 40 * T.u;
         width: parent.width - 16px;
-        height: parent.height - 76px;
+        height: parent.height - self.y;
         content-width: self.visible-width;
         content-height: ceil(Lib.recent.length / root.columns) * root.line;
         for clip[i] in Lib.recent: ClipCard {
@@ -298,7 +298,7 @@ component Chip inherits Press {
     in property <string> text;
     in property <image> icon;
     in property <color> tint;
-    height: 44px;
+    height: 44 * T.u;
     checkable: true;
     accessible-role: checkbox;
     label: text;
@@ -328,12 +328,12 @@ export component HomeView inherits Rectangle {
     if !App.community: LocalHome { width: 100%; height: 100%; }
     if App.community: ScrollView {
         content-width: self.visible-width;
-        content-height: 148px + grid.height;
+        content-height: grid.y + 16px + grid.height;
         HorizontalLayout {
             x: 24px;
             y: 18px;
             width: root.width - 48px;
-            height: 36px;
+            height: 36 * T.u;
             spacing: 4px;
             for t[i] in [@tr("For you"), @tr("Following"), @tr("Popular now")]: Pill {
                 text: t;
@@ -351,9 +351,9 @@ export component HomeView inherits Rectangle {
         }
         Flickable {
             x: 24px;
-            y: 70px;
+            y: 34px + 36 * T.u;
             width: root.width - 48px;
-            height: 44px;
+            height: 44 * T.u;
             content-width: chips.preferred-width;
             chips := HorizontalLayout {
                 spacing: 8px;
@@ -382,13 +382,13 @@ export component HomeView inherits Rectangle {
         }
         grid := PostGrid {
             x: 24px;
-            y: 132px;
+            y: 52px + 80 * T.u;
             width: root.width - 48px;
             posts: Demo.feed;
         }
         if Demo.feed.length == 0: Txt {
             x: 24px;
-            y: 170px;
+            y: 90px + 80 * T.u;
             text: @tr("No sample clips from this game.");
             color: T.tx2;
         }
@@ -398,7 +398,7 @@ export component HomeView inherits Rectangle {
 export component ProfileView inherits Rectangle {
     ScrollView {
         content-width: self.visible-width;
-        content-height: 390px + grid.height;
+        content-height: grid.y + 24px + grid.height;
         Image {
             x: 0;
             y: 0;
@@ -429,7 +429,7 @@ export component ProfileView inherits Rectangle {
             HorizontalLayout {
                 Txt {
                     text: "Shaggy";
-                    font-size: 22px;
+                    font-size: 22 * T.pt;
                     font-weight: 600;
                     horizontal-stretch: 1;
                 }
@@ -442,21 +442,21 @@ export component ProfileView inherits Rectangle {
             }
             Txt {
                 text: "214 followers     63 following     18K views";
-                font-size: 13px;
+                font-size: 13 * T.pt;
                 color: T.tx3;
             }
         }
         Txt {
             x: 24px;
-            y: 322px;
-            height: 32px;
+            y: 204px + 118 * T.u;
+            height: 32 * T.u;
             text: @tr("Clips");
-            font-size: 16px;
+            font-size: 16 * T.pt;
             font-weight: 600;
         }
         grid := PostGrid {
             x: 24px;
-            y: 366px;
+            y: 216px + 150 * T.u;
             width: root.width - 48px;
             posts: Demo.mine;
         }
@@ -477,7 +477,7 @@ export component PostView inherits Rectangle {
             spacing: 14px;
             picture := Rectangle {
                 height: min(self.width * 9 / 16, root.height - 150px);
-                background: #08080a;
+                background: T.pic;
                 Image {
                     width: 100%;
                     height: 100%;
@@ -486,25 +486,26 @@ export component PostView inherits Rectangle {
                 }
                 Corners { }
                 Rectangle {
-                    y: parent.height - 44px;
+                    y: parent.height - self.height - 12px;
                     width: info.preferred-width + 24px;
-                    height: 32px;
+                    height: 32 * T.u;
                     border-radius: T.r;
-                    background: #0b0b0ed0;
+                    background: T.tag;
                     info := Txt {
                         text: @tr("A sample clip without a video file");
-                        font-size: 13px;
+                        font-size: 13 * T.pt;
+                        color: T.on-pic-tx;
                     }
                 }
             }
             Txt {
                 text: Demo.post.title;
-                font-size: 20px;
+                font-size: 20 * T.pt;
                 font-weight: 600;
             }
             HorizontalLayout {
                 spacing: 10px;
-                height: 36px;
+                height: 36 * T.u;
                 Image {
                     width: 36px;
                     source: Demo.post.avatar;
@@ -523,13 +524,13 @@ export component PostView inherits Rectangle {
             }
         }
         VerticalLayout {
-            width: root.width > 1040px ? 320px : 260px;
+            width: root.width > 1040px ? 320 * T.pt : 260 * T.pt;
             spacing: 12px;
             HorizontalLayout {
-                height: 32px;
+                height: 32 * T.u;
                 Txt {
                     text: @tr("Comments");
-                    font-size: 16px;
+                    font-size: 16 * T.pt;
                     font-weight: 600;
                     horizontal-stretch: 1;
                 }
@@ -560,7 +561,7 @@ export component PostView inherits Rectangle {
                             spacing: 2px;
                             Txt {
                                 text: c.author + "  " + c.when;
-                                font-size: 12.5px;
+                                font-size: 12.5 * T.pt;
                                 color: T.tx3;
                             }
                             Txt {

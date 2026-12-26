@@ -9,7 +9,7 @@ component Fact inherits VerticalLayout {
     spacing: 2px;
     Txt {
         text: root.name;
-        font-size: 12.5px;
+        font-size: 12.5 * T.pt;
         color: T.tx3;
     }
     Txt {
@@ -22,11 +22,11 @@ component Fact inherits VerticalLayout {
 export component BrokenSettings inherits Window {
     title: @tr("MedalCraft: settings");
     icon: @image-url("logo.svg");
-    width: 620px;
+    width: 620 * T.pt;
     height: page.preferred-height;
     background: T.shell;
-    default-font-family: "Inter";
-    default-font-size: 14px;
+    default-font-family: T.font;
+    default-font-size: 14 * T.pt;
     in property <string> file;
     in property <string> place;
     in property <string> reason;
@@ -40,7 +40,7 @@ export component BrokenSettings inherits Window {
         spacing: 16px;
         Txt {
             text: @tr("The settings were not loaded");
-            font-size: 22px;
+            font-size: 22 * T.pt;
             font-weight: 600;
         }
         Txt {
@@ -98,7 +98,7 @@ export component BrokenSettings inherits Window {
         }
         Txt {
             text: @tr("You can also start over. A copy of the file is made next to it first. By default recording starts with a game and clips go to the Videos/MedalCraft folder.");
-            font-size: 13px;
+            font-size: 13 * T.pt;
             color: T.tx2;
             wrap: word-wrap;
         }

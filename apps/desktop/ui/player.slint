@@ -18,7 +18,7 @@ export component Stage inherits Rectangle {
     changed height => { self.report(); }
     init => { self.report(); }
     Rectangle {
-        background: #08080a;
+        background: T.pic;
         border-radius: root.rounded ? T.r2 : 0px;
     }
     if Player.has-frame && Player.error == "": Image {
@@ -30,12 +30,13 @@ export component Stage inherits Rectangle {
     if !Player.has-frame && Player.error == "": Icon {
         size: 32px;
         source: Icons.film;
-        color: T.tx3;
+        color: T.on-pic3;
     }
     if Player.error != "": Empty {
         icon: Icons.triangle-alert;
         title: @tr("This recording cannot be opened");
         text: Player.error;
+        on-picture: true;
     }
     TouchArea {
         clicked => {
@@ -59,8 +60,8 @@ export component ScreenSwitch inherits HorizontalLayout {
 }
 
 export component Volume inherits Rectangle {
-    width: 132px;
-    height: 36px;
+    width: 96px + 36 * T.u;
+    height: 36 * T.u;
     HorizontalLayout {
         spacing: 4px;
         IconBtn {
@@ -87,10 +88,12 @@ export component Volume inherits Rectangle {
 }
 
 component Controls inherits Rectangle {
-    height: 64px;
+    height: max(24px, position.height) + 40 * T.u;
     VerticalLayout {
-        Slide {
+        position := Slide {
             label: @tr("Position");
+            thick: T.bar;
+            height: max(24px, T.bar + 14px);
             maximum: max(Player.duration, 0.1);
             step: 0.05;
             value: Player.position;
@@ -99,11 +102,11 @@ component Controls inherits Rectangle {
                 y: -3px;
                 height: 12px;
                 length: Player.duration;
-                margin: 7px;
+                margin: max(7px, T.bar / 2 + 4px);
             }
         }
         HorizontalLayout {
-            height: 40px;
+            height: 40 * T.u;
             spacing: 4px;
             IconBtn {
                 icon: Player.playing ? Icons.pause-fill : Icons.play-fill;
@@ -159,10 +162,14 @@ export component ClipView inherits Rectangle {
             clicked => { root.toggle(); }
             double-clicked => { App.fullscreen = false; }
         }
-        if !root.picture: VerticalLayout {
-            padding-left: 24px;
-            padding-right: 24px;
-            Controls { }
+        // The signs are made for the background of the skin, so a light one brings it here.
+        if !root.picture: Rectangle {
+            background: T.light ? T.bg : T.screen;
+            VerticalLayout {
+                padding-left: 24px;
+                padding-right: 24px;
+                Controls { }
+            }
         }
     }
     if !App.fullscreen: HorizontalLayout {
@@ -184,7 +191,7 @@ export component ClipView inherits Rectangle {
             if !root.picture: Controls { }
         }
         Rectangle {
-            width: root.width > 1040px ? 312px : 248px;
+            width: root.width > 1040px ? 312 * T.pt : 248 * T.pt;
             Flickable {
                 content-height: side.preferred-height;
                 side := VerticalLayout {
@@ -194,7 +201,7 @@ export component ClipView inherits Rectangle {
                         spacing: 4px;
                         Txt {
                             text: Player.clip.title;
-                            font-size: 19px;
+                            font-size: 19 * T.pt;
                             font-weight: 600;
                             wrap: word-wrap;
                             horizontal-stretch: 1;
@@ -210,7 +217,7 @@ export component ClipView inherits Rectangle {
                         }
                     }
                     HorizontalLayout {
-                        height: 26px;
+                        height: 26 * T.u;
                         spacing: 8px;
                         GameMarkBox {
                             name: Player.clip.game;
@@ -236,7 +243,7 @@ export component ClipView inherits Rectangle {
                         icon: Icons.copy;
                         text: @tr("Copy in another way");
                         align-right: true;
-                        menu-width: 360px;
+                        menu-width: 360 * T.pt;
                         items: [
                             { id: "copy-both", text: @tr("Copy both files") },
                             { id: "copy-game", text: @tr("Copy only the game") },
@@ -333,17 +340,17 @@ export component ClipView inherits Rectangle {
                     }
                     Rectangle { height: 10px; }
                     for d in Player.details: HorizontalLayout {
-                        height: 30px;
+                        height: 30 * T.u;
                         spacing: 12px;
                         Txt {
                             text: d.label;
-                            font-size: 13px;
+                            font-size: 13 * T.pt;
                             color: T.tx3;
-                            width: 84px;
+                            width: 84 * T.pt;
                         }
                         Txt {
                             text: d.value;
-                            font-size: 13px;
+                            font-size: 13 * T.pt;
                             color: T.tx2;
                             horizontal-stretch: 1;
                         }

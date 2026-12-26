@@ -11,7 +11,7 @@ component MonitorTile inherits Press {
     checked: item.selected;
     accessible-role: radio-button;
     label: item.name + ", " + item.detail;
-    height: 196px;
+    height: 196 * T.u;
     radius: T.r2;
     Rectangle {
         border-radius: T.r2;
@@ -24,8 +24,8 @@ component MonitorTile inherits Press {
         spacing: 4px;
         Rectangle {
             vertical-stretch: 1;
-            background: #08080a;
-            border-radius: 6px;
+            background: T.pic;
+            border-radius: T.r6;
             clip: true;
             if root.item.has-picture: Image {
                 width: 100%;
@@ -36,19 +36,19 @@ component MonitorTile inherits Press {
             if !root.item.has-picture: Icon {
                 size: 28px;
                 source: root.item.connected ? Icons.monitor : Icons.triangle-alert;
-                color: root.item.connected ? T.tx3 : T.warn;
+                color: root.item.connected ? T.on-pic3 : T.star;
             }
         }
         Txt {
             text: root.item.name;
             font-weight: 600;
-            height: 20px;
+            height: 20 * T.u;
         }
         Txt {
             text: root.item.detail;
-            font-size: 12.5px;
+            font-size: 12.5 * T.pt;
             color: root.item.connected ? T.tx2 : T.warn;
-            height: 18px;
+            height: 18 * T.u;
         }
     }
 }
@@ -59,14 +59,14 @@ component Monitors inherits VerticalLayout {
     padding-top: 6px;
     padding-bottom: 12px;
     Rectangle {
-        height: ceil(Form.second-monitors.length / root.columns) * (196px + root.gap) - root.gap;
+        height: ceil(Form.second-monitors.length / root.columns) * (196 * T.u + root.gap) - root.gap;
         accessible-role: groupbox;
         accessible-label: @tr("Monitor");
         for item[i] in Form.second-monitors: MonitorTile {
             property <int> column: Math.mod(i, root.columns);
             width: (parent.width - (root.columns - 1) * root.gap) / root.columns;
             x: self.column * (self.width + root.gap);
-            y: floor(i / root.columns) * (196px + root.gap);
+            y: floor(i / root.columns) * (196 * T.u + root.gap);
             item: item;
             clicked => { Form.pick-second-monitor(item.id); }
         }
@@ -236,15 +236,14 @@ export component RegionPicker inherits Window {
     property <length> top: self.region-y * self.unit-y;
     property <length> wide: self.region-width * self.unit-x;
     property <length> high: self.region-height * self.unit-y;
-    property <color> shade: #000000a0;
 
     title: @tr("Draw the part of the screen");
     icon: @image-url("logo.svg");
     no-frame: true;
     always-on-top: true;
-    background: black;
-    default-font-family: "Inter";
-    default-font-size: 14px;
+    background: T.screen;
+    default-font-family: T.font;
+    default-font-size: 14 * T.pt;
     forward-focus: keys;
 
     Image {
@@ -254,10 +253,10 @@ export component RegionPicker inherits Window {
         image-fit: fill;
     }
     // Everything outside the region is darker.
-    Rectangle { x: 0; y: 0; width: 100%; height: root.chosen ? root.top : root.height; background: root.shade; }
-    if root.chosen: Rectangle { x: 0; y: root.top + root.high; width: root.width; height: root.height - self.y; background: root.shade; }
-    if root.chosen: Rectangle { x: 0; y: root.top; width: root.left; height: root.high; background: root.shade; }
-    if root.chosen: Rectangle { x: root.left + root.wide; y: root.top; width: root.width - self.x; height: root.high; background: root.shade; }
+    Rectangle { x: 0; y: 0; width: 100%; height: root.chosen ? root.top : root.height; background: T.shade; }
+    if root.chosen: Rectangle { x: 0; y: root.top + root.high; width: root.width; height: root.height - self.y; background: T.shade; }
+    if root.chosen: Rectangle { x: 0; y: root.top; width: root.left; height: root.high; background: T.shade; }
+    if root.chosen: Rectangle { x: root.left + root.wide; y: root.top; width: root.width - self.x; height: root.high; background: T.shade; }
     if root.chosen: Rectangle {
         x: root.left;
         y: root.top;
@@ -272,8 +271,8 @@ export component RegionPicker inherits Window {
             y: root.top + (i < 2 ? 0px : root.high) - 6px;
             width: 12px;
             height: 12px;
-            border-radius: 6px;
-            background: white;
+            border-radius: T.r6;
+            background: T.on-pic;
             border-width: 2px;
             border-color: root.too-small ? T.warn : T.focus;
         }
@@ -300,10 +299,10 @@ export component RegionPicker inherits Window {
     Rectangle {
         x: (parent.width - self.width) / 2;
         // Out of the way of a region at the top
-        y: root.chosen && root.top < 110px && root.top + root.high < root.height - 110px ? parent.height - self.height - 24px : 24px;
+        y: root.chosen && root.top < 42px + self.height && root.top + root.high < root.height - 42px - self.height ? parent.height - self.height - 24px : 24px;
         width: min(bar.preferred-width, parent.width - 32px);
-        height: 68px;
-        border-radius: 12px;
+        height: 68 * T.u;
+        border-radius: T.r2;
         background: T.card;
         border-width: 1px;
         border-color: T.line2;
@@ -322,7 +321,7 @@ export component RegionPicker inherits Window {
                 }
                 hint := Txt {
                     text: root.too-small ? @tr("Too small to record.") : @tr("Drag inside to move it, drag a corner to resize it. Arrows move, Shift with arrows resizes.");
-                    font-size: 12.5px;
+                    font-size: 12.5 * T.pt;
                     color: root.too-small ? T.warn : T.tx2;
                 }
             }

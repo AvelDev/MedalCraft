@@ -41,13 +41,13 @@ export component MarkFlags inherits Rectangle {
             width: 12px;
             height: 12px;
             source: Icons.bookmark-fill;
-            colorize: parent.has-hover ? white : T.warn;
+            colorize: parent.has-hover ? T.head : T.warn;
         }
     }
 }
 
 export component MarkJumps inherits HorizontalLayout {
-    in property <length> size: 36px;
+    in property <length> size: 36 * T.u;
     spacing: 4px;
     IconBtn {
         size: root.size;

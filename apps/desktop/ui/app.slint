@@ -2,6 +2,7 @@ import "../../../assets/fonts/Inter-Regular.ttf";
 import "../../../assets/fonts/Inter-Medium.ttf";
 import "../../../assets/fonts/Inter-SemiBold.ttf";
 import "../../../assets/fonts/Inter-Bold.ttf";
+import { Palette } from "std-widgets.slint";
 import { T, Tip } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Lib, Player, Edit, Mix, Form, Demo, Welcome, Account, Friends, Report } from "state.slint";
@@ -20,31 +21,33 @@ import { Fit, SizeChoice, RememberSize } from "fit.slint";
 import { Marks, AddMark } from "marks.slint";
 import { Gif, GifChoice } from "gif.slint";
 import { RegionPicker } from "second.slint";
-export { RegionPicker, BrokenSettings, Welcome, App, Lib, Player, Edit, Mix, Form, Demo, Account, Friends, Report, Icons, Tray, Fit, Marks, Gif, Games }
+export { T, RegionPicker, BrokenSettings, Welcome, App, Lib, Player, Edit, Mix, Form, Demo, Account, Friends, Report, Icons, Tray, Fit, Marks, Gif, Games }
 
 component RailItem inherits Press {
     in property <image> icon;
-    width: 48px;
-    height: 48px;
-    radius: 24px;
+    width: clamp(T.rail - 24px, 40px, 64px);
+    height: self.width;
+    radius: T.pill(self.height);
     tip-right: true;
     Rectangle {
-        border-radius: 24px;
+        border-radius: root.radius;
         background: root.checked ? T.pri : root.hover ? T.up : transparent;
         animate background { duration: T.fast; }
     }
     Icon {
-        size: 21px;
+        size: round(root.width / 1px * 0.4375) * 1px;
         source: root.icon;
-        color: root.checked ? white : root.hover ? T.tx : T.tx2;
+        color: root.checked ? T.on-pri : root.hover ? T.tx : T.tx2;
     }
 }
 
 component Rail inherits Rectangle {
-    width: 72px;
+    width: T.rail;
+    property <length> item: clamp(T.rail - 24px, 40px, 64px);
     VerticalLayout {
-        padding: 12px;
-        padding-top: 66px;
+        padding: (T.rail - root.item) / 2;
+        padding-top: T.top + 10px;
+        padding-bottom: 12px;
         spacing: 8px;
         RailItem {
             icon: Icons.house;
@@ -82,29 +85,29 @@ component Rail inherits Rectangle {
             clicked => { App.go("settings"); }
         }
         if App.community: Press {
-            width: 48px;
-            height: 48px;
-            radius: 24px;
+            width: root.item;
+            height: root.item;
+            radius: root.item / 2;
             tip: @tr("Profile, sample data");
             tip-right: true;
             clicked => { App.go("profile"); }
             Rectangle {
-                width: 44px;
-                height: 44px;
-                border-radius: 22px;
+                width: root.item - 4px;
+                height: root.item - 4px;
+                border-radius: self.width / 2;
                 border-width: App.view == "profile" ? 2px : 0px;
                 border-color: T.focus;
             }
             Image {
-                width: 38px;
-                height: 38px;
+                width: root.item - 10px;
+                height: root.item - 10px;
                 source: Demo.avatars[1];
             }
         }
     }
     Image {
-        x: 20px;
-        y: 12px;
+        x: (T.rail - self.width) / 2;
+        y: (T.top - self.height) / 2;
         width: 32px;
         height: 32px;
         source: @image-url("logo.svg");
@@ -112,13 +115,13 @@ component Rail inherits Rectangle {
 }
 
 component RecorderMenu inherits PopupWindow {
-    width: 300px;
+    width: 300 * T.pt;
     height: body.preferred-height;
     close-policy: close-on-click-outside;
     in property <bool> by-key;
     Rectangle {
         background: T.card;
-        border-radius: 10px;
+        border-radius: T.r10;
         border-width: 1px;
         border-color: T.line2;
         body := VerticalLayout {
@@ -141,12 +144,12 @@ component RecorderMenu inherits PopupWindow {
                     spacing: 2px;
                     Txt {
                         text: @tr("Game: {}", App.game);
-                        font-size: 13px;
+                        font-size: 13 * T.pt;
                         color: T.tx2;
                     }
                     Txt {
                         text: App.game-why;
-                        font-size: 12.5px;
+                        font-size: 12.5 * T.pt;
                         color: T.tx3;
                     }
                 }
@@ -164,24 +167,24 @@ component RecorderMenu inherits PopupWindow {
             }
             Txt {
                 text: @tr("Buffer: {}", App.buffer-text);
-                font-size: 13px;
+                font-size: 13 * T.pt;
                 color: T.tx2;
             }
             if App.pipeline != "": Txt {
                 text: App.pipeline;
-                font-size: 12.5px;
+                font-size: 12.5 * T.pt;
                 color: T.tx3;
                 wrap: word-wrap;
             }
             if App.second != "": Txt {
                 text: @tr("Second screen: {}", App.second);
-                font-size: 13px;
+                font-size: 13 * T.pt;
                 color: App.second-missing ? T.warn : T.tx2;
                 wrap: word-wrap;
             }
             if App.message != "": Txt {
                 text: App.message;
-                font-size: 13px;
+                font-size: 13 * T.pt;
                 color: T.bad;
                 wrap: word-wrap;
             }
@@ -209,7 +212,7 @@ component RecorderMenu inherits PopupWindow {
             }
             Txt {
                 text: App.recording ? @tr("Long recording: {0}, {1}", App.recording-time, App.recording-size) : @tr("A long recording saves everything from start to stop. Clips work next to it.");
-                font-size: 13px;
+                font-size: 13 * T.pt;
                 color: T.tx2;
                 wrap: word-wrap;
             }
@@ -236,33 +239,33 @@ component RecorderMenu inherits PopupWindow {
 }
 
 component NoticeMenu inherits PopupWindow {
-    width: 340px;
-    height: min(list.preferred-height + 60px, 440px);
+    width: 340 * T.pt;
+    height: min(list.preferred-height + 28px + 32 * T.u, 440px);
     close-policy: close-on-click-outside;
     Rectangle {
         background: T.card;
-        border-radius: 10px;
+        border-radius: T.r10;
         border-width: 1px;
         border-color: T.line2;
         Txt {
             x: 16px;
             y: 10px;
-            height: 32px;
+            height: 32 * T.u;
             text: @tr("Notifications");
             font-weight: 600;
         }
         Flickable {
             x: 8px;
-            y: 46px;
+            y: 14px + 32 * T.u;
             width: parent.width - 16px;
-            height: parent.height - 54px;
+            height: parent.height - self.y - 8px;
             content-height: list.preferred-height;
             list := VerticalLayout {
                 alignment: start;
                 if App.notices.length == 0: Txt {
                     text: "  " + @tr("Nothing new.");
                     color: T.tx3;
-                    height: 40px;
+                    height: 40 * T.u;
                 }
                 for n in App.notices: Press {
                     label: n.text;
@@ -292,12 +295,12 @@ component NoticeMenu inherits PopupWindow {
                             spacing: 2px;
                             Txt {
                                 text: n.text;
-                                font-size: 13px;
+                                font-size: 13 * T.pt;
                                 wrap: word-wrap;
                             }
                             Txt {
                                 text: n.when;
-                                font-size: 12px;
+                                font-size: 12 * T.pt;
                                 color: T.tx3;
                             }
                         }
@@ -309,14 +312,14 @@ component NoticeMenu inherits PopupWindow {
 }
 
 component TopBar inherits Rectangle {
-    height: 56px;
+    height: T.top;
     min-width: 0px;
     public function focus-search() {
         search.focus();
         search.select-all();
     }
     HorizontalLayout {
-        padding: 10px;
+        padding: 10 * T.u;
         padding-left: 8px;
         padding-right: 16px;
         spacing: 6px;
@@ -337,7 +340,7 @@ component TopBar inherits Rectangle {
             horizontal-stretch: 0;
             label: App.state-text;
             clicked => { recorder.show(); }
-            max-width: 280px;
+            max-width: 280 * T.pt;
             Rectangle {
                 border-radius: T.r;
                 background: state.hover ? T.up : transparent;
@@ -406,15 +409,15 @@ component TopBar inherits Rectangle {
                 if App.hotkey != "": VerticalLayout {
                     alignment: center;
                     Rectangle {
-                        height: 24px;
-                        border-radius: 5px;
+                        height: 24 * T.u;
+                        border-radius: T.r5;
                         background: T.bg;
                         HorizontalLayout {
                             padding-left: 8px;
                             padding-right: 8px;
                             Txt {
                                 text: App.hotkey;
-                                font-size: 12.5px;
+                                font-size: 12.5 * T.pt;
                                 font-weight: 600;
                             }
                         }
@@ -446,7 +449,7 @@ component TopBar inherits Rectangle {
             }
             lengths := Menu {
                 y: more.height + 8px;
-                long: 260px;
+                long: 260 * T.pt;
                 items: App.save-lengths;
                 by-key: more.by-key;
                 picked(seconds) => { App.save-last(seconds); }
@@ -485,9 +488,9 @@ component TopBar inherits Rectangle {
         if App.recording: AddMark { }
         Rectangle { horizontal-stretch: 1; }
         search := Field {
-            width: root.width > 1000px ? 316px : 210px;
+            width: root.width > 1000 * T.pt ? 316 * T.pt : 210px;
             icon: Icons.search;
-            placeholder: root.width > 1000px ? @tr("Search clips and games") : @tr("Search");
+            placeholder: root.width > 1000 * T.pt ? @tr("Search clips and games") : @tr("Search");
             clearable: true;
             text <=> Lib.query;
             edited(t) => { Lib.search(t); }
@@ -499,7 +502,7 @@ component TopBar inherits Rectangle {
             down => { Lib.enter-grid(); }
         }
         bell := Rectangle {
-            width: 36px;
+            width: 36 * T.u;
             IconBtn {
                 icon: Icons.bell;
                 tip: @tr("Notifications");
@@ -509,17 +512,17 @@ component TopBar inherits Rectangle {
                 }
             }
             if App.unread > 0: Rectangle {
-                x: 19px;
+                x: parent.width / 2 + 1px;
                 y: 1px;
-                width: 17px;
-                height: 17px;
-                border-radius: 8.5px;
+                width: 17 * T.pt;
+                height: self.width;
+                border-radius: self.width / 2;
                 background: T.pri-h;
                 Txt {
                     text: App.unread > 9 ? "9+" : App.unread;
-                    font-size: 10px;
+                    font-size: 10 * T.pt;
                     font-weight: 700;
-                    color: white;
+                    color: T.on-pri;
                 }
             }
             notices := NoticeMenu {
@@ -533,7 +536,7 @@ component TopBar inherits Rectangle {
 // A popup keeps Tab inside, hides the shortcuts of the view and returns the focus on close.
 component Dialog inherits PopupWindow {
     close-policy: no-auto-close;
-    width: 420px;
+    width: 420 * T.pt;
     height: box.preferred-height;
     property <bool> asks: App.dialog == "purge" || App.dialog == "empty-trash" || App.dialog == "delete-album" || App.dialog == "cleanup" || App.dialog == "delete-account" || App.dialog == "remove-friend" || App.dialog == "block";
     property <bool> explains: App.dialog == "tray";
@@ -600,7 +603,7 @@ component Dialog inherits PopupWindow {
             spacing: 14px;
             heading := Txt {
                 text: root.sounds ? @tr("New clip") : root.fits ? @tr("Copy with a size limit") : root.gif ? @tr("Copy as a GIF") : App.dialog == "rename" ? @tr("Rename") : App.dialog == "albums" ? @tr("Add to an album") : App.dialog == "new-album" ? @tr("New album") : App.dialog == "delete-album" ? @tr("Delete the album?") : App.dialog == "delete-account" ? @tr("Delete the account?") : App.dialog == "remove-friend" ? @tr("Remove from friends?") : App.dialog == "block" ? @tr("Block this person?") : App.dialog == "purge" ? @tr("Delete permanently?") : App.dialog == "cleanup" ? @tr("Turn on the clean-up?") : root.explains ? @tr("MedalCraft keeps running") : @tr("Empty the trash?");
-                font-size: 18px;
+                font-size: 18 * T.pt;
                 font-weight: 600;
             }
             if root.asks || App.dialog == "albums": Txt {
@@ -615,7 +618,7 @@ component Dialog inherits PopupWindow {
             }
             name := Field {
                 visible: root.named;
-                height: self.visible ? 36px : 0px;
+                height: self.visible ? 36 * T.u : 0px;
                 placeholder: @tr("Name");
                 text <=> App.dialog-text;
                 accepted => {
@@ -627,7 +630,7 @@ component Dialog inherits PopupWindow {
             }
             if root.sounds && Edit.outputs.length > 0: VerticalLayout {
                 for o[i] in Edit.outputs: HorizontalLayout {
-                    height: 38px;
+                    height: 38 * T.u;
                     Txt {
                         text: o.name;
                         horizontal-stretch: 1;
@@ -655,7 +658,7 @@ component Dialog inherits PopupWindow {
                 Txt {
                     text: root.heard == 0 ? @tr("The new clip will have no sound.") : Edit.separate && root.heard > 1 ? @tr("For further editing. Discord and most programs play only the first track of such a file.") : @tr("All the chosen tracks can be heard everywhere.");
                     color: T.tx2;
-                    font-size: 13px;
+                    font-size: 13 * T.pt;
                     wrap: word-wrap;
                 }
             }
@@ -671,7 +674,7 @@ component Dialog inherits PopupWindow {
             }
             if App.dialog == "albums": VerticalLayout {
                 for a in App.dialog-albums: HorizontalLayout {
-                    height: 40px;
+                    height: 40 * T.u;
                     Txt {
                         text: a.name;
                         horizontal-stretch: 1;
@@ -688,7 +691,7 @@ component Dialog inherits PopupWindow {
                 if App.dialog-albums.length == 0: Txt {
                     text: @tr("You have no albums yet.");
                     color: T.tx3;
-                    height: 36px;
+                    height: 36 * T.u;
                 }
             }
             HorizontalLayout {
@@ -731,12 +734,18 @@ export component MainWindow inherits Window {
     preferred-width: 1280px;
     preferred-height: 800px;
     background: T.shell;
-    default-font-family: "Inter";
-    default-font-size: 14px;
+    default-font-family: T.font;
+    default-font-size: 14 * T.pt;
+    property <bool> light: T.light;
+    // For the scroll bars, which come with Slint
+    function follow-light() {
+        Palette.color-scheme = self.light ? ColorScheme.light : ColorScheme.dark;
+    }
+    changed light => { self.follow-light(); }
 
     callback key(string, bool, bool) -> bool;
     property <bool> paneled: App.view == "library" || App.view == "settings" || (App.view == "home" && App.community);
-    property <length> panel-w: paneled ? (root.width < 1160px ? 224px : 272px) : 0px;
+    property <length> panel-w: paneled ? (root.width < 1160px ? 224 * T.pt : 272 * T.pt) : 0px;
     // Rust applies App.fullscreen. A binding of `full-screen` would not last: Slint
     // overwrites the property when the window reports a new size.
     callback window-changed();
@@ -779,27 +788,27 @@ export component MainWindow inherits Window {
         }
         bar := TopBar {
             visible: !root.alone;
-            x: 72px;
+            x: T.rail;
             y: 0;
-            width: root.width - 72px;
+            width: root.width - T.rail;
         }
         if root.paneled && !App.fullscreen: Rectangle {
-            x: 72px;
-            y: 56px;
+            x: T.rail;
+            y: T.top;
             width: root.panel-w;
-            height: root.height - 56px;
-            background: #17171c;
+            height: root.height - T.top;
+            background: T.panel;
             border-top-left-radius: T.r2;
             if App.view == "library": LibraryPanel { width: 100%; height: 100%; }
             if App.view == "settings": SettingsPanel { width: 100%; height: 100%; }
             if App.view == "home": HomePanel { width: 100%; height: 100%; }
         }
         Rectangle {
-            x: root.alone ? 0px : 72px + root.panel-w;
-            y: root.alone ? 0px : 56px;
+            x: root.alone ? 0px : T.rail + root.panel-w;
+            y: root.alone ? 0px : T.top;
             width: root.width - self.x;
             height: root.height - self.y;
-            background: App.fullscreen ? black : T.bg;
+            background: App.fullscreen ? T.screen : T.bg;
             clip: true;
             content := FocusScope {
                 focus-on-tab-navigation: false;
@@ -819,9 +828,9 @@ export component MainWindow inherits Window {
         VerticalLayout {
             x: root.width - self.width - 20px;
             // The editor needs its timeline at the bottom.
-            y: App.view == "editor" && Edit.open ? 124px
-                : root.height - self.height - (App.view == "settings" && (Form.dirty || Form.error != "") ? 88px : 20px);
-            width: 380px;
+            y: App.view == "editor" && Edit.open ? T.top + 68 * T.u
+                : root.height - self.height - (App.view == "settings" && (Form.dirty || Form.error != "") ? 20px + 68 * T.u : 20px);
+            width: 380 * T.pt;
             height: self.preferred-height;
             spacing: 10px;
             // The screen itself says what happened; the buttons here would lead out of it.
@@ -857,7 +866,7 @@ export component MainWindow inherits Window {
                         }
                         Txt {
                             text: @tr("{} looks like a game. Recording starts when you answer “Yes”.", q.file);
-                            font-size: 13px;
+                            font-size: 13 * T.pt;
                             color: T.tx2;
                             wrap: word-wrap;
                         }
@@ -882,7 +891,7 @@ export component MainWindow inherits Window {
                     VerticalLayout {
                         alignment: start;
                         IconBtn {
-                            size: 30px;
+                            size: 30 * T.u;
                             icon-size: 15px;
                             icon: Icons.x;
                             label: @tr("Answer later");
@@ -895,7 +904,7 @@ export component MainWindow inherits Window {
                 background: T.up;
                 border-radius: T.r2;
                 border-width: 1px;
-                border-color: t.kind == "error" ? #6b2f37 : T.line2;
+                border-color: t.kind == "error" ? T.bad-line : T.line2;
                 TouchArea { }
                 HorizontalLayout {
                     padding: 12px;
@@ -964,7 +973,7 @@ export component MainWindow inherits Window {
                     VerticalLayout {
                         alignment: start;
                         IconBtn {
-                            size: 30px;
+                            size: 30 * T.u;
                             icon-size: 15px;
                             icon: Icons.x;
                             label: @tr("Close the notification");
@@ -976,7 +985,7 @@ export component MainWindow inherits Window {
         }
 
         if App.dialog != "": Rectangle {
-            background: #000000a0;
+            background: T.shade;
             TouchArea {
                 clicked => { App.dialog = ""; }
                 scroll-event => { accept }
@@ -989,20 +998,23 @@ export component MainWindow inherits Window {
 
         if Tip.text != "": Rectangle {
             x: clamp(tip-text.centered ? Tip.x - self.width / 2 : Tip.x, 4px, root.width - self.width - 4px);
-            y: min(Tip.y, root.height - 32px);
+            y: min(Tip.y, root.height - self.height - 4px);
             width: tip-text.preferred-width + 18px;
-            height: 28px;
-            border-radius: 6px;
+            height: 28 * T.u;
+            border-radius: T.r6;
             background: T.up2;
             border-width: 1px;
             border-color: T.line2;
             tip-text := Txt {
                 // Tooltips of the rail open to the right, all others below and centred.
-                property <bool> centered: Tip.x > 90px;
+                property <bool> centered: Tip.x > T.rail + 18px;
                 text: Tip.text;
-                font-size: 12.5px;
+                font-size: 12.5 * T.pt;
             }
         }
     }
-    init => { content.focus(); }
+    init => {
+        self.follow-light();
+        content.focus();
+    }
 }

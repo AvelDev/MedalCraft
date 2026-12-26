@@ -29,7 +29,7 @@ export component SizeChoice inherits VerticalLayout {
     init => { Fit.changed(self.tracks); }
     Txt {
         text: @tr("File size");
-        font-size: 13px;
+        font-size: 13 * T.pt;
         color: T.tx2;
     }
     SizePick {
@@ -47,7 +47,7 @@ export component SizeChoice inherits VerticalLayout {
     }
     if Fit.note != "": Txt {
         text: Fit.note;
-        font-size: 13px;
+        font-size: 13 * T.pt;
         color: Fit.too-long ? T.warn : T.tx2;
         wrap: word-wrap;
     }
@@ -61,7 +61,7 @@ export component SizeChoice inherits VerticalLayout {
 export component RememberSize inherits VerticalLayout {
     spacing: 6px;
     HorizontalLayout {
-        height: 30px;
+        height: 30 * T.u;
         Txt {
             text: @tr("Remember and don't ask again");
             horizontal-stretch: 1;
@@ -76,7 +76,7 @@ export component RememberSize inherits VerticalLayout {
     }
     if Fit.remember: Txt {
         text: @tr("You can change this in Settings → Storage.");
-        font-size: 13px;
+        font-size: 13 * T.pt;
         color: T.tx2;
         wrap: word-wrap;
     }

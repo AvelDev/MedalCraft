@@ -8,7 +8,7 @@ import { GameMark, GameMarkBox } from "games.slint";
 component Thumb inherits Rectangle {
     in property <ClipItem> item;
     Rectangle {
-        background: #08080a;
+        background: T.pic;
         clip: true;
         if root.item.has-thumbnail: Image {
             width: 100%;
@@ -19,7 +19,7 @@ component Thumb inherits Rectangle {
         if !root.item.has-thumbnail: Icon {
             size: 28px;
             source: Icons.film;
-            color: T.tx3;
+            color: T.on-pic3;
         }
     }
 }
@@ -40,7 +40,7 @@ component StatusLine inherits Rectangle {
         }
         Txt {
             text: root.item.status-text;
-            font-size: 12.5px;
+            font-size: 12.5 * T.pt;
             color: root.item.status == "error" ? T.bad : T.tx3;
         }
         if root.item.status == "smaller": VerticalLayout {
@@ -48,7 +48,7 @@ component StatusLine inherits Rectangle {
             IconBtn {
                 size: 20px;
                 icon-size: 12px;
-                radius: 6px;
+                radius: T.r6;
                 icon: Icons.x;
                 tip: @tr("Keep the full size");
                 clicked => { App.act("keep-size", root.item.id); }
@@ -61,23 +61,23 @@ component StatusLine inherits Rectangle {
         }
         Txt {
             text: (root.with-game ? root.item.game + ", " : "") + root.item.when;
-            font-size: 12.5px;
+            font-size: 12.5 * T.pt;
             color: T.tx3;
         }
         Rectangle { width: 4px; }
         Txt {
             text: root.item.size;
-            font-size: 12.5px;
+            font-size: 12.5 * T.pt;
             color: T.tx3;
         }
         if root.item.edited: Txt {
             text: "  " + @tr("Edited");
-            font-size: 12.5px;
+            font-size: 12.5 * T.pt;
             color: T.pri-tx;
         }
         if root.item.draft: Txt {
             text: "  " + @tr("Draft");
-            font-size: 12.5px;
+            font-size: 12.5 * T.pt;
             color: T.warn;
         }
     }
@@ -98,13 +98,13 @@ component SelectDot inherits Press {
         width: 22px;
         height: 22px;
         border-radius: 11px;
-        background: root.on ? T.pri-h : #0b0b0eb0;
+        background: root.on ? T.pri-h : T.pic-dot;
         border-width: root.on ? 0px : 2px;
-        border-color: #ffffffc0;
+        border-color: T.pic-ring;
         if root.on: Icon {
             size: 14px;
             source: Icons.check;
-            color: white;
+            color: T.on-pri;
         }
     }
 }
@@ -142,7 +142,7 @@ component Opener inherits Press {
 
 component ClipMenu inherits Menu {
     in property <ClipItem> item;
-    long: item.paired ? 360px : 224px;
+    long: item.paired ? 360 * T.pt : 224 * T.pt;
     items: item.trashed ? [
         { id: "restore", text: @tr("Restore") },
         { id: "purge", text: @tr("Delete permanently"), danger: true },
@@ -203,7 +203,7 @@ export component ClipCard inherits Rectangle {
     in property <ClipItem> item;
     in property <bool> simple;
     property <length> pic: self.width * 9 / 16;
-    height: pic + (simple ? 60px : 134px);
+    height: pic + (simple ? 60 * T.u : 134 * T.u);
 
     Rectangle {
         background: T.card;
@@ -230,12 +230,12 @@ export component ClipCard inherits Rectangle {
             width: 48px;
             height: 48px;
             border-radius: 24px;
-            background: #0b0b0ec0;
+            background: T.pic-btn;
             Icon {
                 x: root.item.kind == "screenshot" ? 15px : 16px;
                 y: 15px;
                 source: root.item.kind == "screenshot" ? Icons.maximize : Icons.play-fill;
-                color: white;
+                color: T.on-pic;
             }
         }
         kind := Badge {
@@ -295,20 +295,20 @@ export component ClipCard inherits Rectangle {
         width: 30px;
         height: 30px;
         border-radius: 15px;
-        background: #0b0b0eb0;
+        background: T.pic-dot;
         Icon {
             size: 16px;
             source: Icons.star-fill;
-            color: T.warn;
+            color: T.star;
         }
     }
 
     // Caption
     if root.simple: VerticalLayout {
         x: 12px;
-        y: root.pic + 10px;
+        y: root.pic + 10 * T.u;
         width: root.width - 24px;
-        height: 40px;
+        height: 40 * T.u;
         Txt {
             text: root.item.title;
             font-weight: 600;
@@ -321,7 +321,7 @@ export component ClipCard inherits Rectangle {
             }
             Txt {
                 text: root.item.game + ", " + root.item.when;
-                font-size: 12.5px;
+                font-size: 12.5 * T.pt;
                 color: T.tx3;
                 horizontal-stretch: 1;
             }
@@ -329,16 +329,16 @@ export component ClipCard inherits Rectangle {
     }
     if !root.simple: Txt {
         x: 12px;
-        y: root.pic + 10px;
+        y: root.pic + 10 * T.u;
         width: root.width - 60px;
-        height: 24px;
+        height: 24 * T.u;
         text: root.item.title;
         font-weight: 600;
     }
     if !root.simple: IconBtn {
         x: root.width - 40px;
-        y: root.pic + 6px;
-        size: 32px;
+        y: root.pic + 22 * T.u - self.height / 2;
+        size: 32 * T.u;
         icon: Icons.ellipsis-vertical;
         tip: @tr("More");
         clicked => {
@@ -350,47 +350,47 @@ export component ClipCard inherits Rectangle {
         item: root.item;
         by-key: root.menu-by-key;
         x: root.width - self.width - 8px;
-        y: root.pic + 42px;
+        y: root.pic + 42 * T.u;
     }
     if !root.simple: GameMark {
         x: 12px;
-        y: root.pic + 36px;
+        y: root.pic + 45 * T.u - self.height / 2;
         name: root.item.game;
     }
     if !root.simple: Txt {
         x: 37px;
-        y: root.pic + 35px;
+        y: root.pic + 35 * T.u;
         width: root.width - 49px;
-        height: 20px;
+        height: 20 * T.u;
         text: root.item.game;
-        font-size: 13px;
+        font-size: 13 * T.pt;
         color: T.tx2;
     }
     if !root.simple: StatusLine {
         x: 12px;
-        y: root.pic + 58px;
+        y: root.pic + 58 * T.u;
         width: root.width - 24px;
-        height: 20px;
+        height: 20 * T.u;
         item: root.item;
     }
     if !root.simple: Rectangle {
         x: 1px;
-        y: root.pic + 87px;
+        y: root.pic + 87 * T.u;
         width: root.width - 2px;
         height: 1px;
         background: T.line;
     }
     if !root.simple && max(root.item.progress, root.item.smaller) >= 0: Progress {
         x: 1px;
-        y: root.pic + 86px;
+        y: root.pic + 87 * T.u - 1px;
         width: root.width - 2px;
         value: root.item.progress >= 0 ? root.item.progress : root.item.smaller;
     }
     if !root.simple: HorizontalLayout {
         x: 4px;
-        y: root.pic + 93px;
+        y: root.pic + 93 * T.u;
         width: root.width - 8px;
-        height: 36px;
+        height: 36 * T.u;
         Btn {
             kind: "ghost";
             icon: root.item.trashed ? Icons.undo-2 : root.item.progress >= 0 ? Icons.x : root.item.status == "cloud" ? Icons.link : Icons.copy;
@@ -426,7 +426,7 @@ export component ClipCard inherits Rectangle {
 
 component ClipLine inherits Rectangle {
     in property <ClipItem> item;
-    height: 64px;
+    height: 64 * T.u;
     Rectangle {
         border-radius: T.r;
         background: root.item.selected ? T.pri-bg : hit.hover ? T.card : transparent;
@@ -454,12 +454,12 @@ component ClipLine inherits Rectangle {
             }
         }
         Rectangle {
-            width: 85px;
+            width: (64 * T.u - 16px) * 85 / 48;
             Thumb {
                 item: root.item;
             }
             Corners {
-                radius: 6px;
+                radius: T.r6;
                 outside: root.item.selected ? T.pri-bg : hit.hover ? T.card : T.bg;
             }
         }
@@ -535,7 +535,7 @@ export component SideItem inherits Press {
     in property <int> count;
     in property <bool> active;
     in property <bool> quiet;
-    height: 38px;
+    height: 38 * T.u;
     label: text;
     Rectangle {
         border-radius: T.r;
@@ -560,7 +560,7 @@ export component SideItem inherits Press {
         }
         if root.count > 0: Txt {
             text: root.count;
-            font-size: 12.5px;
+            font-size: 12.5 * T.pt;
             color: T.tx3;
         }
     }
@@ -572,9 +572,9 @@ export component LibraryPanel inherits Rectangle {
         padding-top: 0px;
         Txt {
             text: "  " + @tr("Library");
-            font-size: 17px;
+            font-size: 17 * T.pt;
             font-weight: 600;
-            height: 58px;
+            height: 58 * T.u;
         }
         Flickable {
             content-height: list.preferred-height;
@@ -618,9 +618,9 @@ export component LibraryPanel inherits Rectangle {
                 }
                 Txt {
                     text: "   " + @tr("Collections");
-                    font-size: 13px;
+                    font-size: 13 * T.pt;
                     color: T.tx3;
-                    height: 44px;
+                    height: 44 * T.u;
                 }
                 SideItem {
                     text: @tr("Favorites");
@@ -668,12 +668,12 @@ export component LibraryPanel inherits Rectangle {
                 spacing: 8px;
                 Txt {
                     text: @tr("Clips take {}", Lib.total-size);
-                    font-size: 12.5px;
+                    font-size: 12.5 * T.pt;
                     color: Lib.over-limit ? T.warn : T.tx3;
                     horizontal-stretch: 1;
                 }
                 IconBtn {
-                    size: 28px;
+                    size: 28 * T.u;
                     icon-size: 15px;
                     icon: Icons.folder-open;
                     tip: @tr("Open the clip folder");
@@ -694,7 +694,9 @@ export component LibraryView inherits Rectangle {
     init => {
         Lib.set-columns(self.columns);
     }
-    property <length> row-h: Lib.as-list ? 66px : cell * 9 / 16 + 152px;
+    property <length> row-h: Lib.as-list ? 64 * T.u + 2px : cell * 9 / 16 + 134 * T.u + 18px;
+    // Above the first clip of a day
+    property <length> head-h: 34 * T.u;
     in-out property <length> scroll;
     property <length> page;
     property <string> wanted: Lib.wanted;
@@ -702,8 +704,8 @@ export component LibraryView inherits Rectangle {
         if (self.wanted != "") {
             // The list creates only visible cards, so scroll before the card can take the focus.
             // The bar of a selection covers the bottom of the list.
-            self.scroll = clamp(self.scroll, self.page - (Lib.selected > 0 ? 84px : 0px) - (Lib.wanted-row + 1) * self.row-h - (Lib.wanted-heads + 1) * 34px,
-                -(Lib.wanted-row * self.row-h + Lib.wanted-heads * 34px));
+            self.scroll = clamp(self.scroll, self.page - (Lib.selected > 0 ? 32px + 52 * T.u : 0px) - (Lib.wanted-row + 1) * self.row-h - (Lib.wanted-heads + 1) * self.head-h,
+                -(Lib.wanted-row * self.row-h + Lib.wanted-heads * self.head-h));
         }
     }
     changed wanted => { self.reveal(); }
@@ -719,7 +721,7 @@ export component LibraryView inherits Rectangle {
         padding-top: 18px;
         spacing: 10px;
         HorizontalLayout {
-            height: 36px;
+            height: 36 * T.u;
             spacing: 4px;
             if Lib.section != "trash": Dropdown {
                 text: Lib.game-text;
@@ -780,16 +782,16 @@ export component LibraryView inherits Rectangle {
             }
         }
         HorizontalLayout {
-            height: 24px;
+            height: 24 * T.u;
             spacing: 10px;
             Txt {
                 text: Lib.section-title;
-                font-size: 16px;
+                font-size: 16 * T.pt;
                 font-weight: 600;
             }
             Txt {
                 text: Lib.found-text;
-                font-size: 13px;
+                font-size: 13 * T.pt;
                 color: T.tx3;
                 horizontal-stretch: 1;
             }
@@ -809,7 +811,7 @@ export component LibraryView inherits Rectangle {
                     alignment: start;
                     spacing: 18px;
                     for j in 3: Rectangle {
-                        height: root.cell * 9 / 16 + 134px;
+                        height: root.cell * 9 / 16 + 134 * T.u;
                         border-radius: T.r2;
                         background: T.card;
                     }
@@ -858,7 +860,7 @@ export component LibraryView inherits Rectangle {
                 x: -8px;
                 width: parent.width + 24px;
                 for row in Lib.rows: Rectangle {
-                    height: (row.headed ? 34px : 0px) + root.row-h;
+                    height: (row.headed ? root.head-h : 0px) + root.row-h;
                     for clip[i] in row.cells: Rectangle {
                         x: 8px + i * (root.cell + 18px);
                         y: 0px;
@@ -866,28 +868,28 @@ export component LibraryView inherits Rectangle {
                         height: parent.height;
                         if clip.heading != "": HorizontalLayout {
                             y: 0px;
-                            height: 30px;
+                            height: 30 * T.u;
                             spacing: 8px;
                             alignment: start;
                             Txt {
                                 text: clip.heading;
-                                font-size: 15px;
+                                font-size: 15 * T.pt;
                                 font-weight: 600;
                             }
                             if clip.heading-game != "": GameMarkBox { name: clip.heading-game; }
                             Txt {
                                 text: clip.heading-game;
-                                font-size: 13px;
+                                font-size: 13 * T.pt;
                                 color: T.tx3;
                             }
                         }
                         if !Lib.as-list: ClipCard {
-                            y: row.headed ? 34px : 0px;
+                            y: row.headed ? root.head-h : 0px;
                             width: root.cell;
                             item: clip;
                         }
                         if Lib.as-list: ClipLine {
-                            y: row.headed ? 34px : 0px;
+                            y: row.headed ? root.head-h : 0px;
                             width: root.cell;
                             item: clip;
                         }
@@ -899,8 +901,8 @@ export component LibraryView inherits Rectangle {
     property <bool> in-album: Lib.section != "all" && Lib.section != "recordings" && Lib.section != "screenshots" && Lib.section != "drafts" && Lib.section != "trash" && Lib.section != "favorites" && Lib.section != "uploaded";
 
     if Lib.selected > 0: Rectangle {
-        y: parent.height - 72px;
-        height: 52px;
+        y: parent.height - self.height - 20px;
+        height: 52 * T.u;
         width: bar.preferred-width;
         border-radius: T.r2;
         background: T.up;
@@ -909,7 +911,7 @@ export component LibraryView inherits Rectangle {
         // Keep clicks away from the cards below.
         TouchArea { }
         bar := HorizontalLayout {
-            padding: 8px;
+            padding: 8 * T.u;
             padding-left: 16px;
             spacing: 8px;
             Txt {

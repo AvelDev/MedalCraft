@@ -6,7 +6,7 @@ import { Txt, Btn, Icon, Select, Row } from "widgets.slint";
 import { Keys } from "settings.slint";
 
 component Head inherits Txt {
-    font-size: 26px;
+    font-size: 26 * T.pt;
     font-weight: 600;
     wrap: word-wrap;
 }
@@ -95,7 +95,7 @@ component Step inherits VerticalLayout {
     spacing: 16px;
     Txt {
         text: Welcome.progress;
-        font-size: 13px;
+        font-size: 13 * T.pt;
         color: T.tx3;
     }
     Head { text: root.title; }
@@ -316,7 +316,7 @@ export component WelcomeView inherits Rectangle {
             alignment: center;
             VerticalLayout {
                 alignment: center;
-                width: min(root.width, 640px);
+                width: min(root.width, 640 * T.pt);
                 padding: 32px;
                 if Welcome.step == "ffmpeg": NoFfmpeg { }
                 if Welcome.step == "folder": FolderStep { }
