@@ -93,6 +93,17 @@ export global T {
     out property <duration> fast: 120ms;
 }
 
+// Colours of the event themes; the skin of the user stays under them.
+export global SeasonTones {
+    out property <color> snow: T.light ? #7f9fc9 : #ffffff;
+    out property <color> petal: T.light ? #e0709c : #f5a6c4;
+    out property <color> sun: T.light ? #e09a1a : #f7c65a;
+    out property <color> bat: T.light ? #4a3a66 : #8a7ab0;
+    out property <[color]> party: [#f5b32f, #d9508f, #3f9ee0, #3fae6a];
+    out property <[color]> lamps: [#e5534b, #f5b32f, #3fae6a, #3f9ee0];
+    out property <[color]> night: [#ea7a1e, #8d5bd6];
+}
+
 // Tooltip of the hovered control; drawn once by the shell.
 export global Tip {
     in-out property <string> text;

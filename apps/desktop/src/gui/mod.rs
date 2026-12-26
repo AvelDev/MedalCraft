@@ -14,10 +14,12 @@ mod friends;
 mod gallery;
 mod games;
 mod gif;
+mod icons;
 mod lanes;
 mod lang;
 mod length;
 mod limiter;
+mod look;
 mod marks;
 #[cfg(test)]
 mod offscreen;
@@ -27,6 +29,7 @@ mod player;
 mod presence;
 mod region;
 mod report;
+mod season;
 mod second;
 mod settings;
 mod shelf;
@@ -317,6 +320,8 @@ struct Gui {
     /// Of the computer, in bytes.
     memory: Option<u64>,
     second: second::Second,
+    looks: look::Looks,
+    season: season::Season,
 
     status: EngineStatus,
     /// Only the tray icon is left; the views are not refreshed.
@@ -723,6 +728,7 @@ impl Gui {
         self.show_second_status(&s);
 
         let old = std::mem::replace(&mut self.status, s);
+        self.follow_season();
         self.refresh_status();
         let new = &self.status;
         if old.usage != new.usage {
@@ -1106,6 +1112,7 @@ impl Gui {
         self.show_questions();
         self.show_second();
         self.show_edit_state();
+        self.show_look_page();
         self.show_people(self.ui.global::<Friends>().get_fresh());
         self.refresh_library();
         self.refresh_cloud();
@@ -1193,6 +1200,8 @@ impl Gui {
             _ => {}
         }
         self.ui.global::<App>().set_view(place.view.as_str().into());
+        self.show_look();
+        self.follow_season();
         self.refresh_open_clip();
         self.ui.invoke_take_focus();
         self.ui.global::<Lib>().set_focused(SharedString::default());
@@ -1947,6 +1956,16 @@ impl Gui {
                     self.change_friend(change, id);
                 }
             }
+            "rename-skin" => {
+                if let Some(old) = subject.first() {
+                    self.rename_skin(old, &value);
+                }
+            }
+            "delete-skin" => {
+                if let Some(name) = subject.first() {
+                    self.delete_skin(name);
+                }
+            }
             "tray" => self.close_to_tray(),
             "copy-sound" => self.save_copy(),
             "gif" => {
@@ -1993,6 +2012,7 @@ impl Gui {
             app.set_can_forward(false);
             self.ui.global::<Edit>().set_open(false);
             app.set_view("library".into());
+            self.show_look();
         }
     }
 
@@ -2087,6 +2107,10 @@ impl Gui {
         let opened = place.view == "clip";
         let picture = opened && self.is_picture(&place.clip);
         let watching = editing || opened;
+        if is(Key::F12) && ctrl && shift {
+            self.default_look();
+            return true;
+        }
         let app = self.ui.global::<App>();
         if place.view == "welcome" {
             return false;
@@ -2390,6 +2414,7 @@ fn connect(ui: &MainWindow) {
     marks::connect(ui);
     second::connect(ui);
     settings::connect(ui);
+    look::connect(ui);
     account::connect(ui);
     friends::connect(ui);
     welcome::connect(ui);
@@ -2511,7 +2536,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     // Also in the background: otherwise nobody would know that nothing is recorded.
     let mut listening = false;
     let mut background = options.background;
-    let (settings, old_file) = match settings_io::load(&config_path) {
+    let (mut settings, old_file) = match settings_io::load(&config_path) {
         Ok(s) => (s, None),
         Err(rejected) => {
             let opened = || {
@@ -2531,6 +2556,12 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         .thread_name("medalcraft-rt")
         .build()?;
 
+    if options.default_look {
+        settings.look.reset();
+        if let Err(e) = settings_io::save(&config_path, &settings) {
+            tracing::warn!(error = %e, "the default look is not saved");
+        }
+    }
     lang::choose(&settings.ui);
     let ui = MainWindow::new()?;
     name_windows()?;
@@ -2559,6 +2590,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
                 g.save_draft_soon();
                 g.keep_full_screen();
                 g.follow_autostart();
+                g.follow_look();
             });
         },
     );
@@ -2583,6 +2615,8 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         displays: 1,
         memory: medalcraft_platform::system::memory(),
         second: second::Second::default(),
+        looks: look::Looks::default(),
+        season: season::Season::default(),
         status: EngineStatus {
             settings: settings.clone(),
             ..EngineStatus::default()
@@ -2644,6 +2678,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         gui.toast("info", &text, None);
         gui.notice("info", &text, "");
     }
+    gui.tell_about_look();
     GUI.with(|g| *g.borrow_mut() = Some(gui));
 
     if !listening {

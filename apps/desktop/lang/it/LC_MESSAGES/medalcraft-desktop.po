@@ -1844,3 +1844,328 @@ msgstr "Prima non c’era niente da salvare"
 
 msgid "{time} before the nearest marker and 5 s after it"
 msgstr "{time} prima del marcatore più vicino e 5 s dopo"
+
+msgid "Delete the skin?"
+msgstr "Eliminare la skin?"
+
+msgid "Turn on the decoration “{}”?"
+msgstr "Attivare la decorazione “{}”?"
+
+msgid "It is light, goes away with the season and does not change your look. More in Settings → Appearance."
+msgstr "È discreta, sparisce con la stagione e non cambia il tuo aspetto. Altro in Impostazioni → Aspetto."
+
+msgid "Turn on"
+msgstr "Attiva"
+
+msgid "No, thanks"
+msgstr "No, grazie"
+
+msgid "Write a color like #7C3AED."
+msgstr "Scrivi un colore come #7C3AED."
+
+msgid "As in the palette"
+msgstr "Come nella tavolozza"
+
+msgid "color code"
+msgstr "codice colore"
+
+msgid "Hue"
+msgstr "Tonalità"
+
+msgid "Accent color"
+msgstr "Colore principale"
+
+msgid "Search fonts"
+msgstr "Cerca caratteri"
+
+msgid "Use"
+msgstr "Usa"
+
+msgid "Use the skin: {}"
+msgstr "Usa la skin: {}"
+
+msgid "Save the current look here"
+msgstr "Salva qui l’aspetto attuale"
+
+msgid "Duplicate"
+msgstr "Duplica"
+
+msgid "Export"
+msgstr "Esporta"
+
+msgid "My skins"
+msgstr "Le mie skin"
+
+msgid "The whole look under a name. An exported skin is a small file without any names or folders of yours."
+msgstr "Tutto l’aspetto sotto un nome. Una skin esportata è un piccolo file senza i tuoi nomi o le tue cartelle."
+
+msgid "Name of the skin"
+msgstr "Nome della skin"
+
+msgid "Save the look"
+msgstr "Salva l’aspetto"
+
+msgid "Import"
+msgstr "Importa"
+
+msgid "Import a skin from a file"
+msgstr "Importa una skin da un file"
+
+msgid "Event themes"
+msgstr "Temi stagionali"
+
+msgid "Decoration"
+msgstr "Decorazione"
+
+msgid "Drawn over your own look, which stays as it is."
+msgstr "Disegnata sopra il tuo aspetto, che resta com’è."
+
+msgctxt "decoration"
+msgid "None"
+msgstr "Nessuna"
+
+msgid "Winter"
+msgstr "Inverno"
+
+msgid "New Year"
+msgstr "Capodanno"
+
+msgctxt "season"
+msgid "Spring"
+msgstr "Primavera"
+
+msgid "Summer"
+msgstr "Estate"
+
+msgid "Halloween"
+msgstr "Halloween"
+
+msgid "Turn on by itself in its season"
+msgstr "Attiva da sola nella sua stagione"
+
+msgid "Suggest a decoration once a season"
+msgstr "Proponi una decorazione una volta a stagione"
+
+msgid "Moving decorations"
+msgstr "Decorazioni in movimento"
+
+msgid "Animations are turned off in the system, so nothing moves."
+msgstr "Le animazioni sono disattivate nel sistema, quindi non si muove nulla."
+
+msgid "They stand still during a game, recording, playback and editing, and when you work in another window."
+msgstr "Restano ferme durante un gioco, la registrazione, la riproduzione e la modifica, e quando lavori in un’altra finestra."
+
+msgid "Seasons of the year"
+msgstr "Stagioni dell’anno"
+
+msgid "In the south, winter is in the middle of the year. Automatic goes by the country set in the system."
+msgstr "Nel sud l’inverno cade a metà anno. Automatico segue il paese impostato nel sistema."
+
+msgid "North"
+msgstr "Nord"
+
+msgid "South"
+msgstr "Sud"
+
+msgid "Colors of the light look"
+msgstr "Colori dell’aspetto chiaro"
+
+msgid "Colors of the dark look"
+msgstr "Colori dell’aspetto scuro"
+
+msgid "Cards and panels"
+msgstr "Schede e pannelli"
+
+msgid "Shape and icons"
+msgstr "Forma e icone"
+
+msgid "Font"
+msgstr "Carattere"
+
+msgid "Letters that a font does not have come from another one."
+msgstr "Le lettere che mancano a un carattere vengono prese da un altro."
+
+msgid "From the system"
+msgstr "Dal sistema"
+
+msgid "Icons"
+msgstr "Icone"
+
+msgctxt "icons"
+msgid "Normal"
+msgstr "Normali"
+
+msgctxt "icons"
+msgid "Thin"
+msgstr "Sottili"
+
+msgctxt "icons"
+msgid "Bold"
+msgstr "Spesse"
+
+msgctxt "icons"
+msgid "Two-tone"
+msgstr "Bicolore"
+
+msgid "Spacing"
+msgstr "Spaziatura"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr "Compatta"
+
+msgctxt "spacing"
+msgid "Normal"
+msgstr "Normale"
+
+msgctxt "spacing"
+msgid "Roomy"
+msgstr "Ampia"
+
+msgid "Width of the side bar"
+msgstr "Larghezza della barra laterale"
+
+msgid "Thickness of the playback bar"
+msgstr "Spessore della barra di riproduzione"
+
+msgid "Height of the timeline in the editor"
+msgstr "Altezza della timeline nell’editor"
+
+msgid "Rounded corners"
+msgstr "Angoli arrotondati"
+
+msgid "Preview of the look"
+msgstr "Anteprima dell’aspetto"
+
+msgid "This is how your text looks"
+msgstr "Ecco come appare il tuo testo"
+
+msgid "The text is hard to read: its contrast is {}, and it should be at least 4.5."
+msgstr "Il testo si legge male: il contrasto è {} e dovrebbe essere almeno 4,5."
+
+msgid "Fix it"
+msgstr "Correggi"
+
+msgid "Fix the contrast of the text"
+msgstr "Correggi il contrasto del testo"
+
+msgid "Light or dark"
+msgstr "Chiaro o scuro"
+
+msgctxt "look"
+msgid "Dark"
+msgstr "Scuro"
+
+msgctxt "look"
+msgid "Light"
+msgstr "Chiaro"
+
+msgid "As in the system"
+msgstr "Come nel sistema"
+
+msgid "Colors"
+msgstr "Colori"
+
+msgid "It looks like the red that means recording and deleting."
+msgstr "Somiglia al rosso che indica registrazione ed eliminazione."
+
+msgid "Buttons, sliders and what is chosen."
+msgstr "Pulsanti, cursori e ciò che è selezionato."
+
+msgid "Text size"
+msgstr "Dimensione del testo"
+
+msgid "Advanced"
+msgstr "Avanzate"
+
+msgid "Restore the default look"
+msgstr "Ripristina l’aspetto predefinito"
+
+msgid "If a look ever becomes unreadable, press Ctrl+Shift+F12, or choose “Restore the default look” from the icon next to the clock."
+msgstr "Se un aspetto diventa illeggibile, premi Ctrl+Shift+F12 o scegli “Ripristina l’aspetto predefinito” dall’icona accanto all’orologio."
+
+msgid "Appearance"
+msgstr "Aspetto"
+
+msgctxt "palette"
+msgid "Violet"
+msgstr "Viola"
+
+msgctxt "palette"
+msgid "Ocean"
+msgstr "Oceano"
+
+msgctxt "palette"
+msgid "Forest"
+msgstr "Foresta"
+
+msgctxt "palette"
+msgid "Ember"
+msgstr "Brace"
+
+msgctxt "palette"
+msgid "Rose"
+msgstr "Rosa"
+
+msgctxt "palette"
+msgid "Graphite"
+msgstr "Grafite"
+
+msgctxt "palette"
+msgid "Midnight"
+msgstr "Mezzanotte"
+
+msgctxt "palette"
+msgid "High contrast"
+msgstr "Contrasto elevato"
+
+msgid "the file cannot be read ({why})"
+msgstr "impossibile leggere il file ({why})"
+
+msgid "it is too large"
+msgstr "è troppo grande"
+
+msgid "it is not a skin of MedalCraft"
+msgstr "non è una skin di MedalCraft"
+
+msgid "it comes from a newer version of MedalCraft"
+msgstr "proviene da una versione più recente di MedalCraft"
+
+msgid "the skin has no proper name"
+msgstr "la skin non ha un nome valido"
+
+msgid "wrong value: {key}"
+msgstr "valore errato: {key}"
+
+msgid "This file was not imported: {why}."
+msgstr "Questo file non è stato importato: {why}."
+
+msgid "MedalCraft has its default look again."
+msgstr "MedalCraft ha di nuovo l’aspetto predefinito."
+
+msgid "Some values of the look in the settings file are wrong, so the default ones are used: {keys}."
+msgstr "Alcuni valori dell’aspetto nel file delle impostazioni sono errati, quindi si usano quelli predefiniti: {keys}."
+
+msgid "Choose a name of up to 40 characters."
+msgstr "Scegli un nome di massimo 40 caratteri."
+
+msgid "There is a skin with this name already."
+msgstr "Esiste già una skin con questo nome."
+
+msgid "Skin saved: {name}"
+msgstr "Skin salvata: {name}"
+
+msgid "There is no room for more skins. Delete one first."
+msgstr "Non c’è posto per altre skin. Eliminane prima una."
+
+msgid "Skin imported: {name}"
+msgstr "Skin importata: {name}"
+
+msgid "Skin of MedalCraft"
+msgstr "Skin di MedalCraft"
+
+msgid "Skin exported: {name}"
+msgstr "Skin esportata: {name}"
+
+msgid "Background"
+msgstr "Sfondo"

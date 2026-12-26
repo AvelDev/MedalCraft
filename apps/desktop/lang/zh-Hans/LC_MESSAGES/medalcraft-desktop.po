@@ -1839,3 +1839,328 @@ msgstr "更早没有可保存的内容"
 
 msgid "{time} before the nearest marker and 5 s after it"
 msgstr "最近标记之前 {time}到之后 5 秒"
+
+msgid "Delete the skin?"
+msgstr "删除皮肤？"
+
+msgid "Turn on the decoration “{}”?"
+msgstr "开启“{}”装饰？"
+
+msgid "It is light, goes away with the season and does not change your look. More in Settings → Appearance."
+msgstr "装饰很轻，过季后会消失，也不会改变你的外观。更多内容见 设置 → 外观。"
+
+msgid "Turn on"
+msgstr "开启"
+
+msgid "No, thanks"
+msgstr "不用了"
+
+msgid "Write a color like #7C3AED."
+msgstr "请输入类似 #7C3AED 的颜色。"
+
+msgid "As in the palette"
+msgstr "与配色方案相同"
+
+msgid "color code"
+msgstr "颜色代码"
+
+msgid "Hue"
+msgstr "色相"
+
+msgid "Accent color"
+msgstr "强调色"
+
+msgid "Search fonts"
+msgstr "搜索字体"
+
+msgid "Use"
+msgstr "使用"
+
+msgid "Use the skin: {}"
+msgstr "使用皮肤：{}"
+
+msgid "Save the current look here"
+msgstr "将当前外观保存到这里"
+
+msgid "Duplicate"
+msgstr "复制一份"
+
+msgid "Export"
+msgstr "导出"
+
+msgid "My skins"
+msgstr "我的皮肤"
+
+msgid "The whole look under a name. An exported skin is a small file without any names or folders of yours."
+msgstr "用一个名称保存整个外观。导出的皮肤是一个小文件，不包含你的任何名称或文件夹。"
+
+msgid "Name of the skin"
+msgstr "皮肤名称"
+
+msgid "Save the look"
+msgstr "保存外观"
+
+msgid "Import"
+msgstr "导入"
+
+msgid "Import a skin from a file"
+msgstr "从文件导入皮肤"
+
+msgid "Event themes"
+msgstr "节日主题"
+
+msgid "Decoration"
+msgstr "装饰"
+
+msgid "Drawn over your own look, which stays as it is."
+msgstr "绘制在你的外观之上，外观本身保持不变。"
+
+msgctxt "decoration"
+msgid "None"
+msgstr "无"
+
+msgid "Winter"
+msgstr "冬季"
+
+msgid "New Year"
+msgstr "新年"
+
+msgctxt "season"
+msgid "Spring"
+msgstr "春季"
+
+msgid "Summer"
+msgstr "夏季"
+
+msgid "Halloween"
+msgstr "万圣节"
+
+msgid "Turn on by itself in its season"
+msgstr "到季节时自动开启"
+
+msgid "Suggest a decoration once a season"
+msgstr "每个季节建议一次装饰"
+
+msgid "Moving decorations"
+msgstr "动态装饰"
+
+msgid "Animations are turned off in the system, so nothing moves."
+msgstr "系统已关闭动画，因此不会有任何移动。"
+
+msgid "They stand still during a game, recording, playback and editing, and when you work in another window."
+msgstr "在游戏、录制、播放和编辑期间，以及你在其他窗口中操作时，装饰会静止。"
+
+msgid "Seasons of the year"
+msgstr "一年的季节"
+
+msgid "In the south, winter is in the middle of the year. Automatic goes by the country set in the system."
+msgstr "在南半球，冬季在年中。“自动”会依据系统中设置的国家。"
+
+msgid "North"
+msgstr "北半球"
+
+msgid "South"
+msgstr "南半球"
+
+msgid "Colors of the light look"
+msgstr "浅色外观的颜色"
+
+msgid "Colors of the dark look"
+msgstr "深色外观的颜色"
+
+msgid "Cards and panels"
+msgstr "卡片和面板"
+
+msgid "Shape and icons"
+msgstr "形状和图标"
+
+msgid "Font"
+msgstr "字体"
+
+msgid "Letters that a font does not have come from another one."
+msgstr "字体中没有的字符会使用其他字体。"
+
+msgid "From the system"
+msgstr "来自系统"
+
+msgid "Icons"
+msgstr "图标"
+
+msgctxt "icons"
+msgid "Normal"
+msgstr "标准"
+
+msgctxt "icons"
+msgid "Thin"
+msgstr "细"
+
+msgctxt "icons"
+msgid "Bold"
+msgstr "粗"
+
+msgctxt "icons"
+msgid "Two-tone"
+msgstr "双色调"
+
+msgid "Spacing"
+msgstr "间距"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr "紧凑"
+
+msgctxt "spacing"
+msgid "Normal"
+msgstr "标准"
+
+msgctxt "spacing"
+msgid "Roomy"
+msgstr "宽松"
+
+msgid "Width of the side bar"
+msgstr "侧边栏宽度"
+
+msgid "Thickness of the playback bar"
+msgstr "播放条粗细"
+
+msgid "Height of the timeline in the editor"
+msgstr "编辑器时间轴高度"
+
+msgid "Rounded corners"
+msgstr "圆角"
+
+msgid "Preview of the look"
+msgstr "外观预览"
+
+msgid "This is how your text looks"
+msgstr "你的文字看起来是这样"
+
+msgid "The text is hard to read: its contrast is {}, and it should be at least 4.5."
+msgstr "文字难以辨认：对比度为 {}，至少应为 4.5。"
+
+msgid "Fix it"
+msgstr "修复"
+
+msgid "Fix the contrast of the text"
+msgstr "修复文字对比度"
+
+msgid "Light or dark"
+msgstr "浅色或深色"
+
+msgctxt "look"
+msgid "Dark"
+msgstr "深色"
+
+msgctxt "look"
+msgid "Light"
+msgstr "浅色"
+
+msgid "As in the system"
+msgstr "跟随系统"
+
+msgid "Colors"
+msgstr "颜色"
+
+msgid "It looks like the red that means recording and deleting."
+msgstr "它与表示录制和删除的红色相近。"
+
+msgid "Buttons, sliders and what is chosen."
+msgstr "按钮、滑块和选中的内容。"
+
+msgid "Text size"
+msgstr "文字大小"
+
+msgid "Advanced"
+msgstr "高级"
+
+msgid "Restore the default look"
+msgstr "恢复默认外观"
+
+msgid "If a look ever becomes unreadable, press Ctrl+Shift+F12, or choose “Restore the default look” from the icon next to the clock."
+msgstr "如果外观变得无法辨认，请按 Ctrl+Shift+F12，或从时钟旁的图标中选择“恢复默认外观”。"
+
+msgid "Appearance"
+msgstr "外观"
+
+msgctxt "palette"
+msgid "Violet"
+msgstr "紫罗兰"
+
+msgctxt "palette"
+msgid "Ocean"
+msgstr "海洋"
+
+msgctxt "palette"
+msgid "Forest"
+msgstr "森林"
+
+msgctxt "palette"
+msgid "Ember"
+msgstr "余烬"
+
+msgctxt "palette"
+msgid "Rose"
+msgstr "玫瑰"
+
+msgctxt "palette"
+msgid "Graphite"
+msgstr "石墨"
+
+msgctxt "palette"
+msgid "Midnight"
+msgstr "午夜"
+
+msgctxt "palette"
+msgid "High contrast"
+msgstr "高对比度"
+
+msgid "the file cannot be read ({why})"
+msgstr "无法读取文件（{why}）"
+
+msgid "it is too large"
+msgstr "文件太大"
+
+msgid "it is not a skin of MedalCraft"
+msgstr "这不是 MedalCraft 的皮肤"
+
+msgid "it comes from a newer version of MedalCraft"
+msgstr "它来自更新版本的 MedalCraft"
+
+msgid "the skin has no proper name"
+msgstr "皮肤没有有效的名称"
+
+msgid "wrong value: {key}"
+msgstr "错误的值：{key}"
+
+msgid "This file was not imported: {why}."
+msgstr "未导入此文件：{why}。"
+
+msgid "MedalCraft has its default look again."
+msgstr "MedalCraft 已恢复默认外观。"
+
+msgid "Some values of the look in the settings file are wrong, so the default ones are used: {keys}."
+msgstr "设置文件中的部分外观值有误，因此使用默认值：{keys}。"
+
+msgid "Choose a name of up to 40 characters."
+msgstr "请选择不超过 40 个字符的名称。"
+
+msgid "There is a skin with this name already."
+msgstr "已有同名皮肤。"
+
+msgid "Skin saved: {name}"
+msgstr "皮肤已保存：{name}"
+
+msgid "There is no room for more skins. Delete one first."
+msgstr "没有空间保存更多皮肤。请先删除一个。"
+
+msgid "Skin imported: {name}"
+msgstr "皮肤已导入：{name}"
+
+msgid "Skin of MedalCraft"
+msgstr "MedalCraft 皮肤"
+
+msgid "Skin exported: {name}"
+msgstr "皮肤已导出：{name}"
+
+msgid "Background"
+msgstr "背景"

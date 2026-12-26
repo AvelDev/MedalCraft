@@ -2,11 +2,15 @@
 //! the comparison of two versions pixel by pixel. The pictures go where `offscreen` puts them.
 use super::{
     Account, Album, App, AudioLane, CheckItem, ClipItem, ClipRow, Detail, Edit, Fit, Form, Friend,
-    Friends, GameEntry, Gif, Lib, Marks, MenuItem, Mix, MonitorItem, Notice, Player, Question,
-    Report, ReportFile, Share, SpaceRow, TextItem, Toast, VolumeItem, Welcome, demo, games,
+    Friends, GameEntry, Gif, Lib, Marks, MenuItem, Mix, MonitorItem, Notice, Question, Report,
+    ReportFile, Share, SpaceRow, TextItem, Toast, VolumeItem, Welcome, demo, games,
     lang::{self, tr},
     model,
     offscreen::Offscreen,
+};
+use medalcraft_core::{
+    look::{Look, Palette, Skin},
+    season::Event,
 };
 use slint::{ComponentHandle, Image, PhysicalSize, SharedString, platform::Key};
 use std::path::Path;
@@ -47,7 +51,7 @@ fn clip(i: usize) -> ClipItem {
         // One card without a picture
         has_thumbnail: i != 5,
         thumbnail: picture(i),
-        favorite: i % 3 == 0,
+        favorite: i.is_multiple_of(3),
         edited: i == 0,
         draft: i == 3,
         paired: i == 1,
@@ -92,6 +96,29 @@ fn entry(id: &str, text: &str, checked: bool, danger: bool) -> MenuItem {
 
 fn strings(list: &[&str]) -> slint::ModelRc<SharedString> {
     model(list.iter().map(|t| SharedString::from(*t)).collect())
+}
+
+/// The look from the settings file in `MEDALCRAFT_GALLERY_LOOK`, or the usual one.
+fn look() -> Look {
+    let file = std::env::var_os("MEDALCRAFT_GALLERY_LOOK");
+    let mut look = file.map_or_else(Look::default, |f| {
+        let settings = medalcraft_engine::config::load(Path::new(&f)).expect("settings");
+        assert!(
+            settings.look.faults.is_empty(),
+            "{:?}",
+            settings.look.faults
+        );
+        settings.look
+    });
+    let palette = Palette::Ocean;
+    let ocean = Skin {
+        palette,
+        ..Skin::default()
+    };
+    look.keep("Nocna zmiana", ocean);
+    let skin = look.skin.clone();
+    look.keep("Mój ulubiony", skin);
+    look
 }
 
 /// Draws a view when it is one of the wanted ones.
@@ -431,9 +458,28 @@ impl Gallery<'_> {
                 ..MonitorItem::default()
             },
         ]));
+        super::look::show_page(ui, &look(), false);
+        let page = ui.global::<super::Look>();
+        page.on_code(|c| format!("#{:06X}", c.as_argb_encoded() & 0xff_ffff).into());
+        page.set_families(strings(&[
+            "Arial",
+            "Bahnschrift",
+            "Calibri",
+            "Cambria",
+            "Consolas",
+        ]));
+        form.set_section("look".into());
+        self.show("settings-look-top");
+        self.size(2100);
+        self.show("settings-look");
+        page.set_advanced(true);
+        page.set_font(4);
+        page.set_contrast("2.3".into());
+        self.size(3300);
+        self.show("settings-look-advanced");
         self.size(1500);
         for section in [
-            "record", "second", "games", "audio", "keys", "storage", "look", "probe", "help",
+            "record", "second", "games", "audio", "keys", "storage", "app", "probe", "help",
         ] {
             form.set_section(section.into());
             form.set_dirty(section == "record");
@@ -461,7 +507,7 @@ impl Gallery<'_> {
         report.set_shown("".into());
         self.size(800);
         if self.wants("menu-select") {
-            form.set_section("look".into());
+            form.set_section("app".into());
             self.o.press_nothing();
             self.o.click(self.o.width as f32 - 180.0, 220.0);
             self.show("menu-select");
@@ -474,7 +520,7 @@ impl Gallery<'_> {
         let app = ui.global::<App>();
         app.set_online(true);
         app.set_community(true);
-        let mut community = demo::Community::new(ui);
+        let community = demo::Community::new(ui);
         app.set_view("home".into());
         self.show("community-home");
         app.set_view("profile".into());
@@ -565,7 +611,19 @@ impl Gallery<'_> {
         ui.global::<Fit>().set_can_remember(true);
         ui.global::<Fit>().set_limit(2);
         ui.global::<Gif>().set_note("0:03 – 0:08".into());
-        for dialog in ["rename", "albums", "purge", "tray", "fit", "gif"] {
+        ui.global::<super::Look>()
+            .set_proposal(super::look::event_name(Event::Winter).into());
+        self.show("season-offer");
+        ui.global::<super::Look>().set_proposal("".into());
+        for dialog in [
+            "rename",
+            "delete-skin",
+            "albums",
+            "purge",
+            "tray",
+            "fit",
+            "gif",
+        ] {
             if self.wants(&format!("dialog-{dialog}")) {
                 app.set_dialog_text(GAMES[0].into());
                 app.set_dialog(dialog.into());
@@ -600,6 +658,7 @@ fn wave() -> Image {
     Image::from_rgba8(pixels)
 }
 
+/// `MEDALCRAFT_GALLERY_LOOK` = a settings file with a look.
 /// `MEDALCRAFT_GALLERY` = languages, then beginnings of the names: `pl,de library player`.
 #[test]
 fn every_view_can_be_drawn() {
@@ -618,6 +677,7 @@ fn every_view_can_be_drawn() {
             let o = Offscreen::new(1280, 800);
             lang::use_language(&code);
             lang::show();
+            super::look::dress(&o.ui, &look());
             let prefix = format!("{code}-");
             Gallery {
                 o: &o,

@@ -48,6 +48,7 @@ pub fn create() -> Option<Tray> {
     tray.on_toggle_capture(|| with(Gui::toggle_capture));
     tray.on_toggle_recording(|| with(Gui::toggle_recording));
     tray.on_take_screenshot(|| with(|g| g.send(Command::TakeScreenshot)));
+    tray.on_default_look(|| with(Gui::default_look));
     tray.on_finish(|| with(Gui::quit));
     Some(tray)
 }
@@ -67,12 +68,17 @@ pub fn expect_icon(tries: u32) {
 }
 
 #[cfg(windows)]
-fn native(window: &slint::Window) -> Option<isize> {
+pub fn native(window: &slint::Window) -> Option<isize> {
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
     match window.window_handle().window_handle().ok()?.as_raw() {
         RawWindowHandle::Win32(h) => Some(h.hwnd.get()),
         _ => None,
     }
+}
+
+#[cfg(not(windows))]
+pub fn native(_: &slint::Window) -> Option<isize> {
+    None
 }
 
 pub fn to_front(window: &slint::Window) {
@@ -201,6 +207,7 @@ impl Gui {
         // A focused text field would keep its cursor blinking.
         self.ui.invoke_take_focus();
         self.ticker.stop();
+        self.season.stand();
         if let Err(e) = self.ui.hide() {
             tracing::warn!(error = %e, "window not hidden");
         }

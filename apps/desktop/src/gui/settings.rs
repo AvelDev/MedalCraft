@@ -242,6 +242,7 @@ impl Gui {
         f.set_config_path(self.config_path.display().to_string().into());
         f.set_error(SharedString::default());
         f.set_dirty(false);
+        self.load_look();
         self.follow_lengths();
         self.refresh_storage();
     }
@@ -389,7 +390,9 @@ impl Gui {
             overlay: f.get_overlay(),
             overlay_place: f.get_overlay_place(),
         };
-        form::to_settings(&self.settings, &values, &self.microphones)
+        let mut settings = form::to_settings(&self.settings, &values, &self.microphones);
+        settings.look = self.current_look().clone();
+        settings
     }
 
     pub(super) fn form_changed(&self) {
@@ -583,6 +586,7 @@ impl Gui {
             }
             self.autostart_on = entry.enabled();
         }
+        updated.look.faults.clear();
         if let Err(e) = settings_io::save(&self.config_path, &updated) {
             let text = tr!("Not saved: {why}", why = text::translate(&e.to_string()));
             self.ui.global::<Form>().set_error(text.into());

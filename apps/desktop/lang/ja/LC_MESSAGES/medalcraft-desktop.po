@@ -1839,3 +1839,328 @@ msgstr "それより前の場面はありませんでした"
 
 msgid "{time} before the nearest marker and 5 s after it"
 msgstr "最も近いマーカーの {time}前から 5 秒後まで"
+
+msgid "Delete the skin?"
+msgstr "スキンを削除しますか？"
+
+msgid "Turn on the decoration “{}”?"
+msgstr "飾り「{}」をオンにしますか？"
+
+msgid "It is light, goes away with the season and does not change your look. More in Settings → Appearance."
+msgstr "控えめな飾りで、季節が終わると消え、外観の設定は変わりません。詳しくは 設定 → 外観 へ。"
+
+msgid "Turn on"
+msgstr "オンにする"
+
+msgid "No, thanks"
+msgstr "いいえ"
+
+msgid "Write a color like #7C3AED."
+msgstr "#7C3AED のように色を入力してください。"
+
+msgid "As in the palette"
+msgstr "パレットと同じ"
+
+msgid "color code"
+msgstr "カラーコード"
+
+msgid "Hue"
+msgstr "色相"
+
+msgid "Accent color"
+msgstr "アクセントカラー"
+
+msgid "Search fonts"
+msgstr "フォントを検索"
+
+msgid "Use"
+msgstr "使う"
+
+msgid "Use the skin: {}"
+msgstr "スキンを使う: {}"
+
+msgid "Save the current look here"
+msgstr "現在の外観をここに保存"
+
+msgid "Duplicate"
+msgstr "複製"
+
+msgid "Export"
+msgstr "エクスポート"
+
+msgid "My skins"
+msgstr "マイスキン"
+
+msgid "The whole look under a name. An exported skin is a small file without any names or folders of yours."
+msgstr "外観全体に名前を付けて保存します。エクスポートしたスキンは小さなファイルで、あなたの名前やフォルダーは含まれません。"
+
+msgid "Name of the skin"
+msgstr "スキンの名前"
+
+msgid "Save the look"
+msgstr "外観を保存"
+
+msgid "Import"
+msgstr "インポート"
+
+msgid "Import a skin from a file"
+msgstr "ファイルからスキンをインポート"
+
+msgid "Event themes"
+msgstr "季節のテーマ"
+
+msgid "Decoration"
+msgstr "飾り"
+
+msgid "Drawn over your own look, which stays as it is."
+msgstr "今の外観の上に描かれます。外観そのものは変わりません。"
+
+msgctxt "decoration"
+msgid "None"
+msgstr "なし"
+
+msgid "Winter"
+msgstr "冬"
+
+msgid "New Year"
+msgstr "新年"
+
+msgctxt "season"
+msgid "Spring"
+msgstr "春"
+
+msgid "Summer"
+msgstr "夏"
+
+msgid "Halloween"
+msgstr "ハロウィン"
+
+msgid "Turn on by itself in its season"
+msgstr "季節になったら自動でオンにする"
+
+msgid "Suggest a decoration once a season"
+msgstr "季節ごとに一度、飾りを提案する"
+
+msgid "Moving decorations"
+msgstr "動く飾り"
+
+msgid "Animations are turned off in the system, so nothing moves."
+msgstr "システムでアニメーションがオフのため、何も動きません。"
+
+msgid "They stand still during a game, recording, playback and editing, and when you work in another window."
+msgstr "ゲーム、録画、再生、編集の間と、別のウィンドウで作業しているときは止まります。"
+
+msgid "Seasons of the year"
+msgstr "季節"
+
+msgid "In the south, winter is in the middle of the year. Automatic goes by the country set in the system."
+msgstr "南半球では冬が年の半ばにあたります。「自動」はシステムに設定された国に従います。"
+
+msgid "North"
+msgstr "北半球"
+
+msgid "South"
+msgstr "南半球"
+
+msgid "Colors of the light look"
+msgstr "明るい外観の色"
+
+msgid "Colors of the dark look"
+msgstr "暗い外観の色"
+
+msgid "Cards and panels"
+msgstr "カードとパネル"
+
+msgid "Shape and icons"
+msgstr "形とアイコン"
+
+msgid "Font"
+msgstr "フォント"
+
+msgid "Letters that a font does not have come from another one."
+msgstr "フォントにない文字は別のフォントで表示されます。"
+
+msgid "From the system"
+msgstr "システムから選ぶ"
+
+msgid "Icons"
+msgstr "アイコン"
+
+msgctxt "icons"
+msgid "Normal"
+msgstr "標準"
+
+msgctxt "icons"
+msgid "Thin"
+msgstr "細い"
+
+msgctxt "icons"
+msgid "Bold"
+msgstr "太い"
+
+msgctxt "icons"
+msgid "Two-tone"
+msgstr "2トーン"
+
+msgid "Spacing"
+msgstr "間隔"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr "狭い"
+
+msgctxt "spacing"
+msgid "Normal"
+msgstr "標準"
+
+msgctxt "spacing"
+msgid "Roomy"
+msgstr "広い"
+
+msgid "Width of the side bar"
+msgstr "サイドバーの幅"
+
+msgid "Thickness of the playback bar"
+msgstr "再生バーの太さ"
+
+msgid "Height of the timeline in the editor"
+msgstr "エディターのタイムラインの高さ"
+
+msgid "Rounded corners"
+msgstr "角の丸み"
+
+msgid "Preview of the look"
+msgstr "外観のプレビュー"
+
+msgid "This is how your text looks"
+msgstr "文字はこのように表示されます"
+
+msgid "The text is hard to read: its contrast is {}, and it should be at least 4.5."
+msgstr "文字が読みにくくなっています。コントラストは {} です。4.5 以上が必要です。"
+
+msgid "Fix it"
+msgstr "修正"
+
+msgid "Fix the contrast of the text"
+msgstr "文字のコントラストを修正"
+
+msgid "Light or dark"
+msgstr "明るさ"
+
+msgctxt "look"
+msgid "Dark"
+msgstr "ダーク"
+
+msgctxt "look"
+msgid "Light"
+msgstr "ライト"
+
+msgid "As in the system"
+msgstr "システムに合わせる"
+
+msgid "Colors"
+msgstr "色"
+
+msgid "It looks like the red that means recording and deleting."
+msgstr "録画と削除を表す赤に似ています。"
+
+msgid "Buttons, sliders and what is chosen."
+msgstr "ボタン、スライダー、選択中の項目の色です。"
+
+msgid "Text size"
+msgstr "文字の大きさ"
+
+msgid "Advanced"
+msgstr "詳細設定"
+
+msgid "Restore the default look"
+msgstr "既定の外観に戻す"
+
+msgid "If a look ever becomes unreadable, press Ctrl+Shift+F12, or choose “Restore the default look” from the icon next to the clock."
+msgstr "外観が読めなくなったら、Ctrl+Shift+F12 を押すか、時計の横のアイコンから「既定の外観に戻す」を選んでください。"
+
+msgid "Appearance"
+msgstr "外観"
+
+msgctxt "palette"
+msgid "Violet"
+msgstr "バイオレット"
+
+msgctxt "palette"
+msgid "Ocean"
+msgstr "オーシャン"
+
+msgctxt "palette"
+msgid "Forest"
+msgstr "フォレスト"
+
+msgctxt "palette"
+msgid "Ember"
+msgstr "残り火"
+
+msgctxt "palette"
+msgid "Rose"
+msgstr "ローズ"
+
+msgctxt "palette"
+msgid "Graphite"
+msgstr "グラファイト"
+
+msgctxt "palette"
+msgid "Midnight"
+msgstr "ミッドナイト"
+
+msgctxt "palette"
+msgid "High contrast"
+msgstr "ハイコントラスト"
+
+msgid "the file cannot be read ({why})"
+msgstr "ファイルを読み込めません ({why})"
+
+msgid "it is too large"
+msgstr "サイズが大きすぎます"
+
+msgid "it is not a skin of MedalCraft"
+msgstr "MedalCraft のスキンではありません"
+
+msgid "it comes from a newer version of MedalCraft"
+msgstr "新しいバージョンの MedalCraft で作られています"
+
+msgid "the skin has no proper name"
+msgstr "スキンに正しい名前がありません"
+
+msgid "wrong value: {key}"
+msgstr "値が正しくありません: {key}"
+
+msgid "This file was not imported: {why}."
+msgstr "このファイルはインポートされませんでした: {why}"
+
+msgid "MedalCraft has its default look again."
+msgstr "MedalCraft を既定の外観に戻しました。"
+
+msgid "Some values of the look in the settings file are wrong, so the default ones are used: {keys}."
+msgstr "設定ファイルの外観の値に誤りがあるため、既定値を使います: {keys}"
+
+msgid "Choose a name of up to 40 characters."
+msgstr "40 文字以内の名前を付けてください。"
+
+msgid "There is a skin with this name already."
+msgstr "この名前のスキンはすでにあります。"
+
+msgid "Skin saved: {name}"
+msgstr "スキンを保存しました: {name}"
+
+msgid "There is no room for more skins. Delete one first."
+msgstr "これ以上スキンを保存できません。先にどれかを削除してください。"
+
+msgid "Skin imported: {name}"
+msgstr "スキンをインポートしました: {name}"
+
+msgid "Skin of MedalCraft"
+msgstr "MedalCraft のスキン"
+
+msgid "Skin exported: {name}"
+msgstr "スキンをエクスポートしました: {name}"
+
+msgid "Background"
+msgstr "背景"

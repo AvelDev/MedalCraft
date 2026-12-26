@@ -121,3 +121,30 @@ overlay = true               # short messages above the game, left out of record
 overlay_place = "top-right"  # "top-left" | "top" | "top-right" | "bottom-left" | "bottom" | "bottom-right"
 # ar | bg | de | el | en | es | fil | fr | id | it | ja | ko | nl | pl | pt-BR | ro | ru | th | tr | vi | zh-Hans | zh-Hant
 language = "en"              # of the window, the tray, the overlay and the notifications; anything unknown = English
+
+# How the window looks. A wrong value here gives only its own default, and the application says so.
+# Way back from a look that cannot be read: Ctrl+Shift+F12, the menu of the tray icon, or
+# starting with --default-look.
+[look]
+# mode = "dark"              # "dark" | "light" | "system"
+# palette = "violet"         # violet | ocean | forest | ember | rose | graphite | midnight | contrast
+# accent = "#6d28d9"         # without the colours below they come from the palette
+# dark_background, dark_panel, dark_text, light_background, light_panel, light_text = "#rrggbb"
+# font = "inter"             # inter | atkinson | nunito | mono | "system:Name of a font"
+# icons = "line"             # line | thin | bold | duotone
+# density = "normal"         # compact | normal | roomy
+# text_size = 100            # 90-140 %
+# side_bar = 72              # 56-104 px
+# playback_bar = 4           # 2-12 px
+# timeline = 100             # 80-160 %
+# rounding = 100             # 0-200 %
+# event = "winter"           # winter | new-year | spring | summer | halloween; without it no decoration
+# event_for_season = false   # it goes away with its season
+# events_by_themselves = false  # turned on in their seasons without asking
+# events_offered = true      # proposed once a season
+# events_move = true
+# hemisphere = "auto"        # auto (the country set in the system) | north | south
+# Saved skins, with a name and any of the values above up to "rounding":
+# [[look.skins]]
+# name = "Night"
+# palette = "midnight"

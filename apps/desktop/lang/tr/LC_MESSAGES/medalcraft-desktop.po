@@ -1844,3 +1844,328 @@ msgstr "Öncesinde kaydedilecek bir şey yoktu"
 
 msgid "{time} before the nearest marker and 5 s after it"
 msgstr "En yakın işaretten önce {time}, sonra 5 sn"
+
+msgid "Delete the skin?"
+msgstr "Tema silinsin mi?"
+
+msgid "Turn on the decoration “{}”?"
+msgstr "“{}” süslemesi açılsın mı?"
+
+msgid "It is light, goes away with the season and does not change your look. More in Settings → Appearance."
+msgstr "Göze batmaz, mevsimle birlikte gider ve görünümünüzü değiştirmez. Daha fazlası: Ayarlar → Görünüm."
+
+msgid "Turn on"
+msgstr "Aç"
+
+msgid "No, thanks"
+msgstr "Hayır, teşekkürler"
+
+msgid "Write a color like #7C3AED."
+msgstr "#7C3AED gibi bir renk yazın."
+
+msgid "As in the palette"
+msgstr "Paletteki gibi"
+
+msgid "color code"
+msgstr "renk kodu"
+
+msgid "Hue"
+msgstr "Renk tonu"
+
+msgid "Accent color"
+msgstr "Vurgu rengi"
+
+msgid "Search fonts"
+msgstr "Yazı tipi ara"
+
+msgid "Use"
+msgstr "Kullan"
+
+msgid "Use the skin: {}"
+msgstr "Temayı kullan: {}"
+
+msgid "Save the current look here"
+msgstr "Şu anki görünümü buraya kaydet"
+
+msgid "Duplicate"
+msgstr "Çoğalt"
+
+msgid "Export"
+msgstr "Dışa aktar"
+
+msgid "My skins"
+msgstr "Temalarım"
+
+msgid "The whole look under a name. An exported skin is a small file without any names or folders of yours."
+msgstr "Tüm görünüm tek bir adla. Dışa aktarılan tema, size ait ad veya klasör içermeyen küçük bir dosyadır."
+
+msgid "Name of the skin"
+msgstr "Temanın adı"
+
+msgid "Save the look"
+msgstr "Görünümü kaydet"
+
+msgid "Import"
+msgstr "İçe aktar"
+
+msgid "Import a skin from a file"
+msgstr "Dosyadan tema içe aktar"
+
+msgid "Event themes"
+msgstr "Özel gün temaları"
+
+msgid "Decoration"
+msgstr "Süsleme"
+
+msgid "Drawn over your own look, which stays as it is."
+msgstr "Kendi görünümünüzün üzerine çizilir; görünümünüz olduğu gibi kalır."
+
+msgctxt "decoration"
+msgid "None"
+msgstr "Yok"
+
+msgid "Winter"
+msgstr "Kış"
+
+msgid "New Year"
+msgstr "Yeni Yıl"
+
+msgctxt "season"
+msgid "Spring"
+msgstr "İlkbahar"
+
+msgid "Summer"
+msgstr "Yaz"
+
+msgid "Halloween"
+msgstr "Cadılar Bayramı"
+
+msgid "Turn on by itself in its season"
+msgstr "Mevsiminde kendiliğinden aç"
+
+msgid "Suggest a decoration once a season"
+msgstr "Her mevsim bir kez süsleme öner"
+
+msgid "Moving decorations"
+msgstr "Hareketli süslemeler"
+
+msgid "Animations are turned off in the system, so nothing moves."
+msgstr "Sistemde animasyonlar kapalı, bu yüzden hiçbir şey hareket etmez."
+
+msgid "They stand still during a game, recording, playback and editing, and when you work in another window."
+msgstr "Oyun, kayıt, oynatma ve düzenleme sırasında ve başka bir pencerede çalışırken dururlar."
+
+msgid "Seasons of the year"
+msgstr "Mevsimler"
+
+msgid "In the south, winter is in the middle of the year. Automatic goes by the country set in the system."
+msgstr "Güneyde kış yılın ortasındadır. Otomatik seçenek, sistemde ayarlı ülkeye göre çalışır."
+
+msgid "North"
+msgstr "Kuzey"
+
+msgid "South"
+msgstr "Güney"
+
+msgid "Colors of the light look"
+msgstr "Açık görünümün renkleri"
+
+msgid "Colors of the dark look"
+msgstr "Koyu görünümün renkleri"
+
+msgid "Cards and panels"
+msgstr "Kartlar ve paneller"
+
+msgid "Shape and icons"
+msgstr "Biçim ve simgeler"
+
+msgid "Font"
+msgstr "Yazı tipi"
+
+msgid "Letters that a font does not have come from another one."
+msgstr "Bir yazı tipinde olmayan harfler başka birinden alınır."
+
+msgid "From the system"
+msgstr "Sistemden"
+
+msgid "Icons"
+msgstr "Simgeler"
+
+msgctxt "icons"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "icons"
+msgid "Thin"
+msgstr "İnce"
+
+msgctxt "icons"
+msgid "Bold"
+msgstr "Kalın"
+
+msgctxt "icons"
+msgid "Two-tone"
+msgstr "İki tonlu"
+
+msgid "Spacing"
+msgstr "Aralıklar"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr "Dar"
+
+msgctxt "spacing"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "spacing"
+msgid "Roomy"
+msgstr "Geniş"
+
+msgid "Width of the side bar"
+msgstr "Kenar çubuğunun genişliği"
+
+msgid "Thickness of the playback bar"
+msgstr "Oynatma çubuğunun kalınlığı"
+
+msgid "Height of the timeline in the editor"
+msgstr "Düzenleyicideki zaman çizelgesinin yüksekliği"
+
+msgid "Rounded corners"
+msgstr "Yuvarlatılmış köşeler"
+
+msgid "Preview of the look"
+msgstr "Görünümün önizlemesi"
+
+msgid "This is how your text looks"
+msgstr "Metniniz böyle görünür"
+
+msgid "The text is hard to read: its contrast is {}, and it should be at least 4.5."
+msgstr "Metin zor okunuyor: kontrastı {}, en az 4,5 olmalı."
+
+msgid "Fix it"
+msgstr "Düzelt"
+
+msgid "Fix the contrast of the text"
+msgstr "Metnin kontrastını düzelt"
+
+msgid "Light or dark"
+msgstr "Açık veya koyu"
+
+msgctxt "look"
+msgid "Dark"
+msgstr "Koyu"
+
+msgctxt "look"
+msgid "Light"
+msgstr "Açık"
+
+msgid "As in the system"
+msgstr "Sistemdeki gibi"
+
+msgid "Colors"
+msgstr "Renkler"
+
+msgid "It looks like the red that means recording and deleting."
+msgstr "Kayıt ve silme anlamına gelen kırmızıya benziyor."
+
+msgid "Buttons, sliders and what is chosen."
+msgstr "Düğmeler, kaydırıcılar ve seçili olanlar."
+
+msgid "Text size"
+msgstr "Metin boyutu"
+
+msgid "Advanced"
+msgstr "Gelişmiş"
+
+msgid "Restore the default look"
+msgstr "Varsayılan görünümü geri yükle"
+
+msgid "If a look ever becomes unreadable, press Ctrl+Shift+F12, or choose “Restore the default look” from the icon next to the clock."
+msgstr "Bir görünüm okunmaz hale gelirse Ctrl+Shift+F12 tuşlarına basın veya saatin yanındaki simgeden “Varsayılan görünümü geri yükle” seçeneğini seçin."
+
+msgid "Appearance"
+msgstr "Görünüm"
+
+msgctxt "palette"
+msgid "Violet"
+msgstr "Menekşe"
+
+msgctxt "palette"
+msgid "Ocean"
+msgstr "Okyanus"
+
+msgctxt "palette"
+msgid "Forest"
+msgstr "Orman"
+
+msgctxt "palette"
+msgid "Ember"
+msgstr "Kor"
+
+msgctxt "palette"
+msgid "Rose"
+msgstr "Gül"
+
+msgctxt "palette"
+msgid "Graphite"
+msgstr "Grafit"
+
+msgctxt "palette"
+msgid "Midnight"
+msgstr "Gece yarısı"
+
+msgctxt "palette"
+msgid "High contrast"
+msgstr "Yüksek kontrast"
+
+msgid "the file cannot be read ({why})"
+msgstr "dosya okunamıyor ({why})"
+
+msgid "it is too large"
+msgstr "çok büyük"
+
+msgid "it is not a skin of MedalCraft"
+msgstr "bir MedalCraft teması değil"
+
+msgid "it comes from a newer version of MedalCraft"
+msgstr "MedalCraft’ın daha yeni bir sürümünden geliyor"
+
+msgid "the skin has no proper name"
+msgstr "temanın geçerli bir adı yok"
+
+msgid "wrong value: {key}"
+msgstr "yanlış değer: {key}"
+
+msgid "This file was not imported: {why}."
+msgstr "Bu dosya içe aktarılmadı: {why}."
+
+msgid "MedalCraft has its default look again."
+msgstr "MedalCraft yeniden varsayılan görünümünde."
+
+msgid "Some values of the look in the settings file are wrong, so the default ones are used: {keys}."
+msgstr "Ayar dosyasındaki bazı görünüm değerleri yanlış, bu yüzden varsayılanlar kullanılıyor: {keys}."
+
+msgid "Choose a name of up to 40 characters."
+msgstr "En fazla 40 karakterlik bir ad seçin."
+
+msgid "There is a skin with this name already."
+msgstr "Bu adda bir tema zaten var."
+
+msgid "Skin saved: {name}"
+msgstr "Tema kaydedildi: {name}"
+
+msgid "There is no room for more skins. Delete one first."
+msgstr "Başka temaya yer yok. Önce birini silin."
+
+msgid "Skin imported: {name}"
+msgstr "Tema içe aktarıldı: {name}"
+
+msgid "Skin of MedalCraft"
+msgstr "MedalCraft teması"
+
+msgid "Skin exported: {name}"
+msgstr "Tema dışa aktarıldı: {name}"
+
+msgid "Background"
+msgstr "Arka plan"

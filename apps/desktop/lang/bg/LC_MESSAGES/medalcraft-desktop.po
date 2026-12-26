@@ -1844,3 +1844,328 @@ msgstr "Преди това нямаше какво да се запази"
 
 msgid "{time} before the nearest marker and 5 s after it"
 msgstr "{time} преди най-близкия маркер и 5 с след него"
+
+msgid "Delete the skin?"
+msgstr "Изтриване на темата?"
+
+msgid "Turn on the decoration “{}”?"
+msgstr "Включване на украсата „{}“?"
+
+msgid "It is light, goes away with the season and does not change your look. More in Settings → Appearance."
+msgstr "Ненатрапчива е, изчезва със сезона и не променя вашия облик. Още в Настройки → Облик."
+
+msgid "Turn on"
+msgstr "Включване"
+
+msgid "No, thanks"
+msgstr "Не, благодаря"
+
+msgid "Write a color like #7C3AED."
+msgstr "Въведете цвят като #7C3AED."
+
+msgid "As in the palette"
+msgstr "Както в палитрата"
+
+msgid "color code"
+msgstr "код на цвета"
+
+msgid "Hue"
+msgstr "Нюанс"
+
+msgid "Accent color"
+msgstr "Акцентен цвят"
+
+msgid "Search fonts"
+msgstr "Търсене на шрифт"
+
+msgid "Use"
+msgstr "Използване"
+
+msgid "Use the skin: {}"
+msgstr "Използване на темата: {}"
+
+msgid "Save the current look here"
+msgstr "Запазване на текущия облик тук"
+
+msgid "Duplicate"
+msgstr "Дублиране"
+
+msgid "Export"
+msgstr "Експортиране"
+
+msgid "My skins"
+msgstr "Моите теми"
+
+msgid "The whole look under a name. An exported skin is a small file without any names or folders of yours."
+msgstr "Целият облик под едно име. Експортираната тема е малък файл без ваши имена и папки."
+
+msgid "Name of the skin"
+msgstr "Име на темата"
+
+msgid "Save the look"
+msgstr "Запазване на облика"
+
+msgid "Import"
+msgstr "Импортиране"
+
+msgid "Import a skin from a file"
+msgstr "Импортиране на тема от файл"
+
+msgid "Event themes"
+msgstr "Сезонни теми"
+
+msgid "Decoration"
+msgstr "Украса"
+
+msgid "Drawn over your own look, which stays as it is."
+msgstr "Рисува се върху вашия облик, който остава същият."
+
+msgctxt "decoration"
+msgid "None"
+msgstr "Няма"
+
+msgid "Winter"
+msgstr "Зима"
+
+msgid "New Year"
+msgstr "Нова година"
+
+msgctxt "season"
+msgid "Spring"
+msgstr "Пролет"
+
+msgid "Summer"
+msgstr "Лято"
+
+msgid "Halloween"
+msgstr "Хелоуин"
+
+msgid "Turn on by itself in its season"
+msgstr "Автоматично включване в сезона"
+
+msgid "Suggest a decoration once a season"
+msgstr "Предлагане на украса веднъж на сезон"
+
+msgid "Moving decorations"
+msgstr "Движеща се украса"
+
+msgid "Animations are turned off in the system, so nothing moves."
+msgstr "Анимациите са изключени в системата, затова нищо не се движи."
+
+msgid "They stand still during a game, recording, playback and editing, and when you work in another window."
+msgstr "Спира по време на игра, запис, възпроизвеждане и редактиране, както и когато работите в друг прозорец."
+
+msgid "Seasons of the year"
+msgstr "Годишни времена"
+
+msgid "In the south, winter is in the middle of the year. Automatic goes by the country set in the system."
+msgstr "На юг зимата е в средата на годината. Автоматичният режим следва държавата, зададена в системата."
+
+msgid "North"
+msgstr "Север"
+
+msgid "South"
+msgstr "Юг"
+
+msgid "Colors of the light look"
+msgstr "Цветове на светлия облик"
+
+msgid "Colors of the dark look"
+msgstr "Цветове на тъмния облик"
+
+msgid "Cards and panels"
+msgstr "Карти и панели"
+
+msgid "Shape and icons"
+msgstr "Форма и икони"
+
+msgid "Font"
+msgstr "Шрифт"
+
+msgid "Letters that a font does not have come from another one."
+msgstr "Знаците, които липсват в даден шрифт, идват от друг."
+
+msgid "From the system"
+msgstr "От системата"
+
+msgid "Icons"
+msgstr "Икони"
+
+msgctxt "icons"
+msgid "Normal"
+msgstr "Обикновени"
+
+msgctxt "icons"
+msgid "Thin"
+msgstr "Тънки"
+
+msgctxt "icons"
+msgid "Bold"
+msgstr "Дебели"
+
+msgctxt "icons"
+msgid "Two-tone"
+msgstr "Двуцветни"
+
+msgid "Spacing"
+msgstr "Разстояния"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr "Малки"
+
+msgctxt "spacing"
+msgid "Normal"
+msgstr "Обикновени"
+
+msgctxt "spacing"
+msgid "Roomy"
+msgstr "Големи"
+
+msgid "Width of the side bar"
+msgstr "Ширина на страничната лента"
+
+msgid "Thickness of the playback bar"
+msgstr "Дебелина на лентата за възпроизвеждане"
+
+msgid "Height of the timeline in the editor"
+msgstr "Височина на времевата линия в редактора"
+
+msgid "Rounded corners"
+msgstr "Заоблени ъгли"
+
+msgid "Preview of the look"
+msgstr "Преглед на облика"
+
+msgid "This is how your text looks"
+msgstr "Така изглежда вашият текст"
+
+msgid "The text is hard to read: its contrast is {}, and it should be at least 4.5."
+msgstr "Текстът се чете трудно: контрастът е {}, а трябва да е поне 4,5."
+
+msgid "Fix it"
+msgstr "Поправяне"
+
+msgid "Fix the contrast of the text"
+msgstr "Поправяне на контраста на текста"
+
+msgid "Light or dark"
+msgstr "Светъл или тъмен"
+
+msgctxt "look"
+msgid "Dark"
+msgstr "Тъмен"
+
+msgctxt "look"
+msgid "Light"
+msgstr "Светъл"
+
+msgid "As in the system"
+msgstr "Както в системата"
+
+msgid "Colors"
+msgstr "Цветове"
+
+msgid "It looks like the red that means recording and deleting."
+msgstr "Прилича на червеното, което означава запис и изтриване."
+
+msgid "Buttons, sliders and what is chosen."
+msgstr "Бутони, плъзгачи и избраното."
+
+msgid "Text size"
+msgstr "Размер на текста"
+
+msgid "Advanced"
+msgstr "Разширени"
+
+msgid "Restore the default look"
+msgstr "Връщане на облика по подразбиране"
+
+msgid "If a look ever becomes unreadable, press Ctrl+Shift+F12, or choose “Restore the default look” from the icon next to the clock."
+msgstr "Ако обликът стане нечетлив, натиснете Ctrl+Shift+F12 или изберете „Връщане на облика по подразбиране“ от иконата до часовника."
+
+msgid "Appearance"
+msgstr "Облик"
+
+msgctxt "palette"
+msgid "Violet"
+msgstr "Виолетово"
+
+msgctxt "palette"
+msgid "Ocean"
+msgstr "Океан"
+
+msgctxt "palette"
+msgid "Forest"
+msgstr "Гора"
+
+msgctxt "palette"
+msgid "Ember"
+msgstr "Жар"
+
+msgctxt "palette"
+msgid "Rose"
+msgstr "Розово"
+
+msgctxt "palette"
+msgid "Graphite"
+msgstr "Графит"
+
+msgctxt "palette"
+msgid "Midnight"
+msgstr "Полунощ"
+
+msgctxt "palette"
+msgid "High contrast"
+msgstr "Висок контраст"
+
+msgid "the file cannot be read ({why})"
+msgstr "файлът не може да бъде прочетен ({why})"
+
+msgid "it is too large"
+msgstr "твърде голям е"
+
+msgid "it is not a skin of MedalCraft"
+msgstr "не е тема на MedalCraft"
+
+msgid "it comes from a newer version of MedalCraft"
+msgstr "от по-нова версия на MedalCraft е"
+
+msgid "the skin has no proper name"
+msgstr "темата няма валидно име"
+
+msgid "wrong value: {key}"
+msgstr "грешна стойност: {key}"
+
+msgid "This file was not imported: {why}."
+msgstr "Този файл не беше импортиран: {why}."
+
+msgid "MedalCraft has its default look again."
+msgstr "MedalCraft отново е с облика по подразбиране."
+
+msgid "Some values of the look in the settings file are wrong, so the default ones are used: {keys}."
+msgstr "Някои стойности за облика във файла с настройки са грешни, затова се използват тези по подразбиране: {keys}."
+
+msgid "Choose a name of up to 40 characters."
+msgstr "Изберете име до 40 знака."
+
+msgid "There is a skin with this name already."
+msgstr "Вече има тема с това име."
+
+msgid "Skin saved: {name}"
+msgstr "Темата е запазена: {name}"
+
+msgid "There is no room for more skins. Delete one first."
+msgstr "Няма място за още теми. Първо изтрийте някоя."
+
+msgid "Skin imported: {name}"
+msgstr "Темата е импортирана: {name}"
+
+msgid "Skin of MedalCraft"
+msgstr "Тема на MedalCraft"
+
+msgid "Skin exported: {name}"
+msgstr "Темата е експортирана: {name}"
+
+msgid "Background"
+msgstr "Фон"

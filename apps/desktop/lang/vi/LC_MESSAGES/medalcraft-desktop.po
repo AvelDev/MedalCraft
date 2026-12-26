@@ -1839,3 +1839,328 @@ msgstr "Trước đó không có gì để lưu"
 
 msgid "{time} before the nearest marker and 5 s after it"
 msgstr "{time} trước đánh dấu gần nhất và 5 giây sau đó"
+
+msgid "Delete the skin?"
+msgstr "Xóa giao diện?"
+
+msgid "Turn on the decoration “{}”?"
+msgstr "Bật trang trí “{}”?"
+
+msgid "It is light, goes away with the season and does not change your look. More in Settings → Appearance."
+msgstr "Trang trí nhẹ nhàng, tự hết khi qua mùa và không đổi giao diện của bạn. Xem thêm trong Cài đặt → Giao diện."
+
+msgid "Turn on"
+msgstr "Bật"
+
+msgid "No, thanks"
+msgstr "Không, cảm ơn"
+
+msgid "Write a color like #7C3AED."
+msgstr "Nhập màu dạng #7C3AED."
+
+msgid "As in the palette"
+msgstr "Như trong bảng màu"
+
+msgid "color code"
+msgstr "mã màu"
+
+msgid "Hue"
+msgstr "Sắc độ"
+
+msgid "Accent color"
+msgstr "Màu nhấn"
+
+msgid "Search fonts"
+msgstr "Tìm phông chữ"
+
+msgid "Use"
+msgstr "Dùng"
+
+msgid "Use the skin: {}"
+msgstr "Dùng giao diện: {}"
+
+msgid "Save the current look here"
+msgstr "Lưu giao diện hiện tại vào đây"
+
+msgid "Duplicate"
+msgstr "Nhân bản"
+
+msgid "Export"
+msgstr "Xuất"
+
+msgid "My skins"
+msgstr "Giao diện của tôi"
+
+msgid "The whole look under a name. An exported skin is a small file without any names or folders of yours."
+msgstr "Toàn bộ giao diện dưới một tên. Giao diện đã xuất là một tệp nhỏ, không chứa tên hay thư mục nào của bạn."
+
+msgid "Name of the skin"
+msgstr "Tên giao diện"
+
+msgid "Save the look"
+msgstr "Lưu giao diện"
+
+msgid "Import"
+msgstr "Nhập"
+
+msgid "Import a skin from a file"
+msgstr "Nhập giao diện từ tệp"
+
+msgid "Event themes"
+msgstr "Chủ đề theo dịp"
+
+msgid "Decoration"
+msgstr "Trang trí"
+
+msgid "Drawn over your own look, which stays as it is."
+msgstr "Vẽ chồng lên giao diện của bạn, còn giao diện vẫn giữ nguyên."
+
+msgctxt "decoration"
+msgid "None"
+msgstr "Không có"
+
+msgid "Winter"
+msgstr "Mùa đông"
+
+msgid "New Year"
+msgstr "Năm mới"
+
+msgctxt "season"
+msgid "Spring"
+msgstr "Mùa xuân"
+
+msgid "Summer"
+msgstr "Mùa hè"
+
+msgid "Halloween"
+msgstr "Halloween"
+
+msgid "Turn on by itself in its season"
+msgstr "Tự bật khi đến mùa"
+
+msgid "Suggest a decoration once a season"
+msgstr "Gợi ý trang trí mỗi mùa một lần"
+
+msgid "Moving decorations"
+msgstr "Trang trí chuyển động"
+
+msgid "Animations are turned off in the system, so nothing moves."
+msgstr "Hiệu ứng động đang tắt trong hệ thống nên không có gì chuyển động."
+
+msgid "They stand still during a game, recording, playback and editing, and when you work in another window."
+msgstr "Chúng đứng yên khi chơi game, ghi hình, phát lại, chỉnh sửa và khi bạn làm việc ở cửa sổ khác."
+
+msgid "Seasons of the year"
+msgstr "Các mùa trong năm"
+
+msgid "In the south, winter is in the middle of the year. Automatic goes by the country set in the system."
+msgstr "Ở phía nam, mùa đông rơi vào giữa năm. Chế độ tự động dựa theo quốc gia đặt trong hệ thống."
+
+msgid "North"
+msgstr "Bắc bán cầu"
+
+msgid "South"
+msgstr "Nam bán cầu"
+
+msgid "Colors of the light look"
+msgstr "Màu của giao diện sáng"
+
+msgid "Colors of the dark look"
+msgstr "Màu của giao diện tối"
+
+msgid "Cards and panels"
+msgstr "Thẻ và bảng"
+
+msgid "Shape and icons"
+msgstr "Hình dạng và biểu tượng"
+
+msgid "Font"
+msgstr "Phông chữ"
+
+msgid "Letters that a font does not have come from another one."
+msgstr "Chữ mà phông không có sẽ lấy từ phông khác."
+
+msgid "From the system"
+msgstr "Từ hệ thống"
+
+msgid "Icons"
+msgstr "Biểu tượng"
+
+msgctxt "icons"
+msgid "Normal"
+msgstr "Thường"
+
+msgctxt "icons"
+msgid "Thin"
+msgstr "Mảnh"
+
+msgctxt "icons"
+msgid "Bold"
+msgstr "Đậm"
+
+msgctxt "icons"
+msgid "Two-tone"
+msgstr "Hai tông màu"
+
+msgid "Spacing"
+msgstr "Khoảng cách"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr "Gọn"
+
+msgctxt "spacing"
+msgid "Normal"
+msgstr "Thường"
+
+msgctxt "spacing"
+msgid "Roomy"
+msgstr "Thoáng"
+
+msgid "Width of the side bar"
+msgstr "Chiều rộng thanh bên"
+
+msgid "Thickness of the playback bar"
+msgstr "Độ dày thanh phát"
+
+msgid "Height of the timeline in the editor"
+msgstr "Chiều cao dòng thời gian trong trình chỉnh sửa"
+
+msgid "Rounded corners"
+msgstr "Bo góc"
+
+msgid "Preview of the look"
+msgstr "Xem trước giao diện"
+
+msgid "This is how your text looks"
+msgstr "Chữ của bạn trông như thế này"
+
+msgid "The text is hard to read: its contrast is {}, and it should be at least 4.5."
+msgstr "Chữ khó đọc: độ tương phản là {}, nên đạt ít nhất 4,5."
+
+msgid "Fix it"
+msgstr "Sửa"
+
+msgid "Fix the contrast of the text"
+msgstr "Sửa độ tương phản của chữ"
+
+msgid "Light or dark"
+msgstr "Sáng hay tối"
+
+msgctxt "look"
+msgid "Dark"
+msgstr "Tối"
+
+msgctxt "look"
+msgid "Light"
+msgstr "Sáng"
+
+msgid "As in the system"
+msgstr "Như hệ thống"
+
+msgid "Colors"
+msgstr "Màu sắc"
+
+msgid "It looks like the red that means recording and deleting."
+msgstr "Màu này giống màu đỏ dùng cho ghi hình và xóa."
+
+msgid "Buttons, sliders and what is chosen."
+msgstr "Nút, thanh trượt và mục đang chọn."
+
+msgid "Text size"
+msgstr "Cỡ chữ"
+
+msgid "Advanced"
+msgstr "Nâng cao"
+
+msgid "Restore the default look"
+msgstr "Khôi phục giao diện mặc định"
+
+msgid "If a look ever becomes unreadable, press Ctrl+Shift+F12, or choose “Restore the default look” from the icon next to the clock."
+msgstr "Nếu giao diện trở nên khó đọc, hãy nhấn Ctrl+Shift+F12 hoặc chọn “Khôi phục giao diện mặc định” từ biểu tượng cạnh đồng hồ."
+
+msgid "Appearance"
+msgstr "Giao diện"
+
+msgctxt "palette"
+msgid "Violet"
+msgstr "Tím"
+
+msgctxt "palette"
+msgid "Ocean"
+msgstr "Đại dương"
+
+msgctxt "palette"
+msgid "Forest"
+msgstr "Rừng"
+
+msgctxt "palette"
+msgid "Ember"
+msgstr "Than hồng"
+
+msgctxt "palette"
+msgid "Rose"
+msgstr "Hồng"
+
+msgctxt "palette"
+msgid "Graphite"
+msgstr "Than chì"
+
+msgctxt "palette"
+msgid "Midnight"
+msgstr "Nửa đêm"
+
+msgctxt "palette"
+msgid "High contrast"
+msgstr "Tương phản cao"
+
+msgid "the file cannot be read ({why})"
+msgstr "không đọc được tệp ({why})"
+
+msgid "it is too large"
+msgstr "tệp quá lớn"
+
+msgid "it is not a skin of MedalCraft"
+msgstr "đây không phải giao diện của MedalCraft"
+
+msgid "it comes from a newer version of MedalCraft"
+msgstr "tệp đến từ phiên bản MedalCraft mới hơn"
+
+msgid "the skin has no proper name"
+msgstr "giao diện không có tên hợp lệ"
+
+msgid "wrong value: {key}"
+msgstr "giá trị sai: {key}"
+
+msgid "This file was not imported: {why}."
+msgstr "Tệp này chưa được nhập: {why}."
+
+msgid "MedalCraft has its default look again."
+msgstr "MedalCraft đã trở lại giao diện mặc định."
+
+msgid "Some values of the look in the settings file are wrong, so the default ones are used: {keys}."
+msgstr "Một số giá trị giao diện trong tệp cài đặt bị sai nên dùng giá trị mặc định: {keys}."
+
+msgid "Choose a name of up to 40 characters."
+msgstr "Chọn tên dài tối đa 40 ký tự."
+
+msgid "There is a skin with this name already."
+msgstr "Đã có giao diện mang tên này."
+
+msgid "Skin saved: {name}"
+msgstr "Đã lưu giao diện: {name}"
+
+msgid "There is no room for more skins. Delete one first."
+msgstr "Không còn chỗ cho giao diện mới. Hãy xóa bớt một cái trước."
+
+msgid "Skin imported: {name}"
+msgstr "Đã nhập giao diện: {name}"
+
+msgid "Skin of MedalCraft"
+msgstr "Giao diện MedalCraft"
+
+msgid "Skin exported: {name}"
+msgstr "Đã xuất giao diện: {name}"
+
+msgid "Background"
+msgstr "Nền"

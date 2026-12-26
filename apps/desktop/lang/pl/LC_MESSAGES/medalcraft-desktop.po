@@ -549,8 +549,8 @@ msgstr "Zmień ten fragment"
 msgid "Nobody talked in this recording, so there is no voice chat lane."
 msgstr "W tym nagraniu nikt nie rozmawiał, więc nie ma paska rozmowy."
 
-msgid "Drag the violet handles on the timeline, or place the playhead and use the buttons."
-msgstr "Przeciągnij fioletowe uchwyty na osi czasu albo ustaw głowicę i użyj przycisków."
+msgid "Drag the handles on the timeline, or place the playhead and use the buttons."
+msgstr "Przeciągnij uchwyty na osi czasu albo ustaw głowicę i użyj przycisków."
 
 msgid "Speed"
 msgstr "Prędkość"
@@ -3533,3 +3533,325 @@ msgstr "Zapisano klip: {title}. Ma tylko {time}, bo wcześniej nie było czego z
 
 msgid "There was nothing earlier to save"
 msgstr "Wcześniej nie było czego zapisać"
+
+msgid "Delete the skin?"
+msgstr "Usunąć skórkę?"
+
+msgid "Turn on the decoration “{}”?"
+msgstr "Włączyć dekorację „{}”?"
+
+msgid "It is light, goes away with the season and does not change your look. More in Settings → Appearance."
+msgstr "Jest delikatna, znika razem z sezonem i nie zmienia Twojego wyglądu. Więcej w Ustawienia → Wygląd."
+
+msgid "Turn on"
+msgstr "Włącz"
+
+msgid "No, thanks"
+msgstr "Nie, dziękuję"
+
+msgid "Write a color like #7C3AED."
+msgstr "Wpisz kolor w postaci #7C3AED."
+
+msgid "As in the palette"
+msgstr "Jak w palecie"
+
+msgid "color code"
+msgstr "kod koloru"
+
+msgid "Hue"
+msgstr "Barwa"
+
+msgid "Accent color"
+msgstr "Kolor akcentu"
+
+msgid "Search fonts"
+msgstr "Szukaj fontu"
+
+msgid "Use"
+msgstr "Użyj"
+
+msgid "Use the skin: {}"
+msgstr "Użyj skórki: {}"
+
+msgid "Save the current look here"
+msgstr "Zapisz tu obecny wygląd"
+
+msgid "Duplicate"
+msgstr "Powiel"
+
+msgid "Export"
+msgstr "Eksportuj"
+
+msgid "My skins"
+msgstr "Moje skórki"
+
+msgid "The whole look under a name. An exported skin is a small file without any names or folders of yours."
+msgstr "Cały wygląd pod jedną nazwą. Wyeksportowana skórka to mały plik bez Twoich nazw i folderów."
+
+msgid "Name of the skin"
+msgstr "Nazwa skórki"
+
+msgid "Save the look"
+msgstr "Zapisz wygląd"
+
+msgid "Import"
+msgstr "Importuj"
+
+msgid "Import a skin from a file"
+msgstr "Import skórki z pliku"
+
+msgid "Event themes"
+msgstr "Motywy okolicznościowe"
+
+msgid "Decoration"
+msgstr "Dekoracja"
+
+msgid "Drawn over your own look, which stays as it is."
+msgstr "Rysowana na Twoim wyglądzie, który się nie zmienia."
+
+msgctxt "decoration"
+msgid "None"
+msgstr "Brak"
+
+msgid "Winter"
+msgstr "Zima"
+
+msgid "New Year"
+msgstr "Nowy Rok"
+
+msgctxt "season"
+msgid "Spring"
+msgstr "Wiosna"
+
+msgid "Summer"
+msgstr "Lato"
+
+msgid "Halloween"
+msgstr "Halloween"
+
+msgid "Turn on by itself in its season"
+msgstr "Włączaj samodzielnie w sezonie"
+
+msgid "Suggest a decoration once a season"
+msgstr "Proponuj dekorację raz na sezon"
+
+msgid "Moving decorations"
+msgstr "Ruchome dekoracje"
+
+msgid "Animations are turned off in the system, so nothing moves."
+msgstr "Animacje są wyłączone w systemie, więc nic się nie rusza."
+
+msgid "They stand still during a game, recording, playback and editing, and when you work in another window."
+msgstr "Stoją podczas gry, nagrywania, odtwarzania i edycji oraz gdy pracujesz w innym oknie."
+
+msgid "Seasons of the year"
+msgstr "Pory roku"
+
+msgid "In the south, winter is in the middle of the year. Automatic goes by the country set in the system."
+msgstr "Na południu zima wypada w środku roku. Tryb automatyczny kieruje się krajem ustawionym w systemie."
+
+msgid "North"
+msgstr "Północ"
+
+msgid "South"
+msgstr "Południe"
+
+msgid "Colors of the light look"
+msgstr "Kolory jasnego wyglądu"
+
+msgid "Colors of the dark look"
+msgstr "Kolory ciemnego wyglądu"
+
+msgid "Cards and panels"
+msgstr "Karty i panele"
+
+msgid "Shape and icons"
+msgstr "Kształt i ikony"
+
+msgid "Font"
+msgstr "Font"
+
+msgid "Letters that a font does not have come from another one."
+msgstr "Znaki, których font nie ma, są brane z innego."
+
+msgid "From the system"
+msgstr "Z systemu"
+
+msgid "Icons"
+msgstr "Ikony"
+
+msgctxt "icons"
+msgid "Normal"
+msgstr "Zwykłe"
+
+msgctxt "icons"
+msgid "Thin"
+msgstr "Cienkie"
+
+msgctxt "icons"
+msgid "Bold"
+msgstr "Grube"
+
+msgctxt "icons"
+msgid "Two-tone"
+msgstr "Dwutonowe"
+
+msgid "Spacing"
+msgstr "Odstępy"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr "Małe"
+
+msgctxt "spacing"
+msgid "Normal"
+msgstr "Zwykłe"
+
+msgctxt "spacing"
+msgid "Roomy"
+msgstr "Duże"
+
+msgid "Width of the side bar"
+msgstr "Szerokość paska bocznego"
+
+msgid "Thickness of the playback bar"
+msgstr "Grubość paska odtwarzania"
+
+msgid "Height of the timeline in the editor"
+msgstr "Wysokość osi czasu w edytorze"
+
+msgid "Rounded corners"
+msgstr "Zaokrąglenie rogów"
+
+msgid "Preview of the look"
+msgstr "Podgląd wyglądu"
+
+msgid "This is how your text looks"
+msgstr "Tak wygląda Twój tekst"
+
+msgid "The text is hard to read: its contrast is {}, and it should be at least 4.5."
+msgstr "Tekst jest nieczytelny: kontrast wynosi {}, a powinien co najmniej 4,5."
+
+msgid "Fix it"
+msgstr "Popraw"
+
+msgid "Fix the contrast of the text"
+msgstr "Popraw kontrast tekstu"
+
+msgid "Light or dark"
+msgstr "Jasny czy ciemny"
+
+msgctxt "look"
+msgid "Dark"
+msgstr "Ciemny"
+
+msgctxt "look"
+msgid "Light"
+msgstr "Jasny"
+
+msgid "As in the system"
+msgstr "Jak w systemie"
+
+msgid "Colors"
+msgstr "Kolory"
+
+msgid "It looks like the red that means recording and deleting."
+msgstr "Przypomina czerwień, która oznacza nagrywanie i usuwanie."
+
+msgid "Buttons, sliders and what is chosen."
+msgstr "Przyciski, suwaki i to, co wybrane."
+
+msgid "Text size"
+msgstr "Rozmiar tekstu"
+
+msgid "Advanced"
+msgstr "Zaawansowane"
+
+msgid "Restore the default look"
+msgstr "Przywróć domyślny wygląd"
+
+msgid "If a look ever becomes unreadable, press Ctrl+Shift+F12, or choose “Restore the default look” from the icon next to the clock."
+msgstr "Gdyby wygląd stał się nieczytelny, naciśnij Ctrl+Shift+F12 albo wybierz „Przywróć domyślny wygląd” z ikony obok zegara."
+
+msgid "Appearance"
+msgstr "Wygląd"
+
+msgctxt "palette"
+msgid "Violet"
+msgstr "Fiolet"
+
+msgctxt "palette"
+msgid "Ocean"
+msgstr "Ocean"
+
+msgctxt "palette"
+msgid "Forest"
+msgstr "Las"
+
+msgctxt "palette"
+msgid "Ember"
+msgstr "Żar"
+
+msgctxt "palette"
+msgid "Rose"
+msgstr "Róż"
+
+msgctxt "palette"
+msgid "Graphite"
+msgstr "Grafit"
+
+msgctxt "palette"
+msgid "Midnight"
+msgstr "Północ"
+
+msgctxt "palette"
+msgid "High contrast"
+msgstr "Wysoki kontrast"
+
+msgid "the file cannot be read ({why})"
+msgstr "nie da się odczytać pliku ({why})"
+
+msgid "it is too large"
+msgstr "jest za duży"
+
+msgid "it is not a skin of MedalCraft"
+msgstr "to nie jest skórka MedalCraft"
+
+msgid "it comes from a newer version of MedalCraft"
+msgstr "pochodzi z nowszej wersji MedalCraft"
+
+msgid "the skin has no proper name"
+msgstr "skórka nie ma poprawnej nazwy"
+
+msgid "wrong value: {key}"
+msgstr "błędna wartość: {key}"
+
+msgid "This file was not imported: {why}."
+msgstr "Ten plik nie został zaimportowany: {why}."
+
+msgid "MedalCraft has its default look again."
+msgstr "MedalCraft znowu ma domyślny wygląd."
+
+msgid "Some values of the look in the settings file are wrong, so the default ones are used: {keys}."
+msgstr "Niektóre wartości wyglądu w pliku ustawień są błędne, więc działają domyślne: {keys}."
+
+msgid "Choose a name of up to 40 characters."
+msgstr "Wybierz nazwę do 40 znaków."
+
+msgid "There is a skin with this name already."
+msgstr "Skórka o tej nazwie już istnieje."
+
+msgid "Skin saved: {name}"
+msgstr "Zapisano skórkę: {name}"
+
+msgid "There is no room for more skins. Delete one first."
+msgstr "Nie ma miejsca na kolejne skórki. Najpierw usuń którąś."
+
+msgid "Skin imported: {name}"
+msgstr "Zaimportowano skórkę: {name}"
+
+msgid "Skin of MedalCraft"
+msgstr "Skórka MedalCraft"
+
+msgid "Skin exported: {name}"
+msgstr "Wyeksportowano skórkę: {name}"

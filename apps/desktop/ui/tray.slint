@@ -6,11 +6,14 @@ export component Tray inherits SystemTrayIcon {
     in property <bool> capturing;
     in property <bool> recording;
     in property <bool> engine-ready: true;
+    // The look was changed, so there is something to come back from.
+    in property <bool> skinned;
     callback open();
     callback save-clip();
     callback toggle-capture();
     callback toggle-recording();
     callback take-screenshot();
+    callback default-look();
     callback finish();
 
     title: "MedalCraft";
@@ -44,6 +47,11 @@ export component Tray inherits SystemTrayIcon {
             activated => { root.take-screenshot(); }
         }
         MenuSeparator { }
+        // This menu is drawn by the system, so it can be read whatever the skin is.
+        if root.skinned: MenuItem {
+            title: @tr("Restore the default look");
+            activated => { root.default-look(); }
+        }
         MenuItem {
             title: @tr("Quit");
             activated => { root.finish(); }

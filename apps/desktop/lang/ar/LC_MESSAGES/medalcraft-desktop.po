@@ -1864,3 +1864,328 @@ msgstr "لم يكن هناك شيء أقدم لحفظه"
 
 msgid "{time} before the nearest marker and 5 s after it"
 msgstr "{time} قبل أقرب علامة و5 ث بعدها"
+
+msgid "Delete the skin?"
+msgstr "حذف السمة؟"
+
+msgid "Turn on the decoration “{}”?"
+msgstr "تشغيل زينة «{}»؟"
+
+msgid "It is light, goes away with the season and does not change your look. More in Settings → Appearance."
+msgstr "إنها خفيفة، وتختفي مع انتهاء الموسم، ولا تغيّر مظهرك. المزيد في الإعدادات → المظهر."
+
+msgid "Turn on"
+msgstr "تشغيل"
+
+msgid "No, thanks"
+msgstr "لا، شكرًا"
+
+msgid "Write a color like #7C3AED."
+msgstr "اكتب لونًا مثل ‎#7C3AED‎."
+
+msgid "As in the palette"
+msgstr "كما في اللوحة"
+
+msgid "color code"
+msgstr "رمز اللون"
+
+msgid "Hue"
+msgstr "درجة اللون"
+
+msgid "Accent color"
+msgstr "لون التمييز"
+
+msgid "Search fonts"
+msgstr "البحث عن خط"
+
+msgid "Use"
+msgstr "استخدام"
+
+msgid "Use the skin: {}"
+msgstr "استخدام السمة: {}"
+
+msgid "Save the current look here"
+msgstr "حفظ المظهر الحالي هنا"
+
+msgid "Duplicate"
+msgstr "تكرار"
+
+msgid "Export"
+msgstr "تصدير"
+
+msgid "My skins"
+msgstr "سماتي"
+
+msgid "The whole look under a name. An exported skin is a small file without any names or folders of yours."
+msgstr "المظهر كله تحت اسم واحد. السمة المصدَّرة ملف صغير بلا أي أسماء أو مجلدات تخصك."
+
+msgid "Name of the skin"
+msgstr "اسم السمة"
+
+msgid "Save the look"
+msgstr "حفظ المظهر"
+
+msgid "Import"
+msgstr "استيراد"
+
+msgid "Import a skin from a file"
+msgstr "استيراد سمة من ملف"
+
+msgid "Event themes"
+msgstr "سمات المناسبات"
+
+msgid "Decoration"
+msgstr "الزينة"
+
+msgid "Drawn over your own look, which stays as it is."
+msgstr "تُرسم فوق مظهرك الذي يبقى كما هو."
+
+msgctxt "decoration"
+msgid "None"
+msgstr "بلا"
+
+msgid "Winter"
+msgstr "الشتاء"
+
+msgid "New Year"
+msgstr "رأس السنة"
+
+msgctxt "season"
+msgid "Spring"
+msgstr "الربيع"
+
+msgid "Summer"
+msgstr "الصيف"
+
+msgid "Halloween"
+msgstr "الهالوين"
+
+msgid "Turn on by itself in its season"
+msgstr "التشغيل تلقائيًا في موسمها"
+
+msgid "Suggest a decoration once a season"
+msgstr "اقتراح زينة مرة كل موسم"
+
+msgid "Moving decorations"
+msgstr "زينة متحركة"
+
+msgid "Animations are turned off in the system, so nothing moves."
+msgstr "الحركات معطّلة في النظام، لذلك لا يتحرك شيء."
+
+msgid "They stand still during a game, recording, playback and editing, and when you work in another window."
+msgstr "تتوقف أثناء اللعب والتسجيل والتشغيل والتحرير، وعند العمل في نافذة أخرى."
+
+msgid "Seasons of the year"
+msgstr "فصول السنة"
+
+msgid "In the south, winter is in the middle of the year. Automatic goes by the country set in the system."
+msgstr "في الجنوب يأتي الشتاء في منتصف السنة. يعتمد الخيار التلقائي على البلد المحدد في النظام."
+
+msgid "North"
+msgstr "الشمال"
+
+msgid "South"
+msgstr "الجنوب"
+
+msgid "Colors of the light look"
+msgstr "ألوان المظهر الفاتح"
+
+msgid "Colors of the dark look"
+msgstr "ألوان المظهر الداكن"
+
+msgid "Cards and panels"
+msgstr "البطاقات واللوحات"
+
+msgid "Shape and icons"
+msgstr "الشكل والأيقونات"
+
+msgid "Font"
+msgstr "الخط"
+
+msgid "Letters that a font does not have come from another one."
+msgstr "الحروف غير الموجودة في الخط تأتي من خط آخر."
+
+msgid "From the system"
+msgstr "من النظام"
+
+msgid "Icons"
+msgstr "الأيقونات"
+
+msgctxt "icons"
+msgid "Normal"
+msgstr "عادية"
+
+msgctxt "icons"
+msgid "Thin"
+msgstr "رفيعة"
+
+msgctxt "icons"
+msgid "Bold"
+msgstr "سميكة"
+
+msgctxt "icons"
+msgid "Two-tone"
+msgstr "بدرجتين"
+
+msgid "Spacing"
+msgstr "التباعد"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr "متقارب"
+
+msgctxt "spacing"
+msgid "Normal"
+msgstr "عادي"
+
+msgctxt "spacing"
+msgid "Roomy"
+msgstr "واسع"
+
+msgid "Width of the side bar"
+msgstr "عرض الشريط الجانبي"
+
+msgid "Thickness of the playback bar"
+msgstr "سُمك شريط التشغيل"
+
+msgid "Height of the timeline in the editor"
+msgstr "ارتفاع المخطط الزمني في المحرر"
+
+msgid "Rounded corners"
+msgstr "الزوايا المستديرة"
+
+msgid "Preview of the look"
+msgstr "معاينة المظهر"
+
+msgid "This is how your text looks"
+msgstr "هكذا يبدو النص"
+
+msgid "The text is hard to read: its contrast is {}, and it should be at least 4.5."
+msgstr "النص صعب القراءة: تباينه {} ويجب ألا يقل عن 4.5."
+
+msgid "Fix it"
+msgstr "إصلاح"
+
+msgid "Fix the contrast of the text"
+msgstr "إصلاح تباين النص"
+
+msgid "Light or dark"
+msgstr "فاتح أو داكن"
+
+msgctxt "look"
+msgid "Dark"
+msgstr "داكن"
+
+msgctxt "look"
+msgid "Light"
+msgstr "فاتح"
+
+msgid "As in the system"
+msgstr "كما في النظام"
+
+msgid "Colors"
+msgstr "الألوان"
+
+msgid "It looks like the red that means recording and deleting."
+msgstr "يشبه الأحمر الذي يعني التسجيل والحذف."
+
+msgid "Buttons, sliders and what is chosen."
+msgstr "الأزرار وأشرطة التمرير وما تم اختياره."
+
+msgid "Text size"
+msgstr "حجم النص"
+
+msgid "Advanced"
+msgstr "متقدم"
+
+msgid "Restore the default look"
+msgstr "استعادة المظهر الافتراضي"
+
+msgid "If a look ever becomes unreadable, press Ctrl+Shift+F12, or choose “Restore the default look” from the icon next to the clock."
+msgstr "إذا أصبح المظهر غير مقروء، فاضغط Ctrl+Shift+F12 أو اختر «استعادة المظهر الافتراضي» من الأيقونة بجانب الساعة."
+
+msgid "Appearance"
+msgstr "المظهر"
+
+msgctxt "palette"
+msgid "Violet"
+msgstr "بنفسجي"
+
+msgctxt "palette"
+msgid "Ocean"
+msgstr "المحيط"
+
+msgctxt "palette"
+msgid "Forest"
+msgstr "الغابة"
+
+msgctxt "palette"
+msgid "Ember"
+msgstr "الجمر"
+
+msgctxt "palette"
+msgid "Rose"
+msgstr "وردي"
+
+msgctxt "palette"
+msgid "Graphite"
+msgstr "الجرافيت"
+
+msgctxt "palette"
+msgid "Midnight"
+msgstr "منتصف الليل"
+
+msgctxt "palette"
+msgid "High contrast"
+msgstr "تباين عالٍ"
+
+msgid "the file cannot be read ({why})"
+msgstr "تعذّرت قراءة الملف ({why})"
+
+msgid "it is too large"
+msgstr "حجمه كبير جدًا"
+
+msgid "it is not a skin of MedalCraft"
+msgstr "ليس سمة من MedalCraft"
+
+msgid "it comes from a newer version of MedalCraft"
+msgstr "مصدره إصدار أحدث من MedalCraft"
+
+msgid "the skin has no proper name"
+msgstr "ليس للسمة اسم صالح"
+
+msgid "wrong value: {key}"
+msgstr "قيمة خاطئة: {key}"
+
+msgid "This file was not imported: {why}."
+msgstr "لم يتم استيراد هذا الملف: {why}."
+
+msgid "MedalCraft has its default look again."
+msgstr "عاد MedalCraft إلى مظهره الافتراضي."
+
+msgid "Some values of the look in the settings file are wrong, so the default ones are used: {keys}."
+msgstr "بعض قيم المظهر في ملف الإعدادات خاطئة، لذلك تُستخدم القيم الافتراضية: {keys}."
+
+msgid "Choose a name of up to 40 characters."
+msgstr "اختر اسمًا لا يزيد عن 40 حرفًا."
+
+msgid "There is a skin with this name already."
+msgstr "توجد سمة بهذا الاسم بالفعل."
+
+msgid "Skin saved: {name}"
+msgstr "تم حفظ السمة: {name}"
+
+msgid "There is no room for more skins. Delete one first."
+msgstr "لا يوجد مكان لمزيد من السمات. احذف واحدة أولًا."
+
+msgid "Skin imported: {name}"
+msgstr "تم استيراد السمة: {name}"
+
+msgid "Skin of MedalCraft"
+msgstr "سمة MedalCraft"
+
+msgid "Skin exported: {name}"
+msgstr "تم تصدير السمة: {name}"
+
+msgid "Background"
+msgstr "الخلفية"

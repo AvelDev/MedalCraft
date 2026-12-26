@@ -1,0 +1,99 @@
+// Decorations of the event themes. They lie under the content, take no clicks and are not told
+// to a screen reader. Rust chooses the theme and moves the time (src/gui/season.rs); while the
+// time stands, nothing here is drawn again.
+import { T, SeasonTones } from "theme.slint";
+
+export global Season {
+    // winter | new-year | spring | summer | halloween; empty = none
+    in property <string> event;
+    // In seconds. The first value is a still picture with everything in its place.
+    in property <float> time: 40;
+}
+
+component Mote inherits Image {
+    in property <int> at;
+    in property <length> wide;
+    in property <length> high;
+    // Three numbers 0..1 that look like chance, and are the same at every start
+    property <float> a: mod(root.at * 0.61803 + 0.17, 1);
+    property <float> b: mod(root.at * 0.75488 + 0.41, 1);
+    property <float> c: mod(root.at * 0.56984 + 0.73, 1);
+    property <bool> large: mod(root.at, 4) == 0;
+    // Heights of the window in a second
+    property <float> pace: 0.012 + root.c * 0.018;
+    property <float> way: mod(root.b + Season.time * root.pace, 1);
+    property <angle> swing: mod(Season.time * (12 + 14 * root.c) + root.a * 360, 360) * 1deg;
+    property <bool> across: Season.event == "halloween";
+    width: root.across ? (root.large ? 26px : 17px)
+        : Season.event == "spring" ? (root.large ? 13px : 10px)
+        : root.large ? 13px : root.c > 0.5 ? 5px : 3px;
+    height: self.width;
+    x: root.across ? root.way * (root.wide + 60px) - 40px : root.a * root.wide + 9px * sin(root.swing);
+    y: root.across ? root.b * root.high * 0.7 + 7px * sin(root.swing)
+        : Season.event == "summer" ? (1 - root.way) * (root.high + 30px) - 20px
+        : root.way * (root.high + 30px) - 20px;
+    source: root.across ? @image-url("season/bat.svg")
+        : Season.event == "spring" ? @image-url("season/petal.svg")
+        : Season.event == "winter" && root.large ? @image-url("season/snowflake.svg")
+        : Season.event == "new-year" && root.large ? @image-url("season/spark.svg")
+        : @image-url("season/dot.svg");
+    colorize: Season.event == "winter" ? SeasonTones.snow
+        : Season.event == "new-year" ? SeasonTones.party[mod(root.at, 4)]
+        : Season.event == "spring" ? SeasonTones.petal
+        : Season.event == "summer" ? SeasonTones.sun
+        : SeasonTones.bat;
+    opacity: Season.event == "new-year" || Season.event == "summer"
+        ? 0.2 + 0.4 * abs(sin(root.swing)) : 0.25 + 0.4 * root.c;
+    image-fit: contain;
+    accessible-role: none;
+}
+
+// `count`: how many move in a window of the usual size.
+export component Motes inherits Rectangle {
+    in property <int> count: 20;
+    clip: true;
+    if Season.event != "": Rectangle {
+        for i in Season.event == "halloween" ? ceil(root.count / 3) : root.count: Mote {
+            at: i + root.count;
+            wide: root.width;
+            high: root.height;
+        }
+    }
+}
+
+// A string of small lamps along the upper edge of the window.
+export component Lamps inherits Rectangle {
+    height: 9px;
+    clip: true;
+    if Season.event == "winter" || Season.event == "new-year" || Season.event == "halloween": Rectangle {
+        Rectangle {
+            y: 0;
+            height: 1px;
+            background: T.line2;
+        }
+        for i in ceil(root.width / 46px): Rectangle {
+            x: 18px + i * 46px;
+            y: mod(i, 2) * 1px;
+            width: 5px;
+            height: 7px;
+            border-radius: 2.5px;
+            background: Season.event == "halloween" ? SeasonTones.night[mod(i, 2)] : SeasonTones.lamps[mod(i, 4)];
+            opacity: 0.85;
+        }
+    }
+}
+
+// The sign of the theme, above the settings in the side bar.
+export component Emblem inherits Rectangle {
+    if Season.event != "": Image {
+        width: 26px;
+        height: 26px;
+        source: Season.event == "winter" ? @image-url("season/snowman.svg")
+            : Season.event == "new-year" ? @image-url("season/firework.svg")
+            : Season.event == "spring" ? @image-url("season/blossom.svg")
+            : Season.event == "summer" ? @image-url("season/sun.svg")
+            : @image-url("season/pumpkin.svg");
+        image-fit: contain;
+        accessible-role: none;
+    }
+}

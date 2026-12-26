@@ -21,7 +21,9 @@ import { Fit, SizeChoice, RememberSize } from "fit.slint";
 import { Marks, AddMark } from "marks.slint";
 import { Gif, GifChoice } from "gif.slint";
 import { RegionPicker } from "second.slint";
-export { T, RegionPicker, BrokenSettings, Welcome, App, Lib, Player, Edit, Mix, Form, Demo, Account, Friends, Report, Icons, Tray, Fit, Marks, Gif, Games }
+import { Look } from "look.slint";
+import { Season, Motes, Lamps, Emblem } from "season.slint";
+export { T, Look, Season, RegionPicker, BrokenSettings, Welcome, App, Lib, Player, Edit, Mix, Form, Demo, Account, Friends, Report, Icons, Tray, Fit, Marks, Gif, Games }
 
 component RailItem inherits Press {
     in property <image> icon;
@@ -74,6 +76,7 @@ component Rail inherits Rectangle {
             clicked => { App.go("friends"); }
         }
         Rectangle { vertical-stretch: 1; }
+        if Season.event != "": Emblem { height: 34px; }
         Rectangle {
             height: 1px;
             background: T.line;
@@ -538,14 +541,14 @@ component Dialog inherits PopupWindow {
     close-policy: no-auto-close;
     width: 420 * T.pt;
     height: box.preferred-height;
-    property <bool> asks: App.dialog == "purge" || App.dialog == "empty-trash" || App.dialog == "delete-album" || App.dialog == "cleanup" || App.dialog == "delete-account" || App.dialog == "remove-friend" || App.dialog == "block";
+    property <bool> asks: App.dialog == "purge" || App.dialog == "empty-trash" || App.dialog == "delete-album" || App.dialog == "cleanup" || App.dialog == "delete-account" || App.dialog == "remove-friend" || App.dialog == "block" || App.dialog == "delete-skin";
     property <bool> explains: App.dialog == "tray";
     property <bool> sounds: App.dialog == "copy-sound";
     property <bool> fits: App.dialog == "fit";
     property <bool> gif: App.dialog == "gif";
     property <bool> named: !root.asks && !root.explains && !root.sounds && !root.fits && !root.gif && App.dialog != "albums";
     property <int> heard: Edit.outputs-on;
-    property <string> problem: (App.dialog == "rename" || App.dialog == "new-album") && App.dialog-text == "" ? "empty" : ((root.sounds || root.fits) && (Fit.too-long || Fit.error != "")) || (root.gif && Gif.error != "") ? "size" : "";
+    property <string> problem: (App.dialog == "rename" || App.dialog == "rename-skin" || App.dialog == "new-album") && App.dialog-text == "" ? "empty" : ((root.sounds || root.fits) && (Fit.too-long || Fit.error != "")) || (root.gif && Gif.error != "") ? "size" : "";
     // The choice of a size is quick with the keyboard: arrows and Enter.
     property <bool> quick: root.sounds || root.fits || root.gif;
     function accept-size() {
@@ -602,7 +605,7 @@ component Dialog inherits PopupWindow {
             padding: 22px;
             spacing: 14px;
             heading := Txt {
-                text: root.sounds ? @tr("New clip") : root.fits ? @tr("Copy with a size limit") : root.gif ? @tr("Copy as a GIF") : App.dialog == "rename" ? @tr("Rename") : App.dialog == "albums" ? @tr("Add to an album") : App.dialog == "new-album" ? @tr("New album") : App.dialog == "delete-album" ? @tr("Delete the album?") : App.dialog == "delete-account" ? @tr("Delete the account?") : App.dialog == "remove-friend" ? @tr("Remove from friends?") : App.dialog == "block" ? @tr("Block this person?") : App.dialog == "purge" ? @tr("Delete permanently?") : App.dialog == "cleanup" ? @tr("Turn on the clean-up?") : root.explains ? @tr("MedalCraft keeps running") : @tr("Empty the trash?");
+                text: root.sounds ? @tr("New clip") : root.fits ? @tr("Copy with a size limit") : root.gif ? @tr("Copy as a GIF") : App.dialog == "rename" || App.dialog == "rename-skin" ? @tr("Rename") : App.dialog == "delete-skin" ? @tr("Delete the skin?") : App.dialog == "albums" ? @tr("Add to an album") : App.dialog == "new-album" ? @tr("New album") : App.dialog == "delete-album" ? @tr("Delete the album?") : App.dialog == "delete-account" ? @tr("Delete the account?") : App.dialog == "remove-friend" ? @tr("Remove from friends?") : App.dialog == "block" ? @tr("Block this person?") : App.dialog == "purge" ? @tr("Delete permanently?") : App.dialog == "cleanup" ? @tr("Turn on the clean-up?") : root.explains ? @tr("MedalCraft keeps running") : @tr("Empty the trash?");
                 font-size: 18 * T.pt;
                 font-weight: 600;
             }
@@ -781,6 +784,25 @@ export component MainWindow inherits Window {
             return reject;
         }
 
+        if Season.event != "" && !root.alone: Motes {
+            x: 0;
+            y: 0;
+            width: root.width;
+            height: T.top;
+            count: 14;
+        }
+        if Season.event != "" && !root.alone: Motes {
+            x: 0;
+            y: T.top;
+            width: T.rail;
+            height: root.height - T.top;
+            count: 7;
+        }
+        if Season.event != "" && !root.alone: Lamps {
+            x: 0;
+            y: 0;
+            width: root.width;
+        }
         if !root.alone: Rail {
             x: 0;
             y: 0;
@@ -810,6 +832,12 @@ export component MainWindow inherits Window {
             height: root.height - self.y;
             background: App.fullscreen ? T.screen : T.bg;
             clip: true;
+            // Not next to a film: it is watched or edited there.
+            if Season.event != "" && App.view != "clip" && App.view != "editor" && !root.alone: Motes {
+                width: 100%;
+                height: 100%;
+                count: 26;
+            }
             content := FocusScope {
                 focus-on-tab-navigation: false;
             if App.view == "home": HomeView { width: 100%; height: 100%; }
@@ -835,6 +863,55 @@ export component MainWindow inherits Window {
             spacing: 10px;
             // The screen itself says what happened; the buttons here would lead out of it.
             visible: App.view != "welcome";
+            if Look.proposal != "": Rectangle {
+                background: T.up;
+                border-radius: T.r2;
+                border-width: 1px;
+                border-color: T.line2;
+                TouchArea { }
+                HorizontalLayout {
+                    padding: 12px;
+                    padding-left: 16px;
+                    spacing: 12px;
+                    VerticalLayout {
+                        alignment: start;
+                        padding-top: 6px;
+                        Icon { source: Icons.palette; }
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        spacing: 8px;
+                        padding-top: 4px;
+                        Txt {
+                            text: @tr("Turn on the decoration “{}”?", Look.proposal);
+                            font-weight: 600;
+                            wrap: word-wrap;
+                        }
+                        Txt {
+                            text: @tr("It is light, goes away with the season and does not change your look. More in Settings → Appearance.");
+                            font-size: 13 * T.pt;
+                            color: T.tx2;
+                            wrap: word-wrap;
+                        }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: start;
+                            Btn {
+                                small: true;
+                                kind: "pri";
+                                text: @tr("Turn on");
+                                clicked => { Look.answer(true); }
+                            }
+                            Btn {
+                                small: true;
+                                text: @tr("No, thanks");
+                                clicked => { Look.answer(false); }
+                            }
+                        }
+                    }
+                }
+            }
             for q in App.questions: Rectangle {
                 background: T.up;
                 border-radius: T.r2;

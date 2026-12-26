@@ -1839,3 +1839,328 @@ msgstr "Tidak ada yang bisa disimpan sebelumnya"
 
 msgid "{time} before the nearest marker and 5 s after it"
 msgstr "{time} sebelum penanda terdekat dan 5 dtk setelahnya"
+
+msgid "Delete the skin?"
+msgstr "Hapus skin?"
+
+msgid "Turn on the decoration “{}”?"
+msgstr "Aktifkan dekorasi “{}”?"
+
+msgid "It is light, goes away with the season and does not change your look. More in Settings → Appearance."
+msgstr "Dekorasi ini ringan, hilang bersama musimnya, dan tidak mengubah tampilan Anda. Selengkapnya di Pengaturan → Tampilan."
+
+msgid "Turn on"
+msgstr "Aktifkan"
+
+msgid "No, thanks"
+msgstr "Tidak, terima kasih"
+
+msgid "Write a color like #7C3AED."
+msgstr "Tulis warna seperti #7C3AED."
+
+msgid "As in the palette"
+msgstr "Seperti di palet"
+
+msgid "color code"
+msgstr "kode warna"
+
+msgid "Hue"
+msgstr "Rona"
+
+msgid "Accent color"
+msgstr "Warna aksen"
+
+msgid "Search fonts"
+msgstr "Cari font"
+
+msgid "Use"
+msgstr "Gunakan"
+
+msgid "Use the skin: {}"
+msgstr "Gunakan skin: {}"
+
+msgid "Save the current look here"
+msgstr "Simpan tampilan saat ini di sini"
+
+msgid "Duplicate"
+msgstr "Duplikat"
+
+msgid "Export"
+msgstr "Ekspor"
+
+msgid "My skins"
+msgstr "Skin saya"
+
+msgid "The whole look under a name. An exported skin is a small file without any names or folders of yours."
+msgstr "Seluruh tampilan dengan satu nama. Skin yang diekspor adalah file kecil tanpa nama atau folder Anda."
+
+msgid "Name of the skin"
+msgstr "Nama skin"
+
+msgid "Save the look"
+msgstr "Simpan tampilan"
+
+msgid "Import"
+msgstr "Impor"
+
+msgid "Import a skin from a file"
+msgstr "Impor skin dari file"
+
+msgid "Event themes"
+msgstr "Tema musiman"
+
+msgid "Decoration"
+msgstr "Dekorasi"
+
+msgid "Drawn over your own look, which stays as it is."
+msgstr "Digambar di atas tampilan Anda, yang tetap seperti semula."
+
+msgctxt "decoration"
+msgid "None"
+msgstr "Tidak ada"
+
+msgid "Winter"
+msgstr "Musim dingin"
+
+msgid "New Year"
+msgstr "Tahun Baru"
+
+msgctxt "season"
+msgid "Spring"
+msgstr "Musim semi"
+
+msgid "Summer"
+msgstr "Musim panas"
+
+msgid "Halloween"
+msgstr "Halloween"
+
+msgid "Turn on by itself in its season"
+msgstr "Aktif sendiri pada musimnya"
+
+msgid "Suggest a decoration once a season"
+msgstr "Sarankan dekorasi sekali per musim"
+
+msgid "Moving decorations"
+msgstr "Dekorasi bergerak"
+
+msgid "Animations are turned off in the system, so nothing moves."
+msgstr "Animasi dimatikan di sistem, jadi tidak ada yang bergerak."
+
+msgid "They stand still during a game, recording, playback and editing, and when you work in another window."
+msgstr "Dekorasi diam selama game, perekaman, pemutaran, dan pengeditan, serta saat Anda bekerja di jendela lain."
+
+msgid "Seasons of the year"
+msgstr "Musim dalam setahun"
+
+msgid "In the south, winter is in the middle of the year. Automatic goes by the country set in the system."
+msgstr "Di selatan, musim dingin jatuh di tengah tahun. Mode otomatis mengikuti negara yang diatur di sistem."
+
+msgid "North"
+msgstr "Utara"
+
+msgid "South"
+msgstr "Selatan"
+
+msgid "Colors of the light look"
+msgstr "Warna tampilan terang"
+
+msgid "Colors of the dark look"
+msgstr "Warna tampilan gelap"
+
+msgid "Cards and panels"
+msgstr "Kartu dan panel"
+
+msgid "Shape and icons"
+msgstr "Bentuk dan ikon"
+
+msgid "Font"
+msgstr "Font"
+
+msgid "Letters that a font does not have come from another one."
+msgstr "Huruf yang tidak ada di suatu font diambil dari font lain."
+
+msgid "From the system"
+msgstr "Dari sistem"
+
+msgid "Icons"
+msgstr "Ikon"
+
+msgctxt "icons"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "icons"
+msgid "Thin"
+msgstr "Tipis"
+
+msgctxt "icons"
+msgid "Bold"
+msgstr "Tebal"
+
+msgctxt "icons"
+msgid "Two-tone"
+msgstr "Dua nada"
+
+msgid "Spacing"
+msgstr "Jarak"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr "Rapat"
+
+msgctxt "spacing"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "spacing"
+msgid "Roomy"
+msgstr "Lega"
+
+msgid "Width of the side bar"
+msgstr "Lebar bilah samping"
+
+msgid "Thickness of the playback bar"
+msgstr "Ketebalan bilah pemutaran"
+
+msgid "Height of the timeline in the editor"
+msgstr "Tinggi lini masa di editor"
+
+msgid "Rounded corners"
+msgstr "Sudut membulat"
+
+msgid "Preview of the look"
+msgstr "Pratinjau tampilan"
+
+msgid "This is how your text looks"
+msgstr "Beginilah tampilan teks Anda"
+
+msgid "The text is hard to read: its contrast is {}, and it should be at least 4.5."
+msgstr "Teks sulit dibaca: kontrasnya {}, seharusnya minimal 4,5."
+
+msgid "Fix it"
+msgstr "Perbaiki"
+
+msgid "Fix the contrast of the text"
+msgstr "Perbaiki kontras teks"
+
+msgid "Light or dark"
+msgstr "Terang atau gelap"
+
+msgctxt "look"
+msgid "Dark"
+msgstr "Gelap"
+
+msgctxt "look"
+msgid "Light"
+msgstr "Terang"
+
+msgid "As in the system"
+msgstr "Seperti di sistem"
+
+msgid "Colors"
+msgstr "Warna"
+
+msgid "It looks like the red that means recording and deleting."
+msgstr "Mirip merah yang berarti merekam dan menghapus."
+
+msgid "Buttons, sliders and what is chosen."
+msgstr "Tombol, penggeser, dan yang sedang dipilih."
+
+msgid "Text size"
+msgstr "Ukuran teks"
+
+msgid "Advanced"
+msgstr "Lanjutan"
+
+msgid "Restore the default look"
+msgstr "Pulihkan tampilan bawaan"
+
+msgid "If a look ever becomes unreadable, press Ctrl+Shift+F12, or choose “Restore the default look” from the icon next to the clock."
+msgstr "Jika suatu tampilan menjadi tidak terbaca, tekan Ctrl+Shift+F12, atau pilih “Pulihkan tampilan bawaan” dari ikon di dekat jam."
+
+msgid "Appearance"
+msgstr "Tampilan"
+
+msgctxt "palette"
+msgid "Violet"
+msgstr "Ungu"
+
+msgctxt "palette"
+msgid "Ocean"
+msgstr "Samudra"
+
+msgctxt "palette"
+msgid "Forest"
+msgstr "Hutan"
+
+msgctxt "palette"
+msgid "Ember"
+msgstr "Bara"
+
+msgctxt "palette"
+msgid "Rose"
+msgstr "Mawar"
+
+msgctxt "palette"
+msgid "Graphite"
+msgstr "Grafit"
+
+msgctxt "palette"
+msgid "Midnight"
+msgstr "Tengah malam"
+
+msgctxt "palette"
+msgid "High contrast"
+msgstr "Kontras tinggi"
+
+msgid "the file cannot be read ({why})"
+msgstr "file tidak dapat dibaca ({why})"
+
+msgid "it is too large"
+msgstr "terlalu besar"
+
+msgid "it is not a skin of MedalCraft"
+msgstr "bukan skin MedalCraft"
+
+msgid "it comes from a newer version of MedalCraft"
+msgstr "berasal dari versi MedalCraft yang lebih baru"
+
+msgid "the skin has no proper name"
+msgstr "skin tidak punya nama yang benar"
+
+msgid "wrong value: {key}"
+msgstr "nilai salah: {key}"
+
+msgid "This file was not imported: {why}."
+msgstr "File ini tidak diimpor: {why}."
+
+msgid "MedalCraft has its default look again."
+msgstr "MedalCraft kembali ke tampilan bawaannya."
+
+msgid "Some values of the look in the settings file are wrong, so the default ones are used: {keys}."
+msgstr "Beberapa nilai tampilan di file pengaturan salah, jadi nilai bawaan yang dipakai: {keys}."
+
+msgid "Choose a name of up to 40 characters."
+msgstr "Pilih nama hingga 40 karakter."
+
+msgid "There is a skin with this name already."
+msgstr "Sudah ada skin dengan nama ini."
+
+msgid "Skin saved: {name}"
+msgstr "Skin disimpan: {name}"
+
+msgid "There is no room for more skins. Delete one first."
+msgstr "Tidak ada tempat untuk skin lain. Hapus salah satu dulu."
+
+msgid "Skin imported: {name}"
+msgstr "Skin diimpor: {name}"
+
+msgid "Skin of MedalCraft"
+msgstr "Skin MedalCraft"
+
+msgid "Skin exported: {name}"
+msgstr "Skin diekspor: {name}"
+
+msgid "Background"
+msgstr "Latar belakang"

@@ -20,8 +20,9 @@ export component Txt inherits Text {
 export component Icon inherits Image {
     in property <length> size: 18px;
     in property <brush> color: T.tx2;
-    width: size;
-    height: size;
+    // Larger texts have larger signs next to them.
+    width: root.size * T.text;
+    height: root.size * T.text;
     image-fit: contain;
     colorize: color;
 }
@@ -159,7 +160,7 @@ export component Btn inherits Press {
 
 export component IconBtn inherits Press {
     in property <image> icon;
-    in property <length> size: 36px;
+    in property <length> size: 36 * T.u;
     in property <length> icon-size: 18px;
     in property <brush> tint: root.hover || root.checked ? T.tx : T.tx2;
     width: size;

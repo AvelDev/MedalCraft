@@ -43,6 +43,8 @@ struct Options {
     remove_autostart: bool,
     /// For the uninstaller: remove the settings and the sign-in, never clips, and end.
     remove_data: bool,
+    /// Forget the skin: the way back from one that cannot be read.
+    default_look: bool,
     /// For the installer: end the running copies of this file, wait for them and end.
     quit: bool,
     /// Do in the running application what its hotkey does, and end.
@@ -76,6 +78,7 @@ fn options(args: impl IntoIterator<Item = std::ffi::OsString>) -> Options {
             Some("--background") => o.background = true,
             Some("--remove-autostart") => o.remove_autostart = true,
             Some("--remove-data") => o.remove_data = true,
+            Some("--default-look") => o.default_look = true,
             Some("--quit") => o.quit = true,
             Some(other) if command(other).is_some() => o.press = command(other),
             _ => tracing::warn!("unknown argument"),
@@ -125,6 +128,7 @@ mod tests {
         assert!(options(["--remove-autostart".into()]).remove_autostart);
         assert!(options(["--remove-data".into()]).remove_data);
         assert!(options(["--quit".into()]).quit);
+        assert!(options(["--default-look".into()]).default_look);
         for (action, name) in COMMANDS {
             assert_eq!(options([name.into()]).press, Some(action));
         }

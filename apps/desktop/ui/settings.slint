@@ -8,6 +8,7 @@ import { GameMarkBox } from "games.slint";
 import { Amount, GameName, GameRow, ProgramPicker, RuleRow, RuleSeg } from "rows.slint";
 import { SecondSection } from "second.slint";
 import { AccountSection } from "account.slint";
+import { LookSection } from "look.slint";
 import { ReportSection, ReportPreview } from "report.slint";
 
 // A size from a list, or one written by hand when the last entry is chosen.
@@ -329,43 +330,63 @@ export component SettingsPanel inherits Rectangle {
     VerticalLayout {
         padding: 8px;
         padding-top: 0px;
-        alignment: start;
+        padding-bottom: 24 * T.u + 16px;
         Txt {
             text: "  " + @tr("Settings");
             font-size: 17 * T.pt;
             font-weight: 600;
             height: 58 * T.u;
         }
-        for s in [
-            { id: "record", text: @tr("Recording"), icon: Icons.video },
-            { id: "second", text: @tr("Second screen"), icon: Icons.monitor },
-            { id: "games", text: @tr("Games"), icon: Icons.gamepad-2 },
-            { id: "audio", text: @tr("Audio"), icon: Icons.mic },
-            { id: "keys", text: @tr("Shortcuts and length"), icon: Icons.keyboard },
-            { id: "storage", text: @tr("Storage"), icon: Icons.hard-drive },
-        ]: SectionItem {
-            text: s.text;
-            icon: s.icon;
-            section: s.id;
-        }
-        if App.online: SectionItem {
-            text: "Google Drive";
-            icon: Icons.cloud;
-            section: "drive";
-        }
-        if App.online: SectionItem {
-            text: @tr("Community");
-            icon: Icons.users;
-            section: "account";
-        }
-        for s in [
-            { id: "look", text: @tr("App"), icon: Icons.palette },
-            { id: "probe", text: @tr("Diagnostics"), icon: Icons.gauge },
-            { id: "help", text: @tr("Report a problem"), icon: Icons.message-circle },
-        ]: SectionItem {
-            text: s.text;
-            icon: s.icon;
-            section: s.id;
+        // With large texts the list is longer than a small window.
+        pages := Flickable {
+            vertical-stretch: 1;
+            content-height: list.preferred-height;
+            function reach(y: length, height: length) {
+                if (y + self.content-y < 0) {
+                    self.content-y = -y;
+                } else if (y + height + self.content-y > self.height) {
+                    self.content-y = self.height - y - height;
+                }
+            }
+            list := VerticalLayout {
+                alignment: start;
+                for s in [
+                    { id: "record", text: @tr("Recording"), icon: Icons.video },
+                    { id: "second", text: @tr("Second screen"), icon: Icons.monitor },
+                    { id: "games", text: @tr("Games"), icon: Icons.gamepad-2 },
+                    { id: "audio", text: @tr("Audio"), icon: Icons.mic },
+                    { id: "keys", text: @tr("Shortcuts and length"), icon: Icons.keyboard },
+                    { id: "storage", text: @tr("Storage"), icon: Icons.hard-drive },
+                ]: SectionItem {
+                    text: s.text;
+                    icon: s.icon;
+                    section: s.id;
+                    changed focused => { if (self.focused) { pages.reach(self.y, self.height); } }
+                }
+                if App.online: SectionItem {
+                    text: "Google Drive";
+                    icon: Icons.cloud;
+                    section: "drive";
+                    changed focused => { if (self.focused) { pages.reach(self.y, self.height); } }
+                }
+                if App.online: SectionItem {
+                    text: @tr("Community");
+                    icon: Icons.users;
+                    section: "account";
+                    changed focused => { if (self.focused) { pages.reach(self.y, self.height); } }
+                }
+                for s in [
+                    { id: "look", text: @tr("Appearance"), icon: Icons.palette },
+                    { id: "app", text: @tr("App"), icon: Icons.panel-left },
+                    { id: "probe", text: @tr("Diagnostics"), icon: Icons.gauge },
+                    { id: "help", text: @tr("Report a problem"), icon: Icons.message-circle },
+                ]: SectionItem {
+                    text: s.text;
+                    icon: s.icon;
+                    section: s.id;
+                    changed focused => { if (self.focused) { pages.reach(self.y, self.height); } }
+                }
+            }
         }
     }
     Txt {
@@ -404,7 +425,7 @@ export component SettingsView inherits Rectangle {
             padding-bottom: 36px;
             alignment: start;
             Txt {
-                text: Form.section == "record" ? @tr("Recording") : Form.section == "second" ? @tr("Second screen") : Form.section == "games" ? @tr("Games") : Form.section == "audio" ? @tr("Audio") : Form.section == "keys" ? @tr("Shortcuts and length") : Form.section == "storage" ? @tr("Storage") : Form.section == "drive" ? "Google Drive" : Form.section == "account" ? @tr("Community") : Form.section == "look" ? @tr("App") : Form.section == "help" ? @tr("Report a problem") : @tr("Diagnostics");
+                text: Form.section == "record" ? @tr("Recording") : Form.section == "second" ? @tr("Second screen") : Form.section == "games" ? @tr("Games") : Form.section == "audio" ? @tr("Audio") : Form.section == "keys" ? @tr("Shortcuts and length") : Form.section == "storage" ? @tr("Storage") : Form.section == "drive" ? "Google Drive" : Form.section == "account" ? @tr("Community") : Form.section == "look" ? @tr("Appearance") : Form.section == "app" ? @tr("App") : Form.section == "help" ? @tr("Report a problem") : @tr("Diagnostics");
                 font-size: 22 * T.pt;
                 font-weight: 600;
                 height: 36 * T.u;
@@ -1048,7 +1069,8 @@ export component SettingsView inherits Rectangle {
             }
             if Form.section == "account": AccountSection { }
             if Form.section == "help": ReportSection { }
-            if Form.section == "look": VerticalLayout {
+            if Form.section == "look": LookSection { }
+            if Form.section == "app": VerticalLayout {
                 if Form.tray-ready: Row {
                     title: @tr("Closing the window");
                     text: Form.on-close == 1 ? @tr("Quits the program, together with recording and the shortcut.") : @tr("Recording and the shortcut keep working. Open the window from the icon next to the clock.");

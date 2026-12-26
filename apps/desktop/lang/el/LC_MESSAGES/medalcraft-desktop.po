@@ -1844,3 +1844,328 @@ msgstr "Πριν δεν υπήρχε τίποτα για αποθήκευση"
 
 msgid "{time} before the nearest marker and 5 s after it"
 msgstr "{time} πριν από τον πλησιέστερο δείκτη και 5 δ μετά"
+
+msgid "Delete the skin?"
+msgstr "Διαγραφή του θέματος;"
+
+msgid "Turn on the decoration “{}”?"
+msgstr "Ενεργοποίηση της διακόσμησης «{}»;"
+
+msgid "It is light, goes away with the season and does not change your look. More in Settings → Appearance."
+msgstr "Είναι διακριτική, φεύγει με την εποχή και δεν αλλάζει την εμφάνισή σας. Περισσότερα στο Ρυθμίσεις → Εμφάνιση."
+
+msgid "Turn on"
+msgstr "Ενεργοποίηση"
+
+msgid "No, thanks"
+msgstr "Όχι, ευχαριστώ"
+
+msgid "Write a color like #7C3AED."
+msgstr "Γράψτε ένα χρώμα όπως #7C3AED."
+
+msgid "As in the palette"
+msgstr "Όπως στην παλέτα"
+
+msgid "color code"
+msgstr "κωδικός χρώματος"
+
+msgid "Hue"
+msgstr "Απόχρωση"
+
+msgid "Accent color"
+msgstr "Χρώμα έμφασης"
+
+msgid "Search fonts"
+msgstr "Αναζήτηση γραμματοσειρών"
+
+msgid "Use"
+msgstr "Χρήση"
+
+msgid "Use the skin: {}"
+msgstr "Χρήση του θέματος: {}"
+
+msgid "Save the current look here"
+msgstr "Αποθήκευση της τρέχουσας εμφάνισης εδώ"
+
+msgid "Duplicate"
+msgstr "Αντίγραφο"
+
+msgid "Export"
+msgstr "Εξαγωγή"
+
+msgid "My skins"
+msgstr "Τα θέματά μου"
+
+msgid "The whole look under a name. An exported skin is a small file without any names or folders of yours."
+msgstr "Όλη η εμφάνιση με ένα όνομα. Ένα θέμα που εξάγεται είναι ένα μικρό αρχείο χωρίς δικά σας ονόματα ή φακέλους."
+
+msgid "Name of the skin"
+msgstr "Όνομα του θέματος"
+
+msgid "Save the look"
+msgstr "Αποθήκευση της εμφάνισης"
+
+msgid "Import"
+msgstr "Εισαγωγή"
+
+msgid "Import a skin from a file"
+msgstr "Εισαγωγή θέματος από αρχείο"
+
+msgid "Event themes"
+msgstr "Εποχικά θέματα"
+
+msgid "Decoration"
+msgstr "Διακόσμηση"
+
+msgid "Drawn over your own look, which stays as it is."
+msgstr "Σχεδιάζεται πάνω από τη δική σας εμφάνιση, που μένει όπως είναι."
+
+msgctxt "decoration"
+msgid "None"
+msgstr "Καμία"
+
+msgid "Winter"
+msgstr "Χειμώνας"
+
+msgid "New Year"
+msgstr "Πρωτοχρονιά"
+
+msgctxt "season"
+msgid "Spring"
+msgstr "Άνοιξη"
+
+msgid "Summer"
+msgstr "Καλοκαίρι"
+
+msgid "Halloween"
+msgstr "Halloween"
+
+msgid "Turn on by itself in its season"
+msgstr "Αυτόματη ενεργοποίηση στην εποχή της"
+
+msgid "Suggest a decoration once a season"
+msgstr "Πρόταση διακόσμησης μία φορά ανά εποχή"
+
+msgid "Moving decorations"
+msgstr "Κινούμενες διακοσμήσεις"
+
+msgid "Animations are turned off in the system, so nothing moves."
+msgstr "Οι κινήσεις είναι απενεργοποιημένες στο σύστημα, οπότε τίποτα δεν κινείται."
+
+msgid "They stand still during a game, recording, playback and editing, and when you work in another window."
+msgstr "Μένουν ακίνητες σε παιχνίδι, καταγραφή, αναπαραγωγή και επεξεργασία, και όταν εργάζεστε σε άλλο παράθυρο."
+
+msgid "Seasons of the year"
+msgstr "Εποχές του χρόνου"
+
+msgid "In the south, winter is in the middle of the year. Automatic goes by the country set in the system."
+msgstr "Στον νότο ο χειμώνας πέφτει στη μέση του χρόνου. Το αυτόματο ακολουθεί τη χώρα που έχει οριστεί στο σύστημα."
+
+msgid "North"
+msgstr "Βορράς"
+
+msgid "South"
+msgstr "Νότος"
+
+msgid "Colors of the light look"
+msgstr "Χρώματα της φωτεινής εμφάνισης"
+
+msgid "Colors of the dark look"
+msgstr "Χρώματα της σκούρας εμφάνισης"
+
+msgid "Cards and panels"
+msgstr "Κάρτες και πλαίσια"
+
+msgid "Shape and icons"
+msgstr "Σχήμα και εικονίδια"
+
+msgid "Font"
+msgstr "Γραμματοσειρά"
+
+msgid "Letters that a font does not have come from another one."
+msgstr "Όσα γράμματα λείπουν από μια γραμματοσειρά έρχονται από άλλη."
+
+msgid "From the system"
+msgstr "Από το σύστημα"
+
+msgid "Icons"
+msgstr "Εικονίδια"
+
+msgctxt "icons"
+msgid "Normal"
+msgstr "Κανονικά"
+
+msgctxt "icons"
+msgid "Thin"
+msgstr "Λεπτά"
+
+msgctxt "icons"
+msgid "Bold"
+msgstr "Έντονα"
+
+msgctxt "icons"
+msgid "Two-tone"
+msgstr "Δίχρωμα"
+
+msgid "Spacing"
+msgstr "Αποστάσεις"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr "Μικρές"
+
+msgctxt "spacing"
+msgid "Normal"
+msgstr "Κανονικές"
+
+msgctxt "spacing"
+msgid "Roomy"
+msgstr "Μεγάλες"
+
+msgid "Width of the side bar"
+msgstr "Πλάτος της πλαϊνής μπάρας"
+
+msgid "Thickness of the playback bar"
+msgstr "Πάχος της μπάρας αναπαραγωγής"
+
+msgid "Height of the timeline in the editor"
+msgstr "Ύψος της γραμμής χρόνου στον επεξεργαστή"
+
+msgid "Rounded corners"
+msgstr "Στρογγυλεμένες γωνίες"
+
+msgid "Preview of the look"
+msgstr "Προεπισκόπηση της εμφάνισης"
+
+msgid "This is how your text looks"
+msgstr "Έτσι φαίνεται το κείμενό σας"
+
+msgid "The text is hard to read: its contrast is {}, and it should be at least 4.5."
+msgstr "Το κείμενο διαβάζεται δύσκολα: η αντίθεση είναι {} και θα έπρεπε να είναι τουλάχιστον 4,5."
+
+msgid "Fix it"
+msgstr "Διόρθωση"
+
+msgid "Fix the contrast of the text"
+msgstr "Διόρθωση της αντίθεσης του κειμένου"
+
+msgid "Light or dark"
+msgstr "Φωτεινή ή σκούρα"
+
+msgctxt "look"
+msgid "Dark"
+msgstr "Σκούρα"
+
+msgctxt "look"
+msgid "Light"
+msgstr "Φωτεινή"
+
+msgid "As in the system"
+msgstr "Όπως στο σύστημα"
+
+msgid "Colors"
+msgstr "Χρώματα"
+
+msgid "It looks like the red that means recording and deleting."
+msgstr "Μοιάζει με το κόκκινο που σημαίνει καταγραφή και διαγραφή."
+
+msgid "Buttons, sliders and what is chosen."
+msgstr "Κουμπιά, ρυθμιστικά και ό,τι είναι επιλεγμένο."
+
+msgid "Text size"
+msgstr "Μέγεθος κειμένου"
+
+msgid "Advanced"
+msgstr "Για προχωρημένους"
+
+msgid "Restore the default look"
+msgstr "Επαναφορά της προεπιλεγμένης εμφάνισης"
+
+msgid "If a look ever becomes unreadable, press Ctrl+Shift+F12, or choose “Restore the default look” from the icon next to the clock."
+msgstr "Αν μια εμφάνιση γίνει δυσανάγνωστη, πατήστε Ctrl+Shift+F12 ή επιλέξτε «Επαναφορά της προεπιλεγμένης εμφάνισης» από το εικονίδιο δίπλα στο ρολόι."
+
+msgid "Appearance"
+msgstr "Εμφάνιση"
+
+msgctxt "palette"
+msgid "Violet"
+msgstr "Βιολετί"
+
+msgctxt "palette"
+msgid "Ocean"
+msgstr "Ωκεανός"
+
+msgctxt "palette"
+msgid "Forest"
+msgstr "Δάσος"
+
+msgctxt "palette"
+msgid "Ember"
+msgstr "Χόβολη"
+
+msgctxt "palette"
+msgid "Rose"
+msgstr "Ροζ"
+
+msgctxt "palette"
+msgid "Graphite"
+msgstr "Γραφίτης"
+
+msgctxt "palette"
+msgid "Midnight"
+msgstr "Μεσάνυχτα"
+
+msgctxt "palette"
+msgid "High contrast"
+msgstr "Υψηλή αντίθεση"
+
+msgid "the file cannot be read ({why})"
+msgstr "δεν είναι δυνατή η ανάγνωση του αρχείου ({why})"
+
+msgid "it is too large"
+msgstr "είναι πολύ μεγάλο"
+
+msgid "it is not a skin of MedalCraft"
+msgstr "δεν είναι θέμα του MedalCraft"
+
+msgid "it comes from a newer version of MedalCraft"
+msgstr "προέρχεται από νεότερη έκδοση του MedalCraft"
+
+msgid "the skin has no proper name"
+msgstr "το θέμα δεν έχει έγκυρο όνομα"
+
+msgid "wrong value: {key}"
+msgstr "λανθασμένη τιμή: {key}"
+
+msgid "This file was not imported: {why}."
+msgstr "Αυτό το αρχείο δεν εισήχθη: {why}."
+
+msgid "MedalCraft has its default look again."
+msgstr "Το MedalCraft έχει ξανά την προεπιλεγμένη εμφάνιση."
+
+msgid "Some values of the look in the settings file are wrong, so the default ones are used: {keys}."
+msgstr "Ορισμένες τιμές της εμφάνισης στο αρχείο ρυθμίσεων είναι λανθασμένες, οπότε ισχύουν οι προεπιλεγμένες: {keys}."
+
+msgid "Choose a name of up to 40 characters."
+msgstr "Επιλέξτε όνομα έως 40 χαρακτήρες."
+
+msgid "There is a skin with this name already."
+msgstr "Υπάρχει ήδη θέμα με αυτό το όνομα."
+
+msgid "Skin saved: {name}"
+msgstr "Το θέμα αποθηκεύτηκε: {name}"
+
+msgid "There is no room for more skins. Delete one first."
+msgstr "Δεν υπάρχει χώρος για άλλα θέματα. Διαγράψτε πρώτα ένα."
+
+msgid "Skin imported: {name}"
+msgstr "Το θέμα εισήχθη: {name}"
+
+msgid "Skin of MedalCraft"
+msgstr "Θέμα του MedalCraft"
+
+msgid "Skin exported: {name}"
+msgstr "Το θέμα εξήχθη: {name}"
+
+msgid "Background"
+msgstr "Φόντο"

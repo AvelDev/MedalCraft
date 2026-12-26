@@ -9,7 +9,7 @@ use slint::{
         update_timers_and_animations,
     },
 };
-use std::{path::PathBuf, rc::Rc, time::Duration};
+use std::{cell::RefCell, path::PathBuf, rc::Rc, time::Duration};
 
 struct InMemory(Rc<MinimalSoftwareWindow>, std::time::Instant);
 
@@ -25,6 +25,7 @@ impl Platform for InMemory {
 pub struct Offscreen {
     window: Rc<MinimalSoftwareWindow>,
     pub ui: MainWindow,
+    lasting: RefCell<Vec<Rgb8Pixel>>,
     /// Without the scale
     pub width: u32,
 }
@@ -47,7 +48,12 @@ impl Offscreen {
         });
         let pixels = |side: u32| (side as f32 * scale) as u32;
         window.set_size(PhysicalSize::new(pixels(width), pixels(height)));
-        let me = Self { window, ui, width };
+        let me = Self {
+            window,
+            ui,
+            lasting: RefCell::default(),
+            width,
+        };
         me.press_nothing();
         me
     }
@@ -87,6 +93,25 @@ impl Offscreen {
             renderer.render(buffer.make_mut_slice(), stride);
         });
         buffer
+    }
+
+    /// One turn of the event loop: draws only what has changed, and tells how many pixels.
+    pub fn draw_if_needed(&self) -> u32 {
+        let size = self.window.size();
+        let mut buffer = self.lasting.borrow_mut();
+        buffer.resize((size.width * size.height) as usize, Rgb8Pixel::default());
+        let mut drawn = 0;
+        self.window.draw_if_needed(|renderer| {
+            renderer.set_repaint_buffer_type(RepaintBufferType::ReusedBuffer);
+            let region = renderer.render(&mut buffer, size.width as usize);
+            drawn = region
+                .iter()
+                .map(|(_, s)| s.width * s.height)
+                .sum::<u32>()
+                .max(1);
+            renderer.set_repaint_buffer_type(RepaintBufferType::NewBuffer);
+        });
+        drawn
     }
 
     /// For people: a file in the folder from `MEDALCRAFT_TEST_PICTURES`, if there is one.

@@ -60,7 +60,9 @@ export component ScreenSwitch inherits HorizontalLayout {
 }
 
 export component Volume inherits Rectangle {
-    width: 96px + 36 * T.u;
+    // Off where large texts leave no room; the button and the keys stay.
+    in property <bool> slider: true;
+    width: self.slider ? 96px + 36 * T.u : 36 * T.u;
     height: 36 * T.u;
     HorizontalLayout {
         spacing: 4px;
@@ -72,7 +74,7 @@ export component Volume inherits Rectangle {
                 Player.volume-changed();
             }
         }
-        VerticalLayout {
+        if root.slider: VerticalLayout {
             alignment: center;
             Slide {
                 label: @tr("Volume");
@@ -114,7 +116,7 @@ component Controls inherits Rectangle {
                 tip: Player.playing ? @tr("Pause, space bar") : @tr("Play, space bar");
                 clicked => { Player.toggle(); }
             }
-            Volume { }
+            Volume { slider: T.u <= 1.2px || App.fullscreen; }
             Rectangle { width: 8px; }
             if App.fullscreen && Player.clip.paired: ScreenSwitch { }
             if App.fullscreen && Player.clip.paired: Rectangle { width: 8px; }

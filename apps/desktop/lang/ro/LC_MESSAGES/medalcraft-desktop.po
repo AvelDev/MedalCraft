@@ -1849,3 +1849,328 @@ msgstr "Înainte nu era nimic de salvat"
 
 msgid "{time} before the nearest marker and 5 s after it"
 msgstr "{time} înainte de cel mai apropiat marcaj și 5 s după el"
+
+msgid "Delete the skin?"
+msgstr "Ștergi tema?"
+
+msgid "Turn on the decoration “{}”?"
+msgstr "Pornești decorul „{}”?"
+
+msgid "It is light, goes away with the season and does not change your look. More in Settings → Appearance."
+msgstr "E discret, dispare odată cu sezonul și nu îți schimbă aspectul. Mai multe în Setări → Aspect."
+
+msgid "Turn on"
+msgstr "Pornește"
+
+msgid "No, thanks"
+msgstr "Nu, mulțumesc"
+
+msgid "Write a color like #7C3AED."
+msgstr "Scrie o culoare precum #7C3AED."
+
+msgid "As in the palette"
+msgstr "Ca în paletă"
+
+msgid "color code"
+msgstr "codul culorii"
+
+msgid "Hue"
+msgstr "Nuanță"
+
+msgid "Accent color"
+msgstr "Culoare de accent"
+
+msgid "Search fonts"
+msgstr "Caută fonturi"
+
+msgid "Use"
+msgstr "Folosește"
+
+msgid "Use the skin: {}"
+msgstr "Folosește tema: {}"
+
+msgid "Save the current look here"
+msgstr "Salvează aici aspectul actual"
+
+msgid "Duplicate"
+msgstr "Duplică"
+
+msgid "Export"
+msgstr "Exportă"
+
+msgid "My skins"
+msgstr "Temele mele"
+
+msgid "The whole look under a name. An exported skin is a small file without any names or folders of yours."
+msgstr "Tot aspectul sub un singur nume. O temă exportată e un fișier mic, fără numele sau dosarele tale."
+
+msgid "Name of the skin"
+msgstr "Numele temei"
+
+msgid "Save the look"
+msgstr "Salvează aspectul"
+
+msgid "Import"
+msgstr "Importă"
+
+msgid "Import a skin from a file"
+msgstr "Importă o temă dintr-un fișier"
+
+msgid "Event themes"
+msgstr "Teme de sezon"
+
+msgid "Decoration"
+msgstr "Decor"
+
+msgid "Drawn over your own look, which stays as it is."
+msgstr "Desenat peste aspectul tău, care rămâne neschimbat."
+
+msgctxt "decoration"
+msgid "None"
+msgstr "Niciunul"
+
+msgid "Winter"
+msgstr "Iarnă"
+
+msgid "New Year"
+msgstr "Anul Nou"
+
+msgctxt "season"
+msgid "Spring"
+msgstr "Primăvară"
+
+msgid "Summer"
+msgstr "Vară"
+
+msgid "Halloween"
+msgstr "Halloween"
+
+msgid "Turn on by itself in its season"
+msgstr "Pornește singur în sezonul lui"
+
+msgid "Suggest a decoration once a season"
+msgstr "Propune un decor o dată pe sezon"
+
+msgid "Moving decorations"
+msgstr "Decoruri în mișcare"
+
+msgid "Animations are turned off in the system, so nothing moves."
+msgstr "Animațiile sunt oprite în sistem, deci nimic nu se mișcă."
+
+msgid "They stand still during a game, recording, playback and editing, and when you work in another window."
+msgstr "Stau pe loc în timpul jocului, înregistrării, redării și editării și când lucrezi în altă fereastră."
+
+msgid "Seasons of the year"
+msgstr "Anotimpuri"
+
+msgid "In the south, winter is in the middle of the year. Automatic goes by the country set in the system."
+msgstr "În sud, iarna e la mijlocul anului. Modul automat ține cont de țara setată în sistem."
+
+msgid "North"
+msgstr "Nord"
+
+msgid "South"
+msgstr "Sud"
+
+msgid "Colors of the light look"
+msgstr "Culorile aspectului luminos"
+
+msgid "Colors of the dark look"
+msgstr "Culorile aspectului întunecat"
+
+msgid "Cards and panels"
+msgstr "Carduri și panouri"
+
+msgid "Shape and icons"
+msgstr "Formă și pictograme"
+
+msgid "Font"
+msgstr "Font"
+
+msgid "Letters that a font does not have come from another one."
+msgstr "Literele care lipsesc dintr-un font vin din altul."
+
+msgid "From the system"
+msgstr "Din sistem"
+
+msgid "Icons"
+msgstr "Pictograme"
+
+msgctxt "icons"
+msgid "Normal"
+msgstr "Normale"
+
+msgctxt "icons"
+msgid "Thin"
+msgstr "Subțiri"
+
+msgctxt "icons"
+msgid "Bold"
+msgstr "Groase"
+
+msgctxt "icons"
+msgid "Two-tone"
+msgstr "În două tonuri"
+
+msgid "Spacing"
+msgstr "Spațiere"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr "Compactă"
+
+msgctxt "spacing"
+msgid "Normal"
+msgstr "Normală"
+
+msgctxt "spacing"
+msgid "Roomy"
+msgstr "Largă"
+
+msgid "Width of the side bar"
+msgstr "Lățimea barei laterale"
+
+msgid "Thickness of the playback bar"
+msgstr "Grosimea barei de redare"
+
+msgid "Height of the timeline in the editor"
+msgstr "Înălțimea cronologiei din editor"
+
+msgid "Rounded corners"
+msgstr "Colțuri rotunjite"
+
+msgid "Preview of the look"
+msgstr "Previzualizarea aspectului"
+
+msgid "This is how your text looks"
+msgstr "Așa arată textul tău"
+
+msgid "The text is hard to read: its contrast is {}, and it should be at least 4.5."
+msgstr "Textul se citește greu: contrastul este {} și ar trebui să fie cel puțin 4,5."
+
+msgid "Fix it"
+msgstr "Corectează"
+
+msgid "Fix the contrast of the text"
+msgstr "Corectează contrastul textului"
+
+msgid "Light or dark"
+msgstr "Luminos sau întunecat"
+
+msgctxt "look"
+msgid "Dark"
+msgstr "Întunecat"
+
+msgctxt "look"
+msgid "Light"
+msgstr "Luminos"
+
+msgid "As in the system"
+msgstr "Ca în sistem"
+
+msgid "Colors"
+msgstr "Culori"
+
+msgid "It looks like the red that means recording and deleting."
+msgstr "Seamănă cu roșul care înseamnă înregistrare și ștergere."
+
+msgid "Buttons, sliders and what is chosen."
+msgstr "Butoane, glisoare și ce este ales."
+
+msgid "Text size"
+msgstr "Dimensiunea textului"
+
+msgid "Advanced"
+msgstr "Avansat"
+
+msgid "Restore the default look"
+msgstr "Restabilește aspectul implicit"
+
+msgid "If a look ever becomes unreadable, press Ctrl+Shift+F12, or choose “Restore the default look” from the icon next to the clock."
+msgstr "Dacă un aspect devine ilizibil, apasă Ctrl+Shift+F12 sau alege „Restabilește aspectul implicit” din pictograma de lângă ceas."
+
+msgid "Appearance"
+msgstr "Aspect"
+
+msgctxt "palette"
+msgid "Violet"
+msgstr "Violet"
+
+msgctxt "palette"
+msgid "Ocean"
+msgstr "Ocean"
+
+msgctxt "palette"
+msgid "Forest"
+msgstr "Pădure"
+
+msgctxt "palette"
+msgid "Ember"
+msgstr "Jar"
+
+msgctxt "palette"
+msgid "Rose"
+msgstr "Roz"
+
+msgctxt "palette"
+msgid "Graphite"
+msgstr "Grafit"
+
+msgctxt "palette"
+msgid "Midnight"
+msgstr "Miezul nopții"
+
+msgctxt "palette"
+msgid "High contrast"
+msgstr "Contrast ridicat"
+
+msgid "the file cannot be read ({why})"
+msgstr "fișierul nu poate fi citit ({why})"
+
+msgid "it is too large"
+msgstr "este prea mare"
+
+msgid "it is not a skin of MedalCraft"
+msgstr "nu este o temă MedalCraft"
+
+msgid "it comes from a newer version of MedalCraft"
+msgstr "provine dintr-o versiune mai nouă de MedalCraft"
+
+msgid "the skin has no proper name"
+msgstr "tema nu are un nume valid"
+
+msgid "wrong value: {key}"
+msgstr "valoare greșită: {key}"
+
+msgid "This file was not imported: {why}."
+msgstr "Fișierul nu a fost importat: {why}."
+
+msgid "MedalCraft has its default look again."
+msgstr "MedalCraft are din nou aspectul implicit."
+
+msgid "Some values of the look in the settings file are wrong, so the default ones are used: {keys}."
+msgstr "Unele valori ale aspectului din fișierul de setări sunt greșite, așa că se folosesc cele implicite: {keys}."
+
+msgid "Choose a name of up to 40 characters."
+msgstr "Alege un nume de cel mult 40 de caractere."
+
+msgid "There is a skin with this name already."
+msgstr "Există deja o temă cu acest nume."
+
+msgid "Skin saved: {name}"
+msgstr "Temă salvată: {name}"
+
+msgid "There is no room for more skins. Delete one first."
+msgstr "Nu mai este loc pentru alte teme. Șterge mai întâi una."
+
+msgid "Skin imported: {name}"
+msgstr "Temă importată: {name}"
+
+msgid "Skin of MedalCraft"
+msgstr "Temă MedalCraft"
+
+msgid "Skin exported: {name}"
+msgstr "Temă exportată: {name}"
+
+msgid "Background"
+msgstr "Fundal"

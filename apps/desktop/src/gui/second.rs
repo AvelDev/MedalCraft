@@ -386,7 +386,7 @@ impl Gui {
             let picture = preview(&ffmpeg, &source(&display, trial), (0, 0));
             post(move |g| {
                 let opened = match picture.map(|data| pixels(&data)) {
-                    Ok(Some(p)) => region::open(&display, p, choice.region),
+                    Ok(Some(p)) => region::open(&display, p, choice.region, |t| g.paint_window(t)),
                     Ok(None) => Err("damaged picture".into()),
                     Err(e) => Err(e.to_string()),
                 };

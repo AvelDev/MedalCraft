@@ -1,0 +1,937 @@
+// The page "Appearance". Rust keeps the choices (src/gui/look.rs): every change is on the
+// screen at once and in the file after "Save changes".
+import { ListView } from "std-widgets.slint";
+import { T, SeasonTones } from "theme.slint";
+import { Icons } from "icons.slint";
+import { App } from "state.slint";
+import { MenuItem, Txt, Icon, Press, Btn, IconBtn, Menu, Seg, Select, Switch, Slide, Field, Row, Head, Note } from "widgets.slint";
+
+export struct PaletteItem {
+    name: string,
+    background: color,
+    panel: color,
+    text: color,
+    accent: color,
+}
+
+export global Look {
+    // dark | light | system
+    in-out property <int> mode;
+    // The look on the screen is light, and its colours are the ones to change.
+    in property <bool> light;
+    in property <int> palette;
+    in property <[PaletteItem]> palettes;
+    // Quick accents; the first one belongs to the palette
+    in property <[color]> accents;
+    in property <color> accent;
+    in property <color> background;
+    in property <color> panel;
+    in property <color> text;
+    in property <bool> own-accent;
+    in property <bool> own-background;
+    in property <bool> own-panel;
+    in property <bool> own-text;
+    // The contrast of the text, when it is too low
+    in property <string> contrast;
+    in property <bool> alarming;
+
+    // The last one means a font of the system.
+    in-out property <int> font;
+    in property <string> family;
+    in property <[string]> families;
+    in-out property <float> text-size: 100;
+    in-out property <float> side-bar: 72;
+    in-out property <float> playback-bar: 4;
+    in-out property <float> timeline: 100;
+    in-out property <float> rounding: 100;
+    in-out property <int> density: 1;
+    in-out property <int> icons;
+    in-out property <bool> advanced;
+    in property <bool> changed;
+
+    in property <[PaletteItem]> skins;
+    // Of the skins, or -1
+    in property <int> used: -1;
+    in-out property <string> name;
+    in property <string> error;
+
+    // 0 = none
+    in-out property <int> event;
+    in-out property <bool> auto;
+    in-out property <bool> offer: true;
+    in-out property <bool> motion: true;
+    in-out property <int> hemisphere;
+    // The system has animations switched off.
+    in property <bool> system-still;
+    // The theme that is proposed now
+    in property <string> proposal;
+
+    callback pick(string, int);
+    callback number(string, float);
+    callback switched(string, bool);
+    callback paint(string, color);
+    // False when it is not a colour
+    callback type(string, string) -> bool;
+    pure callback code(color) -> string;
+    callback clear(string);
+    callback repair();
+    callback restore();
+    callback find-font(string);
+    callback take-font(string);
+    callback keep();
+    callback import();
+    // use | keep | duplicate | rename | export | delete
+    callback skin(string, string);
+    callback answer(bool);
+}
+
+// A line with a gradient and a knob: hue, saturation or brightness.
+component ToneSlide inherits Rectangle {
+    in property <string> label;
+    in property <brush> track;
+    in property <float> maximum: 100;
+    in-out property <float> value;
+    callback moved();
+    height: 26px;
+    accessible-role: slider;
+    accessible-label: label;
+    accessible-value: round(value);
+    accessible-value-minimum: 0;
+    accessible-value-maximum: maximum;
+    accessible-value-step: 1;
+    accessible-action-increment => { root.put(root.value + 1); }
+    accessible-action-decrement => { root.put(root.value - 1); }
+    accessible-action-set-value(v) => {
+        if (v.is-float()) {
+            root.put(v.to-float());
+        }
+    }
+    function put(v: float) {
+        root.value = clamp(v, 0, root.maximum);
+        root.moved();
+    }
+    fs := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            // With Shift in big steps
+            if (e.text == Key.LeftArrow || e.text == Key.DownArrow) {
+                root.put(root.value - (e.modifiers.shift ? 10 : 1));
+            } else if (e.text == Key.RightArrow || e.text == Key.UpArrow) {
+                root.put(root.value + (e.modifiers.shift ? 10 : 1));
+            } else if (e.text == Key.PageDown) {
+                root.put(root.value - 10);
+            } else if (e.text == Key.PageUp) {
+                root.put(root.value + 10);
+            } else if (e.text == Key.Home) {
+                root.put(0);
+            } else if (e.text == Key.End) {
+                root.put(root.maximum);
+            } else {
+                return reject;
+            }
+            return accept;
+        }
+    }
+    Rectangle {
+        height: 14px;
+        border-radius: T.pill(self.height);
+        border-width: 1px;
+        border-color: T.line2;
+        background: root.track;
+    }
+    Rectangle {
+        x: (parent.width - self.width) * root.value / root.maximum;
+        width: 12px;
+        height: 24px;
+        border-radius: T.pill(self.width);
+        background: T.card;
+        border-width: fs.has-focus ? 3px : 2px;
+        border-color: fs.has-focus ? T.focus : T.tx;
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        function follow() {
+            root.put((self.mouse-x - 6px) / max(self.width - 12px, 1px) * root.maximum);
+        }
+        pointer-event(e) => {
+            if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                self.follow();
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                self.follow();
+            }
+        }
+    }
+}
+
+component Tone inherits HorizontalLayout {
+    in property <string> label;
+    in property <brush> track;
+    in property <float> maximum: 100;
+    in-out property <float> value;
+    callback moved();
+    spacing: 14px;
+    Txt {
+        text: root.label;
+        width: 96 * T.pt;
+        font-size: 13 * T.pt;
+        color: T.tx2;
+    }
+    ToneSlide {
+        horizontal-stretch: 1;
+        label: root.label;
+        track: root.track;
+        maximum: root.maximum;
+        value <=> root.value;
+        moved => { root.moved(); }
+    }
+}
+
+// One colour: a swatch that opens the sliders, its code, and the way back to the palette.
+component ColorLine inherits VerticalLayout {
+    in property <string> id;
+    in property <string> title;
+    in property <string> text;
+    in property <color> value;
+    in property <bool> own;
+    property <bool> open;
+    property <bool> wrong;
+    property <float> h;
+    property <float> s;
+    property <float> v;
+    function take() {
+        if (hsv(root.h, root.s / 100, root.v / 100) != root.value) {
+            root.h = root.value.to-hsv().hue;
+            root.s = root.value.to-hsv().saturation * 100;
+            root.v = root.value.to-hsv().value * 100;
+        }
+    }
+    function paint() {
+        root.wrong = false;
+        Look.paint(root.id, hsv(root.h, root.s / 100, root.v / 100));
+    }
+    changed value => {
+        self.take();
+        if (!code.focused) {
+            code.text = Look.code(self.value);
+        }
+    }
+    init => {
+        self.take();
+        code.text = Look.code(self.value);
+    }
+    Row {
+        title: root.title;
+        text: root.wrong ? @tr("Write a color like #7C3AED.") : root.text;
+        HorizontalLayout {
+            spacing: 8px;
+            if root.own: IconBtn {
+                size: 36 * T.u;
+                icon: Icons.undo-2;
+                tip: @tr("As in the palette");
+                label: root.title + ": " + @tr("As in the palette");
+                clicked => {
+                    root.wrong = false;
+                    Look.clear(root.id);
+                }
+            }
+            code := Field {
+                width: 108 * T.pt;
+                label: root.title + ", " + @tr("color code");
+                edited(t) => { root.wrong = !Look.type(root.id, t); }
+                accepted(t) => { root.wrong = !Look.type(root.id, t); }
+                escaped => {
+                    root.wrong = false;
+                    self.text = Look.code(root.value);
+                    App.release-focus();
+                }
+                changed focused => {
+                    if (!self.focused) {
+                        root.wrong = false;
+                        self.text = Look.code(root.value);
+                    }
+                }
+            }
+            swatch := Press {
+                width: 52 * T.u;
+                height: 36 * T.u;
+                label: root.title + ": " + Look.code(root.value);
+                checkable: true;
+                checked: root.open;
+                clicked => {
+                    root.take();
+                    root.open = !root.open;
+                }
+                Rectangle {
+                    border-radius: T.r;
+                    border-width: 1px;
+                    border-color: T.line2;
+                    background: root.value;
+                }
+            }
+        }
+    }
+    if root.open: VerticalLayout {
+        padding-top: 10px;
+        padding-bottom: 14px;
+        spacing: 6px;
+        Tone {
+            label: @tr("Hue");
+            maximum: 359;
+            value <=> root.h;
+            track: @linear-gradient(90deg, hsv(0, 1, 1), hsv(60, 1, 1) 17%, hsv(120, 1, 1) 33%, hsv(180, 1, 1) 50%, hsv(240, 1, 1) 67%, hsv(300, 1, 1) 83%, hsv(359, 1, 1));
+            moved => { root.paint(); }
+        }
+        Tone {
+            label: @tr("Saturation");
+            value <=> root.s;
+            track: @linear-gradient(90deg, hsv(root.h, 0, root.v / 100), hsv(root.h, 1, root.v / 100));
+            moved => { root.paint(); }
+        }
+        Tone {
+            label: @tr("Brightness");
+            value <=> root.v;
+            track: @linear-gradient(90deg, hsv(root.h, root.s / 100, 0), hsv(root.h, root.s / 100, 1));
+            moved => { root.paint(); }
+        }
+    }
+}
+
+// A small window in the colours of a palette or a skin.
+component Swatch inherits Press {
+    in property <PaletteItem> item;
+    width: 118 * T.pt;
+    height: 62px + 28 * T.u;
+    radius: T.r;
+    label: item.name;
+    checkable: true;
+    accessible-role: checkbox;
+    Rectangle {
+        border-radius: T.r;
+        background: root.checked || root.hover ? T.up2 : T.up;
+        border-width: root.checked ? 2px : 1px;
+        border-color: root.checked ? T.focus : T.line;
+    }
+    Rectangle {
+        x: 6px;
+        y: 6px;
+        width: parent.width - 12px;
+        height: 52px;
+        border-radius: T.r5;
+        border-width: 1px;
+        border-color: T.line2;
+        background: root.item.background;
+        Rectangle {
+            x: 8px;
+            y: 8px;
+            width: parent.width - 16px;
+            height: parent.height - 16px;
+            border-radius: T.r4;
+            background: root.item.panel;
+            Rectangle {
+                x: 8px;
+                y: 8px;
+                width: 38px;
+                height: 4px;
+                border-radius: 2px;
+                background: root.item.text;
+            }
+            Rectangle {
+                x: 8px;
+                y: 17px;
+                width: 24px;
+                height: 4px;
+                border-radius: 2px;
+                background: root.item.text.with-alpha(0.6);
+            }
+            Rectangle {
+                x: parent.width - self.width - 8px;
+                y: parent.height - self.height - 8px;
+                width: 26px;
+                height: 14px;
+                border-radius: T.r4;
+                background: root.item.accent;
+            }
+        }
+    }
+    Txt {
+        x: 8px;
+        y: 60px;
+        width: parent.width - 16px;
+        height: 28 * T.u;
+        text: root.item.name;
+        font-size: 13 * T.pt;
+        font-weight: root.checked ? 600 : 500;
+    }
+}
+
+component Accents inherits Rectangle {
+    height: 32px;
+    for c[i] in Look.accents: Press {
+        x: i * 38px;
+        width: 32px;
+        height: 32px;
+        radius: 16px;
+        checkable: true;
+        checked: i == 0 ? !Look.own-accent : Look.own-accent && Look.accent == c;
+        label: i == 0 ? @tr("As in the palette") : @tr("Accent color") + ": " + Look.code(c);
+        tip: i == 0 ? @tr("As in the palette") : "";
+        clicked => {
+            if (i == 0) {
+                Look.clear("accent");
+            } else {
+                Look.paint("accent", c);
+            }
+        }
+        Rectangle {
+            border-radius: 16px;
+            border-width: parent.checked ? 2px : 1px;
+            border-color: parent.checked ? T.tx : T.line2;
+        }
+        Rectangle {
+            width: parent.checked ? 22px : 32px;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: c;
+        }
+    }
+}
+
+// A number on a line. The sizes that move the page itself change only when it is let go.
+component Measure inherits Row {
+    in property <string> id;
+    in property <float> minimum;
+    in property <float> maximum;
+    in property <float> step: 1;
+    in property <string> unit;
+    in property <bool> live;
+    in-out property <float> value;
+    HorizontalLayout {
+        spacing: 12px;
+        Slide {
+            width: 190 * T.pt;
+            label: root.title;
+            minimum: root.minimum;
+            maximum: root.maximum;
+            step: root.step;
+            value <=> root.value;
+            moved(v) => {
+                if (root.live) {
+                    Look.number(root.id, v);
+                }
+            }
+            released(v) => { Look.number(root.id, v); }
+        }
+        Txt {
+            width: 58 * T.pt;
+            text: round(root.value) + root.unit;
+            color: T.tx2;
+            horizontal-alignment: right;
+        }
+    }
+}
+
+component Fonts inherits VerticalLayout {
+    spacing: 8px;
+    padding-top: 10px;
+    padding-bottom: 14px;
+    Field {
+        icon: Icons.search;
+        placeholder: @tr("Search fonts");
+        clearable: true;
+        edited(t) => { Look.find-font(t); }
+        accepted(t) => { Look.find-font(t); }
+        escaped => { App.release-focus(); }
+    }
+    Rectangle {
+        height: 228 * T.u;
+        border-radius: T.r;
+        border-width: 1px;
+        border-color: T.line;
+        background: T.shell;
+        ListView {
+            x: 4px;
+            y: 4px;
+            width: parent.width - 8px;
+            height: parent.height - 8px;
+            for name in Look.families: Press {
+                height: 34 * T.u;
+                radius: T.r6;
+                label: name;
+                checkable: true;
+                checked: name == Look.family;
+                clicked => { Look.take-font(name); }
+                Rectangle {
+                    border-radius: T.r6;
+                    background: parent.checked ? T.up2 : parent.hover ? T.up : transparent;
+                }
+                Txt {
+                    x: 10px;
+                    width: parent.width - 20px;
+                    height: 100%;
+                    text: name;
+                    color: parent.checked ? T.pri-tx : T.tx;
+                }
+            }
+        }
+    }
+}
+
+component SkinRow inherits Rectangle {
+    in property <PaletteItem> item;
+    in property <bool> used;
+    height: 48 * T.u;
+    HorizontalLayout {
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 34px;
+                height: 24px;
+                border-radius: T.r5;
+                border-width: 1px;
+                border-color: T.line2;
+                background: root.item.background;
+                Rectangle {
+                    x: parent.width - 13px;
+                    width: 8px;
+                    height: 8px;
+                    border-radius: 4px;
+                    background: root.item.accent;
+                }
+                Rectangle {
+                    x: 6px;
+                    width: 10px;
+                    height: 3px;
+                    background: root.item.text;
+                }
+            }
+        }
+        Txt {
+            text: root.item.name;
+            horizontal-stretch: 1;
+            font-weight: root.used ? 600 : 400;
+        }
+        if root.used: VerticalLayout {
+            alignment: center;
+            Icon {
+                size: 16px;
+                source: Icons.check;
+                color: T.pri-tx;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            Btn {
+                small: true;
+                enabled: !root.used;
+                text: @tr("Use");
+                label: @tr("Use the skin: {}", root.item.name);
+                clicked => { Look.skin("use", root.item.name); }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            more := IconBtn {
+                size: 30 * T.u;
+                icon-size: 16px;
+                icon: Icons.ellipsis-vertical;
+                label: @tr("More") + ": " + root.item.name;
+                clicked => { menu.show(); }
+                menu := Menu {
+                    x: more.width - self.width;
+                    y: more.height + 6px;
+                    by-key: more.by-key;
+                    items: [
+                        { id: "keep", text: @tr("Save the current look here") },
+                        { id: "duplicate", text: @tr("Duplicate") },
+                        { id: "rename", text: @tr("Rename") },
+                        { id: "export", text: @tr("Export") },
+                        { id: "delete", text: @tr("Delete"), danger: true },
+                    ];
+                    picked(id) => { Look.skin(id, root.item.name); }
+                }
+            }
+        }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: T.line;
+    }
+}
+
+component Skins inherits VerticalLayout {
+    Head { text: @tr("My skins"); }
+    Note { text: @tr("The whole look under a name. An exported skin is a small file without any names or folders of yours."); }
+    Rectangle { height: 10px; }
+    HorizontalLayout {
+        spacing: 8px;
+        Field {
+            horizontal-stretch: 1;
+            placeholder: @tr("Name of the skin");
+            text <=> Look.name;
+            accepted => { Look.keep(); }
+            escaped => { App.release-focus(); }
+        }
+        Btn {
+            text: @tr("Save the look");
+            enabled: Look.name != "";
+            clicked => { Look.keep(); }
+        }
+        Btn {
+            kind: "ghost";
+            icon: Icons.folder-open;
+            text: @tr("Import");
+            label: @tr("Import a skin from a file");
+            clicked => { Look.import(); }
+        }
+    }
+    if Look.error != "": Note {
+        text: Look.error;
+        color: T.bad;
+        accessible-role: text;
+    }
+    Rectangle { height: 4px; }
+    for s[i] in Look.skins: SkinRow {
+        item: s;
+        used: i == Look.used;
+    }
+}
+
+component Events inherits VerticalLayout {
+    Head { text: @tr("Event themes"); }
+    Row {
+        title: @tr("Decoration");
+        text: @tr("Drawn over your own look, which stays as it is.");
+        Select {
+            title: @tr("Decoration");
+            model: [@tr("decoration" => "None"), @tr("Winter"), @tr("New Year"), @tr("season" => "Spring"), @tr("Summer"), @tr("Halloween")];
+            index <=> Look.event;
+            picked(i) => { Look.pick("event", i); }
+        }
+    }
+    Row {
+        title: @tr("Turn on by itself in its season");
+        Switch {
+            label: @tr("Turn on by itself in its season");
+            on <=> Look.auto;
+            toggled => { Look.switched("auto", self.on); }
+        }
+    }
+    if !Look.auto: Row {
+        title: @tr("Suggest a decoration once a season");
+        Switch {
+            label: @tr("Suggest a decoration once a season");
+            on <=> Look.offer;
+            toggled => { Look.switched("offer", self.on); }
+        }
+    }
+    Row {
+        title: @tr("Moving decorations");
+        text: Look.system-still ? @tr("Animations are turned off in the system, so nothing moves.") : @tr("They stand still during a game, recording, playback and editing, and when you work in another window.");
+        Switch {
+            label: @tr("Moving decorations");
+            on <=> Look.motion;
+            toggled => { Look.switched("motion", self.on); }
+        }
+    }
+    Row {
+        title: @tr("Seasons of the year");
+        text: @tr("In the south, winter is in the middle of the year. Automatic goes by the country set in the system.");
+        Seg {
+            title: @tr("Seasons of the year");
+            model: [@tr("Automatic"), @tr("North"), @tr("South")];
+            index <=> Look.hemisphere;
+            picked(i) => { Look.pick("hemisphere", i); }
+        }
+    }
+}
+
+component Advanced inherits VerticalLayout {
+    Head { text: Look.light ? @tr("Colors of the light look") : @tr("Colors of the dark look"); }
+    ColorLine {
+        id: "background";
+        title: @tr("Background");
+        value: Look.background;
+        own: Look.own-background;
+    }
+    ColorLine {
+        id: "panel";
+        title: @tr("Cards and panels");
+        value: Look.panel;
+        own: Look.own-panel;
+    }
+    ColorLine {
+        id: "text";
+        title: @tr("Text");
+        value: Look.text;
+        own: Look.own-text;
+    }
+    Head { text: @tr("Shape and icons"); }
+    Row {
+        title: @tr("Font");
+        text: @tr("Letters that a font does not have come from another one.");
+        Select {
+            title: @tr("Font");
+            model: ["Inter", "Atkinson Hyperlegible Next", "Nunito", "JetBrains Mono", @tr("From the system")];
+            index <=> Look.font;
+            picked(i) => { Look.pick("font", i); }
+        }
+    }
+    if Look.font == 4: Fonts { }
+    Row {
+        title: @tr("Icons");
+        Seg {
+            title: @tr("Icons");
+            model: [@tr("icons" => "Normal"), @tr("icons" => "Thin"), @tr("icons" => "Bold"), @tr("icons" => "Two-tone")];
+            index <=> Look.icons;
+            picked(i) => { Look.pick("icons", i); }
+        }
+    }
+    Row {
+        title: @tr("Spacing");
+        Seg {
+            title: @tr("Spacing");
+            model: [@tr("spacing" => "Compact"), @tr("spacing" => "Normal"), @tr("spacing" => "Roomy")];
+            index <=> Look.density;
+            picked(i) => { Look.pick("density", i); }
+        }
+    }
+    Measure {
+        id: "side-bar";
+        title: @tr("Width of the side bar");
+        minimum: 56;
+        maximum: 104;
+        step: 4;
+        unit: " px";
+        value <=> Look.side-bar;
+    }
+    Measure {
+        id: "playback-bar";
+        title: @tr("Thickness of the playback bar");
+        minimum: 2;
+        maximum: 12;
+        unit: " px";
+        live: true;
+        value <=> Look.playback-bar;
+    }
+    Measure {
+        id: "timeline";
+        title: @tr("Height of the timeline in the editor");
+        minimum: 80;
+        maximum: 160;
+        step: 10;
+        unit: "%";
+        live: true;
+        value <=> Look.timeline;
+    }
+    Measure {
+        id: "rounding";
+        title: @tr("Rounded corners");
+        minimum: 0;
+        maximum: 200;
+        step: 25;
+        unit: "%";
+        live: true;
+        value <=> Look.rounding;
+    }
+}
+
+// A bit of everything that the choices change.
+component Preview inherits Rectangle {
+    height: 32px + 92 * T.u + 30px;
+    border-radius: T.r2;
+    border-width: 1px;
+    border-color: T.line2;
+    background: T.shell;
+    accessible-role: image;
+    accessible-label: @tr("Preview of the look");
+    Rectangle {
+        x: 12px;
+        y: 16px;
+        width: T.rail * 0.6;
+        height: parent.height - 32px;
+        for icon[i] in [Icons.house, Icons.clapperboard, Icons.settings]: Rectangle {
+            property <length> side: min(parent.width, 38px);
+            x: (parent.width - self.side) / 2;
+            y: i * (self.side + 4px);
+            width: self.side;
+            height: self.side;
+            border-radius: T.pill(self.height);
+            background: i == 1 ? T.pri : transparent;
+            Icon {
+                source: icon;
+                color: i == 1 ? T.on-pri : T.tx2;
+            }
+        }
+    }
+    Rectangle {
+        x: 12px + T.rail * 0.6 + 12px;
+        y: 12px;
+        width: parent.width - self.x - 12px;
+        height: parent.height - 24px;
+        border-radius: T.r;
+        background: T.bg;
+        VerticalLayout {
+            padding: 14px;
+            spacing: 8px;
+            alignment: center;
+            Txt {
+                text: @tr("This is how your text looks");
+                font-size: 16 * T.pt;
+                font-weight: 600;
+            }
+            Txt {
+                text: "0:12 / 0:30, 1920×1080";
+                font-size: 13 * T.pt;
+                color: T.tx2;
+            }
+            Rectangle {
+                height: max(14px, T.bar + 8px);
+                Rectangle {
+                    height: T.bar;
+                    border-radius: T.pill(self.height);
+                    background: T.line2;
+                    Rectangle {
+                        x: 0;
+                        width: parent.width * 0.4;
+                        border-radius: parent.border-radius;
+                        background: T.focus;
+                    }
+                }
+                Rectangle {
+                    x: parent.width * 0.4 - self.width / 2;
+                    width: max(14px, T.bar + 8px);
+                    height: self.width;
+                    border-radius: self.width / 2;
+                    background: T.knob;
+                }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                for sample in [
+                    { text: @tr("Save clip"), back: T.pri, front: T.on-pri },
+                    { text: @tr("Cancel"), back: T.up, front: T.tx },
+                    { text: @tr("Delete"), back: T.bad-bg, front: T.bad },
+                ]: Rectangle {
+                    height: 32 * T.u;
+                    border-radius: T.r;
+                    background: sample.back;
+                    HorizontalLayout {
+                        padding-left: 14px;
+                        padding-right: 14px;
+                        Txt {
+                            text: sample.text;
+                            font-weight: 600;
+                            color: sample.front;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component LookSection inherits VerticalLayout {
+    padding-top: 12px;
+    Preview { }
+    if Look.contrast != "": Rectangle {
+        height: warning.preferred-height + 12px;
+        warning := HorizontalLayout {
+            y: 12px;
+            height: self.preferred-height;
+            spacing: 12px;
+            VerticalLayout {
+                alignment: center;
+                Icon {
+                    source: Icons.triangle-alert;
+                    color: T.warn;
+                }
+            }
+            Note {
+                horizontal-stretch: 1;
+                text: @tr("The text is hard to read: its contrast is {}, and it should be at least 4.5.", Look.contrast);
+                color: T.warn;
+            }
+            VerticalLayout {
+                alignment: center;
+                Btn {
+                    small: true;
+                    kind: "pri";
+                    text: @tr("Fix it");
+                    label: @tr("Fix the contrast of the text");
+                    clicked => { Look.repair(); }
+                }
+            }
+        }
+    }
+    Row {
+        title: @tr("Light or dark");
+        Seg {
+            title: @tr("Light or dark");
+            model: [@tr("look" => "Dark"), @tr("look" => "Light"), @tr("As in the system")];
+            index <=> Look.mode;
+            picked(i) => { Look.pick("mode", i); }
+        }
+    }
+    Head { text: @tr("Colors"); }
+    grid := Rectangle {
+        property <int> columns: max(2, floor((self.width + 10px) / (118 * T.pt + 10px)));
+        property <length> cell: 62px + 28 * T.u + 10px;
+        height: ceil(Look.palettes.length / self.columns) * self.cell + 8px;
+        for p[i] in Look.palettes: Swatch {
+            x: mod(i, grid.columns) * (118 * T.pt + 10px);
+            y: 8px + floor(i / grid.columns) * grid.cell;
+            item: p;
+            checked: i == Look.palette;
+            clicked => { Look.pick("palette", i); }
+        }
+    }
+    ColorLine {
+        id: "accent";
+        title: @tr("Accent color");
+        text: Look.alarming ? @tr("It looks like the red that means recording and deleting.") : @tr("Buttons, sliders and what is chosen.");
+        value: Look.accent;
+        own: Look.own-accent;
+    }
+    Rectangle { height: 10px; }
+    Accents { }
+    Rectangle { height: 10px; }
+    Measure {
+        id: "text-size";
+        title: @tr("Text size");
+        minimum: 90;
+        maximum: 140;
+        step: 5;
+        unit: "%";
+        value <=> Look.text-size;
+    }
+    Events { }
+    Skins { }
+    Rectangle { height: 18px; }
+    HorizontalLayout {
+        spacing: 8px;
+        Btn {
+            text: @tr("Advanced");
+            icon: Look.advanced ? Icons.chevron-down : Icons.chevron-right;
+            checkable: true;
+            checked: Look.advanced;
+            clicked => { Look.advanced = !Look.advanced; }
+        }
+        Rectangle { horizontal-stretch: 1; }
+        Btn {
+            kind: "ghost";
+            icon: Icons.undo-2;
+            enabled: Look.changed;
+            text: @tr("Restore the default look");
+            clicked => { Look.restore(); }
+        }
+    }
+    if Look.advanced: Advanced { }
+    Rectangle { height: 14px; }
+    Note { text: @tr("If a look ever becomes unreadable, press Ctrl+Shift+F12, or choose “Restore the default look” from the icon next to the clock."); }
+}

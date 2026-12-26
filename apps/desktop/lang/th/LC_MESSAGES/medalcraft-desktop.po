@@ -1839,3 +1839,328 @@ msgstr "ก่อนหน้านั้นไม่มีอะไรให้
 
 msgid "{time} before the nearest marker and 5 s after it"
 msgstr "{time}ก่อนเครื่องหมายที่ใกล้ที่สุด และ 5 วินาทีหลังจากนั้น"
+
+msgid "Delete the skin?"
+msgstr "ลบสกินไหม"
+
+msgid "Turn on the decoration “{}”?"
+msgstr "เปิดของตกแต่ง “{}” ไหม"
+
+msgid "It is light, goes away with the season and does not change your look. More in Settings → Appearance."
+msgstr "ดูเบาตา หายไปเมื่อหมดฤดู และไม่เปลี่ยนรูปลักษณ์ของคุณ ดูเพิ่มเติมที่ ตั้งค่า → รูปลักษณ์"
+
+msgid "Turn on"
+msgstr "เปิด"
+
+msgid "No, thanks"
+msgstr "ไม่ ขอบคุณ"
+
+msgid "Write a color like #7C3AED."
+msgstr "พิมพ์สีในรูปแบบ #7C3AED"
+
+msgid "As in the palette"
+msgstr "ตามชุดสี"
+
+msgid "color code"
+msgstr "รหัสสี"
+
+msgid "Hue"
+msgstr "เฉดสี"
+
+msgid "Accent color"
+msgstr "สีเน้น"
+
+msgid "Search fonts"
+msgstr "ค้นหาฟอนต์"
+
+msgid "Use"
+msgstr "ใช้"
+
+msgid "Use the skin: {}"
+msgstr "ใช้สกิน: {}"
+
+msgid "Save the current look here"
+msgstr "บันทึกรูปลักษณ์ปัจจุบันไว้ที่นี่"
+
+msgid "Duplicate"
+msgstr "ทำสำเนา"
+
+msgid "Export"
+msgstr "ส่งออก"
+
+msgid "My skins"
+msgstr "สกินของฉัน"
+
+msgid "The whole look under a name. An exported skin is a small file without any names or folders of yours."
+msgstr "รูปลักษณ์ทั้งหมดในชื่อเดียว สกินที่ส่งออกเป็นไฟล์เล็กที่ไม่มีชื่อหรือโฟลเดอร์ใดของคุณ"
+
+msgid "Name of the skin"
+msgstr "ชื่อสกิน"
+
+msgid "Save the look"
+msgstr "บันทึกรูปลักษณ์"
+
+msgid "Import"
+msgstr "นำเข้า"
+
+msgid "Import a skin from a file"
+msgstr "นำเข้าสกินจากไฟล์"
+
+msgid "Event themes"
+msgstr "ธีมตามเทศกาล"
+
+msgid "Decoration"
+msgstr "ของตกแต่ง"
+
+msgid "Drawn over your own look, which stays as it is."
+msgstr "วาดทับบนรูปลักษณ์ของคุณ ซึ่งยังคงเหมือนเดิม"
+
+msgctxt "decoration"
+msgid "None"
+msgstr "ไม่มี"
+
+msgid "Winter"
+msgstr "ฤดูหนาว"
+
+msgid "New Year"
+msgstr "ปีใหม่"
+
+msgctxt "season"
+msgid "Spring"
+msgstr "ฤดูใบไม้ผลิ"
+
+msgid "Summer"
+msgstr "ฤดูร้อน"
+
+msgid "Halloween"
+msgstr "ฮาโลวีน"
+
+msgid "Turn on by itself in its season"
+msgstr "เปิดเองเมื่อถึงฤดู"
+
+msgid "Suggest a decoration once a season"
+msgstr "แนะนำของตกแต่งฤดูละครั้ง"
+
+msgid "Moving decorations"
+msgstr "ของตกแต่งที่เคลื่อนไหว"
+
+msgid "Animations are turned off in the system, so nothing moves."
+msgstr "ระบบปิดภาพเคลื่อนไหวไว้ จึงไม่มีอะไรขยับ"
+
+msgid "They stand still during a game, recording, playback and editing, and when you work in another window."
+msgstr "จะหยุดนิ่งระหว่างเล่นเกม บันทึก เล่นวิดีโอ และตัดต่อ และเมื่อคุณทำงานในหน้าต่างอื่น"
+
+msgid "Seasons of the year"
+msgstr "ฤดูกาลของปี"
+
+msgid "In the south, winter is in the middle of the year. Automatic goes by the country set in the system."
+msgstr "ในซีกโลกใต้ ฤดูหนาวอยู่กลางปี โหมดอัตโนมัติใช้ประเทศที่ตั้งไว้ในระบบ"
+
+msgid "North"
+msgstr "เหนือ"
+
+msgid "South"
+msgstr "ใต้"
+
+msgid "Colors of the light look"
+msgstr "สีของรูปลักษณ์สว่าง"
+
+msgid "Colors of the dark look"
+msgstr "สีของรูปลักษณ์มืด"
+
+msgid "Cards and panels"
+msgstr "การ์ดและแผง"
+
+msgid "Shape and icons"
+msgstr "รูปทรงและไอคอน"
+
+msgid "Font"
+msgstr "ฟอนต์"
+
+msgid "Letters that a font does not have come from another one."
+msgstr "ตัวอักษรที่ฟอนต์ไม่มีจะมาจากฟอนต์อื่น"
+
+msgid "From the system"
+msgstr "จากระบบ"
+
+msgid "Icons"
+msgstr "ไอคอน"
+
+msgctxt "icons"
+msgid "Normal"
+msgstr "ปกติ"
+
+msgctxt "icons"
+msgid "Thin"
+msgstr "บาง"
+
+msgctxt "icons"
+msgid "Bold"
+msgstr "หนา"
+
+msgctxt "icons"
+msgid "Two-tone"
+msgstr "สองโทน"
+
+msgid "Spacing"
+msgstr "ระยะห่าง"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr "ชิด"
+
+msgctxt "spacing"
+msgid "Normal"
+msgstr "ปกติ"
+
+msgctxt "spacing"
+msgid "Roomy"
+msgstr "กว้าง"
+
+msgid "Width of the side bar"
+msgstr "ความกว้างของแถบด้านข้าง"
+
+msgid "Thickness of the playback bar"
+msgstr "ความหนาของแถบเล่น"
+
+msgid "Height of the timeline in the editor"
+msgstr "ความสูงของไทม์ไลน์ในตัวตัดต่อ"
+
+msgid "Rounded corners"
+msgstr "มุมโค้งมน"
+
+msgid "Preview of the look"
+msgstr "ตัวอย่างรูปลักษณ์"
+
+msgid "This is how your text looks"
+msgstr "ข้อความของคุณจะเป็นแบบนี้"
+
+msgid "The text is hard to read: its contrast is {}, and it should be at least 4.5."
+msgstr "ข้อความอ่านยาก: คอนทราสต์คือ {} และควรมีอย่างน้อย 4.5"
+
+msgid "Fix it"
+msgstr "แก้ไข"
+
+msgid "Fix the contrast of the text"
+msgstr "แก้คอนทราสต์ของข้อความ"
+
+msgid "Light or dark"
+msgstr "สว่างหรือมืด"
+
+msgctxt "look"
+msgid "Dark"
+msgstr "มืด"
+
+msgctxt "look"
+msgid "Light"
+msgstr "สว่าง"
+
+msgid "As in the system"
+msgstr "ตามระบบ"
+
+msgid "Colors"
+msgstr "สี"
+
+msgid "It looks like the red that means recording and deleting."
+msgstr "คล้ายสีแดงที่หมายถึงการบันทึกและการลบ"
+
+msgid "Buttons, sliders and what is chosen."
+msgstr "ปุ่ม แถบเลื่อน และสิ่งที่เลือกอยู่"
+
+msgid "Text size"
+msgstr "ขนาดข้อความ"
+
+msgid "Advanced"
+msgstr "ขั้นสูง"
+
+msgid "Restore the default look"
+msgstr "คืนค่ารูปลักษณ์เริ่มต้น"
+
+msgid "If a look ever becomes unreadable, press Ctrl+Shift+F12, or choose “Restore the default look” from the icon next to the clock."
+msgstr "หากรูปลักษณ์อ่านไม่ออก ให้กด Ctrl+Shift+F12 หรือเลือก “คืนค่ารูปลักษณ์เริ่มต้น” จากไอคอนข้างนาฬิกา"
+
+msgid "Appearance"
+msgstr "รูปลักษณ์"
+
+msgctxt "palette"
+msgid "Violet"
+msgstr "ม่วง"
+
+msgctxt "palette"
+msgid "Ocean"
+msgstr "มหาสมุทร"
+
+msgctxt "palette"
+msgid "Forest"
+msgstr "ป่า"
+
+msgctxt "palette"
+msgid "Ember"
+msgstr "ถ่านไฟ"
+
+msgctxt "palette"
+msgid "Rose"
+msgstr "กุหลาบ"
+
+msgctxt "palette"
+msgid "Graphite"
+msgstr "แกรไฟต์"
+
+msgctxt "palette"
+msgid "Midnight"
+msgstr "เที่ยงคืน"
+
+msgctxt "palette"
+msgid "High contrast"
+msgstr "คอนทราสต์สูง"
+
+msgid "the file cannot be read ({why})"
+msgstr "อ่านไฟล์ไม่ได้ ({why})"
+
+msgid "it is too large"
+msgstr "ไฟล์ใหญ่เกินไป"
+
+msgid "it is not a skin of MedalCraft"
+msgstr "ไม่ใช่สกินของ MedalCraft"
+
+msgid "it comes from a newer version of MedalCraft"
+msgstr "มาจาก MedalCraft เวอร์ชันใหม่กว่า"
+
+msgid "the skin has no proper name"
+msgstr "สกินไม่มีชื่อที่ถูกต้อง"
+
+msgid "wrong value: {key}"
+msgstr "ค่าผิด: {key}"
+
+msgid "This file was not imported: {why}."
+msgstr "ไม่ได้นำเข้าไฟล์นี้: {why}"
+
+msgid "MedalCraft has its default look again."
+msgstr "MedalCraft กลับมาใช้รูปลักษณ์เริ่มต้นแล้ว"
+
+msgid "Some values of the look in the settings file are wrong, so the default ones are used: {keys}."
+msgstr "ค่ารูปลักษณ์บางค่าในไฟล์การตั้งค่าผิด จึงใช้ค่าเริ่มต้นแทน: {keys}"
+
+msgid "Choose a name of up to 40 characters."
+msgstr "เลือกชื่อที่ยาวไม่เกิน 40 ตัวอักษร"
+
+msgid "There is a skin with this name already."
+msgstr "มีสกินชื่อนี้อยู่แล้ว"
+
+msgid "Skin saved: {name}"
+msgstr "บันทึกสกินแล้ว: {name}"
+
+msgid "There is no room for more skins. Delete one first."
+msgstr "ไม่มีที่ว่างสำหรับสกินเพิ่ม ลบออกหนึ่งรายการก่อน"
+
+msgid "Skin imported: {name}"
+msgstr "นำเข้าสกินแล้ว: {name}"
+
+msgid "Skin of MedalCraft"
+msgstr "สกินของ MedalCraft"
+
+msgid "Skin exported: {name}"
+msgstr "ส่งออกสกินแล้ว: {name}"
+
+msgid "Background"
+msgstr "พื้นหลัง"

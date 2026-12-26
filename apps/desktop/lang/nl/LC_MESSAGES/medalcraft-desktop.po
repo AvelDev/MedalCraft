@@ -1844,3 +1844,328 @@ msgstr "Daarvoor was er niets op te slaan"
 
 msgid "{time} before the nearest marker and 5 s after it"
 msgstr "{time} voor de dichtstbijzijnde markering en 5 s erna"
+
+msgid "Delete the skin?"
+msgstr "Skin verwijderen?"
+
+msgid "Turn on the decoration “{}”?"
+msgstr "Decoratie “{}” inschakelen?"
+
+msgid "It is light, goes away with the season and does not change your look. More in Settings → Appearance."
+msgstr "Ze is subtiel, verdwijnt met het seizoen en verandert je uiterlijk niet. Meer in Instellingen → Uiterlijk."
+
+msgid "Turn on"
+msgstr "Inschakelen"
+
+msgid "No, thanks"
+msgstr "Nee, bedankt"
+
+msgid "Write a color like #7C3AED."
+msgstr "Schrijf een kleur zoals #7C3AED."
+
+msgid "As in the palette"
+msgstr "Zoals in het palet"
+
+msgid "color code"
+msgstr "kleurcode"
+
+msgid "Hue"
+msgstr "Tint"
+
+msgid "Accent color"
+msgstr "Accentkleur"
+
+msgid "Search fonts"
+msgstr "Lettertypen zoeken"
+
+msgid "Use"
+msgstr "Gebruiken"
+
+msgid "Use the skin: {}"
+msgstr "Skin gebruiken: {}"
+
+msgid "Save the current look here"
+msgstr "Huidig uiterlijk hier opslaan"
+
+msgid "Duplicate"
+msgstr "Dupliceren"
+
+msgid "Export"
+msgstr "Exporteren"
+
+msgid "My skins"
+msgstr "Mijn skins"
+
+msgid "The whole look under a name. An exported skin is a small file without any names or folders of yours."
+msgstr "Het hele uiterlijk onder één naam. Een geëxporteerde skin is een klein bestand zonder namen of mappen van jou."
+
+msgid "Name of the skin"
+msgstr "Naam van de skin"
+
+msgid "Save the look"
+msgstr "Uiterlijk opslaan"
+
+msgid "Import"
+msgstr "Importeren"
+
+msgid "Import a skin from a file"
+msgstr "Skin uit een bestand importeren"
+
+msgid "Event themes"
+msgstr "Seizoensthema’s"
+
+msgid "Decoration"
+msgstr "Decoratie"
+
+msgid "Drawn over your own look, which stays as it is."
+msgstr "Wordt over je eigen uiterlijk getekend, dat blijft zoals het is."
+
+msgctxt "decoration"
+msgid "None"
+msgstr "Geen"
+
+msgid "Winter"
+msgstr "Winter"
+
+msgid "New Year"
+msgstr "Nieuwjaar"
+
+msgctxt "season"
+msgid "Spring"
+msgstr "Lente"
+
+msgid "Summer"
+msgstr "Zomer"
+
+msgid "Halloween"
+msgstr "Halloween"
+
+msgid "Turn on by itself in its season"
+msgstr "Vanzelf inschakelen in het seizoen"
+
+msgid "Suggest a decoration once a season"
+msgstr "Eén keer per seizoen een decoratie voorstellen"
+
+msgid "Moving decorations"
+msgstr "Bewegende decoraties"
+
+msgid "Animations are turned off in the system, so nothing moves."
+msgstr "Animaties zijn uitgeschakeld in het systeem, dus er beweegt niets."
+
+msgid "They stand still during a game, recording, playback and editing, and when you work in another window."
+msgstr "Ze staan stil tijdens een game, opname, afspelen en bewerken, en als je in een ander venster werkt."
+
+msgid "Seasons of the year"
+msgstr "Seizoenen"
+
+msgid "In the south, winter is in the middle of the year. Automatic goes by the country set in the system."
+msgstr "In het zuiden valt de winter midden in het jaar. Automatisch volgt het land dat in het systeem is ingesteld."
+
+msgid "North"
+msgstr "Noorden"
+
+msgid "South"
+msgstr "Zuiden"
+
+msgid "Colors of the light look"
+msgstr "Kleuren van het lichte uiterlijk"
+
+msgid "Colors of the dark look"
+msgstr "Kleuren van het donkere uiterlijk"
+
+msgid "Cards and panels"
+msgstr "Kaarten en panelen"
+
+msgid "Shape and icons"
+msgstr "Vorm en pictogrammen"
+
+msgid "Font"
+msgstr "Lettertype"
+
+msgid "Letters that a font does not have come from another one."
+msgstr "Tekens die een lettertype mist, komen uit een ander."
+
+msgid "From the system"
+msgstr "Uit het systeem"
+
+msgid "Icons"
+msgstr "Pictogrammen"
+
+msgctxt "icons"
+msgid "Normal"
+msgstr "Normaal"
+
+msgctxt "icons"
+msgid "Thin"
+msgstr "Dun"
+
+msgctxt "icons"
+msgid "Bold"
+msgstr "Dik"
+
+msgctxt "icons"
+msgid "Two-tone"
+msgstr "Tweekleurig"
+
+msgid "Spacing"
+msgstr "Tussenruimte"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr "Compact"
+
+msgctxt "spacing"
+msgid "Normal"
+msgstr "Normaal"
+
+msgctxt "spacing"
+msgid "Roomy"
+msgstr "Ruim"
+
+msgid "Width of the side bar"
+msgstr "Breedte van de zijbalk"
+
+msgid "Thickness of the playback bar"
+msgstr "Dikte van de afspeelbalk"
+
+msgid "Height of the timeline in the editor"
+msgstr "Hoogte van de tijdlijn in de editor"
+
+msgid "Rounded corners"
+msgstr "Afgeronde hoeken"
+
+msgid "Preview of the look"
+msgstr "Voorbeeld van het uiterlijk"
+
+msgid "This is how your text looks"
+msgstr "Zo ziet je tekst eruit"
+
+msgid "The text is hard to read: its contrast is {}, and it should be at least 4.5."
+msgstr "De tekst is slecht leesbaar: het contrast is {} en zou minstens 4,5 moeten zijn."
+
+msgid "Fix it"
+msgstr "Herstellen"
+
+msgid "Fix the contrast of the text"
+msgstr "Contrast van de tekst herstellen"
+
+msgid "Light or dark"
+msgstr "Licht of donker"
+
+msgctxt "look"
+msgid "Dark"
+msgstr "Donker"
+
+msgctxt "look"
+msgid "Light"
+msgstr "Licht"
+
+msgid "As in the system"
+msgstr "Zoals in het systeem"
+
+msgid "Colors"
+msgstr "Kleuren"
+
+msgid "It looks like the red that means recording and deleting."
+msgstr "Ze lijkt op het rood dat opnemen en verwijderen betekent."
+
+msgid "Buttons, sliders and what is chosen."
+msgstr "Knoppen, schuifregelaars en wat gekozen is."
+
+msgid "Text size"
+msgstr "Tekstgrootte"
+
+msgid "Advanced"
+msgstr "Geavanceerd"
+
+msgid "Restore the default look"
+msgstr "Standaarduiterlijk herstellen"
+
+msgid "If a look ever becomes unreadable, press Ctrl+Shift+F12, or choose “Restore the default look” from the icon next to the clock."
+msgstr "Wordt een uiterlijk ooit onleesbaar, druk dan op Ctrl+Shift+F12 of kies “Standaarduiterlijk herstellen” via het pictogram naast de klok."
+
+msgid "Appearance"
+msgstr "Uiterlijk"
+
+msgctxt "palette"
+msgid "Violet"
+msgstr "Violet"
+
+msgctxt "palette"
+msgid "Ocean"
+msgstr "Oceaan"
+
+msgctxt "palette"
+msgid "Forest"
+msgstr "Bos"
+
+msgctxt "palette"
+msgid "Ember"
+msgstr "Gloed"
+
+msgctxt "palette"
+msgid "Rose"
+msgstr "Roze"
+
+msgctxt "palette"
+msgid "Graphite"
+msgstr "Grafiet"
+
+msgctxt "palette"
+msgid "Midnight"
+msgstr "Middernacht"
+
+msgctxt "palette"
+msgid "High contrast"
+msgstr "Hoog contrast"
+
+msgid "the file cannot be read ({why})"
+msgstr "het bestand kan niet worden gelezen ({why})"
+
+msgid "it is too large"
+msgstr "het is te groot"
+
+msgid "it is not a skin of MedalCraft"
+msgstr "het is geen skin van MedalCraft"
+
+msgid "it comes from a newer version of MedalCraft"
+msgstr "het komt uit een nieuwere versie van MedalCraft"
+
+msgid "the skin has no proper name"
+msgstr "de skin heeft geen geldige naam"
+
+msgid "wrong value: {key}"
+msgstr "verkeerde waarde: {key}"
+
+msgid "This file was not imported: {why}."
+msgstr "Dit bestand is niet geïmporteerd: {why}."
+
+msgid "MedalCraft has its default look again."
+msgstr "MedalCraft heeft weer het standaarduiterlijk."
+
+msgid "Some values of the look in the settings file are wrong, so the default ones are used: {keys}."
+msgstr "Sommige waarden voor het uiterlijk in het instellingenbestand zijn onjuist, dus gelden de standaardwaarden: {keys}."
+
+msgid "Choose a name of up to 40 characters."
+msgstr "Kies een naam van maximaal 40 tekens."
+
+msgid "There is a skin with this name already."
+msgstr "Er is al een skin met deze naam."
+
+msgid "Skin saved: {name}"
+msgstr "Skin opgeslagen: {name}"
+
+msgid "There is no room for more skins. Delete one first."
+msgstr "Er is geen plaats voor meer skins. Verwijder er eerst een."
+
+msgid "Skin imported: {name}"
+msgstr "Skin geïmporteerd: {name}"
+
+msgid "Skin of MedalCraft"
+msgstr "Skin van MedalCraft"
+
+msgid "Skin exported: {name}"
+msgstr "Skin geëxporteerd: {name}"
+
+msgid "Background"
+msgstr "Achtergrond"

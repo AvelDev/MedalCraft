@@ -1844,3 +1844,328 @@ msgstr "Walang mas maagang mase-save"
 
 msgid "{time} before the nearest marker and 5 s after it"
 msgstr "{time} bago ang pinakamalapit na marker at 5 s pagkatapos nito"
+
+msgid "Delete the skin?"
+msgstr "I-delete ang skin?"
+
+msgid "Turn on the decoration “{}”?"
+msgstr "I-on ang dekorasyong “{}”?"
+
+msgid "It is light, goes away with the season and does not change your look. More in Settings → Appearance."
+msgstr "Magaan lang ito, nawawala kasama ng panahon, at hindi binabago ang itsura mo. Higit pa sa Mga setting → Itsura."
+
+msgid "Turn on"
+msgstr "I-on"
+
+msgid "No, thanks"
+msgstr "Hindi, salamat"
+
+msgid "Write a color like #7C3AED."
+msgstr "Magsulat ng kulay gaya ng #7C3AED."
+
+msgid "As in the palette"
+msgstr "Gaya ng nasa palette"
+
+msgid "color code"
+msgstr "code ng kulay"
+
+msgid "Hue"
+msgstr "Hue"
+
+msgid "Accent color"
+msgstr "Accent na kulay"
+
+msgid "Search fonts"
+msgstr "Maghanap ng font"
+
+msgid "Use"
+msgstr "Gamitin"
+
+msgid "Use the skin: {}"
+msgstr "Gamitin ang skin: {}"
+
+msgid "Save the current look here"
+msgstr "I-save dito ang kasalukuyang itsura"
+
+msgid "Duplicate"
+msgstr "I-duplicate"
+
+msgid "Export"
+msgstr "I-export"
+
+msgid "My skins"
+msgstr "Mga skin ko"
+
+msgid "The whole look under a name. An exported skin is a small file without any names or folders of yours."
+msgstr "Ang buong itsura sa isang pangalan. Ang na-export na skin ay maliit na file na walang mga pangalan o folder mo."
+
+msgid "Name of the skin"
+msgstr "Pangalan ng skin"
+
+msgid "Save the look"
+msgstr "I-save ang itsura"
+
+msgid "Import"
+msgstr "I-import"
+
+msgid "Import a skin from a file"
+msgstr "Mag-import ng skin mula sa file"
+
+msgid "Event themes"
+msgstr "Mga tema sa okasyon"
+
+msgid "Decoration"
+msgstr "Dekorasyon"
+
+msgid "Drawn over your own look, which stays as it is."
+msgstr "Iginuguhit sa ibabaw ng sarili mong itsura, na hindi nagbabago."
+
+msgctxt "decoration"
+msgid "None"
+msgstr "Wala"
+
+msgid "Winter"
+msgstr "Taglamig"
+
+msgid "New Year"
+msgstr "Bagong Taon"
+
+msgctxt "season"
+msgid "Spring"
+msgstr "Tagsibol"
+
+msgid "Summer"
+msgstr "Tag-init"
+
+msgid "Halloween"
+msgstr "Halloween"
+
+msgid "Turn on by itself in its season"
+msgstr "Kusang i-on sa panahon nito"
+
+msgid "Suggest a decoration once a season"
+msgstr "Magmungkahi ng dekorasyon minsan bawat panahon"
+
+msgid "Moving decorations"
+msgstr "Gumagalaw na dekorasyon"
+
+msgid "Animations are turned off in the system, so nothing moves."
+msgstr "Naka-off ang mga animation sa system, kaya walang gumagalaw."
+
+msgid "They stand still during a game, recording, playback and editing, and when you work in another window."
+msgstr "Nakahinto ang mga ito habang may laro, pag-record, pag-play at pag-edit, at kapag nasa ibang window ka."
+
+msgid "Seasons of the year"
+msgstr "Mga panahon ng taon"
+
+msgid "In the south, winter is in the middle of the year. Automatic goes by the country set in the system."
+msgstr "Sa timog, nasa gitna ng taon ang taglamig. Sinusunod ng awtomatiko ang bansang naka-set sa system."
+
+msgid "North"
+msgstr "Hilaga"
+
+msgid "South"
+msgstr "Timog"
+
+msgid "Colors of the light look"
+msgstr "Mga kulay ng maliwanag na itsura"
+
+msgid "Colors of the dark look"
+msgstr "Mga kulay ng madilim na itsura"
+
+msgid "Cards and panels"
+msgstr "Mga card at panel"
+
+msgid "Shape and icons"
+msgstr "Hugis at mga icon"
+
+msgid "Font"
+msgstr "Font"
+
+msgid "Letters that a font does not have come from another one."
+msgstr "Galing sa ibang font ang mga letrang wala sa napili."
+
+msgid "From the system"
+msgstr "Mula sa system"
+
+msgid "Icons"
+msgstr "Mga icon"
+
+msgctxt "icons"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "icons"
+msgid "Thin"
+msgstr "Manipis"
+
+msgctxt "icons"
+msgid "Bold"
+msgstr "Makapal"
+
+msgctxt "icons"
+msgid "Two-tone"
+msgstr "Dalawang tono"
+
+msgid "Spacing"
+msgstr "Pagitan"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr "Siksik"
+
+msgctxt "spacing"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "spacing"
+msgid "Roomy"
+msgstr "Maluwag"
+
+msgid "Width of the side bar"
+msgstr "Lapad ng side bar"
+
+msgid "Thickness of the playback bar"
+msgstr "Kapal ng playback bar"
+
+msgid "Height of the timeline in the editor"
+msgstr "Taas ng timeline sa editor"
+
+msgid "Rounded corners"
+msgstr "Mga bilugang sulok"
+
+msgid "Preview of the look"
+msgstr "Preview ng itsura"
+
+msgid "This is how your text looks"
+msgstr "Ganito ang itsura ng teksto mo"
+
+msgid "The text is hard to read: its contrast is {}, and it should be at least 4.5."
+msgstr "Mahirap basahin ang teksto: {} ang contrast nito, at dapat ay hindi bababa sa 4.5."
+
+msgid "Fix it"
+msgstr "Ayusin"
+
+msgid "Fix the contrast of the text"
+msgstr "Ayusin ang contrast ng teksto"
+
+msgid "Light or dark"
+msgstr "Maliwanag o madilim"
+
+msgctxt "look"
+msgid "Dark"
+msgstr "Madilim"
+
+msgctxt "look"
+msgid "Light"
+msgstr "Maliwanag"
+
+msgid "As in the system"
+msgstr "Gaya ng sa system"
+
+msgid "Colors"
+msgstr "Mga kulay"
+
+msgid "It looks like the red that means recording and deleting."
+msgstr "Kahawig nito ang pulang nangangahulugang pag-record at pag-delete."
+
+msgid "Buttons, sliders and what is chosen."
+msgstr "Mga button, slider at kung ano ang napili."
+
+msgid "Text size"
+msgstr "Laki ng teksto"
+
+msgid "Advanced"
+msgstr "Advanced"
+
+msgid "Restore the default look"
+msgstr "Ibalik ang default na itsura"
+
+msgid "If a look ever becomes unreadable, press Ctrl+Shift+F12, or choose “Restore the default look” from the icon next to the clock."
+msgstr "Kung hindi na mabasa ang isang itsura, pindutin ang Ctrl+Shift+F12, o piliin ang “Ibalik ang default na itsura” sa icon na katabi ng orasan."
+
+msgid "Appearance"
+msgstr "Itsura"
+
+msgctxt "palette"
+msgid "Violet"
+msgstr "Lila"
+
+msgctxt "palette"
+msgid "Ocean"
+msgstr "Karagatan"
+
+msgctxt "palette"
+msgid "Forest"
+msgstr "Gubat"
+
+msgctxt "palette"
+msgid "Ember"
+msgstr "Baga"
+
+msgctxt "palette"
+msgid "Rose"
+msgstr "Rosas"
+
+msgctxt "palette"
+msgid "Graphite"
+msgstr "Grapayt"
+
+msgctxt "palette"
+msgid "Midnight"
+msgstr "Hatinggabi"
+
+msgctxt "palette"
+msgid "High contrast"
+msgstr "Mataas na contrast"
+
+msgid "the file cannot be read ({why})"
+msgstr "hindi mabasa ang file ({why})"
+
+msgid "it is too large"
+msgstr "masyado itong malaki"
+
+msgid "it is not a skin of MedalCraft"
+msgstr "hindi ito skin ng MedalCraft"
+
+msgid "it comes from a newer version of MedalCraft"
+msgstr "galing ito sa mas bagong bersyon ng MedalCraft"
+
+msgid "the skin has no proper name"
+msgstr "walang tamang pangalan ang skin"
+
+msgid "wrong value: {key}"
+msgstr "maling value: {key}"
+
+msgid "This file was not imported: {why}."
+msgstr "Hindi na-import ang file na ito: {why}."
+
+msgid "MedalCraft has its default look again."
+msgstr "Nasa default na itsura na ulit ang MedalCraft."
+
+msgid "Some values of the look in the settings file are wrong, so the default ones are used: {keys}."
+msgstr "Mali ang ilang value ng itsura sa settings file, kaya ginagamit ang mga default: {keys}."
+
+msgid "Choose a name of up to 40 characters."
+msgstr "Pumili ng pangalang hanggang 40 character."
+
+msgid "There is a skin with this name already."
+msgstr "May skin nang ganito ang pangalan."
+
+msgid "Skin saved: {name}"
+msgstr "Na-save ang skin: {name}"
+
+msgid "There is no room for more skins. Delete one first."
+msgstr "Wala nang lugar para sa iba pang skin. Mag-delete muna ng isa."
+
+msgid "Skin imported: {name}"
+msgstr "Na-import ang skin: {name}"
+
+msgid "Skin of MedalCraft"
+msgstr "Skin ng MedalCraft"
+
+msgid "Skin exported: {name}"
+msgstr "Na-export ang skin: {name}"
+
+msgid "Background"
+msgstr "Background"

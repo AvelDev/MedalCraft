@@ -1849,3 +1849,328 @@ msgstr "Раньше сохранять было нечего"
 
 msgid "{time} before the nearest marker and 5 s after it"
 msgstr "{time} до ближайшей метки и 5 с после неё"
+
+msgid "Delete the skin?"
+msgstr "Удалить тему?"
+
+msgid "Turn on the decoration “{}”?"
+msgstr "Включить украшение «{}»?"
+
+msgid "It is light, goes away with the season and does not change your look. More in Settings → Appearance."
+msgstr "Оно ненавязчивое, исчезает вместе с сезоном и не меняет ваше оформление. Подробнее: Настройки → Оформление."
+
+msgid "Turn on"
+msgstr "Включить"
+
+msgid "No, thanks"
+msgstr "Нет, спасибо"
+
+msgid "Write a color like #7C3AED."
+msgstr "Введите цвет в виде #7C3AED."
+
+msgid "As in the palette"
+msgstr "Как в палитре"
+
+msgid "color code"
+msgstr "код цвета"
+
+msgid "Hue"
+msgstr "Оттенок"
+
+msgid "Accent color"
+msgstr "Цвет акцента"
+
+msgid "Search fonts"
+msgstr "Поиск шрифта"
+
+msgid "Use"
+msgstr "Применить"
+
+msgid "Use the skin: {}"
+msgstr "Применить тему: {}"
+
+msgid "Save the current look here"
+msgstr "Сохранить сюда текущее оформление"
+
+msgid "Duplicate"
+msgstr "Дублировать"
+
+msgid "Export"
+msgstr "Экспорт"
+
+msgid "My skins"
+msgstr "Мои темы"
+
+msgid "The whole look under a name. An exported skin is a small file without any names or folders of yours."
+msgstr "Всё оформление под одним именем. Экспортированная тема — небольшой файл без ваших имён и папок."
+
+msgid "Name of the skin"
+msgstr "Название темы"
+
+msgid "Save the look"
+msgstr "Сохранить оформление"
+
+msgid "Import"
+msgstr "Импорт"
+
+msgid "Import a skin from a file"
+msgstr "Импорт темы из файла"
+
+msgid "Event themes"
+msgstr "Праздничные темы"
+
+msgid "Decoration"
+msgstr "Украшение"
+
+msgid "Drawn over your own look, which stays as it is."
+msgstr "Рисуется поверх вашего оформления, которое не меняется."
+
+msgctxt "decoration"
+msgid "None"
+msgstr "Нет"
+
+msgid "Winter"
+msgstr "Зима"
+
+msgid "New Year"
+msgstr "Новый год"
+
+msgctxt "season"
+msgid "Spring"
+msgstr "Весна"
+
+msgid "Summer"
+msgstr "Лето"
+
+msgid "Halloween"
+msgstr "Хэллоуин"
+
+msgid "Turn on by itself in its season"
+msgstr "Включать автоматически в сезон"
+
+msgid "Suggest a decoration once a season"
+msgstr "Предлагать украшение раз в сезон"
+
+msgid "Moving decorations"
+msgstr "Движущиеся украшения"
+
+msgid "Animations are turned off in the system, so nothing moves."
+msgstr "Анимация отключена в системе, поэтому ничего не движется."
+
+msgid "They stand still during a game, recording, playback and editing, and when you work in another window."
+msgstr "Они замирают во время игры, записи, просмотра и монтажа, а также когда вы работаете в другом окне."
+
+msgid "Seasons of the year"
+msgstr "Времена года"
+
+msgid "In the south, winter is in the middle of the year. Automatic goes by the country set in the system."
+msgstr "На юге зима приходится на середину года. Автоматический режим учитывает страну, заданную в системе."
+
+msgid "North"
+msgstr "Север"
+
+msgid "South"
+msgstr "Юг"
+
+msgid "Colors of the light look"
+msgstr "Цвета светлого оформления"
+
+msgid "Colors of the dark look"
+msgstr "Цвета тёмного оформления"
+
+msgid "Cards and panels"
+msgstr "Карточки и панели"
+
+msgid "Shape and icons"
+msgstr "Форма и значки"
+
+msgid "Font"
+msgstr "Шрифт"
+
+msgid "Letters that a font does not have come from another one."
+msgstr "Символы, которых нет в шрифте, берутся из другого."
+
+msgid "From the system"
+msgstr "Из системы"
+
+msgid "Icons"
+msgstr "Значки"
+
+msgctxt "icons"
+msgid "Normal"
+msgstr "Обычные"
+
+msgctxt "icons"
+msgid "Thin"
+msgstr "Тонкие"
+
+msgctxt "icons"
+msgid "Bold"
+msgstr "Толстые"
+
+msgctxt "icons"
+msgid "Two-tone"
+msgstr "Двухтонные"
+
+msgid "Spacing"
+msgstr "Отступы"
+
+msgctxt "spacing"
+msgid "Compact"
+msgstr "Маленькие"
+
+msgctxt "spacing"
+msgid "Normal"
+msgstr "Обычные"
+
+msgctxt "spacing"
+msgid "Roomy"
+msgstr "Большие"
+
+msgid "Width of the side bar"
+msgstr "Ширина боковой панели"
+
+msgid "Thickness of the playback bar"
+msgstr "Толщина полосы воспроизведения"
+
+msgid "Height of the timeline in the editor"
+msgstr "Высота шкалы времени в редакторе"
+
+msgid "Rounded corners"
+msgstr "Скругление углов"
+
+msgid "Preview of the look"
+msgstr "Предпросмотр оформления"
+
+msgid "This is how your text looks"
+msgstr "Так выглядит ваш текст"
+
+msgid "The text is hard to read: its contrast is {}, and it should be at least 4.5."
+msgstr "Текст плохо читается: контраст {}, а нужен не меньше 4,5."
+
+msgid "Fix it"
+msgstr "Исправить"
+
+msgid "Fix the contrast of the text"
+msgstr "Исправить контраст текста"
+
+msgid "Light or dark"
+msgstr "Светлое или тёмное"
+
+msgctxt "look"
+msgid "Dark"
+msgstr "Тёмное"
+
+msgctxt "look"
+msgid "Light"
+msgstr "Светлое"
+
+msgid "As in the system"
+msgstr "Как в системе"
+
+msgid "Colors"
+msgstr "Цвета"
+
+msgid "It looks like the red that means recording and deleting."
+msgstr "Похож на красный, который означает запись и удаление."
+
+msgid "Buttons, sliders and what is chosen."
+msgstr "Кнопки, ползунки и всё выбранное."
+
+msgid "Text size"
+msgstr "Размер текста"
+
+msgid "Advanced"
+msgstr "Дополнительно"
+
+msgid "Restore the default look"
+msgstr "Вернуть оформление по умолчанию"
+
+msgid "If a look ever becomes unreadable, press Ctrl+Shift+F12, or choose “Restore the default look” from the icon next to the clock."
+msgstr "Если оформление станет нечитаемым, нажмите Ctrl+Shift+F12 или выберите «Вернуть оформление по умолчанию» в меню значка рядом с часами."
+
+msgid "Appearance"
+msgstr "Оформление"
+
+msgctxt "palette"
+msgid "Violet"
+msgstr "Фиолетовая"
+
+msgctxt "palette"
+msgid "Ocean"
+msgstr "Океан"
+
+msgctxt "palette"
+msgid "Forest"
+msgstr "Лес"
+
+msgctxt "palette"
+msgid "Ember"
+msgstr "Жар"
+
+msgctxt "palette"
+msgid "Rose"
+msgstr "Розовая"
+
+msgctxt "palette"
+msgid "Graphite"
+msgstr "Графит"
+
+msgctxt "palette"
+msgid "Midnight"
+msgstr "Полночь"
+
+msgctxt "palette"
+msgid "High contrast"
+msgstr "Высокий контраст"
+
+msgid "the file cannot be read ({why})"
+msgstr "не удаётся прочитать файл ({why})"
+
+msgid "it is too large"
+msgstr "он слишком большой"
+
+msgid "it is not a skin of MedalCraft"
+msgstr "это не тема MedalCraft"
+
+msgid "it comes from a newer version of MedalCraft"
+msgstr "он создан в более новой версии MedalCraft"
+
+msgid "the skin has no proper name"
+msgstr "у темы нет правильного названия"
+
+msgid "wrong value: {key}"
+msgstr "неверное значение: {key}"
+
+msgid "This file was not imported: {why}."
+msgstr "Файл не импортирован: {why}."
+
+msgid "MedalCraft has its default look again."
+msgstr "В MedalCraft снова оформление по умолчанию."
+
+msgid "Some values of the look in the settings file are wrong, so the default ones are used: {keys}."
+msgstr "Некоторые значения оформления в файле настроек неверны, поэтому используются значения по умолчанию: {keys}."
+
+msgid "Choose a name of up to 40 characters."
+msgstr "Выберите название не длиннее 40 символов."
+
+msgid "There is a skin with this name already."
+msgstr "Тема с таким названием уже есть."
+
+msgid "Skin saved: {name}"
+msgstr "Тема сохранена: {name}"
+
+msgid "There is no room for more skins. Delete one first."
+msgstr "Для новых тем нет места. Сначала удалите одну."
+
+msgid "Skin imported: {name}"
+msgstr "Тема импортирована: {name}"
+
+msgid "Skin of MedalCraft"
+msgstr "Тема MedalCraft"
+
+msgid "Skin exported: {name}"
+msgstr "Тема экспортирована: {name}"
+
+msgid "Background"
+msgstr "Фон"

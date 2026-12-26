@@ -22,12 +22,15 @@ const COLORS: [u32; 12] = [
 const ON_PLATE: f32 = 0.8;
 /// An icon whose lightest parts are darker than this disappears on a dark background.
 const DARK: f32 = 0.12;
+/// And one whose darkest parts are lighter than this, on a light one.
+const PALE: f32 = 0.72;
 /// Pictures in the sizes of the window; a few for each game.
 const SIZED: usize = 512;
 
 struct Ready {
     picture: RgbaImage,
     dark: bool,
+    pale: bool,
 }
 
 enum State {
@@ -44,6 +47,8 @@ struct Marks {
     /// To the thread that reads files; it starts with the first question.
     asked: Option<mpsc::Sender<(PathBuf, String)>>,
     window: slint::Weak<MainWindow>,
+    /// The window has a light look.
+    light: bool,
 }
 
 thread_local! {
@@ -55,21 +60,34 @@ fn read(library: &Path, key: &str) -> State {
     let icon = pictures::of_file(&icon_path(library, key));
     let picture = icon.and_then(|i| RgbaImage::from_raw(i.width, i.height, i.rgba));
     picture.map_or(State::Missing, |picture| {
-        let dark = is_dark(&picture);
-        State::Ready(Ready { picture, dark })
+        let (dark, pale) = (is_dark(&picture), is_pale(&picture));
+        State::Ready(Ready {
+            picture,
+            dark,
+            pale,
+        })
     })
 }
 
 /// Nearly everything that is seen of the picture is as dark as the window.
 fn is_dark(picture: &RgbaImage) -> bool {
+    nearly_all(picture, |light| light <= DARK)
+}
+
+/// The same for a light window.
+fn is_pale(picture: &RgbaImage) -> bool {
+    nearly_all(picture, |light| light >= PALE)
+}
+
+fn nearly_all(picture: &RgbaImage, is: impl Fn(f32) -> bool) -> bool {
     let part = |c: u8| (f32::from(c) / 255.0).powf(2.2);
-    let (mut all, mut light) = (0u32, 0u32);
+    let (mut all, mut others) = (0u32, 0u32);
     for pixel in picture.pixels().filter(|p| p.0[3] > 100) {
         let [r, g, b, _] = pixel.0;
         all += 1;
-        light += u32::from(0.2126 * part(r) + 0.7152 * part(g) + 0.0722 * part(b) > DARK);
+        others += u32::from(!is(0.2126 * part(r) + 0.7152 * part(g) + 0.0722 * part(b)));
     }
-    light * 20 < all
+    others * 20 < all
 }
 
 /// The first letter or digit of any script; for a name without them its first character.
@@ -147,11 +165,12 @@ impl Marks {
         let State::Ready(ready) = self.states.get(&key)? else {
             return None;
         };
+        let plate = if self.light { ready.pale } else { ready.dark };
         let place = (key, pixels);
         if let Some(image) = self.sized.get(&place) {
-            return Some((image.clone(), ready.dark));
+            return Some((image.clone(), plate));
         }
-        let side = match ready.dark {
+        let side = match plate {
             true => (pixels as f32 * ON_PLATE).round() as u32,
             false => pixels as u32,
         };
@@ -160,12 +179,11 @@ impl Marks {
         let buffer =
             SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(small.as_raw(), width, height);
         let image = Image::from_rgba8(buffer);
-        let dark = ready.dark;
         if self.sized.len() >= SIZED {
             self.sized.clear();
         }
         self.sized.insert(place, image.clone());
-        Some((image, dark))
+        Some((image, plate))
     }
 
     fn look(&mut self, name: &str, file: &str, pixels: i32) -> GameLook {
@@ -197,6 +215,7 @@ impl Marks {
 pub fn connect(ui: &MainWindow, library: PathBuf) {
     MARKS.with_borrow_mut(|m| {
         *m = Marks {
+            light: m.light,
             library,
             window: ui.as_weak(),
             ..Marks::default()
@@ -204,6 +223,16 @@ pub fn connect(ui: &MainWindow, library: PathBuf) {
     });
     ui.global::<Games>()
         .on_look(|name, file, pixels, _| MARKS.with_borrow_mut(|m| m.look(&name, &file, pixels)));
+}
+
+/// Which icons need a plate depends on the background.
+pub fn set_light(ui: &MainWindow, light: bool) {
+    MARKS.with_borrow_mut(|m| {
+        m.light = light;
+        m.sized.clear();
+    });
+    let games = ui.global::<Games>();
+    games.set_loaded(games.get_loaded() + 1);
 }
 
 /// New icons were kept: those that are missing or small are read again. A small one stays

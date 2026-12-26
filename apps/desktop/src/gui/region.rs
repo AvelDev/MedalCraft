@@ -1,7 +1,7 @@
 //! Drawing the part of a monitor that is recorded. A window covers the monitor and shows a
 //! picture of it; everything here counts in the pixels of that monitor, so the scale of the
 //! window and its place on the virtual screen do not matter.
-use super::{RegionPicker, lang, with};
+use super::{RegionPicker, T, lang, with};
 use medalcraft_core::{config::Region, video::Area};
 use medalcraft_platform::displays::DisplayInfo;
 use slint::{
@@ -253,8 +253,10 @@ pub fn open(
     display: &DisplayInfo,
     picture: SharedPixelBuffer<Rgba8Pixel>,
     region: Region,
+    dress: impl FnOnce(&T),
 ) -> Result<Picking, String> {
     let ui = RegionPicker::new().map_err(|e| e.to_string())?;
+    dress(&ui.global::<T>());
     // A new component starts in the language of the system.
     lang::show();
     ui.set_picture(Image::from_rgba8(picture));
