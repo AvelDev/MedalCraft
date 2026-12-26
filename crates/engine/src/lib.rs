@@ -37,7 +37,7 @@ use medalcraft_core::{
         ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord, IconStore, SCREEN,
         program_icon_key,
     },
-    media::{Clip, ClipMuxer, EncodedPacket, ProcessIdentity, StreamRecorder, TrackId},
+    media::{Clip, ClipMuxer, Codec, EncodedPacket, ProcessIdentity, StreamRecorder, TrackId},
     video::{
         CaptureTarget, EncoderBackend, EncoderCapability, EncoderConfig, FrameGrabber, NO_AV1,
         ScreenAccess, VideoCapturer, VideoConfig, select_recording,
@@ -203,13 +203,36 @@ pub enum Command {
     Shutdown,
 }
 
+/// What is in the recorded picture.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Shows {
+    /// Nothing but the game
+    Game,
+    /// The monitor, with everything on it
+    Screen,
+    /// A part of the monitor, with everything in it
+    Part,
+}
+
+impl Shows {
+    fn of(target: &CaptureTarget) -> Self {
+        match target {
+            CaptureTarget::Monitor { part: Some(_), .. }
+            | CaptureTarget::PortalSelection { part: Some(_), .. } => Self::Part,
+            CaptureTarget::Display(_)
+            | CaptureTarget::Monitor { .. }
+            | CaptureTarget::PortalSelection { window: false, .. } => Self::Screen,
+            _ => Self::Game,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum EngineEvent {
     CaptureStarted {
         pipeline: String,
         game: Option<String>,
-        /// The monitor is recorded, with everything on it.
-        whole_screen: bool,
+        shows: Shows,
     },
     CaptureStopped,
     CaptureFailed(String),
@@ -537,6 +560,10 @@ pub struct Engine {
     /// The user knows that there is no track with the conversation.
     voice_warned: bool,
     av1_warned: bool,
+    /// Starts in AV1 that failed one after another.
+    av1_failures: u32,
+    /// The encoder passed its test, but a recording started only in H.264.
+    av1_refused: bool,
     encoder_caps: Option<Vec<EncoderCapability>>,
     audio_caps: Option<AudioCapabilities>,
     save_tx: mpsc::Sender<Saved>,
@@ -669,6 +696,8 @@ impl Engine {
             backoff: Duration::from_secs(2),
             voice_warned: false,
             av1_warned: false,
+            av1_failures: 0,
+            av1_refused: false,
             encoder_caps: None,
             audio_caps: None,
             save_tx,
@@ -1228,9 +1257,14 @@ impl Engine {
         self.set_state(EngineState::AwaitingPermission);
         let caps = self.encoder_capabilities()?;
         let wanted = self.settings.capture.codec.codec();
+        let allowed = if wanted == Codec::Av1 && self.av1_refused {
+            Codec::H264
+        } else {
+            wanted
+        };
         let (backend, codec) = select_recording(
             self.settings.capture.encoder,
-            wanted,
+            allowed,
             self.settings.capture.allow_software_fallback,
             &caps,
         )
@@ -1288,22 +1322,18 @@ impl Engine {
         }
         let (tx, rx) = mpsc::channel(PACKET_QUEUE);
         let cancel = self.shutdown.child_token();
-        let mut started = self
-            .video
-            .start(config.clone(), tx.clone(), cancel.clone())
-            .await;
+        let mut started = self.start_video(&mut config, &caps, &tx, &cancel).await;
         if let (Err(e), CaptureTarget::Window(_)) = (&started, &config.target) {
             self.window_failed(e);
             config.target = policy::display_target(&self.settings);
-            started = self
-                .video
-                .start(config.clone(), tx.clone(), cancel.clone())
-                .await;
+            started = self.start_video(&mut config, &caps, &tx, &cancel).await;
         }
         if let Err(e) = started {
+            self.av1_failures += u32::from(codec == Codec::Av1);
             cancel.cancel();
             return Err(e);
         }
+        self.av1_failures = 0;
         let sender = tx.clone();
         let audio_caps = self.audio_caps().cloned();
         let routes = policy::audio_routes(&self.settings, game.as_ref(), audio_caps.as_ref());
@@ -1343,6 +1373,8 @@ impl Engine {
             fps = config.fps,
             "session"
         );
+        let shows = Shows::of(&config.target);
+        let encoder = config.encoder.backend;
         self.session = Some(Session {
             cancel,
             packets: rx,
@@ -1357,17 +1389,13 @@ impl Engine {
         });
         let pipeline = self.video.health().pipeline;
         self.counters = journal::Counters::default();
-        let whole_screen = self
-            .session
-            .as_ref()
-            .is_some_and(|s| matches!(s.video.target, CaptureTarget::Display(_)));
         tracing::info!(
             %pipeline,
             ms = begun.elapsed().as_millis() as u64,
             "capture started"
         );
         self.status.pipeline = pipeline.clone();
-        self.status.encoder = Some(backend);
+        self.status.encoder = Some(encoder);
         let game = game.map(|g| g.name);
         self.status.last_error = None;
         self.refresh_state();
@@ -1377,10 +1405,52 @@ impl Engine {
             self.emit(EngineEvent::CaptureStarted {
                 pipeline,
                 game,
-                whole_screen,
+                shows,
             });
         }
         self.watch_second();
+        Ok(())
+    }
+
+    /// AV1 that failed also the last time gets one try in H.264. When that works, the encoder is
+    /// to blame and not the screen, so the recordings stay in H.264 until the settings change.
+    async fn start_video(
+        &mut self,
+        config: &mut VideoConfig,
+        caps: &[EncoderCapability],
+        packets: &mpsc::Sender<EncodedPacket>,
+        cancel: &CancellationToken,
+    ) -> Result<()> {
+        let started = self
+            .video
+            .start(config.clone(), packets.clone(), cancel.clone())
+            .await;
+        let Err(error) = started else { return Ok(()) };
+        let again = config.encoder.codec == Codec::Av1 && self.av1_failures > 0;
+        if !again || matches!(error, Error::PermissionDenied(_)) {
+            return Err(error);
+        }
+        let c = &self.settings.capture;
+        let other = select_recording(c.encoder, Codec::H264, c.allow_software_fallback, caps);
+        let Ok((backend, codec)) = other else {
+            return Err(error);
+        };
+        let mut plain = config.clone();
+        (plain.encoder.backend, plain.encoder.codec) = (backend, codec);
+        let started = self
+            .video
+            .start(plain.clone(), packets.clone(), cancel.clone())
+            .await;
+        if let Err(e) = started {
+            tracing::debug!(error = %e, "H.264 does not start either");
+            return Err(error);
+        }
+        tracing::warn!(%error, "AV1 does not start here, recording in H.264");
+        *config = plain;
+        self.av1_refused = true;
+        if !std::mem::replace(&mut self.av1_warned, true) {
+            self.warn(NO_AV1.into());
+        }
         Ok(())
     }
 
@@ -2016,6 +2086,18 @@ impl Engine {
             || old.capture.encoder != self.settings.capture.encoder
         {
             self.encoder_caps = None;
+        }
+        let coder = |s: &Settings| {
+            let c = &s.capture;
+            (
+                c.codec,
+                c.encoder,
+                c.allow_software_fallback,
+                s.ffmpeg.clone(),
+            )
+        };
+        if coder(&old) != coder(&self.settings) {
+            (self.av1_failures, self.av1_refused) = (0, false);
         }
         if old.capture != self.settings.capture {
             self.av1_warned = false;

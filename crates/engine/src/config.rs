@@ -219,9 +219,9 @@ pub fn load(path: &Path) -> std::result::Result<Settings, Rejected> {
     Ok(settings)
 }
 
-/// Replace a refused file with the defaults. Its copy, whose path is returned, comes first;
+/// Replace a refused file with `settings`. Its copy, whose path is returned, comes first;
 /// without the copy nothing changes.
-pub fn start_over(path: &Path) -> Result<PathBuf> {
+pub fn start_over(path: &Path, settings: &Settings) -> Result<PathBuf> {
     let name = path.file_name().unwrap_or_default().to_string_lossy();
     let old = std::fs::read(path)?;
     let (copy, mut file) = (1..1000)
@@ -233,7 +233,7 @@ pub fn start_over(path: &Path) -> Result<PathBuf> {
         .ok_or_else(|| Error::config("too many copies of old settings"))??;
     std::io::Write::write_all(&mut file, &old)?;
     file.sync_all()?;
-    save(path, &Settings::default())?;
+    save(path, settings)?;
     Ok(copy)
 }
 
@@ -416,7 +416,7 @@ mod tests {
         for (n, old) in ["a = 1", "b = 2"].iter().enumerate() {
             std::fs::write(&path, old).unwrap();
             assert!(load(&path).is_err());
-            let copy = start_over(&path).unwrap();
+            let copy = start_over(&path, &Settings::default()).unwrap();
             assert_eq!(
                 copy,
                 path.with_file_name(format!("config.toml.old{}", n + 1))
@@ -426,7 +426,7 @@ mod tests {
         }
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 3);
         // Without a copy there is no new file either.
-        assert!(start_over(dir.path()).is_err());
+        assert!(start_over(dir.path(), &Settings::default()).is_err());
     }
 
     #[test]

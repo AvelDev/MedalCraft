@@ -261,6 +261,8 @@ nasz demuxer bierze całe obrazy z czasami, a klatkę kluczową i nagłówek sek
 W drugą stronę, do zapisu klipu i długiego nagrania, AV1 idzie jako Matroska (`mkv.rs`, wybór w `pipe.rs`); H.264 i HEVC dalej jako TS.
 Drugi obraz jest zawsze w H.264, a edytor po zmianie obrazu też zapisuje H.264. Koder programowy to libaom w Windows (dołączany FFmpeg nie ma SVT-AV1) i SVT-AV1 w Linuksie.
 Gdy wybrano AV1, a nic dozwolonego tu go nie koduje, `select_recording` przechodzi na H.264 i silnik mówi o tym raz (`NO_AV1`).
+Próba kodera AV1 używa tych samych opcji co nagrywanie. Gdy mimo niej nagrywanie nie rusza drugi raz z rzędu, silnik próbuje od razu H.264 z tym samym źródłem.
+Jeśli to działa, winny jest koder: H.264 zostaje do zmiany kodeka lub kodera albo do ponownego uruchomienia. Jeśli nie, winne jest źródło i AV1 zostaje.
 
 ## Chmura i trwałość
 

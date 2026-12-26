@@ -23,7 +23,7 @@ use std::{
 
 /// Finds nothing until somebody asks to look again so many times.
 #[derive(Clone, Default)]
-struct Probe(Arc<AtomicUsize>);
+struct Probe(Arc<AtomicUsize>, Arc<AtomicBool>);
 impl HardwareEncoder for Probe {
     fn forget(&self) {
         self.0.fetch_sub(1, Ordering::SeqCst);
@@ -32,9 +32,11 @@ impl HardwareEncoder for Probe {
         if self.0.load(Ordering::SeqCst) > 0 {
             return Ok(Vec::new());
         }
+        let mut codecs = vec![Codec::H264, Codec::Hevc];
+        codecs.extend(self.1.load(Ordering::SeqCst).then_some(Codec::Av1));
         Ok(vec![EncoderCapability {
             backend: EncoderBackend::Nvenc,
-            codecs: vec![Codec::H264, Codec::Hevc],
+            codecs,
             gpu_import: true,
         }])
     }
@@ -49,6 +51,7 @@ struct VideoControl {
     fail_windows: Arc<AtomicBool>,
     fail_displays: Arc<AtomicBool>,
     refuse: Arc<AtomicBool>,
+    fail_av1: Arc<AtomicBool>,
     probe: Probe,
 }
 
@@ -86,6 +89,9 @@ impl VideoCapturer for FakeVideo {
             && self.control.fail_displays.load(Ordering::SeqCst)
         {
             return Err(Error::backend("no display"));
+        }
+        if config.encoder.codec == Codec::Av1 && self.control.fail_av1.load(Ordering::SeqCst) {
+            return Err(Error::backend("no capable devices"));
         }
         if self.control.refuse.load(Ordering::SeqCst) {
             return Err(Error::PermissionDenied("the screen was not shared".into()));
@@ -1226,6 +1232,66 @@ async fn without_an_encoder_for_av1_the_recording_goes_on_in_h264() {
         told += usize::from(matches!(e, EngineEvent::Warning(w) if w == NO_AV1));
     }
     assert_eq!(told, 1);
+    finish(h).await;
+}
+
+/// An encoder that passed its test may refuse a real recording.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn av1_that_never_starts_gives_way_to_h264() {
+    let h = harness(Settings::default());
+    h.video.probe.1.store(true, Ordering::SeqCst);
+    h.video.fail_av1.store(true, Ordering::SeqCst);
+    let mut events = h.handle.events();
+    let mut settings = Settings::default();
+    settings.capture.codec = medalcraft_core::config::CodecChoice::Av1;
+    let reload = |s: &Settings| Command::ReloadSettings(Box::new(s.clone()));
+    h.handle.send(reload(&settings)).await.unwrap();
+    h.handle.send(Command::StartCapture).await.unwrap();
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    let codecs = || std::mem::take(&mut *h.video.codecs.lock().unwrap());
+    assert_eq!(codecs(), [Codec::Av1, Codec::Av1, Codec::H264]);
+    let (mut failed, mut told) = (0, 0);
+    while let Ok(e) = events.try_recv() {
+        failed += usize::from(matches!(e, EngineEvent::CaptureFailed(_)));
+        told += usize::from(matches!(e, EngineEvent::Warning(w) if w == NO_AV1));
+    }
+    assert_eq!((failed, told), (1, 1));
+    // The next recordings do not try again until the encoder is chosen anew.
+    h.handle.send(Command::StopCapture).await.unwrap();
+    wait_for(&h.handle, "stopped", |s| !s.is_capturing()).await;
+    h.handle.send(Command::StartCapture).await.unwrap();
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    assert_eq!(codecs(), [Codec::H264]);
+    h.video.fail_av1.store(false, Ordering::SeqCst);
+    settings.capture.allow_software_fallback ^= true;
+    h.handle.send(reload(&settings)).await.unwrap();
+    let last = Arc::clone(&h.video.codecs);
+    eventually("AV1 again", || {
+        last.lock().unwrap().last() == Some(&Codec::Av1)
+    })
+    .await;
+    finish(h).await;
+}
+
+/// The screen is to blame, so the codec stays.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_missing_screen_does_not_take_av1_away() {
+    let mut settings = Settings::default();
+    settings.capture.codec = medalcraft_core::config::CodecChoice::Av1;
+    let h = harness(settings);
+    h.video.probe.1.store(true, Ordering::SeqCst);
+    h.video.fail_displays.store(true, Ordering::SeqCst);
+    let mut events = h.handle.events();
+    h.handle.send(Command::StartCapture).await.unwrap();
+    let codecs = Arc::clone(&h.video.codecs);
+    eventually("two tries", || codecs.lock().unwrap().len() >= 3).await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    h.video.fail_displays.store(false, Ordering::SeqCst);
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    assert_eq!(codecs.lock().unwrap().last(), Some(&Codec::Av1));
+    while let Ok(e) = events.try_recv() {
+        assert!(!matches!(e, EngineEvent::Warning(w) if w == NO_AV1));
+    }
     finish(h).await;
 }
 
@@ -3608,6 +3674,22 @@ fn on_big(part: Option<Region>) -> CaptureTarget {
         handle: 1,
         area,
         part,
+    }
+}
+
+#[test]
+fn what_is_recorded_besides_the_game_is_told() {
+    let shared = |window, part| CaptureTarget::PortalSelection { window, part };
+    for (target, shows) in [
+        (CaptureTarget::Window("a.exe".into()), Shows::Game),
+        (shared(true, None), Shows::Game),
+        (CaptureTarget::Display("0".into()), Shows::Screen),
+        (on_big(None), Shows::Screen),
+        (shared(false, None), Shows::Screen),
+        (on_big(Some(PART)), Shows::Part),
+        (shared(false, Some(PART)), Shows::Part),
+    ] {
+        assert_eq!(Shows::of(&target), shows, "{target:?}");
     }
 }
 

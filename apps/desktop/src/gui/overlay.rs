@@ -1,11 +1,11 @@
 //! What the message above the game says, and when.
 use super::{Gui, lang::tr, shelf, text};
 use medalcraft_core::{
-    config::{Settings, Trigger},
+    config::{Settings, TargetMode, Trigger},
     hotkey::HotkeyAction,
     library::{ClipRecord, SCREEN},
 };
-use medalcraft_engine::{EngineEvent, EngineStatus, StopReason};
+use medalcraft_engine::{EngineEvent, EngineStatus, Shows, StopReason};
 use medalcraft_platform::overlay::{Message, Overlay, SUPPORTED, Tone};
 use std::time::Duration;
 
@@ -35,24 +35,30 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
     };
     let bad = |title| say(Tone::Bad, title, tr!("See the details in MedalCraft"));
     // “F8 saves the last 30 s”, or only the state when there is no such key.
-    let recording = |title: &str, state: &str, whole_screen: bool| {
+    let recording = |title: &str, state: &str, shows: Shows| {
         let key = now.status.key(HotkeyAction::SaveClip);
         let time = text::length(now.settings.clips.clip_seconds);
         let held = now.settings.hotkeys.hold_of(HotkeyAction::SaveClip);
-        let detail = match key {
-            Some(_) if held.is_some() && whole_screen => {
-                tr!(
-                    "held down saves the last {time} of the whole screen",
-                    time = time
-                )
-            }
-            Some(_) if held.is_some() => tr!("held down saves the last {time}", time = time),
-            // The player should know that everything else is recorded too.
-            Some(_) if whole_screen => {
+        // The player should know that everything else is recorded too.
+        let detail = match (key.map(|_| held.is_some()), shows) {
+            (None, _) => state.to_owned(),
+            (Some(true), Shows::Screen) => tr!(
+                "held down saves the last {time} of the whole screen",
+                time = time
+            ),
+            (Some(true), Shows::Part) => tr!(
+                "held down saves the last {time} of everything in the area",
+                time = time
+            ),
+            (Some(true), Shows::Game) => tr!("held down saves the last {time}", time = time),
+            (Some(false), Shows::Screen) => {
                 tr!("saves the last {time} of the whole screen", time = time)
             }
-            Some(_) => tr!("saves the last {time}", time = time),
-            None => state.to_owned(),
+            (Some(false), Shows::Part) => tr!(
+                "saves the last {time} of everything in the area",
+                time = time
+            ),
+            (Some(false), Shows::Game) => tr!("saves the last {time}", time = time),
         };
         Message {
             key: key.map(Into::into),
@@ -65,7 +71,13 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
             let title = tr!("Game detected: {game}", game = game);
             let manual = now.settings.detection.trigger == Trigger::Manual;
             let mut m = if now.status.is_capturing() {
-                recording(&title, tr!("state" => "Recording"), false)
+                // A window is followed by `CaptureStarted`; the others were recorded before.
+                let shows = match now.settings.capture.target {
+                    TargetMode::Display => Shows::Screen,
+                    TargetMode::Region => Shows::Part,
+                    _ => Shows::Game,
+                };
+                recording(&title, tr!("state" => "Recording"), shows)
             } else if manual {
                 say(Tone::Bad, &title, tr!("Recording is off"))
             } else {
@@ -74,20 +86,18 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
             m.shown = SHOWN_GAME;
             m
         }
-        E::CaptureStarted {
-            game, whole_screen, ..
-        } => {
+        E::CaptureStarted { game, shows, .. } => {
             let title = match game {
                 Some(game) if now.new_game => tr!("Game detected: {game}", game = game),
                 Some(game) => tr!("Recording: {game}", game = game),
                 None => tr!("Recording is on").into(),
             };
-            let state = if *whole_screen {
-                tr!("Whole screen")
-            } else {
-                tr!("Recording the game")
+            let state = match shows {
+                Shows::Screen => tr!("Whole screen"),
+                Shows::Part => tr!("Everything in the chosen part of the screen"),
+                Shows::Game => tr!("Recording the game"),
             };
-            recording(&title, state, *whole_screen)
+            recording(&title, state, *shows)
         }
         E::CaptureFailed(_) => bad(tr!("Recording does not work")),
         // At once: the file is still being written, so there is no picture of it.
@@ -237,11 +247,11 @@ mod tests {
     use medalcraft_core::library::ClipRecord;
     use medalcraft_engine::{EngineState, NoSecond};
 
-    fn started(whole_screen: bool) -> EngineEvent {
+    fn started(shows: Shows) -> EngineEvent {
         EngineEvent::CaptureStarted {
             pipeline: String::new(),
             game: Some("Żółw".into()),
-            whole_screen,
+            shows,
         }
     }
 
@@ -266,33 +276,48 @@ mod tests {
             (&*title, &*detail),
             ("Game detected: Żółw", "Starting the recording…")
         );
-        let (title, key, detail) = say(&started(false), &settings, &status, true).unwrap();
+        let (title, key, detail) = say(&started(Shows::Game), &settings, &status, true).unwrap();
         assert_eq!(
             (&*title, key.as_deref()),
             ("Game detected: Żółw", Some("F9"))
         );
         assert_eq!(detail, "saves the last 30 s");
         settings.hotkeys.hold = vec![HotkeyAction::SaveClip];
-        let (_, _, detail) = say(&started(false), &settings, &status, true).unwrap();
+        let (_, _, detail) = say(&started(Shows::Game), &settings, &status, true).unwrap();
         assert_eq!(detail, "held down saves the last 30 s");
         settings.hotkeys.hold.clear();
         // Started again after a fault: the game is not new.
-        let (title, _, detail) = say(&started(true), &settings, &status, false).unwrap();
+        let (title, _, detail) = say(&started(Shows::Screen), &settings, &status, false).unwrap();
         assert_eq!(title, "Recording: Żółw");
         assert!(detail.ends_with("of the whole screen"));
+        // In a part of the screen it is not only the game either.
+        let (_, _, detail) = say(&started(Shows::Part), &settings, &status, false).unwrap();
+        assert_eq!(detail, "saves the last 30 s of everything in the area");
+        settings.hotkeys.hold = vec![HotkeyAction::SaveClip];
+        let (_, _, detail) = say(&started(Shows::Part), &settings, &status, false).unwrap();
+        assert_eq!(
+            detail,
+            "held down saves the last 30 s of everything in the area"
+        );
+        settings.hotkeys.hold.clear();
         settings.detection.trigger = Trigger::Manual;
         let (_, _, detail) = say(&detected, &settings, &status, false).unwrap();
         assert_eq!(detail, "Recording is off");
         status.state = Some(EngineState::Capturing);
         let (_, key, _) = say(&detected, &settings, &status, false).unwrap();
         assert!(key.is_some());
+        settings.capture.target = TargetMode::Region;
+        let (_, _, detail) = say(&detected, &settings, &status, false).unwrap();
+        assert!(detail.ends_with("of everything in the area"));
         // Without a working key it does not promise one.
         status.keys.clear();
-        let (_, key, detail) = say(&started(false), &settings, &status, true).unwrap();
+        let (_, key, detail) = say(&started(Shows::Game), &settings, &status, true).unwrap();
         assert_eq!((key, &*detail), (None, "Recording the game"));
+        let (_, _, detail) = say(&started(Shows::Part), &settings, &status, true).unwrap();
+        assert_eq!(detail, "Everything in the chosen part of the screen");
         // The next message is in the language chosen meanwhile.
         crate::gui::lang::use_language("pl");
-        let (title, _, detail) = say(&started(false), &settings, &status, true).unwrap();
+        let (title, _, detail) = say(&started(Shows::Game), &settings, &status, true).unwrap();
         assert_eq!((&*title, &*detail), ("Wykryto grę: Żółw", "Nagrywam grę"));
     }
 
