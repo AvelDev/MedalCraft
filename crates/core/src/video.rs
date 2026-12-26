@@ -180,7 +180,7 @@ pub struct VideoConfig {
     pub sparse: bool,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReplayConfig {
     pub duration: Duration,
     pub max_bytes: usize,

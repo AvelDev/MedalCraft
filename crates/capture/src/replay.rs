@@ -83,9 +83,9 @@ impl GopReplayBuffer {
                 self.pop_audio();
             }
         } else {
-            // Audio without video: keep only the configured window.
-            let newest = self.audio.iter().map(EncodedPacket::end).max();
-            if let Some(newest) = newest {
+            // Audio without video: keep only the configured window. The tracks come almost in
+            // step, so the last packet stands for the newest one.
+            if let Some(newest) = self.audio.back().map(EncodedPacket::end) {
                 let floor = newest.saturating_sub(self.config.duration);
                 while self.audio.front().is_some_and(|a| a.end() <= floor) {
                     self.pop_audio();
@@ -371,6 +371,29 @@ mod tests {
         assert_eq!(b.stats().gops, 3, "the same format continues");
         b.push(key(3, 9)).unwrap();
         assert_eq!((b.stats().gops, b.stats().bytes), (1, 18));
+    }
+
+    #[test]
+    fn another_length_keeps_what_is_buffered() {
+        let config = |seconds| ReplayConfig {
+            duration: Duration::from_secs(seconds),
+            max_bytes: 1 << 20,
+        };
+        let mut b = buffer(3, 1 << 20);
+        feed(&mut b, 100); // 0..10 s, of which the last 3 are left
+        let before = b.stats();
+        b.configure(config(8)).unwrap();
+        assert_eq!(b.stats(), before, "nothing is lost");
+        for i in 100..150 {
+            b.push(video(i, i % 10 == 0, 100)).unwrap();
+        }
+        assert_eq!(b.stats().buffered, Duration::from_secs(8));
+        // A shorter one lets go only of what is too old.
+        b.configure(config(5)).unwrap();
+        assert_eq!(b.stats().buffered, Duration::from_secs(5));
+        let kept = b.snapshot(Duration::from_secs(5)).unwrap();
+        assert_eq!(kept[0].pts, Duration::from_secs(10));
+        assert_eq!(kept.last().unwrap().end(), Duration::from_secs(15));
     }
 
     #[test]

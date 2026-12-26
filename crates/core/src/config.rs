@@ -1,5 +1,11 @@
 //! User settings DTO and validation. Loading from disk/environment lives in the engine.
-use crate::{Error, Result, hotkey::Hotkey, media::Codec, programs::Category};
+use crate::{
+    Error, Result,
+    hotkey::Hotkey,
+    media::Codec,
+    memory::{FAR, SHORTEST_CLIP},
+    programs::Category,
+};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, path::PathBuf};
 
@@ -203,7 +209,8 @@ pub struct SecondSettings {
     pub width: u32,
     pub height: u32,
     pub bitrate: u32,
-    /// The most memory for the last moments of the second picture.
+    /// The most memory for the last moments of the second picture; `AUTO_BYTES` = as much as
+    /// they need.
     pub max_bytes: u64,
     pub choice: SecondChoice,
     pub games: Vec<SecondGame>,
@@ -217,7 +224,7 @@ impl Default for SecondSettings {
             width: 1920,
             height: 1080,
             bitrate: 6_000_000,
-            max_bytes: 128 * 1024 * 1024,
+            max_bytes: Self::AUTO_BYTES,
             choice: SecondChoice::default(),
             games: Vec::new(),
         }
@@ -225,6 +232,9 @@ impl Default for SecondSettings {
 }
 
 impl SecondSettings {
+    /// See `ReplaySettings::AUTO_BYTES`.
+    pub const AUTO_BYTES: u64 = 128 * 1024 * 1024;
+
     fn is_default(&self) -> bool {
         *self == Self::default()
     }
@@ -287,15 +297,22 @@ impl SecondSettings {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ReplaySettings {
+    /// Keep at least this much; a longer clip extends it by itself. 0 = as long as the clip.
     pub duration_seconds: u32,
     pub max_bytes: u64,
+}
+
+impl ReplaySettings {
+    /// As much as the length needs, see `memory::budget`. It used to be a real limit, and every
+    /// settings file has it, so it stands for "nobody chose a limit".
+    pub const AUTO_BYTES: u64 = 256 * 1024 * 1024;
 }
 
 impl Default for ReplaySettings {
     fn default() -> Self {
         Self {
             duration_seconds: 120,
-            max_bytes: 256 * 1024 * 1024,
+            max_bytes: Self::AUTO_BYTES,
         }
     }
 }
@@ -305,7 +322,7 @@ impl Default for ReplaySettings {
 pub struct ClipSettings {
     /// Empty = platform video directory + "MedalCraft".
     pub directory: PathBuf,
-    /// Seconds saved by the hotkey; must fit in the replay buffer.
+    /// Seconds saved by the hotkey. The memory for them follows, see `Settings::reach_seconds`.
     pub clip_seconds: u32,
     pub hotkey: String,
     /// Mix all audio tracks into one when exporting (tracks stay separate in the buffer).
@@ -879,6 +896,12 @@ impl CommunitySettings {
 }
 
 impl Settings {
+    /// How far back a clip can reach. Never less than the few seconds of the first test clip.
+    pub fn reach_seconds(&self) -> u32 {
+        let longest = self.replay.duration_seconds.max(self.clips.clip_seconds);
+        longest.max(SHORTEST_CLIP)
+    }
+
     /// Reject values that would make the pipeline misbehave instead of clamping silently.
     /// A hotkey set for two actions. Not an error in the file: a new default may meet a
     /// hotkey that the user chose long ago, and then only the later action goes without.
@@ -924,17 +947,17 @@ impl Settings {
         self.second.validate()?;
         // An explicit `encoder = "software"` is allowed; the flag only governs automatic fallback.
         let r = &self.replay;
-        if !(5..=3600).contains(&r.duration_seconds) {
-            return Err(Error::config("replay.duration_seconds must be in 5..=3600"));
+        if r.duration_seconds != 0 && !(SHORTEST_CLIP..=FAR).contains(&r.duration_seconds) {
+            return Err(Error::config(
+                "replay.duration_seconds must be 0 (as the clip) or in 5..=3600",
+            ));
         }
         if r.max_bytes < 16 * 1024 * 1024 {
             return Err(Error::config("replay.max_bytes must be at least 16 MiB"));
         }
         let k = &self.clips;
-        if k.clip_seconds == 0 || k.clip_seconds > r.duration_seconds {
-            return Err(Error::config(
-                "clips.clip_seconds must be in 1..=replay.duration_seconds",
-            ));
+        if !(1..=FAR).contains(&k.clip_seconds) {
+            return Err(Error::config("clips.clip_seconds must be in 1..=3600"));
         }
         let h = &self.hotkeys;
         for (key, text, optional) in [
@@ -1040,13 +1063,48 @@ mod tests {
         s.capture.width = 1921;
         assert!(matches!(s.validate(), Err(Error::InvalidConfig(_))));
         let mut s = Settings::default();
-        s.clips.clip_seconds = 500;
+        s.clips.clip_seconds = 3601;
         assert!(s.validate().is_err());
         let mut s = Settings::default();
         s.cloud.chunk_bytes = 1000;
         assert!(s.validate().is_err());
         let mut s = Settings::default();
         s.clips.hotkey = "Ctrl+Nope".into();
+        assert!(s.validate().is_err());
+    }
+
+    #[test]
+    fn the_memory_reaches_as_far_as_the_clip_and_keeps_a_longer_choice() {
+        // Files of older versions, also with unusual values.
+        let read = |text: &str| -> Settings {
+            let s: Settings = toml::from_str(text).unwrap();
+            s.validate().unwrap();
+            assert_eq!(
+                toml::from_str::<Settings>(&toml::to_string(&s).unwrap()).unwrap(),
+                s
+            );
+            s
+        };
+        let s = read(
+            "[replay]\nduration_seconds = 3600\nmax_bytes = 99999999\n[clips]\nclip_seconds = 47\n",
+        );
+        assert_eq!((s.reach_seconds(), s.replay.max_bytes), (3600, 99_999_999));
+        let mut s = read("[replay]\nduration_seconds = 120\n");
+        s.clips.clip_seconds = 300;
+        s.validate().unwrap();
+        assert_eq!(s.reach_seconds(), 300);
+        s.clips.clip_seconds = 20;
+        assert_eq!(
+            s.reach_seconds(),
+            120,
+            "the choice of the user is still there"
+        );
+        s.replay.duration_seconds = 0;
+        s.validate().unwrap();
+        assert_eq!(s.reach_seconds(), 20);
+        s.clips.clip_seconds = 1;
+        assert_eq!(s.reach_seconds(), 5);
+        s.replay.duration_seconds = 4;
         assert!(s.validate().is_err());
     }
 

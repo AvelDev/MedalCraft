@@ -15,12 +15,14 @@ keyframe_interval_seconds = 2
 draw_cursor = true
 
 [replay]
-duration_seconds = 120       # how far back a clip can reach
-max_bytes = 268435456        # hard memory cap for the in-memory buffer
+duration_seconds = 120       # keeps at least this much in memory, 5-3600; a longer clip extends it by itself,
+                             # 0 = only as much as the clip needs
+max_bytes = 268435456        # this number = as much memory as the length needs, at most a third of the computer's;
+                             # any other one is a hard limit in bytes, and longer clips are cut to it
 
 [clips]
 directory = ""               # empty = <Videos>/MedalCraft
-clip_seconds = 30            # length saved by the hotkey
+clip_seconds = 30            # length saved by the hotkey, 1-3600
 hotkey = "F8"
 mix_audio_on_export = false  # true = one mixed audio track instead of game + mic
 
@@ -37,7 +39,7 @@ fps = 30
 width = 1920                 # bounding box, like in [capture]
 height = 1080
 bitrate = 6000000
-max_bytes = 134217728        # memory cap of its own buffer
+max_bytes = 134217728        # like in [replay], for its own buffer
 
 [second.choice]              # the application fills it in; identities of monitors are not meant for typing
 source = "off"               # "off" | "monitor" | "window" (one program) | "region" (a part of a monitor)
