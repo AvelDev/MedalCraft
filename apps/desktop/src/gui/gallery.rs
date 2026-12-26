@@ -600,6 +600,7 @@ impl Gallery<'_> {
         form.set_part("1280×720 pixels, 320 from the left and 180 from the top".into());
         self.show("settings-part");
         form.set_target(0);
+        form.set_section("help".into());
         let report = ui.global::<Report>();
         report.set_state("ready".into());
         report.set_files(model(vec![ReportFile {

@@ -14,6 +14,7 @@ Tu jest to, co zostało. Szczegóły tasków są w plikach etapów.
 | 7. Dźwięk i gry | [07-dzwiek-i-gry.md](07-dzwiek-i-gry.md) | Osobne ścieżki dźwięku i pewniejsze wykrywanie gier |
 | 8. Zamknięta alfa | [08-alfa.md](08-alfa.md) | Dopracowane podstawy i pierwsza wersja dla testerów, z logami do wysłania |
 | 9. Drugi ekran i wygoda | [09-drugi-ekran-i-wygoda.md](09-drugi-ekran-i-wygoda.md) | Dwa obrazy naraz, kopiowanie z limitem, osobny dźwięk programów, ikony, lista zmian |
+| 10. Alfa 6 | [10-alfa-6.md](10-alfa-6.md) | Przytrzymanie skrótu, ustawienia nad grą, nagrywanie ekranu, AV1, nadpisywanie i 6 mniejszych zmian |
 
 ## Kolejność
 
@@ -76,6 +77,17 @@ Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
 | 9.5 Własna długość klipu | S | 9.4 | [ ] |
 | 9.6 Wygląd | L | 9.5 | [ ] |
 | 9.7 Lista zmian w aplikacji | M | 9.6 | [x] |
+| 10.1 Przytrzymanie skrótu | M | – | [ ] |
+| 10.2 Nakładka i szybkie ustawienia nad grą | L | 10.1 | [ ] |
+| 10.3 Język instalatora | S | – | [ ] |
+| 10.4 Długość klipu w Nagrywaniu | S | – | [x] |
+| 10.5 Raport jako ZIP | S | – | [ ] |
+| 10.6 Przygotowanie automatycznych aktualizacji | M | – | [ ] |
+| 10.7 Natychmiastowe powiadomienie | M | 10.1 | [ ] |
+| 10.8 AV1 | M | – | [ ] |
+| 10.9 KDE Wayland i Flatpak | L | – | [ ] |
+| 10.10 Nadpisanie oryginału | M | – | [ ] |
+| 10.11 Nagrywanie ekranu lub fragmentu | L | – | [ ] |
 
 ## Decyzje do podjęcia
 

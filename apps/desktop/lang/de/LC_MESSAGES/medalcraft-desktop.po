@@ -241,7 +241,7 @@ msgid "Whole clip"
 msgstr "Ganzer Clip"
 
 msgid "Crop"
-msgstr "Zuschneiden"
+msgstr "Zuschnitt"
 
 msgid "Original"
 msgstr "Original"
@@ -287,9 +287,6 @@ msgstr "Wiederholen, Ctrl+Y"
 
 msgid "Save as a new clip"
 msgstr "Als neuen Clip speichern"
-
-msgid "The original stays unchanged"
-msgstr "Das Original bleibt unverändert"
 
 msgid "No limit"
 msgstr "Kein Limit"
@@ -690,9 +687,6 @@ msgstr "s"
 
 msgid "Clip length"
 msgstr "Cliplänge"
-
-msgid "“Save clip” saves this much of what has just happened."
-msgstr "So viel vom gerade Geschehenen speichert „Clip speichern“."
 
 msgid "Clip folder"
 msgstr "Clip-Ordner"
@@ -2305,3 +2299,267 @@ msgstr "Eine Übersicht des belegten Speicherplatzes und ein Limit dafür."
 
 msgid "A problem report that you can read before you send it to anyone."
 msgstr "Ein Problembericht, den du lesen kannst, bevor du ihn jemandem schickst."
+
+msgid "Screen"
+msgstr "Bildschirm"
+
+msgid "Record the screen or a part of it"
+msgstr "Bildschirm oder einen Teil davon aufnehmen"
+
+msgid "Overwrite the original?"
+msgstr "Original überschreiben?"
+
+msgid "Do not ask again"
+msgstr "Nicht mehr fragen"
+
+msgid "Overwrite"
+msgstr "Überschreiben"
+
+msgid "During a game hold {}, and the last moments are saved as a clip."
+msgstr "Halte während eines Spiels {} gedrückt, dann werden die letzten Momente als Clip gespeichert."
+
+msgid "Overwrite the original"
+msgstr "Original überschreiben"
+
+msgid "The edited version replaces this clip, and the old one goes to the trash"
+msgstr "Die bearbeitete Version ersetzt diesen Clip, der alte kommt in den Papierkorb"
+
+msgid "Makes another clip, and this one stays as it is"
+msgstr "Erstellt einen weiteren Clip, dieser bleibt unverändert"
+
+msgid "What saving does"
+msgstr "Was beim Speichern passiert"
+
+msgid "Shorter clip"
+msgstr "Kürzerer Clip"
+
+msgid "Longer clip"
+msgstr "Längerer Clip"
+
+msgid "“Save clip” will save the last {}."
+msgstr "„Clip speichern“ speichert die letzten {}."
+
+msgid "Holding {0} will save the last {1}."
+msgstr "{0} gedrückt halten speichert die letzten {1}."
+
+msgid "{0} will save the last {1}."
+msgstr "{0} speichert die letzten {1}."
+
+msgid "Start a long recording with the button in the top bar or by holding {}."
+msgstr "Starte eine lange Aufnahme mit der Schaltfläche in der oberen Leiste oder halte {} gedrückt."
+
+msgid "During a game hold {}."
+msgstr "Halte während eines Spiels {} gedrückt."
+
+msgid "Open MedalCraft"
+msgstr "MedalCraft öffnen"
+
+msgid "Choose it in MedalCraft first."
+msgstr "Wähle ihn zuerst in MedalCraft aus."
+
+msgid "Changes are saved at once. Changing the sound, the quality or the second screen restarts the recording, and the buffer fills from the beginning."
+msgstr "Änderungen werden sofort gespeichert. Nach Änderungen an Ton, Qualität oder zweitem Bildschirm startet die Aufnahme neu, und der Puffer füllt sich von vorn."
+
+msgid "Quick settings"
+msgstr "Schnelleinstellungen"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Back to the game"
+msgstr "Zurück zum Spiel"
+
+msgid "Overwriting the original: {}%"
+msgstr "Original wird überschrieben: {} %"
+
+msgid "The clip changes only when the new version is ready and checked. You can do something else in the meantime."
+msgstr "Der Clip ändert sich erst, wenn die neue Version fertig und geprüft ist. Du kannst inzwischen etwas anderes tun."
+
+msgid "Save ZIP…"
+msgstr "ZIP speichern…"
+
+msgid "Copy the ZIP file"
+msgstr "ZIP-Datei kopieren"
+
+msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
+msgstr "Eine ZIP-Datei mit allem aus der Liste unten. Schicke sie der Person, von der du das Programm hast."
+
+msgid "Press"
+msgstr "Drücken"
+
+msgid "Hold"
+msgstr "Halten"
+
+msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
+msgstr "Alles, was im gewählten Teil zu sehen ist, wird aufgenommen, auch andere Programme und Benachrichtigungen. Wann, bestimmt der Modus oben."
+
+msgid "AV1 files are smaller at the same quality, but some programs and older phones cannot play them."
+msgstr "AV1-Dateien sind bei gleicher Qualität kleiner, aber manche Programme und ältere Handys können sie nicht abspielen."
+
+msgid "AV1 (unavailable)"
+msgstr "AV1 (nicht verfügbar)"
+
+msgid "Quick settings over the game"
+msgstr "Schnelleinstellungen über dem Spiel"
+
+msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
+msgstr "Zeigt den Stand der Aufnahme und die Clip-Einstellungen an den Bildschirmrändern. Dieselbe Tastenkombination oder Esc schließt sie. Bis dahin bekommt das Spiel weder Tastatur noch Maus. Ein Spiel im exklusiven Vollbild kann sie verdecken oder sich minimieren: Nutze ein randloses Fenster."
+
+msgid "Shortcut for the quick settings over the game"
+msgstr "Tastenkombination für die Schnelleinstellungen über dem Spiel"
+
+msgid "Hold time"
+msgstr "Haltedauer"
+
+msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
+msgstr "Eine Tastenkombination mit „Halten“ wirkt erst, wenn ihre Tasten so lange gedrückt sind. Kürzeres Drücken bewirkt nichts."
+
+msgid "Ask before overwriting"
+msgstr "Vor dem Überschreiben fragen"
+
+msgid "When “Overwrite the original” is chosen in the editor. The old version goes to the trash either way."
+msgstr "Wenn im Editor „Original überschreiben“ gewählt ist. Die alte Version kommt in jedem Fall in den Papierkorb."
+
+msgid "Record the screen"
+msgstr "Bildschirm aufnehmen"
+
+msgid "MedalCraft keeps the last minutes of your game in memory and saves a clip when you hold the shortcut. The files stay on this computer."
+msgstr "MedalCraft behält die letzten Minuten deines Spiels im Arbeitsspeicher und speichert einen Clip, wenn du die Tastenkombination gedrückt hältst. Die Dateien bleiben auf diesem Computer."
+
+msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
+msgstr "Halte diese Tastenkombination im Spiel direkt nach einem guten Moment gedrückt. Klicke auf das Feld, um sie zu ändern."
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
+msgstr "Halte diese Tastenkombination im Spiel direkt nach einem guten Moment gedrückt. Das System hat die Tasten vergeben; du kannst sie unter Einstellungen → Tasten und Länge ändern."
+
+msgid "Now hold {} or press “Save clip”."
+msgstr "Halte jetzt {} gedrückt oder klicke auf „Clip speichern“."
+
+msgid "Record the screen: {monitor}"
+msgstr "Bildschirm aufnehmen: {monitor}"
+
+msgid "Record a part of the screen: {monitor}"
+msgstr "Teil des Bildschirms aufnehmen: {monitor}"
+
+msgid "Record the same part again: {size}"
+msgstr "Denselben Teil noch einmal aufnehmen: {size}"
+
+msgid "Recording the screen"
+msgstr "Bildschirm wird aufgenommen"
+
+msgid "The edited version takes the place of this clip."
+msgstr "Die bearbeitete Version tritt an die Stelle dieses Clips."
+
+msgid "The old version goes to the trash. You can restore it until you empty the trash."
+msgstr "Die alte Version kommt in den Papierkorb. Du kannst sie wiederherstellen, bis du den Papierkorb leerst."
+
+msgid "The app keeps the last {time} in memory for longer clips, about {size} while recording."
+msgstr "Das Programm behält für längere Clips die letzten {time} im Arbeitsspeicher, während der Aufnahme etwa {size}."
+
+msgid "This clip is already being saved."
+msgstr "Dieser Clip wird bereits gespeichert."
+
+msgid "held down saves the last {time} of the whole screen"
+msgstr "gedrückt halten speichert die letzten {time} des ganzen Bildschirms"
+
+msgid "held down saves the last {time}"
+msgstr "gedrückt halten speichert die letzten {time}"
+
+msgid "held down stops the recording"
+msgstr "gedrückt halten beendet die Aufnahme"
+
+msgid "The two screens would no longer match. Turn on “The same start, end and speed on both screens” or save a new clip."
+msgstr "Die beiden Bildschirme würden nicht mehr zusammenpassen. Schalte „Gleicher Anfang, gleiches Ende und gleiche Geschwindigkeit auf beiden Bildschirmen“ ein oder speichere einen neuen Clip."
+
+msgid "The edited versions take the place of both files of this clip: the game and the second screen."
+msgstr "Die bearbeiteten Versionen treten an die Stelle beider Dateien dieses Clips: Spiel und zweiter Bildschirm."
+
+msgid "The old version goes to the trash. You can restore it until the clean-up removes it or you empty the trash."
+msgstr "Die alte Version kommt in den Papierkorb. Du kannst sie wiederherstellen, bis das Aufräumen sie löscht oder du den Papierkorb leerst."
+
+msgid "The original is overwritten. The old version is in the trash."
+msgstr "Das Original ist überschrieben. Die alte Version liegt im Papierkorb."
+
+msgid "The original was not changed: {why}"
+msgstr "Das Original wurde nicht geändert: {why}"
+
+msgid "Cancelled. The original was not changed."
+msgstr "Abgebrochen. Das Original wurde nicht geändert."
+
+msgid "This system cannot show the quick settings over the game."
+msgstr "Dieses System kann die Schnelleinstellungen nicht über dem Spiel anzeigen."
+
+msgid "Saved. The recording starts again and the buffer fills from the beginning."
+msgstr "Gespeichert. Die Aufnahme startet neu, und der Puffer füllt sich von vorn."
+
+msgid "A shortcut can work only when you hold its keys, so a press by accident does nothing."
+msgstr "Eine Tastenkombination kann erst beim Halten wirken, ein versehentliches Drücken bewirkt dann nichts."
+
+msgid "Quick settings over the game, with a shortcut of their own. They are off until you set it."
+msgstr "Schnelleinstellungen über dem Spiel mit eigener Tastenkombination. Sie sind aus, bis du diese festlegst."
+
+msgid "The recording menu in the top bar records the screen or a part of it, also without a game."
+msgstr "Das Aufnahmemenü in der oberen Leiste nimmt den Bildschirm oder einen Teil davon auf, auch ohne Spiel."
+
+msgid "The clip length can also be set in Recording: with one click, a slider or by hand."
+msgstr "Die Cliplänge lässt sich auch unter „Aufnahme“ wählen: mit einem Klick, per Regler oder als Eingabe."
+
+msgid "Smaller clips in the AV1 format, if your graphics card supports it."
+msgstr "Kleinere Clips im Format AV1, wenn deine Grafikkarte es unterstützt."
+
+msgid "The editor can overwrite the original clip. The old version goes to the trash."
+msgstr "Der Editor kann den Originalclip überschreiben. Die alte Version kommt in den Papierkorb."
+
+msgid "The sound and the message come right after the shortcut. If saving fails, another message says so."
+msgstr "Ton und Meldung kommen sofort nach der Tastenkombination. Scheitert das Speichern, sagt es eine weitere Meldung."
+
+msgid "Messages over the game have a new look and let the game show through."
+msgstr "Meldungen über dem Spiel sehen neu aus und lassen das Spiel durchscheinen."
+
+msgid "The problem report is one ZIP file. You choose where to save it, or copy it with one click."
+msgstr "Der Problembericht ist eine einzige ZIP-Datei. Du wählst den Speicherort oder kopierst sie mit einem Klick."
+
+msgid "The installer suggests the language of your system, and MedalCraft first starts in the one you choose."
+msgstr "Das Installationsprogramm schlägt die Sprache deines Systems vor; MedalCraft startet in der gewählten."
+
+msgid "The ZIP file is copied. Paste it into a message or a folder."
+msgstr "Die ZIP-Datei ist kopiert. Füge sie in eine Nachricht oder einen Ordner ein."
+
+msgid "The file could not be copied, so the text of the report was copied instead, without older logs. “Save ZIP…” has everything."
+msgstr "Die Datei konnte nicht kopiert werden, daher wurde der Text des Berichts kopiert, ohne ältere Protokolle. „ZIP speichern…“ enthält alles."
+
+msgid "Record a part of the screen"
+msgstr "Teil des Bildschirms aufnehmen"
+
+msgid "The graphics card in this computer cannot encode AV1. The processor can, but that puts a load on it while you play."
+msgstr "Die Grafikkarte in diesem Computer kann AV1 nicht kodieren. Der Prozessor kann es, wird aber beim Spielen dadurch belastet."
+
+msgid "The graphics card in this computer cannot encode AV1, so clips would be recorded in H.264."
+msgstr "Die Grafikkarte in diesem Computer kann AV1 nicht kodieren, daher würden Clips in H.264 aufgenommen."
+
+msgid "The shortcut for the quick settings over the game does not work: {why}"
+msgstr "Die Tastenkombination für die Schnelleinstellungen über dem Spiel funktioniert nicht: {why}"
+
+msgid "another recording is already in progress"
+msgstr "eine andere Aufnahme läuft bereits"
+
+msgid "The new file did not pass the check. Try again or save a new clip."
+msgstr "Die neue Datei hat die Prüfung nicht bestanden. Versuche es erneut oder speichere einen neuen Clip."
+
+msgid "Another program changed the file in the meantime."
+msgstr "Ein anderes Programm hat die Datei inzwischen geändert."
+
+msgid "The two screens would no longer match."
+msgstr "Die beiden Bildschirme würden nicht mehr zusammenpassen."
+
+msgid "Recording in H.264, because no encoder allowed in the settings can make AV1 on this computer. You can change it in Settings → Recording."
+msgstr "Aufnahme in H.264, weil auf diesem Computer kein in den Einstellungen erlaubter Encoder AV1 unterstützt. Du kannst das unter Einstellungen → Aufnahme ändern."
+
+msgid "Start a game. Hold {hotkey} to save its last moments."
+msgstr "Starte ein Spiel. Halte {hotkey} gedrückt, um die letzten Momente zu speichern."
+
+msgid "Your desktop will ask what to share. Choose the same there."
+msgstr "Dein Desktop fragt, was geteilt werden soll. Wähle dort dasselbe aus."
+
+msgid "Another monitor was chosen in the window of the desktop than in the settings."
+msgstr "Im Fenster des Desktops wurde ein anderer Monitor gewählt als in den Einstellungen."

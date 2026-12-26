@@ -77,7 +77,7 @@ impl Gui {
         // With the clean-up on, the trash is not forever.
         text.push(if self.settings.storage.auto_delete {
             tr!(
-                "The old version goes to the trash. You can restore it until the clean-up or you empty the trash."
+                "The old version goes to the trash. You can restore it until the clean-up removes it or you empty the trash."
             )
         } else {
             tr!("The old version goes to the trash. You can restore it until you empty the trash.")
@@ -278,7 +278,6 @@ mod tests {
         }
         o.press(Key::Tab);
         o.press(Key::Space);
-        o.picture("editor-save-menu");
         o.press(Key::DownArrow);
         o.press(Key::Return);
         assert_eq!(*chosen.borrow(), Some(true));
@@ -287,6 +286,14 @@ mod tests {
         o.press(Key::Backtab);
         o.press(Key::Space);
         assert_eq!(*done.borrow(), ["chosen", "chosen"]);
+        // For people: open once more, in longer words.
+        o.press(Key::Tab);
+        o.press(Key::Space);
+        for code in ["en", "pl", "de"] {
+            lang::use_language(code);
+            lang::show();
+            o.picture(&format!("editor-save-menu-{code}"));
+        }
     }
 
     #[test]

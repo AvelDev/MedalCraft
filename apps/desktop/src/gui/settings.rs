@@ -1110,10 +1110,10 @@ pub(super) fn av1_note(encoders: &[(EncoderBackend, Vec<String>, bool)]) -> &'st
     match av1_encoders(encoders) {
         (true, _) => "",
         (_, true) => tr!(
-            "The graphics card in this computer does not encode AV1, only the processor can, and it loads the processor while you play."
+            "The graphics card in this computer cannot encode AV1. The processor can, but that puts a load on it while you play."
         ),
         _ => tr!(
-            "The graphics card in this computer does not encode AV1, so clips would be recorded in H.264."
+            "The graphics card in this computer cannot encode AV1, so clips would be recorded in H.264."
         ),
     }
 }
@@ -1216,7 +1216,7 @@ mod tests {
         let old = coder(EncoderBackend::Nvenc, "hevc_nvenc");
         let processor = coder(EncoderBackend::Software, "libaom-av1");
         assert_eq!(av1_note(&[card, processor.clone()]), "");
-        assert!(av1_note(&[old.clone(), processor]).contains("only the processor"));
+        assert!(av1_note(&[old.clone(), processor]).contains("The processor can"));
         assert!(av1_note(&[old]).contains("recorded in H.264"));
     }
 

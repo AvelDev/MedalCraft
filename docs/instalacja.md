@@ -33,7 +33,7 @@ Suma potwierdza, że plik na dysku jest taki sam jak na stronie wydania. W folde
 prawym przyciskiem puste miejsce, wybierz „Otwórz w terminalu” i wpisz (z właściwą nazwą pliku):
 
 ```powershell
-Get-FileHash .\MedalCraft-0.1.0-alpha.5-setup.exe
+Get-FileHash .\MedalCraft-0.1.0-alpha.6-setup.exe
 ```
 
 Porównaj wynik z wierszem tego pliku w `SHA256SUMS.txt`. Wielkość liter nie ma znaczenia.

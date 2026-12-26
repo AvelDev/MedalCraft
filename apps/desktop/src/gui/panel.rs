@@ -595,6 +595,7 @@ mod tests {
         fn new(width: u32, height: u32, skin: &Skin, solid: bool) -> Self {
             let window = offscreen::bare(width, height);
             let ui = QuickPanel::new().unwrap();
+            lang::show();
             ui.show().unwrap();
             window.set_size(PhysicalSize::new(width, height));
             look::paint(&ui.global::<T>(), skin, false);
@@ -754,6 +755,7 @@ mod tests {
 
     #[test]
     fn pictures_full_hd() {
+        lang::use_language("pl");
         let drawn = Drawn::new(1920, 1080, &Skin::default(), false);
         drawn.picture("panel-1920x1080-ciemne", "wie-02.jpg", false);
         drawn.picture("panel-1920x1080-jasne", "rdz-08.jpg", true);
@@ -769,6 +771,7 @@ mod tests {
 
     #[test]
     fn pictures_small() {
+        lang::use_language("pl");
         let drawn = Drawn::new(1280, 720, &Skin::default(), false);
         drawn.picture("panel-1280x720-ciemne", "wie-02.jpg", false);
         drawn.picture("panel-1280x720-jasne", "rdz-08.jpg", true);
@@ -778,6 +781,16 @@ mod tests {
         drawn.settle();
         drawn.picture("panel-1280x720-tekst140-ciemne", "wie-02.jpg", false);
         drawn.picture("panel-1280x720-tekst140-jasne", "rdz-08.jpg", true);
+    }
+
+    #[test]
+    fn pictures_with_long_words() {
+        lang::use_language("de");
+        let drawn = Drawn::new(1280, 720, &Skin::default(), false);
+        drawn.picture("panel-1280x720-de", "wie-02.jpg", false);
+        look::paint(&drawn.ui.global::<T>(), &larger(), false);
+        drawn.settle();
+        drawn.picture("panel-1280x720-tekst140-de", "wie-02.jpg", false);
     }
 
     #[test]

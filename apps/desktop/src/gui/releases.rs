@@ -3,6 +3,7 @@
 //! shows it. One short sentence for a player each, translated into every language.
 use super::lang::text_id;
 
+#[derive(Clone, Copy)]
 pub struct Change {
     /// Page of the settings where it is found, or empty
     pub section: &'static str,
@@ -22,6 +23,70 @@ const fn at(section: &'static str, text: &'static str) -> Change {
 }
 
 pub const RELEASES: &[Release] = &[
+    Release {
+        out: Some(("0.1.0-alpha.6", (2026, 12, 26))),
+        added: &[
+            at(
+                "keys",
+                text_id!(
+                    "A shortcut can work only when you hold its keys, so a press by accident does nothing."
+                ),
+            ),
+            at(
+                "keys",
+                text_id!(
+                    "Quick settings over the game, with a shortcut of their own. They are off until you set it."
+                ),
+            ),
+            at(
+                "",
+                text_id!(
+                    "The recording menu in the top bar records the screen or a part of it, also without a game."
+                ),
+            ),
+            at(
+                "record",
+                text_id!(
+                    "The clip length can also be set in Recording: with one click, a slider or by hand."
+                ),
+            ),
+            at(
+                "record",
+                text_id!("Smaller clips in the AV1 format, if your graphics card supports it."),
+            ),
+            at(
+                "",
+                text_id!(
+                    "The editor can overwrite the original clip. The old version goes to the trash."
+                ),
+            ),
+        ],
+        changed: &[
+            at(
+                "app",
+                text_id!(
+                    "The sound and the message come right after the shortcut. If saving fails, another message says so."
+                ),
+            ),
+            at(
+                "app",
+                text_id!("Messages over the game have a new look and let the game show through."),
+            ),
+            at(
+                "help",
+                text_id!(
+                    "The problem report is one ZIP file. You choose where to save it, or copy it with one click."
+                ),
+            ),
+            at(
+                "app",
+                text_id!(
+                    "The installer suggests the language of your system, and MedalCraft first starts in the one you choose."
+                ),
+            ),
+        ],
+        fixed: &[],
+    },
     Release {
         out: Some(("0.1.0-alpha.5", (2026, 12, 26))),
         added: &[

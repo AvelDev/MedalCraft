@@ -957,7 +957,7 @@ fn translate_cause(message: &str) -> String {
         (
             NO_AV1,
             text_id!(
-                "Recording in H.264, because nothing in this computer that is allowed to encodes AV1. You can change it in Settings → Recording."
+                "Recording in H.264, because no encoder allowed in the settings can make AV1 on this computer. You can change it in Settings → Recording."
             ),
         ),
         (

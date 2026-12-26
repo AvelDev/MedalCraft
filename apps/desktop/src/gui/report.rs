@@ -137,7 +137,7 @@ impl Gui {
                     || self.clipboard(&text, |c| c.set_text(&text))
                 {
                     let note = tr!(
-                        "The file could not be copied, so the text of the report was: without older logs. “Save ZIP…” has everything."
+                        "The file could not be copied, so the text of the report was copied instead, without older logs. “Save ZIP…” has everything."
                     );
                     self.toast("info", note, None);
                 }

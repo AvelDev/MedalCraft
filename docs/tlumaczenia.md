@@ -1,6 +1,6 @@
 # Tłumaczenia
 
-Angielski jest językiem źródłowym i domyślnym. Polski jest pełny (1301 tekstów). Pozostałe języki mają najważniejsze teksty (744, w tym całą listę zmian), a reszta pokazuje się po angielsku.
+Angielski jest językiem źródłowym i domyślnym. Polski jest pełny (1388 tekstów). Pozostałe języki mają najważniejsze teksty (831, w tym całą listę zmian i wszystko, co doszło w alpha.6), a reszta pokazuje się po angielsku.
 Jak dodać tekst albo język: [development.md](development.md#teksty-i-języki).
 
 ## Zasady
@@ -9,6 +9,9 @@ Jak dodać tekst albo język: [development.md](development.md#teksty-i-języki).
 - „MedalCraft”, „FFmpeg”, „GIF”, nazwy klawiszy i kodeków zostają bez zmian, także „Ctrl” po niemiecku i „Esc” po francusku: tak samo pokazuje je pole skrótu.
 - Parametry (`{}`, `{game}`) muszą być te same co w źródle, kolejność może być inna.
 - „Long recording” to nagranie włączane i wyłączane ręcznie, w odróżnieniu od klipu. „Crop” to kadr, a „Shorten” to skrócenie w czasie: to dwa różne słowa.
+- „Press” i „Hold” przy skrócie to naciśnięcie i przytrzymanie. Zdanie o skrócie ma dwie wersje; „Hold” musi brzmieć tak samo na przycisku i w cytacie.
+- „Quick settings over the game” to panel ze skrótu, a „Overlay” to krótkie komunikaty nad grą.
+- „Overwrite” to nadpisanie oryginału w edytorze; w języku bez dobrego czasownika może być „zastąp”.
 - „Buffer” na górnym pasku to długość, jaką program trzyma w pamięci. W ustawieniach nie ma tego słowa: jest „Keep in memory”.
 - `{time}` to gotowa długość ze skrótami („1 min 30 s”), więc zdanie musi pasować do każdej liczby i nie może doklejać do niej końcówek.
 - Tekst na przycisku ma być krótki: miejsca jest niewiele więcej niż po angielsku.
