@@ -21,4 +21,5 @@ pub mod programs;
 pub mod season;
 pub mod session;
 pub mod video;
+pub mod voice;
 pub use error::{Error, Result};

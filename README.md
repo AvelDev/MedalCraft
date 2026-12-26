@@ -92,6 +92,7 @@ Licencja projektu: GPL-3.0-or-later. Pełny tekst: [LICENSE](LICENSE).
 Paczka zawiera niezmieniony FFmpeg 9.0.2 (GPL v3) jako osobny program:
 [assets/licenses/ffmpeg.txt](assets/licenses/ffmpeg.txt). Sterowniki i SDK producentów GPU nie są częścią repozytorium.
 Redukcja szumów używa nnnoiseless (RNNoise, BSD-3-Clause): [assets/licenses/nnnoiseless.txt](assets/licenses/nnnoiseless.txt).
+Klipy na głos używają VOSK i jego modelu (Apache-2.0). Nie ma ich w paczce, program pobiera je po włączeniu tej funkcji: [assets/licenses/vosk.txt](assets/licenses/vosk.txt).
 
 ## 2. Struktura repozytorium
 
@@ -106,6 +107,7 @@ crates/
   platform/            Linux i Windows; izolacja natywnych zasobów
   capture/             video, audio, encoder, replay, mux
   cloud/               Google Drive, credential port, kolejka i migracja SQL
+  voice/               rozpoznawanie mowy VOSK: pobieranie i nasłuch
   engine/              stany, komendy, konfiguracja, worker uploadów
   runtime/             composition root wspólny dla CLI i GUI, treść raportu
   logs/                logi w plikach, filtr prywatności, ślad po awarii, ZIP

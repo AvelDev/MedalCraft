@@ -12,6 +12,7 @@ use medalcraft_core::{
     video::{
         Area, CaptureHealth, HardwareEncoder, ReplayBuffer, ScreenPermit, ScreenRequest, Sharing,
     },
+    voice::{Phrase, Wanted},
 };
 use std::{
     path::PathBuf,
@@ -440,6 +441,25 @@ impl HotkeyService for FakeHotkeys {
     fn stop(&mut self) {}
 }
 
+#[derive(Clone, Default)]
+struct VoiceControl {
+    started: Arc<Mutex<Vec<Wanted>>>,
+    /// Missing while nobody listens.
+    sender: Arc<Mutex<Option<mpsc::Sender<VoiceEvent>>>>,
+}
+
+impl VoiceListener for VoiceControl {
+    fn start(&mut self, wanted: Wanted, events: mpsc::Sender<VoiceEvent>) -> Result<()> {
+        self.started.lock().unwrap().push(wanted);
+        events.try_send(VoiceEvent::Ready).unwrap();
+        *self.sender.lock().unwrap() = Some(events);
+        Ok(())
+    }
+    fn stop(&mut self) {
+        *self.sender.lock().unwrap() = None;
+    }
+}
+
 /// What the work on smaller clips does.
 #[derive(Clone, Default)]
 struct EditorControl {
@@ -657,6 +677,7 @@ struct Harness {
     screens: FakeScreens,
     audio: AudioControl,
     hotkeys: HotkeyControl,
+    voice: VoiceControl,
     editor: EditorControl,
     icons: FakeIcons,
     /// Free space the library reports.
@@ -759,6 +780,7 @@ fn harness_with_sound(
     let (second, screens) = (VideoControl::default(), FakeScreens::default());
     let sound = audio.clone();
     let hotkeys = HotkeyControl::default();
+    let voice = VoiceControl::default();
     let editor = EditorControl::default();
     let icons = FakeIcons::default();
     let (games_tx, games_rx) = mpsc::channel(8);
@@ -806,6 +828,7 @@ fn harness_with_sound(
         library: Arc::new(library),
         editor: Arc::new(CopyEditor(editor.clone())),
         hotkeys: Box::new(FakeHotkeys(hotkeys.clone())),
+        voice: Some(Box::new(voice.clone())),
         memory: Some(16 << 30),
         uploads: (settings.cloud.client_id != NO_UPLOADS).then(|| Arc::new(FakeUploads) as _),
     };
@@ -819,6 +842,7 @@ fn harness_with_sound(
         screens,
         audio,
         hotkeys,
+        voice,
         editor,
         icons,
         free,
@@ -4056,5 +4080,112 @@ async fn the_original_stays_when_the_new_version_fails() {
     send(overwrite()).await;
     assert!(reason(overwritten(&mut events).await).is_some());
     same("being uploaded");
+    finish(h).await;
+}
+
+fn voice_sender(h: &Harness) -> mpsc::Sender<VoiceEvent> {
+    h.voice.sender.lock().unwrap().clone().expect("it listens")
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_phrase_saves_its_own_length() {
+    let mut settings = always();
+    settings.clips.clip_seconds = 30;
+    settings.voice.enabled = true;
+    settings.voice.phrases = vec![Phrase::new("a"), Phrase::new("b")];
+    settings.voice.phrases[1].seconds = 1;
+    let h = harness(settings.clone());
+    let mut events = h.handle.events();
+    let far = |s: &EngineStatus| s.buffered > Duration::from_millis(4500);
+    wait_for(&h.handle, "some seconds", far).await;
+    let saves = |e: &EngineEvent| matches!(e, EngineEvent::SaveStarted { .. });
+    let length = |e| match e {
+        EngineEvent::SaveStarted { length, .. } => length,
+        e => panic!("{e:?}"),
+    };
+    let voice = voice_sender(&h);
+    voice.send(VoiceEvent::Heard(1)).await.unwrap();
+    let short = length(next_event(&mut events, saves).await);
+    voice.send(VoiceEvent::Heard(0)).await.unwrap();
+    let long = length(next_event(&mut events, saves).await);
+    assert!(short < Duration::from_secs(4), "{short:?}");
+    assert!(long > Duration::from_secs(4), "{long:?}");
+    // A place that is not on the list any more does nothing.
+    voice.send(VoiceEvent::Heard(7)).await.unwrap();
+    wait_for(&h.handle, "clips", |s| s.clips.len() == 2 && s.saving == 0).await;
+
+    // Another length needs no new start, other words do.
+    let reload = |s: &Settings| {
+        h.handle
+            .try_send(Command::ReloadSettings(Box::new(s.clone())))
+    };
+    settings.voice.phrases[0].seconds = 60;
+    reload(&settings).unwrap();
+    settings.voice.phrases[0].text = "c".into();
+    reload(&settings).unwrap();
+    let starts = || h.voice.started.lock().unwrap().clone();
+    eventually("other words", || starts().len() == 2).await;
+    assert_eq!(starts()[0].phrases, ["a", "b"]);
+    assert_eq!(starts()[1].phrases, ["c", "b"]);
+    assert_eq!(
+        starts()[1].microphone,
+        "default",
+        "though clips are without it"
+    );
+    h.handle.send(Command::StopCapture).await.unwrap();
+    let silent = || h.voice.sender.lock().unwrap().is_none();
+    eventually("nobody listens", silent).await;
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn nobody_listens_while_the_voice_is_off() {
+    let h = harness(always());
+    wait_for(&h.handle, "video", |s| s.buffer_bytes > 0).await;
+    h.handle.send(Command::TestVoice(true)).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(700)).await;
+    assert!(h.voice.started.lock().unwrap().is_empty());
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_test_of_the_voice_saves_nothing() {
+    let mut settings = always();
+    settings.detection.trigger = Trigger::Manual;
+    settings.voice.enabled = true;
+    let h = harness(settings);
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "library", |s| s.library_ready).await;
+    assert!(
+        h.voice.started.lock().unwrap().is_empty(),
+        "nothing to save"
+    );
+    h.handle.send(Command::TestVoice(true)).await.unwrap();
+    next_event(&mut events, |e| *e == EngineEvent::VoiceReady).await;
+    let voice = voice_sender(&h);
+    voice.send(VoiceEvent::Level(0.5)).await.unwrap();
+    voice.send(VoiceEvent::Heard(2)).await.unwrap();
+    next_event(&mut events, |e| *e == EngineEvent::VoiceLevel(0.5)).await;
+    next_event(&mut events, |e| *e == EngineEvent::VoiceHeard(2)).await;
+    // With an error the test ends; the next one tries again.
+    voice.send(VoiceEvent::Failed("why".into())).await.unwrap();
+    next_event(&mut events, |e| {
+        *e == EngineEvent::VoiceFailed("why".into())
+    })
+    .await;
+    h.handle.send(Command::StartCapture).await.unwrap();
+    h.handle.send(Command::TestVoice(true)).await.unwrap();
+    next_event(&mut events, |e| *e == EngineEvent::VoiceReady).await;
+    wait_for(&h.handle, "video", |s| s.buffer_bytes > 0).await;
+    let voice = voice_sender(&h);
+    voice.send(VoiceEvent::Heard(0)).await.unwrap();
+    let saves = |e: &EngineEvent| matches!(e, EngineEvent::SaveStarted { .. });
+    let first = |e: &EngineEvent| saves(e) || *e == EngineEvent::VoiceHeard(0);
+    assert!(!saves(&next_event(&mut events, first).await));
+    h.handle.send(Command::TestVoice(false)).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    // The same listener goes on, now for clips.
+    voice.send(VoiceEvent::Heard(0)).await.unwrap();
+    assert_eq!(story(&mut events, 2).await, ["started", "saved"]);
     finish(h).await;
 }

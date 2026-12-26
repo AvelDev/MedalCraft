@@ -55,6 +55,14 @@ pub fn uploads_path(config: &Path) -> PathBuf {
     }
 }
 
+/// The program and the words for clips saved with the voice, once they are downloaded.
+pub fn voice_path(config: &Path) -> PathBuf {
+    match profile(config) {
+        None => data_dir().join("voice"),
+        Some(_) => config.with_extension("voice"),
+    }
+}
+
 /// The version whose changes were read, for the page "What's new".
 pub fn news_path(config: &Path) -> PathBuf {
     match profile(config) {

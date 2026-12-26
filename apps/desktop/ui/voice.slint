@@ -1,0 +1,329 @@
+// Clips saved with a spoken phrase: the card in the settings.
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { App, Form } from "state.slint";
+import { Txt, Icon, Press, Btn, IconBtn, Dropdown, MenuItem, Switch, Field, Note } from "widgets.slint";
+
+export struct VoicePhrase {
+    text: string,
+    seconds: string,
+    // Lengths to choose from; the ids are seconds.
+    lengths: [MenuItem],
+    warning: string,
+}
+
+export global Voice {
+    // This system can do it.
+    in property <bool> available: true;
+    in-out property <bool> on;
+    // idle | downloading | failed | missing (it is on, but its files are gone)
+    in property <string> state: "idle";
+    in property <float> progress;
+    // What it needs, how the download goes or why it ended
+    in property <string> about;
+    in property <string> note;
+    in property <[VoicePhrase]> phrases;
+    in property <bool> full;
+    // Row with the text being written; -1 = none
+    in-out property <int> editing: -1;
+    // idle | starting | listening
+    in property <string> test: "idle";
+    in property <[float]> levels;
+    // For a moment after a phrase
+    in property <bool> heard;
+    in property <string> test-text;
+    in property <string> microphone;
+    callback turn(bool);
+    callback cancel();
+    callback add();
+    callback write(int, string);
+    callback pick-length(int, string);
+    callback remove(int);
+    callback run-test();
+}
+
+component Line inherits Rectangle {
+    height: 1px;
+    background: T.line;
+}
+
+component Part inherits VerticalLayout {
+    in property <string> title;
+    in property <string> text;
+    spacing: 3px;
+    Txt {
+        text: root.title;
+        font-weight: 600;
+    }
+    Note { text: root.text; }
+}
+
+component PhraseRow inherits VerticalLayout {
+    in property <VoicePhrase> item;
+    in property <int> place;
+    in property <bool> enabled;
+    property <bool> writing: Voice.editing == root.place;
+    spacing: 4px;
+    HorizontalLayout {
+        height: 40 * T.u;
+        spacing: 8px;
+        if !root.writing: HorizontalLayout {
+            horizontal-stretch: 1;
+            alignment: start;
+            spacing: 2px;
+            Txt { text: root.item.text; }
+            VerticalLayout {
+                alignment: center;
+                IconBtn {
+                    size: 28 * T.u;
+                    icon-size: 14px;
+                    icon: Icons.pencil;
+                    enabled: root.enabled;
+                    label: @tr("Change: {}", root.item.text);
+                    tip: @tr("Change the phrase");
+                    clicked => { Voice.editing = root.place; }
+                }
+            }
+        }
+        if root.writing: VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            field := Field {
+                property <bool> left;
+                label: @tr("Phrase");
+                placeholder: @tr("What you will say");
+                text: root.item.text;
+                init => {
+                    self.focus();
+                    self.select-all();
+                }
+                accepted(text) => { Voice.write(root.place, text); }
+                escaped => {
+                    Voice.write(root.place, root.item.text);
+                    App.release-focus();
+                }
+                changed focused => {
+                    if (!self.focused && root.writing) {
+                        Voice.write(root.place, self.text);
+                    }
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            Dropdown {
+                width: 140 * T.pt;
+                menu-width: 160 * T.pt;
+                align-right: true;
+                framed: true;
+                enabled: root.enabled;
+                text: root.item.seconds;
+                label: @tr("Clip length") + ": " + root.item.seconds;
+                items: root.item.lengths;
+                picked(seconds) => { Voice.pick-length(root.place, seconds); }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 32 * T.u;
+                height: self.width;
+                border-radius: T.pill(self.height);
+                background: T.up;
+                IconBtn {
+                    size: parent.width;
+                    radius: T.pill(self.height);
+                    icon-size: 15px;
+                    icon: Icons.x;
+                    enabled: root.enabled;
+                    label: @tr("Remove: {}", root.item.text);
+                    tip: @tr("Remove");
+                    clicked => { Voice.remove(root.place); }
+                }
+            }
+        }
+    }
+    if root.item.warning != "": Note {
+        text: root.item.warning;
+        color: T.warn;
+    }
+}
+
+component Meter inherits Rectangle {
+    in property <[float]> levels;
+    in property <bool> live;
+    property <length> step: self.width / max(root.levels.length, 1);
+    height: 44px;
+    accessible-role: image;
+    accessible-label: @tr("Loudness of the microphone");
+    for level[i] in root.levels: Rectangle {
+        x: i * root.step + (root.step - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: min(4px, root.step * 0.6);
+        height: 6px + (parent.height - 6px) * (root.live ? level : 0);
+        border-radius: self.width / 2;
+        background: Voice.heard ? T.ok : root.live && level > 0.05 ? T.focus : T.line2;
+    }
+}
+
+export component VoiceCard inherits VerticalLayout {
+    property <bool> ready: Voice.on && Voice.state == "idle";
+    padding-top: 24px;
+    Rectangle {
+        background: T.card;
+        border-radius: T.r2;
+        border-width: 1px;
+        border-color: T.line;
+        VerticalLayout {
+            padding: 20px;
+            padding-top: 16px;
+            spacing: 16px;
+            Txt {
+                text: @tr("Voice Clipping");
+                font-size: 16 * T.pt;
+                font-weight: 600;
+            }
+            Line { }
+            HorizontalLayout {
+                spacing: 24px;
+                Part {
+                    horizontal-stretch: 1;
+                    title: @tr("Voice Clipping");
+                    text: Voice.available ? Voice.about : @tr("Not available in this system.");
+                }
+                if Voice.available: Txt {
+                    text: Voice.on ? @tr("switch" => "ON") : @tr("switch" => "OFF");
+                    font-size: 12 * T.pt;
+                    font-weight: 600;
+                    color: Voice.on ? T.pri-tx : T.tx3;
+                }
+                if Voice.available: VerticalLayout {
+                    alignment: center;
+                    if Voice.state != "downloading": switch := Switch {
+                        label: @tr("Voice Clipping");
+                        on <=> Voice.on;
+                        toggled => { Voice.turn(self.on); }
+                    }
+                    if Voice.state == "downloading": Btn {
+                        small: true;
+                        text: @tr("Cancel");
+                        clicked => { Voice.cancel(); }
+                    }
+                }
+            }
+            if Voice.state != "idle": HorizontalLayout {
+                spacing: 16px;
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 8px;
+                    horizontal-stretch: 1;
+                    if Voice.state == "downloading": Rectangle {
+                        height: 6px;
+                        border-radius: T.pill(self.height);
+                        background: T.up2;
+                        clip: true;
+                        accessible-role: progress-indicator;
+                        accessible-label: Voice.note;
+                        accessible-value: round(Voice.progress * 100);
+                        Rectangle {
+                            x: 0;
+                            width: parent.width * clamp(Voice.progress, 0, 1);
+                            background: T.focus;
+                        }
+                    }
+                    Note {
+                        text: Voice.note;
+                        color: Voice.state == "downloading" ? T.tx2 : T.bad;
+                    }
+                }
+                if Voice.state != "downloading": VerticalLayout {
+                    alignment: center;
+                    Btn {
+                        small: true;
+                        text: Voice.state == "failed" ? @tr("Try again") : @tr("Download");
+                        clicked => { Voice.turn(true); }
+                    }
+                }
+            }
+            if Voice.available: VerticalLayout {
+                spacing: 16px;
+                opacity: root.ready ? 1 : 0.4;
+                Line { }
+                Part {
+                    title: @tr("Voice Trigger Phrases");
+                    text: @tr("Enter the full phrases, in English, that will trigger a clip.");
+                }
+                if Voice.phrases.length > 0: VerticalLayout {
+                    for item[i] in Voice.phrases: PhraseRow {
+                        item: item;
+                        place: i;
+                        enabled: root.ready;
+                    }
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    Btn {
+                        icon: Icons.plus;
+                        text: @tr("Add Phrase");
+                        enabled: root.ready && !Voice.full;
+                        clicked => { Voice.add(); }
+                    }
+                }
+                Line { }
+                HorizontalLayout {
+                    spacing: 24px;
+                    Part {
+                        horizontal-stretch: 1;
+                        title: @tr("Voice Trigger Test");
+                        text: @tr("Start a test session and say one of your trigger phrases to check MedalCraft can hear you.");
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Btn {
+                            text: Voice.test == "idle" ? @tr("Start Test") : @tr("Stop Test");
+                            enabled: root.ready;
+                            clicked => { Voice.run-test(); }
+                        }
+                    }
+                }
+                Meter {
+                    levels: Voice.levels;
+                    live: Voice.test == "listening";
+                }
+                if Voice.test-text != "": Txt {
+                    horizontal-alignment: center;
+                    text: Voice.test-text;
+                    color: Voice.heard ? T.ok : T.tx2;
+                    font-weight: Voice.heard ? 600 : 400;
+                    accessible-role: text;
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 4px;
+                    Txt {
+                        max-width: 460 * T.pt;
+                        text: @tr("Your selected microphone is {}.", Voice.microphone);
+                        font-size: 13 * T.pt;
+                        color: T.tx2;
+                    }
+                    link := Press {
+                        label: @tr("Change it in Audio Settings");
+                        enabled: root.ready;
+                        radius: T.r4;
+                        horizontal-stretch: 0;
+                        clicked => { Form.section = "audio"; }
+                        HorizontalLayout {
+                            padding-left: 3px;
+                            padding-right: 3px;
+                            Txt {
+                                text: link.label;
+                                font-size: 13 * T.pt;
+                                color: link.hover ? T.tx : T.pri-tx;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

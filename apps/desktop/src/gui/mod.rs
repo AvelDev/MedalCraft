@@ -45,6 +45,7 @@ mod tray;
 #[cfg(feature = "updates")]
 mod updates;
 mod vitals;
+mod voice;
 mod welcome;
 
 #[cfg(test)]
@@ -336,6 +337,7 @@ struct Gui {
     second: second::Second,
     screen: screen::Screen,
     looks: look::Looks,
+    listening: voice::Listening,
     season: season::Season,
     reading: news::Reading,
 
@@ -1195,6 +1197,7 @@ impl Gui {
     fn leave(&mut self) {
         if self.place().view == "settings" {
             self.forget_microphone();
+            self.stop_voice_test();
             self.ui.global::<Form>().set_programs_state("idle".into());
             self.forget_previews();
         }
@@ -1666,6 +1669,10 @@ impl Gui {
                 self.notice("ok", &text, "");
             }
             EngineEvent::Warning(m) => self.problem(&text::translate(&m)),
+            EngineEvent::VoiceReady
+            | EngineEvent::VoiceLevel(_)
+            | EngineEvent::VoiceHeard(_)
+            | EngineEvent::VoiceFailed(_) => self.voice_event(event),
             _ => {}
         }
     }
@@ -2547,6 +2554,7 @@ fn connect(ui: &MainWindow) {
     second::connect(ui);
     screen::connect(ui);
     settings::connect(ui);
+    voice::connect(ui);
     look::connect(ui);
     account::connect(ui);
     friends::connect(ui);
@@ -2766,6 +2774,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         second: second::Second::default(),
         screen: screen::Screen::default(),
         looks: look::Looks::default(),
+        listening: voice::Listening::default(),
         season: season::Season::default(),
         reading,
         status: EngineStatus {

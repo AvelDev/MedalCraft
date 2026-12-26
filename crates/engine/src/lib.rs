@@ -20,6 +20,7 @@ mod shrink;
 pub mod skins;
 pub mod storage;
 pub mod uploads;
+mod voice;
 
 pub use jobs::RenderStatus;
 use jobs::{Job, Purpose, Render};
@@ -42,6 +43,7 @@ use medalcraft_core::{
         CaptureTarget, EncoderBackend, EncoderCapability, EncoderConfig, FrameGrabber, NO_AV1,
         ScreenAccess, VideoCapturer, VideoConfig, select_recording,
     },
+    voice::{VoiceEvent, VoiceListener},
 };
 use recording::Recording;
 pub use recording::{RESERVE, RecordingStatus, StopReason};
@@ -80,6 +82,8 @@ pub struct EngineServices {
     pub editor: Arc<dyn ClipEditor>,
     pub hotkeys: Box<dyn HotkeyService>,
     pub uploads: Option<Arc<dyn UploadSinkFactory>>,
+    /// Hears the phrases that save clips; missing where the system has nothing for it.
+    pub voice: Option<Box<dyn VoiceListener>>,
     /// Memory of the computer in bytes, which limits how much of it the last moments take.
     pub memory: Option<u64>,
 }
@@ -125,6 +129,9 @@ pub enum Command {
     TakeScreenshot,
     /// The same as the hotkey of the action.
     Press(HotkeyAction),
+    /// Listen for the phrases without saving clips, and tell how loud it is. Only while the
+    /// clips with the voice are on.
+    TestVoice(bool),
     /// Show the window of the desktop with the hotkeys, where it decides about them.
     ConfigureHotkeys,
     ReloadSettings(Box<Settings>),
@@ -327,6 +334,13 @@ pub enum EngineEvent {
         url: String,
     },
     SaveFailed(String),
+    /// Only during `Command::TestVoice`: the microphone is open.
+    VoiceReady,
+    /// Also only then: loudness of the microphone, 0..=1.
+    VoiceLevel(f32),
+    /// And the place of the phrase that was heard, in the settings.
+    VoiceHeard(usize),
+    VoiceFailed(String),
     /// PNG, or why there is none.
     ScreenSeen(std::result::Result<Arc<Vec<u8>>, String>),
     Warning(String),
@@ -459,6 +473,7 @@ enum Wake {
     Uploads(u64, OpenedUploads),
     Job(Job),
     Consent(screen::Answer),
+    Voice(VoiceEvent),
     Tick,
 }
 
@@ -537,6 +552,7 @@ pub struct Engine {
     jobs_tx: mpsc::Sender<Job>,
     jobs_rx: mpsc::Receiver<Job>,
     hotkeys: Box<dyn HotkeyService>,
+    voice: voice::Voice,
     uploads_factory: Option<Arc<dyn UploadSinkFactory>>,
     uploads: Option<Arc<dyn UploadSink>>,
     /// Bumped on every (re)open so that late results of older opens are dropped.
@@ -677,6 +693,7 @@ impl Engine {
             jobs_tx,
             jobs_rx,
             hotkeys: services.hotkeys,
+            voice: voice::Voice::new(services.voice),
             uploads_factory: services.uploads,
             uploads: None,
             uploads_generation: 0,
@@ -777,6 +794,7 @@ impl Engine {
                             None => std::future::pending().await,
                         }
                     } => Wake::Second(s),
+                    v = self.voice.next() => Wake::Voice(v),
                     a = self.screen.answer() => Wake::Consent(a),
                     _ = tick.tick() => Wake::Tick,
                 }
@@ -795,12 +813,14 @@ impl Engine {
                 Wake::Uploads(g, r) => self.on_uploads_opened(g, r),
                 Wake::Job(j) => self.on_job(j).await,
                 Wake::Consent(a) => self.on_consent(a).await,
+                Wake::Voice(v) => self.on_voice(v),
                 Wake::Tick => self.on_tick().await,
             }
         }
         tracing::info!("the engine stops");
         self.set_state(EngineState::Stopping);
         self.hotkeys.stop();
+        self.voice.stop();
         self.drop_work().await;
         self.stop_capture("the engine stops").await;
         if let Some(second) = &mut self.second {
@@ -853,6 +873,7 @@ impl Engine {
             Command::LookAtScreen { anew } => self.look_at_screen(anew),
             Command::TakeScreenshot => self.take_screenshot(),
             Command::Press(action) => self.press(action).await,
+            Command::TestVoice(on) => self.voice.testing = on,
             Command::ConfigureHotkeys => self.hotkeys.configure(),
             Command::StopRecording => {
                 self.forget_waiting_recording().await;
@@ -957,6 +978,7 @@ impl Engine {
             }
             Command::Shutdown => {}
         }
+        self.follow_voice();
         self.refresh_state();
         self.publish();
     }
@@ -1740,6 +1762,7 @@ impl Engine {
         self.watch_shrinking().await;
         self.summary();
         self.watch_second();
+        self.follow_voice();
         if let Some(session) = &mut self.session {
             let health = self.video.health();
             if !health.running {

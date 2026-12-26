@@ -272,6 +272,7 @@ impl Gui {
         f.set_error(SharedString::default());
         f.set_dirty(false);
         self.load_look();
+        self.show_voice();
         self.follow_lengths();
         self.refresh_storage();
     }
@@ -340,7 +341,7 @@ impl Gui {
         }
     }
 
-    fn save_at_once(&mut self, change: impl FnOnce(&mut Settings)) {
+    pub(super) fn save_at_once(&mut self, change: impl FnOnce(&mut Settings)) {
         let mut updated = self.settings.clone();
         change(&mut updated);
         if updated == self.settings {

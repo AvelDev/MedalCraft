@@ -136,6 +136,22 @@ sprzątanie jest domyślnie wyłączone. Wybór klipów jest osobną funkcją be
 Wszystkie ścieżki używają jednej monotonicznej osi czasu sesji. Kalibracja zegarów
 urządzeń, drift correction i resampling są obowiązkiem workerów, nie GUI.
 
+### Klipy na głos
+
+Domyślnie wyłączone (`[voice]`). Port `VoiceListener` jest w `core/src/voice.rs`, adapter VOSK w `crates/voice`, a silnik (`engine/src/voice.rs`)
+uruchamia go tylko wtedy, gdy funkcja jest włączona i działa bufor powtórki albo trwa próba mikrofonu w ustawieniach. Po zatrzymaniu model znika z pamięci.
+Zdarzenie `Heard` niesie numer frazy; silnik zapisuje klip o jej długości tak samo jak po skrócie, a podczas próby niczego nie zapisuje.
+`Settings::reach_seconds` uwzględnia najdłuższą frazę.
+
+- Pobieranie (`files.rs`) rusza dopiero po włączeniu w oknie: adresy, rozmiary i SHA-256 są stałe w kodzie, suma jest sprawdzana przed rozpakowaniem,
+  ścieżki spoza folderu są odrzucane, a gotowy folder pojawia się na końcu jedną zmianą nazwy. Biblioteka jest ładowana z pełnej ścieżki.
+- Dźwięk (`listen.rs`) to osobny strumień wybranego mikrofonu, 16 kHz mono, w wątku o niskim priorytecie. Brak mikrofonu oznacza ciche ponawianie.
+- Gramatyka to frazy, `[unk]` i kilka częstych słów, które przejmują podobnie brzmiące zdania. Fraza liczy się, gdy wynik częściowy jest stały,
+  końcowy ją potwierdza z wystarczającą pewnością i minęły 2 s od poprzedniej.
+- Ani dźwięk, ani rozpoznany tekst nie trafia do logów, raportu ani na dysk. Raport mówi tylko, czy funkcja jest włączona i ile jest fraz.
+- Windows x64 i Linux x86_64 z glibc; Flatpak nie ma dostępu do sieci, więc karta mówi, że funkcja jest niedostępna.
+- Próby z prawdziwym VOSK: `MEDALCRAFT_TEST_VOICE=<folder> cargo test -p medalcraft-voice -- --ignored`. Mowę tworzy Windows prosto do plików.
+
 ## Systemy i wykrywanie
 
 | Obszar | Linux | Windows |

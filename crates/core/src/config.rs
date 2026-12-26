@@ -6,6 +6,7 @@ use crate::{
     media::Codec,
     memory::{FAR, LEAST},
     programs::Category,
+    voice::{self, Phrase},
 };
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, path::PathBuf, time::Duration};
@@ -20,6 +21,9 @@ pub struct Settings {
     pub replay: ReplaySettings,
     pub clips: ClipSettings,
     pub hotkeys: HotkeySettings,
+    /// Also out of the file until it is used.
+    #[serde(skip_serializing_if = "VoiceSettings::is_default")]
+    pub voice: VoiceSettings,
     pub storage: StorageSettings,
     /// Also out of the file until it is used.
     #[serde(skip_serializing_if = "SizeSettings::is_default")]
@@ -428,6 +432,55 @@ impl SizeSettings {
         ] {
             if mb != 0 && !SIZE_RANGE.contains(&mb) {
                 return Err(Error::config(format!("sizes.{key} must be in 0..=4000")));
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Clips saved with the voice.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct VoiceSettings {
+    /// Listen while something is recorded.
+    pub enabled: bool,
+    pub phrases: Vec<Phrase>,
+}
+
+impl Default for VoiceSettings {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            phrases: ["Medal clip that", "Medal clip it", "Medal clip at"]
+                .map(Phrase::new)
+                .into(),
+        }
+    }
+}
+
+impl VoiceSettings {
+    fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+
+    /// Seconds of the longest clip that can be asked for.
+    fn longest(&self) -> u32 {
+        let phrases = self.phrases.iter().filter(|_| self.enabled);
+        phrases.map(|p| p.seconds).max().unwrap_or(0)
+    }
+
+    fn validate(&self) -> Result<()> {
+        if self.phrases.len() > Phrase::MOST {
+            return Err(Error::config("voice.phrases: at most 20 of them"));
+        }
+        for phrase in &self.phrases {
+            if phrase.text.chars().count() > Phrase::LONGEST || phrase.text.trim().is_empty() {
+                return Err(Error::config(
+                    "voice.phrases: a text must have 1..=80 letters",
+                ));
+            }
+            if !voice::is_length(phrase.seconds) {
+                return Err(Error::config("voice.phrases: seconds must be in 1..=3600"));
             }
         }
         Ok(())
@@ -998,7 +1051,7 @@ impl Settings {
     /// How far back a clip can reach. Never less than the few seconds of the first test clip.
     pub fn reach_seconds(&self) -> u32 {
         let longest = self.replay.duration_seconds.max(self.clips.clip_seconds);
-        longest.max(LEAST)
+        longest.max(self.voice.longest()).max(LEAST)
     }
 
     /// Reject values that would make the pipeline misbehave instead of clamping silently.
@@ -1090,6 +1143,7 @@ impl Settings {
             return Err(Error::config("storage.trash_days must be in 1..=3650"));
         }
         self.sizes.validate()?;
+        self.voice.validate()?;
         let a = &self.audio;
         if !(32_000..=512_000).contains(&a.bitrate) {
             return Err(Error::config("audio.bitrate must be in 32..=512 kbit/s"));
@@ -1204,6 +1258,33 @@ mod tests {
         assert!(s.validate().is_err());
         let mut s = Settings::default();
         s.clips.hotkey = "Ctrl+Nope".into();
+        assert!(s.validate().is_err());
+    }
+
+    #[test]
+    fn the_voice_is_off_and_out_of_the_file_until_it_is_used() {
+        let mut s = Settings::default();
+        assert!(!s.voice.enabled && s.voice.phrases.len() == 3);
+        assert!(!toml::to_string(&s).unwrap().contains("voice]"));
+        s.voice.phrases[1].seconds = 600;
+        assert_eq!(s.reach_seconds(), 120, "nobody listens");
+        s.voice.enabled = true;
+        assert_eq!(s.reach_seconds(), 600);
+        s.validate().unwrap();
+        let text = toml::to_string_pretty(&s).unwrap();
+        assert_eq!(toml::from_str::<Settings>(&text).unwrap(), s, "{text}");
+        let read: Settings =
+            toml::from_str("[voice]\nenabled = true\nphrases = [{ text = \"Clip\" }]").unwrap();
+        assert_eq!(read.voice.phrases, [Phrase::new("Clip")]);
+        assert!(toml::from_str::<Settings>("[voice]\nlanguage = \"pl\"").is_err());
+        for (text, seconds) in [("", 30), (" ", 30), ("Clip", 0), ("Clip", 3601)] {
+            let text = text.into();
+            s.voice.phrases = vec![Phrase { text, seconds }];
+            assert!(s.validate().is_err(), "{:?}", s.voice.phrases);
+        }
+        s.voice.phrases.clear();
+        s.validate().unwrap();
+        s.voice.phrases = vec![Phrase::new("Clip"); 21];
         assert!(s.validate().is_err());
     }
 
