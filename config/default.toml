@@ -7,7 +7,8 @@ display = 0                  # monitor index (see `medalcraft-cli displays`)
 fps = 60
 width = 1920                 # bounding box, aspect ratio preserved; 0 x 0 = native
 height = 1080
-codec = "h264"               # "h264" | "hevc"
+codec = "h264"               # "h264" | "hevc" | "av1" (smaller files of the same quality; needs a new graphics card,
+                             # without an encoder for it clips are recorded in H.264)
 encoder = "auto-hardware"    # auto-hardware | nvenc | amf | qsv | vaapi | media-foundation | software
 allow_software_fallback = false
 bitrate = 16000000

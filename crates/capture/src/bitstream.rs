@@ -1,4 +1,5 @@
-//! Minimal elementary-stream inspection: Annex B NAL units and ADTS frames.
+//! Minimal elementary-stream inspection: Annex B NAL units and ADTS frames. For AV1 see `av1`.
+use crate::av1;
 use medalcraft_core::media::Codec;
 
 /// Iterate NAL unit payloads (without start codes) of an Annex B byte stream.
@@ -36,13 +37,13 @@ fn nal_type(codec: Codec, nal: &[u8]) -> Option<u8> {
     }
 }
 
-/// True when the access unit starts a decodable sequence (H.264 IDR, HEVC IRAP).
+/// True when the access unit starts a decodable sequence (H.264 IDR, HEVC IRAP, AV1 key frame).
 pub fn is_keyframe(codec: Codec, access_unit: &[u8]) -> bool {
     match codec {
         Codec::H264 => nal_units(access_unit).any(|n| nal_type(codec, n) == Some(5)),
         Codec::Hevc => nal_units(access_unit).any(|n| matches!(nal_type(codec, n), Some(16..=23))),
         Codec::Aac | Codec::Opus => true,
-        Codec::Av1 => false,
+        Codec::Av1 => av1::is_keyframe(access_unit),
     }
 }
 
@@ -54,8 +55,12 @@ fn is_parameter_set(codec: Codec, nal: &[u8]) -> bool {
     }
 }
 
-/// Parameter sets (SPS/PPS, plus VPS for HEVC) re-encoded with 4-byte start codes.
+/// Parameter sets (SPS/PPS, plus VPS for HEVC) re-encoded with 4-byte start codes. For AV1 the
+/// sequence header.
 pub fn parameter_sets(codec: Codec, access_unit: &[u8]) -> Vec<u8> {
+    if codec == Codec::Av1 {
+        return av1::sequence_header(access_unit);
+    }
     let mut out = Vec::new();
     for nal in nal_units(access_unit).filter(|n| is_parameter_set(codec, n)) {
         out.extend_from_slice(&[0, 0, 0, 1]);
@@ -65,6 +70,9 @@ pub fn parameter_sets(codec: Codec, access_unit: &[u8]) -> Vec<u8> {
 }
 
 pub fn has_parameter_sets(codec: Codec, access_unit: &[u8]) -> bool {
+    if codec == Codec::Av1 {
+        return !av1::sequence_header(access_unit).is_empty();
+    }
     nal_units(access_unit).any(|n| is_parameter_set(codec, n))
 }
 
@@ -78,6 +86,10 @@ pub struct AdtsHeader {
     pub channels: u8,
     /// Whole frame including header.
     pub frame_length: usize,
+    pub header_length: usize,
+    /// Audio object type, 2 = LC.
+    object: u8,
+    rate_index: u8,
     /// AAC frames (1024 samples each) in this ADTS frame.
     pub raw_blocks: u8,
 }
@@ -101,8 +113,18 @@ impl AdtsHeader {
             sample_rate,
             channels,
             frame_length,
+            header_length: header_len,
+            object: (data[2] >> 6) + 1,
+            rate_index: rate_index as u8,
             raw_blocks: (data[6] & 0x03) + 1,
         })
+    }
+    /// `AudioSpecificConfig` for containers that keep the frames without their headers.
+    pub fn configuration(&self) -> [u8; 2] {
+        [
+            self.object << 3 | self.rate_index >> 1,
+            self.rate_index << 7 | self.channels << 3,
+        ]
     }
     pub fn samples(&self) -> u32 {
         u32::from(self.raw_blocks) * 1024
@@ -235,6 +257,7 @@ pub(crate) mod tests {
         let f = adts_frame(100, 3, 2);
         let h = AdtsHeader::parse(&f).unwrap();
         assert_eq!((h.sample_rate, h.channels, h.frame_length), (48000, 2, 107));
+        assert_eq!(h.configuration(), [0x11, 0x90]);
         let mut two = f.clone();
         two.extend(adts_frame(50, 3, 2));
         assert_eq!(adts_summary(&two).unwrap().1, 2048);

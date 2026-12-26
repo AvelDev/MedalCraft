@@ -15,6 +15,7 @@ use medalcraft_core::{
     detection::Unsure,
     hotkey::{Hotkey, HotkeyAction, HotkeyOwner},
     library::{ClipKind, ClipRecord},
+    video::EncoderBackend,
 };
 use medalcraft_engine::{
     Command, EngineStatus, config as settings_io,
@@ -1006,6 +1007,29 @@ pub fn probe(settings: Settings) {
     });
 }
 
+/// What the check of the encoders says about AV1; empty when the graphics card encodes it.
+pub(super) fn av1_note(encoders: &[(EncoderBackend, Vec<String>, bool)]) -> &'static str {
+    match av1_encoders(encoders) {
+        (true, _) => "",
+        (_, true) => tr!(
+            "The graphics card in this computer does not encode AV1, only the processor can, and it loads the processor while you play."
+        ),
+        _ => tr!(
+            "The graphics card in this computer does not encode AV1, so clips would be recorded in H.264."
+        ),
+    }
+}
+
+/// Whether the graphics card and the processor encode AV1.
+fn av1_encoders(encoders: &[(EncoderBackend, Vec<String>, bool)]) -> (bool, bool) {
+    let knows = |hardware: bool| {
+        encoders.iter().any(|(backend, names, _)| {
+            backend.is_hardware() == hardware && names.iter().any(|n| n.contains("av1"))
+        })
+    };
+    (knows(true), knows(false))
+}
+
 /// What the diagnostics say about the hardware.
 fn describe_probe(report: &ProbeReport) -> String {
     let mut lines = vec![match &report.ffmpeg {
@@ -1046,6 +1070,11 @@ impl Gui {
         let Some(report) = &self.probe else { return };
         let f = self.ui.global::<Form>();
         f.set_probe(describe_probe(report).into());
+        if report.ffmpeg.is_ok() {
+            // The processor steps in only when it is allowed to.
+            f.set_av1_missing(!av1_encoders(&report.encoders).0);
+            f.set_av1_note(av1_note(&report.encoders).into());
+        }
         let needs = if cfg!(windows) {
             tr!("Needs Windows 11 or Server 2022.")
         } else if report.per_application_audio {
@@ -1080,6 +1109,17 @@ impl Gui {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn says_what_encodes_av1() {
+        let coder = |backend, name: &str| (backend, vec!["h264".to_owned(), name.into()], false);
+        let card = coder(EncoderBackend::Nvenc, "av1_nvenc");
+        let old = coder(EncoderBackend::Nvenc, "hevc_nvenc");
+        let processor = coder(EncoderBackend::Software, "libaom-av1");
+        assert_eq!(av1_note(&[card, processor.clone()]), "");
+        assert!(av1_note(&[old.clone(), processor]).contains("only the processor"));
+        assert!(av1_note(&[old]).contains("recorded in H.264"));
+    }
 
     #[test]
     fn writes_commands_for_the_desktop() {

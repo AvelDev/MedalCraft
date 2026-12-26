@@ -127,11 +127,14 @@ impl Ffmpeg {
 
     /// Base command: no banner, no console window on Windows.
     pub fn command(&self) -> Command {
-        if self.background {
+        let mut command = if self.background {
             background_command_for(&self.path)
         } else {
             command_for(&self.path)
-        }
+        };
+        // SVT-AV1 writes a page about itself past the level of the messages of FFmpeg.
+        command.env("SVT_LOG", "1");
+        command
     }
 
     pub fn version(&self) -> Result<String> {

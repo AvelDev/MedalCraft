@@ -104,6 +104,7 @@ Testy jednostkowe mają to domyślnie. Dźwięk w pliku sprawdzaj przez FFmpeg, 
 Ustaw też `MEDALCRAFT_TEST_CLIPBOARD` na plik: skopiowane ścieżki i teksty trafiają wtedy do niego, a nie do schowka osoby przy komputerze.
 Schowek jest wspólny także dla ukrytego pulpitu i osobnej stacji okien.
 `MEDALCRAFT_TEST_ENCODERS=software` pomija próby kodeków karty graficznej, więc testy nie zabierają jej grze, w którą ktoś właśnie gra.
+AV1 na karcie graficznej sprawdza `cargo test -p medalcraft-capture --test av1 -- --ignored --nocapture`: kilka sekund obrazu testowego, bez okien, dźwięku i ekranu. Uruchamiaj, gdy nikt nie gra.
 
 Drugi obraz z prawdziwych monitorów sprawdza się dwoma oknami z zegarem: `cargo build -p medalcraft-platform --example trial_clock`. Paski w oknie to milisekundy zapisane bitami,
 więc przesunięcie między plikami da się policzyć z klatek bez oglądania ekranu.

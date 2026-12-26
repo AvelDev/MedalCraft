@@ -8,10 +8,8 @@ use crate::{
     ffmpeg::{Ffmpeg, StderrTail},
     mp4,
     mux::{late_starts, stream_args, written_tracks},
-    ts::{
-        self,
-        mux::{EsConfig, MuxPacket, TsMuxer},
-    },
+    pipe::PipeMuxer,
+    ts::{self, mux::MuxPacket},
 };
 use medalcraft_core::{
     Error, Result, label,
@@ -86,7 +84,7 @@ struct Part {
     written: Vec<TrackId>,
     /// Whose the tracks of the programs are. Known at the end, when the file is tidied up.
     names: Option<TrackNames>,
-    muxer: TsMuxer,
+    muxer: PipeMuxer,
     parameter_sets: Vec<u8>,
     start: Duration,
     end: Duration,
@@ -102,25 +100,21 @@ fn sets_of(p: &EncodedPacket) -> Vec<u8> {
 }
 
 impl Part {
+    /// `packets`: at least one of every track of sound.
+    #[allow(clippy::too_many_arguments)]
     fn open(
         ffmpeg: &Ffmpeg,
         movflags: &str,
         tracks: Vec<(TrackId, Codec)>,
         first: &EncodedPacket,
+        packets: &[EncodedPacket],
         path: PathBuf,
         options: &MuxOptions,
     ) -> Result<Self> {
-        let configs = tracks
-            .iter()
-            .map(|(_, codec)| {
-                Ok(EsConfig {
-                    stream_type: ts::stream_type_for_codec(*codec).ok_or_else(|| {
-                        Error::unsupported(format!("{codec:?} cannot be recorded yet"))
-                    })?,
-                    is_video: codec.is_video(),
-                })
-            })
-            .collect::<Result<_>>()?;
+        let muxer = PipeMuxer::new(&tracks, |track| {
+            let mut all = std::iter::once(first).chain(packets);
+            all.find(|p| p.track == track)
+        })?;
         let (written, programs) = written_tracks(&tracks, options);
         // The program of a track is not known yet, or it was not heard yet.
         let mut titled = options.clone();
@@ -153,7 +147,7 @@ impl Part {
             child,
             tail,
             path,
-            muxer: TsMuxer::new(configs),
+            muxer,
             parameter_sets: sets_of(first),
             start: first.dts.min(first.pts),
             end: first.end(),
@@ -463,6 +457,7 @@ impl StreamRecorder for FfmpegRecorder {
                         self.movflags(),
                         waiting.layout(&request.options.programs),
                         &first,
+                        &waiting.packets,
                         path,
                         &request.options,
                     )
@@ -820,6 +815,7 @@ pub(crate) mod tests {
             recorder.movflags(),
             tracks,
             first,
+            &all,
             path.clone(),
             &options,
         )
@@ -997,7 +993,8 @@ pub(crate) mod tests {
         let options = options(names.clone());
         let layout = waiting.layout(&names);
         let flags = recorder.movflags();
-        let mut part = Part::open(&ffmpeg, flags, layout, first, path.clone(), &options).unwrap();
+        let mut part =
+            Part::open(&ffmpeg, flags, layout, first, &all, path.clone(), &options).unwrap();
         all.iter().for_each(|p| part.write(p).unwrap());
         for _ in 0..100 {
             if inspect(&ffmpeg, &path).is_ok_and(|i| i.duration_ms > 6_000) {

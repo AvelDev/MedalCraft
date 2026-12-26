@@ -32,6 +32,13 @@ pub fn encoder_name(backend: EncoderBackend, codec: Codec) -> Option<&'static st
         (MediaFoundation, Hevc) => "hevc_mf",
         (Software, H264) => "libx264",
         (Software, Hevc) => "libx265",
+        (Nvenc, Av1) => "av1_nvenc",
+        (Amf, Av1) => "av1_amf",
+        (QuickSync, Av1) => "av1_qsv",
+        (Vaapi, Av1) => "av1_vaapi",
+        // The FFmpeg that comes with the application for Windows is built without SVT-AV1.
+        (Software, Av1) if cfg!(windows) => "libaom-av1",
+        (Software, Av1) => "libsvtav1",
         _ => return None,
     })
 }
@@ -48,6 +55,31 @@ pub fn candidate_backends(os: HostOs) -> &'static [EncoderBackend] {
 /// Whether the capture graph hands GPU surfaces to this encoder without a CPU copy.
 pub fn gpu_import(os: HostOs, backend: EncoderBackend) -> bool {
     os == HostOs::Windows && matches!(backend, EncoderBackend::Nvenc | EncoderBackend::Amf)
+}
+
+/// Speed of the AV1 encoders of the processor. Both must keep up with a live picture and give
+/// every picture at once: those held back would be placed that much later than the sound.
+pub(crate) fn software_av1() -> &'static [&'static str] {
+    if cfg!(windows) {
+        &[
+            "-usage",
+            "realtime",
+            "-cpu-used",
+            "8",
+            "-row-mt",
+            "1",
+            "-lag-in-frames",
+            "0",
+        ]
+    } else {
+        // SVT-AV1 has no variable bitrate without a delay.
+        &[
+            "-preset",
+            "10",
+            "-svtav1-params",
+            "pred-struct=1:rc=2:scd=0",
+        ]
+    }
 }
 
 pub const VAAPI_DEVICE: &str = "/dev/dri/renderD128";
@@ -115,7 +147,12 @@ impl FfmpegEncoderProbe {
         }
     }
 
-    fn test_encode(ffmpeg: &Ffmpeg, backend: EncoderBackend, name: &str) -> Result<()> {
+    fn test_encode(
+        ffmpeg: &Ffmpeg,
+        backend: EncoderBackend,
+        codec: Codec,
+        name: &str,
+    ) -> Result<()> {
         let mut cmd = ffmpeg.command();
         cmd.args(["-loglevel", "error", "-nostdin"]);
         if backend == EncoderBackend::Vaapi {
@@ -134,7 +171,11 @@ impl FfmpegEncoderProbe {
         } else {
             cmd.args(["-pix_fmt", "yuv420p"]);
         }
-        cmd.args(["-c:v", name, "-f", "null", "-"]);
+        cmd.args(["-c:v", name]);
+        if (backend, codec) == (EncoderBackend::Software, Codec::Av1) {
+            cmd.args(software_av1()).args(["-b:v", "2000000"]);
+        }
+        cmd.args(["-f", "null", "-"]);
         let mut child = cmd
             .stdin(Stdio::null())
             .stdout(Stdio::null())
@@ -174,7 +215,7 @@ impl FfmpegEncoderProbe {
             if software_only && backend != EncoderBackend::Software {
                 continue;
             }
-            for codec in [Codec::H264, Codec::Hevc] {
+            for codec in [Codec::H264, Codec::Hevc, Codec::Av1] {
                 let Some(name) = encoder_name(backend, codec) else {
                     continue;
                 };
@@ -187,8 +228,8 @@ impl FfmpegEncoderProbe {
         }
         let mut caps: Vec<EncoderCapability> = Vec::new();
         let ffmpeg = self.ffmpeg.clone();
-        let tried = try_all(jobs, move |(backend, _, name)| {
-            Self::test_encode(&ffmpeg, *backend, name)
+        let tried = try_all(jobs, move |(backend, codec, name)| {
+            Self::test_encode(&ffmpeg, *backend, *codec, name)
         });
         for ((backend, codec, _), works) in tried {
             if let Err(e) = works {
@@ -269,6 +310,10 @@ mod tests {
             Some("hevc_amf")
         );
         assert_eq!(encoder_name(EncoderBackend::Nvenc, Codec::Aac), None);
+        assert_eq!(
+            encoder_name(EncoderBackend::QuickSync, Codec::Av1),
+            Some("av1_qsv")
+        );
         assert!(!candidate_backends(HostOs::Linux).contains(&EncoderBackend::Amf));
         assert!(gpu_import(HostOs::Windows, EncoderBackend::Nvenc));
         assert!(!gpu_import(HostOs::Linux, EncoderBackend::Nvenc));

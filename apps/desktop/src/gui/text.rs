@@ -13,7 +13,7 @@ use medalcraft_core::{
     library::{ClipKind, ClipRecord},
     media::Sound,
     programs::Category,
-    video::EncoderBackend,
+    video::{EncoderBackend, NO_AV1},
 };
 use medalcraft_engine::{
     Consent, EngineState, EngineStatus, NoSecond, SecondStatus,
@@ -913,6 +913,12 @@ fn translate_cause(message: &str) -> String {
             ),
         ),
         (
+            NO_AV1,
+            text_id!(
+                "Recording in H.264, because nothing in this computer that is allowed to encodes AV1. You can change it in Settings → Recording."
+            ),
+        ),
+        (
             "gfxcapture",
             text_id!("Windows did not share the picture of the window."),
         ),
@@ -1183,6 +1189,7 @@ mod tests {
         assert!(translate(NO_PROGRAM_TRACKS).starts_with("This system cannot separate programs"));
         assert!(translate(SOUND_IS_MISSING).starts_with("A part of the sound"));
         assert!(translate(NO_VOICE_TRACK).starts_with("The voice chat is recorded with the game"));
+        assert!(translate(NO_AV1).starts_with("Recording in H.264, because"));
         let silent = medalcraft_core::Error::backend("the microphone gave no sound");
         assert_eq!(
             translate(&silent.to_string()),

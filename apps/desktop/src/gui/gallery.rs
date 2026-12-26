@@ -408,6 +408,8 @@ impl Gallery<'_> {
         form.set_overlay_ready(true);
         form.set_overlay(true);
         form.set_autostart_ready(true);
+        form.set_av1_missing(true);
+        form.set_av1_note(super::settings::av1_note(&[]).into());
         form.set_probe("H.264 NVENC: OK\nHEVC NVENC: OK".into());
         form.set_config_path("C:\\MedalCraft\\config.toml".into());
         form.set_clip_dir("D:\\Klipy\\MedalCraft".into());

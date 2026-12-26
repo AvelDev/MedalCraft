@@ -43,6 +43,7 @@ struct VideoControl {
     running: Arc<AtomicBool>,
     starts: Arc<AtomicUsize>,
     targets: Arc<Mutex<Vec<CaptureTarget>>>,
+    codecs: Arc<Mutex<Vec<Codec>>>,
     fail_windows: Arc<AtomicBool>,
     fail_displays: Arc<AtomicBool>,
     probe: Probe,
@@ -68,6 +69,11 @@ impl VideoCapturer for FakeVideo {
             .lock()
             .unwrap()
             .push(config.target.clone());
+        self.control
+            .codecs
+            .lock()
+            .unwrap()
+            .push(config.encoder.codec);
         if matches!(config.target, CaptureTarget::Window(_))
             && self.control.fail_windows.load(Ordering::SeqCst)
         {
@@ -1021,6 +1027,29 @@ async fn a_missing_encoder_is_looked_for_again_and_reported_once() {
         failures += usize::from(matches!(e, EngineEvent::CaptureFailed(_)));
     }
     assert_eq!(failures, 1);
+    finish(h).await;
+}
+
+/// The settings may come from a computer with a newer graphics card.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn without_an_encoder_for_av1_the_recording_goes_on_in_h264() {
+    let mut settings = Settings::default();
+    settings.capture.codec = medalcraft_core::config::CodecChoice::Av1;
+    let h = harness(settings);
+    let mut events = h.handle.events();
+    for _ in 0..2 {
+        h.handle.send(Command::StartCapture).await.unwrap();
+        wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+        h.handle.send(Command::StopCapture).await.unwrap();
+        wait_for(&h.handle, "stopped", |s| !s.is_capturing()).await;
+    }
+    assert_eq!(*h.video.codecs.lock().unwrap(), [Codec::H264; 2]);
+    let mut told = 0;
+    while let Ok(e) = events.try_recv() {
+        assert!(!matches!(e, EngineEvent::CaptureFailed(_)));
+        told += usize::from(matches!(e, EngineEvent::Warning(w) if w == NO_AV1));
+    }
+    assert_eq!(told, 1);
     finish(h).await;
 }
 
