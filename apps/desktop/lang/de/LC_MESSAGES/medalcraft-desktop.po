@@ -241,7 +241,7 @@ msgid "Whole clip"
 msgstr "Ganzer Clip"
 
 msgid "Crop"
-msgstr "Zuschneiden"
+msgstr "Zuschnitt"
 
 msgid "Original"
 msgstr "Original"

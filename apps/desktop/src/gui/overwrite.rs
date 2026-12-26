@@ -278,7 +278,6 @@ mod tests {
         }
         o.press(Key::Tab);
         o.press(Key::Space);
-        o.picture("editor-save-menu");
         o.press(Key::DownArrow);
         o.press(Key::Return);
         assert_eq!(*chosen.borrow(), Some(true));
@@ -287,6 +286,14 @@ mod tests {
         o.press(Key::Backtab);
         o.press(Key::Space);
         assert_eq!(*done.borrow(), ["chosen", "chosen"]);
+        // For people: open once more, in longer words.
+        o.press(Key::Tab);
+        o.press(Key::Space);
+        for code in ["en", "pl", "de"] {
+            lang::use_language(code);
+            lang::show();
+            o.picture(&format!("editor-save-menu-{code}"));
+        }
     }
 
     #[test]
