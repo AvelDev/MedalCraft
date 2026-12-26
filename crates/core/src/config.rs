@@ -813,6 +813,29 @@ pub const LANGUAGES: [&str; 22] = [
     "pl", "pt-BR", "ru", "ro", "th", "tr", "vi", "it",
 ];
 
+/// The language of the interface for a language of the system, as in `pl-PL` or `zh_TW.UTF-8`.
+pub fn language_for(locale: &str) -> Option<&'static str> {
+    let locale = locale.split(['.', '@']).next()?.trim().replace('_', "-");
+    let mut parts = locale.split('-');
+    let code = match parts.next()?.to_ascii_lowercase().as_str() {
+        "zh" => {
+            let traditional = ["hant", "tw", "hk", "mo"];
+            let mut parts = parts.map(str::to_ascii_lowercase);
+            let written = parts.find(|p| p == "hans" || traditional.contains(&p.as_str()));
+            match written {
+                Some(p) if p != "hans" => "zh-Hant",
+                _ => "zh-Hans",
+            }
+        }
+        "pt" => "pt-BR",
+        // Older codes of the same languages.
+        "tl" => "fil",
+        "in" => "id",
+        code => LANGUAGES.iter().find(|l| **l == code)?,
+    };
+    Some(code)
+}
+
 impl UiSettings {
     /// Place of the language in `LANGUAGES`.
     pub fn language_index(&self) -> usize {
@@ -1059,6 +1082,32 @@ mod tests {
         assert_eq!(index("pl"), "pl");
         assert_eq!(index(" PT-br "), "pt-BR");
         assert_eq!((index("xx"), index("")), ("en", "en"));
+    }
+
+    #[test]
+    fn languages_of_the_system_have_one_of_the_interface() {
+        for (locale, code) in [
+            ("pl-PL", "pl"),
+            ("pl_PL.UTF-8", "pl"),
+            ("en-GB", "en"),
+            ("de_AT@euro", "de"),
+            ("pt-PT", "pt-BR"),
+            ("zh-CN", "zh-Hans"),
+            ("zh", "zh-Hans"),
+            ("zh_TW.UTF-8", "zh-Hant"),
+            ("zh-Hant-HK", "zh-Hant"),
+            ("zh-Hans-HK", "zh-Hans"),
+            ("fil-PH", "fil"),
+            ("tl-PH", "fil"),
+        ] {
+            assert_eq!(language_for(locale), Some(code), "{locale}");
+        }
+        for locale in ["C", "C.UTF-8", "POSIX", "", "cs-CZ"] {
+            assert_eq!(language_for(locale), None, "{locale}");
+        }
+        for code in LANGUAGES {
+            assert_eq!(language_for(code), Some(code));
+        }
     }
 
     #[test]

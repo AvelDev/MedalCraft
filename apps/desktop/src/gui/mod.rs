@@ -2543,7 +2543,13 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     let mut listening = false;
     let mut background = options.background;
     let (mut settings, old_file) = match settings_io::load(&config_path) {
-        Ok(s) => (s, None),
+        Ok(mut s) => {
+            // Saved with the first change of the settings; an update finds it there.
+            if !config_path.exists() {
+                s.ui.language = lang::first().into();
+            }
+            (s, None)
+        }
         Err(rejected) => {
             let opened = || {
                 listen(&mut instance);

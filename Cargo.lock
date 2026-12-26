@@ -3338,6 +3338,7 @@ dependencies = [
  "semver",
  "slint",
  "slint-build",
+ "sys-locale",
  "tempfile",
  "tokio",
  "tokio-util",

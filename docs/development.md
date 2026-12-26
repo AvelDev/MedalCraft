@@ -174,7 +174,9 @@ Zachowaj go dla każdej wydanej wersji: `llvm-symbolizer --relative-address --ob
 ## Paczki dla Windows
 
 Potrzebny jest [Inno Setup](https://jrsoftware.org/isinfo.php) 7.1 lub nowszy; może być w wersji przenośnej
-(`innosetup-7.1.1-x64.exe /PORTABLE=1 /CURRENTUSER /DIR=<folder>`).
+(`innosetup-7.1.1-x64.exe /PORTABLE=1 /CURRENTUSER /DIR=<folder>`). Najprościej: `pwsh scripts/fetch-inno.ps1 -To <folder>`, bo skrypt dokłada też
+cztery tłumaczenia (grecki, indonezyjski, rumuński, wietnamski), których Inno Setup nie ma w swoim instalatorze. Pochodzą z folderu
+`Files/Languages/Unofficial` repozytorium Inno Setup, z przypiętego commita i z sumą SHA-256. Bez nich skrypt instalatora się nie skompiluje.
 
 ```powershell
 pwsh scripts/package.ps1 -Out dist/0.1.0-alpha.1 -Iscc <folder>/ISCC.exe
@@ -187,6 +189,13 @@ Paczki powstają bez funkcji `cloud`: społeczność, konta i Google Drive nie m
 wcale, także gdy włącza je stary plik ustawień (`App.online`, `ONLINE` w `gui/mod.rs`). Wartości w pliku zostają.
 Ścieżki źródeł w programie zamienia na `cargo` i `medalcraft`, a gdy mimo to zostałby w nim folder użytkownika, kończy się błędem. Zwykłe `cargo build --release` tego nie robi, więc takiego pliku nie rozdawaj.
 `-Test` robi instalator z osobnym identyfikatorem, nazwą i folderem, bez skrótu, więc nie dotyka prawdziwej instalacji.
+
+Instalator pyta o język i proponuje język systemu. Lista języków i jego własne teksty są w `installer/languages.iss`; test
+`the_installer_speaks_the_languages_of_the_application` pilnuje, żeby zgadzały się z językami aplikacji. Brakuje filipińskiego, bo Inno Setup nie ma dla niego
+żadnego pliku: na takim systemie instalator jest po angielsku, a aplikacja po filipińsku.
+Wybór trafia do `language.ini` obok programu. Aplikacja czyta go tylko wtedy, gdy nie ma pliku ustawień, więc aktualizacja nie zmienia języka, który ktoś już ma.
+Bez tego pliku (wersja przenośna, Linux) bierze pierwszy język systemu, który zna, a gdy nie zna żadnego, angielski.
+
 Przy próbach ustaw `MEDALCRAFT_CONFIG` na plik testowy: dziedziczy go także program uruchamiany przez instalator.
 
 ## Paczka dla Linuksa

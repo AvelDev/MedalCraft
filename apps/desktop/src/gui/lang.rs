@@ -1,8 +1,8 @@
 //! Language of everything the user reads. The texts in the code are English; translations
 //! come from `lang/<code>/LC_MESSAGES/medalcraft-desktop.po`, shared with the Slint files.
 //! A text without a translation stays English.
-use medalcraft_core::config::{LANGUAGES, UiSettings};
-use std::fmt::Display;
+use medalcraft_core::config::{LANGUAGES, UiSettings, language_for};
+use std::{fmt::Display, path::Path};
 
 /// Names of `LANGUAGES`, in the same order.
 pub const NAMES: [&str; LANGUAGES.len()] = [
@@ -86,6 +86,28 @@ fn catalog() -> Option<&'static Catalog> {
 /// For the texts made in Rust. Those in the windows follow after `show`.
 pub fn choose(ui: &UiSettings) {
     chosen::set(ui.language_index());
+}
+
+/// The language for somebody without a settings file: chosen in the installer, else the first
+/// one of the system that the interface has, else English.
+pub fn first() -> &'static str {
+    let program = std::env::current_exe().unwrap_or_default();
+    let installed = installed(&program.with_file_name("language.ini"));
+    installed
+        .or_else(|| of_system(sys_locale::get_locales()))
+        .unwrap_or(LANGUAGES[0])
+}
+
+/// From the file that installer/medalcraft.iss writes.
+fn installed(file: &Path) -> Option<&'static str> {
+    let text = std::fs::read_to_string(file).ok()?;
+    text.lines()
+        .find_map(|l| l.trim().strip_prefix("language="))
+        .and_then(language_for)
+}
+
+fn of_system(locales: impl IntoIterator<Item = String>) -> Option<&'static str> {
+    locales.into_iter().find_map(|l| language_for(&l))
 }
 
 /// For the texts in the windows. Slint takes the language of the system when it makes its
@@ -385,6 +407,46 @@ mod tests {
         use_language("en");
         assert_eq!(get("", "Save clip"), "Save clip");
         assert_eq!(decimal("1.5"), "1.5");
+    }
+
+    #[test]
+    fn the_first_language_is_that_of_the_installer_or_the_system() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("language.ini");
+        assert_eq!(installed(&file), None);
+        std::fs::write(&file, "[setup]\r\nlanguage=zh_Hant\r\n").unwrap();
+        assert_eq!(installed(&file), Some("zh-Hant"));
+        std::fs::write(&file, "[setup]\r\nlanguage=klingon\r\n").unwrap();
+        assert_eq!(installed(&file), None);
+
+        let system = |list: &[&str]| of_system(list.iter().map(|l| (*l).to_owned()));
+        assert_eq!(system(&["cs-CZ", "de-DE", "en-US"]), Some("de"));
+        assert_eq!(system(&["C"]), None);
+    }
+
+    /// The names in the installer are codes of this list, and each language has every text.
+    #[test]
+    fn the_installer_speaks_the_languages_of_the_application() {
+        let text = include_str!("../../../../installer/languages.iss");
+        let named: BTreeSet<&str> = text
+            .lines()
+            .filter_map(|l| l.strip_prefix("Name: \"")?.split_once('"'))
+            .map(|(name, _)| name)
+            .collect();
+        let codes: BTreeSet<String> = named.iter().map(|n| n.replace('_', "-")).collect();
+        let mut wanted: BTreeSet<String> = LANGUAGES.iter().map(|l| (*l).to_owned()).collect();
+        // Inno Setup has no file for it.
+        wanted.remove("fil");
+        assert_eq!(codes, wanted);
+        let keys = |name: &str| -> BTreeSet<&str> {
+            let own = text.lines().filter_map(|l| l.strip_prefix(name));
+            own.filter_map(|l| Some(l.strip_prefix('.')?.split_once('=')?.0))
+                .collect()
+        };
+        for name in &named {
+            assert!(keys("en").len() > 5);
+            assert_eq!(keys(name), keys("en"), "{name}");
+        }
     }
 
     #[test]

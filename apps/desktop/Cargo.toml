@@ -26,6 +26,7 @@ medalcraft-capture = { workspace = true, optional = true }
 arboard = { workspace = true, optional = true }
 cpal = { workspace = true, optional = true }
 semver = { workspace = true, optional = true }
+sys-locale = { workspace = true, optional = true }
 rfd = { workspace = true, optional = true }
 raw-window-handle = { workspace = true, optional = true }
 
@@ -53,6 +54,7 @@ gui = [
     "dep:cpal",
     "dep:rfd",
     "dep:semver",
+    "dep:sys-locale",
     "dep:raw-window-handle",
     "slint/raw-window-handle-06",
 ]

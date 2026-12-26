@@ -22,6 +22,11 @@ Jeśli suma się nie zgadza, nie uruchamiaj pliku. Usuń go i pobierz jeszcze ra
 W Windows 11 z włączoną Inteligentną kontrolą aplikacji niepodpisany program może zostać zablokowany bez możliwości
 zgody. Nie wyłączaj jej tylko dla MedalCraft: ponowne włączenie może wymagać resetu systemu.
 
+## Język
+
+Instalator najpierw pyta o język i podpowiada ten z Windows. Wybrany język dostanie też program przy pierwszym uruchomieniu; zmienisz go w ustawieniach.
+Aktualizacja nie zmienia języka programu. Wersja przenośna zaczyna w języku Windows, a gdy go nie zna, po angielsku.
+
 ## Sprawdzanie sumy SHA-256
 
 Suma potwierdza, że plik na dysku jest taki sam jak na stronie wydania. W folderze z pobranym plikiem kliknij
@@ -64,4 +69,5 @@ Dzienniki zajmują najwyżej 50 MB, a najstarsze znikają same.
 ## Instalacja bez okien
 
 `MedalCraft-<wersja>-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART` instaluje albo aktualizuje bez pytań.
+Język wybierzesz dopiskiem, np. `/LANG=pl` (nazwy są w `installer/languages.iss`); bez niego jest język Windows.
 Program, który działał, wraca potem do zasobnika. Odinstalowanie: `unins000.exe /VERYSILENT /SUPPRESSMSGBOXES`; ustawienia zostają.
