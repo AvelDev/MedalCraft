@@ -406,7 +406,7 @@ mod tests {
     use super::*;
     use crate::gui::{App, lang, offscreen::Offscreen};
     use medalcraft_core::look::{Look, Mode, Skin};
-    use slint::platform::Key;
+    use slint::platform::{Key, PointerEventButton, WindowEvent};
     use std::cell::RefCell;
 
     #[test]
@@ -511,9 +511,19 @@ mod tests {
             v.set_phrases(rows(&s, None, &Unknown::new()));
         };
         let click = |x: f32, y: f32| {
-            o.click(x, y);
+            // Without a picture after each of the many clicks.
+            let position = slint::LogicalPosition::new(x, y);
+            let button = PointerEventButton::Left;
+            for event in [
+                WindowEvent::PointerMoved { position },
+                WindowEvent::PointerPressed { position, button },
+                WindowEvent::PointerReleased { position, button },
+            ] {
+                o.ui.window().dispatch_event(event);
+            }
             // Out of the field.
             if v.get_editing() >= 0 {
+                o.press_nothing();
                 o.press(Key::Escape);
                 v.set_editing(-1);
             }
@@ -525,7 +535,6 @@ mod tests {
             assert!(top < 2200.0, "no switch");
             top += 12.0;
             click(1150.0, top);
-            o.press(Key::Escape);
         }
         assert_eq!(*log.borrow(), ["turn true"]);
         log.borrow_mut().clear();
