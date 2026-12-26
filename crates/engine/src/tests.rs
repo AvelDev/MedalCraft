@@ -764,6 +764,7 @@ fn harness_with_sound(
         library: Arc::new(library),
         editor: Arc::new(CopyEditor(editor.clone())),
         hotkeys: Box::new(FakeHotkeys(hotkeys.clone())),
+        memory: Some(16 << 30),
         uploads: (settings.cloud.client_id != NO_UPLOADS).then(|| Arc::new(FakeUploads) as _),
     };
     let (handle, task) = spawn(services, settings);
@@ -889,8 +890,8 @@ async fn games_trigger_records_saves_and_stops() {
         .send(HotkeyEvent::Pressed(HotkeyAction::SaveClip))
         .await
         .unwrap();
-    let saved = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved(_))).await;
-    let EngineEvent::ClipSaved(record) = saved else {
+    let saved = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved { .. })).await;
+    let EngineEvent::ClipSaved { clip: record, .. } = saved else {
         unreachable!()
     };
     assert_eq!(record.game.as_deref(), Some("Hades II"));
@@ -908,8 +909,8 @@ async fn games_trigger_records_saves_and_stops() {
         .send(Command::SaveClip { seconds: Some(1) })
         .await
         .unwrap();
-    let saved = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved(_))).await;
-    let EngineEvent::ClipSaved(record) = saved else {
+    let saved = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved { .. })).await;
+    let EngineEvent::ClipSaved { clip: record, .. } = saved else {
         unreachable!()
     };
     assert_eq!(record.game.as_deref(), Some("Hades II"));
@@ -921,7 +922,10 @@ async fn games_trigger_records_saves_and_stops() {
         .await
         .unwrap();
     let failed = next_event(&mut events, |e| {
-        matches!(e, EngineEvent::SaveFailed(_) | EngineEvent::ClipSaved(_))
+        matches!(
+            e,
+            EngineEvent::SaveFailed(_) | EngineEvent::ClipSaved { .. }
+        )
     })
     .await;
     assert!(matches!(failed, EngineEvent::SaveFailed(m) if m.starts_with("nothing to save yet")));
@@ -964,8 +968,8 @@ async fn shutdown_waits_for_a_clip_that_is_being_written() {
         .unwrap();
     h.handle.send(Command::Shutdown).await.unwrap();
     h.task.await.unwrap();
-    let saved = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved(_))).await;
-    assert!(matches!(saved, EngineEvent::ClipSaved(c) if c.path.is_file()));
+    let saved = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved { .. })).await;
+    assert!(matches!(saved, EngineEvent::ClipSaved { clip: c, .. } if c.path.is_file()));
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -1507,8 +1511,8 @@ async fn a_hotkey_records_while_clips_are_saved() {
     })
     .await;
     press(&h, HotkeyAction::SaveClip).await;
-    let e = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved(_))).await;
-    assert!(matches!(e, EngineEvent::ClipSaved(c) if c.kind == ClipKind::Clip));
+    let e = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved { .. })).await;
+    assert!(matches!(e, EngineEvent::ClipSaved { clip: c, .. } if c.kind == ClipKind::Clip));
     assert!(h.handle.status().recording.is_some());
 
     press(&h, HotkeyAction::ToggleRecording).await;
@@ -1568,8 +1572,8 @@ async fn programs_get_tracks_in_the_middle_of_a_session() {
             .send(Command::SaveClip { seconds: Some(60) })
             .await
             .unwrap();
-        match next_event(events, |e| matches!(e, EngineEvent::ClipSaved(_))).await {
-            EngineEvent::ClipSaved(clip) => clip
+        match next_event(events, |e| matches!(e, EngineEvent::ClipSaved { .. })).await {
+            EngineEvent::ClipSaved { clip, .. } => clip
                 .programs
                 .iter()
                 .map(|p| p.file.clone())
@@ -2239,15 +2243,15 @@ async fn a_full_disk_fails_a_save_before_it_starts() {
     tokio::time::sleep(Duration::from_millis(20)).await;
     h.free.store(50 << 30, Ordering::SeqCst);
     h.handle.send(Command::RetryClip).await.unwrap();
-    let saved = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved(_))).await;
-    assert!(matches!(saved, EngineEvent::ClipSaved(c) if c.created_unix_ms <= asked));
+    let saved = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved { .. })).await;
+    assert!(matches!(saved, EngineEvent::ClipSaved { clip: c, .. } if c.created_unix_ms <= asked));
     h.handle.send(Command::RetryClip).await.unwrap();
     next_event(&mut events, |e| matches!(e, EngineEvent::SaveFailed(_))).await;
     h.handle
         .send(Command::SaveClip { seconds: None })
         .await
         .unwrap();
-    next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved(_))).await;
+    next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved { .. })).await;
     finish(h).await;
 }
 
@@ -2271,8 +2275,8 @@ async fn the_end_waits_for_late_sound() {
     for command in [clip, Command::StopRecording] {
         h.handle.send(command).await.unwrap();
     }
-    let saved = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved(_))).await;
-    let EngineEvent::ClipSaved(clip) = saved else {
+    let saved = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved { .. })).await;
+    let EngineEvent::ClipSaved { clip, .. } = saved else {
         unreachable!()
     };
     let text = std::fs::read_to_string(clip.path).unwrap();
@@ -2521,8 +2525,8 @@ fn end_of(clip: &ClipRecord) -> u64 {
 }
 
 async fn saved(events: &mut broadcast::Receiver<EngineEvent>) -> ClipRecord {
-    match next_event(events, |e| matches!(e, EngineEvent::ClipSaved(_))).await {
-        EngineEvent::ClipSaved(record) => record,
+    match next_event(events, |e| matches!(e, EngineEvent::ClipSaved { .. })).await {
+        EngineEvent::ClipSaved { clip: record, .. } => record,
         _ => unreachable!(),
     }
 }
@@ -3239,5 +3243,109 @@ async fn real_files_of_a_pair_get_smaller_and_keep_their_sound() {
     }
     let clips = h.handle.status().clips.clone();
     assert_eq!((clips.len(), clips[0].files().count()), (1, 2), "a pair");
+    finish(h).await;
+}
+
+/// The first moment in the buffer of the game, as the length of what is there.
+async fn reaches(h: &Harness, at_least: Duration) -> Duration {
+    let s = wait_for(&h.handle, "a fuller buffer", |s| s.buffered >= at_least).await;
+    s.buffered
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn another_length_during_the_recording_keeps_the_moments_before_it() {
+    let mut settings = two_pictures();
+    settings.replay.duration_seconds = 0;
+    settings.clips.clip_seconds = 5;
+    let h = harness(settings.clone());
+    let mut events = h.handle.events();
+    with_both(&h).await;
+    reaches(&h, Duration::from_secs(5)).await;
+    let change = |settings: &Settings| {
+        let command = Command::ReloadSettings(Box::new(settings.clone()));
+        h.handle.try_send(command).unwrap();
+    };
+    settings.clips.clip_seconds = 7;
+    change(&settings);
+    wait_for(&h.handle, "settings", |s| {
+        s.settings.clips.clip_seconds == 7
+    })
+    .await;
+    // Only possible with what was recorded before the change.
+    let begun = Instant::now();
+    reaches(&h, Duration::from_secs(7)).await;
+    assert!(
+        begun.elapsed() < Duration::from_secs(4),
+        "{:?}",
+        begun.elapsed()
+    );
+    press(&h, HotkeyAction::SaveClip).await;
+    let e = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved { .. })).await;
+    let EngineEvent::ClipSaved { clip, short } = e else {
+        unreachable!()
+    };
+    assert!(
+        !short && (7000..7300).contains(&clip.duration_ms),
+        "{}",
+        clip.duration_ms
+    );
+    let second = clip.second.as_deref().expect("the second picture");
+    assert_eq!(end_of(&clip), end_of(second), "the same interval");
+    assert_eq!(second.duration_ms, clip.duration_ms);
+
+    // Shorter: what is too old goes, and the rest stays at once.
+    settings.clips.clip_seconds = 5;
+    change(&settings);
+    let s = wait_for(&h.handle, "a smaller buffer", |s| {
+        s.settings.clips.clip_seconds == 5 && s.buffered < Duration::from_millis(5300)
+    })
+    .await;
+    assert!(s.buffered >= Duration::from_secs(5), "{:?}", s.buffered);
+    let starts = |v: &VideoControl| v.starts.load(Ordering::SeqCst);
+    assert_eq!(
+        (starts(&h.video), starts(&h.second)),
+        (1, 1),
+        "one recording"
+    );
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_clip_waiting_for_its_sound_keeps_its_second_picture_when_the_length_changes() {
+    let mut settings = two_pictures();
+    settings.replay.duration_seconds = 60;
+    settings.clips.clip_seconds = 20;
+    let h = harness_that(settings.clone(), |sound| {
+        sound.late.store(1500, Ordering::SeqCst);
+    });
+    let mut events = h.handle.events();
+    with_both(&h).await;
+    reaches(&h, Duration::from_secs(3)).await;
+    // The same way as the settings, so that it comes before them.
+    let save = Command::SaveClip { seconds: None };
+    h.handle.send(save).await.unwrap();
+    settings.replay.duration_seconds = 0;
+    settings.clips.clip_seconds = 1;
+    let command = Command::ReloadSettings(Box::new(settings));
+    h.handle.send(command).await.unwrap();
+    let e = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved { .. })).await;
+    let EngineEvent::ClipSaved { clip, short } = e else {
+        unreachable!()
+    };
+    assert!(short, "there were 3 seconds of the 20");
+    assert!(
+        (3000..8000).contains(&clip.duration_ms),
+        "{}",
+        clip.duration_ms
+    );
+    let second = clip.second.as_deref().expect("the second picture");
+    assert_eq!(end_of(&clip), end_of(second));
+    // Asked for once; the settings stay.
+    let command = Command::SaveClip { seconds: Some(2) };
+    h.handle.send(command).await.unwrap();
+    let e = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved { .. })).await;
+    assert!(matches!(e, EngineEvent::ClipSaved { clip, short: false }
+        if (2000..2300).contains(&clip.duration_ms)));
+    assert_eq!(h.handle.status().settings.clips.clip_seconds, 1);
     finish(h).await;
 }

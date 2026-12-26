@@ -4,6 +4,7 @@ use medalcraft_core::{
     Error, Result,
     config::{EncoderChoice, Settings, TargetMode, Trigger},
     library::{ClipKind, ClipLibrary},
+    memory::FAR,
 };
 use medalcraft_runtime::engine::{
     Command, EngineEvent, EngineHandle, EngineState, StopReason, config as settings_io,
@@ -23,8 +24,8 @@ UŻYCIE:
 
 POLECENIA:
     run                 Nagrywaj w tle (domyślne). Skrót zapisuje klip; w konsoli:
-                        s = zapisz klip, shot = zrzut ekranu, rec = zacznij lub zakończ długie
-                        nagranie, start/stop, status, q = wyjście;
+                        s = zapisz klip, s 90 = ostatnie 90 sekund, shot = zrzut ekranu,
+                        rec = zacznij lub zakończ długie nagranie, start/stop, status, q = wyjście;
                         chmura: login, logout, upload (wysyła najnowszy klip)
     probe               Sprawdź FFmpeg, enkodery sprzętowe, monitory i audio
     clips               Lista zapisanych klipów
@@ -40,7 +41,8 @@ OPCJE (dla run):
     --manual            Nagrywaj tylko po poleceniu start
     --test-pattern      Syntetyczny obraz i dźwięk (bez uprawnień i urządzeń)
     --software          Dopuść enkoder programowy (CPU)
-    --clip-seconds <N>  Długość klipu zapisywanego skrótem
+    --clip-seconds <N>  Długość klipu zapisywanego skrótem, od 1 do 3600 sekund.
+                        Pamięć na te sekundy dobiera się sama
 ";
 
 #[derive(Default)]
@@ -52,6 +54,11 @@ struct Options {
     test_pattern: bool,
     software: bool,
     clip_seconds: Option<u32>,
+}
+
+fn seconds(text: &str) -> Option<u32> {
+    let n = text.trim().parse().ok()?;
+    (1..=FAR).contains(&n).then_some(n)
 }
 
 fn parse_args(args: impl Iterator<Item = String>) -> Result<Options> {
@@ -73,10 +80,9 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Options> {
                 let v = args
                     .next()
                     .ok_or_else(|| Error::config("--clip-seconds requires a number"))?;
-                o.clip_seconds = Some(
-                    v.parse()
-                        .map_err(|_| Error::config(format!("invalid --clip-seconds {v}")))?,
-                );
+                o.clip_seconds = Some(seconds(&v).ok_or_else(|| {
+                    Error::config(format!("--clip-seconds must be in 1..={FAR}, not {v}"))
+                })?);
             }
             "-h" | "--help" => o.command = vec!["help".into()],
             "-V" | "--version" => o.command = vec!["version".into()],
@@ -109,7 +115,7 @@ fn apply_overrides(settings: &mut Settings, o: &Options) {
         }
     }
     if let Some(n) = o.clip_seconds {
-        settings.clips.clip_seconds = n.min(settings.replay.duration_seconds);
+        settings.clips.clip_seconds = n;
     }
 }
 
@@ -224,9 +230,14 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                     "? {} wygląda jak gra. Jeśli nią jest, dopisz \"{}\" do detection.extra_games, a jeśli nie, do detection.ignored",
                     u.name, u.file
                 ),
-                EngineEvent::ClipSaved(r) => println!(
-                    "✔ zapisano klip ({:.1} s, {}): {}",
+                EngineEvent::ClipSaved { clip: r, short } => println!(
+                    "✔ zapisano klip ({:.1} s{}, {}): {}",
                     r.duration_ms as f64 / 1000.0,
+                    if short {
+                        ", wcześniej nic nie było nagrane"
+                    } else {
+                        ""
+                    },
                     human_size(r.bytes()),
                     r.files()
                         .map(|f| f.path.display().to_string())
@@ -314,6 +325,10 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                 };
                 match line.trim() {
                     "s" | "save" => handle.send(Command::SaveClip { seconds: None }).await?,
+                    s if s.starts_with("s ") => match seconds(&s[2..]) {
+                        Some(n) => handle.send(Command::SaveClip { seconds: Some(n) }).await?,
+                        None => eprintln!("podaj liczbę sekund od 1 do {FAR}, np. s 90"),
+                    },
                     "start" => handle.send(Command::StartCapture).await?,
                     "stop" => handle.send(Command::StopCapture).await?,
                     "shot" => handle.send(Command::TakeScreenshot).await?,
@@ -528,6 +543,9 @@ mod tests {
         assert_eq!(o.command, vec!["run"]);
         assert!(opts(&["--always", "--manual"]).is_err());
         assert!(opts(&["--bogus"]).is_err());
+        for wrong in ["0", "3601", "-5", "1:30", ""] {
+            assert!(opts(&["--clip-seconds", wrong]).is_err(), "{wrong}");
+        }
         assert!(opts(&["--config"]).is_err());
     }
 
@@ -540,7 +558,7 @@ mod tests {
         );
         assert_eq!(s.capture.target, TargetMode::TestPattern);
         assert_eq!(s.capture.encoder, EncoderChoice::Software);
-        assert_eq!(s.clips.clip_seconds, s.replay.duration_seconds);
+        assert_eq!((s.clips.clip_seconds, s.reach_seconds()), (999, 999));
         s.validate().unwrap();
     }
 

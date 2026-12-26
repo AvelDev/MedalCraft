@@ -54,7 +54,7 @@ async fn records_test_pattern_and_saves_a_playable_clip() {
     let record = tokio::time::timeout(Duration::from_secs(30), async {
         loop {
             match events.recv().await.unwrap() {
-                EngineEvent::ClipSaved(r) => return r,
+                EngineEvent::ClipSaved { clip: r, .. } => return r,
                 EngineEvent::SaveFailed(m) => panic!("save failed: {m}"),
                 _ => {}
             }

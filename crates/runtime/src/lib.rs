@@ -164,6 +164,7 @@ pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
         editor: Arc::new(FfmpegClipEditor::new(ffmpeg)),
         icons: Some(Arc::new(LocalIcons::new(clip_directory(settings)))),
         library: Arc::new(library),
+        memory: medalcraft_platform::system::memory(),
         hotkeys: default_hotkeys(),
         #[cfg(feature = "cloud")]
         uploads: Some(Arc::new(cloud::GoogleDriveUploads(config.into()))),

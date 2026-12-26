@@ -35,7 +35,7 @@ use medalcraft_core::{
     media::{Clip, ClipMuxer, EncodedPacket, ProcessIdentity, StreamRecorder, TrackId},
     video::{
         CaptureTarget, EncoderBackend, EncoderCapability, EncoderConfig, FrameGrabber,
-        ReplayConfig, ScreenAccess, VideoCapturer, VideoConfig, select_encoder,
+        ScreenAccess, VideoCapturer, VideoConfig, select_encoder,
     },
 };
 use recording::Recording;
@@ -75,6 +75,8 @@ pub struct EngineServices {
     pub editor: Arc<dyn ClipEditor>,
     pub hotkeys: Box<dyn HotkeyService>,
     pub uploads: Option<Arc<dyn UploadSinkFactory>>,
+    /// Memory of the computer in bytes, which limits how much of it the last moments take.
+    pub memory: Option<u64>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -198,7 +200,11 @@ pub enum EngineEvent {
     GameExited(String),
     /// The user has to say whether this program is a game; asked once.
     GameUnsure(Unsure),
-    ClipSaved(ClipRecord),
+    ClipSaved {
+        clip: ClipRecord,
+        /// Less was in the memory than was asked for.
+        short: bool,
+    },
     ScreenshotSaved(ClipRecord),
     ScreenshotFailed(String),
     /// Free bytes; sent once until there is space again.
@@ -425,6 +431,9 @@ pub struct Engine {
     grabbing: usize,
     /// The window has another size, but a long recording runs.
     resize_waits: bool,
+    memory: Option<u64>,
+    /// The buffer of the second picture gets smaller after the clips that wait for their sound.
+    fit_waits: bool,
     recording: Option<Recording>,
     /// The second picture of the same recording.
     second_recording: Option<Recording>,
@@ -562,6 +571,8 @@ impl Engine {
             screen: screen::Screen::new(services.screen),
             grabbing: 0,
             resize_waits: false,
+            memory: services.memory,
+            fit_waits: false,
             recording: None,
             second_recording: None,
             closing: Vec::new(),
@@ -1172,10 +1183,7 @@ impl Engine {
             paired: self.is_paired(),
             sparse: false,
         };
-        let replay = ReplayConfig {
-            duration: Duration::from_secs(u64::from(s.replay.duration_seconds)),
-            max_bytes: usize::try_from(s.replay.max_bytes).unwrap_or(usize::MAX),
-        };
+        let (replay, _) = policy::buffers(s, self.memory);
         let options = policy::mux_options(s);
         {
             let buffer = self.video.replay_buffer();
@@ -1351,6 +1359,24 @@ impl Engine {
         }
         self.audio_encoder = Some(encoder);
         Ok(())
+    }
+
+    /// Gives the buffers the length from the settings without a break in the recording. What is
+    /// in them stays, as far as it is not too old for the new length.
+    fn fit_buffers(&mut self) {
+        // Their second picture is taken from its buffer when the sound is complete.
+        self.fit_waits = self.second.is_some() && self.waiting.is_waiting();
+        let (game, second) = policy::buffers(&self.settings, self.memory);
+        tracing::info!(
+            seconds = game.duration.as_secs(),
+            mb = game.max_bytes / 1_000_000,
+            "length of the buffer"
+        );
+        let mut result = self.video.replay_buffer().configure(game);
+        if let Some(s) = &mut self.second {
+            result = result.and(s.limit(second, self.fit_waits));
+        }
+        self.report(result, "cannot change the length of the buffer");
     }
 
     async fn stop_capture(&mut self, reason: &str) {
@@ -1531,6 +1557,9 @@ impl Engine {
 
     async fn on_tick(&mut self) {
         self.finish_tails(false);
+        if self.fit_waits && !self.waiting.is_waiting() {
+            self.fit_buffers();
+        }
         self.watch_library();
         self.watch_recording().await;
         if self.resize_waits && self.status.recording.is_none() {
@@ -1746,11 +1775,18 @@ impl Engine {
         };
         self.status.saving = self.status.saving.saturating_sub(1);
         self.tidy_soon();
-        let Written { record, failed } = *result;
+        let Written {
+            record,
+            short,
+            failed,
+        } = *result;
         let saved = record.is_some();
         if let Some(record) = record {
             self.status.last_clip = Some(record.clone());
-            self.emit(EngineEvent::ClipSaved(record));
+            self.emit(EngineEvent::ClipSaved {
+                clip: record,
+                short,
+            });
             self.refresh_library().await;
         }
         match failed {
@@ -1868,6 +1904,9 @@ impl Engine {
             || old.capture.encoder != self.settings.capture.encoder
         {
             self.encoder_caps = None;
+        }
+        if policy::buffers(&old, self.memory) != policy::buffers(&self.settings, self.memory) {
+            self.fit_buffers();
         }
         if self.session.is_some() && policy::capture_changed(&old, &self.settings) {
             self.stop_capture("changed settings").await;

@@ -323,7 +323,7 @@ impl Gui {
         };
         match event {
             // The shortcut works too, also before the button is there.
-            EngineEvent::ClipSaved(clip) => {
+            EngineEvent::ClipSaved { clip, .. } => {
                 self.stop_test();
                 let w = self.ui.global::<Welcome>();
                 w.set_test("done".into());

@@ -142,7 +142,7 @@ async fn two_pictures_are_saved_as_files_of_one_length_and_time() {
     let send = |c| handle.send(c);
     send(Command::Press(HotkeyAction::SaveClip)).await.unwrap();
     let clip = next(&mut events, |e| match e {
-        EngineEvent::ClipSaved(r) => Some(r),
+        EngineEvent::ClipSaved { clip: r, .. } => Some(r),
         _ => None,
     })
     .await;

@@ -84,7 +84,7 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
             recording(&title, state, *whole_screen)
         }
         E::CaptureFailed(_) => bad(tr!("Recording does not work")),
-        E::ClipSaved(c) => Message {
+        E::ClipSaved { clip: c, .. } => Message {
             picture: c.thumbnail.clone(),
             ..say(
                 Tone::Good,
@@ -269,7 +269,7 @@ mod tests {
             thumbnail: Some("a.jpg".into()),
             ..ClipRecord::default()
         };
-        let saved = message(&EngineEvent::ClipSaved(clip), &now).unwrap();
+        let saved = message(&EngineEvent::ClipSaved { clip, short: false }, &now).unwrap();
         assert_eq!(
             (saved.tone, &*saved.title),
             (Tone::Good, "Clip saved, 0:30")

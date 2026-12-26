@@ -654,7 +654,7 @@ impl Gui {
         }
         let app = self.ui.global::<App>();
         let (kind, state) = text::state(&s);
-        let replay = f64::from(s.settings.replay.duration_seconds.max(1));
+        let replay = f64::from(s.settings.reach_seconds());
         let buffered = s.buffered.as_secs_f64().min(replay);
         let capturing = s.is_capturing();
         app.set_state_kind(kind.into());
@@ -1398,7 +1398,7 @@ impl Gui {
 
     fn handle(&mut self, event: EngineEvent) {
         match event {
-            EngineEvent::ClipSaved(c) => {
+            EngineEvent::ClipSaved { clip: c, .. } => {
                 self.signal_sound(Sound::Saved);
                 let text = tr!("Clip saved: {title}", title = c.title);
                 self.toast("ok", &text, Some(&c));

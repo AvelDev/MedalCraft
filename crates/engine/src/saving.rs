@@ -118,6 +118,8 @@ pub(crate) struct Unsaved {
     /// Those of the session it comes from.
     programs: TrackNames,
     seconds: u32,
+    /// The memory had less than that.
+    short: bool,
     /// The file of the game is wanted and not written yet.
     game: bool,
     second: SecondPart,
@@ -179,6 +181,8 @@ pub(crate) fn new_pair_id() -> String {
 /// A clip that was written, perhaps without one of its files.
 pub(crate) struct Written {
     pub record: Option<medalcraft_core::library::ClipRecord>,
+    /// It is shorter than it was asked to be.
+    pub short: bool,
     /// What is left to write, and why.
     pub failed: Option<(Unsaved, medalcraft_core::Error)>,
 }
@@ -188,6 +192,12 @@ pub(crate) struct Written {
 pub(crate) struct Waiting {
     for_sound: Vec<(Unsaved, Tail)>,
     failed: Option<(Unsaved, Instant)>,
+}
+
+impl Waiting {
+    pub(crate) fn is_waiting(&self) -> bool {
+        !self.for_sound.is_empty()
+    }
 }
 
 impl Engine {
@@ -221,7 +231,11 @@ impl Engine {
             Some(session) => Tail::of(&packets, &session.heard),
             None => Tail::of(&packets, &HashSet::new()),
         };
+        let begin = packets.first().map_or(Duration::ZERO, |p| p.pts);
+        let length = tail.end.saturating_sub(begin);
         let mut clip = Unsaved {
+            // Less than a second is a matter of rounding.
+            short: length + Duration::from_secs(1) <= Duration::from_secs(seconds.into()),
             packets,
             metadata,
             programs: self.audio.programs(),
@@ -420,8 +434,13 @@ impl Engine {
                     (Err(e), _) => failed = Some(e),
                 }
             }
+            let short = clip.short;
             let failed = failed.map(|e| (clip, e));
-            let written = Box::new(Written { record, failed });
+            let written = Box::new(Written {
+                record,
+                short,
+                failed,
+            });
             let _ = tx.send(Saved::Clip(written)).await;
         });
     }

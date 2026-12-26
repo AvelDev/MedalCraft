@@ -4,9 +4,11 @@ use medalcraft_core::{
     config::{GameAudio, Settings, TargetMode, Trigger, VoiceAudio},
     detection::{GameWindow, ProcessInfo},
     media::{MuxOptions, Sound, TrackId},
+    memory,
     programs::PROGRAM_TRACKS,
-    video::CaptureTarget,
+    video::{CaptureTarget, ReplayConfig},
 };
+use std::time::Duration;
 
 /// Explicit user intent overrides the trigger until the next game session starts.
 pub fn should_capture(trigger: Trigger, games_running: bool, manual: Option<bool>) -> bool {
@@ -181,6 +183,20 @@ pub fn voice_is_missing(settings: &Settings, routes: &[TrackRoute]) -> bool {
         }
 }
 
+/// Limits of the buffers of the game and of the second picture.
+pub fn buffers(settings: &Settings, memory: Option<u64>) -> (ReplayConfig, ReplayConfig) {
+    let budget = memory::budget(settings, memory);
+    let limits = |seconds: u32, bytes: u64| ReplayConfig {
+        duration: Duration::from_secs(seconds.into()),
+        max_bytes: usize::try_from(bytes).unwrap_or(usize::MAX).max(1),
+    };
+    let reach = settings.reach_seconds();
+    (
+        limits(reach, budget.game),
+        limits(reach + memory::SECOND_SPARE, budget.second),
+    )
+}
+
 pub fn mux_options(settings: &Settings) -> MuxOptions {
     MuxOptions {
         mix_audio: settings.clips.mix_audio_on_export,
@@ -189,11 +205,11 @@ pub fn mux_options(settings: &Settings) -> MuxOptions {
     }
 }
 
-/// Settings whose change requires restarting an active capture session.
+/// Settings whose change requires restarting an active capture session. The length of a clip
+/// is not one of them: the buffers take it as they are.
 pub fn capture_changed(old: &Settings, new: &Settings) -> bool {
     old.capture != new.capture
         || old.audio != new.audio
-        || old.replay != new.replay
         || old.ffmpeg != new.ffmpeg
         // The game is recorded with another clock next to a second picture.
         || old.second.is_used() != new.second.is_used()
@@ -393,6 +409,9 @@ mod tests {
         let mut b = a.clone();
         b.clips.hotkey = "F9".into();
         b.second.fps = 25;
+        b.clips.clip_seconds = 300;
+        b.replay.duration_seconds = 600;
+        b.replay.max_bytes = 1 << 30;
         assert!(!capture_changed(&a, &b));
         b.second.choice.source = medalcraft_core::config::SecondSource::Monitor;
         assert!(capture_changed(&a, &b));

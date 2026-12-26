@@ -140,7 +140,7 @@ impl App {
 
 fn saved(e: &EngineEvent) -> Option<ClipRecord> {
     match e {
-        EngineEvent::ClipSaved(r) => Some(r.clone()),
+        EngineEvent::ClipSaved { clip: r, .. } => Some(r.clone()),
         EngineEvent::SaveFailed(m) => panic!("not saved: {m}"),
         _ => None,
     }

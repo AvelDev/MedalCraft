@@ -59,8 +59,6 @@ const LOOK_EVERY: Duration = Duration::from_millis(if cfg!(test) { 100 } else { 
 const FIRST_BACKOFF: Duration = Duration::from_millis(if cfg!(test) { 100 } else { 2000 });
 const MAX_BACKOFF: Duration = Duration::from_secs(60);
 const STABLE: Duration = Duration::from_secs(30);
-/// Room for clips that wait for their sound.
-const SPARE: Duration = Duration::from_secs(15);
 const PACKET_QUEUE: usize = 1024;
 /// Smallest step between two pictures in a file: more than a tick of its clock.
 const STEP: Duration = Duration::from_micros(12);
@@ -81,6 +79,7 @@ pub(crate) struct Second {
     /// Away while a task starts or stops it.
     video: Option<Box<dyn VideoCapturer>>,
     pub buffer: Box<dyn ReplayBuffer>,
+    limits: Option<ReplayConfig>,
     screens: Arc<dyn Screens>,
     running: Option<Running>,
     back_tx: mpsc::Sender<Returned>,
@@ -106,6 +105,7 @@ impl Second {
         Self {
             video: Some(services.video),
             buffer: services.buffer,
+            limits: None,
             screens: services.screens,
             running: None,
             back_tx,
@@ -115,6 +115,16 @@ impl Second {
             told: None,
             seen: Duration::ZERO,
         }
+    }
+
+    /// `only_more`: nothing that is in the buffer now may go because of it.
+    pub fn limit(&mut self, mut limits: ReplayConfig, only_more: bool) -> Result<()> {
+        if let Some(old) = self.limits.as_ref().filter(|_| only_more) {
+            limits.duration = limits.duration.max(old.duration);
+            limits.max_bytes = limits.max_bytes.max(old.max_bytes);
+        }
+        self.limits = Some(limits.clone());
+        self.buffer.configure(limits)
     }
 
     pub async fn next(&mut self) -> SecondWake {
@@ -398,13 +408,10 @@ impl Engine {
             Ok(backend) => backend,
             Err(e) => return self.no_second(NoSecond::Failed(e.to_string())),
         };
-        let replay = ReplayConfig {
-            duration: Duration::from_secs(u64::from(self.settings.replay.duration_seconds)) + SPARE,
-            max_bytes: usize::try_from(self.settings.second.max_bytes).unwrap_or(usize::MAX),
-        };
+        let (_, replay) = policy::buffers(&self.settings, self.memory);
         tracing::info!(source = %journal::target(&wanted.target), "second picture starts");
         if let Some(second) = &mut self.second {
-            if let Err(e) = second.buffer.configure(replay) {
+            if let Err(e) = second.limit(replay, false) {
                 tracing::warn!(error = %e, "second buffer");
             }
             second.start(wanted, &parent);

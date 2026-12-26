@@ -62,6 +62,13 @@ pub fn read(clips: &Path) -> SystemInfo {
     info
 }
 
+/// Of the whole computer, in bytes.
+pub fn memory() -> Option<u64> {
+    let mut info = SystemInfo::default();
+    processor(&mut info);
+    info.memory
+}
+
 fn processor(info: &mut SystemInfo) {
     use sysinfo::{CpuRefreshKind, MemoryRefreshKind, RefreshKind, System};
     let wanted = RefreshKind::nothing()
