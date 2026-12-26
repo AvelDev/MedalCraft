@@ -447,7 +447,7 @@ component TopBar inherits Rectangle {
                 padding-left: root.cramped ? 14px : 6px;
                 padding-right: 14px;
                 spacing: 9px;
-                if App.hotkey != "" && !root.cramped: VerticalLayout {
+                if App.save-key != "" && !root.cramped: VerticalLayout {
                     alignment: center;
                     Rectangle {
                         height: 24 * T.u;
@@ -457,7 +457,7 @@ component TopBar inherits Rectangle {
                             padding-left: 8px;
                             padding-right: 8px;
                             Txt {
-                                text: App.hotkey;
+                                text: App.save-key;
                                 font-size: 12.5 * T.pt;
                                 font-weight: 600;
                                 min-width: self.preferred-width;

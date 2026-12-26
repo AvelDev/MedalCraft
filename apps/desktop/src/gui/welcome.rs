@@ -219,25 +219,25 @@ impl Gui {
         self.stop_test();
         self.first_run = false;
         self.close_welcome();
+        // The keys of the application may not be registered yet.
+        let entries = self.settings.hotkey_entries().into_iter();
+        let mut clips = entries.filter(|h| h.action == HotkeyAction::SaveClip);
         let hotkey = match self.status.hotkeys_by {
-            HotkeyOwner::Application => Some(&self.settings.clips.hotkey),
-            _ => self.status.hotkey.as_ref(),
+            HotkeyOwner::Application => {
+                clips.find(|h| !h.keys.is_empty()).map(|h| (h.keys, h.hold))
+            }
+            _ => {
+                let key = self.status.key(HotkeyAction::SaveClip);
+                key.map(|k| (k.keys.clone(), k.held))
+            }
         };
         let text = match (self.settings.detection.trigger, hotkey) {
             (Trigger::Manual, _) => tr!("Turn on recording in the top bar.").to_owned(),
-            (_, Some(hotkey))
-                if self
-                    .settings
-                    .hotkeys
-                    .hold_of(HotkeyAction::SaveClip)
-                    .is_some() =>
-            {
-                tr!(
-                    "Start a game. Hold {hotkey} to save its last moments.",
-                    hotkey = hotkey
-                )
-            }
-            (_, Some(hotkey)) => tr!(
+            (_, Some((hotkey, true))) => tr!(
+                "Start a game. Hold {hotkey} to save its last moments.",
+                hotkey = hotkey
+            ),
+            (_, Some((hotkey, false))) => tr!(
                 "Start a game. {hotkey} saves its last moments.",
                 hotkey = hotkey
             ),

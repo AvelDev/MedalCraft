@@ -1,0 +1,505 @@
+// The shortcuts in the settings: one row for each action, and more of them for the same one.
+import { T, HotkeyTones } from "theme.slint";
+import { Icons } from "icons.slint";
+import { Form, HotkeyRow } from "state.slint";
+import { Txt, Icon, Press, Btn, IconBtn, Dropdown, Menu, MenuItem, MenuKeys, Row } from "widgets.slint";
+import { LengthDrop } from "length.slint";
+
+global Actions {
+    public pure function title(action: string) -> string {
+        action == "clip" ? @tr("Save clip")
+            : action == "recording" ? @tr("Long recording")
+            : action == "mark" ? @tr("Marker")
+            : action == "screenshot" ? @tr("Screenshot")
+            : action == "game" ? @tr("Save only the game")
+            : action == "second" ? @tr("Save only the second screen")
+            : @tr("Quick settings over the game")
+    }
+    public pure function text(action: string) -> string {
+        action == "clip" ? @tr("Saves the last moments.")
+            : action == "recording" ? @tr("Starts and stops a recording with no length limit.")
+            : action == "mark" ? @tr("Marks a moment in a long recording.")
+            : action == "screenshot" ? @tr("Saves a picture of the game.")
+            : action == "game" ? @tr("Leaves out the second screen.")
+            : action == "second" ? @tr("Leaves out the game.")
+            : @tr("Opens and closes them during a game.")
+    }
+    public pure function icon(action: string) -> image {
+        action == "clip" ? Icons.scissors
+            : action == "recording" ? Icons.film
+            : action == "mark" ? Icons.bookmark
+            : action == "screenshot" ? Icons.camera
+            : action == "game" ? Icons.gamepad-2
+            : action == "second" ? Icons.monitor
+            : Icons.sliders-horizontal
+    }
+    public pure function tone(action: string) -> color {
+        action == "clip" ? HotkeyTones.clip
+            : action == "recording" ? HotkeyTones.recording
+            : action == "mark" ? HotkeyTones.mark
+            : action == "screenshot" ? HotkeyTones.screenshot
+            : T.tx2
+    }
+}
+
+// A click, and the next keys are the shortcut.
+component KeyBox inherits Rectangle {
+    in property <string> label;
+    in property <string> keys;
+    in property <bool> wrong;
+    property <bool> listening;
+    callback taken(string);
+    width: 140 * T.pt;
+    height: 36 * T.u;
+    border-radius: T.r;
+    border-width: scope.has-focus ? 2px : 1px;
+    border-color: scope.has-focus ? T.focus : root.wrong ? T.bad : T.line2;
+    background: ta.has-hover ? T.up2 : T.up;
+    if root.listening || root.keys != "": Txt {
+        x: 6px;
+        width: parent.width - 12px;
+        height: 100%;
+        horizontal-alignment: center;
+        text: root.listening ? @tr("Press keys…") : root.keys;
+        color: root.listening ? T.pri-tx : T.tx;
+        font-weight: 600;
+    }
+    if !root.listening && root.keys == "": Icon {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        size: 15px;
+        source: Icons.pencil;
+        color: T.tx3;
+    }
+    scope := FocusScope {
+        accessible-role: button;
+        accessible-label: root.listening ? @tr("Press keys…") : root.label + ": " + (root.keys == "" ? @tr("No shortcut") : root.keys);
+        accessible-action-default => {
+            self.focus();
+            root.listening = true;
+        }
+        changed has-focus => {
+            if (!self.has-focus) {
+                root.listening = false;
+            }
+        }
+        key-pressed(e) => {
+            if (!root.listening) {
+                if (e.text == " " || e.text == Key.Return) {
+                    root.listening = true;
+                    return accept;
+                }
+                return reject;
+            }
+            if (e.text == Key.Escape) {
+                root.listening = false;
+                return accept;
+            }
+            if (e.text == Key.Tab || e.text == Key.Backtab) {
+                return reject;
+            }
+            root.take(Form.chord(e.text, e.modifiers.control, e.modifiers.alt, e.modifiers.shift, e.modifiers.meta));
+            return accept;
+        }
+    }
+    function take(chord: string) {
+        if (chord != "") {
+            root.listening = false;
+            root.taken(chord);
+        }
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            scope.focus();
+            root.listening = true;
+        }
+    }
+}
+
+// Keys of the application, keys that the desktop chose, or a command for keys of the desktop.
+export component Keys inherits VerticalLayout {
+    // A place in `Form.hotkeys`
+    in property <int> at;
+    in property <length> most: 200 * T.pt;
+    property <HotkeyRow> it: Form.hotkeys[at];
+    alignment: center;
+    if Form.keys-by == "application": KeyBox {
+        width: min(140 * T.pt, root.most);
+        label: Actions.title(root.it.action);
+        keys: root.it.keys;
+        wrong: root.it.conflict;
+        taken(chord) => {
+            Form.hotkeys[root.at].keys = chord;
+            Form.changed();
+        }
+    }
+    if Form.keys-by == "desktop" || Form.keys-by == "asked": Rectangle {
+        width: min(140 * T.pt, root.most);
+        height: 36 * T.u;
+        border-radius: T.r;
+        background: T.up;
+        accessible-role: text;
+        accessible-label: Actions.title(root.it.action) + ": " + given.text;
+        given := Txt {
+            x: 6px;
+            width: parent.width - 12px;
+            height: 100%;
+            horizontal-alignment: center;
+            text: root.it.assigned == "" ? @tr("No shortcut") : root.it.assigned;
+            color: root.it.assigned == "" ? T.tx3 : T.tx;
+            font-weight: 600;
+        }
+    }
+    if Form.keys-by == "nobody": Btn {
+        text: @tr("Copy the command");
+        label: self.text + ": " + Actions.title(root.it.action);
+        clicked => { Form.copy-text(root.it.command); }
+    }
+}
+
+component More inherits IconBtn {
+    in property <string> action;
+    in property <bool> can-clear;
+    in property <bool> can-remove;
+    callback clear();
+    callback remove();
+    property <MenuItem> clearing: { id: "clear", text: @tr("Clear"), checked: false, danger: false };
+    property <MenuItem> removing: { id: "remove", text: @tr("Remove"), checked: false, danger: true };
+    size: 32 * T.u;
+    icon: Icons.ellipsis-vertical;
+    tip: @tr("More");
+    label: Actions.title(root.action) + ": " + @tr("More");
+    enabled: root.can-clear || root.can-remove;
+    clicked => { menu.show(); }
+    menu := Menu {
+        x: root.width - self.width;
+        y: root.height + 6px;
+        long: 160 * T.pt;
+        by-key: root.by-key;
+        items: root.can-clear && root.can-remove ? [root.clearing, root.removing] : root.can-clear ? [root.clearing] : [root.removing];
+        picked(id) => {
+            if (id == "remove") {
+                root.remove();
+            } else {
+                root.clear();
+            }
+        }
+    }
+}
+
+component Controls inherits HorizontalLayout {
+    in property <int> at;
+    in property <HotkeyRow> it;
+    property <bool> commands: Form.keys-by == "nobody";
+    in property <length> most;
+    spacing: 8px;
+    Keys {
+        at: root.at;
+        most: root.most;
+    }
+    if root.it.action == "clip" || root.it.seconds > 0: VerticalLayout {
+        alignment: center;
+        LengthDrop {
+            width: min(118 * T.pt, root.most);
+            // The first one is the length of everything that has none of its own.
+            seconds: root.it.seconds > 0 ? root.it.seconds : Form.clip-length;
+            chosen(s) => {
+                if (root.it.added) {
+                    Form.hotkeys[root.at].seconds = s;
+                    Form.changed();
+                } else {
+                    Form.choose-length(s);
+                }
+            }
+        }
+    }
+    if !root.commands: VerticalLayout {
+        alignment: center;
+        Dropdown {
+            width: min(142 * T.pt, root.most);
+            framed: true;
+            menu-width: 160 * T.pt;
+            text: root.it.hold ? @tr("Long press") : @tr("Tap");
+            label: Actions.title(root.it.action) + ": " + self.text;
+            items: [
+                { id: "tap", text: @tr("Tap"), checked: !root.it.hold, danger: false },
+                { id: "hold", text: @tr("Long press"), checked: root.it.hold, danger: false },
+            ];
+            picked(id) => {
+                Form.hotkeys[root.at].hold = id == "hold";
+                Form.changed();
+            }
+        }
+    }
+}
+
+component Line inherits Rectangle {
+    in property <int> at;
+    in property <HotkeyRow> it;
+    property <bool> commands: Form.keys-by == "nobody";
+    property <bool> can-clear: Form.keys-by == "application" && it.keys != "";
+    // Of the whole card
+    in property <length> space;
+    property <bool> narrow: root.space < 650 * T.pt;
+    min-height: 60 * T.u;
+    VerticalLayout {
+        padding-top: 8px;
+        padding-bottom: 8px;
+        spacing: 8px;
+        alignment: center;
+        HorizontalLayout {
+            spacing: 8px;
+            VerticalLayout {
+                alignment: center;
+                padding-right: 6px;
+                Icon {
+                    size: 18px;
+                    source: Actions.icon(root.it.action);
+                    color: Actions.tone(root.it.action);
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                horizontal-stretch: 1;
+                min-width: 120 * T.pt;
+                Txt {
+                    text: Actions.title(root.it.action);
+                    font-weight: 600;
+                }
+                Txt {
+                    text: root.it.conflict ? @tr("These keys are used twice.")
+                        : root.commands ? root.it.command
+                        : Actions.text(root.it.action);
+                    font-size: 13 * T.pt;
+                    color: root.it.conflict ? T.bad : T.tx2;
+                    wrap: word-wrap;
+                }
+            }
+            if !root.narrow: Controls {
+                at: root.at;
+                it: root.it;
+                most: 200 * T.pt;
+            }
+            if !root.commands: VerticalLayout {
+                alignment: center;
+                More {
+                    action: root.it.action;
+                    can-clear: root.can-clear;
+                    can-remove: root.it.added;
+                    clear => {
+                        Form.hotkeys[root.at].keys = "";
+                        Form.changed();
+                    }
+                    remove => { Form.remove-hotkey(root.at); }
+                }
+            }
+        }
+        // Below the name, where there is no place beside it
+        if root.narrow: HorizontalLayout {
+            alignment: end;
+            Controls {
+                at: root.at;
+                it: root.it;
+                // Three of them with their spaces
+                most: (root.space - 48px) / 3;
+            }
+        }
+    }
+}
+
+component AddRow inherits Press {
+    in property <string> action;
+    in property <bool> current;
+    ring: false;
+    height: 36 * T.u;
+    radius: T.r6;
+    label: Actions.title(root.action);
+    changed current => {
+        if (self.current) {
+            self.focus();
+        }
+    }
+    Rectangle {
+        border-radius: T.r6;
+        background: root.hover || root.focused ? T.up2 : transparent;
+        border-width: root.focused ? 2px : 0px;
+        border-color: T.focus;
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            Icon {
+                size: 17px;
+                source: Actions.icon(root.action);
+                color: Actions.tone(root.action);
+            }
+        }
+        Txt {
+            text: root.label;
+            horizontal-stretch: 1;
+        }
+    }
+}
+
+component AddButton inherits Press {
+    height: 34 * T.u;
+    horizontal-stretch: 0;
+    label: @tr("Add a shortcut");
+    clicked => { menu.show(); }
+    Rectangle {
+        border-radius: T.r;
+        background: root.hover || menu.is-open ? T.up : transparent;
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 8px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 18 * T.pt;
+                height: self.width;
+                border-radius: self.width / 2;
+                background: T.tx;
+                Icon {
+                    size: 13px;
+                    source: Icons.plus;
+                    color: T.card;
+                }
+            }
+        }
+        Txt {
+            text: root.label;
+            font-weight: 600;
+        }
+    }
+    menu := PopupWindow {
+        x: root.width - self.width;
+        y: root.height + 6px;
+        width: 280 * T.pt;
+        height: list.preferred-height + 14px;
+        close-policy: close-on-click-outside;
+        Rectangle {
+            background: T.card;
+            border-width: 1px;
+            border-color: T.line2;
+            border-radius: T.r10;
+            keys := MenuKeys {
+                x: 7px;
+                y: 7px;
+                width: parent.width - 14px;
+                height: parent.height - 14px;
+                property <[string]> actions: Form.second-used
+                    ? ["clip", "recording", "mark", "screenshot", "game", "second", "overlay"]
+                    : ["clip", "recording", "mark", "screenshot", "overlay"];
+                count: self.actions.length;
+                first: root.by-key ? 0 : -1;
+                list := VerticalLayout {
+                    alignment: start;
+                    for action[i] in keys.actions: AddRow {
+                        action: action;
+                        current: keys.at == i;
+                        changed focused => {
+                            if (self.focused) {
+                                keys.at = i;
+                            }
+                        }
+                        clicked => {
+                            // Closing destroys this row, so it comes last.
+                            Form.add-hotkey(action);
+                            menu.close();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component HotkeySection inherits VerticalLayout {
+    in property <length> space;
+    padding-top: 12px;
+    spacing: 12px;
+    if Form.keys-by == "application" && Form.keys-problem != "": HorizontalLayout {
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Icon {
+                source: Icons.triangle-alert;
+                size: 18px;
+                color: T.warn;
+            }
+        }
+        Txt {
+            horizontal-stretch: 1;
+            text: Form.keys-problem;
+            color: T.warn;
+            wrap: word-wrap;
+        }
+    }
+    if Form.keys-by == "desktop": Row {
+        title: @tr("The system chooses the keys");
+        text: Form.keys-configurable ? @tr("This desktop assigns the shortcuts and remembers them. Change them in its window.") : @tr("This desktop assigns the shortcuts and remembers them. Change them in the keyboard shortcuts of the system settings.");
+        if Form.keys-configurable: Btn {
+            text: @tr("Change the shortcuts");
+            clicked => { Form.configure-keys(); }
+        }
+    }
+    if Form.keys-by == "asked": Row {
+        title: @tr("The system asks about the shortcuts");
+        text: @tr("Confirm them in its window. It may be hidden behind others.");
+    }
+    if Form.keys-by == "nobody": Row {
+        title: @tr("Set the shortcuts in the system");
+        text: @tr("This desktop gives no shortcuts to apps. Add a custom shortcut in its keyboard settings and paste the command. It works while MedalCraft is running.");
+    }
+    Rectangle {
+        background: T.card;
+        border-radius: T.r2;
+        border-width: 1px;
+        border-color: T.line;
+        VerticalLayout {
+            HorizontalLayout {
+                height: 52 * T.u;
+                padding-left: 18px;
+                padding-right: 10px;
+                Txt {
+                    text: @tr("Shortcuts");
+                    font-size: 16 * T.pt;
+                    font-weight: 600;
+                    horizontal-stretch: 1;
+                }
+                // Commands have no length and no way of pressing.
+                if Form.keys-by == "application" || Form.keys-by == "desktop": VerticalLayout {
+                    alignment: center;
+                    AddButton { }
+                }
+            }
+            Rectangle {
+                height: 1px;
+                background: T.line;
+            }
+            VerticalLayout {
+                padding-left: 18px;
+                padding-right: 10px;
+                padding-top: 6px;
+                padding-bottom: 6px;
+                for row[i] in Form.hotkeys: VerticalLayout {
+                    property <bool> main: row.action == "clip" || row.action == "recording" || row.action == "mark" || row.action == "screenshot";
+                    // Where the desktop has the keys, it offers every action that makes sense.
+                    property <bool> offered: Form.keys-by != "application" && (row.action == "overlay" || Form.second-used);
+                    if row.added ? Form.keys-by != "nobody" : self.main || row.keys != "" || self.offered: Line {
+                        at: i;
+                        it: row;
+                        space: root.space;
+                    }
+                }
+            }
+        }
+    }
+}

@@ -440,14 +440,8 @@ msgstr "Toàn màn hình"
 msgid "Copy file"
 msgstr "Sao chép tệp"
 
-msgid "Press a shortcut, Esc cancels"
-msgstr "Nhấn một phím tắt, Esc để hủy"
-
 msgid "No shortcut"
 msgstr "Không có phím tắt"
-
-msgid "Remove the shortcut"
-msgstr "Gỡ bỏ phím tắt"
 
 msgid "Used disk space."
 msgstr "Dung lượng ổ đĩa đã dùng."
@@ -460,9 +454,6 @@ msgstr "Ghi hình"
 
 msgid "Games"
 msgstr "Trò chơi"
-
-msgid "Shortcuts and length"
-msgstr "Phím tắt và thời lượng"
 
 msgid "Storage"
 msgstr "Lưu trữ"
@@ -646,35 +637,14 @@ msgstr "Nghe thử"
 msgid "Save clip"
 msgstr "Lưu clip"
 
-msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
-msgstr "Hệ thống chưa gán phím nào, có thể vì chúng đang được dùng cho việc khác. Hãy chọn phím khác."
-
-msgid "Works also while the game is in front. Click the box and press a new shortcut."
-msgstr "Hoạt động cả khi trò chơi đang ở phía trước. Nhấp vào ô rồi nhấn phím tắt mới."
-
 msgid "Shortcut for saving a clip"
 msgstr "Phím tắt để lưu clip"
 
 msgid "Starts and stops a recording with no length limit."
 msgstr "Bắt đầu và dừng một bản ghi không giới hạn thời lượng."
 
-msgid "Shortcut for a long recording"
-msgstr "Phím tắt cho bản ghi dài"
-
-msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
-msgstr "Lưu ảnh PNG ở độ phân giải đầy đủ, kể cả khi không ghi hình."
-
-msgid "Shortcut for a screenshot"
-msgstr "Phím tắt để chụp màn hình"
-
 msgid "Marker"
 msgstr "Đánh dấu"
-
-msgid "Marks a moment in a long recording. Later you can jump to it with one click."
-msgstr "Đánh dấu một khoảnh khắc trong bản ghi dài. Sau đó bạn có thể chuyển đến đó bằng một cú nhấp."
-
-msgid "Shortcut for a marker"
-msgstr "Phím tắt để đánh dấu"
 
 msgid "Keep in memory"
 msgstr "Giữ trong bộ nhớ"
@@ -1424,9 +1394,6 @@ msgstr "Lưu"
 msgid "“Save clip” saves"
 msgstr "“Lưu clip” sẽ lưu"
 
-msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
-msgstr "Phím tắt riêng cho chỉ trò chơi và chỉ màn hình thứ hai nằm trong “Phím tắt và thời lượng”."
-
 msgctxt "save"
 msgid "Both"
 msgstr "Cả hai"
@@ -1472,20 +1439,8 @@ msgstr "Dùng phần này"
 msgid "Save only the game"
 msgstr "Chỉ lưu trò chơi"
 
-msgid "Leaves out the second screen, whatever “Save clip” saves."
-msgstr "Bỏ qua màn hình thứ hai, bất kể “Lưu clip” lưu gì."
-
-msgid "Shortcut for saving only the game"
-msgstr "Phím tắt để chỉ lưu trò chơi"
-
 msgid "Save only the second screen"
 msgstr "Chỉ lưu màn hình thứ hai"
-
-msgid "Leaves out the game, whatever “Save clip” saves."
-msgstr "Bỏ qua trò chơi, bất kể “Lưu clip” lưu gì."
-
-msgid "Shortcut for saving only the second screen"
-msgstr "Phím tắt để chỉ lưu màn hình thứ hai"
 
 msgid "Copy the second screen"
 msgstr "Sao chép màn hình thứ hai"
@@ -2385,12 +2340,6 @@ msgstr "Sao chép tệp ZIP"
 msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
 msgstr "Một tệp ZIP chứa mọi thứ trong danh sách bên dưới. Hãy gửi cho người đã đưa bạn chương trình này."
 
-msgid "Press"
-msgstr "Nhấn"
-
-msgid "Hold"
-msgstr "Giữ"
-
 msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
 msgstr "Mọi thứ hiện trong phần đã chọn đều được ghi, kể cả ứng dụng khác và thông báo. Chế độ ở trên quyết định khi nào ghi."
 
@@ -2402,18 +2351,6 @@ msgstr "AV1 (không khả dụng)"
 
 msgid "Quick settings over the game"
 msgstr "Cài đặt nhanh trên trò chơi"
-
-msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
-msgstr "Hiện trạng thái ghi hình và cài đặt clip ở các cạnh màn hình. Nhấn lại phím tắt đó hoặc Esc để đóng. Cho đến lúc đó, trò chơi không nhận bàn phím và chuột. Trò chơi ở chế độ toàn màn hình độc quyền có thể che chúng hoặc tự thu nhỏ: hãy dùng cửa sổ không viền."
-
-msgid "Shortcut for the quick settings over the game"
-msgstr "Phím tắt cho cài đặt nhanh trên trò chơi"
-
-msgid "Hold time"
-msgstr "Thời gian giữ"
-
-msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
-msgstr "Phím tắt đặt là “Giữ” chỉ hoạt động khi các phím được giữ đủ lâu như vậy. Nhấn ngắn hơn sẽ không có tác dụng."
 
 msgid "Ask before overwriting"
 msgstr "Hỏi trước khi ghi đè"
@@ -2429,9 +2366,6 @@ msgstr "MedalCraft giữ những phút chơi gần nhất của bạn trong bộ
 
 msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
 msgstr "Hãy giữ phím tắt này trong trò chơi ngay sau một khoảnh khắc hay. Nhấp vào ô để đổi phím."
-
-msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
-msgstr "Hãy giữ phím tắt này trong trò chơi ngay sau một khoảnh khắc hay. Hệ thống đã gán các phím; bạn có thể đổi trong Cài đặt → Phím tắt và thời lượng."
 
 msgid "Now hold {} or press “Save clip”."
 msgstr "Bây giờ hãy giữ {} hoặc nhấn “Lưu clip”."

@@ -1,12 +1,126 @@
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Form } from "state.slint";
-import { Txt, IconBtn, Seg, Slide, Field, Note } from "widgets.slint";
+import { Txt, IconBtn, Seg, Slide, Field, Note, Dropdown, MenuItem } from "widgets.slint";
+
+// A length for one thing among others: a shortcut, or whatever else saves clips.
+export component LengthDrop inherits Rectangle {
+    in property <string> title: @tr("Clip length");
+    in property <int> seconds;
+    in property <bool> enabled: true;
+    callback chosen(int);
+    width: 118 * T.pt;
+    height: 36 * T.u;
+
+    pure function name(s: int) -> string {
+        s >= 60 && mod(s, 60) == 0 ? floor(s / 60) + " " + @tr("min")
+            : s < 60 ? s + " " + @tr("s")
+            : floor(s / 60) + " " + @tr("min") + " " + mod(s, 60) + " " + @tr("s")
+    }
+    pure function item(s: int) -> MenuItem {
+        { id: s, text: root.name(s), checked: s == root.seconds, danger: false }
+    }
+    property <MenuItem> other: { id: "own", text: @tr("length" => "Custom…"), checked: false, danger: false };
+    property <bool> usual: seconds == 15 || seconds == 30 || seconds == 60 || seconds == 120
+        || seconds == 180 || seconds == 300 || seconds == 600 || seconds == 1200;
+
+    Dropdown {
+        width: 100%;
+        framed: true;
+        enabled: root.enabled;
+        menu-width: 150 * T.pt;
+        text: root.name(root.seconds);
+        label: root.title + ": " + self.text;
+        items: root.usual ? [item(15), item(30), item(60), item(120), item(180), item(300), item(600), item(1200), other]
+            : [item(root.seconds), item(15), item(30), item(60), item(120), item(180), item(300), item(600), item(1200), other];
+        picked(id) => {
+            if (id == "own") {
+                root.writing = true;
+            } else {
+                root.chosen(id.to-float());
+            }
+        }
+    }
+    // The menu gives the focus back when it closes, so the fields open after that.
+    property <bool> writing;
+    changed writing => {
+        if (self.writing) {
+            self.writing = false;
+            own.show();
+        }
+    }
+    own := PopupWindow {
+        y: root.height + 6px;
+        width: 236 * T.pt;
+        height: 36 * T.u + 20px;
+        close-policy: close-on-click-outside;
+        box := Rectangle {
+            background: T.card;
+            border-width: 1px;
+            border-color: T.line2;
+            border-radius: T.r10;
+            property <int> written: (minutes.text == "" ? 0 : minutes.text.to-float()) * 60 + (rest.text == "" ? 0 : rest.text.to-float());
+            // As `length::is_allowed`
+            property <bool> good: (minutes.text == "" || minutes.text.is-float()) && (rest.text == "" || rest.text.is-float())
+                && self.written >= 1 && self.written <= 3600;
+            function take() {
+                if (self.good) {
+                    root.chosen(self.written);
+                    own.close();
+                }
+            }
+            HorizontalLayout {
+                padding: 10px;
+                spacing: 6px;
+                minutes := Field {
+                    horizontal-stretch: 1;
+                    min-width: 40px;
+                    label: root.title + ", " + @tr("Minutes");
+                    text: floor(root.seconds / 60);
+                    init => {
+                        self.focus();
+                        self.select-all();
+                    }
+                    accepted => { box.take(); }
+                    escaped => { own.close(); }
+                }
+                Txt {
+                    text: @tr("min");
+                    color: T.tx2;
+                }
+                rest := Field {
+                    horizontal-stretch: 1;
+                    min-width: 40px;
+                    label: root.title + ", " + @tr("Seconds");
+                    text: mod(root.seconds, 60);
+                    changed focused => {
+                        if (self.focused) {
+                            self.select-all();
+                        }
+                    }
+                    accepted => { box.take(); }
+                    escaped => { own.close(); }
+                }
+                Txt {
+                    text: @tr("s");
+                    color: T.tx2;
+                }
+                IconBtn {
+                    icon: Icons.check;
+                    label: @tr("Use this length");
+                    enabled: box.good;
+                    clicked => { box.take(); }
+                }
+            }
+        }
+    }
+}
 
 // How much of the game one clip has. The two fields are the answer; the offered lengths, the
 // slider and its buttons only write into them. Every place with this choice is this component.
 export component LengthPicker inherits VerticalLayout {
-    property <string> key: Form.keys-by == "application" ? Form.hotkey : Form.clip-key;
+    // The main shortcut of a clip
+    property <string> key: Form.keys-by == "application" ? Form.hotkeys[0].keys : Form.hotkeys[0].assigned;
     padding-top: 12px;
     padding-bottom: 12px;
     spacing: 12px;
@@ -81,7 +195,7 @@ export component LengthPicker inherits VerticalLayout {
     if Form.clip-error == "": VerticalLayout {
         spacing: 3px;
         Txt {
-            text: root.key == "" ? @tr("“Save clip” will save the last {}.", Form.clip-text) : Form.clip-hold == 1 && Form.keys-by != "nobody" ? @tr("Holding {0} will save the last {1}.", root.key, Form.clip-text) : @tr("{0} will save the last {1}.", root.key, Form.clip-text);
+            text: root.key == "" ? @tr("“Save clip” will save the last {}.", Form.clip-text) : Form.hotkeys[0].hold && Form.keys-by != "nobody" ? @tr("Holding {0} will save the last {1}.", root.key, Form.clip-text) : @tr("{0} will save the last {1}.", root.key, Form.clip-text);
             font-weight: 600;
             wrap: word-wrap;
         }

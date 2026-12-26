@@ -1,12 +1,6 @@
 //! Clips saved with the voice: the download, the phrases and the test of the microphone in the
 //! settings. Everything here is saved at once, without the bar for saving the form.
-use super::{
-    Form, Gui, MainWindow, MenuItem, Voice, VoicePhrase,
-    lang::tr,
-    length, model, post,
-    text::{self, length as length_text},
-    with,
-};
+use super::{Form, Gui, MainWindow, Voice, VoicePhrase, lang::tr, length, model, post, text, with};
 use medalcraft_core::{
     Error,
     config::VoiceSettings,
@@ -25,8 +19,6 @@ use std::{
 };
 use tokio_util::sync::CancellationToken;
 
-/// Offered lengths of the clip of a phrase, in seconds.
-const LENGTHS: [u32; 8] = [15, 30, 60, 120, 180, 300, 600, 1200];
 /// Bars of the meter: the last seconds of the sound.
 const BARS: usize = 70;
 /// How long a phrase that was heard is shown.
@@ -72,15 +64,6 @@ fn rows(
     unknown: &Unknown,
 ) -> ModelRc<VoicePhrase> {
     let row = |p: &Phrase| {
-        let own = (!LENGTHS.contains(&p.seconds)).then_some(p.seconds);
-        let mut lengths: Vec<u32> = LENGTHS.into_iter().chain(own).collect();
-        lengths.sort_unstable();
-        let entry = |seconds: u32| MenuItem {
-            id: seconds.to_string().into(),
-            text: length_text(seconds).into(),
-            checked: seconds == p.seconds,
-            danger: false,
-        };
         let unknown = unknown.get(&p.text).filter(|words| !words.is_empty());
         let warning = unknown.map(|words| {
             tr!(
@@ -90,8 +73,7 @@ fn rows(
         });
         VoicePhrase {
             text: p.text.as_str().into(),
-            seconds: length_text(p.seconds).into(),
-            lengths: model(lengths.into_iter().map(entry).collect()),
+            seconds: i32::try_from(p.seconds).unwrap_or(i32::MAX),
             warning: warning.unwrap_or_default().into(),
         }
     };
@@ -393,7 +375,7 @@ pub fn connect(ui: &MainWindow) {
     v.on_add(|| with(Gui::add_phrase));
     v.on_write(move |i, text| with(|g| g.write_phrase(place(i), &text)));
     v.on_pick_length(move |i, seconds| {
-        if let Ok(seconds) = seconds.parse() {
+        if let Ok(seconds) = u32::try_from(seconds) {
             with(|g| g.pick_phrase_length(place(i), seconds));
         }
     });

@@ -12,6 +12,7 @@ import { LookSection } from "look.slint";
 import { ReportSection, ReportPreview } from "report.slint";
 import { LengthPicker } from "length.slint";
 import { VoiceCard } from "voice.slint";
+import { HotkeySection } from "hotkeys.slint";
 
 // A size from a list, or one written by hand when the last entry is chosen.
 component SizeSelect inherits VerticalLayout {
@@ -32,134 +33,6 @@ component SizeSelect inherits VerticalLayout {
         text <=> root.own;
         edited => { Form.changed(); }
         escaped => { App.release-focus(); }
-    }
-}
-
-export component HotkeyBox inherits Rectangle {
-    in property <string> label;
-    in-out property <string> value;
-    in property <bool> optional;
-    property <bool> listening;
-    width: 260 * T.pt;
-    height: 40 * T.u;
-    border-radius: T.r;
-    border-width: keys.has-focus ? 2px : 1px;
-    border-color: keys.has-focus ? T.focus : T.line2;
-    background: T.up;
-    Txt {
-        width: 100%;
-        height: 100%;
-        horizontal-alignment: center;
-        text: root.listening ? @tr("Press a shortcut, Esc cancels") : root.value == "" ? @tr("No shortcut") : root.value;
-        color: root.listening ? T.pri-tx : root.value == "" ? T.tx3 : T.tx;
-        font-weight: 600;
-    }
-    keys := FocusScope {
-        accessible-role: button;
-        accessible-label: root.listening ? @tr("Press a shortcut, Esc cancels") : root.label + ": " + (root.value == "" ? @tr("No shortcut") : root.value);
-        accessible-action-default => {
-            self.focus();
-            root.listening = true;
-        }
-        changed has-focus => {
-            if (!self.has-focus) {
-                root.listening = false;
-            }
-        }
-        key-pressed(e) => {
-            if (!root.listening) {
-                if (e.text == " " || e.text == Key.Return) {
-                    root.listening = true;
-                    return accept;
-                }
-                return reject;
-            }
-            if (e.text == Key.Escape) {
-                root.listening = false;
-                return accept;
-            }
-            if (e.text == Key.Tab || e.text == Key.Backtab) {
-                return reject;
-            }
-            root.take(Form.chord(e.text, e.modifiers.control, e.modifiers.alt, e.modifiers.shift, e.modifiers.meta));
-            return accept;
-        }
-    }
-    function take(chord: string) {
-        if (chord != "") {
-            root.value = chord;
-            Form.changed();
-            root.listening = false;
-        }
-    }
-    TouchArea {
-        mouse-cursor: pointer;
-        clicked => {
-            keys.focus();
-            root.listening = true;
-        }
-    }
-    if root.optional && root.value != "" && !root.listening: IconBtn {
-        x: parent.width - self.width - 4px;
-        y: 4 * T.u;
-        size: 32 * T.u;
-        icon-size: 15px;
-        icon: Icons.x;
-        tip: @tr("Remove the shortcut");
-        clicked => {
-            keys.focus();
-            root.value = "";
-            Form.changed();
-        }
-    }
-}
-
-// Keys of the application, keys that the desktop chose, or a command for keys of the desktop.
-export component Keys inherits VerticalLayout {
-    in property <string> label;
-    in-out property <string> value;
-    in property <bool> optional;
-    in property <string> assigned;
-    in property <string> command;
-    // Offers to hold the keys instead of pressing them.
-    in property <bool> can-hold;
-    in-out property <int> hold;
-    width: 260 * T.pt;
-    spacing: 6px;
-    if Form.keys-by == "application": HotkeyBox {
-        label: root.label;
-        optional: root.optional;
-        value <=> root.value;
-    }
-    if Form.keys-by == "desktop" || Form.keys-by == "asked": Rectangle {
-        height: 40 * T.u;
-        border-radius: T.r;
-        background: T.up;
-        accessible-role: text;
-        accessible-label: root.label + ": " + (root.assigned == "" ? @tr("No shortcut") : root.assigned);
-        Txt {
-            width: 100%;
-            height: 100%;
-            horizontal-alignment: center;
-            text: root.assigned == "" ? @tr("No shortcut") : root.assigned;
-            color: root.assigned == "" ? T.tx3 : T.tx;
-            font-weight: 600;
-            overflow: elide;
-        }
-    }
-    if root.can-hold && (Form.keys-by == "application" ? root.value != "" : Form.keys-by == "desktop" && root.assigned != ""): Seg {
-        title: root.label;
-        model: [@tr("Press"), @tr("Hold")];
-        index <=> root.hold;
-        picked => { Form.changed(); }
-    }
-    if Form.keys-by == "nobody": HorizontalLayout {
-        height: 40 * T.u;
-        alignment: end;
-        Btn {
-            text: @tr("Copy the command");
-            clicked => { Form.copy-text(root.command); }
-        }
     }
 }
 
@@ -333,7 +206,7 @@ export component SettingsPanel inherits Rectangle {
                     { id: "second", text: @tr("Second screen"), icon: Icons.monitor },
                     { id: "games", text: @tr("Games"), icon: Icons.gamepad-2 },
                     { id: "audio", text: @tr("Audio"), icon: Icons.mic },
-                    { id: "keys", text: @tr("Shortcuts and length"), icon: Icons.keyboard },
+                    { id: "keys", text: @tr("Shortcuts"), icon: Icons.keyboard },
                     { id: "storage", text: @tr("Storage"), icon: Icons.hard-drive },
                 ]: SectionItem {
                     text: s.text;
@@ -405,7 +278,7 @@ export component SettingsView inherits Rectangle {
             padding-bottom: 36px;
             alignment: start;
             Txt {
-                text: Form.section == "record" ? @tr("Recording") : Form.section == "second" ? @tr("Second screen") : Form.section == "games" ? @tr("Games") : Form.section == "audio" ? @tr("Audio") : Form.section == "keys" ? @tr("Shortcuts and length") : Form.section == "storage" ? @tr("Storage") : Form.section == "drive" ? "Google Drive" : Form.section == "account" ? @tr("Community") : Form.section == "look" ? @tr("Appearance") : Form.section == "app" ? @tr("App") : Form.section == "help" ? @tr("Report a problem") : @tr("Diagnostics");
+                text: Form.section == "record" ? @tr("Recording") : Form.section == "second" ? @tr("Second screen") : Form.section == "games" ? @tr("Games") : Form.section == "audio" ? @tr("Audio") : Form.section == "keys" ? @tr("Shortcuts") : Form.section == "storage" ? @tr("Storage") : Form.section == "drive" ? "Google Drive" : Form.section == "account" ? @tr("Community") : Form.section == "look" ? @tr("Appearance") : Form.section == "app" ? @tr("App") : Form.section == "help" ? @tr("Report a problem") : @tr("Diagnostics");
                 font-size: 22 * T.pt;
                 font-weight: 600;
                 height: 36 * T.u;
@@ -797,145 +670,7 @@ export component SettingsView inherits Rectangle {
                 }
             }
             if Form.section == "keys": VerticalLayout {
-                if Form.keys-by == "application" && Form.keys-problem != "": HorizontalLayout {
-                    padding-top: 12px;
-                    padding-bottom: 12px;
-                    spacing: 10px;
-                    VerticalLayout {
-                        alignment: center;
-                        Icon {
-                            source: Icons.triangle-alert;
-                            size: 18px;
-                            color: T.warn;
-                        }
-                    }
-                    Txt {
-                        horizontal-stretch: 1;
-                        text: Form.keys-problem;
-                        color: T.warn;
-                        wrap: word-wrap;
-                    }
-                }
-                if Form.keys-by == "desktop": Row {
-                    title: @tr("The system chooses the keys");
-                    text: Form.keys-configurable ? @tr("This desktop assigns the shortcuts and remembers them. Change them in its window.") : @tr("This desktop assigns the shortcuts and remembers them. Change them in the keyboard shortcuts of the system settings.");
-                    if Form.keys-configurable: Btn {
-                        text: @tr("Change the shortcuts");
-                        clicked => { Form.configure-keys(); }
-                    }
-                }
-                if Form.keys-by == "asked": Row {
-                    title: @tr("The system asks about the shortcuts");
-                    text: @tr("Confirm them in its window. It may be hidden behind others.");
-                }
-                if Form.keys-by == "nobody": Row {
-                    title: @tr("Set the shortcuts in the system");
-                    text: @tr("This desktop gives no shortcuts to apps. Add a custom shortcut in its keyboard settings and paste the command. It works while MedalCraft is running.");
-                }
-                Row {
-                    title: @tr("Save clip");
-                    text: Form.keys-by == "nobody" ? Form.clip-command
-                        : Form.keys-by == "desktop" && Form.clip-key == "" ? @tr("The system assigned no keys, for example because something else uses them. Choose different ones.")
-                        : (Form.keys-by == "application" ? @tr("Works also while the game is in front. Click the box and press a new shortcut.") : @tr("Works also while the game is in front."));
-                    Keys {
-                        label: @tr("Shortcut for saving a clip");
-                        assigned: Form.clip-key;
-                        command: Form.clip-command;
-                        value <=> Form.hotkey;
-                        can-hold: true;
-                        hold <=> Form.clip-hold;
-                    }
-                }
-                if Form.second-used || Form.game-only-hotkey != "": Row {
-                    title: @tr("Save only the game");
-                    text: Form.keys-by == "nobody" ? Form.game-only-command : @tr("Leaves out the second screen, whatever “Save clip” saves.");
-                    Keys {
-                        label: @tr("Shortcut for saving only the game");
-                        optional: true;
-                        assigned: Form.game-only-key;
-                        command: Form.game-only-command;
-                        value <=> Form.game-only-hotkey;
-                        can-hold: true;
-                        hold <=> Form.game-only-hold;
-                    }
-                }
-                if Form.second-used || Form.second-only-hotkey != "": Row {
-                    title: @tr("Save only the second screen");
-                    text: Form.keys-by == "nobody" ? Form.second-only-command : @tr("Leaves out the game, whatever “Save clip” saves.");
-                    Keys {
-                        label: @tr("Shortcut for saving only the second screen");
-                        optional: true;
-                        assigned: Form.second-only-key;
-                        command: Form.second-only-command;
-                        value <=> Form.second-only-hotkey;
-                        can-hold: true;
-                        hold <=> Form.second-only-hold;
-                    }
-                }
-                Row {
-                    title: @tr("Long recording");
-                    text: Form.keys-by == "nobody" ? Form.recording-command : @tr("Starts and stops a recording with no length limit.");
-                    Keys {
-                        label: @tr("Shortcut for a long recording");
-                        optional: true;
-                        assigned: Form.recording-key;
-                        command: Form.recording-command;
-                        value <=> Form.recording-hotkey;
-                        can-hold: true;
-                        hold <=> Form.recording-hold;
-                    }
-                }
-                Row {
-                    title: @tr("Screenshot");
-                    text: Form.keys-by == "nobody" ? Form.screenshot-command : @tr("Saves a PNG picture in full resolution, also when nothing is being recorded.");
-                    Keys {
-                        label: @tr("Shortcut for a screenshot");
-                        optional: true;
-                        assigned: Form.screenshot-key;
-                        command: Form.screenshot-command;
-                        value <=> Form.screenshot-hotkey;
-                        can-hold: true;
-                        hold <=> Form.screenshot-hold;
-                    }
-                }
-                Row {
-                    title: @tr("Marker");
-                    text: Form.keys-by == "nobody" ? Form.mark-command : @tr("Marks a moment in a long recording. Later you can jump to it with one click.");
-                    Keys {
-                        label: @tr("Shortcut for a marker");
-                        optional: true;
-                        assigned: Form.mark-key;
-                        command: Form.mark-command;
-                        value <=> Form.mark-hotkey;
-                        can-hold: true;
-                        hold <=> Form.mark-hold;
-                    }
-                }
-                Row {
-                    title: @tr("Quick settings over the game");
-                    text: Form.keys-by == "nobody" ? Form.overlay-command : @tr("Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window.");
-                    Keys {
-                        label: @tr("Shortcut for the quick settings over the game");
-                        optional: true;
-                        assigned: Form.overlay-key;
-                        command: Form.overlay-command;
-                        value <=> Form.overlay-hotkey;
-                        can-hold: true;
-                        hold <=> Form.overlay-hold;
-                    }
-                }
-                if Form.keys-by != "nobody" && Form.clip-hold + Form.game-only-hold + Form.second-only-hold + Form.recording-hold + Form.screenshot-hold + Form.mark-hold + Form.overlay-hold > 0: Row {
-                    title: @tr("Hold time");
-                    text: @tr("A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing.");
-                    Select {
-                        title: @tr("Hold time");
-                        model: Form.hold-times;
-                        index <=> Form.hold-time;
-                        picked => { Form.changed(); }
-                    }
-                }
-                Head { text: @tr("Clip length"); }
-                LengthPicker { }
+                HotkeySection { space: page.width - 72px; }
                 VoiceCard { }
             }
             if Form.section == "storage": VerticalLayout {

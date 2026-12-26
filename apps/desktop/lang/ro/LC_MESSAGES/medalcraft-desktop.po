@@ -440,14 +440,8 @@ msgstr "Ecran complet"
 msgid "Copy file"
 msgstr "Copiază fișierul"
 
-msgid "Press a shortcut, Esc cancels"
-msgstr "Apasă o scurtătură, Esc anulează"
-
 msgid "No shortcut"
 msgstr "Fără scurtătură"
-
-msgid "Remove the shortcut"
-msgstr "Elimină scurtătura"
 
 msgid "Used disk space."
 msgstr "Spațiu folosit pe disc."
@@ -460,9 +454,6 @@ msgstr "Înregistrare"
 
 msgid "Games"
 msgstr "Jocuri"
-
-msgid "Shortcuts and length"
-msgstr "Scurtături și durată"
 
 msgid "Storage"
 msgstr "Stocare"
@@ -646,35 +637,14 @@ msgstr "Ascultă"
 msgid "Save clip"
 msgstr "Salvează clipul"
 
-msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
-msgstr "Sistemul nu a atribuit nicio tastă, de exemplu pentru că altceva le folosește. Alege altele."
-
-msgid "Works also while the game is in front. Click the box and press a new shortcut."
-msgstr "Funcționează și când jocul este în prim-plan. Dă clic pe câmp și apasă o scurtătură nouă."
-
 msgid "Shortcut for saving a clip"
 msgstr "Scurtătură pentru salvarea unui clip"
 
 msgid "Starts and stops a recording with no length limit."
 msgstr "Pornește și oprește o înregistrare fără limită de durată."
 
-msgid "Shortcut for a long recording"
-msgstr "Scurtătură pentru o înregistrare lungă"
-
-msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
-msgstr "Salvează o imagine PNG la rezoluție completă, chiar și când nu se înregistrează nimic."
-
-msgid "Shortcut for a screenshot"
-msgstr "Scurtătură pentru o captură de ecran"
-
 msgid "Marker"
 msgstr "Marcaj"
-
-msgid "Marks a moment in a long recording. Later you can jump to it with one click."
-msgstr "Marchează un moment într-o înregistrare lungă. Mai târziu ajungi la el cu un clic."
-
-msgid "Shortcut for a marker"
-msgstr "Scurtătură pentru un marcaj"
 
 msgid "Keep in memory"
 msgstr "Păstrează în memorie"
@@ -1434,9 +1404,6 @@ msgstr "Salvare"
 msgid "“Save clip” saves"
 msgstr "„Salvează clipul” salvează"
 
-msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
-msgstr "Scurtăturile doar pentru joc și doar pentru al doilea ecran sunt în „Scurtături și durată”."
-
 msgctxt "save"
 msgid "Both"
 msgstr "Ambele"
@@ -1482,20 +1449,8 @@ msgstr "Folosește această parte"
 msgid "Save only the game"
 msgstr "Salvează doar jocul"
 
-msgid "Leaves out the second screen, whatever “Save clip” saves."
-msgstr "Lasă deoparte al doilea ecran, orice ar salva „Salvează clipul”."
-
-msgid "Shortcut for saving only the game"
-msgstr "Scurtătură pentru salvarea doar a jocului"
-
 msgid "Save only the second screen"
 msgstr "Salvează doar al doilea ecran"
-
-msgid "Leaves out the game, whatever “Save clip” saves."
-msgstr "Lasă deoparte jocul, orice ar salva „Salvează clipul”."
-
-msgid "Shortcut for saving only the second screen"
-msgstr "Scurtătură pentru salvarea doar a celui de-al doilea ecran"
 
 msgid "Copy the second screen"
 msgstr "Copiază al doilea ecran"
@@ -2395,12 +2350,6 @@ msgstr "Copiază fișierul ZIP"
 msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
 msgstr "Un singur fișier ZIP cu tot ce este în lista de mai jos. Trimite-l persoanei de la care ai programul."
 
-msgid "Press"
-msgstr "Apasă"
-
-msgid "Hold"
-msgstr "Ține apăsat"
-
 msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
 msgstr "Se înregistrează tot ce se vede în partea aleasă, inclusiv alte aplicații și notificări. Modul de mai sus decide când."
 
@@ -2412,18 +2361,6 @@ msgstr "AV1 (indisponibil)"
 
 msgid "Quick settings over the game"
 msgstr "Setări rapide peste joc"
-
-msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
-msgstr "Arată starea înregistrării și setările clipului la marginile ecranului. Aceeași scurtătură sau Esc le închide. Până atunci jocul nu primește tastatura și mouse-ul. Un joc pe ecran complet exclusiv le poate acoperi sau se poate minimiza: folosește o fereastră fără margini."
-
-msgid "Shortcut for the quick settings over the game"
-msgstr "Scurtătura pentru setările rapide peste joc"
-
-msgid "Hold time"
-msgstr "Timp de apăsare"
-
-msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
-msgstr "O scurtătură cu „Ține apăsat” funcționează abia după ce tastele ei stau apăsate atât timp. O apăsare mai scurtă nu face nimic."
 
 msgid "Ask before overwriting"
 msgstr "Întreabă înainte de suprascriere"
@@ -2439,9 +2376,6 @@ msgstr "MedalCraft păstrează în memorie ultimele minute din joc și salvează
 
 msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
 msgstr "Ține apăsată această scurtătură în joc imediat după un moment bun. Dă clic pe câmp ca să o schimbi."
-
-msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
-msgstr "Ține apăsată această scurtătură în joc imediat după un moment bun. Tastele au fost atribuite de sistem; le poți schimba în Setări → Scurtături și durată."
 
 msgid "Now hold {} or press “Save clip”."
 msgstr "Acum ține apăsat {} sau apasă „Salvează clipul”."

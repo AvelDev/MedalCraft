@@ -46,21 +46,12 @@ pub const RELEASES: &[Release] = &[
                     "Voice clipping: say “Medal clip that” to save a clip. It works on your computer and is off by default."
                 ),
             ),
-            at(
-                "look",
-                text_id!(
-                    "A turquoise palette and accent color."
-                ),
-            ),
+            at("look", text_id!("A turquoise palette and accent color.")),
         ],
-        changed: &[
-            at(
-                "keys",
-                text_id!(
-                    "The shortcuts have a new, simpler page."
-                ),
-            ),
-        ],
+        changed: &[at(
+            "keys",
+            text_id!("The shortcuts have a new, simpler page."),
+        )],
         fixed: &[
             at(
                 "second",
@@ -70,19 +61,10 @@ pub const RELEASES: &[Release] = &[
             ),
             at(
                 "audio",
-                text_id!(
-                    "Separate audio tracks for programs also work on Windows 10."
-                ),
+                text_id!("Separate audio tracks for programs also work on Windows 10."),
             ),
         ],
-        thanks: &[
-            at(
-                "",
-                text_id!(
-                    "Thank you to willowowy for the feedback."
-                ),
-            ),
-        ],
+        thanks: &[at("", text_id!("Thank you to willowowy for the feedback."))],
     },
     Release {
         out: Some(("0.1.0-alpha.6", (2026, 12, 26))),

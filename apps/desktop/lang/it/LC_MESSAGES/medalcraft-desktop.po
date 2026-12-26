@@ -440,14 +440,8 @@ msgstr "Schermo intero"
 msgid "Copy file"
 msgstr "Copia file"
 
-msgid "Press a shortcut, Esc cancels"
-msgstr "Premi una scorciatoia, Esc annulla"
-
 msgid "No shortcut"
 msgstr "Nessuna scorciatoia"
-
-msgid "Remove the shortcut"
-msgstr "Rimuovi la scorciatoia"
 
 msgid "Used disk space."
 msgstr "Spazio usato sul disco."
@@ -460,9 +454,6 @@ msgstr "Registrazione"
 
 msgid "Games"
 msgstr "Giochi"
-
-msgid "Shortcuts and length"
-msgstr "Scorciatoie e durata"
 
 msgid "Storage"
 msgstr "Archiviazione"
@@ -646,35 +637,14 @@ msgstr "Ascolta"
 msgid "Save clip"
 msgstr "Salva clip"
 
-msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
-msgstr "Il sistema non ha assegnato alcun tasto, ad esempio perché è già usato altrove. Scegline altri."
-
-msgid "Works also while the game is in front. Click the box and press a new shortcut."
-msgstr "Funziona anche quando il gioco è in primo piano. Fai clic sul campo e premi una nuova scorciatoia."
-
 msgid "Shortcut for saving a clip"
 msgstr "Scorciatoia per salvare una clip"
 
 msgid "Starts and stops a recording with no length limit."
 msgstr "Avvia e termina una registrazione senza limiti di durata."
 
-msgid "Shortcut for a long recording"
-msgstr "Scorciatoia per una registrazione lunga"
-
-msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
-msgstr "Salva un’immagine PNG a piena risoluzione, anche quando non si registra nulla."
-
-msgid "Shortcut for a screenshot"
-msgstr "Scorciatoia per uno screenshot"
-
 msgid "Marker"
 msgstr "Marcatore"
-
-msgid "Marks a moment in a long recording. Later you can jump to it with one click."
-msgstr "Segna un momento in una registrazione lunga. In seguito potrai raggiungerlo con un clic."
-
-msgid "Shortcut for a marker"
-msgstr "Scorciatoia per un marcatore"
 
 msgid "Keep in memory"
 msgstr "Tieni in memoria"
@@ -1429,9 +1399,6 @@ msgstr "Salvataggio"
 msgid "“Save clip” saves"
 msgstr "“Salva clip” salva"
 
-msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
-msgstr "Le scorciatoie per il solo gioco e il solo secondo schermo sono in “Scorciatoie e durata”."
-
 msgctxt "save"
 msgid "Both"
 msgstr "Entrambi"
@@ -1477,20 +1444,8 @@ msgstr "Usa questa parte"
 msgid "Save only the game"
 msgstr "Salva solo il gioco"
 
-msgid "Leaves out the second screen, whatever “Save clip” saves."
-msgstr "Esclude il secondo schermo, qualunque cosa salvi “Salva clip”."
-
-msgid "Shortcut for saving only the game"
-msgstr "Scorciatoia per salvare solo il gioco"
-
 msgid "Save only the second screen"
 msgstr "Salva solo il secondo schermo"
-
-msgid "Leaves out the game, whatever “Save clip” saves."
-msgstr "Esclude il gioco, qualunque cosa salvi “Salva clip”."
-
-msgid "Shortcut for saving only the second screen"
-msgstr "Scorciatoia per salvare solo il secondo schermo"
 
 msgid "Copy the second screen"
 msgstr "Copia il secondo schermo"
@@ -2390,12 +2345,6 @@ msgstr "Copia il file ZIP"
 msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
 msgstr "Un solo file ZIP con tutto ciò che è nell’elenco qui sotto. Invialo alla persona che ti ha dato il programma."
 
-msgid "Press"
-msgstr "Premi"
-
-msgid "Hold"
-msgstr "Tieni premuto"
-
 msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
 msgstr "Viene registrato tutto ciò che è visibile nella parte scelta, comprese altre app e notifiche. La modalità qui sopra decide quando."
 
@@ -2407,18 +2356,6 @@ msgstr "AV1 (non disponibile)"
 
 msgid "Quick settings over the game"
 msgstr "Impostazioni rapide sopra il gioco"
-
-msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
-msgstr "Mostra lo stato della registrazione e le impostazioni della clip ai bordi dello schermo. La stessa scorciatoia o Esc le chiude. Fino ad allora il gioco non riceve tastiera e mouse. Un gioco a schermo intero esclusivo può coprirle o ridursi a icona: usa una finestra senza bordi."
-
-msgid "Shortcut for the quick settings over the game"
-msgstr "Scorciatoia per le impostazioni rapide sopra il gioco"
-
-msgid "Hold time"
-msgstr "Durata della pressione"
-
-msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
-msgstr "Una scorciatoia impostata su “Tieni premuto” funziona quando i suoi tasti restano premuti per questo tempo. Una pressione più breve non fa nulla."
 
 msgid "Ask before overwriting"
 msgstr "Chiedi prima di sovrascrivere"
@@ -2434,9 +2371,6 @@ msgstr "MedalCraft tiene in memoria gli ultimi minuti di gioco e salva una clip 
 
 msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
 msgstr "Tieni premuta questa scorciatoia nel gioco subito dopo un bel momento. Fai clic sul campo per cambiarla."
-
-msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
-msgstr "Tieni premuta questa scorciatoia nel gioco subito dopo un bel momento. I tasti li ha assegnati il sistema; puoi cambiarli in Impostazioni → Scorciatoie e durata."
 
 msgid "Now hold {} or press “Save clip”."
 msgstr "Ora tieni premuto {} oppure premi “Salva clip”."

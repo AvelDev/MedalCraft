@@ -240,6 +240,8 @@ Panel: Nagrywanie     │ Nagrywanie
 
 **Stany:** zmiany niezapisane, zapisane, nasłuchiwanie skrótu, konflikt skrótów, brak skrótu, uszkodzony plik konfiguracji. Pod długością klipu widać, ile pamięci zajmą ostatnie chwile; żółty tekst ostrzega, że to dużo jak na ten komputer. Zły wpis długości jest wyjaśniony od razu pod polami i nie da się go zapisać.
 
+**Skróty:** karta z wierszem na każdą akcję: pole klawiszy, długość (tylko klip), „Naciśnięcie” albo „Przytrzymanie” i menu z wyczyszczeniem lub usunięciem. „Dodaj skrót” dokłada kolejny wiersz tej samej akcji.
+
 Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te funkcje dzisiaj.
 
 ## Stan w aplikacji
@@ -269,7 +271,7 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Znajomi | Działa z serwerem społeczności: zaproszenia po nicku, lista, blokady, status i nazwa gry (domyślnie wyłączone). Bez wiadomości, aktywności i ostatniego klipu |
 | Zgłoś problem | Działa: Ustawienia → Zgłoś problem, przycisk w komunikacie o błędzie i jedna propozycja po awarii. Opis, lista plików, podgląd całej treści, „Zapisz ZIP…” z wyborem miejsca, „Pokaż w folderze”, „Kopiuj” |
 | Zapis w edytorze | Działa: jeden przycisk z wyborem „Zapisz jako nowy klip” albo „Nadpisz oryginał”, zapamiętanym. Przed nadpisaniem pytanie (można wyłączyć), stara wersja w koszu |
-| Długość klipu | Działa: Ustawienia → Nagrywanie oraz Skróty i długość, ten sam wybór: gotowe długości, suwak z − i +, minuty i sekundy; „Trzymaj w pamięci” w Zaawansowanych |
+| Długość klipu | Działa: Ustawienia → Nagrywanie: gotowe długości, suwak z − i +, minuty i sekundy; „Trzymaj w pamięci” w Zaawansowanych |
 | Główna, profil | Podgląd z przykładowymi danymi; potrzebny osobny serwer |
 | Ikony gier | Działa: ikona i nazwa gry w filtrze, na kartach i liście, przy klipie, w pasku nagrywania, w Ustawienia → Gry, Drugi ekran i Magazyn oraz przy dźwięku gry. Bez ikony kafelek z literą; klip bez gry ma symbol monitora |
 | Limit dysku i sprzątanie | Działa: Ustawienia → Magazyn, domyślnie bez limitu i bez usuwania |

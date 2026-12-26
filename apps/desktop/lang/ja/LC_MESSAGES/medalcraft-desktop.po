@@ -440,14 +440,8 @@ msgstr "全画面表示"
 msgid "Copy file"
 msgstr "ファイルをコピー"
 
-msgid "Press a shortcut, Esc cancels"
-msgstr "ショートカットを押してください。Esc で取り消し"
-
 msgid "No shortcut"
 msgstr "ショートカットなし"
-
-msgid "Remove the shortcut"
-msgstr "ショートカットを削除"
 
 msgid "Used disk space."
 msgstr "使用中のディスク容量です。"
@@ -460,9 +454,6 @@ msgstr "録画"
 
 msgid "Games"
 msgstr "ゲーム"
-
-msgid "Shortcuts and length"
-msgstr "キーと長さ"
 
 msgid "Storage"
 msgstr "ストレージ"
@@ -646,35 +637,14 @@ msgstr "聞く"
 msgid "Save clip"
 msgstr "クリップを保存"
 
-msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
-msgstr "ほかの機能が使っているなどの理由で、システムがキーを割り当てませんでした。別のキーを選んでください。"
-
-msgid "Works also while the game is in front. Click the box and press a new shortcut."
-msgstr "ゲームが前面にあるときも使えます。欄をクリックして新しいショートカットを押してください。"
-
 msgid "Shortcut for saving a clip"
 msgstr "クリップを保存するショートカット"
 
 msgid "Starts and stops a recording with no length limit."
 msgstr "長さの制限なしで録画を開始、停止します。"
 
-msgid "Shortcut for a long recording"
-msgstr "長時間録画のショートカット"
-
-msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
-msgstr "録画していないときでも、フル解像度の PNG 画像を保存します。"
-
-msgid "Shortcut for a screenshot"
-msgstr "スクリーンショットのショートカット"
-
 msgid "Marker"
 msgstr "マーカー"
-
-msgid "Marks a moment in a long recording. Later you can jump to it with one click."
-msgstr "長時間録画の場面に印を付けます。あとでクリック 1 回でその場面に移動できます。"
-
-msgid "Shortcut for a marker"
-msgstr "マーカーのショートカット"
 
 msgid "Keep in memory"
 msgstr "メモリに保持する長さ"
@@ -1424,9 +1394,6 @@ msgstr "保存"
 msgid "“Save clip” saves"
 msgstr "「クリップを保存」で保存するもの"
 
-msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
-msgstr "ゲームだけ、2 つ目の画面だけを保存するショートカットは「キーと長さ」にあります。"
-
 msgctxt "save"
 msgid "Both"
 msgstr "両方"
@@ -1472,20 +1439,8 @@ msgstr "この範囲を使う"
 msgid "Save only the game"
 msgstr "ゲームだけを保存"
 
-msgid "Leaves out the second screen, whatever “Save clip” saves."
-msgstr "「クリップを保存」の設定に関係なく、2 つ目の画面を含めません。"
-
-msgid "Shortcut for saving only the game"
-msgstr "ゲームだけを保存するショートカット"
-
 msgid "Save only the second screen"
 msgstr "2 つ目の画面だけを保存"
-
-msgid "Leaves out the game, whatever “Save clip” saves."
-msgstr "「クリップを保存」の設定に関係なく、ゲームを含めません。"
-
-msgid "Shortcut for saving only the second screen"
-msgstr "2 つ目の画面だけを保存するショートカット"
 
 msgid "Copy the second screen"
 msgstr "2 つ目の画面をコピー"
@@ -2385,12 +2340,6 @@ msgstr "ZIP ファイルをコピー"
 msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
 msgstr "下の一覧の内容をすべて含む 1 つの ZIP ファイルです。このアプリをくれた人に送ってください。"
 
-msgid "Press"
-msgstr "押す"
-
-msgid "Hold"
-msgstr "長押し"
-
 msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
 msgstr "選んだ範囲に見えるものは、ほかのアプリや通知も含めてすべて録画されます。いつ録画するかは上のモードで決まります。"
 
@@ -2402,18 +2351,6 @@ msgstr "AV1（利用できません）"
 
 msgid "Quick settings over the game"
 msgstr "ゲーム上のクイック設定"
-
-msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
-msgstr "録画の状態とクリップの設定を画面の端に表示します。同じショートカットか Esc で閉じます。それまでゲームはキーボードとマウスを受け取りません。排他的フルスクリーンのゲームでは隠れたり、ゲームが最小化されたりすることがあります。ボーダーレスウィンドウを使ってください。"
-
-msgid "Shortcut for the quick settings over the game"
-msgstr "ゲーム上のクイック設定のショートカット"
-
-msgid "Hold time"
-msgstr "長押しの時間"
-
-msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
-msgstr "「長押し」にしたショートカットは、キーをこの時間押し続けると働きます。それより短く押しても何も起きません。"
 
 msgid "Ask before overwriting"
 msgstr "上書きの前に確認"
@@ -2429,9 +2366,6 @@ msgstr "MedalCraft はプレイの直近の数分間をメモリに保持し、�
 
 msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
 msgstr "いい場面の直後に、ゲーム内でこのショートカットを長押ししてください。変更するには欄をクリックします。"
-
-msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
-msgstr "いい場面の直後に、ゲーム内でこのショートカットを長押ししてください。キーはシステムが割り当てました。設定 → キーと長さ で変更できます。"
 
 msgid "Now hold {} or press “Save clip”."
 msgstr "{} を長押しするか、「クリップを保存」を押してください。"

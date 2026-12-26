@@ -24,7 +24,8 @@ pub fn is_allowed(seconds: u32) -> bool {
 /// `new` may be used instead of `old`. What is in the settings already stays correct.
 pub fn check(new: &Settings, old: &Settings, memory: Option<u64>) -> Result<(), Refused> {
     let seconds = new.clips.clip_seconds;
-    if !is_allowed(seconds) && seconds != old.clips.clip_seconds {
+    let mut more = new.hotkeys.more.iter().filter_map(|h| h.seconds);
+    if !is_allowed(seconds) && seconds != old.clips.clip_seconds || more.any(|s| !is_allowed(s)) {
         return Err(Refused::Range);
     }
     if memory::is_too_much(new, old, memory) {
@@ -170,6 +171,19 @@ mod tests {
             }
             other => panic!("{other:?}"),
         }
+        // The clip of another hotkey takes the same memory.
+        let mut more = old.clone();
+        more.hotkeys.more.push(crate::config::HotkeyEntry {
+            action: crate::hotkey::HotkeyAction::SaveClip,
+            keys: "F9".into(),
+            hold: false,
+            seconds: Some(3600),
+        });
+        let small = check(&more, &old, Some(4 * GB));
+        assert!(matches!(small, Err(Refused::Memory { .. })));
+        assert_eq!(check(&more, &old, Some(64 * GB)), Ok(()));
+        more.hotkeys.more[0].seconds = Some(0);
+        assert_eq!(check(&more, &old, None), Err(Refused::Range));
         // A limit written by hand gives way.
         let mut limited = old.clone();
         limited.replay.max_bytes = 20 << 20;

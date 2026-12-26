@@ -104,6 +104,14 @@ export global SeasonTones {
     out property <[color]> night: [#ea7a1e, #8d5bd6];
 }
 
+// Signs of the actions in the list of shortcuts
+export global HotkeyTones {
+    out property <color> clip: T.light ? #6f8f00 : #c3e34c;
+    out property <color> recording: T.light ? #1f8f4e : #4ade80;
+    out property <color> mark: T.light ? #7c3aed : #a78bfa;
+    out property <color> screenshot: T.light ? #1f78c8 : #60b4f8;
+}
+
 // Tooltip of the hovered control; drawn once by the shell.
 export global Tip {
     in-out property <string> text;

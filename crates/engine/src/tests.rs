@@ -4,7 +4,9 @@ use async_trait::async_trait;
 use medalcraft_capture::{library::FsClipLibrary, replay::GopReplayBuffer};
 use medalcraft_core::{
     audio::{AudioPacket, AudioSource, AudioStream},
-    config::{DetectionSettings, Region, SecondChoice, SecondSource, TargetMode, Trigger},
+    config::{
+        DetectionSettings, HotkeyEntry, Region, SecondChoice, SecondSource, TargetMode, Trigger,
+    },
     detection::{Evidence, GameWindow, GraphicsApi, Runtime},
     library::{ClipKind, DiskSpace},
     media::{Clip, Codec, MuxOptions, ProcessIdentity, RecordingRequest, TrackId},
@@ -418,25 +420,22 @@ impl FrameGrabber for NoteGrabber {
 struct HotkeyControl {
     sender: Arc<Mutex<Option<mpsc::Sender<HotkeyEvent>>>>,
     registered: Arc<Mutex<Vec<String>>>,
+    chords: Arc<Mutex<Vec<Chord>>>,
 }
 struct FakeHotkeys(HotkeyControl);
 impl HotkeyService for FakeHotkeys {
     fn start(
         &mut self,
-        bindings: Vec<(Hotkey, HotkeyAction)>,
+        chords: Vec<Chord>,
         events: mpsc::Sender<HotkeyEvent>,
-    ) -> Result<Vec<(HotkeyAction, String)>> {
-        self.0
-            .registered
-            .lock()
-            .unwrap()
-            .extend(bindings.iter().map(|(h, _)| h.to_string()));
+    ) -> Result<Vec<(usize, String)>> {
+        let keys: Vec<String> = chords.iter().map(|c| c.keys.unwrap().to_string()).collect();
+        let taken = keys.iter().enumerate().filter(|(_, k)| *k == "Ctrl+F1");
+        let failed = taken.map(|(i, _)| (i, "taken".into())).collect();
+        self.0.registered.lock().unwrap().extend(keys);
+        *self.0.chords.lock().unwrap() = chords;
         *self.0.sender.lock().unwrap() = Some(events);
-        Ok(bindings
-            .iter()
-            .filter(|(h, _)| h.to_string() == "Ctrl+F1")
-            .map(|(_, a)| (*a, "taken".into()))
-            .collect())
+        Ok(failed)
     }
     fn stop(&mut self) {}
 }
@@ -952,10 +951,7 @@ async fn games_trigger_records_saves_and_stops() {
 
     // Global hotkey saves a clip labelled with the running game.
     let hotkey = h.hotkeys.sender.lock().unwrap().clone().unwrap();
-    hotkey
-        .send(HotkeyEvent::Pressed(HotkeyAction::SaveClip))
-        .await
-        .unwrap();
+    hotkey.send(HotkeyEvent::Pressed(0)).await.unwrap();
     let saved = next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved { .. })).await;
     let EngineEvent::ClipSaved { clip: record, .. } = saved else {
         unreachable!()
@@ -983,10 +979,7 @@ async fn games_trigger_records_saves_and_stops() {
 
     // Later the old video is gone and the hotkey says that nothing is recorded.
     wait_for(&h.handle, "empty buffer", |s| s.buffered.is_zero()).await;
-    hotkey
-        .send(HotkeyEvent::Pressed(HotkeyAction::SaveClip))
-        .await
-        .unwrap();
+    hotkey.send(HotkeyEvent::Pressed(0)).await.unwrap();
     let failed = next_event(&mut events, |e| {
         matches!(
             e,
@@ -1052,8 +1045,8 @@ async fn a_held_hotkey_saves_once_and_a_short_press_does_not() {
     })
     .await;
     let keys = || h.hotkeys.sender.lock().unwrap().clone().unwrap();
-    let down = HotkeyEvent::Pressed(HotkeyAction::SaveClip);
-    let up = HotkeyEvent::Released(HotkeyAction::SaveClip);
+    let down = HotkeyEvent::Pressed(0);
+    let up = HotkeyEvent::Released(0);
     let begun = |events: &mut broadcast::Receiver<EngineEvent>| {
         std::iter::from_fn(|| events.try_recv().ok())
             .filter(|e| matches!(e, EngineEvent::SaveStarted { .. } | EngineEvent::SaveBusy))
@@ -1789,7 +1782,76 @@ async fn recorded(events: &mut broadcast::Receiver<EngineEvent>) -> ClipRecord {
 
 async fn press(h: &Harness, action: HotkeyAction) {
     let sender = h.hotkeys.sender.lock().unwrap().clone().unwrap();
-    sender.send(HotkeyEvent::Pressed(action)).await.unwrap();
+    let place = {
+        let chords = h.hotkeys.chords.lock().unwrap();
+        let does = |c: &Chord| c.first().is_some_and(|s| s.action == action);
+        chords.iter().position(does)
+    };
+    match place {
+        Some(i) => sender.send(HotkeyEvent::Pressed(i)).await.unwrap(),
+        // Without keys, as from the command line.
+        None => h.handle.send(Command::Press(action)).await.unwrap(),
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn every_hotkey_saves_its_own_length() {
+    let mut settings = always();
+    settings.clips.clip_seconds = 1;
+    settings.hotkeys.hold_ms = 300;
+    let more = |keys: &str, hold, seconds| HotkeyEntry {
+        action: HotkeyAction::SaveClip,
+        keys: keys.into(),
+        hold,
+        seconds: Some(seconds),
+    };
+    settings.hotkeys.more = vec![more("F8", true, 3), more("F9", false, 2)];
+    let h = harness(settings);
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "buffer", |s| {
+        s.buffered > Duration::from_millis(3500)
+    })
+    .await;
+    // One chord for both jobs of F8.
+    assert_eq!(
+        h.hotkeys.registered.lock().unwrap().as_slice(),
+        ["F8", "Shift+F8", "Ctrl+F8", "F9"]
+    );
+    let keys = h.handle.status().keys;
+    let of = |k: &WorkingKey| (k.keys.clone(), k.held, k.shortcut.seconds);
+    assert_eq!(of(&keys[0]), ("F8".into(), false, None));
+    assert_eq!(of(&keys[1]), ("F8".into(), true, Some(3)));
+    let sender = h.hotkeys.sender.lock().unwrap().clone().unwrap();
+    for (place, held, wanted) in [(0, 50, 1), (0, 500, 3), (3, 50, 2)] {
+        sender.send(HotkeyEvent::Pressed(place)).await.unwrap();
+        tokio::time::sleep(Duration::from_millis(held)).await;
+        sender.send(HotkeyEvent::Released(place)).await.unwrap();
+        let started = |e: &EngineEvent| matches!(e, EngineEvent::SaveStarted { .. });
+        let e = next_event(&mut events, started).await;
+        let EngineEvent::SaveStarted { length, .. } = e else {
+            unreachable!()
+        };
+        // Up to the keyframe before it.
+        assert_eq!(length.as_millis().div_ceil(500) * 500 / 1000, wanted);
+        next_event(&mut events, |e| matches!(e, EngineEvent::ClipSaved { .. })).await;
+        // Never both jobs of one press.
+        tokio::time::sleep(Duration::from_millis(400)).await;
+        assert!(!std::iter::from_fn(|| events.try_recv().ok()).any(|e| started(&e)));
+    }
+    finish(h).await;
+}
+
+/// The first one has the keys, and the user hears about the other one.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn keys_set_twice_work_for_the_first_one() {
+    let mut settings = Settings::default();
+    settings.hotkeys.recording = "F8".into();
+    let h = harness(settings);
+    let s = wait_for(&h.handle, "hotkeys", |s| s.hotkey.is_some()).await;
+    let why = "hotkey F8 is set twice".to_owned();
+    assert_eq!(s.hotkey_problems, [(HotkeyAction::ToggleRecording, why)]);
+    assert!(s.key(HotkeyAction::ToggleRecording).is_none());
+    finish(h).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -2379,14 +2441,18 @@ async fn the_desktop_may_choose_other_keys_or_have_none() {
     settings.hotkeys.recording = "Shift+F8".into();
     let h = harness(settings);
     let s = wait_for(&h.handle, "hotkeys", |s| s.hotkey.is_some()).await;
-    assert_eq!(s.key(HotkeyAction::ToggleRecording), Some("Shift+F8"));
+    let recording = |s: &EngineStatus| {
+        let key = s.key(HotkeyAction::ToggleRecording);
+        key.map(|k| k.keys.clone())
+    };
+    assert_eq!(recording(&s).unwrap(), "Shift+F8");
     let sender = h.hotkeys.sender.lock().unwrap().clone().unwrap();
-    let keys = vec![(HotkeyAction::ToggleRecording, "Meta+R".into())];
+    let keys = vec![(1, "Meta+R".into())];
     let configurable = true;
     let event = HotkeyEvent::Assigned { configurable, keys };
     sender.send(event).await.unwrap();
     let s = wait_for(&h.handle, "other keys", |s| s.hotkey.is_none()).await;
-    assert_eq!(s.key(HotkeyAction::ToggleRecording), Some("Meta+R"));
+    assert_eq!(recording(&s).unwrap(), "Meta+R");
     assert_eq!(s.hotkeys_by, HotkeyOwner::Desktop { configurable });
     assert_eq!(s.hotkey_error, None);
     let event = HotkeyEvent::Unavailable("no portal".into());

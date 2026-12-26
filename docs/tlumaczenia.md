@@ -11,7 +11,7 @@ Jak dodać tekst albo język: [development.md](development.md#teksty-i-języki).
 - „MedalCraft”, „FFmpeg”, „GIF”, nazwy klawiszy i kodeków zostają bez zmian, także „Ctrl” po niemiecku i „Esc” po francusku: tak samo pokazuje je pole skrótu.
 - Parametry (`{}`, `{game}`) muszą być te same co w źródle, kolejność może być inna.
 - „Long recording” to nagranie włączane i wyłączane ręcznie, w odróżnieniu od klipu. „Crop” to kadr, a „Shorten” to skrócenie w czasie: to dwa różne słowa.
-- „Press” i „Hold” przy skrócie to naciśnięcie i przytrzymanie. Zdanie o skrócie ma dwie wersje; „Hold” musi brzmieć tak samo na przycisku i w cytacie.
+- „Tap” i „Long press” przy skrócie to naciśnięcie i przytrzymanie; słowa takie jak w Medal.tv.
 - „Quick settings over the game” to panel ze skrótu, a „Overlay” to krótkie komunikaty nad grą.
 - „Overwrite” to nadpisanie oryginału w edytorze; w języku bez dobrego czasownika może być „zastąp”.
 - „Buffer” na górnym pasku to długość, jaką program trzyma w pamięci. W ustawieniach nie ma tego słowa: jest „Keep in memory”.

@@ -65,8 +65,12 @@ obrazu, najwyżej 10 s (`saving.rs`). Klip, którego nie udało się zapisać, s
 `EngineEvent::SaveStarted` wychodzi zaraz po wycięciu klipu z bufora, zanim powstanie plik: wtedy gracz słyszy sygnał i widzi kartę.
 Pusty bufor i brak miejsca są sprawdzane wcześniej i dają od razu `SaveFailed`; takie samo żądanie w trakcie zapisu daje `SaveBusy`.
 `ClipSaved` niczego już nie ogłasza, a gdy plik się nie uda, przychodzi `SaveUndone` i `SaveFailed`.
-Skrót można przytrzymać (`hotkeys.hold`). Czas liczy `core/src/hold.rs`, a pilnuje go osobne zadanie (`engine/src/hold.rs`), bo silnik bywa zajęty.
+Jedna akcja może mieć wiele skrótów (`[[hotkeys.more]]`), a skrót klipu własną długość; pamięć sięga najdłuższej z nich (`Settings::reach_seconds`).
+Te same klawisze mogą robić jedną rzecz po naciśnięciu, a drugą po przytrzymaniu: `Settings::chords` składa je w jeden `Chord`, więc adapter rejestruje każdą kombinację raz
+i mówi tylko o jej miejscu na liście. Naciśnięcie czeka na puszczenie klawisza tylko wtedy, gdy przytrzymanie robi coś innego. Czas liczy `core/src/hold.rs`, a pilnuje go osobne zadanie (`engine/src/hold.rs`), bo silnik bywa zajęty.
 Adaptery mówią tylko o wciśnięciu i puszczeniu klawisza; RegisterHotKey o puszczeniu nie mówi, więc Windows pyta o stan klawisza, dopóki jest wciśnięty.
+Gdy przed grą z prawami administratora stanu klawisza nie widać, skrót z dwiema akcjami działa jak naciśnięty, a skrót tylko do przytrzymania jak przytrzymany.
+Portal Waylanda dostaje osobną nazwę dla każdej kombinacji (`save-clip`, `save-clip-120s`), żeby pulpit pamiętał jej klawisze.
 Koder dźwięku, który umarł, wraca po 5 s, a przerwa po uśpieniu
 komputera nie jest wypełniana ciszą. Nagranie z przerwą dłuższą niż minuta dzieli się na dwa pliki.
 

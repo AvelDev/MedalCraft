@@ -44,7 +44,7 @@ Usunięcie: `flatpak uninstall --delete-data io.github.aveldev.MedalCraft`. Klip
 - **Wayland:** przy pierwszej grze system pyta, co nagrywać. Wybierz okno gry i zostaw włączone zapamiętanie wyboru.
 - **Drugi ekran na Waylandzie:** system pyta osobno. Wybierz ten sam monitor lub program co w ustawieniach MedalCraft.
 - **KDE i GNOME 48 lub nowszy:** system pyta też o skróty. Zmienisz je potem w jego ustawieniach.
-- **Inne pulpity, w tym Ubuntu 24.04:** Ustawienia → Skróty i długość pokazują polecenia. Dodaj w systemie własny skrót i wklej jedno z nich.
+- **Inne pulpity, w tym Ubuntu 24.04:** Ustawienia → Skróty pokazują polecenia. Dodaj w systemie własny skrót i wklej jedno z nich.
 
 ## Aktualizacja i usunięcie AppImage
 

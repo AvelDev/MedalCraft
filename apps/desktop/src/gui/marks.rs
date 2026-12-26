@@ -71,7 +71,8 @@ impl Gui {
         let m = self.ui.global::<Marks>();
         let count = s.recording.as_ref().map_or(0, |r| r.marks);
         m.set_count(i32::try_from(count).unwrap_or(i32::MAX));
-        m.set_hotkey(s.key(HotkeyAction::AddMark).unwrap_or_default().into());
+        let key = s.key(HotkeyAction::AddMark).map(|k| k.keys.as_str());
+        m.set_hotkey(key.unwrap_or_default().into());
     }
 
     /// False when there is no mark that way.

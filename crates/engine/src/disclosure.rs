@@ -2,7 +2,10 @@
 //! somebody adds it here.
 use crate::{EngineStatus, SecondStatus};
 use medalcraft_core::{
-    config::{LANGUAGES, ProgramAudio, ScreenPart, SecondSettings, Settings, VoiceSettings},
+    config::{
+        HotkeyEntry, LANGUAGES, ProgramAudio, ScreenPart, SecondSettings, Settings, VoiceSettings,
+    },
+    hotkey::Hotkey,
     library::ClipKind,
 };
 use std::{collections::BTreeMap, fmt::Debug, path::Path};
@@ -117,6 +120,17 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
     if s.voice != VoiceSettings::default() {
         all.push(("voice.enabled", v(s.voice.enabled)));
         all.push(("voice.phrases", count(s.voice.phrases.len())));
+    }
+    if !s.hotkeys.more.is_empty() {
+        let one = |h: &HotkeyEntry| {
+            // Never the text from the file, like with the language.
+            let keys = Hotkey::parse(&h.keys).map_or_else(|_| "none".into(), |k| k.to_string());
+            let hold = if h.hold { " held" } else { "" };
+            let seconds = h.seconds.map(|s| format!(" {s} s")).unwrap_or_default();
+            format!("{:?} {keys}{hold}{seconds}", h.action)
+        };
+        let more: Vec<_> = s.hotkeys.more.iter().map(one).collect();
+        all.push(("hotkeys.more", more.join(", ")));
     }
     if let Some(mb) = s.sizes.copy_mb {
         all.push(("sizes.copy_mb", v(mb)));
@@ -331,6 +345,12 @@ mod tests {
         };
         s.hotkeys.hold = vec![medalcraft_core::hotkey::HotkeyAction::SaveClip];
         s.hotkeys.hold_ms = 700;
+        s.hotkeys.more = vec![HotkeyEntry {
+            action: medalcraft_core::hotkey::HotkeyAction::SaveClip,
+            keys: tajne(),
+            hold: true,
+            seconds: Some(120),
+        }];
         s.look.keep("Tajne", skin.clone());
         s.look.skin = skin;
         s.look.events = Events {
@@ -367,6 +387,7 @@ mod tests {
             "clips.directory=chosen",
             "cloud.client_id",
             "detection.ignored=1 on the list",
+            "hotkeys.more=SaveClip none held 120 s",
         ] {
             assert!(changes.iter().any(|c| c == wanted), "{wanted} {changes:?}");
         }

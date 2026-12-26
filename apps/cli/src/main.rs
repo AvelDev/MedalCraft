@@ -315,6 +315,10 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                 | EngineEvent::MarkAdded { .. }
                 | EngineEvent::NothingToMark
                 | EngineEvent::OverlayAsked
+                | EngineEvent::VoiceReady
+                | EngineEvent::VoiceLevel(_)
+                | EngineEvent::VoiceHeard(_)
+                | EngineEvent::VoiceFailed(_)
                 | EngineEvent::Overwritten { .. }
                 | EngineEvent::OverwriteFailed { .. } => {}
             }

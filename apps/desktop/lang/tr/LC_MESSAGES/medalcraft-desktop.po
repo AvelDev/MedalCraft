@@ -440,14 +440,8 @@ msgstr "Tam ekran"
 msgid "Copy file"
 msgstr "Dosyayı kopyala"
 
-msgid "Press a shortcut, Esc cancels"
-msgstr "Bir kısayola basın, Esc iptal eder"
-
 msgid "No shortcut"
 msgstr "Kısayol yok"
-
-msgid "Remove the shortcut"
-msgstr "Kısayolu kaldır"
 
 msgid "Used disk space."
 msgstr "Kullanılan disk alanı."
@@ -460,9 +454,6 @@ msgstr "Kayıt"
 
 msgid "Games"
 msgstr "Oyunlar"
-
-msgid "Shortcuts and length"
-msgstr "Kısayollar ve süre"
 
 msgid "Storage"
 msgstr "Depolama"
@@ -646,35 +637,14 @@ msgstr "Dinle"
 msgid "Save clip"
 msgstr "Klibi kaydet"
 
-msgid "The system assigned no keys, for example because something else uses them. Choose different ones."
-msgstr "Sistem hiçbir tuş atamadı, örneğin başka bir şey bunları kullanıyor olabilir. Başka tuşlar seçin."
-
-msgid "Works also while the game is in front. Click the box and press a new shortcut."
-msgstr "Oyun öndeyken de çalışır. Kutuya tıklayıp yeni bir kısayola basın."
-
 msgid "Shortcut for saving a clip"
 msgstr "Klip kaydetme kısayolu"
 
 msgid "Starts and stops a recording with no length limit."
 msgstr "Süre sınırı olmayan bir kaydı başlatır ve durdurur."
 
-msgid "Shortcut for a long recording"
-msgstr "Uzun kayıt kısayolu"
-
-msgid "Saves a PNG picture in full resolution, also when nothing is being recorded."
-msgstr "Hiçbir şey kaydedilmiyorken bile tam çözünürlükte bir PNG resmi kaydeder."
-
-msgid "Shortcut for a screenshot"
-msgstr "Ekran görüntüsü kısayolu"
-
 msgid "Marker"
 msgstr "İşaret"
-
-msgid "Marks a moment in a long recording. Later you can jump to it with one click."
-msgstr "Uzun kayıtta bir anı işaretler. Sonra tek tıklamayla o ana gidebilirsiniz."
-
-msgid "Shortcut for a marker"
-msgstr "İşaret kısayolu"
 
 msgid "Keep in memory"
 msgstr "Bellekte tut"
@@ -1429,9 +1399,6 @@ msgstr "Kaydetme"
 msgid "“Save clip” saves"
 msgstr "“Klibi kaydet” şunu kaydeder"
 
-msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts and length”."
-msgstr "Yalnızca oyun ve yalnızca ikinci ekran için ayrı kısayollar “Kısayollar ve süre” bölümündedir."
-
 msgctxt "save"
 msgid "Both"
 msgstr "İkisi de"
@@ -1477,20 +1444,8 @@ msgstr "Bu bölümü kullan"
 msgid "Save only the game"
 msgstr "Yalnızca oyunu kaydet"
 
-msgid "Leaves out the second screen, whatever “Save clip” saves."
-msgstr "“Klibi kaydet” neyi kaydederse kaydetsin ikinci ekranı dışarıda bırakır."
-
-msgid "Shortcut for saving only the game"
-msgstr "Yalnızca oyunu kaydetme kısayolu"
-
 msgid "Save only the second screen"
 msgstr "Yalnızca ikinci ekranı kaydet"
-
-msgid "Leaves out the game, whatever “Save clip” saves."
-msgstr "“Klibi kaydet” neyi kaydederse kaydetsin oyunu dışarıda bırakır."
-
-msgid "Shortcut for saving only the second screen"
-msgstr "Yalnızca ikinci ekranı kaydetme kısayolu"
 
 msgid "Copy the second screen"
 msgstr "İkinci ekranı kopyala"
@@ -2390,12 +2345,6 @@ msgstr "ZIP dosyasını kopyala"
 msgid "One ZIP file with everything from the list below. Send it to the person who gave you the program."
 msgstr "Aşağıdaki listedeki her şeyi içeren tek bir ZIP dosyası. Programı size veren kişiye gönderin."
 
-msgid "Press"
-msgstr "Bas"
-
-msgid "Hold"
-msgstr "Basılı tut"
-
 msgid "Everything visible in the chosen part is recorded, including other apps and notifications. The mode above decides when."
 msgstr "Seçilen bölümde görünen her şey, diğer uygulamalar ve bildirimler dahil, kaydedilir. Zamanını yukarıdaki mod belirler."
 
@@ -2407,18 +2356,6 @@ msgstr "AV1 (kullanılamıyor)"
 
 msgid "Quick settings over the game"
 msgstr "Oyunun üzerinde hızlı ayarlar"
-
-msgid "Shows the state of the recording and the clip settings at the edges of the screen. The same shortcut or Esc closes them. The game loses the keyboard and the mouse until then. A game in exclusive full screen may cover them or minimize: use a borderless window."
-msgstr "Kaydın durumunu ve klip ayarlarını ekranın kenarlarında gösterir. Aynı kısayol veya Esc bunları kapatır. O zamana kadar oyun klavyeyi ve fareyi almaz. Özel tam ekrandaki bir oyun bunları kapatabilir veya simge durumuna küçülebilir: kenarlıksız pencere kullanın."
-
-msgid "Shortcut for the quick settings over the game"
-msgstr "Oyunun üzerindeki hızlı ayarların kısayolu"
-
-msgid "Hold time"
-msgstr "Basılı tutma süresi"
-
-msgid "A shortcut set to “Hold” works once its keys have been held down this long. A shorter press does nothing."
-msgstr "“Basılı tut” seçilen bir kısayol, tuşları bu süre boyunca basılı kalınca çalışır. Daha kısa basmak hiçbir şey yapmaz."
 
 msgid "Ask before overwriting"
 msgstr "Üzerine yazmadan önce sor"
@@ -2434,9 +2371,6 @@ msgstr "MedalCraft oyununuzun son dakikalarını bellekte tutar ve kısayolu bas
 
 msgid "Hold this shortcut in the game right after a good moment. Click the box to change it."
 msgstr "Oyunda güzel bir andan hemen sonra bu kısayolu basılı tutun. Değiştirmek için kutuya tıklayın."
-
-msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts and length."
-msgstr "Oyunda güzel bir andan hemen sonra bu kısayolu basılı tutun. Tuşları sistem atadı; bunları Ayarlar → Kısayollar ve süre bölümünde değiştirebilirsiniz."
 
 msgid "Now hold {} or press “Save clip”."
 msgstr "Şimdi {} tuşunu basılı tutun veya “Klibi kaydet” düğmesine basın."

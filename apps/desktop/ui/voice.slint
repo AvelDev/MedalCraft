@@ -2,13 +2,12 @@
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Form } from "state.slint";
-import { Txt, Icon, Press, Btn, IconBtn, Dropdown, MenuItem, Switch, Field, Note } from "widgets.slint";
+import { Txt, Icon, Press, Btn, IconBtn, Switch, Field, Note } from "widgets.slint";
+import { LengthDrop } from "length.slint";
 
 export struct VoicePhrase {
     text: string,
-    seconds: string,
-    // Lengths to choose from; the ids are seconds.
-    lengths: [MenuItem],
+    seconds: int,
     warning: string,
 }
 
@@ -37,7 +36,7 @@ export global Voice {
     callback cancel();
     callback add();
     callback write(int, string);
-    callback pick-length(int, string);
+    callback pick-length(int, int);
     callback remove(int);
     callback run-test();
 }
@@ -111,16 +110,11 @@ component PhraseRow inherits VerticalLayout {
         }
         VerticalLayout {
             alignment: center;
-            Dropdown {
-                width: 140 * T.pt;
-                menu-width: 160 * T.pt;
-                align-right: true;
-                framed: true;
+            LengthDrop {
+                title: @tr("Clip length") + ", " + root.item.text;
                 enabled: root.enabled;
-                text: root.item.seconds;
-                label: @tr("Clip length") + ": " + root.item.seconds;
-                items: root.item.lengths;
-                picked(seconds) => { Voice.pick-length(root.place, seconds); }
+                seconds: root.item.seconds;
+                chosen(seconds) => { Voice.pick-length(root.place, seconds); }
             }
         }
         VerticalLayout {

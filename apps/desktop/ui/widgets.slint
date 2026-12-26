@@ -182,7 +182,7 @@ export component IconBtn inherits Press {
 }
 
 // Arrow keys in a list of menu rows; `at` is the row with the focus.
-component MenuKeys inherits FocusScope {
+export component MenuKeys inherits FocusScope {
     in property <int> count;
     in property <int> first: -1;
     in-out property <int> at: -1;

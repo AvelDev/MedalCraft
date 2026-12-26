@@ -1,7 +1,7 @@
 //! User settings DTO and validation. Loading from disk/environment lives in the engine.
 use crate::{
     Error, Result,
-    hotkey::{Hotkey, HotkeyAction},
+    hotkey::{Chord, Hotkey, HotkeyAction, Shortcut},
     look::Look,
     media::Codec,
     memory::{FAR, LEAST},
@@ -357,8 +357,10 @@ impl Default for ReplaySettings {
 pub struct ClipSettings {
     /// Empty = platform video directory + "MedalCraft".
     pub directory: PathBuf,
-    /// Seconds saved by the hotkey. The memory for them follows, see `Settings::reach_seconds`.
+    /// Seconds saved by `hotkey`, the button and everything else without a length of its own.
+    /// The memory for them follows, see `Settings::reach_seconds`.
     pub clip_seconds: u32,
+    /// Empty = none.
     pub hotkey: String,
     /// Mix all audio tracks into one when exporting (tracks stay separate in the buffer).
     pub mix_audio_on_export: bool,
@@ -510,6 +512,25 @@ pub struct HotkeySettings {
     pub hold: Vec<HotkeyAction>,
     #[serde(skip_serializing_if = "is_usual_hold")]
     pub hold_ms: u32,
+    /// Further hotkeys of any action. The last field: TOML wants tables after values.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub more: Vec<HotkeyEntry>,
+}
+
+/// One hotkey: the keys and what they do.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HotkeyEntry {
+    pub action: HotkeyAction,
+    /// Empty = none, or the desktop chooses them.
+    #[serde(default)]
+    pub keys: String,
+    /// The keys have to be held for `hold_ms`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub hold: bool,
+    /// Length of the clip that it saves; without it `clips.clip_seconds`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seconds: Option<u32>,
 }
 
 const USUAL_HOLD: u32 = 500;
@@ -521,24 +542,9 @@ fn is_usual_hold(ms: &u32) -> bool {
 }
 
 impl HotkeySettings {
-    /// How long the keys of the action have to be held; `None` = it runs at once.
-    pub fn hold_of(&self, action: HotkeyAction) -> Option<Duration> {
-        let held = self.hold.contains(&action);
-        held.then(|| Duration::from_millis(self.hold_ms.into()))
-    }
-
-    fn all(&self) -> impl Iterator<Item = &str> {
-        [
-            &self.recording,
-            &self.screenshot,
-            &self.mark,
-            &self.game_only,
-            &self.second_only,
-            &self.overlay,
-        ]
-        .into_iter()
-        .map(|h| h.trim())
-        .filter(|h| !h.is_empty())
+    /// How long the keys of a held hotkey have to be down.
+    pub fn hold_time(&self) -> Duration {
+        Duration::from_millis(self.hold_ms.into())
     }
 }
 
@@ -553,6 +559,7 @@ impl Default for HotkeySettings {
             overlay: String::new(),
             hold: Vec::new(),
             hold_ms: USUAL_HOLD,
+            more: Vec::new(),
         }
     }
 }
@@ -1050,24 +1057,83 @@ impl CommunitySettings {
 impl Settings {
     /// How far back a clip can reach. Never less than the few seconds of the first test clip.
     pub fn reach_seconds(&self) -> u32 {
-        let longest = self.replay.duration_seconds.max(self.clips.clip_seconds);
+        let longest = self.replay.duration_seconds.max(self.longest_clip());
         longest.max(self.voice.longest()).max(LEAST)
     }
 
-    /// Reject values that would make the pipeline misbehave instead of clamping silently.
-    /// A hotkey set for two actions. Not an error in the file: a new default may meet a
-    /// hotkey that the user chose long ago, and then only the later action goes without.
-    pub fn repeated_hotkey(&self) -> Option<Hotkey> {
-        let mut taken = vec![Hotkey::parse(&self.clips.hotkey).ok()?];
-        for hotkey in self.hotkeys.all().filter_map(|h| Hotkey::parse(h).ok()) {
-            if taken.contains(&hotkey) {
-                return Some(hotkey);
-            }
-            taken.push(hotkey);
-        }
-        None
+    /// Of all the hotkeys. One without keys counts too: a desktop may give it some.
+    pub fn longest_clip(&self) -> u32 {
+        let more = self.hotkeys.more.iter();
+        more.filter(|h| h.action.saves_moments())
+            .filter_map(|h| h.seconds)
+            .fold(self.clips.clip_seconds, u32::max)
     }
 
+    /// The hotkey of each action, in the order of `HotkeyAction::ALL`, and then the further
+    /// ones. Those without keys are there too.
+    pub fn hotkey_entries(&self) -> Vec<HotkeyEntry> {
+        let h = &self.hotkeys;
+        let main = |action| {
+            let keys = match action {
+                HotkeyAction::SaveClip => &self.clips.hotkey,
+                HotkeyAction::ToggleRecording => &h.recording,
+                HotkeyAction::TakeScreenshot => &h.screenshot,
+                HotkeyAction::AddMark => &h.mark,
+                HotkeyAction::SaveGame => &h.game_only,
+                HotkeyAction::SaveSecond => &h.second_only,
+                HotkeyAction::Overlay => &h.overlay,
+            };
+            HotkeyEntry {
+                action,
+                keys: keys.trim().to_owned(),
+                hold: h.hold.contains(&action),
+                seconds: None,
+            }
+        };
+        let main = HotkeyAction::ALL.into_iter().map(main);
+        main.chain(h.more.iter().cloned()).collect()
+    }
+
+    /// The hotkeys by their keys, and the ones whose keys were already taken by those before
+    /// them. Not an error in the file: a new default may meet a hotkey that the user chose
+    /// long ago, and then only the later action goes without.
+    pub fn chords(&self) -> (Vec<Chord>, Vec<(HotkeyAction, Hotkey)>) {
+        let (mut chords, mut repeated) = (Vec::<Chord>::new(), Vec::new());
+        for entry in self.hotkey_entries() {
+            // An unreadable one was already rejected by the validation.
+            let keys = Hotkey::parse(&entry.keys).ok();
+            let same = |c: &Chord| keys.is_some() && c.keys == keys;
+            let place = chords.iter().position(same).unwrap_or_else(|| {
+                chords.push(Chord {
+                    keys,
+                    ..Chord::default()
+                });
+                chords.len() - 1
+            });
+            let part = if entry.hold {
+                &mut chords[place].held
+            } else {
+                &mut chords[place].tap
+            };
+            match keys {
+                Some(keys) if part.is_some() => repeated.push((entry.action, keys)),
+                _ => {
+                    *part = Some(Shortcut {
+                        action: entry.action,
+                        seconds: entry.seconds.filter(|_| entry.action.saves_moments()),
+                    });
+                }
+            }
+        }
+        (chords, repeated)
+    }
+
+    /// Keys set twice for the same way of pressing them.
+    pub fn repeated_hotkey(&self) -> Option<Hotkey> {
+        self.chords().1.first().map(|(_, keys)| *keys)
+    }
+
+    /// Reject values that would make the pipeline misbehave instead of clamping silently.
     pub fn validate(&self) -> Result<()> {
         if self.ui.save_sound_volume > 100 {
             return Err(Error::config("ui.save_sound_volume must be in 0..=100"));
@@ -1117,16 +1183,18 @@ impl Settings {
             return Err(Error::config("clips.clip_seconds must be in 1..=3600"));
         }
         let h = &self.hotkeys;
-        for (key, text, optional) in [
-            ("clips.hotkey", &k.hotkey, false),
-            ("hotkeys.recording", &h.recording, true),
-            ("hotkeys.screenshot", &h.screenshot, true),
-            ("hotkeys.mark", &h.mark, true),
-            ("hotkeys.game_only", &h.game_only, true),
-            ("hotkeys.second_only", &h.second_only, true),
-            ("hotkeys.overlay", &h.overlay, true),
-        ] {
-            if !(optional && text.trim().is_empty()) {
+        let main = [
+            ("clips.hotkey", &k.hotkey),
+            ("hotkeys.recording", &h.recording),
+            ("hotkeys.screenshot", &h.screenshot),
+            ("hotkeys.mark", &h.mark),
+            ("hotkeys.game_only", &h.game_only),
+            ("hotkeys.second_only", &h.second_only),
+            ("hotkeys.overlay", &h.overlay),
+        ];
+        let more = h.more.iter().map(|m| ("hotkeys.more", &m.keys));
+        for (key, text) in main.into_iter().chain(more) {
+            if !text.trim().is_empty() {
                 Hotkey::parse(text).map_err(|e| match e {
                     Error::InvalidConfig(m) => Error::config(format!("{key}: {m}")),
                     e => e,
@@ -1135,6 +1203,10 @@ impl Settings {
         }
         if !HOLD_RANGE.contains(&h.hold_ms) {
             return Err(Error::config("hotkeys.hold_ms must be in 300..=2000"));
+        }
+        let mut lengths = h.more.iter().filter_map(|m| m.seconds);
+        if lengths.any(|s| !(1..=FAR).contains(&s)) {
+            return Err(Error::config("hotkeys.more: seconds must be in 1..=3600"));
         }
         if self.storage.limit_gb > 100_000 {
             return Err(Error::config("storage.limit_gb must be in 0..=100000"));
@@ -1344,6 +1416,10 @@ mod tests {
         assert!(!toml::to_string(&s.hotkeys).unwrap().contains("overlay"));
         s.hotkeys.overlay = "F8".into();
         assert!(s.repeated_hotkey().is_some());
+        // The main one may be empty as well.
+        s.clips.hotkey = String::new();
+        s.validate().unwrap();
+        assert_eq!(s.repeated_hotkey(), None);
         s.hotkeys.overlay = "Alt+O".into();
         s.validate().unwrap();
         let text = toml::to_string(&s).unwrap();
@@ -1355,15 +1431,19 @@ mod tests {
         let old = "[clips]\nhotkey = \"F9\"\n[hotkeys]\nrecording = \"\"\n";
         let mut s: Settings = toml::from_str(old).unwrap();
         s.validate().unwrap();
-        assert_eq!(s.hotkeys.hold_of(HotkeyAction::SaveClip), None);
+        let held = |s: &Settings| -> Vec<HotkeyAction> {
+            let entries = s.hotkey_entries().into_iter();
+            entries.filter(|e| e.hold).map(|e| e.action).collect()
+        };
+        assert!(held(&s).is_empty());
         // Nothing new in the file, so an older version can still read it.
-        assert!(!toml::to_string(&s).unwrap().contains("hold"));
+        let file = toml::to_string(&s).unwrap();
+        assert!(!file.contains("hold") && !file.contains("more"));
 
         let text = "[hotkeys]\nhold = [\"save-clip\", \"add-mark\"]\n";
         s = toml::from_str(text).unwrap();
-        let half = Some(Duration::from_millis(500));
-        assert_eq!(s.hotkeys.hold_of(HotkeyAction::SaveClip), half);
-        assert_eq!(s.hotkeys.hold_of(HotkeyAction::ToggleRecording), None);
+        assert_eq!(s.hotkeys.hold_time(), Duration::from_millis(500));
+        assert_eq!(held(&s), [HotkeyAction::SaveClip, HotkeyAction::AddMark]);
         s.hotkeys.hold_ms = 1500;
         s.validate().unwrap();
         let read: Settings = toml::from_str(&toml::to_string(&s).unwrap()).unwrap();
@@ -1372,6 +1452,67 @@ mod tests {
             s.hotkeys.hold_ms = ms;
             assert!(s.validate().is_err(), "{ms}");
         }
+    }
+
+    #[test]
+    fn one_action_has_many_hotkeys_and_one_chord_two_jobs() {
+        let text = r#"
+            [clips]
+            hotkey = "F8"
+            [hotkeys]
+            recording = "Shift+F8"
+            screenshot = ""
+            [[hotkeys.more]]
+            action = "save-clip"
+            keys = "f8"
+            hold = true
+            seconds = 180
+            [[hotkeys.more]]
+            action = "take-screenshot"
+            keys = "Alt+F2"
+            [[hotkeys.more]]
+            action = "save-clip"
+        "#;
+        let mut s: Settings = toml::from_str(text).unwrap();
+        s.validate().unwrap();
+        let read: Settings = toml::from_str(&toml::to_string(&s).unwrap()).unwrap();
+        assert_eq!(read, s);
+        let clip = |seconds| {
+            Some(Shortcut {
+                action: HotkeyAction::SaveClip,
+                seconds,
+            })
+        };
+        let (chords, repeated) = s.chords();
+        assert!(repeated.is_empty() && s.repeated_hotkey().is_none());
+        let with_keys = || chords.iter().filter(|c| c.keys.is_some());
+        assert_eq!(with_keys().count(), 3, "one chord for F8: {chords:?}");
+        let f8 = with_keys().next().unwrap();
+        assert_eq!((f8.tap, f8.held), (clip(None), clip(Some(180))));
+        // The memory has what the longest one saves, whichever it is.
+        s.replay.duration_seconds = 0;
+        assert_eq!(s.reach_seconds(), 180);
+        s.clips.clip_seconds = 240;
+        assert_eq!(s.reach_seconds(), 240);
+
+        // The same keys in the same way: the first one has them.
+        s.hotkeys.more[1].keys = "Shift+F8".into();
+        let twice = Hotkey::parse("Shift+F8").unwrap();
+        assert_eq!(s.repeated_hotkey(), Some(twice));
+        assert_eq!(s.chords().1, [(HotkeyAction::TakeScreenshot, twice)]);
+        s.hotkeys.more[1].hold = true;
+        assert_eq!(s.repeated_hotkey(), None);
+
+        for seconds in [0, 3601] {
+            s.hotkeys.more[0].seconds = Some(seconds);
+            assert!(s.validate().is_err(), "{seconds}");
+        }
+        s.hotkeys.more[0].seconds = None;
+        s.hotkeys.more[0].keys = "Ctrl+Nope".into();
+        let why = s.validate().unwrap_err().to_string();
+        assert!(why.contains("hotkeys.more"), "{why}");
+        let wrong = "action = \"save-clip\"\nkey = \"F8\"";
+        assert!(toml::from_str::<HotkeyEntry>(wrong).is_err());
     }
 
     #[test]
