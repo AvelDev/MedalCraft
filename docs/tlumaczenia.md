@@ -1,6 +1,6 @@
 # Tłumaczenia
 
-Angielski jest językiem źródłowym i domyślnym. Polski jest pełny (1157 tekstów). Pozostałe języki mają najważniejsze teksty (599), a reszta pokazuje się po angielsku.
+Angielski jest językiem źródłowym i domyślnym. Polski jest pełny (1258 tekstów). Pozostałe języki mają najważniejsze teksty (701), a reszta pokazuje się po angielsku.
 Jak dodać tekst albo język: [development.md](development.md#teksty-i-języki).
 
 ## Zasady

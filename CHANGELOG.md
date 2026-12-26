@@ -5,6 +5,19 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
 
 ## [Niewydane]
 
+### Dodane
+
+- Ustawienia → Wygląd: tryb ciemny, jasny albo jak w systemie, 8 palet, własny kolor akcentu i rozmiar tekstu. W zaawansowanych osobno tło, panele i tekst, font (4 wbudowane albo dowolny z systemu),
+  4 zestawy ikon, odstępy, szerokość paska bocznego, grubość paska odtwarzania, wysokość osi czasu i zaokrąglenie rogów. Zmiany widać od razu, a program ostrzega, gdy tekst jest nieczytelny, i sam to poprawia.
+- Własne skórki: zapis pod nazwą, powielanie, zmiana nazwy, usuwanie, eksport do pliku i import.
+- Motywy okolicznościowe: zima, Nowy Rok, wiosna, lato i Halloween, rysowane na Twoim wyglądzie. Program proponuje je raz na sezon i nigdy nie włącza ich sam, chyba że tak ustawisz.
+  Ruch można wyłączyć; stoi też podczas gry, nagrywania, odtwarzania i edycji oraz gdy okno nie jest na wierzchu.
+- Powrót do domyślnego wyglądu z każdego miejsca: `Ctrl+Shift+F12`, menu ikony przy zegarze albo start z `--default-look`.
+
+### Zmienione
+
+- Dawna strona ustawień z ikoną palety nazywa się nadal „Aplikacja” i ma nową ikonę, a „Wygląd” jest osobną stroną.
+
 ### Naprawione
 
 - Zapisanie ustawień nie zaokrągla przepływności wpisanej ręcznie w pliku i nie zdejmuje przez to wpisanego limitu pamięci.

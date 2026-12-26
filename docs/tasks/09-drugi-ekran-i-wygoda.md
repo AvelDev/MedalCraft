@@ -186,11 +186,37 @@ Bez uruchamiania aplikacji, skrótów, ekranu, dźwięku i karty graficznej: obr
 
 ## 9.6 Wygląd
 
-- [ ] Tryb jasny, ciemny albo jak w systemie; gotowe palety, własny kolor akcentu, a w zaawansowanych osobno tło, panele i tekst. Nieczytelne zestawienie daje ostrzeżenie.
-- [ ] Font wbudowany albo z systemu i jego rozmiar, bez utraty znaków żadnego z 22 języków.
-- [ ] Szerokość paska bocznego, grubość pasków odtwarzania i osi czasu, zaokrąglenie rogów, gęstość układu, zestaw ikon.
-- [ ] Podgląd od razu i bez restartu. Własne skórki: zapis, eksport, import z pliku sprawdzany jak obce dane, powrót do domyślnych.
-- [ ] Motywy okolicznościowe, na przykład zimowy. Aplikacja je proponuje, a włącza sama dopiero, gdy użytkownik na to pozwoli. Animacje da się wyłączyć; stoją podczas gry i gdy okna nie widać.
+- [x] Tryb jasny, ciemny albo jak w systemie; gotowe palety, własny kolor akcentu, a w zaawansowanych osobno tło, panele i tekst. Nieczytelne zestawienie daje ostrzeżenie.
+- [x] Font wbudowany albo z systemu i jego rozmiar, bez utraty znaków żadnego z 22 języków.
+- [x] Szerokość paska bocznego, grubość pasków odtwarzania i osi czasu, zaokrąglenie rogów, gęstość układu, zestaw ikon.
+- [x] Podgląd od razu i bez restartu. Własne skórki: zapis, eksport, import z pliku sprawdzany jak obce dane, powrót do domyślnych.
+- [x] Motywy okolicznościowe, na przykład zimowy. Aplikacja je proponuje, a włącza sama dopiero, gdy użytkownik na to pozwoli. Animacje da się wyłączyć; stoją podczas gry i gdy okna nie widać.
+
+**Decyzje w trakcie** (łatwe do zmiany)
+
+- „Grubość paska” to osobno: szerokość paska bocznego, grubość paska odtwarzania i innych suwaków oraz wysokość osi czasu.
+- Karta nad grą zostaje ciemna przy każdej skórce, bo leży na dowolnym obrazie. Menu ikony przy zegarze rysuje Windows.
+- Zapisane skórki trafiają do pliku od razu, a „Użyj” zmienia tylko szkic do zapisania, jak reszta ustawień.
+- Fonty dodane do pakietu: Atkinson Hyperlegible Next, Nunito i JetBrains Mono (razem 579 KB, OFL). Wszystkie zestawy ikon powstają z tych samych plików Lucide.
+- Motyw przyjęty z propozycji znika z końcem sezonu, wybrany ręcznie zostaje do zmiany. Jesienią program proponuje tylko Halloween.
+- Dekoracje stoją też podczas nagrywania w tle, więc w trybie „Zawsze” nigdy się nie ruszają.
+- W edytorze zniknęło słowo „fioletowe” przy uchwytach, bo mogą mieć inny kolor. Dawna strona „Aplikacja” ma nową ikonę.
+
+**Próby, które czekają** (za zgodą osoby przy komputerze):
+
+- [ ] Ręcznie w uruchomionym programie: zmiana trybu Windows na jasny i z powrotem przy „Jak w systemie”, wyłączenie „Efektów animacji”, `Ctrl+Shift+F12`, „Przywróć domyślny wygląd” w menu ikony, `--default-look`, okna eksportu i importu.
+- [ ] Ręcznie: motyw zimowy przed startem gry i w trakcie; dekoracje mają stanąć od razu, a użycie procesora przez okno spaść do zera.
+- [ ] Ręcznie: czytnik ekranu na stronie „Wygląd”, fonty z systemu z nietypowymi odmianami, Linux (tam dekoracje na razie stoją, bo program nie wie, czy okno jest na wierzchu).
+
+**Wyniki (26.12.2026)**
+
+Bez uruchamiania programu i bez otwierania okien: widoki rysowane w pamięci, zmyślone dane.
+
+- Domyślny wygląd: ze 159 obrazów (53 widoki po angielsku, polsku i japońsku) 119 jest takich samych co do piksela. Pozostałe 40 różni się tylko nowym wierszem „Wygląd” w menu ustawień, skróconym zdaniem w edytorze i słowem „Background”, które ma teraz tłumaczenie także po japońsku.
+- Obejrzane: ciemny i jasny, 6 z 8 palet (bez Różu i Północy), 5 motywów, największy i najmniejszy tekst, najgrubsze i najcieńsze paski, także po polsku, niemiecku, arabsku i japońsku.
+- Każda gotowa paleta ma w obu trybach kontrast tekstu co najmniej 12:1.
+- Ruch: z ruszającą się dekoracją okno rysowało się w próbie od 3 do 14 razy na sekundę (zegar tyka co 80 ms). Po zatrzymaniu z każdego z 8 powodów nie ma zegara i nie powstaje ani jeden obraz. Jeden obraz motywu to 34–37 ms procesora w wersji roboczej (bez optymalizacji), bez motywu 0,2 ms; wersji wydaniowej nie zmierzono.
+- Testy: 105 programu z oknem, 421 całego projektu i 22 chmury, bez błędów; `fmt` i `clippy` bez uwag. Pominięte: karta nad grą, rejestracja skrótów, zamykanie innych kopii, WASAPI, rozmowy głosowe, próba mikrofonu, pojedyncza instancja i autostart. Uwaga: `engine_e2e` i `second_e2e` z `crates/runtime/tests` na kilkanaście sekund rejestrują w systemie prawdziwe skróty, a `--skip e2e` ich nie pomija, bo sprawdza nazwy testów, nie plików.
 
 ## 9.7 Lista zmian w aplikacji
 

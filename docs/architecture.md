@@ -326,6 +326,13 @@ i nie odświeża widoków; ostatni status engine czeka na jego powrót. Bez zaso
 Przy końcu pracy engine czeka na zapisywane klipy, nowe klipy z edytora i importy, najwyżej 5 minut. Bufor po nagrywaniu żyje jeszcze minutę, potem jest czyszczony.
 Link do pliku w Google Drive powstaje tylko na wyraźne polecenie „Prześlij i kopiuj link”.
 
+**Wygląd.** Model jest w `core`: `look.rs` (skórka, zapisane skórki, motywy), `color.rs` (kontrast i kolory pochodne), `season.rs` (daty i warunki ruchu). Zła wartość w `[look]` daje tylko swój domyślny odpowiednik
+i komunikat; reszta pliku działa. Gdy nic nie zmieniono, sekcji `[look]` nie ma w pliku, a `gui/look.rs` niczego nie ustawia: domyślne wartości są wkompilowane w `theme.slint`, czego pilnuje test.
+W ustawieniach okno pokazuje szkic (`Gui::looks`), w innych widokach to, co zapisane. Jasny tryb systemu jest czytany co 2 s i tylko przy „Jak w systemie”. Font trafia do Slinta dopiero po wybraniu.
+Pliki skórek czyta `engine/src/skins.rs`. Raport ma wartości wyglądu bez nazw skórek i fontów z systemu.
+
+Dekoracje porusza jeden `slint::Timer` w `gui/season.rs`. Warunki sprawdza ticker okna co 250 ms i od razu po wykryciu gry; zatrzymanie usuwa zegar, więc nic się nie rysuje.
+
 ## Logi i raport
 
 Crate `logs` zbiera wpisy `tracing`. Wołający tylko wkłada wpis do ograniczonej kolejki (4096 miejsc i 256 zapasowych dla błędów);

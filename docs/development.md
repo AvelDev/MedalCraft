@@ -113,6 +113,9 @@ Bez `--yes` sprawdza same ustawienia i niczego nie pokazuje. Opis kroków jest n
 Wygląd i klawisze okna da się sprawdzić bez uruchamiania programu: `gui/offscreen.rs` rysuje je w pamięci, bez okna, karty graficznej i schowka.
 `MEDALCRAFT_TEST_LENGTH=<sekundy>` wydłuża klip w `cargo test -p medalcraft-runtime --test length_e2e`; bez niego ma 12 s. Ta próba nie rejestruje skrótów.
 
+Wszystkie widoki naraz rysuje `every_view_can_be_drawn`: `MEDALCRAFT_GALLERY="pl,de library settings"` to języki i początki nazw obrazów,
+a `MEDALCRAFT_GALLERY_LOOK=<plik>` plik ustawień z sekcją `[look]`. Koszt jednej klatki motywu: `MEDALCRAFT_TEST_PACE=1` i `cost_of_a_picture`.
+
 Z `MEDALCRAFT_TEST_PICTURES=<folder>` testy zapisują tam obrazy PNG do obejrzenia: `cargo test -p medalcraft-desktop --features gui gui::fit`.
 
 Rozdzielanie prawdziwych programów sprawdza `cargo build -p medalcraft-platform --features windows-native --example trial_programs`, a potem
@@ -129,7 +132,8 @@ nie jest używane. Zmienna nie dotyczy mikrofonu ani nagrywania „Tylko gra” 
 Korzystają z niej też testy `cargo test`: bez niej dwa z nich na chwilę otwierają urządzenie domyślne (grają ciszę i nagrywają 0,3 s do pamięci).
 Na Linuksie „Cały system” przy ustawionej zmiennej zgłasza błąd, a odtwarzacz szuka urządzenia ALSA o tym identyfikatorze.
 
-Argumenty aplikacji okienkowej: `--config <plik>`, `--background` (start w zasobniku, bez okna)
+Argumenty aplikacji okienkowej: `--config <plik>`, `--background` (start w zasobniku, bez okna),
+`--default-look` (przywraca domyślny wygląd; gdy program już działa, tylko pokazuje okno, więc użyj wtedy `Ctrl+Shift+F12` albo menu ikony)
 i `--remove-autostart` (usuwa wpis startu z systemem i kończy). Dla instalatora są jeszcze
 `--quit` (kończy działające kopie tego samego pliku; kod 0: nic nie działało, 10: zakończono, 1: nadal działa)
 i `--remove-data` (usuwa ustawienia, listę wysyłania, logi i logowanie, nigdy klipy).
@@ -205,7 +209,7 @@ Metadane sprawdzisz poleceniami `desktop-file-validate` i `appstreamcli validate
 ## Ikona i licencje
 
 Ikona Windows, ikony zasobnika (`apps/desktop/ui/tray/`) i pozostałe postacie znaku powstają z logo:
-`python assets/icon/make.py apps/desktop/ui/logo.svg` (potrzebny Pillow). `apps/desktop/build.rs` wkłada ją do pliku exe razem z nazwą i wersją z `Cargo.toml`.
+`python assets/icon/make.py apps/desktop/ui/logo.svg` (potrzebny Pillow). Ikony interfejsu to Lucide (ISC), fonty Inter, Atkinson Hyperlegible Next, Nunito i JetBrains Mono mają licencję OFL 1.1; teksty licencji leżą w `assets/fonts` i trafiają do paczek. `apps/desktop/build.rs` wkłada ją do pliku exe razem z nazwą i wersją z `Cargo.toml`.
 
 ## Wydanie
 

@@ -18,12 +18,12 @@ Gry, osoby, liczby i komentarze w prototypie są zmyślone. Z części społeczn
 | Temat | Decyzja |
 | --- | --- |
 | Sidebar | Pasek ikon i panel kontekstowy, jak w Medal.tv. Miniprofil jest na dole paska ikon. Znajomi online są tylko w panelu na głównej; do czasu prawdziwej głównej panel ma same klipy z dysku. |
-| Akcent | Fiolet `#6D28D9`. Czerwień jest zarezerwowana dla nagrywania i usuwania. |
+| Akcent | Fiolet `#6D28D9`, chyba że użytkownik wybierze inny. Czerwień jest zarezerwowana dla nagrywania i usuwania i nie zależy od skórki. |
 | „Kopiuj link” | Klip, który jest tylko na dysku, ma przycisk „Prześlij i kopiuj link”. Przesyłanie można anulować, a komunikat mówi, kto zobaczy klip. |
 | Status „Niezapisane” | Nazwany „Nieprzesłane”. Każdy klip w bibliotece jest już zapisany na dysku. |
 | Edycja | Nie zmienia oryginału na dysku. Przycięcie, kadr, teksty, filtr i miks dźwięku są zapisane obok klipu i wracają po ponownym otwarciu edytora. „Zapisz jako kopię” tworzy osobny klip. |
 | Wyjście z edytora | Nieopublikowane zmiany trafiają do szkiców. |
-| Ustawienia | Działają dopiero po zapisaniu. Wyjście bez zapisu cofa zmiany i pozwala je jednak zapisać. |
+| Ustawienia | Działają dopiero po zapisaniu. Wyjście bez zapisu cofa zmiany i pozwala je jednak zapisać. Wygląd widać od razu w całym oknie, ale zostaje też dopiero po zapisaniu. |
 | Premium | Nie istnieje. Nie ma kłódek, koron, bannerów ani znaku wodnego. |
 
 ## Logo
@@ -35,6 +35,42 @@ Odznaka z wcięciem u góry, które czyta się jako literę M, a w środku trój
 - Pole ochronne: z każdej strony co najmniej 1/4 szerokości znaku.
 - Najmniejszy rozmiar: 16 px na kafelku, 20 px dla samego symbolu. Do 24 px `make.py` wyrównuje pionowe krawędzie do pikseli.
 - Na zdjęciach i pstrym tle używaj wersji na kafelku. Bez gradientów, cieni, obrysów, obracania i innych kolorów.
+
+## Skórki
+
+Domyślny wygląd jest ciemny. Skórka to wybór trybu, palety, czterech kolorów, fontu, ikon i kilku rozmiarów; reszta jest liczona.
+
+- **Tokeny.** Widok nie ma własnych kolorów, rozmiarów tekstu ani fontów: bierze je z `T` w `theme.slint`. Pilnuje tego test w `gui/look.rs`. Rozmiar tekstu to `13 * T.pt`, wysokość kontrolki `36 * T.u`, rogi `T.r` albo `T.pill(…)`.
+  Wyjątki: kolory nakładane na film i miniatury (stałe, bo obraz pod nimi się nie zmienia), kolory tekstów wstawianych do klipu, okrągłe kształty.
+- **Kolory.** Użytkownik wybiera tło, panele, tekst i akcent. Pozostałe (najechanie, linie, fokus, przygaszony tekst, tekst na akcencie) liczy `core/src/color.rs`. Dla domyślnych palet są ręcznie dobrane.
+  Jasny motyw ma własne wartości, nie odwrócone: szara powłoka, białe karty, ciemniejszy akcent na tekst i ciemniejsze czerwienie.
+- **Kontrast.** Tekst musi mieć co najmniej 4,5:1 (WCAG AA) na tle i na panelach. Poniżej jest ostrzeżenie i „Popraw”, które przesuwa sam tekst, a gdy to nie wystarcza, także tło.
+- **Ikony.** Wszystkie zestawy to ten sam Lucide: zwykły, linia 1,25, linia 2,75 i dwutonowy z lekkim wypełnieniem zamkniętych kształtów (`gui/icons.rs`). Rosną razem z tekstem.
+- **Font.** Inter, Atkinson Hyperlegible Next, Nunito, JetBrains Mono albo dowolny z systemu. Znaki, których font nie ma, bierze się z Inter, a potem z fontów systemu, więc działa każdy z 22 języków.
+- **Plakietki gier.** Ikona zlewająca się z tłem dostaje podkład; w jasnym wyglądzie dostają go ikony jasne, w ciemnym ciemne.
+- **Poza skórką:** karta nad grą jest zawsze ciemna, bo leży na dowolnym obrazie i musi być czytelna, a menu ikony przy zegarze rysuje system. Okno naprawy uszkodzonych ustawień ma zawsze domyślny wygląd.
+
+**Plik skórki** (`.medalcraft-skin`) to TOML z nazwą i wartościami, najwyżej 16 KB. Nieznany klucz, zła wartość albo nowsza wersja oznacza odmowę całego pliku z wyjaśnieniem. Nie ma w nim ścieżek, obrazów ani kodu.
+
+**Powrót** z nieczytelnego wyglądu: `Ctrl+Shift+F12` w każdym widoku, „Przywróć domyślny wygląd” w menu ikony przy zegarze (gdy skórka jest zmieniona) i start z `--default-look`. Zapisane skórki zostają.
+
+## Motywy okolicznościowe
+
+Warstwa na wierzchu skórki: kilkadziesiąt małych kształtów w tle, lampki na górnej krawędzi i znaczek na pasku bocznym (`ui/season.slint`). Nie zmienia kolorów ani układu, nie łapie kliknięć i nie pojawia się przy odtwarzaczu i w edytorze.
+
+| Motyw | Północ | Południe |
+| --- | --- | --- |
+| Zima | 1 grudnia – 28/29 lutego, bez Nowego Roku | 1 czerwca – 31 sierpnia |
+| Nowy Rok | 30 grudnia – 2 stycznia | tak samo |
+| Wiosna | marzec – maj | wrzesień – listopad, bez Halloween |
+| (jesień) | nic oprócz Halloween | nic |
+| Lato | czerwiec – sierpień | grudzień – luty, bez Nowego Roku |
+| Halloween | 24 października – 1 listopada | tak samo |
+
+- Program proponuje motyw raz na sezon, w spokojnej chwili, małą kartą w rogu. „Włącz” działa do końca sezonu. Włączanie bez pytania jest osobną opcją, domyślnie wyłączoną.
+- Półkulę podaje kraj ustawiony w systemie, a gdy go nie znamy, przesunięcie czasu letniego. W krajach przy równiku program proponuje tylko Nowy Rok i Halloween; można wybrać półkulę ręcznie.
+- Ruch to jeden zegar, 12,5 klatki na sekundę. Nie istnieje, gdy: wyłączono ruch w programie albo animacje w Windows, trwa gra, nagrywanie (także bufor w trybie „Zawsze”), odtwarzanie lub edycja, okno jest schowane, zminimalizowane albo nie na wierzchu.
+- Nowy motyw: wpis w `Event` (`core/src/season.rs`) z datami, kształt w `ui/season/`, gałąź w `Motes` i `Emblem`, kolory w `SeasonTones` i nazwa w `gui/look.rs`.
 
 ## Powłoka
 
@@ -210,6 +246,7 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Limit rozmiaru | Działa: bez limitu, 10, 20, 25, 50 MB albo własna liczba od 1 do 4000. „Kopiuj” od razu pyta (strzałki zmieniają, Enter potwierdza ostatni wybór) i może zapamiętać odpowiedź; „Kopiuj z limitem” w menu karty, przy klipie i w edytorze pyta zawsze i zmienia rozmiar tylko na ten raz. Za długi klip: wyjaśnienie i „Przytnij klip”. Ten sam wybór jest w oknach „Nowy klip” i „Kopiuj jako GIF” (GIF zawsze ma limit) |
 | Zmniejszanie nowych klipów | Działa: Ustawienia → Magazyn, domyślnie wyłączone. Karta i lista mają stan „Do zmniejszenia” albo „Zmniejszam 45%”, a krzyżyk obok zostawia pełny rozmiar; w odtwarzaczu robi to przycisk |
 | Link do klipu | Przez Google Drive, na polecenie użytkownika |
+| Wygląd | Działa: Ustawienia → Wygląd, zapisane skórki, motywy okolicznościowe i propozycja raz na sezon |
 | Zasobnik | Działa: ikona ze stanem (nagrywa, czeka, błąd) i menu. Zamknięcie okna chowa je tam albo kończy program. Start z systemem od razu do zasobnika |
 | Sygnał zapisu | Działa: dźwięk po zapisie i inny po błędzie, z głośnością; powiadomienie przy schowanym oknie |
 | Długie nagranie | Działa: przycisk z licznikiem na górnym pasku, osobny skrót, filtr „Długie nagrania” |
