@@ -5,6 +5,10 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
 
 ## [Niewydane]
 
+### Naprawione
+
+- Zapisanie ustawień nie zaokrągla przepływności wpisanej ręcznie w pliku i nie zdejmuje przez to wpisanego limitu pamięci.
+
 ## [0.1.0-alpha.4]
 
 ### Dodane

@@ -382,7 +382,9 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
         f.second_resolution,
         (s.second.width, s.second.height),
     );
-    s.second.bitrate = to_u32(f.second_bitrate_mbps).saturating_mul(1_000_000);
+    if to_u32(f.second_bitrate_mbps) != s.second.bitrate.div_ceil(1_000_000) {
+        s.second.bitrate = to_u32(f.second_bitrate_mbps).saturating_mul(1_000_000);
+    }
     s.second.choice = f.second_choice.clone();
     s.second.games.clone_from(&f.second_games);
     s.sizes.copy_mb =
@@ -558,6 +560,9 @@ mod tests {
             (s.clips.clip_seconds, s.replay.duration_seconds) = (clip, kept);
             s.replay.max_bytes = 20 << 20;
             s.capture.bitrate = 15_500_000;
+            s.second.choice.source = SecondSource::Monitor;
+            s.second.max_bytes = 20 << 20;
+            s.second.bitrate = 5_500_000;
             let f = from_settings(&s, &[], 1);
             assert_eq!(f.clip, CLIPS.len() as i32);
             assert_eq!(to_settings(&s, &f, &[]), s);
