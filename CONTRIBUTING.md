@@ -7,4 +7,4 @@ Zmiany kontraktów dokumentuj w docs/architecture.md. Nie dodawaj telemetrii,
 reklam, płatności ani obowiązkowego logowania. Testy GPU oznacz jako sprzętowe;
 nie przedstawiaj samego cargo check jako testu funkcji nagrywania.
 Wkład jest objęty GPL-3.0-or-later.
-Zmianę widoczną dla użytkownika dopisz do CHANGELOG.md.
+Zmianę widoczną dla użytkownika dopisz do listy zmian (docs/development.md, „Lista zmian”); CHANGELOG.md powstaje z niej.

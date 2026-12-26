@@ -75,7 +75,7 @@ Rozmiar: S = jedno miejsce w kodzie, M = kilka modułów, L = nowy podsystem.
 | 9.4 Ikony gier | M | 9.3 | [ ] |
 | 9.5 Własna długość klipu | S | 9.4 | [ ] |
 | 9.6 Wygląd | L | 9.5 | [ ] |
-| 9.7 Lista zmian w aplikacji | M | 9.6 | [ ] |
+| 9.7 Lista zmian w aplikacji | M | 9.6 | [x] |
 
 ## Decyzje do podjęcia
 

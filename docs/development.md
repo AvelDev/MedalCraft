@@ -213,6 +213,27 @@ Ikona Windows, ikony zasobnika (`apps/desktop/ui/tray/`) i pozostałe postacie z
 
 ## Wydanie
 
+### Lista zmian
+
+Zmiany są zapisane w jednym miejscu: `apps/desktop/src/gui/releases.rs`, po angielsku, z tłumaczeniami w plikach `.po` wszystkich języków.
+Stąd bierze je strona „Co nowego”, a z polskich tłumaczeń powstaje `CHANGELOG.md`, którego nie zmienia się ręcznie.
+
+- **Nowa zmiana** trafia do pierwszego wpisu listy, z `out: None`. Gdy go nie ma, dodaj go na początku. Program go nie pokazuje, bo wydana wersja nie może mówić o tym, czego nie ma.
+- Jedno zdanie dla gracza, po angielsku do 110 znaków, w tłumaczeniu do 150: bez żargonu, nazw plików i numerów. Najwyżej 15 punktów na wersję. `section` prowadzi do strony ustawień albo jest puste.
+- **Podbicie wersji:** razem z `version` w `Cargo.toml` zmień w pierwszym wpisie `out: None` na `out: Some(("0.1.0-alpha.5", (2027, 1, 5)))`, czyli wersję i dzień wydania. Bez tego testy nie przejdą, a `package.ps1` nie zrobi paczki.
+- **Odświeżenie `CHANGELOG.md`** po każdej zmianie listy:
+
+```powershell
+$env:MEDALCRAFT_WRITE_CHANGELOG = 1
+cargo test -p medalcraft-desktop --features gui --bins changelog
+Remove-Item Env:MEDALCRAFT_WRITE_CHANGELOG
+```
+
+Wersja, której zmiany ktoś przeczytał, jest w `news.txt` w folderze danych (`%LOCALAPPDATA%\MedalCraft\MedalCraft\data`), a przy innym pliku ustawień obok niego, jako `<nazwa>.news.txt`.
+Nie ma jej w `config.toml`, bo starsza wersja programu odrzuca ustawienia z nieznanym kluczem i nie dałoby się do niej wrócić.
+
+### Tag
+
 Tag `v<wersja>` uruchamia `.github/workflows/release.yml`: sprawdzenia, testy z przypiętym FFmpeg, paczki, próbną instalację
 i szkic wydania z sumami oraz kodem źródłowym FFmpeg. Publikuje go człowiek. Wersja musi zgadzać się z `Cargo.toml` i mieć sekcję w `CHANGELOG.md`.
 Tag z dopiskiem, np. `v0.1.0-alpha.1-test1`, robi próbną paczkę tej samej wersji. Workflow sprawdza [actionlint](https://github.com/rhysd/actionlint).

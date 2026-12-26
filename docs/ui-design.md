@@ -85,6 +85,7 @@ Warstwa na wierzchu skórki: kilkadziesiąt małych kształtów w tle, lampki na
 │      │            │                                                   │
 │      │            │                                                   │
 │      │            │                                                   │
+│ nowe │            │                                                   │
 │ ustaw│            │                                                   │
 │ profil            │                                                   │
 └──────┴────────────┴───────────────────────────────────────────────────┘
@@ -211,6 +212,17 @@ Panel: Wszystkie   13 │ Gra▾ Data▾ Status▾        13 klipów  Najnowsze�
 
 **Stany:** brak znajomych, brak zaproszeń, brak wyników, ładowanie, błąd. Usunięcie znajomego można cofnąć. Teksty powiadomień są w czasie teraźniejszym („lubi”, „komentuje”), więc nie zakładają płci.
 
+## Co nowego
+
+Strona z paska bocznego, tuż nad Ustawieniami. Każda wersja to karta: numer, znaczek „Zainstalowana”, data i grupy Dodane, Zmienione, Naprawione. Pusta grupa nie istnieje.
+
+- Najnowsza wersja jest rozwinięta, a po aktualizacji także wszystkie, które przyszły od ostatniego czytania. Resztę rozwija nagłówek.
+- Strzałka przy punkcie prowadzi do właściwej strony ustawień. Tekst przewijają strzałki, Page Up, Page Down, Home i End.
+- Po aktualizacji ikona na pasku ma kropkę, aż ktoś otworzy stronę. Poza kropką nic się nie dzieje: bez okien, powiadomień i zabierania fokusu. Nowa instalacja, powrót do starszej wersji i uszkodzony zapis nie dają kropki.
+- W niskim oknie z dużym tekstem ikony paska są mniejsze, a znaczek motywu znika, gdy się nie mieści.
+
+Skąd są teksty i jak dopisać zmianę: [development.md](development.md#lista-zmian).
+
 ## 7. Ustawienia
 
 ```text
@@ -247,6 +259,7 @@ Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te fun
 | Zmniejszanie nowych klipów | Działa: Ustawienia → Magazyn, domyślnie wyłączone. Karta i lista mają stan „Do zmniejszenia” albo „Zmniejszam 45%”, a krzyżyk obok zostawia pełny rozmiar; w odtwarzaczu robi to przycisk |
 | Link do klipu | Przez Google Drive, na polecenie użytkownika |
 | Wygląd | Działa: Ustawienia → Wygląd, zapisane skórki, motywy okolicznościowe i propozycja raz na sezon |
+| Co nowego | Działa: pozycja na pasku bocznym nad Ustawieniami, z kropką po aktualizacji |
 | Zasobnik | Działa: ikona ze stanem (nagrywa, czeka, błąd) i menu. Zamknięcie okna chowa je tam albo kończy program. Start z systemem od razu do zasobnika |
 | Sygnał zapisu | Działa: dźwięk po zapisie i inny po błędzie, z głośnością; powiadomienie przy schowanym oknie |
 | Długie nagranie | Działa: przycisk z licznikiem na górnym pasku, osobny skrót, filtr „Długie nagrania” |

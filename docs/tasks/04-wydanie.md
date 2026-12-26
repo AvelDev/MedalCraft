@@ -127,7 +127,7 @@ a FFmpeg i Inno Setup wersją i sumą.
 1. Wyślij branche. Bez tagu paczki można zbudować w zakładce Actions: Release → „Run workflow” (gdy workflow jest już na głównym branchu).
 2. Tag testowy: `git tag v0.1.0-test1`, potem `git push origin v0.1.0-test1`. Powstanie szkic oznaczony jako wydanie wstępne.
 3. Pobierz instalator ze szkicu i przejdź listę z 4.3. Szkic i tag testowy potem usuń.
-4. Wydanie: w `CHANGELOG.md` zmień „Niewydane” na `## [0.1.0] - data`, wyślij tag `v0.1.0`, sprawdź szkic i opublikuj go ręcznie.
+4. Wydanie: podbij wersję razem z listą zmian ([jak](../development.md#lista-zmian)), wyślij tag `v0.1.0`, sprawdź szkic i opublikuj go ręcznie.
 
 ## 4.5 Pierwsze uruchomienie
 

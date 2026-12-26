@@ -18,6 +18,9 @@ try {
         --features medalcraft-desktop/gui | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0) { throw "cargo metadata failed" }
     $version = ($metadata.packages | Where-Object name -EQ "medalcraft-desktop").version
+    if (-not (Select-String -SimpleMatch "## [$version]" CHANGELOG.md)) {
+        throw "the list of changes has no version $version, see docs/development.md"
+    }
     if (-not $Exe) {
         # Texts of errors keep the places in the sources. They must not name the folders, and
         # with them the user, of this computer. Lists add up with .cargo/config.toml.

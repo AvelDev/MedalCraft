@@ -6,7 +6,7 @@ Zlecone przez użytkownika 25.12.2026. Taski idą po kolei, każdy przez osobneg
 
 - Nowe teksty w interfejsie mają tłumaczenia według [tlumaczenia.md](../tlumaczenia.md); angielski jest domyślny.
 - Nowe pola w ustawieniach i metadanych mają wartości domyślne: stare pliki ustawień i stare klipy działają bez zmian.
-- Każdy task dopisuje swoje zmiany do sekcji „Niewydane” w `CHANGELOG.md`.
+- Każdy task dopisuje swoje zmiany do niewydanego wpisu [listy zmian](../development.md#lista-zmian).
 - Bez drugiego obrazu i bez nowych opcji aplikacja nie zużywa więcej niż dotąd.
 
 ## 9.1 Drugi ekran
@@ -220,6 +220,26 @@ Bez uruchamiania programu i bez otwierania okien: widoki rysowane w pamięci, zm
 
 ## 9.7 Lista zmian w aplikacji
 
-- [ ] Pozycja „Co nowego” w menu bocznym, nad ustawieniami, z oznaczeniem po aktualizacji, które znika po przeczytaniu.
-- [ ] Wersje od pierwszej, każda z krótkimi grupami: dodane, zmienione, naprawione. Jedno źródło treści, test pilnuje, że bieżąca wersja ma wpis.
-- [ ] Treść krótka i dla gracza, nie dla programisty; tłumaczenia według zasad projektu.
+- [x] Pozycja „Co nowego” w menu bocznym, nad ustawieniami, z oznaczeniem po aktualizacji, które znika po przeczytaniu.
+- [x] Wersje od pierwszej, każda z krótkimi grupami: dodane, zmienione, naprawione. Jedno źródło treści, test pilnuje, że bieżąca wersja ma wpis.
+- [x] Treść krótka i dla gracza, nie dla programisty; tłumaczenia według zasad projektu.
+
+**Decyzje w trakcie** (łatwe do zmiany)
+
+- Źródłem jest lista w `releases.rs`, a `CHANGELOG.md` powstaje z niej po polsku. Dawny, dłuższy opis zmian jest w historii git.
+- Zmiany jeszcze niewydane nie pokazują się w programie. Trafiają na stronę dopiero razem z podbiciem wersji.
+- Ślad przeczytania to osobny plik, a nie pole ustawień, żeby dało się wrócić do starszej wersji.
+- Osoba z ustawieniami lub biblioteką, ale bez tego śladu, aktualizuje z alpha.4 lub starszej i widzi kropkę. Bez obu jest nowa i kropki nie ma.
+- Na liście nie ma Linuksa, bo żadna wersja alfa nie miała dla niego paczki.
+
+**Próby, które czekają** (za zgodą osoby przy komputerze):
+
+- [ ] Ręcznie: aktualizacja prawdziwej instalacji z alpha.4, kropka po starcie, otwarcie strony i ponowne uruchomienie.
+- [ ] Ręcznie: czytnik ekranu na pasku i na nagłówkach wersji.
+
+**Wyniki (26.12.2026)**
+
+Bez uruchamiania programu: widoki rysowane w pamięci, pliki w folderach tymczasowych.
+
+- Sprawdzone testami: aktualizacja z wersji bez śladu, ponowny start, nowa instalacja, kilka wersji naraz, powrót do starszej wersji, uszkodzony, za duży i niezapisywalny plik.
+- Pasek mieści się w oknie 960×620 z największym tekstem, najluźniejszym układem i najszerszym paskiem, także z pozycjami społeczności i motywem zimowym.
