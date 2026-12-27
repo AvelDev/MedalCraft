@@ -10,3 +10,18 @@ Pole `[ ]` oznacza, że czeka próba na żywo.
 | 11.3 | Windows 10: żółta obramówka | [ ] Drugi ekran nagrywany bez niej |
 | 11.4 | Windows 10: dźwięk programów | [ ] Osobne ścieżki od wersji 2004 |
 | 11.5 | Turkusowy motyw | [x] Paleta i kolor akcentu |
+
+Jak to działa: [architecture.md](../architecture.md).
+
+**Decyzje w trakcie**
+
+- Na Windows 10 okno gry lub programu nadal ma żółtą obramówkę: bez niej da się tam nagrać tylko cały monitor, a po Alt+Tab byłoby na nim wszystko.
+- Klipy głosem rozumieją tylko angielskie frazy, jak w Medal.tv. VOSK i model (56 MB) pobierają się przy pierwszym włączeniu.
+- Klawisz z naciśnięciem i przytrzymaniem zapisuje krótki klip dopiero po puszczeniu.
+
+**Próby, które czekają**
+
+- [ ] Prawdziwe skróty w grze: kilka długości, naciśnięcie i przytrzymanie na jednym klawiszu.
+- [ ] Klipy głosem z prawdziwym mikrofonem i dźwiękiem gry w tle.
+- [ ] Windows 10: drugi monitor bez obramówki i osobne ścieżki dźwięku. Tu sprawdzone tylko na Windows 11 z `MEDALCRAFT_TEST_WINDOWS_BUILD=19045`.
+- [ ] Linux: skróty i klipy głosem nie były kompilowane.
