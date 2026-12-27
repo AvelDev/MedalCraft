@@ -1788,9 +1788,6 @@ msgstr "Gumagamit ang huling {time} ng humigit-kumulang {size} na memory habang 
 msgid "That is a lot for this computer: a game may need this memory."
 msgstr "Marami iyon para sa computer na ito: baka kailanganin ng laro ang memory na ito."
 
-msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
-msgstr "Kulang ang memory ng computer na ito para diyan. Sa ganitong kalidad ng larawan, hanggang {time} ang kasya. Para sa mas mahaba, gumamit ng mahabang recording."
-
 msgid "More does not fit in the limit from the settings file."
 msgstr "Hindi na kasya ang higit pa sa limit mula sa settings file."
 
@@ -2689,3 +2686,595 @@ msgstr "Custom…"
 
 msgid "Signed out."
 msgstr "Naka-sign out na."
+
+msgid "This computer has too little memory and disk space for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "Kulang ang memorya at espasyo sa disk ng computer na ito para diyan. Sa kalidad ng larawang ito, hanggang {time} lang ang kasya. Para sa mas mahaba, gumamit ng mahabang recording."
+
+msgid "The last {time} take about {size} of memory and {disk} on the disk while recording."
+msgstr "Ang huling {time} ay kukuha ng humigit-kumulang {size} na memorya at {disk} sa disk habang nagre-record."
+
+msgid "More does not fit on the disk."
+msgstr "Hindi na kasya pa sa disk."
+
+msgid "This encoder makes up to {most} pictures in a second at this size."
+msgstr "Ang encoder na ito ay gumagawa ng hanggang {most} larawan kada segundo sa laking ito."
+
+msgid "It takes about {percent}% of the processor."
+msgstr "Kumukuha ito ng humigit-kumulang {percent}% ng processor."
+
+msgid "Smooth motion"
+msgstr "Makinis na galaw"
+
+msgid "Mixes several pictures into each one. The monitor needs at least twice as many Hz."
+msgstr "Pinaghahalo ang ilang larawan sa bawat isa. Kailangan ng monitor ng hindi bababa sa dobleng Hz."
+
+msgctxt "blur"
+msgid "Light"
+msgstr "Magaan"
+
+msgctxt "blur"
+msgid "Strong"
+msgstr "Malakas"
+
+msgid "Keep HDR"
+msgstr "Panatilihin ang HDR"
+
+msgid "For screens and players with HDR. Elsewhere the colours are pale. When off, clips look right everywhere."
+msgstr "Para sa mga screen at player na may HDR. Sa iba, maputla ang kulay. Kapag naka-off, tama ang itsura ng mga clip kahit saan."
+
+msgid "Mono microphone"
+msgstr "Mono na mikropono"
+
+msgid "The same sound on both sides, for a voice heard only on one."
+msgstr "Parehong tunog sa magkabilang panig, para sa boses na sa isang panig lang naririnig."
+
+msgid "Limit loud moments"
+msgstr "Limitahan ang malalakas na sandali"
+
+msgid "The mixed sound does not crackle when everything is loud at once."
+msgstr "Hindi bumibitak ang pinaghalong tunog kapag sabay-sabay na malakas ang lahat."
+
+msgid "Arrows move it, Shift with arrows changes its size."
+msgstr "Ginagalaw ito ng mga arrow, at ang Shift kasama ng arrow ay nagbabago ng laki."
+
+msgid "Camera"
+msgstr "Kamera"
+
+msgid "Choose the camera first."
+msgstr "Piliin muna ang kamera."
+
+msgid "Choose the file with your picture first."
+msgstr "Piliin muna ang file ng iyong larawan."
+
+msgid "Close the camera"
+msgstr "Isara ang kamera"
+
+msgid "Copy one film"
+msgstr "Kopyahin ang isang pelikula"
+
+msgid "Copy one film: for a phone, 9:16"
+msgstr "Kopyahin ang isang pelikula: para sa phone, 9:16"
+
+msgid "Discord is not open now. Its window is recorded as soon as you open it."
+msgstr "Hindi bukas ang Discord ngayon. Ire-record ang window nito sa sandaling buksan mo ito."
+
+msgid "Drag the friends to a corner. Pull a handle to change their size."
+msgstr "I-drag ang mga kaibigan sa isang sulok. Hilahin ang handle para baguhin ang laki."
+
+msgid "For example your logo, as a PNG or JPG file."
+msgstr "Halimbawa ang iyong logo, bilang PNG o JPG na file."
+
+msgid "For example your name. You can change it in the editor of every clip."
+msgstr "Halimbawa ang iyong pangalan. Maaari mo itong baguhin sa editor ng bawat clip."
+
+msgid "For “Copy one film” in the menu of a clip."
+msgstr "Para sa “Kopyahin ang isang pelikula” sa menu ng clip."
+
+msgid "Friends on Discord"
+msgstr "Mga kaibigan sa Discord"
+
+msgid "In the corner"
+msgstr "Sa sulok"
+
+msgid "It is being recorded now."
+msgstr "Kasalukuyang nire-record."
+
+msgid "Layout"
+msgstr "Layout"
+
+msgid "Left or right"
+msgstr "Kaliwa o kanan"
+
+msgid "Mirror image"
+msgstr "Mirror image"
+
+msgid "No camera is connected."
+msgstr "Walang nakakonektang kamera."
+
+msgid "One above the other"
+msgstr "Isa sa ibabaw ng isa"
+
+msgid "One film with both screens"
+msgstr "Isang pelikula mula sa parehong screen"
+
+msgid "Over the clips"
+msgstr "Sa ibabaw ng mga clip"
+
+msgid "Own picture"
+msgstr "Sariling larawan"
+
+msgid "Place in the picture"
+msgstr "Puwesto sa larawan"
+
+msgid "Record friends"
+msgstr "I-record ang mga kaibigan"
+
+msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
+msgstr "Nire-record ang window ng Discord sa tabi ng laro. Gumagana rin sa PTB, Canary at Vesktop."
+
+msgid "Round corners"
+msgstr "Bilog na sulok"
+
+msgid "Search again"
+msgstr "Maghanap ulit"
+
+msgid "Shape"
+msgstr "Hugis"
+
+msgid "Show the camera"
+msgstr "Ipakita ang kamera"
+
+msgid "Side by side"
+msgstr "Magkatabi"
+
+msgid "The Flatpak package has no access to cameras. The AppImage has."
+msgstr "Walang access sa kamera ang Flatpak package. Meron ang AppImage."
+
+msgid "The camera cannot be opened. Another program may be using it."
+msgstr "Hindi mabuksan ang kamera. Baka may ibang programang gumagamit nito."
+
+msgid "The camera is not recorded"
+msgstr "Hindi nire-record ang kamera"
+
+msgid "The camera is not recorded: {why}. The game is."
+msgstr "Hindi nire-record ang kamera: {why}. Nire-record ang laro."
+
+msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
+msgstr "Ang file ng clip ay nananatili sa payak na larawan. Ang iba pa ay idinadagdag kapag pinatugtog, kinopya o ibinahagi mo ito, kaya maaari mo pa rin itong ilipat o itago sa editor."
+
+msgid "The window of Discord is recorded next to the game."
+msgstr "Nire-record ang window ng Discord sa tabi ng laro."
+
+msgid "Up or down"
+msgstr "Pataas o pababa"
+
+msgid "Which camera"
+msgstr "Aling kamera"
+
+msgid "Your camera over new clips, recordings and screenshots. It is on only while something is recorded or its preview is open."
+msgstr "Ang kamera mo sa mga bagong clip, recording at screenshot. Naka-on lang ito kapag may nire-record o bukas ang preview nito."
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "another program is using the camera"
+msgstr "may ibang programang gumagamit ng kamera"
+
+msgid "the camera does not work"
+msgstr "hindi gumagana ang kamera"
+
+msgid "the camera is not connected"
+msgstr "hindi nakakonekta ang kamera"
+
+msgid "{camera} (not connected)"
+msgstr "{camera} (hindi nakakonekta)"
+
+msgid "Free shape"
+msgstr "Malayang hugis"
+
+msgid "Wide"
+msgstr "Malapad"
+
+msgid "Classic"
+msgstr "Klasiko"
+
+msgid "Drag the corners"
+msgstr "I-drag ang mga sulok"
+
+msgid "Width"
+msgstr "Lapad"
+
+msgid "Height"
+msgstr "Taas"
+
+msgid "Vertical position"
+msgstr "Posisyong patayo"
+
+msgid "Part cut out"
+msgstr "Naputol na bahagi"
+
+msgid "Part of the clip"
+msgstr "Bahagi ng clip"
+
+msgid "Start of the cut"
+msgstr "Simula ng hiwa"
+
+msgid "End of the cut"
+msgstr "Dulo ng hiwa"
+
+msgid "Split"
+msgstr "Hatiin"
+
+msgid "S key"
+msgstr "Key na S"
+
+msgid "Cut out"
+msgstr "Gupitin"
+
+msgid "Bring back"
+msgstr "Ibalik"
+
+msgid "Save this frame as a screenshot, Shift+S"
+msgstr "I-save ang frame na ito bilang screenshot, Shift+S"
+
+msgid "At least half a second of the clip has to stay."
+msgstr "Kailangang may matirang kalahating segundo ng clip."
+
+msgid "As in the clip"
+msgstr "Gaya sa clip"
+
+msgid "Preparing the file. You can drag it in a moment."
+msgstr "Inihahanda ang file. Maaari mo na itong i-drag sa sandaling ito."
+
+msgid "The file is ready to be dragged."
+msgstr "Handa nang i-drag ang file."
+
+msgid "Videos and exported clips"
+msgstr "Mga video at na-export na clip"
+
+msgid "Exported clips"
+msgstr "Mga na-export na clip"
+
+msgid "Exported: {name}"
+msgstr "Na-export: {name}"
+
+msgid "Not exported: {why}"
+msgstr "Hindi na-export: {why}"
+
+msgid "The file is damaged."
+msgstr "Sira ang file."
+
+msgid "The file was made by a newer version of MedalCraft."
+msgstr "Ginawa ang file ng mas bagong bersyon ng MedalCraft."
+
+msgid "The file was changed by another program."
+msgstr "Binago ng ibang programa ang file."
+
+msgid "Game events"
+msgstr "Mga pangyayari sa laro"
+
+msgid "These games can say what you did. Clips get names like “3 kills on Mirage” and markers on the timeline. Nothing leaves this computer."
+msgstr "Masasabi ng mga larong ito kung ano ang ginawa mo. Ang mga clip ay bibigyan ng pangalan tulad ng “3 kills on Mirage” at mga marker sa timeline. Walang lalabas sa computer na ito."
+
+msgid "Save a clip by itself after:"
+msgstr "Awtomatikong i-save ang clip pagkatapos ng:"
+
+msgid "Ace"
+msgstr "Ace"
+
+msgid "5 kills"
+msgstr "5 kills"
+
+msgid "4+ kills"
+msgstr "4+ kills"
+
+msgid "3+ kills"
+msgstr "3+ kills"
+
+msgid "Win"
+msgstr "Panalo"
+
+msgid "Goal"
+msgstr "Goal"
+
+msgctxt "in football"
+msgid "Save"
+msgstr "Save"
+
+msgid "Full combo"
+msgstr "Full combo"
+
+msgid "Finished map"
+msgstr "Tapos na mapa"
+
+msgid "Kill"
+msgstr "Kill"
+
+msgid "Death"
+msgstr "Kamatayan"
+
+msgid "End of the round"
+msgstr "Katapusan ng round"
+
+msgid "End of the match"
+msgstr "Katapusan ng match"
+
+msgid "Puts a small settings file in the folder of the game."
+msgstr "Naglalagay ng maliit na settings file sa folder ng laro."
+
+msgid "Puts a small settings file in the folder of the game. Add -gamestateintegration to the launch options of Dota 2 in Steam."
+msgstr "Naglalagay ng maliit na settings file sa folder ng laro. Idagdag ang -gamestateintegration sa launch options ng Dota 2 sa Steam."
+
+msgid "Works at once. In Teamfight Tactics only the end of a match."
+msgstr "Gumagana agad. Sa Teamfight Tactics, sa dulo lang ng match."
+
+msgid "Needs the program tosu or gosumemory running next to the game."
+msgstr "Kailangang tumatakbo ang programang tosu o gosumemory sa tabi ng laro."
+
+msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
+msgstr "Itakda ang PacketSendRate=10 sa TAGame\\Config\\DefaultStatsAPI.ini sa folder ng laro, saka i-restart ang laro."
+
+msgid "Connected."
+msgstr "Nakakonekta."
+
+msgid "The game was not found in Steam."
+msgstr "Hindi nahanap ang laro sa Steam."
+
+msgid "The file in the folder of the game cannot be written."
+msgstr "Hindi maisulat ang file sa folder ng laro."
+
+msgid "Works after the next start of the game."
+msgstr "Gagana pagkatapos ng susunod na pagbukas ng laro."
+
+msgid "Works after the next start of the game with -gamestateintegration in the launch options in Steam."
+msgstr "Gagana pagkatapos ng susunod na pagbukas ng laro, na may -gamestateintegration sa launch options sa Steam."
+
+msgid "At most {n} clip a day is saved by itself, and none when little space is left."
+msgid_plural "At most {n} clips a day are saved by themselves, and none when little space is left."
+msgstr[0] "Pinakamarami {n} klip kada araw ang kusang sine-save, at wala kapag kaunti na lang ang espasyo."
+msgstr[1] "Pinakamarami {n} na klip kada araw ang kusang sine-save, at wala kapag kaunti na lang ang espasyo."
+
+msgid "Clips are not saved by themselves any more today. The limit is {why}."
+msgstr "Hindi na awtomatikong sine-save ang mga clip ngayong araw. Ang limitasyon ay {why}."
+
+msgid "A clip was not saved by itself, because little space is left."
+msgstr "Hindi awtomatikong na-save ang isang clip dahil kaunti na lang ang espasyo."
+
+msgid "Go live?"
+msgstr "Mag-live?"
+
+msgid "You are live"
+msgstr "Live ka na"
+
+msgid "Go live"
+msgstr "Mag-live"
+
+msgid "End stream and quit"
+msgstr "Tapusin ang stream at lumabas"
+
+msgid "Live stream"
+msgstr "Live stream"
+
+msgid "Starts and ends the live stream."
+msgstr "Sinisimulan at tinatapos ang live stream."
+
+msgid "The stream key is saved in the keyring of the system."
+msgstr "Nakaimbak ang stream key sa keyring ng sistema."
+
+msgid "Paste the stream key from the page of the service."
+msgstr "I-paste ang stream key mula sa pahina ng serbisyo."
+
+msgid "Stream key"
+msgstr "Stream key"
+
+msgid "Save the stream key"
+msgstr "I-save ang stream key"
+
+msgid "Change the key"
+msgstr "Palitan ang key"
+
+msgid "Remove the key"
+msgstr "Alisin ang key"
+
+msgid "Live streaming"
+msgstr "Live streaming"
+
+msgid "The recorded picture, sent live. Nothing is sent until you choose “Go live” in the recording menu."
+msgstr "Ang nire-record na larawan, ipinadadala nang live. Walang ipinadadala hanggang piliin mo ang “Mag-live” sa menu ng recording."
+
+msgid "When the stream differs from the recording, also in bitrate, its picture is encoded a second time."
+msgstr "Kapag iba ang stream sa recording, kasama ang bitrate, ang larawan nito ay ie-encode ulit."
+
+msgid "Your internet connection has to send this much to every service."
+msgstr "Ang internet connection mo ay kailangang magpadala ng ganito karami sa bawat serbisyo."
+
+msgid "Sound of the stream"
+msgstr "Tunog ng stream"
+
+msgid "The clips keep all of their sound. This can be changed during a stream."
+msgstr "Pinananatili ng mga clip ang lahat ng tunog nila. Mababago ito habang nagsta-stream."
+
+msgid "Live"
+msgstr "Live"
+
+msgid "End stream"
+msgstr "Tapusin ang stream"
+
+msgid "Set up a live stream"
+msgstr "I-set up ang live stream"
+
+msgid "Own server"
+msgstr "Sariling server"
+
+msgid "The stream key is missing."
+msgstr "Kulang ang stream key."
+
+msgid "No service is chosen for the stream."
+msgstr "Walang napiling serbisyo para sa stream."
+
+msgid "This is not a stream key. Copy only the key, without an address."
+msgstr "Hindi ito stream key. Kopyahin lang ang key, walang address."
+
+msgid "The address must not have a password in it, because the settings are a plain file."
+msgstr "Hindi dapat may password ang address, dahil payak na file ang mga settings."
+
+msgid "The address must not have a key in it. Paste the key in its own field."
+msgstr "Hindi dapat may key ang address. I-paste ang key sa sarili nitong field."
+
+msgid "This is not an address of a server. Example: rtmp://192.168.1.10/live."
+msgstr "Hindi ito address ng server. Halimbawa: rtmp://192.168.1.10/live."
+
+msgid "The server was not found."
+msgstr "Hindi nahanap ang server."
+
+msgid "The server does not answer."
+msgstr "Hindi sumasagot ang server."
+
+msgid "The server refused the connection."
+msgstr "Tinanggihan ng server ang koneksyon."
+
+msgid "The server closed the connection. The stream key may be wrong."
+msgstr "Isinara ng server ang koneksyon. Maaaring mali ang stream key."
+
+msgid "This server does not take streams."
+msgstr "Hindi tumatanggap ng stream ang server na ito."
+
+msgid "The connection is not safe: the certificate of the server is not trusted."
+msgstr "Hindi ligtas ang koneksyon: hindi pinagkakatiwalaan ang certificate ng server."
+
+msgid "The server refused the stream."
+msgstr "Tinanggihan ng server ang stream."
+
+msgid "The server refused the stream: {why}"
+msgstr "Tinanggihan ng server ang stream: {why}"
+
+msgid "Sound of the computer"
+msgstr "Tunog ng computer"
+
+msgid "Nothing is recorded with sound, so the stream has none either."
+msgstr "Walang tunog na nire-record, kaya wala ring tunog ang stream."
+
+msgid "All programs are recorded in one track, so music and browsers cannot be left out. You can separate them in Settings → Audio."
+msgstr "Lahat ng programa ay nire-record sa iisang track, kaya hindi maaaring alisin ang musika o browser. Maaari mo silang paghiwalayin sa Settings → Audio."
+
+msgid "{service} takes at most {most}."
+msgstr "Tumatanggap ang {service} ng hanggang {most}."
+
+msgid "{n} dropped frame"
+msgid_plural "{n} dropped frames"
+msgstr[0] "{n} nalaktawang frame"
+msgstr[1] "{n} nalaktawang frames"
+
+msgid "On air"
+msgstr "On air"
+
+msgid "Next try in {seconds} s."
+msgstr "Susunod na subok sa {seconds} s."
+
+msgid "Waiting for a picture"
+msgstr "Naghihintay ng larawan"
+
+msgid "Connecting…"
+msgstr "Kumokonekta…"
+
+msgid "Waiting for a picture. Nothing is shown to anybody now."
+msgstr "Naghihintay ng larawan. Walang nakakakita ng anuman ngayon."
+
+msgid "Only the game window is shown. The stream ends when there is no game for 10 minutes."
+msgstr "Window lang ng laro ang ipinapakita. Magtatapos ang stream kapag walang laro sa loob ng 10 minuto."
+
+msgid "Everything in the chosen part of the screen is shown, notifications too."
+msgstr "Ipinapakita ang lahat sa piniling bahagi ng screen, kasama ang mga notification."
+
+msgid "The whole screen is shown, with everything on it, notifications and messages too."
+msgstr "Ipinapakita ang buong screen, pati lahat ng nasa loob nito, kasama ang mga notification at mensahe."
+
+msgid "Your stream goes to: {services}."
+msgstr "Mapupunta ang stream mo sa: {services}."
+
+msgid "The stream ends together with the program."
+msgstr "Magtatapos ang stream kasabay ng programa."
+
+msgid "The stream has not started: {why}"
+msgstr "Hindi nagsimula ang stream: {why}"
+
+msgid "Open MedalCraft and choose “Go live” in the recording menu. The shortcut works from the second time on."
+msgstr "Buksan ang MedalCraft at piliin ang “Mag-live” sa menu ng recording. Gumagana ang shortcut mula sa ikalawang beses."
+
+msgid "You are live: {services}"
+msgstr "Live ka na: {services}"
+
+msgid "The stream has ended."
+msgstr "Natapos na ang stream."
+
+msgid "The stream has ended, because there was no game for 10 minutes."
+msgstr "Natapos ang stream dahil walang laro sa loob ng 10 minuto."
+
+msgid "{service} does not get the stream: {why}"
+msgstr "Hindi natatanggap ng {service} ang stream: {why}"
+
+msgid "{service} gets the stream again"
+msgstr "Muling natatanggap ng {service} ang stream"
+
+msgid "The keyring of the system does not work, so there is no place for the key."
+msgstr "Hindi gumagana ang keyring ng sistema, kaya walang lugar para sa key."
+
+msgid "The stream has not started"
+msgstr "Hindi nagsimula ang stream"
+
+msgid "Confirm it in MedalCraft the first time"
+msgstr "Kumpirmahin muna sa MedalCraft sa unang pagkakataon"
+
+msgid "The stream has ended"
+msgstr "Natapos na ang stream"
+
+msgid "{service} does not get the stream"
+msgstr "Hindi natatanggap ng {service} ang stream"
+
+msgid "The shortcut for the live stream does not work: {why}"
+msgstr "Hindi gumagana ang shortcut ng live stream: {why}"
+
+msgid "Live streaming to Twitch, YouTube, Kick or your own server, several at once, while clips keep working."
+msgstr "Live streaming sa Twitch, YouTube, Kick o sariling server, ilan nang sabay, habang patuloy na gumagana ang mga clip."
+
+msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
+msgstr "Ang kamera mo sa mga clip, recording at screenshot. Maaari mo pa rin itong ilipat pagkatapos mag-record."
+
+msgid "\"Record friends\": Discord next to the game with one click."
+msgstr "“I-record ang mga kaibigan”: Discord sa tabi ng laro sa isang click."
+
+msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
+msgstr "Isang pelikula mula sa parehong screen: sa sulok, magkatabi, isa sa ibabaw ng isa o 9:16."
+
+msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Mga clip na pinangalanan ayon sa nangyari sa Counter-Strike 2, Dota 2, League of Legends, Rocket League at osu!"
+
+msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
+msgstr "Mga marker para sa kills, kamatayan at goals, at mga clip na awtomatikong sine-save pagkatapos ng mga pangyayaring pipiliin mo."
+
+msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
+msgstr "Gupitin ang mga bahagi sa gitna ng clip at ibalik ito anumang oras (S at Delete)."
+
+msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
+msgstr "I-drag ang mga clip diretso mula sa MedalCraft papunta sa chat, browser o folder."
+
+msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
+msgstr "I-export ang mga clip kasama ang mga edit, marker at album sa isang file, at i-import ito sa ibang computer."
+
+msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
+msgstr "I-crop sa 16:9, 4:3 o anumang hugis, at i-save sa mas mababang resolution o frame rate."
+
+msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
+msgstr "Mga clip hanggang 60 minuto. Ang hindi kasya sa memorya ay naghihintay sa disk."
+
+msgid "Up to 540 frames per second, when your graphics card is fast enough."
+msgstr "Hanggang 540 frame kada segundo, kung sapat ang bilis ng graphics card mo."
+
+msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
+msgstr "Makinis na galaw, at tamang kulay sa mga clip at screenshot mula sa HDR screen."
+
+msgid "Shortened clips save much faster and keep their original quality."
+msgstr "Mas mabilis na nase-save ang mga pinaikling clip at pinananatili ang orihinal nilang kalidad."
+
+msgid "Saving a frame in the editor is now Shift+S."
+msgstr "Ang pag-save ng frame sa editor ay Shift+S na ngayon."

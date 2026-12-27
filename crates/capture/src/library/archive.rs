@@ -12,7 +12,10 @@ use crate::{
 use medalcraft_core::{
     Error, Result,
     edit::{ClipEdit, RenderProgress},
-    library::{ClipKind, ClipLibrary, ClipMetadata, ClipRecord, Pair, icon_number},
+    layers::{self, Layer, Shown},
+    library::{
+        ClipKind, ClipLibrary, ClipMetadata, ClipRecord, Pair, icon_number, split_kinds, with_kinds,
+    },
     media::Clip,
 };
 use serde::{Deserialize, Serialize};
@@ -28,12 +31,15 @@ use tokio_util::sync::CancellationToken;
 /// A newer number means that something here would be misunderstood.
 const FORMAT: u32 = 1;
 const LIST: &str = "clips.json";
+/// Films of the camera and own pictures, under the names that the edits use.
+const LAYERS: &str = "layers/";
 /// Edits with many texts take a few kilobytes.
 const LONGEST_LIST: u64 = 32 << 20;
 const MOST_CLIPS: usize = 10_000;
 /// For what a person writes: names, texts and marks.
 const LONGEST_TEXT: usize = 200;
 const MOST: usize = 1_000;
+const MOST_LAYERS: usize = 32;
 const DAY_MS: u64 = 24 * 3600 * 1000;
 
 #[derive(Deserialize)]
@@ -72,6 +78,7 @@ fn looks_right(extension: &str, head: &[u8]) -> bool {
         }
         "mkv" | "webm" => head.starts_with(&[0x1A, 0x45, 0xDF, 0xA3]),
         "ts" => head.first() == Some(&0x47),
+        "jpg" => head.starts_with(&[0xFF, 0xD8, 0xFF]),
         _ => head.starts_with(b"\x89PNG\r\n\x1a\n"),
     }
 }
@@ -87,13 +94,15 @@ impl Drop for Work {
 
 fn write(
     files: Vec<(Item, PathBuf, u64)>,
+    layers: Vec<(String, PathBuf, u64)>,
     to: &Path,
     progress: &RenderProgress,
     cancel: &CancellationToken,
 ) -> Result<()> {
     let part = Work(to.with_added_extension("part"));
     let mut zip = zip::Writer::new(File::create(&part.0)?);
-    let total: u64 = files.iter().map(|(.., size)| size).sum();
+    let sizes = files.iter().map(|(.., size)| size);
+    let total: u64 = sizes.chain(layers.iter().map(|(.., size)| size)).sum();
     let mut done = 0;
     let mut step = |bytes: u64| {
         done += bytes;
@@ -114,6 +123,9 @@ fn write(
     zip.add(LIST, list.len() as u64, &mut &list[..], &mut |_| Ok(()))?;
     for (name, (path, size)) in names.iter().zip(sources) {
         zip.add(name, size, &mut File::open(path)?, &mut step)?;
+    }
+    for (name, path, size) in layers {
+        zip.add(&name, size, &mut File::open(path)?, &mut step)?;
     }
     zip.finish()?;
     std::fs::rename(&part.0, to)?;
@@ -142,18 +154,15 @@ fn read_list(zip: &mut zip::Reader) -> Result<Vec<Item>> {
 /// Takes one file out and finds out whether it is what it should be.
 fn take(
     zip: &mut zip::Reader,
-    item: &Item,
+    (name, picture): (&str, bool),
+    known: &[&str],
     ffmpeg: &Ffmpeg,
     work: &Path,
 ) -> Result<(Work, MediaInfo, String)> {
-    let extension = Path::new(&item.file).extension().unwrap_or_default();
+    let source = name;
+    let extension = Path::new(source).extension().unwrap_or_default();
     let extension = extension.to_string_lossy().to_ascii_lowercase();
-    let picture = item.about.kind == ClipKind::Screenshot;
-    let known = match picture {
-        true => extension == PICTURE_EXTENSION,
-        false => CLIP_EXTENSIONS.contains(&extension.as_str()),
-    };
-    if !known {
+    if !known.contains(&extension.as_str()) {
         return Err(Error::unsupported("this file type"));
     }
     // Another import may be going on.
@@ -164,7 +173,7 @@ fn take(
     });
     let (path, file) = made.ok_or_else(|| Error::Storage("no place for the import".into()))?;
     let mut file = BufWriter::new(file);
-    zip.copy(&item.file, &mut file, &mut |_| Ok(()))?;
+    zip.copy(source, &mut file, &mut |_| Ok(()))?;
     let file = file.into_inner().map_err(|e| Error::from(e.into_error()))?;
     file.sync_all()?;
     drop(file);
@@ -174,7 +183,11 @@ fn take(
         return Err(Error::format("no video"));
     }
     let info = if picture {
-        let args = ["-loglevel", "error", "-nostdin", "-f", "png_pipe", "-i"];
+        let kind = match extension.as_str() {
+            "jpg" => "jpeg_pipe",
+            _ => "png_pipe",
+        };
+        let args = ["-loglevel", "error", "-nostdin", "-f", kind, "-i"];
         let mut args: Vec<std::ffi::OsString> = args.map(Into::into).into();
         args.push(path.0.clone().into());
         args.extend(["-f", "null", "-"].map(Into::into));
@@ -197,9 +210,76 @@ fn take(
     Ok((path, info, extension))
 }
 
+/// The files of the layers of a clip by the names that its edits use. One that is missing or
+/// damaged is left out: the clip without it is better than none.
+fn take_layers(
+    zip: &mut zip::Reader,
+    about: &Sidecar,
+    ffmpeg: &Ffmpeg,
+    work: &Path,
+) -> HashMap<String, (Work, bool)> {
+    let mut taken = HashMap::new();
+    for layer in layers_in(about) {
+        let (picture, known) = match layer.is_camera() {
+            true => (false, &["mp4"][..]),
+            false => (true, &["png", "jpg"][..]),
+        };
+        for name in layer.files().filter(|n| layers::is_plain_name(n)) {
+            if taken.contains_key(name) || taken.len() == MOST_LAYERS {
+                continue;
+            }
+            match take(
+                zip,
+                (&format!("{LAYERS}{name}"), picture),
+                known,
+                ffmpeg,
+                work,
+            ) {
+                Ok((file, ..)) => {
+                    taken.insert(name.to_owned(), (file, picture));
+                }
+                Err(e) => tracing::warn!("a layer of an imported clip was left out: {e}"),
+            }
+        }
+    }
+    taken
+}
+
+fn layers_in(about: &Sidecar) -> impl Iterator<Item = &Layer> {
+    let edits = about.edit.iter().chain(&about.draft);
+    edits.flat_map(|e| &e.layers)
+}
+
+/// Gives the layers the names their files got here. Those without a file go away: the name could
+/// be that of a film which has been here before.
+fn rename_layers(edit: &mut ClipEdit, names: &HashMap<String, String>) {
+    edit.layers.retain_mut(|layer| match &mut layer.what {
+        Shown::Camera(films) => {
+            films.retain_mut(|f| match names.get(&f.file) {
+                Some(name) => {
+                    f.file.clone_from(name);
+                    true
+                }
+                None => false,
+            });
+            !films.is_empty()
+        }
+        Shown::Picture(file) => names.get(file).is_some_and(|name| {
+            file.clone_from(name);
+            true
+        }),
+    });
+}
+
 /// What is taken over from a description that anybody could have written.
-fn tidy(edit: Option<ClipEdit>, duration_ms: u64) -> Option<ClipEdit> {
+fn tidy(
+    edit: Option<ClipEdit>,
+    duration_ms: u64,
+    names: &HashMap<String, String>,
+) -> Option<ClipEdit> {
     let mut edit = edit?.clamped(duration_ms);
+    rename_layers(&mut edit, names);
+    edit.layers.truncate(MOST_LAYERS);
     edit.texts.truncate(100);
     edit.volume_parts.truncate(MOST);
     edit.cuts.truncate(MOST);
@@ -222,12 +302,21 @@ impl FsClipLibrary {
         let clips = self.list().await?;
         let wanted = |c: &&ClipRecord| c.files().any(|f| ids.contains(&f.id));
         let (mut names, mut files) = (HashSet::new(), Vec::new());
+        // One picture is in many clips.
+        let mut layers = HashMap::new();
         for clip in clips.iter().filter(wanted).flat_map(ClipRecord::files) {
             let meta = std::fs::metadata(&clip.path)?;
             let known = self.read_sidecar(&clip.id)?;
             let mut about = known.unwrap_or_else(|| Self::foreign_sidecar(&clip.path, &meta));
             // Where it was sent is nobody's business.
             (about.remote_id, about.link, about.shrink) = (None, None, false);
+            for name in layers_in(&about).flat_map(Layer::files) {
+                let path = layers::folder(&self.root).join(name);
+                if layers::is_plain_name(name) && path.is_file() {
+                    let size = std::fs::metadata(&path)?.len();
+                    layers.insert(format!("{LAYERS}{name}"), (path, size));
+                }
+            }
             let extension = clip.path.extension().unwrap_or_default().to_string_lossy();
             let title = sanitize_name(&about.title);
             let file = (1..)
@@ -243,7 +332,11 @@ impl FsClipLibrary {
             return Err(Error::NotFound("clips to export".into()));
         }
         let to = to.to_path_buf();
-        tokio::task::spawn_blocking(move || write(files, &to, &progress, &cancel))
+        let layers = layers
+            .into_iter()
+            .map(|(name, (path, size))| (name, path, size));
+        let layers = layers.collect();
+        tokio::task::spawn_blocking(move || write(files, layers, &to, &progress, &cancel))
             .await
             .map_err(|e| Error::backend(e.to_string()))?
     }
@@ -257,6 +350,9 @@ impl FsClipLibrary {
         let mut total = 0;
         for item in &items {
             total += zip.size(&item.file)?;
+            let layers = layers_in(&item.about).flat_map(Layer::files);
+            let layers = layers.filter_map(|n| zip.size(&format!("{LAYERS}{n}")).ok());
+            total += layers.sum::<u64>();
         }
         if self.space()?.free < total + total / 50 {
             return Err(Error::Storage("not enough free disk space".into()));
@@ -267,7 +363,16 @@ impl FsClipLibrary {
         for item in items {
             let (tool, work) = (ffmpeg.clone(), self.root.join(META_DIR).join(SMALLER));
             let (back, item, taken) = tokio::task::spawn_blocking(move || {
-                let taken = take(&mut zip, &item, &tool, &work);
+                let picture = item.about.kind == ClipKind::Screenshot;
+                let known = match picture {
+                    true => &[PICTURE_EXTENSION][..],
+                    false => &CLIP_EXTENSIONS[..],
+                };
+                let taken = take(&mut zip, (&item.file, picture), known, &tool, &work);
+                let taken = taken.map(|clip| {
+                    let layers = take_layers(&mut zip, &item.about, &tool, &work);
+                    (clip, layers)
+                });
                 (zip, item, taken)
             })
             .await
@@ -275,8 +380,10 @@ impl FsClipLibrary {
             zip = back;
             let pair = item.about.pair.clone();
             let made = match taken {
-                Ok((file, info, extension)) => {
-                    self.place(file, &info, &extension, item.about).await
+                Ok(((file, info, extension), layers)) => {
+                    let names = self.place_layers(layers);
+                    self.place(file, (&info, &extension), item.about, &names)
+                        .await
                 }
                 Err(e) => Err(e),
             };
@@ -299,12 +406,35 @@ impl FsClipLibrary {
         Ok(done)
     }
 
+    /// Old names and new ones.
+    fn place_layers(&self, files: HashMap<String, (Work, bool)>) -> HashMap<String, String> {
+        let place = |file: &Work, picture: bool| {
+            if picture {
+                return self.keep_picture(&file.0);
+            }
+            let path = self.film_path()?;
+            std::fs::rename(&file.0, &path)?;
+            let name = path.file_name().unwrap_or_default();
+            Ok(name.to_string_lossy().into_owned())
+        };
+        let mut names = HashMap::new();
+        for (old, (file, picture)) in files {
+            match place(&file, picture) {
+                Ok(new) => {
+                    names.insert(old, new);
+                }
+                Err(e) => tracing::warn!("a layer of an imported clip was left out: {e}"),
+            }
+        }
+        names
+    }
+
     async fn place(
         &self,
         file: Work,
-        info: &MediaInfo,
-        extension: &str,
+        (info, extension): (&MediaInfo, &str),
         about: Sidecar,
+        layers: &HashMap<String, String>,
     ) -> Result<ClipRecord> {
         let game = about.game.as_deref().map(short).filter(|g| !g.is_empty());
         let folder = match &game {
@@ -324,11 +454,12 @@ impl FsClipLibrary {
             tracks: info.tracks(),
             programs: info.programs.clone(),
         };
-        let mut marks = about.marks;
-        marks.retain(|m| *m <= duration_ms);
-        marks.sort_unstable();
+        let marks = with_kinds(&about.marks, &about.mark_kinds);
+        let mut marks: Vec<_> = marks.filter(|(m, _)| *m <= duration_ms).collect();
+        marks.sort_by_key(|m| m.0);
         marks.dedup();
         marks.truncate(MOST);
+        let (marks, mark_kinds) = split_kinds(marks.into_iter());
         let created = about.created_unix_ms;
         let metadata = ClipMetadata {
             game,
@@ -340,6 +471,8 @@ impl FsClipLibrary {
             },
             kind: about.kind,
             marks,
+            mark_kinds,
+            automatic: about.automatic,
             pair: about.pair.map(|p| Pair {
                 id: short(&p.id),
                 offset_ms: p.offset_ms.min(duration_ms.max(DAY_MS)),
@@ -366,8 +499,8 @@ impl FsClipLibrary {
         self.modify(&added.id, |s| {
             s.favorite = about.favorite;
             s.albums = albums;
-            s.edit = tidy(about.edit, duration_ms);
-            s.draft = tidy(about.draft, duration_ms);
+            s.edit = tidy(about.edit, duration_ms, layers);
+            s.draft = tidy(about.draft, duration_ms, layers);
             // Files of older versions do not say what their tracks are.
             if about.sounds.len() == s.sounds.len() && s.programs.is_empty() {
                 s.sounds = about.sounds;
@@ -595,6 +728,74 @@ mod tests {
         pack(two, &files_of(&video));
         assert!(lib.import_archive(&from).await.is_err());
         assert_eq!(lib.list().await.unwrap().len(), 2);
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn the_camera_and_the_kinds_of_markers_come_along() {
+        use medalcraft_core::{events::MarkKind, layers::Film};
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let from = FsClipLibrary::new(dir.path().join("a"), Some(ffmpeg.clone())).unwrap();
+        let about = ClipMetadata {
+            marks: vec![500, 1_500],
+            mark_kinds: vec![MarkKind::Kill, MarkKind::Hand],
+            automatic: true,
+            ..ClipMetadata::default()
+        };
+        let one = clip(&from, &ffmpeg, about).await;
+        let camera = from.film_path().unwrap();
+        film(&ffmpeg, &camera, 2);
+        let logo = dir.path().join("logo.png");
+        let mut args: Vec<std::ffi::OsString> =
+            "-loglevel error -y -f lavfi -i color=red:s=64x64 -frames:v 1"
+                .split_whitespace()
+                .map(Into::into)
+                .collect();
+        args.push(logo.clone().into());
+        ffmpeg.run(args).unwrap();
+        let logo = from.keep_picture(&logo).unwrap();
+        let name = camera.file_name().unwrap().to_string_lossy().into_owned();
+        let layer = |what| Layer {
+            what,
+            place: Default::default(),
+            hidden: false,
+        };
+        let film_of = |file: &str| Film {
+            file: file.into(),
+            offset_ms: 100,
+        };
+        let edit = ClipEdit {
+            layers: vec![
+                layer(Shown::Camera(vec![film_of(&name), film_of("gone.mp4")])),
+                layer(Shown::Picture(logo)),
+                layer(Shown::Picture("gone.png".into())),
+            ],
+            ..ClipEdit::whole(3_000)
+        };
+        let patch = ClipPatch::Edit(Some(edit));
+        from.patch(&one.id, patch).await.unwrap();
+        let to = dir.path().join("a.medalcraft");
+        let (progress, cancel) = quiet();
+        from.export(&[one.id], &to, progress, cancel).await.unwrap();
+
+        // A film of this library with the same name is neither shown nor replaced.
+        let lib = FsClipLibrary::new(dir.path().join("b"), Some(ffmpeg)).unwrap();
+        let own = layers::folder(&lib.root).join(&name);
+        std::fs::write(&own, "mine").unwrap();
+        let clip = lib.import_archive(&to).await.unwrap().remove(0).unwrap();
+        assert_eq!(std::fs::read(&own).unwrap(), b"mine");
+        assert_eq!(clip.marks, [500, 1_500]);
+        assert_eq!(clip.mark_kinds, [MarkKind::Kill, MarkKind::Hand]);
+        assert!(clip.automatic);
+        let layers = clip.edit.unwrap().layers;
+        assert_eq!(layers.len(), 2, "{layers:?}");
+        let files: Vec<_> = layers.iter().flat_map(Layer::files).collect();
+        assert_eq!(files.len(), 2);
+        assert_ne!(files[0], name);
+        let there = |f: &&str| layers::folder(&lib.root).join(f).is_file();
+        assert!(files.iter().all(there));
     }
 
     fn good_path(dir: &tempfile::TempDir) -> PathBuf {

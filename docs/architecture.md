@@ -467,7 +467,7 @@ and only those before it, and a few at its end when they are shown out of order,
 the edited ones (`PrepareDrag`), one after another; when the button is no longer down by then, a message says that they are ready. On Windows the shell makes the data object and only `DROPEFFECT_COPY` is allowed, so nobody can move the original. The drag blocks the thread of the window until the button goes up.
 Under Wayland the desktop carries the files (`linux/clipboard.rs`). Under X11 there is no dragging.
 
-**Exported clips** (`capture/src/library/archive.rs`, `zip.rs`). A `.medalcraft` file is a ZIP without compression: `clips.json` with a format number and the descriptions, and the videos. The link and the number in the cloud are left out. Such a file may come from a stranger, so:
+**Exported clips** (`capture/src/library/archive.rs`, `zip.rs`). A `.medalcraft` file is a ZIP without compression: `clips.json` with a format number and the descriptions, the videos, and the films of the camera and own pictures under `layers/` (they get new names in the other library). The link and the number in the cloud are left out. Such a file may come from a stranger, so:
 
 - Names in it are only compared, never used as paths; the title and the game go through `sanitize_name` and existing files get no change.
 - Packed files are refused and the sizes cannot add up to more than the archive has, so it cannot grow. The free space is checked first.

@@ -1783,9 +1783,6 @@ msgstr "ขณะบันทึก {time}ล่าสุดใช้หน่�
 msgid "That is a lot for this computer: a game may need this memory."
 msgstr "มากสำหรับคอมพิวเตอร์นี้ เกมอาจต้องใช้หน่วยความจำส่วนนี้"
 
-msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
-msgstr "คอมพิวเตอร์นี้มีหน่วยความจำน้อยเกินไป ด้วยคุณภาพของภาพนี้เก็บได้ไม่เกิน {time} หากต้องการมากกว่านี้ ให้ใช้การบันทึกแบบยาว"
-
 msgid "More does not fit in the limit from the settings file."
 msgstr "มากกว่านี้จะเกินขีดจำกัดในไฟล์การตั้งค่า"
 
@@ -2684,3 +2681,593 @@ msgstr "กำหนดเอง…"
 
 msgid "Signed out."
 msgstr "ออกจากระบบแล้ว"
+
+msgid "This computer has too little memory and disk space for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "คอมพิวเตอร์เครื่องนี้มีหน่วยความจำและพื้นที่ดิสก์ไม่พอสำหรับเรื่องนั้น ด้วยคุณภาพภาพนี้ บันทึกได้สูงสุด {time} หากต้องการนานกว่านี้ ให้ใช้การบันทึกแบบยาว"
+
+msgid "The last {time} take about {size} of memory and {disk} on the disk while recording."
+msgstr "{time} ล่าสุดจะใช้หน่วยความจำประมาณ {size} และ {disk} บนดิสก์ขณะบันทึก"
+
+msgid "More does not fit on the disk."
+msgstr "ไม่สามารถบันทึกเพิ่มได้อีกเพราะพื้นที่ดิสก์ไม่พอ"
+
+msgid "This encoder makes up to {most} pictures in a second at this size."
+msgstr "ตัวเข้ารหัสนี้สร้างได้สูงสุด {most} เฟรมต่อวินาทีในขนาดนี้"
+
+msgid "It takes about {percent}% of the processor."
+msgstr "ใช้โปรเซสเซอร์ประมาณ {percent}%"
+
+msgid "Smooth motion"
+msgstr "การเคลื่อนไหวที่นุ่มนวล"
+
+msgid "Mixes several pictures into each one. The monitor needs at least twice as many Hz."
+msgstr "รวมหลายเฟรมเข้าเป็นหนึ่งเฟรม จอภาพต้องมีค่า Hz อย่างน้อยเป็นสองเท่า"
+
+msgctxt "blur"
+msgid "Light"
+msgstr "เบา"
+
+msgctxt "blur"
+msgid "Strong"
+msgstr "แรง"
+
+msgid "Keep HDR"
+msgstr "คงค่า HDR ไว้"
+
+msgid "For screens and players with HDR. Elsewhere the colours are pale. When off, clips look right everywhere."
+msgstr "สำหรับจอและเครื่องเล่นที่รองรับ HDR ที่อื่นสีจะซีด เมื่อปิดไว้ คลิปจะแสดงผลถูกต้องทุกที่"
+
+msgid "Mono microphone"
+msgstr "ไมโครโฟนโมโน"
+
+msgid "The same sound on both sides, for a voice heard only on one."
+msgstr "เสียงเดียวกันทั้งสองข้าง สำหรับเสียงพูดที่ได้ยินข้างเดียว"
+
+msgid "Limit loud moments"
+msgstr "จำกัดช่วงเสียงดัง"
+
+msgid "The mixed sound does not crackle when everything is loud at once."
+msgstr "เสียงที่ผสมแล้วไม่แตกเมื่อทุกอย่างดังพร้อมกัน"
+
+msgid "Arrows move it, Shift with arrows changes its size."
+msgstr "ปุ่มลูกศรใช้ย้ายตำแหน่ง ส่วน Shift กับลูกศรใช้เปลี่ยนขนาด"
+
+msgid "Camera"
+msgstr "กล้อง"
+
+msgid "Choose the camera first."
+msgstr "เลือกกล้องก่อน"
+
+msgid "Choose the file with your picture first."
+msgstr "เลือกไฟล์รูปของคุณก่อน"
+
+msgid "Close the camera"
+msgstr "ปิดกล้อง"
+
+msgid "Copy one film"
+msgstr "คัดลอกหนึ่งภาพยนตร์"
+
+msgid "Copy one film: for a phone, 9:16"
+msgstr "คัดลอกหนึ่งภาพยนตร์: สำหรับโทรศัพท์ 9:16"
+
+msgid "Discord is not open now. Its window is recorded as soon as you open it."
+msgstr "ตอนนี้ Discord ยังไม่ได้เปิด หน้าต่างจะถูกบันทึกทันทีที่คุณเปิด"
+
+msgid "Drag the friends to a corner. Pull a handle to change their size."
+msgstr "ลากเพื่อนไปที่มุม ดึงที่จับเพื่อเปลี่ยนขนาด"
+
+msgid "For example your logo, as a PNG or JPG file."
+msgstr "ตัวอย่างเช่นโลโก้ของคุณ เป็นไฟล์ PNG หรือ JPG"
+
+msgid "For example your name. You can change it in the editor of every clip."
+msgstr "ตัวอย่างเช่นชื่อของคุณ คุณเปลี่ยนได้ในตัวแก้ไขของทุกคลิป"
+
+msgid "For “Copy one film” in the menu of a clip."
+msgstr "สำหรับ “คัดลอกหนึ่งภาพยนตร์” ในเมนูของคลิป"
+
+msgid "Friends on Discord"
+msgstr "เพื่อนบน Discord"
+
+msgid "In the corner"
+msgstr "ที่มุม"
+
+msgid "It is being recorded now."
+msgstr "กำลังบันทึกอยู่ตอนนี้"
+
+msgid "Layout"
+msgstr "การจัดวาง"
+
+msgid "Left or right"
+msgstr "ซ้ายหรือขวา"
+
+msgid "Mirror image"
+msgstr "ภาพสะท้อนกระจก"
+
+msgid "No camera is connected."
+msgstr "ไม่ได้เชื่อมต่อกล้อง"
+
+msgid "One above the other"
+msgstr "อยู่เหนือกันและกัน"
+
+msgid "One film with both screens"
+msgstr "ภาพยนตร์เดียวจากทั้งสองจอ"
+
+msgid "Over the clips"
+msgstr "ทับบนคลิป"
+
+msgid "Own picture"
+msgstr "รูปของตัวเอง"
+
+msgid "Place in the picture"
+msgstr "ตำแหน่งบนภาพ"
+
+msgid "Record friends"
+msgstr "บันทึกเพื่อน"
+
+msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
+msgstr "บันทึกหน้าต่าง Discord ข้างเกม ใช้ได้กับ PTB, Canary และ Vesktop ด้วย"
+
+msgid "Round corners"
+msgstr "มุมโค้งมน"
+
+msgid "Search again"
+msgstr "ค้นหาอีกครั้ง"
+
+msgid "Shape"
+msgstr "รูปร่าง"
+
+msgid "Show the camera"
+msgstr "แสดงกล้อง"
+
+msgid "Side by side"
+msgstr "เคียงข้างกัน"
+
+msgid "The Flatpak package has no access to cameras. The AppImage has."
+msgstr "แพ็กเกจ Flatpak ไม่มีสิทธิ์เข้าถึงกล้อง ส่วน AppImage มี"
+
+msgid "The camera cannot be opened. Another program may be using it."
+msgstr "เปิดกล้องไม่ได้ อาจมีโปรแกรมอื่นกำลังใช้งานอยู่"
+
+msgid "The camera is not recorded"
+msgstr "กล้องไม่ได้ถูกบันทึก"
+
+msgid "The camera is not recorded: {why}. The game is."
+msgstr "กล้องไม่ได้ถูกบันทึก: {why} เกมถูกบันทึกอยู่"
+
+msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
+msgstr "ไฟล์ของคลิปเก็บเฉพาะภาพเกมไว้ ส่วนที่เหลือจะถูกเพิ่มเมื่อคุณเล่น คัดลอก หรือแชร์ ดังนั้นคุณยังย้ายหรือซ่อนได้ในตัวแก้ไข"
+
+msgid "The window of Discord is recorded next to the game."
+msgstr "หน้าต่าง Discord ถูกบันทึกข้างเกม"
+
+msgid "Up or down"
+msgstr "ขึ้นหรือลง"
+
+msgid "Which camera"
+msgstr "กล้องตัวไหน"
+
+msgid "Your camera over new clips, recordings and screenshots. It is on only while something is recorded or its preview is open."
+msgstr "กล้องของคุณจะปรากฏในคลิป การบันทึก และภาพหน้าจอใหม่ กล้องจะเปิดเฉพาะเมื่อกำลังบันทึกอยู่หรือเปิดดูตัวอย่างอยู่"
+
+msgid "Zoom"
+msgstr "ซูม"
+
+msgid "another program is using the camera"
+msgstr "มีโปรแกรมอื่นกำลังใช้กล้อง"
+
+msgid "the camera does not work"
+msgstr "กล้องใช้งานไม่ได้"
+
+msgid "the camera is not connected"
+msgstr "ไม่ได้เชื่อมต่อกล้อง"
+
+msgid "{camera} (not connected)"
+msgstr "{camera} (ไม่ได้เชื่อมต่อ)"
+
+msgid "Free shape"
+msgstr "รูปร่างอิสระ"
+
+msgid "Wide"
+msgstr "กว้าง"
+
+msgid "Classic"
+msgstr "คลาสสิก"
+
+msgid "Drag the corners"
+msgstr "ลากที่มุม"
+
+msgid "Width"
+msgstr "ความกว้าง"
+
+msgid "Height"
+msgstr "ความสูง"
+
+msgid "Vertical position"
+msgstr "ตำแหน่งแนวตั้ง"
+
+msgid "Part cut out"
+msgstr "ส่วนที่ตัดออก"
+
+msgid "Part of the clip"
+msgstr "ส่วนของคลิป"
+
+msgid "Start of the cut"
+msgstr "จุดเริ่มการตัด"
+
+msgid "End of the cut"
+msgstr "จุดสิ้นสุดการตัด"
+
+msgid "Split"
+msgstr "แยก"
+
+msgid "S key"
+msgstr "ปุ่ม S"
+
+msgid "Cut out"
+msgstr "ตัดออก"
+
+msgid "Bring back"
+msgstr "นำกลับมา"
+
+msgid "Save this frame as a screenshot, Shift+S"
+msgstr "บันทึกเฟรมนี้เป็นภาพหน้าจอ Shift+S"
+
+msgid "At least half a second of the clip has to stay."
+msgstr "ต้องเหลือคลิปอย่างน้อยครึ่งวินาที"
+
+msgid "As in the clip"
+msgstr "เหมือนในคลิป"
+
+msgid "Preparing the file. You can drag it in a moment."
+msgstr "กำลังเตรียมไฟล์ อีกสักครู่จะลากได้"
+
+msgid "The file is ready to be dragged."
+msgstr "ไฟล์พร้อมให้ลากแล้ว"
+
+msgid "Videos and exported clips"
+msgstr "วิดีโอและคลิปที่ส่งออก"
+
+msgid "Exported clips"
+msgstr "คลิปที่ส่งออก"
+
+msgid "Exported: {name}"
+msgstr "ส่งออกแล้ว: {name}"
+
+msgid "Not exported: {why}"
+msgstr "ยังไม่ได้ส่งออก: {why}"
+
+msgid "The file is damaged."
+msgstr "ไฟล์เสียหาย"
+
+msgid "The file was made by a newer version of MedalCraft."
+msgstr "ไฟล์นี้สร้างโดย MedalCraft เวอร์ชันที่ใหม่กว่า"
+
+msgid "The file was changed by another program."
+msgstr "ไฟล์ถูกเปลี่ยนแปลงโดยโปรแกรมอื่น"
+
+msgid "Game events"
+msgstr "เหตุการณ์ในเกม"
+
+msgid "These games can say what you did. Clips get names like “3 kills on Mirage” and markers on the timeline. Nothing leaves this computer."
+msgstr "เกมเหล่านี้บอกได้ว่าคุณทำอะไรไปบ้าง คลิปจะได้ชื่ออย่างเช่น “3 kills on Mirage” และมีเครื่องหมายบนไทม์ไลน์ ไม่มีอะไรถูกส่งออกจากคอมพิวเตอร์เครื่องนี้"
+
+msgid "Save a clip by itself after:"
+msgstr "บันทึกคลิปเองหลังจาก:"
+
+msgid "Ace"
+msgstr "Ace"
+
+msgid "5 kills"
+msgstr "5 kills"
+
+msgid "4+ kills"
+msgstr "4+ kills"
+
+msgid "3+ kills"
+msgstr "3+ kills"
+
+msgid "Win"
+msgstr "ชนะ"
+
+msgid "Goal"
+msgstr "ประตู"
+
+msgctxt "in football"
+msgid "Save"
+msgstr "เซฟ"
+
+msgid "Full combo"
+msgstr "Full combo"
+
+msgid "Finished map"
+msgstr "เล่นแผนที่จบ"
+
+msgid "Kill"
+msgstr "ฆ่า"
+
+msgid "Death"
+msgstr "ตาย"
+
+msgid "End of the round"
+msgstr "จบรอบ"
+
+msgid "End of the match"
+msgstr "จบแมตช์"
+
+msgid "Puts a small settings file in the folder of the game."
+msgstr "วางไฟล์ตั้งค่าขนาดเล็กไว้ในโฟลเดอร์ของเกม"
+
+msgid "Puts a small settings file in the folder of the game. Add -gamestateintegration to the launch options of Dota 2 in Steam."
+msgstr "วางไฟล์ตั้งค่าขนาดเล็กไว้ในโฟลเดอร์ของเกม เพิ่ม -gamestateintegration ในตัวเลือกการเปิดเกม Dota 2 ใน Steam"
+
+msgid "Works at once. In Teamfight Tactics only the end of a match."
+msgstr "ทำงานทันที ใน Teamfight Tactics เฉพาะตอนจบแมตช์"
+
+msgid "Needs the program tosu or gosumemory running next to the game."
+msgstr "ต้องเปิดโปรแกรม tosu หรือ gosumemory ไว้ข้างเกม"
+
+msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
+msgstr "ตั้งค่า PacketSendRate=10 ในไฟล์ TAGame\\Config\\DefaultStatsAPI.ini ในโฟลเดอร์ของเกม แล้วเปิดเกมใหม่"
+
+msgid "Connected."
+msgstr "เชื่อมต่อแล้ว"
+
+msgid "The game was not found in Steam."
+msgstr "ไม่พบเกมใน Steam"
+
+msgid "The file in the folder of the game cannot be written."
+msgstr "ไม่สามารถเขียนไฟล์ในโฟลเดอร์ของเกมได้"
+
+msgid "Works after the next start of the game."
+msgstr "จะทำงานหลังจากเปิดเกมครั้งถัดไป"
+
+msgid "Works after the next start of the game with -gamestateintegration in the launch options in Steam."
+msgstr "จะทำงานหลังจากเปิดเกมครั้งถัดไป โดยใส่ -gamestateintegration ในตัวเลือกการเปิดเกมใน Steam"
+
+msgid "At most {n} clip a day is saved by itself, and none when little space is left."
+msgid_plural "At most {n} clips a day are saved by themselves, and none when little space is left."
+msgstr[0] "บันทึกคลิปเองได้สูงสุด {n} คลิปต่อวัน และจะไม่บันทึกเลยเมื่อพื้นที่เหลือน้อย"
+
+msgid "Clips are not saved by themselves any more today. The limit is {why}."
+msgstr "วันนี้คลิปจะไม่ถูกบันทึกเองอีกแล้ว ขีดจำกัดคือ {why}"
+
+msgid "A clip was not saved by itself, because little space is left."
+msgstr "คลิปไม่ได้บันทึกเอง เพราะพื้นที่เหลือน้อย"
+
+msgid "Go live?"
+msgstr "เริ่มไลฟ์ไหม"
+
+msgid "You are live"
+msgstr "กำลังไลฟ์อยู่"
+
+msgid "Go live"
+msgstr "เริ่มไลฟ์"
+
+msgid "End stream and quit"
+msgstr "หยุดสตรีมแล้วออก"
+
+msgid "Live stream"
+msgstr "ไลฟ์สตรีม"
+
+msgid "Starts and ends the live stream."
+msgstr "เริ่มและหยุดไลฟ์สตรีม"
+
+msgid "The stream key is saved in the keyring of the system."
+msgstr "คีย์สตรีมถูกเก็บในที่เก็บรหัสผ่านของระบบ"
+
+msgid "Paste the stream key from the page of the service."
+msgstr "วางคีย์สตรีมจากหน้าของบริการ"
+
+msgid "Stream key"
+msgstr "คีย์สตรีม"
+
+msgid "Save the stream key"
+msgstr "บันทึกคีย์สตรีม"
+
+msgid "Change the key"
+msgstr "เปลี่ยนคีย์"
+
+msgid "Remove the key"
+msgstr "ลบคีย์"
+
+msgid "Live streaming"
+msgstr "การสตรีมสด"
+
+msgid "The recorded picture, sent live. Nothing is sent until you choose “Go live” in the recording menu."
+msgstr "ภาพที่บันทึกไว้ ส่งแบบสด ยังไม่มีอะไรถูกส่งจนกว่าคุณจะเลือก “เริ่มไลฟ์” ในเมนูการบันทึก"
+
+msgid "When the stream differs from the recording, also in bitrate, its picture is encoded a second time."
+msgstr "เมื่อสตรีมต่างจากการบันทึก รวมถึงบิตเรต ภาพจะถูกเข้ารหัสอีกครั้ง"
+
+msgid "Your internet connection has to send this much to every service."
+msgstr "การเชื่อมต่ออินเทอร์เน็ตของคุณต้องส่งข้อมูลปริมาณนี้ไปยังทุกบริการ"
+
+msgid "Sound of the stream"
+msgstr "เสียงของสตรีม"
+
+msgid "The clips keep all of their sound. This can be changed during a stream."
+msgstr "คลิปจะเก็บเสียงทั้งหมดไว้ สามารถเปลี่ยนได้ระหว่างสตรีม"
+
+msgid "Live"
+msgstr "สด"
+
+msgid "End stream"
+msgstr "หยุดสตรีม"
+
+msgid "Set up a live stream"
+msgstr "ตั้งค่าไลฟ์สตรีม"
+
+msgid "Own server"
+msgstr "เซิร์ฟเวอร์ของตัวเอง"
+
+msgid "The stream key is missing."
+msgstr "ไม่มีคีย์สตรีม"
+
+msgid "No service is chosen for the stream."
+msgstr "ยังไม่ได้เลือกบริการสำหรับสตรีม"
+
+msgid "This is not a stream key. Copy only the key, without an address."
+msgstr "นี่ไม่ใช่คีย์สตรีม คัดลอกเฉพาะคีย์ ไม่ต้องเอาที่อยู่"
+
+msgid "The address must not have a password in it, because the settings are a plain file."
+msgstr "ที่อยู่ต้องไม่มีรหัสผ่าน เพราะการตั้งค่าเป็นไฟล์ข้อความธรรมดา"
+
+msgid "The address must not have a key in it. Paste the key in its own field."
+msgstr "ที่อยู่ต้องไม่มีคีย์ วางคีย์ในช่องของมันเอง"
+
+msgid "This is not an address of a server. Example: rtmp://192.168.1.10/live."
+msgstr "นี่ไม่ใช่ที่อยู่ของเซิร์ฟเวอร์ ตัวอย่าง: rtmp://192.168.1.10/live"
+
+msgid "The server was not found."
+msgstr "ไม่พบเซิร์ฟเวอร์"
+
+msgid "The server does not answer."
+msgstr "เซิร์ฟเวอร์ไม่ตอบสนอง"
+
+msgid "The server refused the connection."
+msgstr "เซิร์ฟเวอร์ปฏิเสธการเชื่อมต่อ"
+
+msgid "The server closed the connection. The stream key may be wrong."
+msgstr "เซิร์ฟเวอร์ปิดการเชื่อมต่อ คีย์สตรีมอาจไม่ถูกต้อง"
+
+msgid "This server does not take streams."
+msgstr "เซิร์ฟเวอร์นี้ไม่รับสตรีม"
+
+msgid "The connection is not safe: the certificate of the server is not trusted."
+msgstr "การเชื่อมต่อไม่ปลอดภัย: ใบรับรองของเซิร์ฟเวอร์ไม่น่าเชื่อถือ"
+
+msgid "The server refused the stream."
+msgstr "เซิร์ฟเวอร์ปฏิเสธสตรีม"
+
+msgid "The server refused the stream: {why}"
+msgstr "เซิร์ฟเวอร์ปฏิเสธสตรีม: {why}"
+
+msgid "Sound of the computer"
+msgstr "เสียงของคอมพิวเตอร์"
+
+msgid "Nothing is recorded with sound, so the stream has none either."
+msgstr "ไม่มีการบันทึกเสียง สตรีมจึงไม่มีเสียงด้วย"
+
+msgid "All programs are recorded in one track, so music and browsers cannot be left out. You can separate them in Settings → Audio."
+msgstr "โปรแกรมทั้งหมดถูกบันทึกในแทร็กเดียว จึงไม่สามารถตัดเพลงหรือเบราว์เซอร์ออกได้ คุณแยกได้ใน การตั้งค่า → เสียง"
+
+msgid "{service} takes at most {most}."
+msgstr "{service} รับได้สูงสุด {most}"
+
+msgid "{n} dropped frame"
+msgid_plural "{n} dropped frames"
+msgstr[0] "{n} เฟรมที่ถูกทิ้ง"
+
+msgid "On air"
+msgstr "ออกอากาศอยู่"
+
+msgid "Next try in {seconds} s."
+msgstr "ลองใหม่อีกครั้งใน {seconds} วินาที"
+
+msgid "Waiting for a picture"
+msgstr "กำลังรอภาพ"
+
+msgid "Connecting…"
+msgstr "กำลังเชื่อมต่อ…"
+
+msgid "Waiting for a picture. Nothing is shown to anybody now."
+msgstr "กำลังรอภาพ ตอนนี้ยังไม่มีใครเห็นอะไร"
+
+msgid "Only the game window is shown. The stream ends when there is no game for 10 minutes."
+msgstr "แสดงเฉพาะหน้าต่างเกม สตรีมจะจบเมื่อไม่มีเกมนาน 10 นาที"
+
+msgid "Everything in the chosen part of the screen is shown, notifications too."
+msgstr "แสดงทุกอย่างในส่วนของหน้าจอที่เลือก รวมถึงการแจ้งเตือน"
+
+msgid "The whole screen is shown, with everything on it, notifications and messages too."
+msgstr "แสดงทั้งหน้าจอ พร้อมทุกอย่างที่อยู่บนนั้น รวมถึงการแจ้งเตือนและข้อความ"
+
+msgid "Your stream goes to: {services}."
+msgstr "สตรีมของคุณจะส่งไปยัง: {services}"
+
+msgid "The stream ends together with the program."
+msgstr "สตรีมจะจบพร้อมกับโปรแกรม"
+
+msgid "The stream has not started: {why}"
+msgstr "สตรีมยังไม่เริ่ม: {why}"
+
+msgid "Open MedalCraft and choose “Go live” in the recording menu. The shortcut works from the second time on."
+msgstr "เปิด MedalCraft แล้วเลือก “เริ่มไลฟ์” ในเมนูการบันทึก ปุ่มลัดใช้ได้ตั้งแต่ครั้งที่สอง"
+
+msgid "You are live: {services}"
+msgstr "กำลังไลฟ์อยู่: {services}"
+
+msgid "The stream has ended."
+msgstr "สตรีมจบแล้ว"
+
+msgid "The stream has ended, because there was no game for 10 minutes."
+msgstr "สตรีมจบแล้ว เพราะไม่มีเกมเป็นเวลา 10 นาที"
+
+msgid "{service} does not get the stream: {why}"
+msgstr "{service} ไม่ได้รับสตรีม: {why}"
+
+msgid "{service} gets the stream again"
+msgstr "{service} กลับมาได้รับสตรีมอีกครั้ง"
+
+msgid "The keyring of the system does not work, so there is no place for the key."
+msgstr "ที่เก็บรหัสผ่านของระบบใช้งานไม่ได้ จึงไม่มีที่สำหรับเก็บคีย์"
+
+msgid "The stream has not started"
+msgstr "สตรีมยังไม่เริ่ม"
+
+msgid "Confirm it in MedalCraft the first time"
+msgstr "ยืนยันใน MedalCraft ในครั้งแรก"
+
+msgid "The stream has ended"
+msgstr "สตรีมจบแล้ว"
+
+msgid "{service} does not get the stream"
+msgstr "{service} ไม่ได้รับสตรีม"
+
+msgid "The shortcut for the live stream does not work: {why}"
+msgstr "ปุ่มลัดสำหรับไลฟ์สตรีมใช้ไม่ได้: {why}"
+
+msgid "Live streaming to Twitch, YouTube, Kick or your own server, several at once, while clips keep working."
+msgstr "ไลฟ์สตรีมไป Twitch, YouTube, Kick หรือเซิร์ฟเวอร์ของตัวเอง หลายที่พร้อมกันก็ได้ ในขณะที่คลิปยังใช้งานได้ตามปกติ"
+
+msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
+msgstr "กล้องของคุณจะปรากฏในคลิป การบันทึก และภาพหน้าจอ และยังย้ายได้หลังบันทึกด้วย"
+
+msgid "\"Record friends\": Discord next to the game with one click."
+msgstr "“บันทึกเพื่อน”: Discord ข้างเกมด้วยการคลิกครั้งเดียว"
+
+msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
+msgstr "ภาพยนตร์เดียวจากทั้งสองจอ: ที่มุม เคียงข้างกัน อยู่เหนือกันและกัน หรือ 9:16"
+
+msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "คลิปที่ตั้งชื่อตามสิ่งที่เกิดขึ้นใน Counter-Strike 2, Dota 2, League of Legends, Rocket League และ osu!"
+
+msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
+msgstr "เครื่องหมายสำหรับการฆ่า การตาย และประตู และคลิปที่บันทึกเองหลังเหตุการณ์ที่คุณเลือก"
+
+msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
+msgstr "ตัดส่วนที่อยู่กลางคลิปออก และนำกลับมาได้ทุกเมื่อ (S และ Delete)"
+
+msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
+msgstr "ลากคลิปจาก MedalCraft ไปยังแชต เบราว์เซอร์ หรือโฟลเดอร์ได้ทันที"
+
+msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
+msgstr "ส่งออกคลิปพร้อมการแก้ไข เครื่องหมาย และอัลบั้มเป็นไฟล์เดียว แล้วนำเข้าบนคอมพิวเตอร์อีกเครื่องได้"
+
+msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
+msgstr "ครอปเป็น 16:9, 4:3 หรือรูปร่างใดก็ได้ และบันทึกที่ความละเอียดหรือเฟรมเรตที่ต่ำกว่าได้"
+
+msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
+msgstr "คลิปยาวได้ถึง 60 นาที ส่วนที่ไม่พอในหน่วยความจำจะรอบนดิสก์"
+
+msgid "Up to 540 frames per second, when your graphics card is fast enough."
+msgstr "สูงสุด 540 เฟรมต่อวินาที หากการ์ดจอของคุณเร็วพอ"
+
+msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
+msgstr "การเคลื่อนไหวที่นุ่มนวล และสีที่ถูกต้องในคลิปและภาพหน้าจอจากจอ HDR"
+
+msgid "Shortened clips save much faster and keep their original quality."
+msgstr "คลิปที่ตัดให้สั้นลงจะบันทึกได้เร็วกว่ามากและยังคงคุณภาพเดิม"
+
+msgid "Saving a frame in the editor is now Shift+S."
+msgstr "การบันทึกเฟรมในตัวแก้ไขตอนนี้คือ Shift+S"

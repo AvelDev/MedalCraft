@@ -1783,9 +1783,6 @@ msgstr "Khi ghi hình, {time} gần nhất chiếm khoảng {size} bộ nhớ."
 msgid "That is a lot for this computer: a game may need this memory."
 msgstr "Mức này là nhiều với máy tính này: trò chơi có thể cần phần bộ nhớ đó."
 
-msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
-msgstr "Máy tính này có quá ít bộ nhớ cho mức đó. Với chất lượng hình ảnh này, tối đa là {time}. Muốn dài hơn, hãy dùng bản ghi dài."
-
 msgid "More does not fit in the limit from the settings file."
 msgstr "Phần còn lại vượt quá giới hạn trong tệp cài đặt."
 
@@ -2684,3 +2681,593 @@ msgstr "Tùy chỉnh…"
 
 msgid "Signed out."
 msgstr "Đã đăng xuất."
+
+msgid "This computer has too little memory and disk space for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "Máy tính này không đủ bộ nhớ và dung lượng đĩa cho việc đó. Với chất lượng hình này, tối đa {time}. Để ghi lâu hơn, hãy dùng chế độ ghi dài."
+
+msgid "The last {time} take about {size} of memory and {disk} on the disk while recording."
+msgstr "{time} gần nhất sẽ chiếm khoảng {size} bộ nhớ và {disk} trên đĩa trong khi ghi."
+
+msgid "More does not fit on the disk."
+msgstr "Không còn đủ chỗ trên đĩa cho thêm nữa."
+
+msgid "This encoder makes up to {most} pictures in a second at this size."
+msgstr "Bộ mã hóa này tạo tối đa {most} khung hình mỗi giây ở kích thước này."
+
+msgid "It takes about {percent}% of the processor."
+msgstr "Chiếm khoảng {percent}% bộ xử lý."
+
+msgid "Smooth motion"
+msgstr "Chuyển động mượt"
+
+msgid "Mixes several pictures into each one. The monitor needs at least twice as many Hz."
+msgstr "Trộn nhiều khung hình thành một khung. Màn hình cần có tần số quét gấp đôi trở lên."
+
+msgctxt "blur"
+msgid "Light"
+msgstr "Nhẹ"
+
+msgctxt "blur"
+msgid "Strong"
+msgstr "Mạnh"
+
+msgid "Keep HDR"
+msgstr "Giữ HDR"
+
+msgid "For screens and players with HDR. Elsewhere the colours are pale. When off, clips look right everywhere."
+msgstr "Dành cho màn hình và trình phát có HDR. Nơi khác màu sẽ nhạt. Khi tắt, clip trông đúng ở mọi nơi."
+
+msgid "Mono microphone"
+msgstr "Micrô mono"
+
+msgid "The same sound on both sides, for a voice heard only on one."
+msgstr "Cùng một âm thanh ở cả hai bên, dành cho giọng chỉ nghe thấy ở một bên."
+
+msgid "Limit loud moments"
+msgstr "Giới hạn các đoạn to"
+
+msgid "The mixed sound does not crackle when everything is loud at once."
+msgstr "Âm thanh đã trộn không bị rè khi mọi thứ cùng to."
+
+msgid "Arrows move it, Shift with arrows changes its size."
+msgstr "Phím mũi tên để di chuyển, Shift cùng phím mũi tên để đổi kích thước."
+
+msgid "Camera"
+msgstr "Camera"
+
+msgid "Choose the camera first."
+msgstr "Hãy chọn camera trước."
+
+msgid "Choose the file with your picture first."
+msgstr "Hãy chọn tệp có hình của bạn trước."
+
+msgid "Close the camera"
+msgstr "Tắt camera"
+
+msgid "Copy one film"
+msgstr "Sao chép một phim"
+
+msgid "Copy one film: for a phone, 9:16"
+msgstr "Sao chép một phim: cho điện thoại, 9:16"
+
+msgid "Discord is not open now. Its window is recorded as soon as you open it."
+msgstr "Discord hiện chưa mở. Cửa sổ của nó sẽ được ghi ngay khi bạn mở."
+
+msgid "Drag the friends to a corner. Pull a handle to change their size."
+msgstr "Kéo bạn bè vào một góc. Kéo tay cầm để đổi kích thước."
+
+msgid "For example your logo, as a PNG or JPG file."
+msgstr "Ví dụ logo của bạn, dạng tệp PNG hoặc JPG."
+
+msgid "For example your name. You can change it in the editor of every clip."
+msgstr "Ví dụ tên của bạn. Bạn có thể đổi trong trình chỉnh sửa của từng clip."
+
+msgid "For “Copy one film” in the menu of a clip."
+msgstr "Dành cho “Sao chép một phim” trong menu của clip."
+
+msgid "Friends on Discord"
+msgstr "Bạn bè trên Discord"
+
+msgid "In the corner"
+msgstr "Ở góc"
+
+msgid "It is being recorded now."
+msgstr "Hiện đang được ghi."
+
+msgid "Layout"
+msgstr "Bố cục"
+
+msgid "Left or right"
+msgstr "Trái hoặc phải"
+
+msgid "Mirror image"
+msgstr "Ảnh phản chiếu"
+
+msgid "No camera is connected."
+msgstr "Chưa kết nối camera nào."
+
+msgid "One above the other"
+msgstr "Trên dưới"
+
+msgid "One film with both screens"
+msgstr "Một phim từ cả hai màn hình"
+
+msgid "Over the clips"
+msgstr "Trên clip"
+
+msgid "Own picture"
+msgstr "Ảnh riêng"
+
+msgid "Place in the picture"
+msgstr "Vị trí trên ảnh"
+
+msgid "Record friends"
+msgstr "Ghi hình bạn bè"
+
+msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
+msgstr "Ghi cửa sổ Discord bên cạnh game. Cũng hoạt động với PTB, Canary và Vesktop."
+
+msgid "Round corners"
+msgstr "Bo góc"
+
+msgid "Search again"
+msgstr "Tìm lại"
+
+msgid "Shape"
+msgstr "Hình dạng"
+
+msgid "Show the camera"
+msgstr "Hiện camera"
+
+msgid "Side by side"
+msgstr "Cạnh nhau"
+
+msgid "The Flatpak package has no access to cameras. The AppImage has."
+msgstr "Gói Flatpak không có quyền truy cập camera. AppImage thì có."
+
+msgid "The camera cannot be opened. Another program may be using it."
+msgstr "Không thể bật camera. Có thể chương trình khác đang dùng nó."
+
+msgid "The camera is not recorded"
+msgstr "Camera không được ghi"
+
+msgid "The camera is not recorded: {why}. The game is."
+msgstr "Camera không được ghi: {why}. Game vẫn được ghi."
+
+msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
+msgstr "Tệp của clip giữ nguyên hình gốc của game. Phần còn lại được thêm khi bạn phát, sao chép hoặc chia sẻ, nên bạn vẫn có thể di chuyển hoặc ẩn trong trình chỉnh sửa."
+
+msgid "The window of Discord is recorded next to the game."
+msgstr "Cửa sổ Discord được ghi bên cạnh game."
+
+msgid "Up or down"
+msgstr "Lên hoặc xuống"
+
+msgid "Which camera"
+msgstr "Camera nào"
+
+msgid "Your camera over new clips, recordings and screenshots. It is on only while something is recorded or its preview is open."
+msgstr "Camera của bạn trên các clip mới, bản ghi và ảnh chụp màn hình. Chỉ bật khi đang ghi gì đó hoặc khi xem trước đang mở."
+
+msgid "Zoom"
+msgstr "Thu phóng"
+
+msgid "another program is using the camera"
+msgstr "camera đang được chương trình khác dùng"
+
+msgid "the camera does not work"
+msgstr "camera không hoạt động"
+
+msgid "the camera is not connected"
+msgstr "camera chưa được kết nối"
+
+msgid "{camera} (not connected)"
+msgstr "{camera} (chưa kết nối)"
+
+msgid "Free shape"
+msgstr "Hình dạng tự do"
+
+msgid "Wide"
+msgstr "Rộng"
+
+msgid "Classic"
+msgstr "Cổ điển"
+
+msgid "Drag the corners"
+msgstr "Kéo các góc"
+
+msgid "Width"
+msgstr "Chiều rộng"
+
+msgid "Height"
+msgstr "Chiều cao"
+
+msgid "Vertical position"
+msgstr "Vị trí dọc"
+
+msgid "Part cut out"
+msgstr "Phần đã cắt bỏ"
+
+msgid "Part of the clip"
+msgstr "Phần của clip"
+
+msgid "Start of the cut"
+msgstr "Điểm bắt đầu cắt"
+
+msgid "End of the cut"
+msgstr "Điểm kết thúc cắt"
+
+msgid "Split"
+msgstr "Chia"
+
+msgid "S key"
+msgstr "Phím S"
+
+msgid "Cut out"
+msgstr "Cắt bỏ"
+
+msgid "Bring back"
+msgstr "Khôi phục"
+
+msgid "Save this frame as a screenshot, Shift+S"
+msgstr "Lưu khung hình này thành ảnh chụp màn hình, Shift+S"
+
+msgid "At least half a second of the clip has to stay."
+msgstr "Phải giữ lại ít nhất nửa giây của clip."
+
+msgid "As in the clip"
+msgstr "Như trong clip"
+
+msgid "Preparing the file. You can drag it in a moment."
+msgstr "Đang chuẩn bị tệp. Sẽ có thể kéo trong giây lát."
+
+msgid "The file is ready to be dragged."
+msgstr "Tệp đã sẵn sàng để kéo."
+
+msgid "Videos and exported clips"
+msgstr "Video và clip đã xuất"
+
+msgid "Exported clips"
+msgstr "Clip đã xuất"
+
+msgid "Exported: {name}"
+msgstr "Đã xuất: {name}"
+
+msgid "Not exported: {why}"
+msgstr "Chưa xuất: {why}"
+
+msgid "The file is damaged."
+msgstr "Tệp bị hỏng."
+
+msgid "The file was made by a newer version of MedalCraft."
+msgstr "Tệp được tạo bởi phiên bản MedalCraft mới hơn."
+
+msgid "The file was changed by another program."
+msgstr "Tệp đã bị chương trình khác thay đổi."
+
+msgid "Game events"
+msgstr "Sự kiện trong game"
+
+msgid "These games can say what you did. Clips get names like “3 kills on Mirage” and markers on the timeline. Nothing leaves this computer."
+msgstr "Các game này có thể cho biết bạn đã làm gì. Clip sẽ có tên như “3 kills on Mirage” và đánh dấu trên dòng thời gian. Không có gì rời khỏi máy tính này."
+
+msgid "Save a clip by itself after:"
+msgstr "Tự động lưu clip sau:"
+
+msgid "Ace"
+msgstr "Ace"
+
+msgid "5 kills"
+msgstr "5 hạ gục"
+
+msgid "4+ kills"
+msgstr "4+ hạ gục"
+
+msgid "3+ kills"
+msgstr "3+ hạ gục"
+
+msgid "Win"
+msgstr "Thắng"
+
+msgid "Goal"
+msgstr "Bàn thắng"
+
+msgctxt "in football"
+msgid "Save"
+msgstr "Cứu thua"
+
+msgid "Full combo"
+msgstr "Full combo"
+
+msgid "Finished map"
+msgstr "Hoàn thành bản đồ"
+
+msgid "Kill"
+msgstr "Hạ gục"
+
+msgid "Death"
+msgstr "Tử vong"
+
+msgid "End of the round"
+msgstr "Kết thúc hiệp"
+
+msgid "End of the match"
+msgstr "Kết thúc trận"
+
+msgid "Puts a small settings file in the folder of the game."
+msgstr "Đặt một tệp cài đặt nhỏ vào thư mục của game."
+
+msgid "Puts a small settings file in the folder of the game. Add -gamestateintegration to the launch options of Dota 2 in Steam."
+msgstr "Đặt một tệp cài đặt nhỏ vào thư mục của game. Thêm -gamestateintegration vào tùy chọn khởi chạy Dota 2 trong Steam."
+
+msgid "Works at once. In Teamfight Tactics only the end of a match."
+msgstr "Hoạt động ngay. Trong Teamfight Tactics chỉ ở cuối trận."
+
+msgid "Needs the program tosu or gosumemory running next to the game."
+msgstr "Cần chạy chương trình tosu hoặc gosumemory bên cạnh game."
+
+msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
+msgstr "Đặt PacketSendRate=10 trong TAGame\\Config\\DefaultStatsAPI.ini ở thư mục của game, rồi khởi động lại game."
+
+msgid "Connected."
+msgstr "Đã kết nối."
+
+msgid "The game was not found in Steam."
+msgstr "Không tìm thấy game trong Steam."
+
+msgid "The file in the folder of the game cannot be written."
+msgstr "Không thể ghi tệp trong thư mục của game."
+
+msgid "Works after the next start of the game."
+msgstr "Sẽ hoạt động sau lần khởi động game tiếp theo."
+
+msgid "Works after the next start of the game with -gamestateintegration in the launch options in Steam."
+msgstr "Sẽ hoạt động sau lần khởi động game tiếp theo với -gamestateintegration trong tùy chọn khởi chạy trên Steam."
+
+msgid "At most {n} clip a day is saved by itself, and none when little space is left."
+msgid_plural "At most {n} clips a day are saved by themselves, and none when little space is left."
+msgstr[0] "Tối đa {n} clip mỗi ngày được tự động lưu, và không clip nào khi còn ít dung lượng."
+
+msgid "Clips are not saved by themselves any more today. The limit is {why}."
+msgstr "Hôm nay clip không còn được tự động lưu nữa. Giới hạn là {why}."
+
+msgid "A clip was not saved by itself, because little space is left."
+msgstr "Một clip không được tự động lưu vì còn ít dung lượng."
+
+msgid "Go live?"
+msgstr "Bắt đầu phát trực tiếp?"
+
+msgid "You are live"
+msgstr "Bạn đang phát trực tiếp"
+
+msgid "Go live"
+msgstr "Bắt đầu phát"
+
+msgid "End stream and quit"
+msgstr "Kết thúc phát và thoát"
+
+msgid "Live stream"
+msgstr "Phát trực tiếp"
+
+msgid "Starts and ends the live stream."
+msgstr "Bắt đầu và kết thúc phát trực tiếp."
+
+msgid "The stream key is saved in the keyring of the system."
+msgstr "Khóa phát được lưu trong kho khóa của hệ thống."
+
+msgid "Paste the stream key from the page of the service."
+msgstr "Dán khóa phát từ trang của dịch vụ."
+
+msgid "Stream key"
+msgstr "Khóa phát"
+
+msgid "Save the stream key"
+msgstr "Lưu khóa phát"
+
+msgid "Change the key"
+msgstr "Đổi khóa"
+
+msgid "Remove the key"
+msgstr "Xóa khóa"
+
+msgid "Live streaming"
+msgstr "Phát trực tiếp"
+
+msgid "The recorded picture, sent live. Nothing is sent until you choose “Go live” in the recording menu."
+msgstr "Hình đang ghi, được gửi trực tiếp. Chưa có gì được gửi cho đến khi bạn chọn “Bắt đầu phát” trong menu ghi hình."
+
+msgid "When the stream differs from the recording, also in bitrate, its picture is encoded a second time."
+msgstr "Khi luồng phát khác bản ghi, kể cả về tốc độ bit, hình của nó sẽ được mã hóa lần thứ hai."
+
+msgid "Your internet connection has to send this much to every service."
+msgstr "Đường internet của bạn phải gửi đủ lượng này tới mỗi dịch vụ."
+
+msgid "Sound of the stream"
+msgstr "Âm thanh của luồng phát"
+
+msgid "The clips keep all of their sound. This can be changed during a stream."
+msgstr "Clip giữ nguyên toàn bộ âm thanh. Có thể thay đổi trong khi phát."
+
+msgid "Live"
+msgstr "Trực tiếp"
+
+msgid "End stream"
+msgstr "Kết thúc phát"
+
+msgid "Set up a live stream"
+msgstr "Thiết lập phát trực tiếp"
+
+msgid "Own server"
+msgstr "Máy chủ riêng"
+
+msgid "The stream key is missing."
+msgstr "Thiếu khóa phát."
+
+msgid "No service is chosen for the stream."
+msgstr "Chưa chọn dịch vụ để phát."
+
+msgid "This is not a stream key. Copy only the key, without an address."
+msgstr "Đây không phải khóa phát. Chỉ sao chép khóa, không có địa chỉ."
+
+msgid "The address must not have a password in it, because the settings are a plain file."
+msgstr "Địa chỉ không được chứa mật khẩu, vì cài đặt là tệp văn bản thường."
+
+msgid "The address must not have a key in it. Paste the key in its own field."
+msgstr "Địa chỉ không được chứa khóa. Hãy dán khóa vào ô riêng của nó."
+
+msgid "This is not an address of a server. Example: rtmp://192.168.1.10/live."
+msgstr "Đây không phải địa chỉ máy chủ. Ví dụ: rtmp://192.168.1.10/live."
+
+msgid "The server was not found."
+msgstr "Không tìm thấy máy chủ."
+
+msgid "The server does not answer."
+msgstr "Máy chủ không phản hồi."
+
+msgid "The server refused the connection."
+msgstr "Máy chủ đã từ chối kết nối."
+
+msgid "The server closed the connection. The stream key may be wrong."
+msgstr "Máy chủ đã đóng kết nối. Khóa phát có thể không đúng."
+
+msgid "This server does not take streams."
+msgstr "Máy chủ này không nhận luồng phát."
+
+msgid "The connection is not safe: the certificate of the server is not trusted."
+msgstr "Kết nối không an toàn: chứng chỉ của máy chủ không đáng tin cậy."
+
+msgid "The server refused the stream."
+msgstr "Máy chủ đã từ chối luồng phát."
+
+msgid "The server refused the stream: {why}"
+msgstr "Máy chủ đã từ chối luồng phát: {why}"
+
+msgid "Sound of the computer"
+msgstr "Âm thanh máy tính"
+
+msgid "Nothing is recorded with sound, so the stream has none either."
+msgstr "Không có âm thanh nào được ghi, nên luồng phát cũng không có."
+
+msgid "All programs are recorded in one track, so music and browsers cannot be left out. You can separate them in Settings → Audio."
+msgstr "Mọi chương trình được ghi trên một kênh, nên không thể bỏ nhạc hay trình duyệt. Bạn có thể tách chúng trong Cài đặt → Âm thanh."
+
+msgid "{service} takes at most {most}."
+msgstr "{service} nhận tối đa {most}."
+
+msgid "{n} dropped frame"
+msgid_plural "{n} dropped frames"
+msgstr[0] "{n} khung hình bị bỏ qua"
+
+msgid "On air"
+msgstr "Đang phát"
+
+msgid "Next try in {seconds} s."
+msgstr "Lần thử tiếp theo sau {seconds} giây."
+
+msgid "Waiting for a picture"
+msgstr "Đang chờ hình"
+
+msgid "Connecting…"
+msgstr "Đang kết nối…"
+
+msgid "Waiting for a picture. Nothing is shown to anybody now."
+msgstr "Đang chờ hình. Hiện chưa ai thấy gì."
+
+msgid "Only the game window is shown. The stream ends when there is no game for 10 minutes."
+msgstr "Chỉ hiện cửa sổ game. Luồng phát sẽ kết thúc khi không có game trong 10 phút."
+
+msgid "Everything in the chosen part of the screen is shown, notifications too."
+msgstr "Hiện mọi thứ trong phần màn hình đã chọn, cả thông báo."
+
+msgid "The whole screen is shown, with everything on it, notifications and messages too."
+msgstr "Hiện toàn bộ màn hình với mọi thứ trên đó, kể cả thông báo và tin nhắn."
+
+msgid "Your stream goes to: {services}."
+msgstr "Luồng phát của bạn sẽ đến: {services}."
+
+msgid "The stream ends together with the program."
+msgstr "Luồng phát sẽ kết thúc cùng chương trình."
+
+msgid "The stream has not started: {why}"
+msgstr "Luồng phát chưa bắt đầu: {why}"
+
+msgid "Open MedalCraft and choose “Go live” in the recording menu. The shortcut works from the second time on."
+msgstr "Mở MedalCraft và chọn “Bắt đầu phát” trong menu ghi hình. Phím tắt hoạt động từ lần thứ hai."
+
+msgid "You are live: {services}"
+msgstr "Bạn đang phát trực tiếp: {services}"
+
+msgid "The stream has ended."
+msgstr "Luồng phát đã kết thúc."
+
+msgid "The stream has ended, because there was no game for 10 minutes."
+msgstr "Luồng phát đã kết thúc vì 10 phút không có game."
+
+msgid "{service} does not get the stream: {why}"
+msgstr "{service} không nhận được luồng phát: {why}"
+
+msgid "{service} gets the stream again"
+msgstr "{service} nhận lại luồng phát"
+
+msgid "The keyring of the system does not work, so there is no place for the key."
+msgstr "Kho khóa của hệ thống không hoạt động, nên không có nơi lưu khóa."
+
+msgid "The stream has not started"
+msgstr "Luồng phát chưa bắt đầu"
+
+msgid "Confirm it in MedalCraft the first time"
+msgstr "Lần đầu hãy xác nhận trong MedalCraft"
+
+msgid "The stream has ended"
+msgstr "Luồng phát đã kết thúc"
+
+msgid "{service} does not get the stream"
+msgstr "{service} không nhận được luồng phát"
+
+msgid "The shortcut for the live stream does not work: {why}"
+msgstr "Phím tắt phát trực tiếp không hoạt động: {why}"
+
+msgid "Live streaming to Twitch, YouTube, Kick or your own server, several at once, while clips keep working."
+msgstr "Phát trực tiếp lên Twitch, YouTube, Kick hoặc máy chủ riêng, có thể nhiều nơi cùng lúc, trong khi clip vẫn hoạt động."
+
+msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
+msgstr "Camera của bạn trên clip, bản ghi và ảnh chụp. Bạn vẫn có thể di chuyển sau khi ghi."
+
+msgid "\"Record friends\": Discord next to the game with one click."
+msgstr "“Ghi hình bạn bè”: Discord bên cạnh game chỉ với một cú nhấp."
+
+msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
+msgstr "Một phim từ cả hai màn hình: ở góc, cạnh nhau, trên dưới hoặc 9:16."
+
+msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Clip được đặt tên theo những gì xảy ra trong Counter-Strike 2, Dota 2, League of Legends, Rocket League và osu!"
+
+msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
+msgstr "Đánh dấu hạ gục, tử vong và bàn thắng, và clip tự động lưu sau những sự kiện bạn chọn."
+
+msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
+msgstr "Cắt các đoạn giữa clip và khôi phục bất cứ lúc nào (S và Delete)."
+
+msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
+msgstr "Kéo clip trực tiếp từ MedalCraft vào trò chuyện, trình duyệt hoặc thư mục."
+
+msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
+msgstr "Xuất clip cùng chỉnh sửa, đánh dấu và album thành một tệp, rồi nhập trên máy tính khác."
+
+msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
+msgstr "Cắt khung về 16:9, 4:3 hoặc hình dạng bất kỳ, và lưu ở độ phân giải hoặc tốc độ khung hình thấp hơn."
+
+msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
+msgstr "Clip đến 60 phút. Phần không vừa bộ nhớ sẽ chờ trên đĩa."
+
+msgid "Up to 540 frames per second, when your graphics card is fast enough."
+msgstr "Đến 540 khung hình mỗi giây, nếu card đồ họa đủ nhanh."
+
+msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
+msgstr "Chuyển động mượt, và màu đúng trong clip và ảnh chụp từ màn hình HDR."
+
+msgid "Shortened clips save much faster and keep their original quality."
+msgstr "Clip đã cắt được lưu nhanh hơn nhiều và giữ nguyên chất lượng gốc."
+
+msgid "Saving a frame in the editor is now Shift+S."
+msgstr "Lưu khung hình trong trình chỉnh sửa giờ là Shift+S."

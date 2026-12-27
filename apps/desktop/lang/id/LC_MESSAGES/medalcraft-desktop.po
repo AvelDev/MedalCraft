@@ -1783,9 +1783,6 @@ msgstr "Saat merekam, {time} terakhir memakai sekitar {size} memori."
 msgid "That is a lot for this computer: a game may need this memory."
 msgstr "Itu banyak untuk komputer ini: game mungkin memerlukan memori tersebut."
 
-msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
-msgstr "Memori komputer ini terlalu sedikit untuk itu. Dengan kualitas gambar ini, muat hingga {time}. Untuk lebih lama, gunakan rekaman panjang."
-
 msgid "More does not fit in the limit from the settings file."
 msgstr "Selebihnya tidak muat dalam batas dari file pengaturan."
 
@@ -2684,3 +2681,593 @@ msgstr "Khusus…"
 
 msgid "Signed out."
 msgstr "Sudah keluar."
+
+msgid "This computer has too little memory and disk space for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "Komputer ini kekurangan memori dan ruang disk untuk itu. Dengan kualitas gambar ini, muat hingga {time}. Untuk lebih lama, gunakan perekaman panjang."
+
+msgid "The last {time} take about {size} of memory and {disk} on the disk while recording."
+msgstr "{time} terakhir memakan sekitar {size} memori dan {disk} di disk saat merekam."
+
+msgid "More does not fit on the disk."
+msgstr "Tidak muat lagi di disk."
+
+msgid "This encoder makes up to {most} pictures in a second at this size."
+msgstr "Encoder ini menghasilkan hingga {most} gambar per detik pada ukuran ini."
+
+msgid "It takes about {percent}% of the processor."
+msgstr "Memakai sekitar {percent}% prosesor."
+
+msgid "Smooth motion"
+msgstr "Gerakan halus"
+
+msgid "Mixes several pictures into each one. The monitor needs at least twice as many Hz."
+msgstr "Menggabungkan beberapa gambar menjadi satu. Monitor memerlukan Hz minimal dua kali lipat."
+
+msgctxt "blur"
+msgid "Light"
+msgstr "Ringan"
+
+msgctxt "blur"
+msgid "Strong"
+msgstr "Kuat"
+
+msgid "Keep HDR"
+msgstr "Pertahankan HDR"
+
+msgid "For screens and players with HDR. Elsewhere the colours are pale. When off, clips look right everywhere."
+msgstr "Untuk layar dan pemutar dengan HDR. Di tempat lain warnanya pucat. Jika dimatikan, klip terlihat benar di mana saja."
+
+msgid "Mono microphone"
+msgstr "Mikrofon mono"
+
+msgid "The same sound on both sides, for a voice heard only on one."
+msgstr "Suara yang sama di kedua sisi, untuk suara yang hanya terdengar di satu sisi."
+
+msgid "Limit loud moments"
+msgstr "Batasi momen keras"
+
+msgid "The mixed sound does not crackle when everything is loud at once."
+msgstr "Suara campuran tidak pecah saat semuanya keras sekaligus."
+
+msgid "Arrows move it, Shift with arrows changes its size."
+msgstr "Panah untuk memindahkan, Shift dengan panah untuk mengubah ukuran."
+
+msgid "Camera"
+msgstr "Kamera"
+
+msgid "Choose the camera first."
+msgstr "Pilih kamera dulu."
+
+msgid "Choose the file with your picture first."
+msgstr "Pilih file gambar Anda dulu."
+
+msgid "Close the camera"
+msgstr "Matikan kamera"
+
+msgid "Copy one film"
+msgstr "Salin satu film"
+
+msgid "Copy one film: for a phone, 9:16"
+msgstr "Salin satu film: untuk ponsel, 9:16"
+
+msgid "Discord is not open now. Its window is recorded as soon as you open it."
+msgstr "Discord sedang tidak dibuka. Jendelanya direkam begitu Anda membukanya."
+
+msgid "Drag the friends to a corner. Pull a handle to change their size."
+msgstr "Seret teman ke sudut. Tarik pegangan untuk mengubah ukurannya."
+
+msgid "For example your logo, as a PNG or JPG file."
+msgstr "Misalnya logo Anda, dalam file PNG atau JPG."
+
+msgid "For example your name. You can change it in the editor of every clip."
+msgstr "Misalnya nama Anda. Anda dapat mengubahnya di editor setiap klip."
+
+msgid "For “Copy one film” in the menu of a clip."
+msgstr "Untuk “Salin satu film” di menu klip."
+
+msgid "Friends on Discord"
+msgstr "Teman di Discord"
+
+msgid "In the corner"
+msgstr "Di sudut"
+
+msgid "It is being recorded now."
+msgstr "Sedang direkam sekarang."
+
+msgid "Layout"
+msgstr "Tata letak"
+
+msgid "Left or right"
+msgstr "Kiri atau kanan"
+
+msgid "Mirror image"
+msgstr "Gambar cermin"
+
+msgid "No camera is connected."
+msgstr "Tidak ada kamera yang terhubung."
+
+msgid "One above the other"
+msgstr "Satu di atas yang lain"
+
+msgid "One film with both screens"
+msgstr "Satu film dari kedua layar"
+
+msgid "Over the clips"
+msgstr "Di atas klip"
+
+msgid "Own picture"
+msgstr "Gambar sendiri"
+
+msgid "Place in the picture"
+msgstr "Posisi di gambar"
+
+msgid "Record friends"
+msgstr "Rekam teman"
+
+msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
+msgstr "Merekam jendela Discord di samping game. Juga berfungsi dengan PTB, Canary, dan Vesktop."
+
+msgid "Round corners"
+msgstr "Sudut membulat"
+
+msgid "Search again"
+msgstr "Cari lagi"
+
+msgid "Shape"
+msgstr "Bentuk"
+
+msgid "Show the camera"
+msgstr "Tampilkan kamera"
+
+msgid "Side by side"
+msgstr "Berdampingan"
+
+msgid "The Flatpak package has no access to cameras. The AppImage has."
+msgstr "Paket Flatpak tidak punya akses ke kamera. AppImage punya."
+
+msgid "The camera cannot be opened. Another program may be using it."
+msgstr "Kamera tidak dapat dibuka. Mungkin dipakai program lain."
+
+msgid "The camera is not recorded"
+msgstr "Kamera tidak direkam"
+
+msgid "The camera is not recorded: {why}. The game is."
+msgstr "Kamera tidak direkam: {why}. Game-nya direkam."
+
+msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
+msgstr "File klip menyimpan gambar polos. Sisanya ditambahkan saat Anda memutar, menyalin, atau membagikannya, jadi Anda tetap bisa memindahkan atau menyembunyikannya di editor."
+
+msgid "The window of Discord is recorded next to the game."
+msgstr "Jendela Discord direkam di samping game."
+
+msgid "Up or down"
+msgstr "Ke atas atau ke bawah"
+
+msgid "Which camera"
+msgstr "Kamera yang mana"
+
+msgid "Your camera over new clips, recordings and screenshots. It is on only while something is recorded or its preview is open."
+msgstr "Kamera Anda di atas klip, rekaman, dan tangkapan layar baru. Hanya aktif saat ada yang direkam atau pratinjaunya dibuka."
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "another program is using the camera"
+msgstr "kamera sedang dipakai program lain"
+
+msgid "the camera does not work"
+msgstr "kamera tidak berfungsi"
+
+msgid "the camera is not connected"
+msgstr "kamera tidak terhubung"
+
+msgid "{camera} (not connected)"
+msgstr "{camera} (tidak terhubung)"
+
+msgid "Free shape"
+msgstr "Bentuk bebas"
+
+msgid "Wide"
+msgstr "Lebar"
+
+msgid "Classic"
+msgstr "Klasik"
+
+msgid "Drag the corners"
+msgstr "Seret sudut-sudutnya"
+
+msgid "Width"
+msgstr "Lebar"
+
+msgid "Height"
+msgstr "Tinggi"
+
+msgid "Vertical position"
+msgstr "Posisi vertikal"
+
+msgid "Part cut out"
+msgstr "Bagian yang dipotong"
+
+msgid "Part of the clip"
+msgstr "Bagian dari klip"
+
+msgid "Start of the cut"
+msgstr "Awal potongan"
+
+msgid "End of the cut"
+msgstr "Akhir potongan"
+
+msgid "Split"
+msgstr "Pisahkan"
+
+msgid "S key"
+msgstr "Tombol S"
+
+msgid "Cut out"
+msgstr "Potong"
+
+msgid "Bring back"
+msgstr "Kembalikan"
+
+msgid "Save this frame as a screenshot, Shift+S"
+msgstr "Simpan bingkai ini sebagai tangkapan layar, Shift+S"
+
+msgid "At least half a second of the clip has to stay."
+msgstr "Setidaknya setengah detik klip harus tersisa."
+
+msgid "As in the clip"
+msgstr "Seperti di klip"
+
+msgid "Preparing the file. You can drag it in a moment."
+msgstr "Menyiapkan file. Anda bisa menyeretnya sebentar lagi."
+
+msgid "The file is ready to be dragged."
+msgstr "File siap diseret."
+
+msgid "Videos and exported clips"
+msgstr "Video dan klip yang diekspor"
+
+msgid "Exported clips"
+msgstr "Klip yang diekspor"
+
+msgid "Exported: {name}"
+msgstr "Diekspor: {name}"
+
+msgid "Not exported: {why}"
+msgstr "Tidak diekspor: {why}"
+
+msgid "The file is damaged."
+msgstr "File rusak."
+
+msgid "The file was made by a newer version of MedalCraft."
+msgstr "File dibuat oleh versi MedalCraft yang lebih baru."
+
+msgid "The file was changed by another program."
+msgstr "File diubah oleh program lain."
+
+msgid "Game events"
+msgstr "Peristiwa dalam game"
+
+msgid "These games can say what you did. Clips get names like “3 kills on Mirage” and markers on the timeline. Nothing leaves this computer."
+msgstr "Game ini bisa memberi tahu apa yang Anda lakukan. Klip mendapat nama seperti “3 kills on Mirage” dan penanda di linimasa. Tidak ada yang meninggalkan komputer ini."
+
+msgid "Save a clip by itself after:"
+msgstr "Simpan klip sendiri setelah:"
+
+msgid "Ace"
+msgstr "Ace"
+
+msgid "5 kills"
+msgstr "5 eliminasi"
+
+msgid "4+ kills"
+msgstr "4+ eliminasi"
+
+msgid "3+ kills"
+msgstr "3+ eliminasi"
+
+msgid "Win"
+msgstr "Menang"
+
+msgid "Goal"
+msgstr "Gol"
+
+msgctxt "in football"
+msgid "Save"
+msgstr "Penyelamatan"
+
+msgid "Full combo"
+msgstr "Full combo"
+
+msgid "Finished map"
+msgstr "Peta selesai"
+
+msgid "Kill"
+msgstr "Eliminasi"
+
+msgid "Death"
+msgstr "Kematian"
+
+msgid "End of the round"
+msgstr "Akhir ronde"
+
+msgid "End of the match"
+msgstr "Akhir pertandingan"
+
+msgid "Puts a small settings file in the folder of the game."
+msgstr "Menaruh file pengaturan kecil di folder game."
+
+msgid "Puts a small settings file in the folder of the game. Add -gamestateintegration to the launch options of Dota 2 in Steam."
+msgstr "Menaruh file pengaturan kecil di folder game. Tambahkan -gamestateintegration ke opsi peluncuran Dota 2 di Steam."
+
+msgid "Works at once. In Teamfight Tactics only the end of a match."
+msgstr "Langsung berfungsi. Di Teamfight Tactics hanya di akhir pertandingan."
+
+msgid "Needs the program tosu or gosumemory running next to the game."
+msgstr "Perlu program tosu atau gosumemory yang berjalan di samping game."
+
+msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
+msgstr "Atur PacketSendRate=10 di TAGame\\Config\\DefaultStatsAPI.ini di folder game, lalu jalankan game lagi."
+
+msgid "Connected."
+msgstr "Terhubung."
+
+msgid "The game was not found in Steam."
+msgstr "Game tidak ditemukan di Steam."
+
+msgid "The file in the folder of the game cannot be written."
+msgstr "File di folder game tidak dapat ditulis."
+
+msgid "Works after the next start of the game."
+msgstr "Berfungsi setelah game dijalankan lagi berikutnya."
+
+msgid "Works after the next start of the game with -gamestateintegration in the launch options in Steam."
+msgstr "Berfungsi setelah game dijalankan lagi berikutnya dengan -gamestateintegration di opsi peluncuran di Steam."
+
+msgid "At most {n} clip a day is saved by itself, and none when little space is left."
+msgid_plural "At most {n} clips a day are saved by themselves, and none when little space is left."
+msgstr[0] "Paling banyak {n} klip per hari disimpan sendiri, dan tidak ada saat ruang tinggal sedikit."
+
+msgid "Clips are not saved by themselves any more today. The limit is {why}."
+msgstr "Hari ini klip tidak lagi disimpan sendiri. Batasnya adalah {why}."
+
+msgid "A clip was not saved by itself, because little space is left."
+msgstr "Sebuah klip tidak tersimpan sendiri karena ruang tinggal sedikit."
+
+msgid "Go live?"
+msgstr "Mulai siaran langsung?"
+
+msgid "You are live"
+msgstr "Anda sedang siaran langsung"
+
+msgid "Go live"
+msgstr "Mulai siaran"
+
+msgid "End stream and quit"
+msgstr "Akhiri siaran dan keluar"
+
+msgid "Live stream"
+msgstr "Siaran langsung"
+
+msgid "Starts and ends the live stream."
+msgstr "Memulai dan mengakhiri siaran langsung."
+
+msgid "The stream key is saved in the keyring of the system."
+msgstr "Kunci siaran disimpan di keyring sistem."
+
+msgid "Paste the stream key from the page of the service."
+msgstr "Tempel kunci siaran dari halaman layanan."
+
+msgid "Stream key"
+msgstr "Kunci siaran"
+
+msgid "Save the stream key"
+msgstr "Simpan kunci siaran"
+
+msgid "Change the key"
+msgstr "Ganti kunci"
+
+msgid "Remove the key"
+msgstr "Hapus kunci"
+
+msgid "Live streaming"
+msgstr "Siaran langsung"
+
+msgid "The recorded picture, sent live. Nothing is sent until you choose “Go live” in the recording menu."
+msgstr "Gambar yang direkam, dikirim langsung. Tidak ada yang dikirim sampai Anda memilih “Mulai siaran” di menu rekaman."
+
+msgid "When the stream differs from the recording, also in bitrate, its picture is encoded a second time."
+msgstr "Jika siaran berbeda dari rekaman, termasuk bitrate, gambarnya di-encode dua kali."
+
+msgid "Your internet connection has to send this much to every service."
+msgstr "Koneksi internet Anda harus mengirim sebesar ini ke setiap layanan."
+
+msgid "Sound of the stream"
+msgstr "Suara siaran"
+
+msgid "The clips keep all of their sound. This can be changed during a stream."
+msgstr "Klip mempertahankan seluruh suaranya. Ini bisa diubah selama siaran."
+
+msgid "Live"
+msgstr "Live"
+
+msgid "End stream"
+msgstr "Akhiri siaran"
+
+msgid "Set up a live stream"
+msgstr "Atur siaran langsung"
+
+msgid "Own server"
+msgstr "Server sendiri"
+
+msgid "The stream key is missing."
+msgstr "Kunci siaran belum diisi."
+
+msgid "No service is chosen for the stream."
+msgstr "Belum ada layanan yang dipilih untuk siaran."
+
+msgid "This is not a stream key. Copy only the key, without an address."
+msgstr "Ini bukan kunci siaran. Salin hanya kuncinya, tanpa alamat."
+
+msgid "The address must not have a password in it, because the settings are a plain file."
+msgstr "Alamat tidak boleh berisi kata sandi, karena pengaturan berupa file teks biasa."
+
+msgid "The address must not have a key in it. Paste the key in its own field."
+msgstr "Alamat tidak boleh berisi kunci. Tempel kunci di kolomnya sendiri."
+
+msgid "This is not an address of a server. Example: rtmp://192.168.1.10/live."
+msgstr "Ini bukan alamat server. Contoh: rtmp://192.168.1.10/live."
+
+msgid "The server was not found."
+msgstr "Server tidak ditemukan."
+
+msgid "The server does not answer."
+msgstr "Server tidak merespons."
+
+msgid "The server refused the connection."
+msgstr "Server menolak koneksi."
+
+msgid "The server closed the connection. The stream key may be wrong."
+msgstr "Server menutup koneksi. Kunci siaran mungkin salah."
+
+msgid "This server does not take streams."
+msgstr "Server ini tidak menerima siaran."
+
+msgid "The connection is not safe: the certificate of the server is not trusted."
+msgstr "Koneksi tidak aman: sertifikat server tidak tepercaya."
+
+msgid "The server refused the stream."
+msgstr "Server menolak siaran."
+
+msgid "The server refused the stream: {why}"
+msgstr "Server menolak siaran: {why}"
+
+msgid "Sound of the computer"
+msgstr "Suara komputer"
+
+msgid "Nothing is recorded with sound, so the stream has none either."
+msgstr "Tidak ada suara yang direkam, jadi siaran juga tidak memilikinya."
+
+msgid "All programs are recorded in one track, so music and browsers cannot be left out. You can separate them in Settings → Audio."
+msgstr "Semua program direkam dalam satu jalur, jadi musik dan browser tidak bisa dikecualikan. Anda bisa memisahkannya di Pengaturan → Audio."
+
+msgid "{service} takes at most {most}."
+msgstr "{service} menerima paling banyak {most}."
+
+msgid "{n} dropped frame"
+msgid_plural "{n} dropped frames"
+msgstr[0] "{n} bingkai terlewat"
+
+msgid "On air"
+msgstr "Tayang"
+
+msgid "Next try in {seconds} s."
+msgstr "Percobaan berikutnya dalam {seconds} d."
+
+msgid "Waiting for a picture"
+msgstr "Menunggu gambar"
+
+msgid "Connecting…"
+msgstr "Menghubungkan…"
+
+msgid "Waiting for a picture. Nothing is shown to anybody now."
+msgstr "Menunggu gambar. Saat ini tidak ada yang melihat apa pun."
+
+msgid "Only the game window is shown. The stream ends when there is no game for 10 minutes."
+msgstr "Hanya jendela game yang ditampilkan. Siaran berakhir jika tidak ada game selama 10 menit."
+
+msgid "Everything in the chosen part of the screen is shown, notifications too."
+msgstr "Semua yang ada di bagian layar yang dipilih ditampilkan, termasuk notifikasi."
+
+msgid "The whole screen is shown, with everything on it, notifications and messages too."
+msgstr "Seluruh layar ditampilkan, dengan semua yang ada di dalamnya, termasuk notifikasi dan pesan."
+
+msgid "Your stream goes to: {services}."
+msgstr "Siaran Anda dikirim ke: {services}."
+
+msgid "The stream ends together with the program."
+msgstr "Siaran berakhir bersama program."
+
+msgid "The stream has not started: {why}"
+msgstr "Siaran belum dimulai: {why}"
+
+msgid "Open MedalCraft and choose “Go live” in the recording menu. The shortcut works from the second time on."
+msgstr "Buka MedalCraft dan pilih “Mulai siaran” di menu rekaman. Pintasan berfungsi mulai kali kedua."
+
+msgid "You are live: {services}"
+msgstr "Anda sedang siaran: {services}"
+
+msgid "The stream has ended."
+msgstr "Siaran telah berakhir."
+
+msgid "The stream has ended, because there was no game for 10 minutes."
+msgstr "Siaran telah berakhir karena tidak ada game selama 10 menit."
+
+msgid "{service} does not get the stream: {why}"
+msgstr "{service} tidak menerima siaran: {why}"
+
+msgid "{service} gets the stream again"
+msgstr "{service} menerima siaran lagi"
+
+msgid "The keyring of the system does not work, so there is no place for the key."
+msgstr "Keyring sistem tidak berfungsi, jadi tidak ada tempat untuk kunci."
+
+msgid "The stream has not started"
+msgstr "Siaran belum dimulai"
+
+msgid "Confirm it in MedalCraft the first time"
+msgstr "Konfirmasi di MedalCraft untuk pertama kali"
+
+msgid "The stream has ended"
+msgstr "Siaran telah berakhir"
+
+msgid "{service} does not get the stream"
+msgstr "{service} tidak menerima siaran"
+
+msgid "The shortcut for the live stream does not work: {why}"
+msgstr "Pintasan siaran langsung tidak berfungsi: {why}"
+
+msgid "Live streaming to Twitch, YouTube, Kick or your own server, several at once, while clips keep working."
+msgstr "Siaran langsung ke Twitch, YouTube, Kick, atau server sendiri, beberapa sekaligus, sementara klip tetap berfungsi."
+
+msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
+msgstr "Kamera Anda di atas klip, rekaman, dan tangkapan layar. Anda masih bisa memindahkannya setelah merekam."
+
+msgid "\"Record friends\": Discord next to the game with one click."
+msgstr "“Rekam teman”: Discord di samping game dengan satu klik."
+
+msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
+msgstr "Satu film dari kedua layar: di sudut, berdampingan, satu di atas yang lain, atau 9:16."
+
+msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Klip dinamai sesuai kejadian di Counter-Strike 2, Dota 2, League of Legends, Rocket League, dan osu!"
+
+msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
+msgstr "Penanda untuk eliminasi, kematian, dan gol, serta klip yang tersimpan sendiri setelah peristiwa yang Anda pilih."
+
+msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
+msgstr "Potong bagian dari tengah klip dan kembalikan kapan saja (S dan Delete)."
+
+msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
+msgstr "Seret klip langsung dari MedalCraft ke obrolan, browser, atau folder."
+
+msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
+msgstr "Ekspor klip beserta suntingan, penanda, dan album ke satu file, lalu impor di komputer lain."
+
+msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
+msgstr "Potong ke 16:9, 4:3, atau bentuk apa pun, dan simpan dengan resolusi atau frame rate yang lebih rendah."
+
+msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
+msgstr "Klip hingga 60 menit. Yang tidak muat di memori menunggu di disk."
+
+msgid "Up to 540 frames per second, when your graphics card is fast enough."
+msgstr "Hingga 540 bingkai per detik, jika kartu grafis Anda cukup cepat."
+
+msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
+msgstr "Gerakan halus, dan warna yang tepat di klip dan tangkapan layar dari layar HDR."
+
+msgid "Shortened clips save much faster and keep their original quality."
+msgstr "Klip yang dipersingkat tersimpan jauh lebih cepat dan mempertahankan kualitas aslinya."
+
+msgid "Saving a frame in the editor is now Shift+S."
+msgstr "Menyimpan bingkai di editor sekarang Shift+S."

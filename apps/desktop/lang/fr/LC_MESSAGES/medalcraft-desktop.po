@@ -1788,9 +1788,6 @@ msgstr "Les dernières {time} occupent environ {size} de mémoire pendant l’en
 msgid "That is a lot for this computer: a game may need this memory."
 msgstr "C’est beaucoup pour cet ordinateur : un jeu peut avoir besoin de cette mémoire."
 
-msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
-msgstr "Cet ordinateur n’a pas assez de mémoire pour cela. Avec cette qualité d’image, la limite est de {time}. Pour plus, utilisez un enregistrement long."
-
 msgid "More does not fit in the limit from the settings file."
 msgstr "Le reste dépasse la limite du fichier de paramètres."
 
@@ -2689,3 +2686,595 @@ msgstr "Autre…"
 
 msgid "Signed out."
 msgstr "Vous êtes déconnecté."
+
+msgid "This computer has too little memory and disk space for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "Cet ordinateur n'a pas assez de mémoire ni d'espace disque pour cela. Avec cette qualité d'image, {time} tout au plus peut tenir. Pour plus, utilisez un enregistrement long."
+
+msgid "The last {time} take about {size} of memory and {disk} on the disk while recording."
+msgstr "Les {time} dernières prennent environ {size} de mémoire et {disk} sur le disque pendant l'enregistrement."
+
+msgid "More does not fit on the disk."
+msgstr "Le reste ne tient pas sur le disque."
+
+msgid "This encoder makes up to {most} pictures in a second at this size."
+msgstr "Cet encodeur produit jusqu'à {most} images par seconde à cette taille."
+
+msgid "It takes about {percent}% of the processor."
+msgstr "Il prend environ {percent} % du processeur."
+
+msgid "Smooth motion"
+msgstr "Mouvement fluide"
+
+msgid "Mixes several pictures into each one. The monitor needs at least twice as many Hz."
+msgstr "Mélange plusieurs images en une seule. L'écran doit avoir au moins deux fois plus de Hz."
+
+msgctxt "blur"
+msgid "Light"
+msgstr "Léger"
+
+msgctxt "blur"
+msgid "Strong"
+msgstr "Fort"
+
+msgid "Keep HDR"
+msgstr "Conserver le HDR"
+
+msgid "For screens and players with HDR. Elsewhere the colours are pale. When off, clips look right everywhere."
+msgstr "Pour les écrans et lecteurs HDR. Ailleurs, les couleurs sont fades. Désactivé, les clips s'affichent bien partout."
+
+msgid "Mono microphone"
+msgstr "Microphone mono"
+
+msgid "The same sound on both sides, for a voice heard only on one."
+msgstr "Le même son des deux côtés, pour une voix qui n'est entendue que d'un côté."
+
+msgid "Limit loud moments"
+msgstr "Limiter les passages forts"
+
+msgid "The mixed sound does not crackle when everything is loud at once."
+msgstr "Le son mixé ne crépite pas quand tout est fort en même temps."
+
+msgid "Arrows move it, Shift with arrows changes its size."
+msgstr "Les flèches le déplacent, Maj avec les flèches change sa taille."
+
+msgid "Camera"
+msgstr "Caméra"
+
+msgid "Choose the camera first."
+msgstr "Choisissez d'abord la caméra."
+
+msgid "Choose the file with your picture first."
+msgstr "Choisissez d'abord le fichier avec votre image."
+
+msgid "Close the camera"
+msgstr "Éteindre la caméra"
+
+msgid "Copy one film"
+msgstr "Copier un film"
+
+msgid "Copy one film: for a phone, 9:16"
+msgstr "Copier un film : pour téléphone, 9:16"
+
+msgid "Discord is not open now. Its window is recorded as soon as you open it."
+msgstr "Discord n'est pas ouvert pour le moment. Sa fenêtre sera enregistrée dès que vous l'ouvrirez."
+
+msgid "Drag the friends to a corner. Pull a handle to change their size."
+msgstr "Faites glisser les amis dans un coin. Tirez sur une poignée pour changer leur taille."
+
+msgid "For example your logo, as a PNG or JPG file."
+msgstr "Par exemple votre logo, en fichier PNG ou JPG."
+
+msgid "For example your name. You can change it in the editor of every clip."
+msgstr "Par exemple votre pseudo. Vous pouvez le changer dans l'éditeur de chaque clip."
+
+msgid "For “Copy one film” in the menu of a clip."
+msgstr "Pour « Copier un film » dans le menu d'un clip."
+
+msgid "Friends on Discord"
+msgstr "Amis sur Discord"
+
+msgid "In the corner"
+msgstr "Dans le coin"
+
+msgid "It is being recorded now."
+msgstr "Elle est en cours d'enregistrement."
+
+msgid "Layout"
+msgstr "Disposition"
+
+msgid "Left or right"
+msgstr "À gauche ou à droite"
+
+msgid "Mirror image"
+msgstr "Image miroir"
+
+msgid "No camera is connected."
+msgstr "Aucune caméra n'est connectée."
+
+msgid "One above the other"
+msgstr "L'un au-dessus de l'autre"
+
+msgid "One film with both screens"
+msgstr "Un film avec les deux écrans"
+
+msgid "Over the clips"
+msgstr "Par-dessus les clips"
+
+msgid "Own picture"
+msgstr "Image personnelle"
+
+msgid "Place in the picture"
+msgstr "Emplacement dans l'image"
+
+msgid "Record friends"
+msgstr "Enregistrer les amis"
+
+msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
+msgstr "Enregistre la fenêtre de Discord à côté du jeu. Fonctionne aussi avec PTB, Canary et Vesktop."
+
+msgid "Round corners"
+msgstr "Coins arrondis"
+
+msgid "Search again"
+msgstr "Rechercher à nouveau"
+
+msgid "Shape"
+msgstr "Forme"
+
+msgid "Show the camera"
+msgstr "Afficher la caméra"
+
+msgid "Side by side"
+msgstr "Côte à côte"
+
+msgid "The Flatpak package has no access to cameras. The AppImage has."
+msgstr "Le paquet Flatpak n'a pas accès aux caméras. L'AppImage y a accès."
+
+msgid "The camera cannot be opened. Another program may be using it."
+msgstr "La caméra ne peut pas être ouverte. Un autre programme l'utilise peut-être."
+
+msgid "The camera is not recorded"
+msgstr "La caméra n'est pas enregistrée"
+
+msgid "The camera is not recorded: {why}. The game is."
+msgstr "La caméra n'est pas enregistrée : {why}. Le jeu, lui, l'est."
+
+msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
+msgstr "Le fichier d'un clip garde l'image seule du jeu. Le reste est ajouté quand vous le lisez, le copiez ou le partagez, ainsi vous pouvez encore le déplacer ou le masquer dans l'éditeur."
+
+msgid "The window of Discord is recorded next to the game."
+msgstr "La fenêtre de Discord est enregistrée à côté du jeu."
+
+msgid "Up or down"
+msgstr "Vers le haut ou vers le bas"
+
+msgid "Which camera"
+msgstr "Quelle caméra"
+
+msgid "Your camera over new clips, recordings and screenshots. It is on only while something is recorded or its preview is open."
+msgstr "Votre caméra sur les nouveaux clips, enregistrements et captures d'écran. Elle n'est active que lorsqu'un enregistrement est en cours ou que son aperçu est ouvert."
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "another program is using the camera"
+msgstr "un autre programme utilise la caméra"
+
+msgid "the camera does not work"
+msgstr "la caméra ne fonctionne pas"
+
+msgid "the camera is not connected"
+msgstr "la caméra n'est pas connectée"
+
+msgid "{camera} (not connected)"
+msgstr "{camera} (non connectée)"
+
+msgid "Free shape"
+msgstr "Forme libre"
+
+msgid "Wide"
+msgstr "Large"
+
+msgid "Classic"
+msgstr "Classique"
+
+msgid "Drag the corners"
+msgstr "Faire glisser les coins"
+
+msgid "Width"
+msgstr "Largeur"
+
+msgid "Height"
+msgstr "Hauteur"
+
+msgid "Vertical position"
+msgstr "Position verticale"
+
+msgid "Part cut out"
+msgstr "Partie retirée"
+
+msgid "Part of the clip"
+msgstr "Partie du clip"
+
+msgid "Start of the cut"
+msgstr "Début de la coupe"
+
+msgid "End of the cut"
+msgstr "Fin de la coupe"
+
+msgid "Split"
+msgstr "Scinder"
+
+msgid "S key"
+msgstr "Touche S"
+
+msgid "Cut out"
+msgstr "Couper"
+
+msgid "Bring back"
+msgstr "Rétablir"
+
+msgid "Save this frame as a screenshot, Shift+S"
+msgstr "Enregistrer cette image comme capture d'écran, Maj+S"
+
+msgid "At least half a second of the clip has to stay."
+msgstr "Au moins une demi-seconde du clip doit rester."
+
+msgid "As in the clip"
+msgstr "Comme dans le clip"
+
+msgid "Preparing the file. You can drag it in a moment."
+msgstr "Préparation du fichier. Vous pourrez le faire glisser dans un instant."
+
+msgid "The file is ready to be dragged."
+msgstr "Le fichier peut maintenant être glissé."
+
+msgid "Videos and exported clips"
+msgstr "Vidéos et clips exportés"
+
+msgid "Exported clips"
+msgstr "Clips exportés"
+
+msgid "Exported: {name}"
+msgstr "Exporté : {name}"
+
+msgid "Not exported: {why}"
+msgstr "Non exporté : {why}"
+
+msgid "The file is damaged."
+msgstr "Le fichier est endommagé."
+
+msgid "The file was made by a newer version of MedalCraft."
+msgstr "Le fichier a été créé par une version plus récente de MedalCraft."
+
+msgid "The file was changed by another program."
+msgstr "Le fichier a été modifié par un autre programme."
+
+msgid "Game events"
+msgstr "Événements du jeu"
+
+msgid "These games can say what you did. Clips get names like “3 kills on Mirage” and markers on the timeline. Nothing leaves this computer."
+msgstr "Ces jeux peuvent indiquer ce que vous avez fait. Les clips reçoivent des noms comme « 3 kills on Mirage » et des repères sur la chronologie. Rien ne quitte cet ordinateur."
+
+msgid "Save a clip by itself after:"
+msgstr "Enregistrer un clip automatiquement après :"
+
+msgid "Ace"
+msgstr "Ace"
+
+msgid "5 kills"
+msgstr "5 frags"
+
+msgid "4+ kills"
+msgstr "4+ frags"
+
+msgid "3+ kills"
+msgstr "3+ frags"
+
+msgid "Win"
+msgstr "Victoire"
+
+msgid "Goal"
+msgstr "But"
+
+msgctxt "in football"
+msgid "Save"
+msgstr "Arrêt"
+
+msgid "Full combo"
+msgstr "Combo parfait"
+
+msgid "Finished map"
+msgstr "Carte terminée"
+
+msgid "Kill"
+msgstr "Frag"
+
+msgid "Death"
+msgstr "Mort"
+
+msgid "End of the round"
+msgstr "Fin de la manche"
+
+msgid "End of the match"
+msgstr "Fin de la partie"
+
+msgid "Puts a small settings file in the folder of the game."
+msgstr "Place un petit fichier de réglages dans le dossier du jeu."
+
+msgid "Puts a small settings file in the folder of the game. Add -gamestateintegration to the launch options of Dota 2 in Steam."
+msgstr "Place un petit fichier de réglages dans le dossier du jeu. Ajoutez -gamestateintegration aux options de lancement de Dota 2 dans Steam."
+
+msgid "Works at once. In Teamfight Tactics only the end of a match."
+msgstr "Fonctionne immédiatement. Dans Teamfight Tactics, seulement à la fin d'une partie."
+
+msgid "Needs the program tosu or gosumemory running next to the game."
+msgstr "Nécessite que le programme tosu ou gosumemory soit lancé à côté du jeu."
+
+msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
+msgstr "Mettez PacketSendRate=10 dans TAGame\\Config\\DefaultStatsAPI.ini, dans le dossier du jeu, puis relancez le jeu."
+
+msgid "Connected."
+msgstr "Connecté."
+
+msgid "The game was not found in Steam."
+msgstr "Le jeu n'a pas été trouvé dans Steam."
+
+msgid "The file in the folder of the game cannot be written."
+msgstr "Le fichier du dossier du jeu ne peut pas être écrit."
+
+msgid "Works after the next start of the game."
+msgstr "Fonctionne après le prochain lancement du jeu."
+
+msgid "Works after the next start of the game with -gamestateintegration in the launch options in Steam."
+msgstr "Fonctionne après le prochain lancement du jeu avec -gamestateintegration dans les options de lancement de Steam."
+
+msgid "At most {n} clip a day is saved by itself, and none when little space is left."
+msgid_plural "At most {n} clips a day are saved by themselves, and none when little space is left."
+msgstr[0] "Au plus {n} clip par jour est enregistré automatiquement, et aucun lorsqu'il reste peu de place."
+msgstr[1] "Au plus {n} clips par jour sont enregistrés automatiquement, et aucun lorsqu'il reste peu de place."
+
+msgid "Clips are not saved by themselves any more today. The limit is {why}."
+msgstr "Aujourd'hui, les clips ne sont plus enregistrés automatiquement. La limite est : {why}."
+
+msgid "A clip was not saved by itself, because little space is left."
+msgstr "Un clip n'a pas été enregistré automatiquement, car il reste peu de place."
+
+msgid "Go live?"
+msgstr "Lancer le direct ?"
+
+msgid "You are live"
+msgstr "Vous êtes en direct"
+
+msgid "Go live"
+msgstr "Lancer le direct"
+
+msgid "End stream and quit"
+msgstr "Terminer le direct et quitter"
+
+msgid "Live stream"
+msgstr "Diffusion en direct"
+
+msgid "Starts and ends the live stream."
+msgstr "Lance et termine la diffusion en direct."
+
+msgid "The stream key is saved in the keyring of the system."
+msgstr "La clé de diffusion est enregistrée dans le trousseau du système."
+
+msgid "Paste the stream key from the page of the service."
+msgstr "Collez la clé de diffusion depuis la page du service."
+
+msgid "Stream key"
+msgstr "Clé de diffusion"
+
+msgid "Save the stream key"
+msgstr "Enregistrer la clé de diffusion"
+
+msgid "Change the key"
+msgstr "Changer la clé"
+
+msgid "Remove the key"
+msgstr "Supprimer la clé"
+
+msgid "Live streaming"
+msgstr "Diffusion en direct"
+
+msgid "The recorded picture, sent live. Nothing is sent until you choose “Go live” in the recording menu."
+msgstr "L'image enregistrée, envoyée en direct. Rien n'est envoyé tant que vous ne choisissez pas « Lancer le direct » dans le menu d'enregistrement."
+
+msgid "When the stream differs from the recording, also in bitrate, its picture is encoded a second time."
+msgstr "Quand la diffusion diffère de l'enregistrement, aussi par le débit, son image est encodée une deuxième fois."
+
+msgid "Your internet connection has to send this much to every service."
+msgstr "Votre connexion Internet doit envoyer autant à chaque service."
+
+msgid "Sound of the stream"
+msgstr "Son de la diffusion"
+
+msgid "The clips keep all of their sound. This can be changed during a stream."
+msgstr "Les clips gardent tout leur son. Cela peut être modifié pendant une diffusion."
+
+msgid "Live"
+msgstr "En direct"
+
+msgid "End stream"
+msgstr "Terminer la diffusion"
+
+msgid "Set up a live stream"
+msgstr "Configurer une diffusion en direct"
+
+msgid "Own server"
+msgstr "Serveur personnel"
+
+msgid "The stream key is missing."
+msgstr "La clé de diffusion manque."
+
+msgid "No service is chosen for the stream."
+msgstr "Aucun service n'est choisi pour la diffusion."
+
+msgid "This is not a stream key. Copy only the key, without an address."
+msgstr "Ce n'est pas une clé de diffusion. Copiez uniquement la clé, sans l'adresse."
+
+msgid "The address must not have a password in it, because the settings are a plain file."
+msgstr "L'adresse ne doit pas contenir de mot de passe, car les réglages sont un fichier en clair."
+
+msgid "The address must not have a key in it. Paste the key in its own field."
+msgstr "L'adresse ne doit pas contenir de clé. Collez la clé dans son propre champ."
+
+msgid "This is not an address of a server. Example: rtmp://192.168.1.10/live."
+msgstr "Ce n'est pas une adresse de serveur. Exemple : rtmp://192.168.1.10/live."
+
+msgid "The server was not found."
+msgstr "Le serveur est introuvable."
+
+msgid "The server does not answer."
+msgstr "Le serveur ne répond pas."
+
+msgid "The server refused the connection."
+msgstr "Le serveur a refusé la connexion."
+
+msgid "The server closed the connection. The stream key may be wrong."
+msgstr "Le serveur a fermé la connexion. La clé de diffusion est peut-être incorrecte."
+
+msgid "This server does not take streams."
+msgstr "Ce serveur n'accepte pas de diffusions."
+
+msgid "The connection is not safe: the certificate of the server is not trusted."
+msgstr "La connexion n'est pas sûre : le certificat du serveur n'est pas approuvé."
+
+msgid "The server refused the stream."
+msgstr "Le serveur a refusé la diffusion."
+
+msgid "The server refused the stream: {why}"
+msgstr "Le serveur a refusé la diffusion : {why}"
+
+msgid "Sound of the computer"
+msgstr "Son de l'ordinateur"
+
+msgid "Nothing is recorded with sound, so the stream has none either."
+msgstr "Rien n'est enregistré avec du son, donc la diffusion n'en a pas non plus."
+
+msgid "All programs are recorded in one track, so music and browsers cannot be left out. You can separate them in Settings → Audio."
+msgstr "Tous les programmes sont enregistrés sur une seule piste, donc la musique et les navigateurs ne peuvent pas être exclus. Vous pouvez les séparer dans Paramètres → Audio."
+
+msgid "{service} takes at most {most}."
+msgstr "{service} accepte au plus {most}."
+
+msgid "{n} dropped frame"
+msgid_plural "{n} dropped frames"
+msgstr[0] "{n} image perdue"
+msgstr[1] "{n} images perdues"
+
+msgid "On air"
+msgstr "À l'antenne"
+
+msgid "Next try in {seconds} s."
+msgstr "Prochain essai dans {seconds} s."
+
+msgid "Waiting for a picture"
+msgstr "En attente d'une image"
+
+msgid "Connecting…"
+msgstr "Connexion…"
+
+msgid "Waiting for a picture. Nothing is shown to anybody now."
+msgstr "En attente d'une image. Personne ne voit rien pour le moment."
+
+msgid "Only the game window is shown. The stream ends when there is no game for 10 minutes."
+msgstr "Seule la fenêtre du jeu est affichée. La diffusion se termine s'il n'y a pas de jeu pendant 10 minutes."
+
+msgid "Everything in the chosen part of the screen is shown, notifications too."
+msgstr "Tout ce qui se trouve dans la partie choisie de l'écran est affiché, y compris les notifications."
+
+msgid "The whole screen is shown, with everything on it, notifications and messages too."
+msgstr "L'écran entier est affiché, avec tout ce qui s'y trouve, notifications et messages compris."
+
+msgid "Your stream goes to: {services}."
+msgstr "Votre diffusion va vers : {services}."
+
+msgid "The stream ends together with the program."
+msgstr "La diffusion se termine avec le programme."
+
+msgid "The stream has not started: {why}"
+msgstr "La diffusion n'a pas commencé : {why}"
+
+msgid "Open MedalCraft and choose “Go live” in the recording menu. The shortcut works from the second time on."
+msgstr "Ouvrez MedalCraft et choisissez « Lancer le direct » dans le menu d'enregistrement. Le raccourci fonctionne à partir de la deuxième fois."
+
+msgid "You are live: {services}"
+msgstr "Vous êtes en direct : {services}"
+
+msgid "The stream has ended."
+msgstr "La diffusion est terminée."
+
+msgid "The stream has ended, because there was no game for 10 minutes."
+msgstr "La diffusion est terminée, car il n'y a pas eu de jeu pendant 10 minutes."
+
+msgid "{service} does not get the stream: {why}"
+msgstr "{service} ne reçoit pas la diffusion : {why}"
+
+msgid "{service} gets the stream again"
+msgstr "{service} reçoit de nouveau la diffusion"
+
+msgid "The keyring of the system does not work, so there is no place for the key."
+msgstr "Le trousseau du système ne fonctionne pas, il n'y a donc pas d'endroit où enregistrer la clé."
+
+msgid "The stream has not started"
+msgstr "La diffusion n'a pas commencé"
+
+msgid "Confirm it in MedalCraft the first time"
+msgstr "Confirmez-le dans MedalCraft la première fois"
+
+msgid "The stream has ended"
+msgstr "La diffusion est terminée"
+
+msgid "{service} does not get the stream"
+msgstr "{service} ne reçoit pas la diffusion"
+
+msgid "The shortcut for the live stream does not work: {why}"
+msgstr "Le raccourci de la diffusion en direct ne fonctionne pas : {why}"
+
+msgid "Live streaming to Twitch, YouTube, Kick or your own server, several at once, while clips keep working."
+msgstr "Diffusion en direct sur Twitch, YouTube, Kick ou votre propre serveur, plusieurs à la fois, tandis que les clips continuent de fonctionner."
+
+msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
+msgstr "Votre caméra sur les clips, enregistrements et captures d'écran. Vous pouvez encore la déplacer après l'enregistrement."
+
+msgid "\"Record friends\": Discord next to the game with one click."
+msgstr "« Enregistrer les amis » : Discord à côté du jeu, en un clic."
+
+msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
+msgstr "Un film avec les deux écrans : dans le coin, côte à côte, l'un au-dessus de l'autre ou en 9:16."
+
+msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Clips nommés d'après ce qui s'est passé dans Counter-Strike 2, Dota 2, League of Legends, Rocket League et osu !"
+
+msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
+msgstr "Repères pour les frags, les morts et les buts, et clips enregistrés automatiquement après les événements que vous choisissez."
+
+msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
+msgstr "Découpez des parties au milieu d'un clip et rétablissez-les à tout moment (S et Suppr)."
+
+msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
+msgstr "Faites glisser les clips directement depuis MedalCraft dans un chat, un navigateur ou un dossier."
+
+msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
+msgstr "Exportez les clips avec leurs modifications, repères et albums dans un seul fichier, et importez-les sur un autre ordinateur."
+
+msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
+msgstr "Recadrez en 16:9, 4:3 ou une forme libre, et enregistrez en résolution ou en nombre d'images par seconde plus faible."
+
+msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
+msgstr "Clips jusqu'à 60 minutes. Ce qui ne tient pas en mémoire attend sur le disque."
+
+msgid "Up to 540 frames per second, when your graphics card is fast enough."
+msgstr "Jusqu'à 540 images par seconde, si votre carte graphique suit."
+
+msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
+msgstr "Mouvement fluide, et les bonnes couleurs dans les clips et captures d'écran des écrans HDR."
+
+msgid "Shortened clips save much faster and keep their original quality."
+msgstr "Les clips raccourcis s'enregistrent beaucoup plus vite et gardent leur qualité d'origine."
+
+msgid "Saving a frame in the editor is now Shift+S."
+msgstr "Enregistrer une image dans l'éditeur se fait maintenant avec Maj+S."

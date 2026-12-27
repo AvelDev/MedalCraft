@@ -1808,9 +1808,6 @@ msgstr "تستخدم آخر {time} نحو {size} من الذاكرة أثناء 
 msgid "That is a lot for this computer: a game may need this memory."
 msgstr "هذا كثير على هذا الكمبيوتر: قد تحتاج اللعبة إلى هذه الذاكرة."
 
-msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
-msgstr "ذاكرة هذا الكمبيوتر لا تكفي لذلك. بهذه الجودة للصورة تتسع لما يصل إلى {time}. للمزيد، استخدم تسجيلًا طويلًا."
-
 msgid "More does not fit in the limit from the settings file."
 msgstr "ما زاد على ذلك يتجاوز الحد المحدد في ملف الإعدادات."
 
@@ -2709,3 +2706,603 @@ msgstr "مخصصة…"
 
 msgid "Signed out."
 msgstr "تم تسجيل الخروج."
+
+msgid "This computer has too little memory and disk space for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "لا تتسع لذلك الذاكرة ومساحة القرص في هذا الكمبيوتر. بجودة الصورة هذه يتسع ما يصل إلى {time}. للمزيد استخدم تسجيلاً طويلاً."
+
+msgid "The last {time} take about {size} of memory and {disk} on the disk while recording."
+msgstr "تستهلك آخر {time} أثناء التسجيل نحو {size} من الذاكرة و{disk} على القرص."
+
+msgid "More does not fit on the disk."
+msgstr "لا يتسع المزيد على القرص."
+
+msgid "This encoder makes up to {most} pictures in a second at this size."
+msgstr "يُنتج هذا المُرمِّز بهذا الحجم ما يصل إلى {most} إطارات في الثانية."
+
+msgid "It takes about {percent}% of the processor."
+msgstr "يستهلك نحو {percent}% من المعالج."
+
+msgid "Smooth motion"
+msgstr "حركة سلسة"
+
+msgid "Mixes several pictures into each one. The monitor needs at least twice as many Hz."
+msgstr "يدمج عدة إطارات في إطار واحد. تحتاج الشاشة إلى ضعف عدد هرتز على الأقل."
+
+msgctxt "blur"
+msgid "Light"
+msgstr "خفيف"
+
+msgctxt "blur"
+msgid "Strong"
+msgstr "قوي"
+
+msgid "Keep HDR"
+msgstr "الإبقاء على HDR"
+
+msgid "For screens and players with HDR. Elsewhere the colours are pale. When off, clips look right everywhere."
+msgstr "للشاشات ومشغلات الفيديو التي تدعم HDR. في غيرها تبدو الألوان باهتة. عند الإيقاف تبدو المقاطع صحيحة في كل مكان."
+
+msgid "Mono microphone"
+msgstr "ميكروفون أحادي"
+
+msgid "The same sound on both sides, for a voice heard only on one."
+msgstr "الصوت نفسه في الجهتين، لصوت يُسمع من جهة واحدة فقط."
+
+msgid "Limit loud moments"
+msgstr "تحديد اللحظات الصاخبة"
+
+msgid "The mixed sound does not crackle when everything is loud at once."
+msgstr "لا يتشوش الصوت المدمج عندما تكون كل الأصوات صاخبة معاً."
+
+msgid "Arrows move it, Shift with arrows changes its size."
+msgstr "الأسهم تحركه، وShift مع الأسهم يغيّر حجمه."
+
+msgid "Camera"
+msgstr "الكاميرا"
+
+msgid "Choose the camera first."
+msgstr "اختر الكاميرا أولاً."
+
+msgid "Choose the file with your picture first."
+msgstr "اختر الملف الذي يحوي صورتك أولاً."
+
+msgid "Close the camera"
+msgstr "إغلاق الكاميرا"
+
+msgid "Copy one film"
+msgstr "نسخ فيلم واحد"
+
+msgid "Copy one film: for a phone, 9:16"
+msgstr "نسخ فيلم واحد: للهاتف، 9:16"
+
+msgid "Discord is not open now. Its window is recorded as soon as you open it."
+msgstr "ديسكورد غير مفتوح الآن. تُسجَّل نافذته بمجرد فتحه."
+
+msgid "Drag the friends to a corner. Pull a handle to change their size."
+msgstr "اسحب الأصدقاء إلى زاوية. اسحب مقبضاً لتغيير حجمهم."
+
+msgid "For example your logo, as a PNG or JPG file."
+msgstr "مثل شعارك، بملف PNG أو JPG."
+
+msgid "For example your name. You can change it in the editor of every clip."
+msgstr "مثل اسمك المستعار. يمكن تغييره في محرر كل مقطع."
+
+msgid "For “Copy one film” in the menu of a clip."
+msgstr "لخيار «نسخ فيلم واحد» في قائمة المقطع."
+
+msgid "Friends on Discord"
+msgstr "الأصدقاء على ديسكورد"
+
+msgid "In the corner"
+msgstr "في الزاوية"
+
+msgid "It is being recorded now."
+msgstr "يجري تسجيلها الآن."
+
+msgid "Layout"
+msgstr "التخطيط"
+
+msgid "Left or right"
+msgstr "يساراً أو يميناً"
+
+msgid "Mirror image"
+msgstr "صورة معكوسة"
+
+msgid "No camera is connected."
+msgstr "لا توجد كاميرا متصلة."
+
+msgid "One above the other"
+msgstr "واحدة فوق الأخرى"
+
+msgid "One film with both screens"
+msgstr "فيلم واحد من الشاشتين"
+
+msgid "Over the clips"
+msgstr "فوق المقاطع"
+
+msgid "Own picture"
+msgstr "صورة خاصة"
+
+msgid "Place in the picture"
+msgstr "المكان في الصورة"
+
+msgid "Record friends"
+msgstr "تسجيل الأصدقاء"
+
+msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
+msgstr "يسجّل نافذة ديسكورد بجانب اللعبة. يعمل أيضاً مع PTB وCanary وVesktop."
+
+msgid "Round corners"
+msgstr "زوايا مستديرة"
+
+msgid "Search again"
+msgstr "بحث مجدداً"
+
+msgid "Shape"
+msgstr "الشكل"
+
+msgid "Show the camera"
+msgstr "إظهار الكاميرا"
+
+msgid "Side by side"
+msgstr "جنباً إلى جنب"
+
+msgid "The Flatpak package has no access to cameras. The AppImage has."
+msgstr "حزمة Flatpak لا تملك وصولاً إلى الكاميرات. أما AppImage فتملكه."
+
+msgid "The camera cannot be opened. Another program may be using it."
+msgstr "تعذّر تشغيل الكاميرا. ربما يستخدمها برنامج آخر."
+
+msgid "The camera is not recorded"
+msgstr "الكاميرا غير مسجَّلة"
+
+msgid "The camera is not recorded: {why}. The game is."
+msgstr "الكاميرا غير مسجَّلة: {why}. اللعبة مسجَّلة."
+
+msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
+msgstr "يحتفظ ملف المقطع بصورة اللعبة وحدها. تُضاف البقية عند التشغيل أو النسخ أو المشاركة، لذا يمكنك تحريكها أو إخفاؤها في المحرر."
+
+msgid "The window of Discord is recorded next to the game."
+msgstr "نافذة ديسكورد مسجَّلة بجانب اللعبة."
+
+msgid "Up or down"
+msgstr "لأعلى أو لأسفل"
+
+msgid "Which camera"
+msgstr "أي كاميرا"
+
+msgid "Your camera over new clips, recordings and screenshots. It is on only while something is recorded or its preview is open."
+msgstr "كاميرتك فوق المقاطع والتسجيلات ولقطات الشاشة الجديدة. تعمل فقط أثناء تسجيل شيء ما أو عند فتح معاينتها."
+
+msgid "Zoom"
+msgstr "التكبير"
+
+msgid "another program is using the camera"
+msgstr "يستخدم برنامج آخر الكاميرا"
+
+msgid "the camera does not work"
+msgstr "الكاميرا لا تعمل"
+
+msgid "the camera is not connected"
+msgstr "الكاميرا غير متصلة"
+
+msgid "{camera} (not connected)"
+msgstr "{camera} (غير متصلة)"
+
+msgid "Free shape"
+msgstr "شكل حر"
+
+msgid "Wide"
+msgstr "عريض"
+
+msgid "Classic"
+msgstr "كلاسيكي"
+
+msgid "Drag the corners"
+msgstr "اسحب الزوايا"
+
+msgid "Width"
+msgstr "العرض"
+
+msgid "Height"
+msgstr "الارتفاع"
+
+msgid "Vertical position"
+msgstr "الموضع الرأسي"
+
+msgid "Part cut out"
+msgstr "الجزء المقتطع"
+
+msgid "Part of the clip"
+msgstr "جزء من المقطع"
+
+msgid "Start of the cut"
+msgstr "بداية الجزء المقتطع"
+
+msgid "End of the cut"
+msgstr "نهاية الجزء المقتطع"
+
+msgid "Split"
+msgstr "تقسيم"
+
+msgid "S key"
+msgstr "مفتاح S"
+
+msgid "Cut out"
+msgstr "قص"
+
+msgid "Bring back"
+msgstr "استعادة"
+
+msgid "Save this frame as a screenshot, Shift+S"
+msgstr "حفظ هذا الإطار كلقطة شاشة، Shift+S"
+
+msgid "At least half a second of the clip has to stay."
+msgstr "يجب أن يبقى من المقطع نصف ثانية على الأقل."
+
+msgid "As in the clip"
+msgstr "كما في المقطع"
+
+msgid "Preparing the file. You can drag it in a moment."
+msgstr "يجري تحضير الملف. يمكنك سحبه بعد لحظة."
+
+msgid "The file is ready to be dragged."
+msgstr "الملف جاهز للسحب."
+
+msgid "Videos and exported clips"
+msgstr "الفيديوهات والمقاطع المُصدَّرة"
+
+msgid "Exported clips"
+msgstr "المقاطع المُصدَّرة"
+
+msgid "Exported: {name}"
+msgstr "تم التصدير: {name}"
+
+msgid "Not exported: {why}"
+msgstr "لم يتم التصدير: {why}"
+
+msgid "The file is damaged."
+msgstr "الملف تالف."
+
+msgid "The file was made by a newer version of MedalCraft."
+msgstr "الملف أنشأته نسخة أحدث من MedalCraft."
+
+msgid "The file was changed by another program."
+msgstr "غيّر برنامج آخر الملف."
+
+msgid "Game events"
+msgstr "أحداث اللعبة"
+
+msgid "These games can say what you did. Clips get names like “3 kills on Mirage” and markers on the timeline. Nothing leaves this computer."
+msgstr "يمكن لهذه الألعاب أن تخبر بما فعلته. تحصل المقاطع على أسماء مثل «3 kills on Mirage» وعلامات على الخط الزمني. لا يغادر أي شيء هذا الكمبيوتر."
+
+msgid "Save a clip by itself after:"
+msgstr "حفظ المقطع تلقائياً بعد:"
+
+msgid "Ace"
+msgstr "Ace"
+
+msgid "5 kills"
+msgstr "5 قتلات"
+
+msgid "4+ kills"
+msgstr "4+ قتلات"
+
+msgid "3+ kills"
+msgstr "3+ قتلات"
+
+msgid "Win"
+msgstr "فوز"
+
+msgid "Goal"
+msgstr "هدف"
+
+msgctxt "in football"
+msgid "Save"
+msgstr "تصدٍّ"
+
+msgid "Full combo"
+msgstr "كومبو كامل"
+
+msgid "Finished map"
+msgstr "خريطة مُنجزة"
+
+msgid "Kill"
+msgstr "قتل"
+
+msgid "Death"
+msgstr "موت"
+
+msgid "End of the round"
+msgstr "نهاية الجولة"
+
+msgid "End of the match"
+msgstr "نهاية المباراة"
+
+msgid "Puts a small settings file in the folder of the game."
+msgstr "يضع ملف إعدادات صغيراً في مجلد اللعبة."
+
+msgid "Puts a small settings file in the folder of the game. Add -gamestateintegration to the launch options of Dota 2 in Steam."
+msgstr "يضع ملف إعدادات صغيراً في مجلد اللعبة. أضف -gamestateintegration إلى خيارات تشغيل Dota 2 في Steam."
+
+msgid "Works at once. In Teamfight Tactics only the end of a match."
+msgstr "يعمل فوراً. في Teamfight Tactics فقط عند نهاية المباراة."
+
+msgid "Needs the program tosu or gosumemory running next to the game."
+msgstr "يحتاج تشغيل برنامج tosu أو gosumemory بجانب اللعبة."
+
+msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
+msgstr "اضبط PacketSendRate=10 في الملف TAGame\\Config\\DefaultStatsAPI.ini داخل مجلد اللعبة، ثم أعد تشغيل اللعبة."
+
+msgid "Connected."
+msgstr "متصل."
+
+msgid "The game was not found in Steam."
+msgstr "لم يُعثر على اللعبة في Steam."
+
+msgid "The file in the folder of the game cannot be written."
+msgstr "تعذّرت الكتابة في الملف داخل مجلد اللعبة."
+
+msgid "Works after the next start of the game."
+msgstr "يعمل بعد تشغيل اللعبة في المرة القادمة."
+
+msgid "Works after the next start of the game with -gamestateintegration in the launch options in Steam."
+msgstr "يعمل بعد تشغيل اللعبة في المرة القادمة مع -gamestateintegration في خيارات التشغيل في Steam."
+
+msgid "At most {n} clip a day is saved by itself, and none when little space is left."
+msgid_plural "At most {n} clips a day are saved by themselves, and none when little space is left."
+msgstr[0] "يُحفظ تلقائياً حتى {n} مقاطع في اليوم، ولا شيء عند قلة المساحة."
+msgstr[1] "يُحفظ تلقائياً حتى {n} مقطع في اليوم، ولا شيء عند قلة المساحة."
+msgstr[2] "يُحفظ تلقائياً حتى {n} مقطعان في اليوم، ولا شيء عند قلة المساحة."
+msgstr[3] "يُحفظ تلقائياً حتى {n} مقاطع في اليوم، ولا شيء عند قلة المساحة."
+msgstr[4] "يُحفظ تلقائياً حتى {n} مقطعاً في اليوم، ولا شيء عند قلة المساحة."
+msgstr[5] "يُحفظ تلقائياً حتى {n} مقطع في اليوم، ولا شيء عند قلة المساحة."
+
+msgid "Clips are not saved by themselves any more today. The limit is {why}."
+msgstr "لم تعد المقاطع تُحفظ تلقائياً اليوم. الحد هو {why}."
+
+msgid "A clip was not saved by itself, because little space is left."
+msgstr "لم يُحفظ مقطع تلقائياً لأن المساحة قليلة."
+
+msgid "Go live?"
+msgstr "أتبدأ البث المباشر؟"
+
+msgid "You are live"
+msgstr "البث المباشر جارٍ"
+
+msgid "Go live"
+msgstr "بدء البث"
+
+msgid "End stream and quit"
+msgstr "إنهاء البث والخروج"
+
+msgid "Live stream"
+msgstr "البث المباشر"
+
+msgid "Starts and ends the live stream."
+msgstr "يبدأ البث المباشر وينهيه."
+
+msgid "The stream key is saved in the keyring of the system."
+msgstr "يُحفظ مفتاح البث في مخزن كلمات المرور في النظام."
+
+msgid "Paste the stream key from the page of the service."
+msgstr "الصق مفتاح البث من صفحة الخدمة."
+
+msgid "Stream key"
+msgstr "مفتاح البث"
+
+msgid "Save the stream key"
+msgstr "حفظ مفتاح البث"
+
+msgid "Change the key"
+msgstr "تغيير المفتاح"
+
+msgid "Remove the key"
+msgstr "حذف المفتاح"
+
+msgid "Live streaming"
+msgstr "البث المباشر"
+
+msgid "The recorded picture, sent live. Nothing is sent until you choose “Go live” in the recording menu."
+msgstr "الصورة المسجّلة تُرسل مباشرة. لا يُرسل شيء حتى تختار «بدء البث» في قائمة التسجيل."
+
+msgid "When the stream differs from the recording, also in bitrate, its picture is encoded a second time."
+msgstr "عندما يختلف البث عن التسجيل، ومنه معدل البت، تُرمَّز صورته مرة ثانية."
+
+msgid "Your internet connection has to send this much to every service."
+msgstr "يجب أن يرسل اتصالك بالإنترنت هذا القدر إلى كل خدمة."
+
+msgid "Sound of the stream"
+msgstr "صوت البث"
+
+msgid "The clips keep all of their sound. This can be changed during a stream."
+msgstr "تحتفظ المقاطع بكل صوتها. يمكن تغيير ذلك أثناء البث."
+
+msgid "Live"
+msgstr "مباشر"
+
+msgid "End stream"
+msgstr "إنهاء البث"
+
+msgid "Set up a live stream"
+msgstr "إعداد بث مباشر"
+
+msgid "Own server"
+msgstr "خادم خاص"
+
+msgid "The stream key is missing."
+msgstr "مفتاح البث مفقود."
+
+msgid "No service is chosen for the stream."
+msgstr "لم تُختر خدمة للبث."
+
+msgid "This is not a stream key. Copy only the key, without an address."
+msgstr "هذا ليس مفتاح بث. انسخ المفتاح وحده دون العنوان."
+
+msgid "The address must not have a password in it, because the settings are a plain file."
+msgstr "يجب ألا يحتوي العنوان على كلمة مرور، لأن الإعدادات ملف نصي عادي."
+
+msgid "The address must not have a key in it. Paste the key in its own field."
+msgstr "يجب ألا يحتوي العنوان على مفتاح. الصق المفتاح في حقله الخاص."
+
+msgid "This is not an address of a server. Example: rtmp://192.168.1.10/live."
+msgstr "هذا ليس عنوان خادم. مثال: rtmp://192.168.1.10/live."
+
+msgid "The server was not found."
+msgstr "لم يُعثر على الخادم."
+
+msgid "The server does not answer."
+msgstr "الخادم لا يستجيب."
+
+msgid "The server refused the connection."
+msgstr "رفض الخادم الاتصال."
+
+msgid "The server closed the connection. The stream key may be wrong."
+msgstr "أغلق الخادم الاتصال. ربما يكون مفتاح البث خاطئاً."
+
+msgid "This server does not take streams."
+msgstr "هذا الخادم لا يقبل البث."
+
+msgid "The connection is not safe: the certificate of the server is not trusted."
+msgstr "الاتصال غير آمن: شهادة الخادم غير موثوقة."
+
+msgid "The server refused the stream."
+msgstr "رفض الخادم البث."
+
+msgid "The server refused the stream: {why}"
+msgstr "رفض الخادم البث: {why}"
+
+msgid "Sound of the computer"
+msgstr "صوت الكمبيوتر"
+
+msgid "Nothing is recorded with sound, so the stream has none either."
+msgstr "لا يُسجَّل أي صوت، لذلك لن يكون للبث صوت أيضاً."
+
+msgid "All programs are recorded in one track, so music and browsers cannot be left out. You can separate them in Settings → Audio."
+msgstr "تُسجَّل كل البرامج في مسار واحد، لذا لا يمكن استبعاد الموسيقى أو المتصفحات. يمكنك فصلها في الإعدادات ← الصوت."
+
+msgid "{service} takes at most {most}."
+msgstr "{service} يقبل حداً أقصى {most}."
+
+msgid "{n} dropped frame"
+msgid_plural "{n} dropped frames"
+msgstr[0] "{n} إطارات مُسقطة"
+msgstr[1] "{n} إطار مُسقَط"
+msgstr[2] "{n} إطاران مُسقطان"
+msgstr[3] "{n} إطارات مُسقطة"
+msgstr[4] "{n} إطاراً مُسقطاً"
+msgstr[5] "{n} إطار مُسقط"
+
+msgid "On air"
+msgstr "على الهواء"
+
+msgid "Next try in {seconds} s."
+msgstr "المحاولة التالية بعد {seconds} ث."
+
+msgid "Waiting for a picture"
+msgstr "في انتظار الصورة"
+
+msgid "Connecting…"
+msgstr "جارٍ الاتصال…"
+
+msgid "Waiting for a picture. Nothing is shown to anybody now."
+msgstr "في انتظار الصورة. لا يرى أحد شيئاً الآن."
+
+msgid "Only the game window is shown. The stream ends when there is no game for 10 minutes."
+msgstr "تُعرض نافذة اللعبة فقط. ينتهي البث إذا لم تكن هناك لعبة لمدة 10 دقائق."
+
+msgid "Everything in the chosen part of the screen is shown, notifications too."
+msgstr "يُعرض كل ما في الجزء المختار من الشاشة، بما في ذلك الإشعارات."
+
+msgid "The whole screen is shown, with everything on it, notifications and messages too."
+msgstr "تُعرض الشاشة كلها بكل ما فيها، بما في ذلك الإشعارات والرسائل."
+
+msgid "Your stream goes to: {services}."
+msgstr "يصل بثك إلى: {services}."
+
+msgid "The stream ends together with the program."
+msgstr "ينتهي البث مع انتهاء البرنامج."
+
+msgid "The stream has not started: {why}"
+msgstr "لم يبدأ البث: {why}"
+
+msgid "Open MedalCraft and choose “Go live” in the recording menu. The shortcut works from the second time on."
+msgstr "افتح MedalCraft واختر «بدء البث» في قائمة التسجيل. يعمل الاختصار من المرة الثانية."
+
+msgid "You are live: {services}"
+msgstr "البث المباشر جارٍ: {services}"
+
+msgid "The stream has ended."
+msgstr "انتهى البث."
+
+msgid "The stream has ended, because there was no game for 10 minutes."
+msgstr "انتهى البث، لأنه لم تكن هناك لعبة لمدة 10 دقائق."
+
+msgid "{service} does not get the stream: {why}"
+msgstr "{service} لا يستقبل البث: {why}"
+
+msgid "{service} gets the stream again"
+msgstr "{service} يستقبل البث من جديد"
+
+msgid "The keyring of the system does not work, so there is no place for the key."
+msgstr "مخزن كلمات المرور في النظام لا يعمل، لذلك لا يوجد مكان لحفظ المفتاح."
+
+msgid "The stream has not started"
+msgstr "لم يبدأ البث"
+
+msgid "Confirm it in MedalCraft the first time"
+msgstr "أكِّده في MedalCraft في المرة الأولى"
+
+msgid "The stream has ended"
+msgstr "انتهى البث"
+
+msgid "{service} does not get the stream"
+msgstr "{service} لا يستقبل البث"
+
+msgid "The shortcut for the live stream does not work: {why}"
+msgstr "اختصار البث المباشر لا يعمل: {why}"
+
+msgid "Live streaming to Twitch, YouTube, Kick or your own server, several at once, while clips keep working."
+msgstr "بث مباشر إلى Twitch أو YouTube أو Kick أو خادمك الخاص، وإلى عدة منصات معاً، بينما تواصل المقاطع العمل."
+
+msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
+msgstr "كاميرتك فوق المقاطع والتسجيلات ولقطات الشاشة. يمكنك تحريكها حتى بعد التسجيل."
+
+msgid "\"Record friends\": Discord next to the game with one click."
+msgstr "«تسجيل الأصدقاء»: ديسكورد بجانب اللعبة بنقرة واحدة."
+
+msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
+msgstr "فيلم واحد من الشاشتين: في الزاوية، أو جنباً إلى جنب، أو واحدة فوق الأخرى، أو 9:16."
+
+msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "مقاطع تُسمّى بحسب ما حدث في Counter-Strike 2 وDota 2 وLeague of Legends وRocket League وosu!"
+
+msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
+msgstr "علامات للقتل والموت والأهداف، ومقاطع تُحفظ تلقائياً بعد الأحداث التي تختارها."
+
+msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
+msgstr "اقتطع أجزاء من وسط المقطع واستعدها في أي وقت (S وDelete)."
+
+msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
+msgstr "اسحب المقاطع مباشرة من MedalCraft إلى محادثة أو متصفح أو مجلد."
+
+msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
+msgstr "صدّر المقاطع مع تعديلاتها وعلاماتها وألبوماتها في ملف واحد، واستوردها على كمبيوتر آخر."
+
+msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
+msgstr "اقتصّ إلى 16:9 أو 4:3 أو أي شكل، واحفظ بدقة أو معدل إطارات أقل."
+
+msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
+msgstr "مقاطع حتى 60 دقيقة. ما لا يتسع في الذاكرة ينتظر على القرص."
+
+msgid "Up to 540 frames per second, when your graphics card is fast enough."
+msgstr "حتى 540 إطاراً في الثانية، إذا كانت بطاقة الرسوميات سريعة بما يكفي."
+
+msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
+msgstr "حركة سلسة وألوان صحيحة في المقاطع ولقطات الشاشة لشاشات HDR."
+
+msgid "Shortened clips save much faster and keep their original quality."
+msgstr "المقاطع المختصرة تُحفظ أسرع بكثير وتحتفظ بجودتها الأصلية."
+
+msgid "Saving a frame in the editor is now Shift+S."
+msgstr "حفظ إطار في المحرر أصبح Shift+S الآن."

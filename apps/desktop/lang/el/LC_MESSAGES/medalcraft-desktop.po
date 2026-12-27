@@ -1788,9 +1788,6 @@ msgstr "Τα τελευταία {time} χρειάζονται περίπου {si
 msgid "That is a lot for this computer: a game may need this memory."
 msgstr "Είναι πολλή για αυτόν τον υπολογιστή: ένα παιχνίδι μπορεί να χρειαστεί αυτή τη μνήμη."
 
-msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
-msgstr "Αυτός ο υπολογιστής έχει πολύ λίγη μνήμη για αυτό. Με αυτή την ποιότητα εικόνας χωρούν έως {time}. Για περισσότερο, χρησιμοποιήστε μια μεγάλη καταγραφή."
-
 msgid "More does not fit in the limit from the settings file."
 msgstr "Περισσότερο δεν χωράει στο όριο του αρχείου ρυθμίσεων."
 
@@ -2689,3 +2686,595 @@ msgstr "Άλλη…"
 
 msgid "Signed out."
 msgstr "Αποσυνδεθήκατε."
+
+msgid "This computer has too little memory and disk space for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "Ο υπολογιστής έχει πολύ λίγη μνήμη και χώρο στο δίσκο για αυτό. Με αυτή την ποιότητα εικόνας χωράει έως {time}. Για περισσότερα, χρησιμοποιήστε μακρά καταγραφή."
+
+msgid "The last {time} take about {size} of memory and {disk} on the disk while recording."
+msgstr "Τα τελευταία {time} θα πιάσουν κατά την καταγραφή περίπου {size} μνήμης και {disk} στο δίσκο."
+
+msgid "More does not fit on the disk."
+msgstr "Δεν χωράει άλλο στο δίσκο."
+
+msgid "This encoder makes up to {most} pictures in a second at this size."
+msgstr "Αυτός ο κωδικοποιητής κάνει σε αυτό το μέγεθος έως {most} καρέ το δευτερόλεπτο."
+
+msgid "It takes about {percent}% of the processor."
+msgstr "Παίρνει περίπου {percent}% του επεξεργαστή."
+
+msgid "Smooth motion"
+msgstr "Ομαλή κίνηση"
+
+msgid "Mixes several pictures into each one. The monitor needs at least twice as many Hz."
+msgstr "Αναμειγνύει πολλά καρέ σε ένα. Η οθόνη χρειάζεται τουλάχιστον διπλάσια Hz."
+
+msgctxt "blur"
+msgid "Light"
+msgstr "Ελαφρύ"
+
+msgctxt "blur"
+msgid "Strong"
+msgstr "Έντονο"
+
+msgid "Keep HDR"
+msgstr "Διατήρηση HDR"
+
+msgid "For screens and players with HDR. Elsewhere the colours are pale. When off, clips look right everywhere."
+msgstr "Για οθόνες και αναπαραγωγείς με HDR. Αλλού τα χρώματα είναι χλομά. Όταν είναι απενεργοποιημένο, τα κλιπ φαίνονται σωστά παντού."
+
+msgid "Mono microphone"
+msgstr "Μικρόφωνο μονοφωνικό"
+
+msgid "The same sound on both sides, for a voice heard only on one."
+msgstr "Ο ίδιος ήχος και στις δύο πλευρές, για φωνή που ακούγεται μόνο από τη μία."
+
+msgid "Limit loud moments"
+msgstr "Περιορισμός δυνατών στιγμών"
+
+msgid "The mixed sound does not crackle when everything is loud at once."
+msgstr "Ο μικτός ήχος δεν κρατάει θορύβους όταν όλα ακούγονται δυνατά μαζί."
+
+msgid "Arrows move it, Shift with arrows changes its size."
+msgstr "Τα βέλη το μετακινούν, το Shift με τα βέλη αλλάζει το μέγεθός του."
+
+msgid "Camera"
+msgstr "Κάμερα"
+
+msgid "Choose the camera first."
+msgstr "Επιλέξτε πρώτα την κάμερα."
+
+msgid "Choose the file with your picture first."
+msgstr "Επιλέξτε πρώτα το αρχείο με την εικόνα σας."
+
+msgid "Close the camera"
+msgstr "Κλείσιμο κάμερας"
+
+msgid "Copy one film"
+msgstr "Αντιγραφή μιας ταινίας"
+
+msgid "Copy one film: for a phone, 9:16"
+msgstr "Αντιγραφή μιας ταινίας: για τηλέφωνο, 9:16"
+
+msgid "Discord is not open now. Its window is recorded as soon as you open it."
+msgstr "Το Discord δεν είναι ανοιχτό τώρα. Το παράθυρό του καταγράφεται μόλις το ανοίξετε."
+
+msgid "Drag the friends to a corner. Pull a handle to change their size."
+msgstr "Σύρετε τους φίλους σε μια γωνία. Τραβήξτε μια λαβή για να αλλάξετε το μέγεθός τους."
+
+msgid "For example your logo, as a PNG or JPG file."
+msgstr "Για παράδειγμα το λογότυπό σας, ως αρχείο PNG ή JPG."
+
+msgid "For example your name. You can change it in the editor of every clip."
+msgstr "Για παράδειγμα το ψευδώνυμό σας. Μπορείτε να το αλλάξετε στον επεξεργαστή κάθε κλιπ."
+
+msgid "For “Copy one film” in the menu of a clip."
+msgstr "Για το «Αντιγραφή μιας ταινίας» στο μενού ενός κλιπ."
+
+msgid "Friends on Discord"
+msgstr "Φίλοι στο Discord"
+
+msgid "In the corner"
+msgstr "Στη γωνία"
+
+msgid "It is being recorded now."
+msgstr "Καταγράφεται τώρα."
+
+msgid "Layout"
+msgstr "Διάταξη"
+
+msgid "Left or right"
+msgstr "Αριστερά ή δεξιά"
+
+msgid "Mirror image"
+msgstr "Κατοπτρική εικόνα"
+
+msgid "No camera is connected."
+msgstr "Δεν είναι συνδεδεμένη κάμερα."
+
+msgid "One above the other"
+msgstr "Το ένα πάνω από το άλλο"
+
+msgid "One film with both screens"
+msgstr "Μία ταινία και από τις δύο οθόνες"
+
+msgid "Over the clips"
+msgstr "Πάνω από τα κλιπ"
+
+msgid "Own picture"
+msgstr "Δική μου εικόνα"
+
+msgid "Place in the picture"
+msgstr "Θέση στην εικόνα"
+
+msgid "Record friends"
+msgstr "Καταγραφή φίλων"
+
+msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
+msgstr "Καταγράφει το παράθυρο του Discord δίπλα στο παιχνίδι. Λειτουργεί και με PTB, Canary και Vesktop."
+
+msgid "Round corners"
+msgstr "Στρογγυλεμένες γωνίες"
+
+msgid "Search again"
+msgstr "Νέα αναζήτηση"
+
+msgid "Shape"
+msgstr "Σχήμα"
+
+msgid "Show the camera"
+msgstr "Εμφάνιση κάμερας"
+
+msgid "Side by side"
+msgstr "Δίπλα δίπλα"
+
+msgid "The Flatpak package has no access to cameras. The AppImage has."
+msgstr "Το πακέτο Flatpak δεν έχει πρόσβαση σε κάμερες. Το AppImage έχει."
+
+msgid "The camera cannot be opened. Another program may be using it."
+msgstr "Η κάμερα δεν μπορεί να ανοίξει. Ίσως τη χρησιμοποιεί άλλο πρόγραμμα."
+
+msgid "The camera is not recorded"
+msgstr "Η κάμερα δεν καταγράφεται"
+
+msgid "The camera is not recorded: {why}. The game is."
+msgstr "Η κάμερα δεν καταγράφεται: {why}. Το παιχνίδι καταγράφεται."
+
+msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
+msgstr "Το αρχείο ενός κλιπ κρατά την απλή εικόνα του παιχνιδιού. Τα υπόλοιπα προστίθενται όταν το παίζετε, το αντιγράφετε ή το μοιράζεστε, άρα μπορείτε ακόμα να τα μετακινήσετε ή να τα κρύψετε στον επεξεργαστή."
+
+msgid "The window of Discord is recorded next to the game."
+msgstr "Το παράθυρο του Discord καταγράφεται δίπλα στο παιχνίδι."
+
+msgid "Up or down"
+msgstr "Πάνω ή κάτω"
+
+msgid "Which camera"
+msgstr "Ποια κάμερα"
+
+msgid "Your camera over new clips, recordings and screenshots. It is on only while something is recorded or its preview is open."
+msgstr "Η κάμερά σας πάνω από τα νέα κλιπ, τις καταγραφές και τα στιγμιότυπα. Είναι ενεργή μόνο όταν καταγράφεται κάτι ή όταν είναι ανοιχτή η προεπισκόπησή της."
+
+msgid "Zoom"
+msgstr "Ζουμ"
+
+msgid "another program is using the camera"
+msgstr "η κάμερα χρησιμοποιείται από άλλο πρόγραμμα"
+
+msgid "the camera does not work"
+msgstr "η κάμερα δεν λειτουργεί"
+
+msgid "the camera is not connected"
+msgstr "η κάμερα δεν είναι συνδεδεμένη"
+
+msgid "{camera} (not connected)"
+msgstr "{camera} (δεν είναι συνδεδεμένη)"
+
+msgid "Free shape"
+msgstr "Ελεύθερο σχήμα"
+
+msgid "Wide"
+msgstr "Φαρδύ"
+
+msgid "Classic"
+msgstr "Κλασικό"
+
+msgid "Drag the corners"
+msgstr "Σύρετε τις γωνίες"
+
+msgid "Width"
+msgstr "Πλάτος"
+
+msgid "Height"
+msgstr "Ύψος"
+
+msgid "Vertical position"
+msgstr "Κατακόρυφη θέση"
+
+msgid "Part cut out"
+msgstr "Κομμένο μέρος"
+
+msgid "Part of the clip"
+msgstr "Μέρος του κλιπ"
+
+msgid "Start of the cut"
+msgstr "Αρχή της περικοπής"
+
+msgid "End of the cut"
+msgstr "Τέλος της περικοπής"
+
+msgid "Split"
+msgstr "Διαίρεση"
+
+msgid "S key"
+msgstr "Πλήκτρο S"
+
+msgid "Cut out"
+msgstr "Αποκοπή"
+
+msgid "Bring back"
+msgstr "Επαναφορά"
+
+msgid "Save this frame as a screenshot, Shift+S"
+msgstr "Αποθήκευση αυτού του καρέ ως στιγμιότυπο, Shift+S"
+
+msgid "At least half a second of the clip has to stay."
+msgstr "Από το κλιπ πρέπει να μείνει τουλάχιστον μισό δευτερόλεπτο."
+
+msgid "As in the clip"
+msgstr "Όπως στο κλιπ"
+
+msgid "Preparing the file. You can drag it in a moment."
+msgstr "Προετοιμάζεται το αρχείο. Θα μπορείτε να το σύρετε σε λίγο."
+
+msgid "The file is ready to be dragged."
+msgstr "Το αρχείο είναι έτοιμο για σύρσιμο."
+
+msgid "Videos and exported clips"
+msgstr "Βίντεο και εξαγόμενα κλιπ"
+
+msgid "Exported clips"
+msgstr "Εξαγόμενα κλιπ"
+
+msgid "Exported: {name}"
+msgstr "Εξήχθη: {name}"
+
+msgid "Not exported: {why}"
+msgstr "Δεν εξήχθη: {why}"
+
+msgid "The file is damaged."
+msgstr "Το αρχείο είναι κατεστραμμένο."
+
+msgid "The file was made by a newer version of MedalCraft."
+msgstr "Το αρχείο δημιουργήθηκε από νεότερη έκδοση του MedalCraft."
+
+msgid "The file was changed by another program."
+msgstr "Το αρχείο άλλαξε από άλλο πρόγραμμα."
+
+msgid "Game events"
+msgstr "Γεγονότα στο παιχνίδι"
+
+msgid "These games can say what you did. Clips get names like “3 kills on Mirage” and markers on the timeline. Nothing leaves this computer."
+msgstr "Αυτά τα παιχνίδια μπορούν να πουν τι κάνατε. Τα κλιπ παίρνουν ονόματα όπως «3 kills on Mirage» και δείκτες στη γραμμή χρόνου. Τίποτα δεν φεύγει από αυτόν τον υπολογιστή."
+
+msgid "Save a clip by itself after:"
+msgstr "Αυτόματη αποθήκευση κλιπ μετά από:"
+
+msgid "Ace"
+msgstr "Ace"
+
+msgid "5 kills"
+msgstr "5 φόνοι"
+
+msgid "4+ kills"
+msgstr "4+ φόνοι"
+
+msgid "3+ kills"
+msgstr "3+ φόνοι"
+
+msgid "Win"
+msgstr "Νίκη"
+
+msgid "Goal"
+msgstr "Γκολ"
+
+msgctxt "in football"
+msgid "Save"
+msgstr "Απόκρουση"
+
+msgid "Full combo"
+msgstr "Πλήρες combo"
+
+msgid "Finished map"
+msgstr "Ολοκληρωμένος χάρτης"
+
+msgid "Kill"
+msgstr "Φόνος"
+
+msgid "Death"
+msgstr "Θάνατος"
+
+msgid "End of the round"
+msgstr "Τέλος γύρου"
+
+msgid "End of the match"
+msgstr "Τέλος αγώνα"
+
+msgid "Puts a small settings file in the folder of the game."
+msgstr "Τοποθετεί ένα μικρό αρχείο ρυθμίσεων στο φάκελο του παιχνιδιού."
+
+msgid "Puts a small settings file in the folder of the game. Add -gamestateintegration to the launch options of Dota 2 in Steam."
+msgstr "Τοποθετεί ένα μικρό αρχείο ρυθμίσεων στο φάκελο του παιχνιδιού. Προσθέστε -gamestateintegration στις επιλογές εκκίνησης του Dota 2 στο Steam."
+
+msgid "Works at once. In Teamfight Tactics only the end of a match."
+msgstr "Λειτουργεί αμέσως. Στο Teamfight Tactics μόνο στο τέλος του αγώνα."
+
+msgid "Needs the program tosu or gosumemory running next to the game."
+msgstr "Χρειάζεται να τρέχει δίπλα στο παιχνίδι το πρόγραμμα tosu ή gosumemory."
+
+msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
+msgstr "Ορίστε PacketSendRate=10 στο αρχείο TAGame\\Config\\DefaultStatsAPI.ini στο φάκελο του παιχνιδιού και ξεκινήστε ξανά το παιχνίδι."
+
+msgid "Connected."
+msgstr "Συνδέθηκε."
+
+msgid "The game was not found in Steam."
+msgstr "Το παιχνίδι δεν βρέθηκε στο Steam."
+
+msgid "The file in the folder of the game cannot be written."
+msgstr "Δεν μπορεί να γραφτεί το αρχείο στο φάκελο του παιχνιδιού."
+
+msgid "Works after the next start of the game."
+msgstr "Θα λειτουργήσει μετά την επόμενη εκκίνηση του παιχνιδιού."
+
+msgid "Works after the next start of the game with -gamestateintegration in the launch options in Steam."
+msgstr "Θα λειτουργήσει μετά την επόμενη εκκίνηση του παιχνιδιού με -gamestateintegration στις επιλογές εκκίνησης στο Steam."
+
+msgid "At most {n} clip a day is saved by itself, and none when little space is left."
+msgid_plural "At most {n} clips a day are saved by themselves, and none when little space is left."
+msgstr[0] "Το πολύ {n} κλιπ την ημέρα αποθηκεύεται αυτόματα, και κανένα όταν μένει λίγος χώρος."
+msgstr[1] "Το πολύ {n} κλιπ την ημέρα αποθηκεύονται αυτόματα, και κανένα όταν μένει λίγος χώρος."
+
+msgid "Clips are not saved by themselves any more today. The limit is {why}."
+msgstr "Σήμερα τα κλιπ δεν αποθηκεύονται πια αυτόματα. Το όριο είναι {why}."
+
+msgid "A clip was not saved by itself, because little space is left."
+msgstr "Ένα κλιπ δεν αποθηκεύτηκε αυτόματα, επειδή μένει λίγος χώρος."
+
+msgid "Go live?"
+msgstr "Έναρξη ζωντανής μετάδοσης;"
+
+msgid "You are live"
+msgstr "Μεταδίδετε ζωντανά"
+
+msgid "Go live"
+msgstr "Έναρξη μετάδοσης"
+
+msgid "End stream and quit"
+msgstr "Τέλος μετάδοσης και έξοδος"
+
+msgid "Live stream"
+msgstr "Ζωντανή μετάδοση"
+
+msgid "Starts and ends the live stream."
+msgstr "Ξεκινά και τερματίζει τη ζωντανή μετάδοση."
+
+msgid "The stream key is saved in the keyring of the system."
+msgstr "Το κλειδί μετάδοσης αποθηκεύεται στην κλειδοθήκη του συστήματος."
+
+msgid "Paste the stream key from the page of the service."
+msgstr "Επικολλήστε το κλειδί μετάδοσης από τη σελίδα της υπηρεσίας."
+
+msgid "Stream key"
+msgstr "Κλειδί μετάδοσης"
+
+msgid "Save the stream key"
+msgstr "Αποθήκευση κλειδιού μετάδοσης"
+
+msgid "Change the key"
+msgstr "Αλλαγή κλειδιού"
+
+msgid "Remove the key"
+msgstr "Αφαίρεση κλειδιού"
+
+msgid "Live streaming"
+msgstr "Ζωντανή μετάδοση"
+
+msgid "The recorded picture, sent live. Nothing is sent until you choose “Go live” in the recording menu."
+msgstr "Η καταγεγραμμένη εικόνα, σε ζωντανή μετάδοση. Τίποτα δεν στέλνεται έως ότου επιλέξετε «Έναρξη μετάδοσης» στο μενού καταγραφής."
+
+msgid "When the stream differs from the recording, also in bitrate, its picture is encoded a second time."
+msgstr "Όταν η μετάδοση διαφέρει από την καταγραφή, και στο bitrate, η εικόνα της κωδικοποιείται δεύτερη φορά."
+
+msgid "Your internet connection has to send this much to every service."
+msgstr "Η σύνδεσή σας στο internet πρέπει να στέλνει τόσο σε κάθε υπηρεσία."
+
+msgid "Sound of the stream"
+msgstr "Ήχος μετάδοσης"
+
+msgid "The clips keep all of their sound. This can be changed during a stream."
+msgstr "Τα κλιπ κρατούν όλο τον ήχο τους. Αυτό μπορεί να αλλάξει κατά τη διάρκεια μετάδοσης."
+
+msgid "Live"
+msgstr "Ζωντανά"
+
+msgid "End stream"
+msgstr "Τέλος μετάδοσης"
+
+msgid "Set up a live stream"
+msgstr "Ρύθμιση ζωντανής μετάδοσης"
+
+msgid "Own server"
+msgstr "Δικός μου διακομιστής"
+
+msgid "The stream key is missing."
+msgstr "Λείπει το κλειδί μετάδοσης."
+
+msgid "No service is chosen for the stream."
+msgstr "Δεν έχει επιλεγεί υπηρεσία για τη μετάδοση."
+
+msgid "This is not a stream key. Copy only the key, without an address."
+msgstr "Αυτό δεν είναι κλειδί μετάδοσης. Αντιγράψτε μόνο το κλειδί, χωρίς διεύθυνση."
+
+msgid "The address must not have a password in it, because the settings are a plain file."
+msgstr "Η διεύθυνση δεν πρέπει να έχει κωδικό πρόσβασης, επειδή οι ρυθμίσεις είναι απλό αρχείο."
+
+msgid "The address must not have a key in it. Paste the key in its own field."
+msgstr "Η διεύθυνση δεν πρέπει να έχει κλειδί. Επικολλήστε το κλειδί στο δικό του πεδίο."
+
+msgid "This is not an address of a server. Example: rtmp://192.168.1.10/live."
+msgstr "Αυτή δεν είναι διεύθυνση διακομιστή. Παράδειγμα: rtmp://192.168.1.10/live."
+
+msgid "The server was not found."
+msgstr "Ο διακομιστής δεν βρέθηκε."
+
+msgid "The server does not answer."
+msgstr "Ο διακομιστής δεν απαντά."
+
+msgid "The server refused the connection."
+msgstr "Ο διακομιστής απέρριψε τη σύνδεση."
+
+msgid "The server closed the connection. The stream key may be wrong."
+msgstr "Ο διακομιστής έκλεισε τη σύνδεση. Το κλειδί μετάδοσης ίσως είναι λάθος."
+
+msgid "This server does not take streams."
+msgstr "Αυτός ο διακομιστής δεν δέχεται μεταδόσεις."
+
+msgid "The connection is not safe: the certificate of the server is not trusted."
+msgstr "Η σύνδεση δεν είναι ασφαλής: το πιστοποιητικό του διακομιστή δεν είναι αξιόπιστο."
+
+msgid "The server refused the stream."
+msgstr "Ο διακομιστής απέρριψε τη μετάδοση."
+
+msgid "The server refused the stream: {why}"
+msgstr "Ο διακομιστής απέρριψε τη μετάδοση: {why}"
+
+msgid "Sound of the computer"
+msgstr "Ήχος υπολογιστή"
+
+msgid "Nothing is recorded with sound, so the stream has none either."
+msgstr "Δεν καταγράφεται ήχος, άρα η μετάδοση δεν θα έχει ήχο."
+
+msgid "All programs are recorded in one track, so music and browsers cannot be left out. You can separate them in Settings → Audio."
+msgstr "Όλα τα προγράμματα καταγράφονται σε ένα κανάλι, άρα η μουσική και οι περιηγητές δεν μπορούν να εξαιρεθούν. Μπορείτε να τα χωρίσετε στις Ρυθμίσεις → Ήχος."
+
+msgid "{service} takes at most {most}."
+msgstr "Το {service} δέχεται το πολύ {most}."
+
+msgid "{n} dropped frame"
+msgid_plural "{n} dropped frames"
+msgstr[0] "{n} χαμένο καρέ"
+msgstr[1] "{n} χαμένα καρέ"
+
+msgid "On air"
+msgstr "Εκπέμπει"
+
+msgid "Next try in {seconds} s."
+msgstr "Επόμενη προσπάθεια σε {seconds} δευτ."
+
+msgid "Waiting for a picture"
+msgstr "Αναμονή για εικόνα"
+
+msgid "Connecting…"
+msgstr "Σύνδεση…"
+
+msgid "Waiting for a picture. Nothing is shown to anybody now."
+msgstr "Αναμονή για εικόνα. Αυτή τη στιγμή δεν τη βλέπει κανείς."
+
+msgid "Only the game window is shown. The stream ends when there is no game for 10 minutes."
+msgstr "Εμφανίζεται μόνο το παράθυρο του παιχνιδιού. Η μετάδοση τερματίζεται όταν δεν υπάρχει παιχνίδι για 10 λεπτά."
+
+msgid "Everything in the chosen part of the screen is shown, notifications too."
+msgstr "Εμφανίζεται όλο όσο βρίσκεται στο επιλεγμένο μέρος της οθόνης, και οι ειδοποιήσεις."
+
+msgid "The whole screen is shown, with everything on it, notifications and messages too."
+msgstr "Εμφανίζεται ολόκληρη η οθόνη με ό,τι περιέχει, και οι ειδοποιήσεις και τα μηνύματα."
+
+msgid "Your stream goes to: {services}."
+msgstr "Η μετάδοσή σας πάει σε: {services}."
+
+msgid "The stream ends together with the program."
+msgstr "Η μετάδοση τερματίζεται μαζί με το πρόγραμμα."
+
+msgid "The stream has not started: {why}"
+msgstr "Η μετάδοση δεν ξεκίνησε: {why}"
+
+msgid "Open MedalCraft and choose “Go live” in the recording menu. The shortcut works from the second time on."
+msgstr "Ανοίξτε το MedalCraft και επιλέξτε «Έναρξη μετάδοσης» στο μενού καταγραφής. Η συντόμευση λειτουργεί από τη δεύτερη φορά."
+
+msgid "You are live: {services}"
+msgstr "Μεταδίδετε ζωντανά: {services}"
+
+msgid "The stream has ended."
+msgstr "Η μετάδοση τερματίστηκε."
+
+msgid "The stream has ended, because there was no game for 10 minutes."
+msgstr "Η μετάδοση τερματίστηκε, επειδή για 10 λεπτά δεν υπήρξε παιχνίδι."
+
+msgid "{service} does not get the stream: {why}"
+msgstr "Το {service} δεν λαμβάνει τη μετάδοση: {why}"
+
+msgid "{service} gets the stream again"
+msgstr "Το {service} λαμβάνει ξανά τη μετάδοση"
+
+msgid "The keyring of the system does not work, so there is no place for the key."
+msgstr "Η κλειδοθήκη του συστήματος δεν λειτουργεί, άρα δεν υπάρχει πού να αποθηκευτεί το κλειδί."
+
+msgid "The stream has not started"
+msgstr "Η μετάδοση δεν ξεκίνησε"
+
+msgid "Confirm it in MedalCraft the first time"
+msgstr "Επιβεβαιώστε το στο MedalCraft την πρώτη φορά"
+
+msgid "The stream has ended"
+msgstr "Η μετάδοση τερματίστηκε"
+
+msgid "{service} does not get the stream"
+msgstr "Το {service} δεν λαμβάνει τη μετάδοση"
+
+msgid "The shortcut for the live stream does not work: {why}"
+msgstr "Η συντόμευση για τη ζωντανή μετάδοση δεν λειτουργεί: {why}"
+
+msgid "Live streaming to Twitch, YouTube, Kick or your own server, several at once, while clips keep working."
+msgstr "Ζωντανή μετάδοση σε Twitch, YouTube, Kick ή δικό σας διακομιστή, και σε αρκετά ταυτόχρονα, ενώ τα κλιπ συνεχίζουν να λειτουργούν."
+
+msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
+msgstr "Η κάμερά σας πάνω από κλιπ, καταγραφές και στιγμιότυπα. Μπορείτε να τη μετακινήσετε και μετά την καταγραφή."
+
+msgid "\"Record friends\": Discord next to the game with one click."
+msgstr "«Καταγραφή φίλων»: Discord δίπλα στο παιχνίδι με ένα κλικ."
+
+msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
+msgstr "Μία ταινία και από τις δύο οθόνες: στη γωνία, δίπλα δίπλα, το ένα πάνω από το άλλο ή 9:16."
+
+msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Κλιπ με ονόματα ανάλογα με όσα έγιναν στο Counter-Strike 2, Dota 2, League of Legends, Rocket League και osu!"
+
+msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
+msgstr "Δείκτες για φόνους, θανάτους και γκολ, και κλιπ που αποθηκεύονται αυτόματα μετά τα γεγονότα που επιλέγετε."
+
+msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
+msgstr "Κόψτε μέρη από τη μέση ενός κλιπ και επαναφέρετέ τα όποτε θέλετε (S και Delete)."
+
+msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
+msgstr "Σύρετε κλιπ κατευθείαν από το MedalCraft σε συνομιλία, περιηγητή ή φάκελο."
+
+msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
+msgstr "Εξαγάγετε κλιπ με τις αλλαγές, τους δείκτες και τα άλμπουμ τους σε ένα αρχείο και εισαγάγετέ τα σε άλλον υπολογιστή."
+
+msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
+msgstr "Περικόψτε σε 16:9, 4:3 ή οποιοδήποτε σχήμα και αποθηκεύστε σε χαμηλότερη ανάλυση ή ρυθμό καρέ."
+
+msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
+msgstr "Κλιπ έως 60 λεπτά. Ό,τι δεν χωράει στη μνήμη περιμένει στο δίσκο."
+
+msgid "Up to 540 frames per second, when your graphics card is fast enough."
+msgstr "Έως 540 καρέ το δευτερόλεπτο, αν η κάρτα γραφικών αντέχει."
+
+msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
+msgstr "Ομαλή κίνηση και σωστά χρώματα σε κλιπ και στιγμιότυπα από οθόνες HDR."
+
+msgid "Shortened clips save much faster and keep their original quality."
+msgstr "Τα συντομευμένα κλιπ αποθηκεύονται πολύ πιο γρήγορα και διατηρούν την αρχική ποιότητα."
+
+msgid "Saving a frame in the editor is now Shift+S."
+msgstr "Η αποθήκευση καρέ στον επεξεργαστή είναι πλέον Shift+S."

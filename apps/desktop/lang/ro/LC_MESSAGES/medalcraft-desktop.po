@@ -1793,9 +1793,6 @@ msgstr "Ultimele {time} ocupă aproximativ {size} de memorie în timpul înregis
 msgid "That is a lot for this computer: a game may need this memory."
 msgstr "E mult pentru acest computer: un joc ar putea avea nevoie de această memorie."
 
-msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
-msgstr "Acest computer are prea puțină memorie pentru asta. La această calitate a imaginii încap cel mult {time}. Pentru mai mult, folosește o înregistrare lungă."
-
 msgid "More does not fit in the limit from the settings file."
 msgstr "Mai mult nu încape în limita din fișierul de setări."
 
@@ -2694,3 +2691,597 @@ msgstr "Alta…"
 
 msgid "Signed out."
 msgstr "Te-ai deconectat."
+
+msgid "This computer has too little memory and disk space for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "Acest computer are prea puțină memorie și spațiu pe disc pentru asta. Cu această calitate a imaginii încap cel mult {time}. Pentru mai mult, folosește o înregistrare lungă."
+
+msgid "The last {time} take about {size} of memory and {disk} on the disk while recording."
+msgstr "Ultimele {time} ocupă în timpul înregistrării aproximativ {size} din memorie și {disk} pe disc."
+
+msgid "More does not fit on the disk."
+msgstr "Mai mult nu încape pe disc."
+
+msgid "This encoder makes up to {most} pictures in a second at this size."
+msgstr "Acest encoder produce până la {most} cadre pe secundă la această dimensiune."
+
+msgid "It takes about {percent}% of the processor."
+msgstr "Folosește aproximativ {percent}% din procesor."
+
+msgid "Smooth motion"
+msgstr "Mișcare fluidă"
+
+msgid "Mixes several pictures into each one. The monitor needs at least twice as many Hz."
+msgstr "Combină mai multe cadre într-unul. Monitorul trebuie să aibă cel puțin de două ori mai mulți Hz."
+
+msgctxt "blur"
+msgid "Light"
+msgstr "Ușor"
+
+msgctxt "blur"
+msgid "Strong"
+msgstr "Puternic"
+
+msgid "Keep HDR"
+msgstr "Păstrează HDR"
+
+msgid "For screens and players with HDR. Elsewhere the colours are pale. When off, clips look right everywhere."
+msgstr "Pentru ecrane și redatoare cu HDR. În rest culorile sunt terne. Când este oprit, clipurile arată bine peste tot."
+
+msgid "Mono microphone"
+msgstr "Microfon mono"
+
+msgid "The same sound on both sides, for a voice heard only on one."
+msgstr "Același sunet pe ambele părți, pentru o voce auzită doar dintr-o parte."
+
+msgid "Limit loud moments"
+msgstr "Limitează momentele tari"
+
+msgid "The mixed sound does not crackle when everything is loud at once."
+msgstr "Sunetul mixat nu trosnește când totul este tare în același timp."
+
+msgid "Arrows move it, Shift with arrows changes its size."
+msgstr "Săgețile mută, Shift cu săgețile schimbă dimensiunea."
+
+msgid "Camera"
+msgstr "Cameră"
+
+msgid "Choose the camera first."
+msgstr "Alege mai întâi camera."
+
+msgid "Choose the file with your picture first."
+msgstr "Alege mai întâi fișierul cu imaginea ta."
+
+msgid "Close the camera"
+msgstr "Închide camera"
+
+msgid "Copy one film"
+msgstr "Copiază un film"
+
+msgid "Copy one film: for a phone, 9:16"
+msgstr "Copiază un film: pentru telefon, 9:16"
+
+msgid "Discord is not open now. Its window is recorded as soon as you open it."
+msgstr "Discord nu este deschis acum. Fereastra lui se înregistrează imediat ce o deschizi."
+
+msgid "Drag the friends to a corner. Pull a handle to change their size."
+msgstr "Trage prietenii într-un colț. Trage de un reper ca să le schimbi dimensiunea."
+
+msgid "For example your logo, as a PNG or JPG file."
+msgstr "De exemplu logo-ul tău, ca fișier PNG sau JPG."
+
+msgid "For example your name. You can change it in the editor of every clip."
+msgstr "De exemplu numele tău. Îl poți schimba în editorul fiecărui clip."
+
+msgid "For “Copy one film” in the menu of a clip."
+msgstr "Pentru „Copiază un film” din meniul unui clip."
+
+msgid "Friends on Discord"
+msgstr "Prieteni pe Discord"
+
+msgid "In the corner"
+msgstr "În colț"
+
+msgid "It is being recorded now."
+msgstr "Acum se înregistrează."
+
+msgid "Layout"
+msgstr "Aspect"
+
+msgid "Left or right"
+msgstr "Stânga sau dreapta"
+
+msgid "Mirror image"
+msgstr "Imagine în oglindă"
+
+msgid "No camera is connected."
+msgstr "Nu este conectată nicio cameră."
+
+msgid "One above the other"
+msgstr "Unul deasupra altuia"
+
+msgid "One film with both screens"
+msgstr "Un film cu ambele ecrane"
+
+msgid "Over the clips"
+msgstr "Peste clipuri"
+
+msgid "Own picture"
+msgstr "Imagine proprie"
+
+msgid "Place in the picture"
+msgstr "Locul în imagine"
+
+msgid "Record friends"
+msgstr "Înregistrează prietenii"
+
+msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
+msgstr "Înregistrează fereastra Discord lângă joc. Funcționează și cu PTB, Canary și Vesktop."
+
+msgid "Round corners"
+msgstr "Colțuri rotunjite"
+
+msgid "Search again"
+msgstr "Caută din nou"
+
+msgid "Shape"
+msgstr "Formă"
+
+msgid "Show the camera"
+msgstr "Arată camera"
+
+msgid "Side by side"
+msgstr "Unul lângă altul"
+
+msgid "The Flatpak package has no access to cameras. The AppImage has."
+msgstr "Pachetul Flatpak nu are acces la camere. AppImage are."
+
+msgid "The camera cannot be opened. Another program may be using it."
+msgstr "Camera nu poate fi deschisă. Poate o folosește alt program."
+
+msgid "The camera is not recorded"
+msgstr "Camera nu se înregistrează"
+
+msgid "The camera is not recorded: {why}. The game is."
+msgstr "Camera nu se înregistrează: {why}. Jocul se înregistrează."
+
+msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
+msgstr "Fișierul unui clip păstrează imaginea simplă a jocului. Restul se adaugă când îl redai, copiezi sau trimiți, așa că îl poți muta sau ascunde în continuare în editor."
+
+msgid "The window of Discord is recorded next to the game."
+msgstr "Fereastra Discord se înregistrează lângă joc."
+
+msgid "Up or down"
+msgstr "Sus sau jos"
+
+msgid "Which camera"
+msgstr "Ce cameră"
+
+msgid "Your camera over new clips, recordings and screenshots. It is on only while something is recorded or its preview is open."
+msgstr "Camera ta peste clipurile noi, înregistrările și capturile de ecran. Este pornită doar cât timp se înregistrează ceva sau este deschis previzualizarea ei."
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "another program is using the camera"
+msgstr "camera este folosită de alt program"
+
+msgid "the camera does not work"
+msgstr "camera nu funcționează"
+
+msgid "the camera is not connected"
+msgstr "camera nu este conectată"
+
+msgid "{camera} (not connected)"
+msgstr "{camera} (neconectată)"
+
+msgid "Free shape"
+msgstr "Formă liberă"
+
+msgid "Wide"
+msgstr "Lat"
+
+msgid "Classic"
+msgstr "Clasic"
+
+msgid "Drag the corners"
+msgstr "Trage colțurile"
+
+msgid "Width"
+msgstr "Lățime"
+
+msgid "Height"
+msgstr "Înălțime"
+
+msgid "Vertical position"
+msgstr "Poziție verticală"
+
+msgid "Part cut out"
+msgstr "Parte decupată"
+
+msgid "Part of the clip"
+msgstr "Parte din clip"
+
+msgid "Start of the cut"
+msgstr "Începutul tăierii"
+
+msgid "End of the cut"
+msgstr "Sfârșitul tăierii"
+
+msgid "Split"
+msgstr "Împarte"
+
+msgid "S key"
+msgstr "Tasta S"
+
+msgid "Cut out"
+msgstr "Taie"
+
+msgid "Bring back"
+msgstr "Readu"
+
+msgid "Save this frame as a screenshot, Shift+S"
+msgstr "Salvează acest cadru ca captură de ecran, Shift+S"
+
+msgid "At least half a second of the clip has to stay."
+msgstr "Trebuie să rămână din clip cel puțin o jumătate de secundă."
+
+msgid "As in the clip"
+msgstr "Ca în clip"
+
+msgid "Preparing the file. You can drag it in a moment."
+msgstr "Se pregătește fișierul. Îl poți trage în câteva clipe."
+
+msgid "The file is ready to be dragged."
+msgstr "Fișierul este gata de tras."
+
+msgid "Videos and exported clips"
+msgstr "Videoclipuri și clipuri exportate"
+
+msgid "Exported clips"
+msgstr "Clipuri exportate"
+
+msgid "Exported: {name}"
+msgstr "Exportat: {name}"
+
+msgid "Not exported: {why}"
+msgstr "Neexportat: {why}"
+
+msgid "The file is damaged."
+msgstr "Fișierul este deteriorat."
+
+msgid "The file was made by a newer version of MedalCraft."
+msgstr "Fișierul a fost creat de o versiune mai nouă a MedalCraft."
+
+msgid "The file was changed by another program."
+msgstr "Fișierul a fost modificat de alt program."
+
+msgid "Game events"
+msgstr "Evenimente din joc"
+
+msgid "These games can say what you did. Clips get names like “3 kills on Mirage” and markers on the timeline. Nothing leaves this computer."
+msgstr "Aceste jocuri pot spune ce ai făcut. Clipurile primesc nume ca „3 kills on Mirage” și marcaje pe cronologie. Nimic nu părăsește acest computer."
+
+msgid "Save a clip by itself after:"
+msgstr "Salvează un clip singur după:"
+
+msgid "Ace"
+msgstr "Ace"
+
+msgid "5 kills"
+msgstr "5 eliminări"
+
+msgid "4+ kills"
+msgstr "4+ eliminări"
+
+msgid "3+ kills"
+msgstr "3+ eliminări"
+
+msgid "Win"
+msgstr "Victorie"
+
+msgid "Goal"
+msgstr "Gol"
+
+msgctxt "in football"
+msgid "Save"
+msgstr "Parată"
+
+msgid "Full combo"
+msgstr "Combo perfect"
+
+msgid "Finished map"
+msgstr "Hartă terminată"
+
+msgid "Kill"
+msgstr "Eliminare"
+
+msgid "Death"
+msgstr "Moarte"
+
+msgid "End of the round"
+msgstr "Sfârșitul rundei"
+
+msgid "End of the match"
+msgstr "Sfârșitul meciului"
+
+msgid "Puts a small settings file in the folder of the game."
+msgstr "Pune un fișier mic de setări în folderul jocului."
+
+msgid "Puts a small settings file in the folder of the game. Add -gamestateintegration to the launch options of Dota 2 in Steam."
+msgstr "Pune un fișier mic de setări în folderul jocului. Adaugă -gamestateintegration la opțiunile de lansare ale Dota 2 din Steam."
+
+msgid "Works at once. In Teamfight Tactics only the end of a match."
+msgstr "Funcționează imediat. În Teamfight Tactics doar la sfârșitul unui meci."
+
+msgid "Needs the program tosu or gosumemory running next to the game."
+msgstr "Are nevoie de programul tosu sau gosumemory pornit lângă joc."
+
+msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
+msgstr "Setează PacketSendRate=10 în TAGame\\Config\\DefaultStatsAPI.ini din folderul jocului, apoi pornește din nou jocul."
+
+msgid "Connected."
+msgstr "Conectat."
+
+msgid "The game was not found in Steam."
+msgstr "Jocul nu a fost găsit în Steam."
+
+msgid "The file in the folder of the game cannot be written."
+msgstr "Fișierul din folderul jocului nu poate fi scris."
+
+msgid "Works after the next start of the game."
+msgstr "Funcționează după următoarea pornire a jocului."
+
+msgid "Works after the next start of the game with -gamestateintegration in the launch options in Steam."
+msgstr "Funcționează după următoarea pornire a jocului, cu -gamestateintegration în opțiunile de lansare din Steam."
+
+msgid "At most {n} clip a day is saved by itself, and none when little space is left."
+msgid_plural "At most {n} clips a day are saved by themselves, and none when little space is left."
+msgstr[0] "Cel mult {n} clip pe zi se salvează singur, iar niciunul când rămâne puțin spațiu liber."
+msgstr[1] "Cel mult {n} clipuri pe zi se salvează singure, iar niciunul când rămâne puțin spațiu liber."
+msgstr[2] "Cel mult {n} de clipuri pe zi se salvează singure, iar niciunul când rămâne puțin spațiu liber."
+
+msgid "Clips are not saved by themselves any more today. The limit is {why}."
+msgstr "Azi clipurile nu se mai salvează singure. Limita este {why}."
+
+msgid "A clip was not saved by itself, because little space is left."
+msgstr "Un clip nu s-a salvat singur, pentru că a rămas puțin spațiu."
+
+msgid "Go live?"
+msgstr "Începi transmisia?"
+
+msgid "You are live"
+msgstr "Ești în direct"
+
+msgid "Go live"
+msgstr "Începe transmisia"
+
+msgid "End stream and quit"
+msgstr "Încheie transmisia și ieși"
+
+msgid "Live stream"
+msgstr "Transmisie live"
+
+msgid "Starts and ends the live stream."
+msgstr "Pornește și oprește transmisia live."
+
+msgid "The stream key is saved in the keyring of the system."
+msgstr "Cheia de transmisie este salvată în trusa de chei a sistemului."
+
+msgid "Paste the stream key from the page of the service."
+msgstr "Lipește cheia de transmisie de pe pagina serviciului."
+
+msgid "Stream key"
+msgstr "Cheie de transmisie"
+
+msgid "Save the stream key"
+msgstr "Salvează cheia de transmisie"
+
+msgid "Change the key"
+msgstr "Schimbă cheia"
+
+msgid "Remove the key"
+msgstr "Șterge cheia"
+
+msgid "Live streaming"
+msgstr "Transmisie live"
+
+msgid "The recorded picture, sent live. Nothing is sent until you choose “Go live” in the recording menu."
+msgstr "Imaginea înregistrată, trimisă în direct. Nu se trimite nimic până nu alegi „Începe transmisia” în meniul de înregistrare."
+
+msgid "When the stream differs from the recording, also in bitrate, its picture is encoded a second time."
+msgstr "Când transmisia diferă de înregistrare, inclusiv ca rată de biți, imaginea se codifică a doua oară."
+
+msgid "Your internet connection has to send this much to every service."
+msgstr "Conexiunea ta la internet trebuie să trimită atât către fiecare serviciu."
+
+msgid "Sound of the stream"
+msgstr "Sunetul transmisiei"
+
+msgid "The clips keep all of their sound. This can be changed during a stream."
+msgstr "Clipurile își păstrează tot sunetul. Aceasta se poate schimba în timpul transmisiei."
+
+msgid "Live"
+msgstr "Live"
+
+msgid "End stream"
+msgstr "Încheie transmisia"
+
+msgid "Set up a live stream"
+msgstr "Configurează o transmisie live"
+
+msgid "Own server"
+msgstr "Server propriu"
+
+msgid "The stream key is missing."
+msgstr "Lipsește cheia de transmisie."
+
+msgid "No service is chosen for the stream."
+msgstr "Nu este ales niciun serviciu pentru transmisie."
+
+msgid "This is not a stream key. Copy only the key, without an address."
+msgstr "Aceasta nu este o cheie de transmisie. Copiază doar cheia, fără adresă."
+
+msgid "The address must not have a password in it, because the settings are a plain file."
+msgstr "Adresa nu trebuie să conțină o parolă, pentru că setările sunt un fișier simplu."
+
+msgid "The address must not have a key in it. Paste the key in its own field."
+msgstr "Adresa nu trebuie să conțină o cheie. Lipește cheia în câmpul ei."
+
+msgid "This is not an address of a server. Example: rtmp://192.168.1.10/live."
+msgstr "Aceasta nu este adresa unui server. Exemplu: rtmp://192.168.1.10/live."
+
+msgid "The server was not found."
+msgstr "Serverul nu a fost găsit."
+
+msgid "The server does not answer."
+msgstr "Serverul nu răspunde."
+
+msgid "The server refused the connection."
+msgstr "Serverul a refuzat conexiunea."
+
+msgid "The server closed the connection. The stream key may be wrong."
+msgstr "Serverul a închis conexiunea. Cheia de transmisie poate fi greșită."
+
+msgid "This server does not take streams."
+msgstr "Acest server nu primește transmisii."
+
+msgid "The connection is not safe: the certificate of the server is not trusted."
+msgstr "Conexiunea nu este sigură: certificatul serverului nu este de încredere."
+
+msgid "The server refused the stream."
+msgstr "Serverul a refuzat transmisia."
+
+msgid "The server refused the stream: {why}"
+msgstr "Serverul a refuzat transmisia: {why}"
+
+msgid "Sound of the computer"
+msgstr "Sunetul computerului"
+
+msgid "Nothing is recorded with sound, so the stream has none either."
+msgstr "Nimic nu se înregistrează cu sunet, deci nici transmisia nu are sunet."
+
+msgid "All programs are recorded in one track, so music and browsers cannot be left out. You can separate them in Settings → Audio."
+msgstr "Toate programele se înregistrează pe o singură pistă, deci muzica și browserele nu pot fi lăsate afară. Le poți separa în Setări → Audio."
+
+msgid "{service} takes at most {most}."
+msgstr "{service} primește cel mult {most}."
+
+msgid "{n} dropped frame"
+msgid_plural "{n} dropped frames"
+msgstr[0] "{n} cadru pierdut"
+msgstr[1] "{n} cadre pierdute"
+msgstr[2] "{n} de cadre pierdute"
+
+msgid "On air"
+msgstr "Pe aer"
+
+msgid "Next try in {seconds} s."
+msgstr "Următoarea încercare în {seconds} s."
+
+msgid "Waiting for a picture"
+msgstr "Se așteaptă o imagine"
+
+msgid "Connecting…"
+msgstr "Se conectează…"
+
+msgid "Waiting for a picture. Nothing is shown to anybody now."
+msgstr "Se așteaptă o imagine. Acum nu vede nimeni nimic."
+
+msgid "Only the game window is shown. The stream ends when there is no game for 10 minutes."
+msgstr "Se arată doar fereastra jocului. Transmisia se încheie când nu este joc timp de 10 minute."
+
+msgid "Everything in the chosen part of the screen is shown, notifications too."
+msgstr "Se arată tot ce este în partea aleasă a ecranului, inclusiv notificările."
+
+msgid "The whole screen is shown, with everything on it, notifications and messages too."
+msgstr "Se arată tot ecranul, cu tot ce are pe el, inclusiv notificările și mesajele."
+
+msgid "Your stream goes to: {services}."
+msgstr "Transmisia ta merge la: {services}."
+
+msgid "The stream ends together with the program."
+msgstr "Transmisia se încheie odată cu programul."
+
+msgid "The stream has not started: {why}"
+msgstr "Transmisia nu a început: {why}"
+
+msgid "Open MedalCraft and choose “Go live” in the recording menu. The shortcut works from the second time on."
+msgstr "Deschide MedalCraft și alege „Începe transmisia” din meniul de înregistrare. Scurtătura funcționează de a doua oară încolo."
+
+msgid "You are live: {services}"
+msgstr "Ești în direct: {services}"
+
+msgid "The stream has ended."
+msgstr "Transmisia s-a încheiat."
+
+msgid "The stream has ended, because there was no game for 10 minutes."
+msgstr "Transmisia s-a încheiat, pentru că nu a fost joc timp de 10 minute."
+
+msgid "{service} does not get the stream: {why}"
+msgstr "{service} nu primește transmisia: {why}"
+
+msgid "{service} gets the stream again"
+msgstr "{service} primește din nou transmisia"
+
+msgid "The keyring of the system does not work, so there is no place for the key."
+msgstr "Trusa de chei a sistemului nu funcționează, deci nu există unde să se salveze cheia."
+
+msgid "The stream has not started"
+msgstr "Transmisia nu a început"
+
+msgid "Confirm it in MedalCraft the first time"
+msgstr "Confirm-o în MedalCraft prima dată"
+
+msgid "The stream has ended"
+msgstr "Transmisia s-a încheiat"
+
+msgid "{service} does not get the stream"
+msgstr "{service} nu primește transmisia"
+
+msgid "The shortcut for the live stream does not work: {why}"
+msgstr "Scurtătura pentru transmisia live nu funcționează: {why}"
+
+msgid "Live streaming to Twitch, YouTube, Kick or your own server, several at once, while clips keep working."
+msgstr "Transmisie live pe Twitch, YouTube, Kick sau pe serverul tău, chiar și pe mai multe deodată, în timp ce clipurile continuă să funcționeze."
+
+msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
+msgstr "Camera ta peste clipuri, înregistrări și capturi de ecran. O poți muta și după înregistrare."
+
+msgid "\"Record friends\": Discord next to the game with one click."
+msgstr "„Înregistrează prietenii”: Discord lângă joc dintr-un singur clic."
+
+msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
+msgstr "Un film cu ambele ecrane: în colț, unul lângă altul, unul deasupra altuia sau 9:16."
+
+msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Clipuri numite după ce s-a întâmplat în Counter-Strike 2, Dota 2, League of Legends, Rocket League și osu!"
+
+msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
+msgstr "Marcaje pentru eliminări, morți și goluri și clipuri salvate singure după evenimentele pe care le alegi."
+
+msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
+msgstr "Taie părți din mijlocul unui clip și readu-le oricând (S și Delete)."
+
+msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
+msgstr "Trage clipuri direct din MedalCraft într-un chat, un browser sau un folder."
+
+msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
+msgstr "Exportă clipuri cu modificările, marcajele și albumele lor într-un singur fișier și importă-le pe alt computer."
+
+msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
+msgstr "Decupează la 16:9, 4:3 sau orice formă și salvează la o rezoluție sau o rată de cadre mai mică."
+
+msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
+msgstr "Clipuri de până la 60 de minute. Ce nu încape în memorie așteaptă pe disc."
+
+msgid "Up to 540 frames per second, when your graphics card is fast enough."
+msgstr "Până la 540 de cadre pe secundă, dacă placa video este suficient de rapidă."
+
+msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
+msgstr "Mișcare fluidă și culorile corecte în clipuri și capturi de ecran de pe ecrane HDR."
+
+msgid "Shortened clips save much faster and keep their original quality."
+msgstr "Clipurile scurtate se salvează mult mai repede și își păstrează calitatea inițială."
+
+msgid "Saving a frame in the editor is now Shift+S."
+msgstr "Salvarea unui cadru în editor este acum Shift+S."

@@ -303,8 +303,8 @@ impl Gui {
         let slow = fastest.filter(|most| *most < now.max(MAX_FPS));
         let note = slow.map(|most| {
             tr!(
-                "This encoder makes up to {n} pictures in a second at this size.",
-                n = most
+                "This encoder makes up to {most} pictures in a second at this size.",
+                most = most
             )
         });
         f.set_rate_note(note.unwrap_or_default().into());
@@ -328,8 +328,8 @@ impl Gui {
         let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
         let part = medalcraft_capture::video::blend_load(size, c.fps) / threads as f64;
         tr!(
-            "It takes about {n}% of the processor.",
-            n = (part * 100.0).ceil().max(1.0)
+            "It takes about {percent}% of the processor.",
+            percent = (part * 100.0).ceil().max(1.0)
         )
     }
 

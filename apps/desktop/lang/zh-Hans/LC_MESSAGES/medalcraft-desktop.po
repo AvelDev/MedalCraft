@@ -1783,9 +1783,6 @@ msgstr "录制时，最后 {time}约占用 {size} 内存。"
 msgid "That is a lot for this computer: a game may need this memory."
 msgstr "对这台电脑来说比较多：游戏可能需要这些内存。"
 
-msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
-msgstr "这台电脑的内存不够。以当前画质最多可保留 {time}。需要更长时，请使用长录制。"
-
 msgid "More does not fit in the limit from the settings file."
 msgstr "再多就超出设置文件中的限制了。"
 
@@ -2684,3 +2681,593 @@ msgstr "自定义…"
 
 msgid "Signed out."
 msgstr "已退出登录。"
+
+msgid "This computer has too little memory and disk space for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "这台电脑的内存和磁盘空间不够。以这种画质，最多可录制{time}。要录更久，请使用长录制。"
+
+msgid "The last {time} take about {size} of memory and {disk} on the disk while recording."
+msgstr "录制时，最近{time}约占用{size}内存和磁盘{disk}。"
+
+msgid "More does not fit on the disk."
+msgstr "磁盘放不下更多了。"
+
+msgid "This encoder makes up to {most} pictures in a second at this size."
+msgstr "在此尺寸下，此编码器每秒最多生成{most}帧画面。"
+
+msgid "It takes about {percent}% of the processor."
+msgstr "约占用处理器的{percent}%。"
+
+msgid "Smooth motion"
+msgstr "流畅动态"
+
+msgid "Mixes several pictures into each one. The monitor needs at least twice as many Hz."
+msgstr "将多帧混合到每一帧中。显示器需要至少两倍的 Hz。"
+
+msgctxt "blur"
+msgid "Light"
+msgstr "轻"
+
+msgctxt "blur"
+msgid "Strong"
+msgstr "强"
+
+msgid "Keep HDR"
+msgstr "保留 HDR"
+
+msgid "For screens and players with HDR. Elsewhere the colours are pale. When off, clips look right everywhere."
+msgstr "适用于支持 HDR 的屏幕和播放器。其他地方色彩会显得发白。关闭后，剪辑在任何地方都显示正常。"
+
+msgid "Mono microphone"
+msgstr "单声道麦克风"
+
+msgid "The same sound on both sides, for a voice heard only on one."
+msgstr "两侧播放相同声音，适用于只在一侧听到的声音。"
+
+msgid "Limit loud moments"
+msgstr "限制响亮片段"
+
+msgid "The mixed sound does not crackle when everything is loud at once."
+msgstr "当一切同时很响时，混合后的声音不会爆音。"
+
+msgid "Arrows move it, Shift with arrows changes its size."
+msgstr "方向键移动，Shift+方向键更改大小。"
+
+msgid "Camera"
+msgstr "摄像头"
+
+msgid "Choose the camera first."
+msgstr "请先选择摄像头。"
+
+msgid "Choose the file with your picture first."
+msgstr "请先选择你的图片文件。"
+
+msgid "Close the camera"
+msgstr "关闭摄像头"
+
+msgid "Copy one film"
+msgstr "复制一个视频"
+
+msgid "Copy one film: for a phone, 9:16"
+msgstr "复制一个视频：用于手机，9:16"
+
+msgid "Discord is not open now. Its window is recorded as soon as you open it."
+msgstr "Discord 现在未打开。一旦打开，其窗口就会被录制。"
+
+msgid "Drag the friends to a corner. Pull a handle to change their size."
+msgstr "将好友拖到角落。拖动把手可更改大小。"
+
+msgid "For example your logo, as a PNG or JPG file."
+msgstr "例如你的标志，PNG 或 JPG 文件。"
+
+msgid "For example your name. You can change it in the editor of every clip."
+msgstr "例如你的昵称。可以在每个剪辑的编辑器中更改。"
+
+msgid "For “Copy one film” in the menu of a clip."
+msgstr "用于剪辑菜单中的“复制一个视频”。"
+
+msgid "Friends on Discord"
+msgstr "Discord 好友"
+
+msgid "In the corner"
+msgstr "在角落"
+
+msgid "It is being recorded now."
+msgstr "正在录制中。"
+
+msgid "Layout"
+msgstr "布局"
+
+msgid "Left or right"
+msgstr "左或右"
+
+msgid "Mirror image"
+msgstr "镜像"
+
+msgid "No camera is connected."
+msgstr "未连接任何摄像头。"
+
+msgid "One above the other"
+msgstr "上下排列"
+
+msgid "One film with both screens"
+msgstr "同时包含两个屏幕的一个视频"
+
+msgid "Over the clips"
+msgstr "叠加在剪辑上"
+
+msgid "Own picture"
+msgstr "自定义图片"
+
+msgid "Place in the picture"
+msgstr "画面中的位置"
+
+msgid "Record friends"
+msgstr "录制好友"
+
+msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
+msgstr "在游戏旁录制 Discord 窗口。也适用于 PTB、Canary 和 Vesktop。"
+
+msgid "Round corners"
+msgstr "圆角"
+
+msgid "Search again"
+msgstr "重新搜索"
+
+msgid "Shape"
+msgstr "形状"
+
+msgid "Show the camera"
+msgstr "显示摄像头"
+
+msgid "Side by side"
+msgstr "并排"
+
+msgid "The Flatpak package has no access to cameras. The AppImage has."
+msgstr "Flatpak 包无法访问摄像头，AppImage 可以。"
+
+msgid "The camera cannot be opened. Another program may be using it."
+msgstr "无法打开摄像头。可能有其他程序正在使用它。"
+
+msgid "The camera is not recorded"
+msgstr "摄像头未录制"
+
+msgid "The camera is not recorded: {why}. The game is."
+msgstr "摄像头未录制：{why}。游戏正在录制。"
+
+msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
+msgstr "剪辑文件只保存纯画面。其余内容在播放、复制或分享时才添加，因此你仍可在编辑器中移动或隐藏它。"
+
+msgid "The window of Discord is recorded next to the game."
+msgstr "Discord 窗口与游戏一起录制。"
+
+msgid "Up or down"
+msgstr "上或下"
+
+msgid "Which camera"
+msgstr "哪个摄像头"
+
+msgid "Your camera over new clips, recordings and screenshots. It is on only while something is recorded or its preview is open."
+msgstr "在新剪辑、录制和截图上显示你的摄像头画面。仅在录制中或预览打开时开启。"
+
+msgid "Zoom"
+msgstr "缩放"
+
+msgid "another program is using the camera"
+msgstr "另一个程序正在使用摄像头"
+
+msgid "the camera does not work"
+msgstr "摄像头无法工作"
+
+msgid "the camera is not connected"
+msgstr "摄像头未连接"
+
+msgid "{camera} (not connected)"
+msgstr "{camera}（未连接）"
+
+msgid "Free shape"
+msgstr "自由形状"
+
+msgid "Wide"
+msgstr "宽"
+
+msgid "Classic"
+msgstr "经典"
+
+msgid "Drag the corners"
+msgstr "拖动角落"
+
+msgid "Width"
+msgstr "宽度"
+
+msgid "Height"
+msgstr "高度"
+
+msgid "Vertical position"
+msgstr "垂直位置"
+
+msgid "Part cut out"
+msgstr "已剪掉的部分"
+
+msgid "Part of the clip"
+msgstr "剪辑的一部分"
+
+msgid "Start of the cut"
+msgstr "剪切开始"
+
+msgid "End of the cut"
+msgstr "剪切结束"
+
+msgid "Split"
+msgstr "拆分"
+
+msgid "S key"
+msgstr "S 键"
+
+msgid "Cut out"
+msgstr "剪掉"
+
+msgid "Bring back"
+msgstr "恢复"
+
+msgid "Save this frame as a screenshot, Shift+S"
+msgstr "将此帧保存为截图，Shift+S"
+
+msgid "At least half a second of the clip has to stay."
+msgstr "剪辑至少要保留半秒。"
+
+msgid "As in the clip"
+msgstr "与剪辑相同"
+
+msgid "Preparing the file. You can drag it in a moment."
+msgstr "正在准备文件，稍后即可拖动。"
+
+msgid "The file is ready to be dragged."
+msgstr "文件已准备好，可以拖动。"
+
+msgid "Videos and exported clips"
+msgstr "视频和导出的剪辑"
+
+msgid "Exported clips"
+msgstr "导出的剪辑"
+
+msgid "Exported: {name}"
+msgstr "已导出：{name}"
+
+msgid "Not exported: {why}"
+msgstr "未导出：{why}"
+
+msgid "The file is damaged."
+msgstr "文件已损坏。"
+
+msgid "The file was made by a newer version of MedalCraft."
+msgstr "该文件由更新版本的 MedalCraft 创建。"
+
+msgid "The file was changed by another program."
+msgstr "该文件已被其他程序更改。"
+
+msgid "Game events"
+msgstr "游戏事件"
+
+msgid "These games can say what you did. Clips get names like “3 kills on Mirage” and markers on the timeline. Nothing leaves this computer."
+msgstr "这些游戏能告诉你做了什么。剪辑会获得“Mirage 上 3 杀”之类的名称，并在时间轴上显示标记。内容不会离开这台电脑。"
+
+msgid "Save a clip by itself after:"
+msgstr "在以下事件后自动保存剪辑："
+
+msgid "Ace"
+msgstr "团灭"
+
+msgid "5 kills"
+msgstr "5 杀"
+
+msgid "4+ kills"
+msgstr "4 杀以上"
+
+msgid "3+ kills"
+msgstr "3 杀以上"
+
+msgid "Win"
+msgstr "胜利"
+
+msgid "Goal"
+msgstr "进球"
+
+msgctxt "in football"
+msgid "Save"
+msgstr "扑救"
+
+msgid "Full combo"
+msgstr "全连击"
+
+msgid "Finished map"
+msgstr "完成地图"
+
+msgid "Kill"
+msgstr "击杀"
+
+msgid "Death"
+msgstr "死亡"
+
+msgid "End of the round"
+msgstr "回合结束"
+
+msgid "End of the match"
+msgstr "比赛结束"
+
+msgid "Puts a small settings file in the folder of the game."
+msgstr "在游戏文件夹中放置一个小型设置文件。"
+
+msgid "Puts a small settings file in the folder of the game. Add -gamestateintegration to the launch options of Dota 2 in Steam."
+msgstr "在游戏文件夹中放置一个小型设置文件。请在 Steam 中为 Dota 2 的启动选项添加 -gamestateintegration。"
+
+msgid "Works at once. In Teamfight Tactics only the end of a match."
+msgstr "立即生效。在 Teamfight Tactics 中仅在比赛结束时。"
+
+msgid "Needs the program tosu or gosumemory running next to the game."
+msgstr "需要在游戏旁运行 tosu 或 gosumemory 程序。"
+
+msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
+msgstr "在游戏文件夹中的 TAGame\\Config\\DefaultStatsAPI.ini 里设置 PacketSendRate=10，然后重新启动游戏。"
+
+msgid "Connected."
+msgstr "已连接。"
+
+msgid "The game was not found in Steam."
+msgstr "在 Steam 中未找到该游戏。"
+
+msgid "The file in the folder of the game cannot be written."
+msgstr "无法写入游戏文件夹中的文件。"
+
+msgid "Works after the next start of the game."
+msgstr "在下次启动游戏后生效。"
+
+msgid "Works after the next start of the game with -gamestateintegration in the launch options in Steam."
+msgstr "在 Steam 启动选项中加入 -gamestateintegration，并在下次启动游戏后生效。"
+
+msgid "At most {n} clip a day is saved by itself, and none when little space is left."
+msgid_plural "At most {n} clips a day are saved by themselves, and none when little space is left."
+msgstr[0] "每天最多自动保存{n}个剪辑，剩余空间较少时则不保存。"
+
+msgid "Clips are not saved by themselves any more today. The limit is {why}."
+msgstr "今天不再自动保存剪辑。限制原因：{why}。"
+
+msgid "A clip was not saved by itself, because little space is left."
+msgstr "由于剩余空间较少，一个剪辑未能自动保存。"
+
+msgid "Go live?"
+msgstr "开始直播？"
+
+msgid "You are live"
+msgstr "正在直播"
+
+msgid "Go live"
+msgstr "开始直播"
+
+msgid "End stream and quit"
+msgstr "结束直播并退出"
+
+msgid "Live stream"
+msgstr "直播"
+
+msgid "Starts and ends the live stream."
+msgstr "开始和结束直播。"
+
+msgid "The stream key is saved in the keyring of the system."
+msgstr "直播密钥保存在系统的钥匙串中。"
+
+msgid "Paste the stream key from the page of the service."
+msgstr "从服务页面粘贴直播密钥。"
+
+msgid "Stream key"
+msgstr "直播密钥"
+
+msgid "Save the stream key"
+msgstr "保存直播密钥"
+
+msgid "Change the key"
+msgstr "更改密钥"
+
+msgid "Remove the key"
+msgstr "删除密钥"
+
+msgid "Live streaming"
+msgstr "直播推流"
+
+msgid "The recorded picture, sent live. Nothing is sent until you choose “Go live” in the recording menu."
+msgstr "将录制画面实时发送。在录制菜单中选择“开始直播”之前，不会发送任何内容。"
+
+msgid "When the stream differs from the recording, also in bitrate, its picture is encoded a second time."
+msgstr "当直播与录制不同（包括码率不同）时，画面会再次编码。"
+
+msgid "Your internet connection has to send this much to every service."
+msgstr "你的网络上传速度需要达到这个值，才能给每个服务发送。"
+
+msgid "Sound of the stream"
+msgstr "直播声音"
+
+msgid "The clips keep all of their sound. This can be changed during a stream."
+msgstr "剪辑保留全部声音。直播过程中也可以更改。"
+
+msgid "Live"
+msgstr "直播中"
+
+msgid "End stream"
+msgstr "结束直播"
+
+msgid "Set up a live stream"
+msgstr "设置直播"
+
+msgid "Own server"
+msgstr "自建服务器"
+
+msgid "The stream key is missing."
+msgstr "缺少直播密钥。"
+
+msgid "No service is chosen for the stream."
+msgstr "未为直播选择服务。"
+
+msgid "This is not a stream key. Copy only the key, without an address."
+msgstr "这不是直播密钥。请只复制密钥，不要包含地址。"
+
+msgid "The address must not have a password in it, because the settings are a plain file."
+msgstr "地址中不能包含密码，因为设置是普通文件。"
+
+msgid "The address must not have a key in it. Paste the key in its own field."
+msgstr "地址中不能包含密钥。请将密钥粘贴到它自己的输入框中。"
+
+msgid "This is not an address of a server. Example: rtmp://192.168.1.10/live."
+msgstr "这不是服务器地址。示例：rtmp://192.168.1.10/live"
+
+msgid "The server was not found."
+msgstr "未找到服务器。"
+
+msgid "The server does not answer."
+msgstr "服务器没有响应。"
+
+msgid "The server refused the connection."
+msgstr "服务器拒绝了连接。"
+
+msgid "The server closed the connection. The stream key may be wrong."
+msgstr "服务器关闭了连接。直播密钥可能有误。"
+
+msgid "This server does not take streams."
+msgstr "该服务器不接收直播。"
+
+msgid "The connection is not safe: the certificate of the server is not trusted."
+msgstr "连接不安全：服务器证书不受信任。"
+
+msgid "The server refused the stream."
+msgstr "服务器拒绝了直播。"
+
+msgid "The server refused the stream: {why}"
+msgstr "服务器拒绝了直播：{why}"
+
+msgid "Sound of the computer"
+msgstr "电脑声音"
+
+msgid "Nothing is recorded with sound, so the stream has none either."
+msgstr "没有录制声音，因此直播也没有声音。"
+
+msgid "All programs are recorded in one track, so music and browsers cannot be left out. You can separate them in Settings → Audio."
+msgstr "所有程序都录制在同一音轨中，因此无法排除音乐和浏览器。可以在 设置 → 音频 中分开。"
+
+msgid "{service} takes at most {most}."
+msgstr "{service} 最多接受{most}。"
+
+msgid "{n} dropped frame"
+msgid_plural "{n} dropped frames"
+msgstr[0] "{n} 个丢帧"
+
+msgid "On air"
+msgstr "正在播出"
+
+msgid "Next try in {seconds} s."
+msgstr "{seconds} 秒后再次尝试。"
+
+msgid "Waiting for a picture"
+msgstr "等待画面"
+
+msgid "Connecting…"
+msgstr "正在连接…"
+
+msgid "Waiting for a picture. Nothing is shown to anybody now."
+msgstr "等待画面。现在没有人能看到任何内容。"
+
+msgid "Only the game window is shown. The stream ends when there is no game for 10 minutes."
+msgstr "只显示游戏窗口。如果 10 分钟没有游戏，直播将结束。"
+
+msgid "Everything in the chosen part of the screen is shown, notifications too."
+msgstr "所选屏幕区域中的所有内容都会显示，包括通知。"
+
+msgid "The whole screen is shown, with everything on it, notifications and messages too."
+msgstr "显示整个屏幕及其上的所有内容，包括通知和消息。"
+
+msgid "Your stream goes to: {services}."
+msgstr "你的直播将发送到：{services}。"
+
+msgid "The stream ends together with the program."
+msgstr "直播会随程序一起结束。"
+
+msgid "The stream has not started: {why}"
+msgstr "直播未能开始：{why}"
+
+msgid "Open MedalCraft and choose “Go live” in the recording menu. The shortcut works from the second time on."
+msgstr "打开 MedalCraft，在录制菜单中选择“开始直播”。快捷键从第二次起生效。"
+
+msgid "You are live: {services}"
+msgstr "正在直播：{services}"
+
+msgid "The stream has ended."
+msgstr "直播已结束。"
+
+msgid "The stream has ended, because there was no game for 10 minutes."
+msgstr "由于 10 分钟内没有游戏，直播已结束。"
+
+msgid "{service} does not get the stream: {why}"
+msgstr "{service} 未收到直播：{why}"
+
+msgid "{service} gets the stream again"
+msgstr "{service} 重新收到直播"
+
+msgid "The keyring of the system does not work, so there is no place for the key."
+msgstr "系统钥匙串无法使用，因此没有地方保存密钥。"
+
+msgid "The stream has not started"
+msgstr "直播未能开始"
+
+msgid "Confirm it in MedalCraft the first time"
+msgstr "首次请在 MedalCraft 中确认"
+
+msgid "The stream has ended"
+msgstr "直播已结束"
+
+msgid "{service} does not get the stream"
+msgstr "{service} 未收到直播"
+
+msgid "The shortcut for the live stream does not work: {why}"
+msgstr "直播快捷键无法使用：{why}"
+
+msgid "Live streaming to Twitch, YouTube, Kick or your own server, several at once, while clips keep working."
+msgstr "可同时直播到 Twitch、YouTube、Kick 或自建服务器，剪辑功能照常可用。"
+
+msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
+msgstr "在剪辑、录制和截图上显示你的摄像头画面。录制后仍可移动。"
+
+msgid "\"Record friends\": Discord next to the game with one click."
+msgstr "“录制好友”：一键在游戏旁录制 Discord。"
+
+msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
+msgstr "同时包含两个屏幕的一个视频：角落、并排、上下排列或 9:16。"
+
+msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "以 Counter-Strike 2、Dota 2、League of Legends、Rocket League 和 osu! 中发生的事情命名的剪辑。"
+
+msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
+msgstr "击杀、死亡和进球的标记，以及在你选择的事件后自动保存的剪辑。"
+
+msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
+msgstr "从剪辑中间剪掉部分，并可随时恢复（S 和 Delete）。"
+
+msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
+msgstr "直接将剪辑从 MedalCraft 拖到聊天、浏览器或文件夹中。"
+
+msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
+msgstr "将剪辑连同其编辑、标记和相册导出为一个文件，并在另一台电脑上导入。"
+
+msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
+msgstr "裁剪为 16:9、4:3 或任意形状，并以较低分辨率或帧率保存。"
+
+msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
+msgstr "剪辑最长可达 60 分钟。超出内存的部分会暂存在磁盘上。"
+
+msgid "Up to 540 frames per second, when your graphics card is fast enough."
+msgstr "若显卡足够快，最高可达每秒 540 帧。"
+
+msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
+msgstr "流畅动态，以及 HDR 屏幕剪辑和截图中正确的色彩。"
+
+msgid "Shortened clips save much faster and keep their original quality."
+msgstr "缩短后的剪辑保存得快得多，并保持原始画质。"
+
+msgid "Saving a frame in the editor is now Shift+S."
+msgstr "在编辑器中保存帧现在是 Shift+S。"

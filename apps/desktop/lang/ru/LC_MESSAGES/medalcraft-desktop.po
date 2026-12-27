@@ -1793,9 +1793,6 @@ msgstr "Последние {time} занимают во время записи 
 msgid "That is a lot for this computer: a game may need this memory."
 msgstr "Для этого компьютера это много: память может понадобиться игре."
 
-msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
-msgstr "У этого компьютера слишком мало памяти. При таком качестве изображения помещается до {time}. Если нужно больше, используйте длинную запись."
-
 msgid "More does not fit in the limit from the settings file."
 msgstr "Больше не помещается в предел из файла настроек."
 
@@ -2694,3 +2691,597 @@ msgstr "Своя…"
 
 msgid "Signed out."
 msgstr "Вы вышли из аккаунта."
+
+msgid "This computer has too little memory and disk space for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "На это у компьютера слишком мало памяти и места на диске. При таком качестве изображения поместится до {time}. Для большего используйте длинную запись."
+
+msgid "The last {time} take about {size} of memory and {disk} on the disk while recording."
+msgstr "Последние {time} при записи займут около {size} памяти и {disk} на диске."
+
+msgid "More does not fit on the disk."
+msgstr "Больше не поместится на диске."
+
+msgid "This encoder makes up to {most} pictures in a second at this size."
+msgstr "Этот кодировщик при таком размере выдаёт до {most} кадров в секунду."
+
+msgid "It takes about {percent}% of the processor."
+msgstr "Занимает около {percent}% процессора."
+
+msgid "Smooth motion"
+msgstr "Плавное движение"
+
+msgid "Mixes several pictures into each one. The monitor needs at least twice as many Hz."
+msgstr "Смешивает несколько кадров в один. Монитору нужно как минимум вдвое больше Гц."
+
+msgctxt "blur"
+msgid "Light"
+msgstr "Лёгкое"
+
+msgctxt "blur"
+msgid "Strong"
+msgstr "Сильное"
+
+msgid "Keep HDR"
+msgstr "Сохранять HDR"
+
+msgid "For screens and players with HDR. Elsewhere the colours are pale. When off, clips look right everywhere."
+msgstr "Для экранов и проигрывателей с HDR. В остальных случаях цвета блёклые. Если выключено, клипы везде выглядят правильно."
+
+msgid "Mono microphone"
+msgstr "Монофонический микрофон"
+
+msgid "The same sound on both sides, for a voice heard only on one."
+msgstr "Один и тот же звук с обеих сторон, для голоса, который слышен только с одной."
+
+msgid "Limit loud moments"
+msgstr "Ограничивать громкие моменты"
+
+msgid "The mixed sound does not crackle when everything is loud at once."
+msgstr "Смешанный звук не трещит, когда всё звучит громко одновременно."
+
+msgid "Arrows move it, Shift with arrows changes its size."
+msgstr "Стрелки двигают, Shift со стрелками меняет размер."
+
+msgid "Camera"
+msgstr "Камера"
+
+msgid "Choose the camera first."
+msgstr "Сначала выберите камеру."
+
+msgid "Choose the file with your picture first."
+msgstr "Сначала выберите файл с вашим изображением."
+
+msgid "Close the camera"
+msgstr "Выключить камеру"
+
+msgid "Copy one film"
+msgstr "Копировать один фильм"
+
+msgid "Copy one film: for a phone, 9:16"
+msgstr "Копировать один фильм: для телефона, 9:16"
+
+msgid "Discord is not open now. Its window is recorded as soon as you open it."
+msgstr "Discord сейчас не открыт. Его окно будет записываться, как только вы его откроете."
+
+msgid "Drag the friends to a corner. Pull a handle to change their size."
+msgstr "Перетащите друзей в угол. Потяните за маркер, чтобы изменить их размер."
+
+msgid "For example your logo, as a PNG or JPG file."
+msgstr "Например, ваш логотип в формате PNG или JPG."
+
+msgid "For example your name. You can change it in the editor of every clip."
+msgstr "Например, ваш ник. Его можно изменить в редакторе каждого клипа."
+
+msgid "For “Copy one film” in the menu of a clip."
+msgstr "Для «Копировать один фильм» в меню клипа."
+
+msgid "Friends on Discord"
+msgstr "Друзья в Discord"
+
+msgid "In the corner"
+msgstr "В углу"
+
+msgid "It is being recorded now."
+msgstr "Сейчас идёт запись."
+
+msgid "Layout"
+msgstr "Компоновка"
+
+msgid "Left or right"
+msgstr "Влево или вправо"
+
+msgid "Mirror image"
+msgstr "Зеркальное отражение"
+
+msgid "No camera is connected."
+msgstr "Камера не подключена."
+
+msgid "One above the other"
+msgstr "Один над другим"
+
+msgid "One film with both screens"
+msgstr "Один фильм с обоих экранов"
+
+msgid "Over the clips"
+msgstr "Поверх клипов"
+
+msgid "Own picture"
+msgstr "Свой рисунок"
+
+msgid "Place in the picture"
+msgstr "Место на изображении"
+
+msgid "Record friends"
+msgstr "Записывать друзей"
+
+msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
+msgstr "Записывает окно Discord рядом с игрой. Также работает с PTB, Canary и Vesktop."
+
+msgid "Round corners"
+msgstr "Скругление углов"
+
+msgid "Search again"
+msgstr "Искать снова"
+
+msgid "Shape"
+msgstr "Форма"
+
+msgid "Show the camera"
+msgstr "Показать камеру"
+
+msgid "Side by side"
+msgstr "Рядом"
+
+msgid "The Flatpak package has no access to cameras. The AppImage has."
+msgstr "Пакет Flatpak не имеет доступа к камерам. AppImage имеет."
+
+msgid "The camera cannot be opened. Another program may be using it."
+msgstr "Не удаётся включить камеру. Возможно, её использует другая программа."
+
+msgid "The camera is not recorded"
+msgstr "Камера не записывается"
+
+msgid "The camera is not recorded: {why}. The game is."
+msgstr "Камера не записывается: {why}. Игра записывается."
+
+msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
+msgstr "Файл клипа сохраняет только изображение игры. Остальное добавляется при воспроизведении, копировании или отправке, так что его всё ещё можно сдвинуть или скрыть в редакторе."
+
+msgid "The window of Discord is recorded next to the game."
+msgstr "Окно Discord записывается рядом с игрой."
+
+msgid "Up or down"
+msgstr "Вверх или вниз"
+
+msgid "Which camera"
+msgstr "Какая камера"
+
+msgid "Your camera over new clips, recordings and screenshots. It is on only while something is recorded or its preview is open."
+msgstr "Ваша камера поверх новых клипов, записей и снимков экрана. Включена, только когда что-то записывается или открыт её предпросмотр."
+
+msgid "Zoom"
+msgstr "Масштаб"
+
+msgid "another program is using the camera"
+msgstr "камеру использует другая программа"
+
+msgid "the camera does not work"
+msgstr "камера не работает"
+
+msgid "the camera is not connected"
+msgstr "камера не подключена"
+
+msgid "{camera} (not connected)"
+msgstr "{camera} (не подключена)"
+
+msgid "Free shape"
+msgstr "Произвольная форма"
+
+msgid "Wide"
+msgstr "Широкий"
+
+msgid "Classic"
+msgstr "Классический"
+
+msgid "Drag the corners"
+msgstr "Перетащите углы"
+
+msgid "Width"
+msgstr "Ширина"
+
+msgid "Height"
+msgstr "Высота"
+
+msgid "Vertical position"
+msgstr "Положение по вертикали"
+
+msgid "Part cut out"
+msgstr "Вырезанная часть"
+
+msgid "Part of the clip"
+msgstr "Часть клипа"
+
+msgid "Start of the cut"
+msgstr "Начало выреза"
+
+msgid "End of the cut"
+msgstr "Конец выреза"
+
+msgid "Split"
+msgstr "Разделить"
+
+msgid "S key"
+msgstr "Клавиша S"
+
+msgid "Cut out"
+msgstr "Вырезать"
+
+msgid "Bring back"
+msgstr "Вернуть"
+
+msgid "Save this frame as a screenshot, Shift+S"
+msgstr "Сохранить этот кадр как снимок экрана, Shift+S"
+
+msgid "At least half a second of the clip has to stay."
+msgstr "В клипе должно остаться не меньше полсекунды."
+
+msgid "As in the clip"
+msgstr "Как в клипе"
+
+msgid "Preparing the file. You can drag it in a moment."
+msgstr "Подготовка файла. Через мгновение его можно будет перетащить."
+
+msgid "The file is ready to be dragged."
+msgstr "Файл готов к перетаскиванию."
+
+msgid "Videos and exported clips"
+msgstr "Видео и экспортированные клипы"
+
+msgid "Exported clips"
+msgstr "Экспортированные клипы"
+
+msgid "Exported: {name}"
+msgstr "Экспортировано: {name}"
+
+msgid "Not exported: {why}"
+msgstr "Не экспортировано: {why}"
+
+msgid "The file is damaged."
+msgstr "Файл повреждён."
+
+msgid "The file was made by a newer version of MedalCraft."
+msgstr "Файл создан более новой версией MedalCraft."
+
+msgid "The file was changed by another program."
+msgstr "Файл изменила другая программа."
+
+msgid "Game events"
+msgstr "События в игре"
+
+msgid "These games can say what you did. Clips get names like “3 kills on Mirage” and markers on the timeline. Nothing leaves this computer."
+msgstr "Эти игры могут сообщать, что вы сделали. Клипы получают названия вроде «3 kills on Mirage» и метки на шкале времени. Ничего не покидает этот компьютер."
+
+msgid "Save a clip by itself after:"
+msgstr "Сохранять клип автоматически после:"
+
+msgid "Ace"
+msgstr "Ace"
+
+msgid "5 kills"
+msgstr "5 убийств"
+
+msgid "4+ kills"
+msgstr "4+ убийства"
+
+msgid "3+ kills"
+msgstr "3+ убийства"
+
+msgid "Win"
+msgstr "Победа"
+
+msgid "Goal"
+msgstr "Гол"
+
+msgctxt "in football"
+msgid "Save"
+msgstr "Сейв"
+
+msgid "Full combo"
+msgstr "Полное комбо"
+
+msgid "Finished map"
+msgstr "Карта пройдена"
+
+msgid "Kill"
+msgstr "Убийство"
+
+msgid "Death"
+msgstr "Смерть"
+
+msgid "End of the round"
+msgstr "Конец раунда"
+
+msgid "End of the match"
+msgstr "Конец матча"
+
+msgid "Puts a small settings file in the folder of the game."
+msgstr "Кладёт небольшой файл настроек в папку игры."
+
+msgid "Puts a small settings file in the folder of the game. Add -gamestateintegration to the launch options of Dota 2 in Steam."
+msgstr "Кладёт небольшой файл настроек в папку игры. Добавьте -gamestateintegration в параметры запуска Dota 2 в Steam."
+
+msgid "Works at once. In Teamfight Tactics only the end of a match."
+msgstr "Работает сразу. В Teamfight Tactics только в конце матча."
+
+msgid "Needs the program tosu or gosumemory running next to the game."
+msgstr "Нужна программа tosu или gosumemory, запущенная рядом с игрой."
+
+msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
+msgstr "Задайте PacketSendRate=10 в файле TAGame\\Config\\DefaultStatsAPI.ini в папке игры, затем запустите игру снова."
+
+msgid "Connected."
+msgstr "Подключено."
+
+msgid "The game was not found in Steam."
+msgstr "Игра не найдена в Steam."
+
+msgid "The file in the folder of the game cannot be written."
+msgstr "Не удаётся записать файл в папку игры."
+
+msgid "Works after the next start of the game."
+msgstr "Заработает после следующего запуска игры."
+
+msgid "Works after the next start of the game with -gamestateintegration in the launch options in Steam."
+msgstr "Заработает после следующего запуска игры с -gamestateintegration в параметрах запуска в Steam."
+
+msgid "At most {n} clip a day is saved by itself, and none when little space is left."
+msgid_plural "At most {n} clips a day are saved by themselves, and none when little space is left."
+msgstr[0] "Самостоятельно сохраняется не более {n} клипа в день, а при малом месте — ни одного."
+msgstr[1] "Самостоятельно сохраняется не более {n} клипа в день, а при малом месте — ни одного."
+msgstr[2] "Самостоятельно сохраняется не более {n} клипов в день, а при малом месте — ни одного."
+
+msgid "Clips are not saved by themselves any more today. The limit is {why}."
+msgstr "Сегодня клипы больше не сохраняются самостоятельно. Лимит: {why}."
+
+msgid "A clip was not saved by itself, because little space is left."
+msgstr "Клип не сохранился сам, потому что осталось мало места."
+
+msgid "Go live?"
+msgstr "Начать трансляцию?"
+
+msgid "You are live"
+msgstr "Трансляция идёт"
+
+msgid "Go live"
+msgstr "Начать трансляцию"
+
+msgid "End stream and quit"
+msgstr "Завершить трансляцию и выйти"
+
+msgid "Live stream"
+msgstr "Прямой эфир"
+
+msgid "Starts and ends the live stream."
+msgstr "Запускает и завершает трансляцию в прямом эфире."
+
+msgid "The stream key is saved in the keyring of the system."
+msgstr "Ключ трансляции сохранён в системной связке ключей."
+
+msgid "Paste the stream key from the page of the service."
+msgstr "Вставьте ключ трансляции со страницы сервиса."
+
+msgid "Stream key"
+msgstr "Ключ трансляции"
+
+msgid "Save the stream key"
+msgstr "Сохранить ключ трансляции"
+
+msgid "Change the key"
+msgstr "Сменить ключ"
+
+msgid "Remove the key"
+msgstr "Удалить ключ"
+
+msgid "Live streaming"
+msgstr "Трансляция в прямом эфире"
+
+msgid "The recorded picture, sent live. Nothing is sent until you choose “Go live” in the recording menu."
+msgstr "Записываемое изображение отправляется в эфир. Ничего не отправляется, пока вы не выберете «Начать трансляцию» в меню записи."
+
+msgid "When the stream differs from the recording, also in bitrate, its picture is encoded a second time."
+msgstr "Если трансляция отличается от записи, в том числе битрейтом, её изображение кодируется второй раз."
+
+msgid "Your internet connection has to send this much to every service."
+msgstr "Ваше интернет-соединение должно отправлять столько данных каждому сервису."
+
+msgid "Sound of the stream"
+msgstr "Звук трансляции"
+
+msgid "The clips keep all of their sound. This can be changed during a stream."
+msgstr "Клипы сохраняют весь свой звук. Это можно менять во время трансляции."
+
+msgid "Live"
+msgstr "В эфире"
+
+msgid "End stream"
+msgstr "Завершить трансляцию"
+
+msgid "Set up a live stream"
+msgstr "Настроить трансляцию"
+
+msgid "Own server"
+msgstr "Свой сервер"
+
+msgid "The stream key is missing."
+msgstr "Не указан ключ трансляции."
+
+msgid "No service is chosen for the stream."
+msgstr "Для трансляции не выбран сервис."
+
+msgid "This is not a stream key. Copy only the key, without an address."
+msgstr "Это не ключ трансляции. Скопируйте только ключ, без адреса."
+
+msgid "The address must not have a password in it, because the settings are a plain file."
+msgstr "Адрес не должен содержать пароль, потому что настройки хранятся в обычном файле."
+
+msgid "The address must not have a key in it. Paste the key in its own field."
+msgstr "Адрес не должен содержать ключ. Вставьте ключ в его отдельное поле."
+
+msgid "This is not an address of a server. Example: rtmp://192.168.1.10/live."
+msgstr "Это не адрес сервера. Пример: rtmp://192.168.1.10/live."
+
+msgid "The server was not found."
+msgstr "Сервер не найден."
+
+msgid "The server does not answer."
+msgstr "Сервер не отвечает."
+
+msgid "The server refused the connection."
+msgstr "Сервер отклонил подключение."
+
+msgid "The server closed the connection. The stream key may be wrong."
+msgstr "Сервер разорвал соединение. Возможно, ключ трансляции неверный."
+
+msgid "This server does not take streams."
+msgstr "Этот сервер не принимает трансляции."
+
+msgid "The connection is not safe: the certificate of the server is not trusted."
+msgstr "Соединение небезопасно: сертификат сервера не является доверенным."
+
+msgid "The server refused the stream."
+msgstr "Сервер отклонил трансляцию."
+
+msgid "The server refused the stream: {why}"
+msgstr "Сервер отклонил трансляцию: {why}"
+
+msgid "Sound of the computer"
+msgstr "Звук компьютера"
+
+msgid "Nothing is recorded with sound, so the stream has none either."
+msgstr "Без звука ничего не записывается, поэтому и в трансляции звука не будет."
+
+msgid "All programs are recorded in one track, so music and browsers cannot be left out. You can separate them in Settings → Audio."
+msgstr "Все программы записываются на одной дорожке, поэтому музыку и браузеры нельзя исключить. Их можно разделить в Настройки → Звук."
+
+msgid "{service} takes at most {most}."
+msgstr "{service} принимает не больше {most}."
+
+msgid "{n} dropped frame"
+msgid_plural "{n} dropped frames"
+msgstr[0] "{n} пропущенный кадр"
+msgstr[1] "{n} пропущенных кадра"
+msgstr[2] "{n} пропущенных кадров"
+
+msgid "On air"
+msgstr "Идёт эфир"
+
+msgid "Next try in {seconds} s."
+msgstr "Следующая попытка через {seconds} с."
+
+msgid "Waiting for a picture"
+msgstr "Ожидание изображения"
+
+msgid "Connecting…"
+msgstr "Подключение…"
+
+msgid "Waiting for a picture. Nothing is shown to anybody now."
+msgstr "Ожидание изображения. Сейчас его никто не видит."
+
+msgid "Only the game window is shown. The stream ends when there is no game for 10 minutes."
+msgstr "Показывается только окно игры. Трансляция завершится, если игры не будет 10 минут."
+
+msgid "Everything in the chosen part of the screen is shown, notifications too."
+msgstr "Показывается всё в выбранной части экрана, в том числе уведомления."
+
+msgid "The whole screen is shown, with everything on it, notifications and messages too."
+msgstr "Показывается весь экран со всем, что на нём есть, в том числе уведомления и сообщения."
+
+msgid "Your stream goes to: {services}."
+msgstr "Трансляция пойдёт на: {services}."
+
+msgid "The stream ends together with the program."
+msgstr "Трансляция завершится вместе с программой."
+
+msgid "The stream has not started: {why}"
+msgstr "Трансляция не началась: {why}"
+
+msgid "Open MedalCraft and choose “Go live” in the recording menu. The shortcut works from the second time on."
+msgstr "Откройте MedalCraft и выберите «Начать трансляцию» в меню записи. Сочетание клавиш работает со второго раза."
+
+msgid "You are live: {services}"
+msgstr "Вы в эфире: {services}"
+
+msgid "The stream has ended."
+msgstr "Трансляция завершена."
+
+msgid "The stream has ended, because there was no game for 10 minutes."
+msgstr "Трансляция завершена, так как 10 минут не было игры."
+
+msgid "{service} does not get the stream: {why}"
+msgstr "{service} не получает трансляцию: {why}"
+
+msgid "{service} gets the stream again"
+msgstr "{service} снова получает трансляцию"
+
+msgid "The keyring of the system does not work, so there is no place for the key."
+msgstr "Системная связка ключей не работает, поэтому некуда сохранить ключ."
+
+msgid "The stream has not started"
+msgstr "Трансляция не началась"
+
+msgid "Confirm it in MedalCraft the first time"
+msgstr "В первый раз подтвердите в MedalCraft"
+
+msgid "The stream has ended"
+msgstr "Трансляция завершена"
+
+msgid "{service} does not get the stream"
+msgstr "{service} не получает трансляцию"
+
+msgid "The shortcut for the live stream does not work: {why}"
+msgstr "Сочетание клавиш для трансляции не работает: {why}"
+
+msgid "Live streaming to Twitch, YouTube, Kick or your own server, several at once, while clips keep working."
+msgstr "Трансляция в прямом эфире на Twitch, YouTube, Kick или свой сервер, в том числе сразу на несколько, пока клипы продолжают работать."
+
+msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
+msgstr "Ваша камера поверх клипов, записей и снимков экрана. Её можно сдвинуть и после записи."
+
+msgid "\"Record friends\": Discord next to the game with one click."
+msgstr "«Записывать друзей»: Discord рядом с игрой одним кликом."
+
+msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
+msgstr "Один фильм с обоих экранов: в углу, рядом, один над другим или 9:16."
+
+msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Клипы с названиями по событиям в Counter-Strike 2, Dota 2, League of Legends, Rocket League и osu!"
+
+msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
+msgstr "Метки убийств, смертей и голов, а также клипы, которые сохраняются сами после выбранных событий."
+
+msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
+msgstr "Вырезайте куски из середины клипа и возвращайте их в любой момент (S и Delete)."
+
+msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
+msgstr "Перетаскивайте клипы прямо из MedalCraft в чат, браузер или папку."
+
+msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
+msgstr "Экспортируйте клипы с правками, метками и альбомами в один файл и загружайте их на другом компьютере."
+
+msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
+msgstr "Кадрируйте до 16:9, 4:3 или любой формы и сохраняйте в меньшем разрешении или с меньшей частотой кадров."
+
+msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
+msgstr "Клипы до 60 минут. То, что не помещается в памяти, ждёт на диске."
+
+msgid "Up to 540 frames per second, when your graphics card is fast enough."
+msgstr "До 540 кадров в секунду, если видеокарта справляется."
+
+msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
+msgstr "Плавное движение и правильные цвета в клипах и снимках с экранов HDR."
+
+msgid "Shortened clips save much faster and keep their original quality."
+msgstr "Укороченные клипы сохраняются намного быстрее и сохраняют исходное качество."
+
+msgid "Saving a frame in the editor is now Shift+S."
+msgstr "Сохранение кадра в редакторе теперь — Shift+S."

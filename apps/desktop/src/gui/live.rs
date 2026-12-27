@@ -730,7 +730,7 @@ mod tests {
         o.picture("live-seek");
         assert!(!l.get_seek());
         // The switch of Twitch is the first one below the title of the card.
-        for y in (60..260).step_by(10) {
+        for y in (60..300).step_by(10) {
             if turned.borrow().is_empty() {
                 o.click(1148.0, y as f32);
             }
@@ -752,7 +752,7 @@ mod tests {
         l.on_set_key(move |id, key| to.borrow_mut().push(format!("{id} {key}")));
         o.press_nothing();
         // Into the field of Kick
-        o.click(700.0, 1522.0);
+        o.click(700.0, 1794.0);
         o.press("q");
         o.picture("live-key-masked");
         o.press(Key::Return);

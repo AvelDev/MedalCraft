@@ -26,6 +26,90 @@ const fn at(section: &'static str, text: &'static str) -> Change {
 
 pub const RELEASES: &[Release] = &[
     Release {
+        out: None,
+        added: &[
+            at(
+                "",
+                text_id!(
+                    "Live streaming to Twitch, YouTube, Kick or your own server, several at once, while clips keep working."
+                ),
+            ),
+            at(
+                "",
+                text_id!(
+                    "Your camera over clips, recordings and screenshots. You can still move it after recording."
+                ),
+            ),
+            at(
+                "second",
+                text_id!("\"Record friends\": Discord next to the game with one click."),
+            ),
+            at(
+                "second",
+                text_id!(
+                    "One film with both screens: in the corner, side by side, one above the other or 9:16."
+                ),
+            ),
+            at(
+                "games",
+                text_id!(
+                    "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+                ),
+            ),
+            at(
+                "games",
+                text_id!(
+                    "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
+                ),
+            ),
+            at(
+                "",
+                text_id!(
+                    "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
+                ),
+            ),
+            at(
+                "",
+                text_id!("Drag clips straight from MedalCraft into a chat, a browser or a folder."),
+            ),
+            at(
+                "",
+                text_id!(
+                    "Export clips with their edits, markers and albums to one file, and import them on another computer."
+                ),
+            ),
+            at(
+                "",
+                text_id!(
+                    "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
+                ),
+            ),
+            at(
+                "record",
+                text_id!("Clips up to 60 minutes. What does not fit in memory waits on the disk."),
+            ),
+            at(
+                "record",
+                text_id!("Up to 540 frames per second, when your graphics card is fast enough."),
+            ),
+            at(
+                "record",
+                text_id!(
+                    "Smooth motion, and the right colors in clips and screenshots of HDR screens."
+                ),
+            ),
+        ],
+        changed: &[
+            at(
+                "",
+                text_id!("Shortened clips save much faster and keep their original quality."),
+            ),
+            at("", text_id!("Saving a frame in the editor is now Shift+S.")),
+        ],
+        fixed: &[],
+        thanks: &[],
+    },
+    Release {
         out: Some(("0.1.0-alpha.7", (2026, 12, 27))),
         added: &[
             at(

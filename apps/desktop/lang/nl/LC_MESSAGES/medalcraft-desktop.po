@@ -1788,9 +1788,6 @@ msgstr "De laatste {time} gebruiken tijdens de opname ongeveer {size} geheugen."
 msgid "That is a lot for this computer: a game may need this memory."
 msgstr "Dat is veel voor deze computer: een game kan dit geheugen nodig hebben."
 
-msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
-msgstr "Deze computer heeft daar te weinig geheugen voor. Met deze beeldkwaliteit past er tot {time} in. Gebruik voor meer een lange opname."
-
 msgid "More does not fit in the limit from the settings file."
 msgstr "Meer past niet in de limiet uit het instellingenbestand."
 
@@ -2689,3 +2686,595 @@ msgstr "Anders…"
 
 msgid "Signed out."
 msgstr "Uitgelogd."
+
+msgid "This computer has too little memory and disk space for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "Deze computer heeft daar te weinig geheugen en schijfruimte voor. Met deze beeldkwaliteit past hooguit {time}. Gebruik voor meer een lange opname."
+
+msgid "The last {time} take about {size} of memory and {disk} on the disk while recording."
+msgstr "De laatste {time} kost tijdens het opnemen ongeveer {size} geheugen en {disk} op de schijf."
+
+msgid "More does not fit on the disk."
+msgstr "Meer past niet op de schijf."
+
+msgid "This encoder makes up to {most} pictures in a second at this size."
+msgstr "Deze encoder maakt bij dit formaat tot {most} beelden per seconde."
+
+msgid "It takes about {percent}% of the processor."
+msgstr "Het kost ongeveer {percent}% van de processor."
+
+msgid "Smooth motion"
+msgstr "Vloeiende beweging"
+
+msgid "Mixes several pictures into each one. The monitor needs at least twice as many Hz."
+msgstr "Mengt meerdere beelden tot één. De monitor moet minstens twee keer zoveel Hz hebben."
+
+msgctxt "blur"
+msgid "Light"
+msgstr "Licht"
+
+msgctxt "blur"
+msgid "Strong"
+msgstr "Sterk"
+
+msgid "Keep HDR"
+msgstr "HDR behouden"
+
+msgid "For screens and players with HDR. Elsewhere the colours are pale. When off, clips look right everywhere."
+msgstr "Voor schermen en spelers met HDR. Elders zien de kleuren er flets uit. Uit: clips zien er overal goed uit."
+
+msgid "Mono microphone"
+msgstr "Monomicrofoon"
+
+msgid "The same sound on both sides, for a voice heard only on one."
+msgstr "Hetzelfde geluid aan beide kanten, voor een stem die maar aan één kant te horen is."
+
+msgid "Limit loud moments"
+msgstr "Luide momenten beperken"
+
+msgid "The mixed sound does not crackle when everything is loud at once."
+msgstr "Het gemengde geluid kraakt niet als alles tegelijk luid is."
+
+msgid "Arrows move it, Shift with arrows changes its size."
+msgstr "Pijltjes verplaatsen het, Shift met pijltjes verandert de grootte."
+
+msgid "Camera"
+msgstr "Camera"
+
+msgid "Choose the camera first."
+msgstr "Kies eerst de camera."
+
+msgid "Choose the file with your picture first."
+msgstr "Kies eerst het bestand met je afbeelding."
+
+msgid "Close the camera"
+msgstr "Camera uitschakelen"
+
+msgid "Copy one film"
+msgstr "Eén film kopiëren"
+
+msgid "Copy one film: for a phone, 9:16"
+msgstr "Eén film kopiëren: voor een telefoon, 9:16"
+
+msgid "Discord is not open now. Its window is recorded as soon as you open it."
+msgstr "Discord is nu niet open. Het venster wordt opgenomen zodra je het opent."
+
+msgid "Drag the friends to a corner. Pull a handle to change their size."
+msgstr "Sleep de vrienden naar een hoek. Trek aan een handvat om hun grootte te veranderen."
+
+msgid "For example your logo, as a PNG or JPG file."
+msgstr "Bijvoorbeeld je logo, als PNG- of JPG-bestand."
+
+msgid "For example your name. You can change it in the editor of every clip."
+msgstr "Bijvoorbeeld je naam. Je kunt die wijzigen in de editor van elke clip."
+
+msgid "For “Copy one film” in the menu of a clip."
+msgstr "Voor „Eén film kopiëren” in het menu van een clip."
+
+msgid "Friends on Discord"
+msgstr "Vrienden op Discord"
+
+msgid "In the corner"
+msgstr "In de hoek"
+
+msgid "It is being recorded now."
+msgstr "Wordt nu opgenomen."
+
+msgid "Layout"
+msgstr "Indeling"
+
+msgid "Left or right"
+msgstr "Links of rechts"
+
+msgid "Mirror image"
+msgstr "Spiegelbeeld"
+
+msgid "No camera is connected."
+msgstr "Er is geen camera aangesloten."
+
+msgid "One above the other"
+msgstr "Boven elkaar"
+
+msgid "One film with both screens"
+msgstr "Eén film van beide schermen"
+
+msgid "Over the clips"
+msgstr "Over de clips"
+
+msgid "Own picture"
+msgstr "Eigen afbeelding"
+
+msgid "Place in the picture"
+msgstr "Plaats in het beeld"
+
+msgid "Record friends"
+msgstr "Vrienden opnemen"
+
+msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
+msgstr "Neemt het venster van Discord op naast het spel. Werkt ook met PTB, Canary en Vesktop."
+
+msgid "Round corners"
+msgstr "Afgeronde hoeken"
+
+msgid "Search again"
+msgstr "Opnieuw zoeken"
+
+msgid "Shape"
+msgstr "Vorm"
+
+msgid "Show the camera"
+msgstr "Camera tonen"
+
+msgid "Side by side"
+msgstr "Naast elkaar"
+
+msgid "The Flatpak package has no access to cameras. The AppImage has."
+msgstr "Het Flatpak-pakket heeft geen toegang tot camera's. De AppImage wel."
+
+msgid "The camera cannot be opened. Another program may be using it."
+msgstr "De camera kan niet worden geopend. Mogelijk gebruikt een ander programma hem."
+
+msgid "The camera is not recorded"
+msgstr "De camera wordt niet opgenomen"
+
+msgid "The camera is not recorded: {why}. The game is."
+msgstr "De camera wordt niet opgenomen: {why}. Het spel wel."
+
+msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
+msgstr "Het bestand van een clip bevat alleen het gewone beeld. De rest wordt toegevoegd wanneer je hem afspeelt, kopieert of deelt, zodat je het nog steeds in de editor kunt verplaatsen of verbergen."
+
+msgid "The window of Discord is recorded next to the game."
+msgstr "Het venster van Discord wordt naast het spel opgenomen."
+
+msgid "Up or down"
+msgstr "Omhoog of omlaag"
+
+msgid "Which camera"
+msgstr "Welke camera"
+
+msgid "Your camera over new clips, recordings and screenshots. It is on only while something is recorded or its preview is open."
+msgstr "Je camera over nieuwe clips, opnamen en schermafbeeldingen. Hij staat alleen aan terwijl iets wordt opgenomen of de voorbeeldweergave open is."
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "another program is using the camera"
+msgstr "de camera wordt gebruikt door een ander programma"
+
+msgid "the camera does not work"
+msgstr "de camera werkt niet"
+
+msgid "the camera is not connected"
+msgstr "de camera is niet aangesloten"
+
+msgid "{camera} (not connected)"
+msgstr "{camera} (niet aangesloten)"
+
+msgid "Free shape"
+msgstr "Vrije vorm"
+
+msgid "Wide"
+msgstr "Breed"
+
+msgid "Classic"
+msgstr "Klassiek"
+
+msgid "Drag the corners"
+msgstr "Sleep de hoeken"
+
+msgid "Width"
+msgstr "Breedte"
+
+msgid "Height"
+msgstr "Hoogte"
+
+msgid "Vertical position"
+msgstr "Verticale positie"
+
+msgid "Part cut out"
+msgstr "Weggeknipt deel"
+
+msgid "Part of the clip"
+msgstr "Deel van de clip"
+
+msgid "Start of the cut"
+msgstr "Begin van de knip"
+
+msgid "End of the cut"
+msgstr "Einde van de knip"
+
+msgid "Split"
+msgstr "Splitsen"
+
+msgid "S key"
+msgstr "S-toets"
+
+msgid "Cut out"
+msgstr "Knippen"
+
+msgid "Bring back"
+msgstr "Terugzetten"
+
+msgid "Save this frame as a screenshot, Shift+S"
+msgstr "Dit beeld opslaan als schermafbeelding, Shift+S"
+
+msgid "At least half a second of the clip has to stay."
+msgstr "Er moet minstens een halve seconde van de clip overblijven."
+
+msgid "As in the clip"
+msgstr "Zoals in de clip"
+
+msgid "Preparing the file. You can drag it in a moment."
+msgstr "Het bestand wordt voorbereid. Je kunt het zo slepen."
+
+msgid "The file is ready to be dragged."
+msgstr "Het bestand is klaar om te slepen."
+
+msgid "Videos and exported clips"
+msgstr "Video's en geëxporteerde clips"
+
+msgid "Exported clips"
+msgstr "Geëxporteerde clips"
+
+msgid "Exported: {name}"
+msgstr "Geëxporteerd: {name}"
+
+msgid "Not exported: {why}"
+msgstr "Niet geëxporteerd: {why}"
+
+msgid "The file is damaged."
+msgstr "Het bestand is beschadigd."
+
+msgid "The file was made by a newer version of MedalCraft."
+msgstr "Het bestand is gemaakt door een nieuwere versie van MedalCraft."
+
+msgid "The file was changed by another program."
+msgstr "Het bestand is door een ander programma gewijzigd."
+
+msgid "Game events"
+msgstr "Gebeurtenissen in het spel"
+
+msgid "These games can say what you did. Clips get names like “3 kills on Mirage” and markers on the timeline. Nothing leaves this computer."
+msgstr "Deze spellen kunnen vertellen wat je hebt gedaan. Clips krijgen namen als „3 kills on Mirage” en markeringen op de tijdlijn. Er verlaat niets deze computer."
+
+msgid "Save a clip by itself after:"
+msgstr "Clip zelf opslaan na:"
+
+msgid "Ace"
+msgstr "Ace"
+
+msgid "5 kills"
+msgstr "5 kills"
+
+msgid "4+ kills"
+msgstr "4+ kills"
+
+msgid "3+ kills"
+msgstr "3+ kills"
+
+msgid "Win"
+msgstr "Overwinning"
+
+msgid "Goal"
+msgstr "Doelpunt"
+
+msgctxt "in football"
+msgid "Save"
+msgstr "Redding"
+
+msgid "Full combo"
+msgstr "Volledige combo"
+
+msgid "Finished map"
+msgstr "Map afgerond"
+
+msgid "Kill"
+msgstr "Kill"
+
+msgid "Death"
+msgstr "Dood"
+
+msgid "End of the round"
+msgstr "Einde van de ronde"
+
+msgid "End of the match"
+msgstr "Einde van de wedstrijd"
+
+msgid "Puts a small settings file in the folder of the game."
+msgstr "Zet een klein instellingenbestand in de map van het spel."
+
+msgid "Puts a small settings file in the folder of the game. Add -gamestateintegration to the launch options of Dota 2 in Steam."
+msgstr "Zet een klein instellingenbestand in de map van het spel. Voeg -gamestateintegration toe aan de startopties van Dota 2 in Steam."
+
+msgid "Works at once. In Teamfight Tactics only the end of a match."
+msgstr "Werkt meteen. In Teamfight Tactics alleen het einde van een wedstrijd."
+
+msgid "Needs the program tosu or gosumemory running next to the game."
+msgstr "Vereist dat het programma tosu of gosumemory naast het spel draait."
+
+msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
+msgstr "Zet PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in de map van het spel en start het spel opnieuw."
+
+msgid "Connected."
+msgstr "Verbonden."
+
+msgid "The game was not found in Steam."
+msgstr "Het spel is niet gevonden in Steam."
+
+msgid "The file in the folder of the game cannot be written."
+msgstr "Het bestand in de map van het spel kan niet worden geschreven."
+
+msgid "Works after the next start of the game."
+msgstr "Werkt na de volgende start van het spel."
+
+msgid "Works after the next start of the game with -gamestateintegration in the launch options in Steam."
+msgstr "Werkt na de volgende start van het spel met -gamestateintegration in de startopties in Steam."
+
+msgid "At most {n} clip a day is saved by itself, and none when little space is left."
+msgid_plural "At most {n} clips a day are saved by themselves, and none when little space is left."
+msgstr[0] "Hooguit {n} clip per dag wordt vanzelf opgeslagen, en geen als er weinig ruimte over is."
+msgstr[1] "Hooguit {n} clips per dag worden vanzelf opgeslagen, en geen als er weinig ruimte over is."
+
+msgid "Clips are not saved by themselves any more today. The limit is {why}."
+msgstr "Vandaag worden clips niet meer vanzelf opgeslagen. De limiet is {why}."
+
+msgid "A clip was not saved by itself, because little space is left."
+msgstr "Een clip is niet vanzelf opgeslagen, omdat er weinig ruimte over is."
+
+msgid "Go live?"
+msgstr "Live gaan?"
+
+msgid "You are live"
+msgstr "Je bent live"
+
+msgid "Go live"
+msgstr "Live gaan"
+
+msgid "End stream and quit"
+msgstr "Stream beëindigen en afsluiten"
+
+msgid "Live stream"
+msgstr "Livestream"
+
+msgid "Starts and ends the live stream."
+msgstr "Start en stopt de livestream."
+
+msgid "The stream key is saved in the keyring of the system."
+msgstr "De streamsleutel wordt opgeslagen in de sleutelhanger van het systeem."
+
+msgid "Paste the stream key from the page of the service."
+msgstr "Plak de streamsleutel van de pagina van de dienst."
+
+msgid "Stream key"
+msgstr "Streamsleutel"
+
+msgid "Save the stream key"
+msgstr "Streamsleutel opslaan"
+
+msgid "Change the key"
+msgstr "Sleutel wijzigen"
+
+msgid "Remove the key"
+msgstr "Sleutel verwijderen"
+
+msgid "Live streaming"
+msgstr "Live streamen"
+
+msgid "The recorded picture, sent live. Nothing is sent until you choose “Go live” in the recording menu."
+msgstr "Het opgenomen beeld, live verstuurd. Er wordt niets verstuurd totdat je „Live gaan” kiest in het opnamemenu."
+
+msgid "When the stream differs from the recording, also in bitrate, its picture is encoded a second time."
+msgstr "Wanneer de stream afwijkt van de opname, ook in bitrate, wordt het beeld een tweede keer gecodeerd."
+
+msgid "Your internet connection has to send this much to every service."
+msgstr "Je internetverbinding moet dit voor elke dienst verzenden."
+
+msgid "Sound of the stream"
+msgstr "Geluid van de stream"
+
+msgid "The clips keep all of their sound. This can be changed during a stream."
+msgstr "De clips behouden al hun geluid. Dit kan tijdens een stream worden gewijzigd."
+
+msgid "Live"
+msgstr "Live"
+
+msgid "End stream"
+msgstr "Stream beëindigen"
+
+msgid "Set up a live stream"
+msgstr "Een livestream instellen"
+
+msgid "Own server"
+msgstr "Eigen server"
+
+msgid "The stream key is missing."
+msgstr "De streamsleutel ontbreekt."
+
+msgid "No service is chosen for the stream."
+msgstr "Er is geen dienst gekozen voor de stream."
+
+msgid "This is not a stream key. Copy only the key, without an address."
+msgstr "Dit is geen streamsleutel. Kopieer alleen de sleutel, zonder adres."
+
+msgid "The address must not have a password in it, because the settings are a plain file."
+msgstr "Het adres mag geen wachtwoord bevatten, omdat de instellingen een gewoon bestand zijn."
+
+msgid "The address must not have a key in it. Paste the key in its own field."
+msgstr "Het adres mag geen sleutel bevatten. Plak de sleutel in het eigen veld."
+
+msgid "This is not an address of a server. Example: rtmp://192.168.1.10/live."
+msgstr "Dit is geen serveradres. Voorbeeld: rtmp://192.168.1.10/live."
+
+msgid "The server was not found."
+msgstr "De server is niet gevonden."
+
+msgid "The server does not answer."
+msgstr "De server reageert niet."
+
+msgid "The server refused the connection."
+msgstr "De server heeft de verbinding geweigerd."
+
+msgid "The server closed the connection. The stream key may be wrong."
+msgstr "De server heeft de verbinding gesloten. De streamsleutel is mogelijk onjuist."
+
+msgid "This server does not take streams."
+msgstr "Deze server accepteert geen streams."
+
+msgid "The connection is not safe: the certificate of the server is not trusted."
+msgstr "De verbinding is niet veilig: het certificaat van de server is niet vertrouwd."
+
+msgid "The server refused the stream."
+msgstr "De server heeft de stream geweigerd."
+
+msgid "The server refused the stream: {why}"
+msgstr "De server heeft de stream geweigerd: {why}"
+
+msgid "Sound of the computer"
+msgstr "Geluid van de computer"
+
+msgid "Nothing is recorded with sound, so the stream has none either."
+msgstr "Er wordt niets met geluid opgenomen, dus de stream heeft ook geen geluid."
+
+msgid "All programs are recorded in one track, so music and browsers cannot be left out. You can separate them in Settings → Audio."
+msgstr "Alle programma's worden op één spoor opgenomen, dus muziek en browsers kunnen niet worden weggelaten. Je kunt ze scheiden in Instellingen → Audio."
+
+msgid "{service} takes at most {most}."
+msgstr "{service} accepteert hooguit {most}."
+
+msgid "{n} dropped frame"
+msgid_plural "{n} dropped frames"
+msgstr[0] "{n} overgeslagen frame"
+msgstr[1] "{n} overgeslagen frames"
+
+msgid "On air"
+msgstr "On air"
+
+msgid "Next try in {seconds} s."
+msgstr "Volgende poging over {seconds} s."
+
+msgid "Waiting for a picture"
+msgstr "Wachten op beeld"
+
+msgid "Connecting…"
+msgstr "Verbinden…"
+
+msgid "Waiting for a picture. Nothing is shown to anybody now."
+msgstr "Wachten op beeld. Op dit moment ziet niemand iets."
+
+msgid "Only the game window is shown. The stream ends when there is no game for 10 minutes."
+msgstr "Alleen het venster van het spel wordt getoond. De stream eindigt wanneer er 10 minuten geen spel is."
+
+msgid "Everything in the chosen part of the screen is shown, notifications too."
+msgstr "Alles in het gekozen deel van het scherm wordt getoond, ook meldingen."
+
+msgid "The whole screen is shown, with everything on it, notifications and messages too."
+msgstr "Het hele scherm wordt getoond, met alles erop, ook meldingen en berichten."
+
+msgid "Your stream goes to: {services}."
+msgstr "Je stream gaat naar: {services}."
+
+msgid "The stream ends together with the program."
+msgstr "De stream eindigt samen met het programma."
+
+msgid "The stream has not started: {why}"
+msgstr "De stream is niet gestart: {why}"
+
+msgid "Open MedalCraft and choose “Go live” in the recording menu. The shortcut works from the second time on."
+msgstr "Open MedalCraft en kies „Live gaan” in het opnamemenu. De sneltoets werkt vanaf de tweede keer."
+
+msgid "You are live: {services}"
+msgstr "Je bent live: {services}"
+
+msgid "The stream has ended."
+msgstr "De stream is beëindigd."
+
+msgid "The stream has ended, because there was no game for 10 minutes."
+msgstr "De stream is beëindigd, omdat er 10 minuten geen spel was."
+
+msgid "{service} does not get the stream: {why}"
+msgstr "{service} krijgt de stream niet: {why}"
+
+msgid "{service} gets the stream again"
+msgstr "{service} krijgt de stream weer"
+
+msgid "The keyring of the system does not work, so there is no place for the key."
+msgstr "De sleutelhanger van het systeem werkt niet, dus er is geen plek voor de sleutel."
+
+msgid "The stream has not started"
+msgstr "De stream is niet gestart"
+
+msgid "Confirm it in MedalCraft the first time"
+msgstr "Bevestig het de eerste keer in MedalCraft"
+
+msgid "The stream has ended"
+msgstr "De stream is beëindigd"
+
+msgid "{service} does not get the stream"
+msgstr "{service} krijgt de stream niet"
+
+msgid "The shortcut for the live stream does not work: {why}"
+msgstr "De sneltoets voor de livestream werkt niet: {why}"
+
+msgid "Live streaming to Twitch, YouTube, Kick or your own server, several at once, while clips keep working."
+msgstr "Livestreamen naar Twitch, YouTube, Kick of je eigen server, ook meerdere tegelijk, terwijl clips blijven werken."
+
+msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
+msgstr "Je camera over clips, opnamen en schermafbeeldingen. Je kunt hem na het opnemen nog verplaatsen."
+
+msgid "\"Record friends\": Discord next to the game with one click."
+msgstr "„Vrienden opnemen”: Discord naast het spel met één klik."
+
+msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
+msgstr "Eén film van beide schermen: in de hoek, naast elkaar, boven elkaar of 9:16."
+
+msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Clips genoemd naar wat er gebeurde in Counter-Strike 2, Dota 2, League of Legends, Rocket League en osu!"
+
+msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
+msgstr "Markeringen voor kills, doden en doelpunten, en clips die vanzelf worden opgeslagen na de gebeurtenissen die je kiest."
+
+msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
+msgstr "Knip delen uit het midden van een clip en zet ze op elk moment terug (S en Delete)."
+
+msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
+msgstr "Sleep clips rechtstreeks uit MedalCraft naar een chat, een browser of een map."
+
+msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
+msgstr "Exporteer clips met hun bewerkingen, markeringen en albums naar één bestand en importeer ze op een andere computer."
+
+msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
+msgstr "Bijsnijden naar 16:9, 4:3 of elke vorm, en opslaan in een lagere resolutie of framerate."
+
+msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
+msgstr "Clips tot 60 minuten. Wat niet in het geheugen past, wacht op de schijf."
+
+msgid "Up to 540 frames per second, when your graphics card is fast enough."
+msgstr "Tot 540 beelden per seconde, als je videokaart snel genoeg is."
+
+msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
+msgstr "Vloeiende beweging, en de juiste kleuren in clips en schermafbeeldingen van HDR-schermen."
+
+msgid "Shortened clips save much faster and keep their original quality."
+msgstr "Ingekorte clips worden veel sneller opgeslagen en behouden hun oorspronkelijke kwaliteit."
+
+msgid "Saving a frame in the editor is now Shift+S."
+msgstr "Een beeld opslaan in de editor is nu Shift+S."

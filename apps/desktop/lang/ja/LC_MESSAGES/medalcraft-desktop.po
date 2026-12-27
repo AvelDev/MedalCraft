@@ -1783,9 +1783,6 @@ msgstr "直前の {time}は、録画中にメモリを約 {size} 使います。
 msgid "That is a lot for this computer: a game may need this memory."
 msgstr "このコンピューターには多めです。ゲームがこのメモリを必要とするかもしれません。"
 
-msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
-msgstr "このコンピューターのメモリでは足りません。この画質では最長 {time}です。それより長い場合は長時間録画を使ってください。"
-
 msgid "More does not fit in the limit from the settings file."
 msgstr "これ以上は設定ファイルの上限に収まりません。"
 
@@ -2684,3 +2681,593 @@ msgstr "カスタム…"
 
 msgid "Signed out."
 msgstr "サインアウトしました。"
+
+msgid "This computer has too little memory and disk space for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "このコンピューターには、それに十分なメモリとディスク容量がありません。この画質では{time}まで録画できます。それ以上は長時間録画を使ってください。"
+
+msgid "The last {time} take about {size} of memory and {disk} on the disk while recording."
+msgstr "直近の{time}を録画中、メモリを約{size}、ディスクを{disk}使用します。"
+
+msgid "More does not fit on the disk."
+msgstr "ディスクに入りきりません。"
+
+msgid "This encoder makes up to {most} pictures in a second at this size."
+msgstr "このエンコーダーは、このサイズで1秒あたり最大{most}フレームを作成します。"
+
+msgid "It takes about {percent}% of the processor."
+msgstr "プロセッサーの約{percent}%を使用します。"
+
+msgid "Smooth motion"
+msgstr "滑らかな動き"
+
+msgid "Mixes several pictures into each one. The monitor needs at least twice as many Hz."
+msgstr "複数のフレームを1つにまとめます。モニターは少なくとも2倍のHzが必要です。"
+
+msgctxt "blur"
+msgid "Light"
+msgstr "軽め"
+
+msgctxt "blur"
+msgid "Strong"
+msgstr "強め"
+
+msgid "Keep HDR"
+msgstr "HDRを維持"
+
+msgid "For screens and players with HDR. Elsewhere the colours are pale. When off, clips look right everywhere."
+msgstr "HDR対応のスクリーンやプレーヤー向けです。それ以外では色がくすんで見えます。オフにすると、クリップはどこでも正しく表示されます。"
+
+msgid "Mono microphone"
+msgstr "モノラルマイク"
+
+msgid "The same sound on both sides, for a voice heard only on one."
+msgstr "両側に同じ音を流します。片側からしか聞こえない声向けです。"
+
+msgid "Limit loud moments"
+msgstr "大きな音を抑える"
+
+msgid "The mixed sound does not crackle when everything is loud at once."
+msgstr "すべてが同時に大きくても、ミックスされた音がひずみません。"
+
+msgid "Arrows move it, Shift with arrows changes its size."
+msgstr "矢印キーで移動、Shift+矢印キーでサイズを変更します。"
+
+msgid "Camera"
+msgstr "カメラ"
+
+msgid "Choose the camera first."
+msgstr "先にカメラを選んでください。"
+
+msgid "Choose the file with your picture first."
+msgstr "先に、画像のファイルを選んでください。"
+
+msgid "Close the camera"
+msgstr "カメラを閉じる"
+
+msgid "Copy one film"
+msgstr "1つの動画をコピー"
+
+msgid "Copy one film: for a phone, 9:16"
+msgstr "1つの動画をコピー: スマホ用、9:16"
+
+msgid "Discord is not open now. Its window is recorded as soon as you open it."
+msgstr "Discordは現在開いていません。開くと、そのウィンドウが録画されます。"
+
+msgid "Drag the friends to a corner. Pull a handle to change their size."
+msgstr "友達をいずれかの角にドラッグします。ハンドルをドラッグするとサイズを変更できます。"
+
+msgid "For example your logo, as a PNG or JPG file."
+msgstr "例: ロゴ（PNGまたはJPGファイル）"
+
+msgid "For example your name. You can change it in the editor of every clip."
+msgstr "例: ニックネーム。各クリップのエディターで変更できます。"
+
+msgid "For “Copy one film” in the menu of a clip."
+msgstr "クリップのメニューにある「1つの動画をコピー」用です。"
+
+msgid "Friends on Discord"
+msgstr "Discordの友達"
+
+msgid "In the corner"
+msgstr "角に配置"
+
+msgid "It is being recorded now."
+msgstr "今録画中です。"
+
+msgid "Layout"
+msgstr "レイアウト"
+
+msgid "Left or right"
+msgstr "左右"
+
+msgid "Mirror image"
+msgstr "鏡像"
+
+msgid "No camera is connected."
+msgstr "カメラが接続されていません。"
+
+msgid "One above the other"
+msgstr "上下に配置"
+
+msgid "One film with both screens"
+msgstr "両方の画面を1つの動画に"
+
+msgid "Over the clips"
+msgstr "クリップの上に重ねる"
+
+msgid "Own picture"
+msgstr "独自の画像"
+
+msgid "Place in the picture"
+msgstr "画像内の位置"
+
+msgid "Record friends"
+msgstr "友達を録画"
+
+msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
+msgstr "ゲームの隣にDiscordのウィンドウを録画します。PTB、Canary、Vesktopでも動作します。"
+
+msgid "Round corners"
+msgstr "角の丸み"
+
+msgid "Search again"
+msgstr "再検索"
+
+msgid "Shape"
+msgstr "形状"
+
+msgid "Show the camera"
+msgstr "カメラを表示"
+
+msgid "Side by side"
+msgstr "左右に並べる"
+
+msgid "The Flatpak package has no access to cameras. The AppImage has."
+msgstr "Flatpakパッケージにはカメラへのアクセス権がありません。AppImageにはあります。"
+
+msgid "The camera cannot be opened. Another program may be using it."
+msgstr "カメラを開けません。別のプログラムが使用している可能性があります。"
+
+msgid "The camera is not recorded"
+msgstr "カメラは録画されません"
+
+msgid "The camera is not recorded: {why}. The game is."
+msgstr "カメラは録画されません: {why}。ゲームは録画されています。"
+
+msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
+msgstr "クリップのファイルには、ゲームの映像のみが保存されます。それ以外は再生、コピー、共有の際に追加されるため、エディターでまだ移動や非表示にできます。"
+
+msgid "The window of Discord is recorded next to the game."
+msgstr "Discordのウィンドウがゲームの隣に録画されます。"
+
+msgid "Up or down"
+msgstr "上下"
+
+msgid "Which camera"
+msgstr "どのカメラ"
+
+msgid "Your camera over new clips, recordings and screenshots. It is on only while something is recorded or its preview is open."
+msgstr "新しいクリップ、録画、スクリーンショットにカメラ映像を重ねます。録画中またはプレビューを開いているときだけオンになります。"
+
+msgid "Zoom"
+msgstr "ズーム"
+
+msgid "another program is using the camera"
+msgstr "別のプログラムがカメラを使用中です"
+
+msgid "the camera does not work"
+msgstr "カメラが動作しません"
+
+msgid "the camera is not connected"
+msgstr "カメラが接続されていません"
+
+msgid "{camera} (not connected)"
+msgstr "{camera}（未接続）"
+
+msgid "Free shape"
+msgstr "自由な形"
+
+msgid "Wide"
+msgstr "ワイド"
+
+msgid "Classic"
+msgstr "クラシック"
+
+msgid "Drag the corners"
+msgstr "角をドラッグ"
+
+msgid "Width"
+msgstr "幅"
+
+msgid "Height"
+msgstr "高さ"
+
+msgid "Vertical position"
+msgstr "縦の位置"
+
+msgid "Part cut out"
+msgstr "切り抜いた部分"
+
+msgid "Part of the clip"
+msgstr "クリップの一部"
+
+msgid "Start of the cut"
+msgstr "カット開始"
+
+msgid "End of the cut"
+msgstr "カット終了"
+
+msgid "Split"
+msgstr "分割"
+
+msgid "S key"
+msgstr "Sキー"
+
+msgid "Cut out"
+msgstr "切り取る"
+
+msgid "Bring back"
+msgstr "元に戻す"
+
+msgid "Save this frame as a screenshot, Shift+S"
+msgstr "このフレームをスクリーンショットとして保存、Shift+S"
+
+msgid "At least half a second of the clip has to stay."
+msgstr "クリップの少なくとも0.5秒は残す必要があります。"
+
+msgid "As in the clip"
+msgstr "クリップと同じ"
+
+msgid "Preparing the file. You can drag it in a moment."
+msgstr "ファイルを準備中です。まもなくドラッグできます。"
+
+msgid "The file is ready to be dragged."
+msgstr "ファイルをドラッグできます。"
+
+msgid "Videos and exported clips"
+msgstr "動画と書き出したクリップ"
+
+msgid "Exported clips"
+msgstr "書き出したクリップ"
+
+msgid "Exported: {name}"
+msgstr "書き出し済み: {name}"
+
+msgid "Not exported: {why}"
+msgstr "書き出されていません: {why}"
+
+msgid "The file is damaged."
+msgstr "ファイルが破損しています。"
+
+msgid "The file was made by a newer version of MedalCraft."
+msgstr "このファイルは、新しいバージョンのMedalCraftで作成されています。"
+
+msgid "The file was changed by another program."
+msgstr "このファイルは別のプログラムによって変更されました。"
+
+msgid "Game events"
+msgstr "ゲームのイベント"
+
+msgid "These games can say what you did. Clips get names like “3 kills on Mirage” and markers on the timeline. Nothing leaves this computer."
+msgstr "これらのゲームは、何をしたかを伝えられます。クリップには「Mirageで3キル」のような名前や、タイムライン上のマーカーが付きます。データはこのコンピューターの外に出ることはありません。"
+
+msgid "Save a clip by itself after:"
+msgstr "次の場合にクリップを自動保存:"
+
+msgid "Ace"
+msgstr "エース"
+
+msgid "5 kills"
+msgstr "5キル"
+
+msgid "4+ kills"
+msgstr "4キル以上"
+
+msgid "3+ kills"
+msgstr "3キル以上"
+
+msgid "Win"
+msgstr "勝利"
+
+msgid "Goal"
+msgstr "ゴール"
+
+msgctxt "in football"
+msgid "Save"
+msgstr "セーブ"
+
+msgid "Full combo"
+msgstr "フルコンボ"
+
+msgid "Finished map"
+msgstr "マップクリア"
+
+msgid "Kill"
+msgstr "キル"
+
+msgid "Death"
+msgstr "デス"
+
+msgid "End of the round"
+msgstr "ラウンド終了"
+
+msgid "End of the match"
+msgstr "試合終了"
+
+msgid "Puts a small settings file in the folder of the game."
+msgstr "ゲームのフォルダーに小さな設定ファイルを配置します。"
+
+msgid "Puts a small settings file in the folder of the game. Add -gamestateintegration to the launch options of Dota 2 in Steam."
+msgstr "ゲームのフォルダーに小さな設定ファイルを配置します。Steamで Dota 2 の起動オプションに -gamestateintegration を追加してください。"
+
+msgid "Works at once. In Teamfight Tactics only the end of a match."
+msgstr "すぐに動作します。Teamfight Tacticsでは試合終了時のみ。"
+
+msgid "Needs the program tosu or gosumemory running next to the game."
+msgstr "ゲームの隣で tosu または gosumemory を実行する必要があります。"
+
+msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
+msgstr "ゲームのフォルダー内の TAGame\\Config\\DefaultStatsAPI.ini で PacketSendRate=10 を設定し、ゲームを再起動してください。"
+
+msgid "Connected."
+msgstr "接続しました。"
+
+msgid "The game was not found in Steam."
+msgstr "Steamでゲームが見つかりませんでした。"
+
+msgid "The file in the folder of the game cannot be written."
+msgstr "ゲームのフォルダー内のファイルに書き込めません。"
+
+msgid "Works after the next start of the game."
+msgstr "次回のゲーム起動後に動作します。"
+
+msgid "Works after the next start of the game with -gamestateintegration in the launch options in Steam."
+msgstr "Steamの起動オプションに -gamestateintegration を設定して次回ゲームを起動すると動作します。"
+
+msgid "At most {n} clip a day is saved by itself, and none when little space is left."
+msgid_plural "At most {n} clips a day are saved by themselves, and none when little space is left."
+msgstr[0] "1日に自動保存されるクリップは最大{n}本で、空き容量が少ないときは保存されません。"
+
+msgid "Clips are not saved by themselves any more today. The limit is {why}."
+msgstr "今日はクリップの自動保存を行いません。上限は{why}です。"
+
+msgid "A clip was not saved by itself, because little space is left."
+msgstr "空き容量が少ないため、クリップは自動保存されませんでした。"
+
+msgid "Go live?"
+msgstr "配信を開始しますか？"
+
+msgid "You are live"
+msgstr "配信中です"
+
+msgid "Go live"
+msgstr "配信を開始"
+
+msgid "End stream and quit"
+msgstr "配信を終了して終了"
+
+msgid "Live stream"
+msgstr "ライブ配信"
+
+msgid "Starts and ends the live stream."
+msgstr "ライブ配信を開始・終了します。"
+
+msgid "The stream key is saved in the keyring of the system."
+msgstr "配信キーはシステムのキーリングに保存されます。"
+
+msgid "Paste the stream key from the page of the service."
+msgstr "サービスのページからストリームキーを貼り付けてください。"
+
+msgid "Stream key"
+msgstr "ストリームキー"
+
+msgid "Save the stream key"
+msgstr "ストリームキーを保存"
+
+msgid "Change the key"
+msgstr "キーを変更"
+
+msgid "Remove the key"
+msgstr "キーを削除"
+
+msgid "Live streaming"
+msgstr "ライブ配信"
+
+msgid "The recorded picture, sent live. Nothing is sent until you choose “Go live” in the recording menu."
+msgstr "録画映像をライブで送信します。録画メニューで「配信を開始」を選ぶまで、何も送信されません。"
+
+msgid "When the stream differs from the recording, also in bitrate, its picture is encoded a second time."
+msgstr "配信が録画と異なる場合（ビットレートを含む）、映像は2回エンコードされます。"
+
+msgid "Your internet connection has to send this much to every service."
+msgstr "インターネット回線は、各サービスへこの量を送信できる必要があります。"
+
+msgid "Sound of the stream"
+msgstr "配信の音声"
+
+msgid "The clips keep all of their sound. This can be changed during a stream."
+msgstr "クリップには元の音声がすべて残ります。配信中に変更できます。"
+
+msgid "Live"
+msgstr "ライブ"
+
+msgid "End stream"
+msgstr "配信を終了"
+
+msgid "Set up a live stream"
+msgstr "ライブ配信を設定"
+
+msgid "Own server"
+msgstr "自分のサーバー"
+
+msgid "The stream key is missing."
+msgstr "ストリームキーがありません。"
+
+msgid "No service is chosen for the stream."
+msgstr "配信するサービスが選択されていません。"
+
+msgid "This is not a stream key. Copy only the key, without an address."
+msgstr "これはストリームキーではありません。アドレスを含まず、キーだけをコピーしてください。"
+
+msgid "The address must not have a password in it, because the settings are a plain file."
+msgstr "設定はただのファイルに保存されるため、アドレスにパスワードを含めないでください。"
+
+msgid "The address must not have a key in it. Paste the key in its own field."
+msgstr "アドレスにキーを含めないでください。キーは専用の欄に貼り付けてください。"
+
+msgid "This is not an address of a server. Example: rtmp://192.168.1.10/live."
+msgstr "サーバーのアドレスではありません。例: rtmp://192.168.1.10/live"
+
+msgid "The server was not found."
+msgstr "サーバーが見つかりませんでした。"
+
+msgid "The server does not answer."
+msgstr "サーバーが応答しません。"
+
+msgid "The server refused the connection."
+msgstr "サーバーが接続を拒否しました。"
+
+msgid "The server closed the connection. The stream key may be wrong."
+msgstr "サーバーが接続を閉じました。ストリームキーが間違っている可能性があります。"
+
+msgid "This server does not take streams."
+msgstr "このサーバーは配信を受け付けていません。"
+
+msgid "The connection is not safe: the certificate of the server is not trusted."
+msgstr "接続は安全ではありません: サーバーの証明書が信頼されていません。"
+
+msgid "The server refused the stream."
+msgstr "サーバーが配信を拒否しました。"
+
+msgid "The server refused the stream: {why}"
+msgstr "サーバーが配信を拒否しました: {why}"
+
+msgid "Sound of the computer"
+msgstr "コンピューターの音"
+
+msgid "Nothing is recorded with sound, so the stream has none either."
+msgstr "音声は録画されていないため、配信にも音声はありません。"
+
+msgid "All programs are recorded in one track, so music and browsers cannot be left out. You can separate them in Settings → Audio."
+msgstr "すべてのプログラムは1つのトラックに録音されるため、音楽やブラウザーを除外することはできません。設定 → オーディオで分けられます。"
+
+msgid "{service} takes at most {most}."
+msgstr "{service}は最大{most}まで受け付けます。"
+
+msgid "{n} dropped frame"
+msgid_plural "{n} dropped frames"
+msgstr[0] "{n}フレームがドロップされました"
+
+msgid "On air"
+msgstr "配信中"
+
+msgid "Next try in {seconds} s."
+msgstr "次の試行まで{seconds}秒。"
+
+msgid "Waiting for a picture"
+msgstr "映像を待っています"
+
+msgid "Connecting…"
+msgstr "接続中…"
+
+msgid "Waiting for a picture. Nothing is shown to anybody now."
+msgstr "映像を待っています。現在は誰にも表示されません。"
+
+msgid "Only the game window is shown. The stream ends when there is no game for 10 minutes."
+msgstr "ゲームのウィンドウのみ表示されます。10分間ゲームがない場合、配信は終了します。"
+
+msgid "Everything in the chosen part of the screen is shown, notifications too."
+msgstr "選択した画面の部分に表示されるすべてのものが、通知も含めて表示されます。"
+
+msgid "The whole screen is shown, with everything on it, notifications and messages too."
+msgstr "画面全体と、そこにあるすべてのもの（通知やメッセージを含む）が表示されます。"
+
+msgid "Your stream goes to: {services}."
+msgstr "配信先: {services}。"
+
+msgid "The stream ends together with the program."
+msgstr "配信はプログラムと同時に終了します。"
+
+msgid "The stream has not started: {why}"
+msgstr "配信を開始できませんでした: {why}"
+
+msgid "Open MedalCraft and choose “Go live” in the recording menu. The shortcut works from the second time on."
+msgstr "MedalCraftを開き、録画メニューで「配信を開始」を選んでください。ショートカットは2回目から使えます。"
+
+msgid "You are live: {services}"
+msgstr "配信中: {services}"
+
+msgid "The stream has ended."
+msgstr "配信が終了しました。"
+
+msgid "The stream has ended, because there was no game for 10 minutes."
+msgstr "10分間ゲームがなかったため、配信が終了しました。"
+
+msgid "{service} does not get the stream: {why}"
+msgstr "{service}は配信を受信できません: {why}"
+
+msgid "{service} gets the stream again"
+msgstr "{service}が再び配信を受信しています"
+
+msgid "The keyring of the system does not work, so there is no place for the key."
+msgstr "システムのキーリングが動作しないため、キーを保存する場所がありません。"
+
+msgid "The stream has not started"
+msgstr "配信を開始できませんでした"
+
+msgid "Confirm it in MedalCraft the first time"
+msgstr "初回はMedalCraftで確認してください"
+
+msgid "The stream has ended"
+msgstr "配信が終了しました"
+
+msgid "{service} does not get the stream"
+msgstr "{service}は配信を受信できません"
+
+msgid "The shortcut for the live stream does not work: {why}"
+msgstr "ライブ配信のショートカットが動作しません: {why}"
+
+msgid "Live streaming to Twitch, YouTube, Kick or your own server, several at once, while clips keep working."
+msgstr "Twitch、YouTube、Kick、自分のサーバーへのライブ配信（複数同時も可）。クリップの機能はそのまま使えます。"
+
+msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
+msgstr "クリップ、録画、スクリーンショットにカメラ映像を重ねます。録画後にも移動できます。"
+
+msgid "\"Record friends\": Discord next to the game with one click."
+msgstr "「友達を録画」: ワンクリックでゲームの隣にDiscordを録画。"
+
+msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
+msgstr "両方の画面を1つの動画に: 角、左右、上下、または9:16。"
+
+msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Counter-Strike 2、Dota 2、League of Legends、Rocket League、osu!での出来事にちなんだ名前のクリップ。"
+
+msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
+msgstr "キル、デス、ゴールのマーカーと、選んだイベント後に自動保存されるクリップ。"
+
+msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
+msgstr "クリップの途中の部分を切り取り、いつでも元に戻せます（SとDelete）。"
+
+msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
+msgstr "MedalCraftからチャット、ブラウザー、フォルダーへ直接クリップをドラッグできます。"
+
+msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
+msgstr "編集内容、マーカー、アルバムを含めてクリップを1つのファイルに書き出し、別のコンピューターで読み込めます。"
+
+msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
+msgstr "16:9、4:3、任意の形に切り抜き、低い解像度またはフレームレートで保存できます。"
+
+msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
+msgstr "最長60分のクリップ。メモリに収まらない分はディスクに保存されます。"
+
+msgid "Up to 540 frames per second, when your graphics card is fast enough."
+msgstr "グラフィックカードが十分に速ければ、最大540fpsまで。"
+
+msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
+msgstr "滑らかな動きと、HDR画面のクリップやスクリーンショットでの正しい色。"
+
+msgid "Shortened clips save much faster and keep their original quality."
+msgstr "短くしたクリップは保存がずっと速く、元の画質を保ちます。"
+
+msgid "Saving a frame in the editor is now Shift+S."
+msgstr "エディターでのフレーム保存は、今はShift+Sです。"

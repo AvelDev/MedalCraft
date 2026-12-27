@@ -1783,9 +1783,6 @@ msgstr "녹화하는 동안 마지막 {time} 분량이 메모리를 약 {size} �
 msgid "That is a lot for this computer: a game may need this memory."
 msgstr "이 컴퓨터에는 많은 양입니다. 게임에 이 메모리가 필요할 수 있습니다."
 
-msgid "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
-msgstr "이 컴퓨터는 메모리가 부족합니다. 이 화질에서는 최대 {time}까지 보관할 수 있습니다. 더 길게 남기려면 긴 녹화를 사용하세요."
-
 msgid "More does not fit in the limit from the settings file."
 msgstr "그 이상은 설정 파일의 한도를 넘습니다."
 
@@ -2684,3 +2681,593 @@ msgstr "사용자 지정…"
 
 msgid "Signed out."
 msgstr "로그아웃했습니다."
+
+msgid "This computer has too little memory and disk space for that. With this quality of the picture, up to {time} fits. For more, use a long recording."
+msgstr "이 컴퓨터는 그 작업에 메모리와 디스크 공간이 부족합니다. 이 화질에서는 최대 {time}까지 녹화할 수 있습니다. 더 길게 하려면 긴 녹화를 사용하세요."
+
+msgid "The last {time} take about {size} of memory and {disk} on the disk while recording."
+msgstr "녹화 중 최근 {time} 분량은 메모리 약 {size}, 디스크 {disk} 사용량입니다."
+
+msgid "More does not fit on the disk."
+msgstr "디스크에 더 이상 들어가지 않습니다."
+
+msgid "This encoder makes up to {most} pictures in a second at this size."
+msgstr "이 인코더는 이 크기에서 1초에 최대 {most}장의 화면을 만듭니다."
+
+msgid "It takes about {percent}% of the processor."
+msgstr "프로세서의 약 {percent}%를 사용합니다."
+
+msgid "Smooth motion"
+msgstr "부드러운 움직임"
+
+msgid "Mixes several pictures into each one. The monitor needs at least twice as many Hz."
+msgstr "여러 프레임을 하나로 합칩니다. 모니터는 최소 두 배의 Hz가 필요합니다."
+
+msgctxt "blur"
+msgid "Light"
+msgstr "약하게"
+
+msgctxt "blur"
+msgid "Strong"
+msgstr "강하게"
+
+msgid "Keep HDR"
+msgstr "HDR 유지"
+
+msgid "For screens and players with HDR. Elsewhere the colours are pale. When off, clips look right everywhere."
+msgstr "HDR 화면과 플레이어용입니다. 그 밖에서는 색이 흐리게 보입니다. 끄면 클립이 어디서나 올바르게 보입니다."
+
+msgid "Mono microphone"
+msgstr "모노 마이크"
+
+msgid "The same sound on both sides, for a voice heard only on one."
+msgstr "양쪽에 같은 소리를 냅니다. 한쪽에서만 들리는 목소리에 적합합니다."
+
+msgid "Limit loud moments"
+msgstr "큰 소리 제한"
+
+msgid "The mixed sound does not crackle when everything is loud at once."
+msgstr "모든 소리가 동시에 커도 섞인 소리가 지직거리지 않습니다."
+
+msgid "Arrows move it, Shift with arrows changes its size."
+msgstr "화살표로 이동하고, Shift와 화살표로 크기를 바꿉니다."
+
+msgid "Camera"
+msgstr "카메라"
+
+msgid "Choose the camera first."
+msgstr "먼저 카메라를 선택하세요."
+
+msgid "Choose the file with your picture first."
+msgstr "먼저 내 이미지 파일을 선택하세요."
+
+msgid "Close the camera"
+msgstr "카메라 끄기"
+
+msgid "Copy one film"
+msgstr "동영상 하나 복사"
+
+msgid "Copy one film: for a phone, 9:16"
+msgstr "동영상 하나 복사: 휴대폰용, 9:16"
+
+msgid "Discord is not open now. Its window is recorded as soon as you open it."
+msgstr "Discord가 지금 열려 있지 않습니다. 여는 순간 그 창이 녹화됩니다."
+
+msgid "Drag the friends to a corner. Pull a handle to change their size."
+msgstr "친구들을 모서리로 끌어 옮기세요. 손잡이를 당기면 크기가 바뀝니다."
+
+msgid "For example your logo, as a PNG or JPG file."
+msgstr "예: 로고(PNG 또는 JPG 파일)"
+
+msgid "For example your name. You can change it in the editor of every clip."
+msgstr "예: 닉네임. 각 클립의 편집기에서 바꿀 수 있습니다."
+
+msgid "For “Copy one film” in the menu of a clip."
+msgstr "클립 메뉴의 “동영상 하나 복사”용입니다."
+
+msgid "Friends on Discord"
+msgstr "Discord 친구"
+
+msgid "In the corner"
+msgstr "모서리에"
+
+msgid "It is being recorded now."
+msgstr "지금 녹화되고 있습니다."
+
+msgid "Layout"
+msgstr "레이아웃"
+
+msgid "Left or right"
+msgstr "왼쪽 또는 오른쪽"
+
+msgid "Mirror image"
+msgstr "좌우 반전"
+
+msgid "No camera is connected."
+msgstr "연결된 카메라가 없습니다."
+
+msgid "One above the other"
+msgstr "위아래로"
+
+msgid "One film with both screens"
+msgstr "두 화면을 담은 영상 하나"
+
+msgid "Over the clips"
+msgstr "클립 위에"
+
+msgid "Own picture"
+msgstr "내 이미지"
+
+msgid "Place in the picture"
+msgstr "화면 속 위치"
+
+msgid "Record friends"
+msgstr "친구 녹화"
+
+msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
+msgstr "게임 옆에 Discord 창을 녹화합니다. PTB, Canary, Vesktop에서도 작동합니다."
+
+msgid "Round corners"
+msgstr "모서리 둥글게"
+
+msgid "Search again"
+msgstr "다시 검색"
+
+msgid "Shape"
+msgstr "모양"
+
+msgid "Show the camera"
+msgstr "카메라 표시"
+
+msgid "Side by side"
+msgstr "나란히"
+
+msgid "The Flatpak package has no access to cameras. The AppImage has."
+msgstr "Flatpak 패키지는 카메라에 접근할 수 없습니다. AppImage는 접근할 수 있습니다."
+
+msgid "The camera cannot be opened. Another program may be using it."
+msgstr "카메라를 열 수 없습니다. 다른 프로그램이 사용 중일 수 있습니다."
+
+msgid "The camera is not recorded"
+msgstr "카메라는 녹화되지 않습니다"
+
+msgid "The camera is not recorded: {why}. The game is."
+msgstr "카메라는 녹화되지 않습니다: {why}. 게임은 녹화됩니다."
+
+msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
+msgstr "클립 파일에는 게임 화면만 저장됩니다. 나머지는 재생, 복사 또는 공유할 때 추가되므로, 편집기에서 여전히 옮기거나 숨길 수 있습니다."
+
+msgid "The window of Discord is recorded next to the game."
+msgstr "Discord 창이 게임 옆에 녹화됩니다."
+
+msgid "Up or down"
+msgstr "위 또는 아래"
+
+msgid "Which camera"
+msgstr "어느 카메라"
+
+msgid "Your camera over new clips, recordings and screenshots. It is on only while something is recorded or its preview is open."
+msgstr "새 클립, 녹화, 스크린샷에 카메라 화면을 겹칩니다. 녹화 중이거나 미리보기가 열려 있을 때만 켜집니다."
+
+msgid "Zoom"
+msgstr "확대/축소"
+
+msgid "another program is using the camera"
+msgstr "다른 프로그램이 카메라를 사용 중입니다"
+
+msgid "the camera does not work"
+msgstr "카메라가 작동하지 않습니다"
+
+msgid "the camera is not connected"
+msgstr "카메라가 연결되어 있지 않습니다"
+
+msgid "{camera} (not connected)"
+msgstr "{camera} (연결되지 않음)"
+
+msgid "Free shape"
+msgstr "자유 모양"
+
+msgid "Wide"
+msgstr "와이드"
+
+msgid "Classic"
+msgstr "클래식"
+
+msgid "Drag the corners"
+msgstr "모서리 끌기"
+
+msgid "Width"
+msgstr "너비"
+
+msgid "Height"
+msgstr "높이"
+
+msgid "Vertical position"
+msgstr "세로 위치"
+
+msgid "Part cut out"
+msgstr "잘라낸 부분"
+
+msgid "Part of the clip"
+msgstr "클립의 일부"
+
+msgid "Start of the cut"
+msgstr "잘라내기 시작"
+
+msgid "End of the cut"
+msgstr "잘라내기 끝"
+
+msgid "Split"
+msgstr "나누기"
+
+msgid "S key"
+msgstr "S 키"
+
+msgid "Cut out"
+msgstr "잘라내기"
+
+msgid "Bring back"
+msgstr "되돌리기"
+
+msgid "Save this frame as a screenshot, Shift+S"
+msgstr "이 프레임을 스크린샷으로 저장, Shift+S"
+
+msgid "At least half a second of the clip has to stay."
+msgstr "클립에서 최소 0.5초는 남아야 합니다."
+
+msgid "As in the clip"
+msgstr "클립과 같이"
+
+msgid "Preparing the file. You can drag it in a moment."
+msgstr "파일을 준비하고 있습니다. 곧 끌어다 놓을 수 있습니다."
+
+msgid "The file is ready to be dragged."
+msgstr "파일을 끌어다 놓을 준비가 되었습니다."
+
+msgid "Videos and exported clips"
+msgstr "동영상 및 내보낸 클립"
+
+msgid "Exported clips"
+msgstr "내보낸 클립"
+
+msgid "Exported: {name}"
+msgstr "내보냄: {name}"
+
+msgid "Not exported: {why}"
+msgstr "내보내지 않음: {why}"
+
+msgid "The file is damaged."
+msgstr "파일이 손상되었습니다."
+
+msgid "The file was made by a newer version of MedalCraft."
+msgstr "이 파일은 더 새로운 버전의 MedalCraft로 만들어졌습니다."
+
+msgid "The file was changed by another program."
+msgstr "이 파일은 다른 프로그램에서 변경되었습니다."
+
+msgid "Game events"
+msgstr "게임 이벤트"
+
+msgid "These games can say what you did. Clips get names like “3 kills on Mirage” and markers on the timeline. Nothing leaves this computer."
+msgstr "이 게임들은 무엇을 했는지 알려 줄 수 있습니다. 클립에는 “Mirage에서 3킬” 같은 이름이 붙고, 타임라인에 마커가 표시됩니다. 이 컴퓨터 밖으로 아무것도 나가지 않습니다."
+
+msgid "Save a clip by itself after:"
+msgstr "다음 이벤트 후 클립을 자동 저장:"
+
+msgid "Ace"
+msgstr "에이스"
+
+msgid "5 kills"
+msgstr "5킬"
+
+msgid "4+ kills"
+msgstr "4킬 이상"
+
+msgid "3+ kills"
+msgstr "3킬 이상"
+
+msgid "Win"
+msgstr "승리"
+
+msgid "Goal"
+msgstr "골"
+
+msgctxt "in football"
+msgid "Save"
+msgstr "세이브"
+
+msgid "Full combo"
+msgstr "풀 콤보"
+
+msgid "Finished map"
+msgstr "맵 완료"
+
+msgid "Kill"
+msgstr "킬"
+
+msgid "Death"
+msgstr "데스"
+
+msgid "End of the round"
+msgstr "라운드 종료"
+
+msgid "End of the match"
+msgstr "경기 종료"
+
+msgid "Puts a small settings file in the folder of the game."
+msgstr "게임 폴더에 작은 설정 파일을 넣습니다."
+
+msgid "Puts a small settings file in the folder of the game. Add -gamestateintegration to the launch options of Dota 2 in Steam."
+msgstr "게임 폴더에 작은 설정 파일을 넣습니다. Steam에서 Dota 2의 실행 옵션에 -gamestateintegration을 추가하세요."
+
+msgid "Works at once. In Teamfight Tactics only the end of a match."
+msgstr "바로 작동합니다. Teamfight Tactics에서는 경기가 끝날 때만 작동합니다."
+
+msgid "Needs the program tosu or gosumemory running next to the game."
+msgstr "게임 옆에서 tosu 또는 gosumemory 프로그램이 실행 중이어야 합니다."
+
+msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
+msgstr "게임 폴더의 TAGame\\Config\\DefaultStatsAPI.ini에 PacketSendRate=10을 설정한 뒤, 게임을 다시 시작하세요."
+
+msgid "Connected."
+msgstr "연결되었습니다."
+
+msgid "The game was not found in Steam."
+msgstr "Steam에서 게임을 찾을 수 없습니다."
+
+msgid "The file in the folder of the game cannot be written."
+msgstr "게임 폴더의 파일에 쓸 수 없습니다."
+
+msgid "Works after the next start of the game."
+msgstr "게임을 다음에 시작한 뒤 작동합니다."
+
+msgid "Works after the next start of the game with -gamestateintegration in the launch options in Steam."
+msgstr "Steam 실행 옵션에 -gamestateintegration을 넣고 게임을 다음에 시작하면 작동합니다."
+
+msgid "At most {n} clip a day is saved by itself, and none when little space is left."
+msgid_plural "At most {n} clips a day are saved by themselves, and none when little space is left."
+msgstr[0] "하루에 자동 저장되는 클립은 최대 {n}개이며, 남은 공간이 적으면 저장되지 않습니다."
+
+msgid "Clips are not saved by themselves any more today. The limit is {why}."
+msgstr "오늘은 클립이 더 이상 자동으로 저장되지 않습니다. 한도는 {why}입니다."
+
+msgid "A clip was not saved by itself, because little space is left."
+msgstr "남은 공간이 적어서 클립이 자동으로 저장되지 않았습니다."
+
+msgid "Go live?"
+msgstr "라이브 방송을 시작할까요?"
+
+msgid "You are live"
+msgstr "방송 중입니다"
+
+msgid "Go live"
+msgstr "방송 시작"
+
+msgid "End stream and quit"
+msgstr "방송을 끝내고 종료"
+
+msgid "Live stream"
+msgstr "라이브 방송"
+
+msgid "Starts and ends the live stream."
+msgstr "라이브 방송을 시작하고 끝냅니다."
+
+msgid "The stream key is saved in the keyring of the system."
+msgstr "방송 키는 시스템의 키링에 저장됩니다."
+
+msgid "Paste the stream key from the page of the service."
+msgstr "서비스 페이지에서 방송 키를 붙여 넣으세요."
+
+msgid "Stream key"
+msgstr "방송 키"
+
+msgid "Save the stream key"
+msgstr "방송 키 저장"
+
+msgid "Change the key"
+msgstr "키 변경"
+
+msgid "Remove the key"
+msgstr "키 삭제"
+
+msgid "Live streaming"
+msgstr "라이브 스트리밍"
+
+msgid "The recorded picture, sent live. Nothing is sent until you choose “Go live” in the recording menu."
+msgstr "녹화 화면을 실시간으로 보냅니다. 녹화 메뉴에서 “방송 시작”을 선택하기 전까지는 아무것도 보내지 않습니다."
+
+msgid "When the stream differs from the recording, also in bitrate, its picture is encoded a second time."
+msgstr "방송이 녹화와 다르면(비트레이트 포함) 화면을 한 번 더 인코딩합니다."
+
+msgid "Your internet connection has to send this much to every service."
+msgstr "인터넷 연결이 각 서비스로 이만큼을 보내야 합니다."
+
+msgid "Sound of the stream"
+msgstr "방송 소리"
+
+msgid "The clips keep all of their sound. This can be changed during a stream."
+msgstr "클립은 모든 소리를 그대로 유지합니다. 방송 중에도 바꿀 수 있습니다."
+
+msgid "Live"
+msgstr "라이브"
+
+msgid "End stream"
+msgstr "방송 끝내기"
+
+msgid "Set up a live stream"
+msgstr "라이브 방송 설정"
+
+msgid "Own server"
+msgstr "직접 운영하는 서버"
+
+msgid "The stream key is missing."
+msgstr "방송 키가 없습니다."
+
+msgid "No service is chosen for the stream."
+msgstr "방송에 사용할 서비스가 선택되지 않았습니다."
+
+msgid "This is not a stream key. Copy only the key, without an address."
+msgstr "방송 키가 아닙니다. 주소 없이 키만 복사하세요."
+
+msgid "The address must not have a password in it, because the settings are a plain file."
+msgstr "설정은 일반 파일이므로, 주소에 비밀번호를 넣지 마세요."
+
+msgid "The address must not have a key in it. Paste the key in its own field."
+msgstr "주소에 키를 넣지 마세요. 키는 별도의 칸에 붙여 넣으세요."
+
+msgid "This is not an address of a server. Example: rtmp://192.168.1.10/live."
+msgstr "서버 주소가 아닙니다. 예: rtmp://192.168.1.10/live"
+
+msgid "The server was not found."
+msgstr "서버를 찾을 수 없습니다."
+
+msgid "The server does not answer."
+msgstr "서버가 응답하지 않습니다."
+
+msgid "The server refused the connection."
+msgstr "서버가 연결을 거부했습니다."
+
+msgid "The server closed the connection. The stream key may be wrong."
+msgstr "서버가 연결을 끊었습니다. 방송 키가 잘못되었을 수 있습니다."
+
+msgid "This server does not take streams."
+msgstr "이 서버는 방송을 받지 않습니다."
+
+msgid "The connection is not safe: the certificate of the server is not trusted."
+msgstr "연결이 안전하지 않습니다: 서버의 인증서를 신뢰할 수 없습니다."
+
+msgid "The server refused the stream."
+msgstr "서버가 방송을 거부했습니다."
+
+msgid "The server refused the stream: {why}"
+msgstr "서버가 방송을 거부했습니다: {why}"
+
+msgid "Sound of the computer"
+msgstr "컴퓨터 소리"
+
+msgid "Nothing is recorded with sound, so the stream has none either."
+msgstr "소리가 녹화되지 않으므로 방송에도 소리가 없습니다."
+
+msgid "All programs are recorded in one track, so music and browsers cannot be left out. You can separate them in Settings → Audio."
+msgstr "모든 프로그램은 하나의 트랙에 녹음되므로 음악이나 브라우저를 제외할 수 없습니다. 설정 → 오디오에서 나눌 수 있습니다."
+
+msgid "{service} takes at most {most}."
+msgstr "{service}의 최대 허용량은 {most}입니다."
+
+msgid "{n} dropped frame"
+msgid_plural "{n} dropped frames"
+msgstr[0] "드롭된 프레임 {n}개"
+
+msgid "On air"
+msgstr "방송 중"
+
+msgid "Next try in {seconds} s."
+msgstr "{seconds}초 후 다시 시도합니다."
+
+msgid "Waiting for a picture"
+msgstr "화면을 기다리는 중"
+
+msgid "Connecting…"
+msgstr "연결하는 중…"
+
+msgid "Waiting for a picture. Nothing is shown to anybody now."
+msgstr "화면을 기다리는 중입니다. 지금은 아무에게도 보이지 않습니다."
+
+msgid "Only the game window is shown. The stream ends when there is no game for 10 minutes."
+msgstr "게임 창만 표시됩니다. 게임이 10분 동안 없으면 방송이 끝납니다."
+
+msgid "Everything in the chosen part of the screen is shown, notifications too."
+msgstr "선택한 화면 영역의 모든 것이 알림을 포함해 표시됩니다."
+
+msgid "The whole screen is shown, with everything on it, notifications and messages too."
+msgstr "알림과 메시지를 포함해 화면 전체와 그 위의 모든 것이 표시됩니다."
+
+msgid "Your stream goes to: {services}."
+msgstr "방송이 전송되는 곳: {services}."
+
+msgid "The stream ends together with the program."
+msgstr "방송은 프로그램과 함께 끝납니다."
+
+msgid "The stream has not started: {why}"
+msgstr "방송이 시작되지 않았습니다: {why}"
+
+msgid "Open MedalCraft and choose “Go live” in the recording menu. The shortcut works from the second time on."
+msgstr "MedalCraft를 열고 녹화 메뉴에서 “방송 시작”을 선택하세요. 단축키는 두 번째부터 작동합니다."
+
+msgid "You are live: {services}"
+msgstr "방송 중: {services}"
+
+msgid "The stream has ended."
+msgstr "방송이 끝났습니다."
+
+msgid "The stream has ended, because there was no game for 10 minutes."
+msgstr "10분 동안 게임이 없어서 방송이 끝났습니다."
+
+msgid "{service} does not get the stream: {why}"
+msgstr "{service}에 방송이 전달되지 않습니다: {why}"
+
+msgid "{service} gets the stream again"
+msgstr "{service}에 방송이 다시 전달됩니다"
+
+msgid "The keyring of the system does not work, so there is no place for the key."
+msgstr "시스템 키링이 작동하지 않아 키를 저장할 곳이 없습니다."
+
+msgid "The stream has not started"
+msgstr "방송이 시작되지 않았습니다"
+
+msgid "Confirm it in MedalCraft the first time"
+msgstr "처음에는 MedalCraft에서 확인하세요"
+
+msgid "The stream has ended"
+msgstr "방송이 끝났습니다"
+
+msgid "{service} does not get the stream"
+msgstr "{service}에 방송이 전달되지 않습니다"
+
+msgid "The shortcut for the live stream does not work: {why}"
+msgstr "라이브 방송 단축키가 작동하지 않습니다: {why}"
+
+msgid "Live streaming to Twitch, YouTube, Kick or your own server, several at once, while clips keep working."
+msgstr "Twitch, YouTube, Kick 또는 직접 운영하는 서버로 라이브 방송을 여러 곳에 동시에 할 수 있으며, 클립 기능도 계속 작동합니다."
+
+msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
+msgstr "클립, 녹화, 스크린샷에 카메라 화면을 겹칩니다. 녹화 후에도 옮길 수 있습니다."
+
+msgid "\"Record friends\": Discord next to the game with one click."
+msgstr "“친구 녹화”: 한 번의 클릭으로 게임 옆에 Discord를 녹화합니다."
+
+msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
+msgstr "두 화면을 담은 영상 하나: 모서리, 나란히, 위아래 또는 9:16."
+
+msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Counter-Strike 2, Dota 2, League of Legends, Rocket League, osu!에서 일어난 일에 따라 이름이 붙는 클립."
+
+msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
+msgstr "킬, 데스, 골 마커와 선택한 이벤트 뒤에 자동 저장되는 클립."
+
+msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
+msgstr "클립 중간 부분을 잘라내고 언제든 되돌릴 수 있습니다 (S와 Delete)."
+
+msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
+msgstr "MedalCraft에서 클립을 바로 채팅, 브라우저 또는 폴더로 끌어다 놓을 수 있습니다."
+
+msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
+msgstr "편집, 마커, 앨범과 함께 클립을 파일 하나로 내보내고 다른 컴퓨터에서 가져올 수 있습니다."
+
+msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
+msgstr "16:9, 4:3 또는 원하는 모양으로 자르고, 더 낮은 해상도나 프레임 속도로 저장할 수 있습니다."
+
+msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
+msgstr "최대 60분 길이의 클립. 메모리에 들어가지 않는 부분은 디스크에서 기다립니다."
+
+msgid "Up to 540 frames per second, when your graphics card is fast enough."
+msgstr "그래픽 카드가 충분히 빠르면 초당 최대 540프레임."
+
+msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
+msgstr "부드러운 움직임과 HDR 화면의 클립 및 스크린샷에서 올바른 색."
+
+msgid "Shortened clips save much faster and keep their original quality."
+msgstr "줄인 클립은 훨씬 빨리 저장되며 원래 화질을 유지합니다."
+
+msgid "Saving a frame in the editor is now Shift+S."
+msgstr "편집기에서 프레임 저장은 이제 Shift+S입니다."

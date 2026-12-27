@@ -4,6 +4,29 @@ This file is made from `apps/desktop/src/gui/releases.rs`, like the page "What's
 [docs/development.md](docs/development.md#release) says how to refresh it.
 The version number is only in `Cargo.toml` (`workspace.package`); the program, the exe file and the installer take it from there.
 
+## [Unreleased]
+
+### Added
+
+- Live streaming to Twitch, YouTube, Kick or your own server, several at once, while clips keep working.
+- Your camera over clips, recordings and screenshots. You can still move it after recording.
+- "Record friends": Discord next to the game with one click.
+- One film with both screens: in the corner, side by side, one above the other or 9:16.
+- Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!
+- Markers for kills, deaths and goals, and clips saved by themselves after the events you choose.
+- Cut parts out of the middle of a clip and bring them back at any time (S and Delete).
+- Drag clips straight from MedalCraft into a chat, a browser or a folder.
+- Export clips with their edits, markers and albums to one file, and import them on another computer.
+- Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate.
+- Clips up to 60 minutes. What does not fit in memory waits on the disk.
+- Up to 540 frames per second, when your graphics card is fast enough.
+- Smooth motion, and the right colors in clips and screenshots of HDR screens.
+
+### Changed
+
+- Shortened clips save much faster and keep their original quality.
+- Saving a frame in the editor is now Shift+S.
+
 ## [0.1.0-alpha.7] - 2026-12-27
 
 ### Added

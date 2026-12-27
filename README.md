@@ -10,7 +10,7 @@
 [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 ![Systems](https://img.shields.io/badge/Windows%20%7C%20Linux-x86__64-informational)
 
-[Download](https://github.com/AvelDev/MedalCraft/releases) · [Guide](docs/guide.md) · [Changelog](CHANGELOG.md) · [Report a problem](https://github.com/AvelDev/MedalCraft/issues)
+[Download](https://github.com/AvelDev/MedalCraft/releases) · [Guide](docs/guide.md) · [Comparison](#how-it-compares) · [Changelog](CHANGELOG.md) · [Report a problem](https://github.com/AvelDev/MedalCraft/issues)
 
 <img src="docs/images/library.png" width="860" alt="The library of MedalCraft with clips from several games">
 
@@ -37,21 +37,33 @@ See [installing on Windows](docs/install-windows.md) and [installing on Linux](d
 ## Features
 
 **Recording**
-- Instant clips, whole matches (Shift+F8) and full-resolution screenshots (Ctrl+F8)
+- Instant clips of up to 60 minutes, whole matches (Shift+F8) and full-resolution screenshots (Ctrl+F8)
+- Up to 540 frames per second if your encoder keeps up, optional smooth motion, and correct colors on HDR screens
 - Several shortcuts per action, each clip shortcut with its own length, by a tap or a long press
 - Optional voice clipping: say your own phrase in English or Polish. Speech is recognized on your computer
-- A second screen or program recorded next to the game
 - Game detection from your stores (Steam, Epic, GOG, Xbox and others) and from how a program behaves
 - Hardware encoding with NVENC, AMF, Quick Sync or VAAPI
 
+**You and your friends in the clip**
+- A second screen or program as its own film, in sync with the game. "Record friends" picks Discord with one click
+- One film of both: in the corner, side by side, one above the other or 9:16
+- Your camera, a picture and a text over new clips. All of them can be moved or turned off after recording
+
+**Games that tell what happened**
+- Clip names and markers from Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!, and clips saved by themselves after the events you choose. It is off by default
+
+**Live streaming**
+- Twitch, YouTube, Kick or your own server (RTMP, RTMPS, SRT), several at once, while clips keep working
+
 **Sound**
 - The game, Discord, music, browsers and the microphone on separate tracks
-- Optional noise reduction for the microphone
+- Optional noise reduction, mono and a limiter for the microphone
 
 **Library and editor**
 - Games, albums, favorites, search, trash and import of your own videos
-- Trim, crop to 9:16, 1:1 or 4:5, add text and filters, and set the volume of each track. The original stays as it is
-- "Copy file" puts a clip on the clipboard, shrunk to 10, 20, 25, 50 MB or your own size if you like
+- Trim, cut parts out of the middle, crop to any shape, add text and filters, and set the volume of each track. The original stays as it is
+- Drag clips into a chat, a browser or a folder, or copy the file, shrunk to 10, 20, 25, 50 MB or your own size if you like
+- Clips with their edits, markers and albums in one file for another computer
 
 **Privacy**
 - Clips stay on your disk
@@ -63,6 +75,47 @@ The interface is available in 22 languages.
   <img src="docs/images/editor.png" width="49%" alt="The editor with the timeline and sound tracks">
   <img src="docs/images/hotkeys.png" width="49%" alt="The settings of keyboard shortcuts">
 </p>
+
+## How it compares
+
+| | MedalCraft | Medal | NVIDIA App | Steam Game Recording | OBS Studio |
+| --- | :-: | :-: | :-: | :-: | :-: |
+| **Getting started** | | | | | |
+| Price | free | free, Premium is paid | free | free | free |
+| Ads | none | yes, not with Premium | ? | ? | none |
+| Works without an account | ✅ | — | ✅ | — | ✅ |
+| Systems | Windows, Linux | Windows | Windows | Windows, macOS, Linux | Windows, macOS, Linux |
+| Graphics cards | any | any | NVIDIA | any | any |
+| Open source | ✅ | — | — | — | ✅ |
+| **Your friends and you** | | | | | |
+| Second screen or Discord as a separate film in sync | ✅ | ? | ? | ? | with extra setup |
+| Camera that can be moved after recording | ✅ | ? | ? | ? | — |
+| Live streaming | ✅ several at once | ? | ? | ? | ✅ |
+| Link for friends | not yet | ✅ with an account | — | ✅ for a short time | — |
+| **Catching the moment** | | | | | |
+| How far back a clip reaches | 60 min | 10 min | about 20 min | 2 h or more | set by you |
+| By voice | English, Polish | ✅ | with G-Assist | — | — |
+| Clips named after what happened | 5 games | ✅ | ? | — | — |
+| Clips saved by themselves | 5 games | 30 games | some games | — | — |
+| **Picture and sound** | | | | | |
+| Most frames per second | 540 | 144 | 240 | 60 | set by you |
+| Smooth motion (mixed frames) | ✅ | — | — | — | — |
+| HEVC or AV1 | ✅ | ✅ | ✅ | HEVC | ✅ |
+| HDR video | NVIDIA cards, Windows | — | ✅ | — | ✅ |
+| Separate sound tracks | for each program | ✅ | microphone | — | up to 6 |
+| **Afterwards** | | | | | |
+| Trim, and cut out the middle | ✅ | trim | ? | trim | — |
+| Fit under a size, like 10 MB | ✅ | — | — | ✅ | — |
+| Drag a clip into Discord | ✅ | from its folder | ? | after an export | — |
+
+✅ yes, — no, ? we could not confirm it. Put together between October and December 2026 from the pages, help and forums of the makers,
+and from public guides where those say nothing. The names belong to their owners, and MedalCraft is not connected with any of them.
+
+- **MedalCraft:** 540 frames need a fast encoder; the program measures yours first. Reading events is new and was tested with recorded data more than in real matches.
+- **NVIDIA App:** the length and the trimming come from what users write; NVIDIA does not state them.
+- **OBS Studio** can do much of this with scenes, plugins and time. Its frame rate and the length of its replay depend on your settings and memory.
+
+Something is out of date? [Tell us](https://github.com/AvelDev/MedalCraft/issues).
 
 ## What works where
 
@@ -102,6 +155,7 @@ A Rust workspace with a [Slint](https://slint.dev) interface, without a web view
 | `crates/platform` | Windows and Linux: sound, shortcuts, windows, games |
 | `crates/engine`, `crates/runtime` | recording logic, and putting the parts together |
 | `crates/voice` | speech recognition with VOSK |
+| `crates/events` | what happens in supported games |
 | `crates/cloud`, `server` | Google Drive and the community server, in development |
 | `design` | the clickable prototype of the interface |
 
