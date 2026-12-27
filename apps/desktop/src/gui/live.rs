@@ -714,6 +714,30 @@ mod tests {
         o.picture("live-small");
     }
 
+    #[test]
+    fn the_settings_scroll_to_the_card() {
+        let o = Offscreen::new(1280, 800);
+        o.ui.global::<App>().set_view("settings".into());
+        o.ui.global::<Form>().set_section("record".into());
+        show(&o.ui, &settings(), &own());
+        let turned = Rc::new(RefCell::new(String::new()));
+        let to = Rc::clone(&turned);
+        let l = o.ui.global::<Live>();
+        l.on_turn(move |id, _| *to.borrow_mut() = id.to_string());
+        o.press_nothing();
+        l.set_seek(true);
+        o.press_nothing();
+        o.picture("live-seek");
+        assert!(!l.get_seek());
+        // The switch of Twitch is the first one below the title of the card.
+        for y in (60..260).step_by(10) {
+            if turned.borrow().is_empty() {
+                o.click(1148.0, y as f32);
+            }
+        }
+        assert_eq!(*turned.borrow(), "twitch");
+    }
+
     /// The key goes only to the callback and does not stay in the window.
     #[test]
     fn a_key_is_written_and_forgotten() {
