@@ -15,6 +15,7 @@ import { VoiceCard } from "voice.slint";
 import { GameEvents, GameEventsCard } from "events.slint";
 import { HotkeySection } from "hotkeys.slint";
 import { Live, LiveCard } from "live.slint";
+import { Layers, LayersCard } from "layers.slint";
 
 // A size from a list, or one written by hand when the last entry is chosen.
 component SizeSelect inherits VerticalLayout {
@@ -253,6 +254,9 @@ export component SettingsPanel inherits Rectangle {
 }
 
 export component SettingsView inherits Rectangle {
+    // The preview of the camera is closed with its card.
+    property <string> section: Form.section;
+    changed section => { Layers.closed(); }
     // Everything is recorded, and the system can say whose sound it is.
     property <bool> programs-can: Form.game-audio == 0 && Form.voice != 1 && Form.programs-separable;
     // Of the recording
@@ -357,6 +361,7 @@ export component SettingsView inherits Rectangle {
                         toggled => { Form.changed(); }
                     }
                 }
+                LayersCard { }
                 Head { text: @tr("Quality"); }
                 Row {
                     title: @tr("Resolution");

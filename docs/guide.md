@@ -73,6 +73,7 @@ The program sends nothing by itself. Live streaming sends only after â€œGo liveâ
 - Picture protected against recording (for example films from streaming services) is black. The overlay may not be visible in a game in exclusive full screen.
 - Separating the game sound from the voice chat needs Windows 11 or an up-to-date Windows 10.
 - A change of the clip folder works after the program is restarted.
+- The camera, your picture and the text over a clip are not in the file in the folder. They are added when you copy or share the clip, which takes a moment.
 - Videos added to the folder outside the program have no thumbnail.
 
 ## How to uninstall

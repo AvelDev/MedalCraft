@@ -5,6 +5,7 @@
 //! a CPU copy. The child writes MPEG-TS to a pipe; a dedicated reader thread demuxes it,
 //! maps timestamps onto the session clock and forwards packets on a bounded channel.
 use crate::{
+    camera,
     encoder::{FfmpegEncoderProbe, VAAPI_DEVICE, encoder_name, software_av1},
     ffmpeg::{Ffmpeg, StderrTail, escape_filter_value, exact_regex},
     host::HostOs,
@@ -59,7 +60,7 @@ pub fn fit_within(source: (u32, u32), bound: (u32, u32)) -> (u32, u32) {
     (even(sw * scale), even(sh * scale))
 }
 
-fn graph_input(graph: String) -> Vec<String> {
+pub(crate) fn graph_input(graph: String) -> Vec<String> {
     vec!["-f".into(), "lavfi".into(), "-i".into(), graph]
 }
 
@@ -228,7 +229,7 @@ fn after_source(args: &mut Vec<String>, source: Vec<String>, mut rest: Vec<Strin
 /// The time of the computer in the corner of the test pictures, in milliseconds: 16 squares
 /// in a row, the lowest bit first. Shows how far apart two recordings are. In the Gray code a
 /// picture taken between two values shows one of them.
-fn drawn_clock() -> String {
+pub(crate) fn drawn_clock() -> String {
     let mut filters = vec!["drawbox=x=0:y=0:w=iw/2:h=iw/32:color=black:t=fill".to_owned()];
     filters.extend((0..CLOCK_BITS).map(|k| {
         let (shift, period) = (1u64 << k, 1u64 << (k + 1));
@@ -432,6 +433,10 @@ fn build_source(
                 scale_filter: Some(filter + &fit_filter(bound, window)),
             })
         }
+        (CaptureTarget::Camera(id), _) => {
+            let mut ways = camera::inputs(id, bound, fps, os)?;
+            Ok(camera_source(ways.remove(0), bound))
+        }
         (CaptureTarget::Process(_), _) => Err(Error::unsupported(
             "resolve the process to a window selector before starting capture",
         )),
@@ -451,6 +456,15 @@ fn build_source(
             })
         }
         (_, HostOs::Other) => Err(Error::unsupported("screen capture on this OS")),
+    }
+}
+
+fn camera_source(args: Vec<String>, bound: (u32, u32)) -> Source {
+    Source {
+        args,
+        frames: Frames::Cpu,
+        label: "camera".into(),
+        scale_filter: Some(fit_filter(bound, false)),
     }
 }
 
@@ -662,6 +676,12 @@ fn plans(
     output: Option<&Output>,
 ) -> Result<Vec<Plan>> {
     let bound = (config.width, config.height);
+    if let CaptureTarget::Camera(id) = &config.target {
+        let ways = camera::inputs(id, bound, config.fps, os)?.into_iter();
+        return ways
+            .map(|args| plan(config, camera_source(args, bound)))
+            .collect();
+    }
     let mut all = Vec::new();
     for cpu in [false, true] {
         let source = output.and_then(|out| {
@@ -744,7 +764,7 @@ fn one_picture(source: Source) -> Vec<String> {
 
 /// The arguments without the name of the game.
 fn without_program(args: &[String]) -> String {
-    let args = args.join(" ");
+    let args = camera::without_device(args).join(" ");
     let Some((before, after)) = args.split_once("window_exe=") else {
         return args;
     };
@@ -1141,7 +1161,10 @@ impl VideoCapturer for FfmpegVideoCapturer {
                     Err(e) if cancel.is_cancelled() => return Err(e),
                     Err(e) => e,
                 };
-                tracing::warn!(error = %failed, "the screen is not duplicated");
+                match config.target {
+                    CaptureTarget::Camera(_) => tracing::info!("the camera takes another way"),
+                    _ => tracing::warn!(error = %failed, "the screen is not duplicated"),
+                }
                 if begun.elapsed() >= START {
                     // The other way would wait as long for nothing.
                     return self.launch(&config, &last, packets, &cancel, None).await;
@@ -1224,7 +1247,11 @@ impl FfmpegVideoCapturer {
         let stdout = child.stdout.take().expect("stdout piped");
         let stderr = child.stderr.take().expect("stderr piped");
         let mut stdin = child.stdin.take();
-        let tail = StderrTail::default();
+        // The messages of a camera have its name.
+        let tail = match config.target {
+            CaptureTarget::Camera(_) => StderrTail::quiet(),
+            _ => StderrTail::default(),
+        };
         tail.spawn_reader(stderr);
         let child = Arc::new(Mutex::new(Some(child)));
         let stop = cancel.child_token();
@@ -1342,6 +1369,31 @@ mod tests {
             height,
         });
         build_args(c, os, display, None).unwrap().0.join(" ")
+    }
+
+    /// The pattern in place of a camera, with the times of the session like the game.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_camera_is_recorded_on_the_common_clock() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            return;
+        };
+        let target = CaptureTarget::Camera(medalcraft_core::video::Camera::PATTERN.into());
+        let mut c = config(target, EncoderBackend::Software, 640, 480);
+        (c.fps, c.paired) = (30, true);
+        let mut video = FfmpegVideoCapturer::new(ffmpeg);
+        let (tx, mut rx) = mpsc::channel(256);
+        let begun = SessionClock::now();
+        video.start(c, tx, CancellationToken::new()).await.unwrap();
+        let mut packets = Vec::new();
+        while packets.len() < 20 {
+            packets.push(rx.recv().await.unwrap());
+        }
+        let now = SessionClock::now();
+        video.stop().await.unwrap();
+        assert!(packets[0].keyframe && packets[0].pts >= begun);
+        assert!(packets.iter().all(|p| p.pts <= now), "{:?}", packets.last());
+        assert!(packets.windows(2).all(|p| p[0].pts < p[1].pts));
+        assert!(video.health().pipeline.starts_with("camera"));
     }
 
     #[test]

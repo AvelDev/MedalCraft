@@ -1,8 +1,10 @@
 //! User settings DTO and validation. Loading from disk/environment lives in the engine.
 use crate::{
     Error, Result,
+    edit::{FilmSettings, Inset},
     events::{AutoClip, EventGame},
     hotkey::{Chord, Hotkey, HotkeyAction, Shortcut},
+    layers::LayerSettings,
     live::LiveSettings,
     look::Look,
     media::Codec,
@@ -20,6 +22,9 @@ pub struct Settings {
     /// Older versions refuse unknown keys, so it stays out of the file until it is used.
     #[serde(skip_serializing_if = "SecondSettings::is_default")]
     pub second: SecondSettings,
+    /// Also out of the file until it is used.
+    #[serde(skip_serializing_if = "LayerSettings::is_default")]
+    pub layers: LayerSettings,
     pub replay: ReplaySettings,
     pub clips: ClipSettings,
     pub hotkeys: HotkeySettings,
@@ -255,6 +260,9 @@ pub struct SecondSettings {
     /// they need.
     pub max_bytes: u64,
     pub choice: SecondChoice,
+    /// One film of both pictures. Tables stay at the end of the file.
+    #[serde(skip_serializing_if = "FilmSettings::is_default")]
+    pub film: FilmSettings,
     pub games: Vec<SecondGame>,
 }
 
@@ -268,6 +276,7 @@ impl Default for SecondSettings {
             bitrate: 6_000_000,
             max_bytes: Self::AUTO_BYTES,
             choice: SecondChoice::default(),
+            film: FilmSettings::default(),
             games: Vec::new(),
         }
     }
@@ -324,6 +333,9 @@ impl SecondSettings {
         }
         if self.max_bytes < 16 * 1024 * 1024 {
             return Err(Error::config("second.max_bytes must be at least 16 MiB"));
+        }
+        if !Inset::SIZES.contains(&self.film.inset.size) {
+            return Err(Error::config("second.film.inset.size must be in 15..=60"));
         }
         for choice in self.games.iter().map(|g| &g.choice).chain([&self.choice]) {
             if !choice.is_complete() {
@@ -909,6 +921,15 @@ impl DetectionSettings {
     }
 }
 
+/// Programs with the window of a conversation on Discord, the usual ones first.
+pub const DISCORD: [&str; 5] = [
+    "Discord.exe",
+    "DiscordPTB.exe",
+    "DiscordCanary.exe",
+    "Vesktop.exe",
+    "DiscordDevelopment.exe",
+];
+
 /// Name of a program for comparisons: "Discord.exe" and "discord" are the same.
 pub fn plain_name(file: &str) -> String {
     let name = file.trim().to_lowercase();
@@ -1252,6 +1273,7 @@ impl Settings {
             ));
         }
         self.second.validate()?;
+        self.layers.validate()?;
         // An explicit `encoder = "software"` is allowed; the flag only governs automatic fallback.
         let r = &self.replay;
         if r.duration_seconds != 0 && !(LEAST..=FAR).contains(&r.duration_seconds) {

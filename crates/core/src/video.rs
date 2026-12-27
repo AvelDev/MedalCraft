@@ -144,6 +144,35 @@ pub enum CaptureTarget {
     TestPattern,
     /// Another pattern in place of the second picture.
     SecondPattern,
+    /// A camera by `Camera::id`, or a pattern in its place for `Camera::PATTERN`.
+    Camera(String),
+}
+
+/// A connected camera.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Camera {
+    /// The same after a restart and in another order of the cameras.
+    pub id: String,
+    pub name: String,
+}
+
+impl Camera {
+    /// Nobody is seen in it: for tests and trials.
+    pub const PATTERN: &str = "pattern";
+}
+
+/// Cameras for the settings. A camera is open only as long as somebody looks at it.
+pub trait Cameras: Send + Sync {
+    /// Only looks at what is connected.
+    fn list(&self) -> Result<Vec<Camera>>;
+    /// Hands small pictures to `show` until it returns false, `stop` is cancelled or the camera
+    /// is gone. Blocks all the time.
+    fn watch(
+        &self,
+        id: &str,
+        stop: &CancellationToken,
+        show: &mut dyn FnMut(Picture) -> bool,
+    ) -> Result<()>;
 }
 
 /// A connected monitor.

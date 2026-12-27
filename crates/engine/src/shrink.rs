@@ -190,9 +190,14 @@ impl Engine {
             waiting.extend(files.map(|c| (card.clone(), c.clone())));
         }
         waiting.sort_by_key(|(_, c)| c.created_unix_ms);
-        let (done, waiting): (Vec<_>, Vec<_>) = waiting.into_iter().partition(|(_, c)| {
-            c.size_bytes <= limit || c.edit.is_some() || c.kind != ClipKind::Clip
-        });
+        // The camera and the other layers are not in the file, so it can be made smaller.
+        let edited = |c: &ClipRecord| {
+            let edit = c.edit.as_ref();
+            edit.is_some_and(|e| !e.has_only_layers(c.duration_ms))
+        };
+        let (done, waiting): (Vec<_>, Vec<_>) = waiting
+            .into_iter()
+            .partition(|(_, c)| c.size_bytes <= limit || edited(c) || c.kind != ClipKind::Clip);
         for (_, clip) in &done {
             self.no_more_shrinking(&clip.id).await;
         }

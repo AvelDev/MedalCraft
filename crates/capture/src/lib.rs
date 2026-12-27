@@ -2,6 +2,7 @@
 pub mod audio;
 pub mod av1;
 pub mod bitstream;
+pub mod camera;
 pub mod denoise;
 pub mod edit;
 pub mod encoder;

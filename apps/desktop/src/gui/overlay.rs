@@ -133,6 +133,11 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
             tr!("The second screen is not recorded"),
             &text::no_second(why),
         ),
+        E::CameraMissing(why) => say(
+            Tone::Bad,
+            tr!("The camera is not recorded"),
+            text::no_camera(why),
+        ),
         E::SecondNotSaved(_) => bad(tr!("Second screen not saved")),
         E::RecordingStarted => {
             let mut m = say(

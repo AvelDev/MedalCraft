@@ -1,0 +1,608 @@
+// What lies over the picture of new clips: the camera, an own picture and a text, and the place
+// of the friends in one film. All of them are placed with the same small stage.
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { App, Form } from "state.slint";
+import { Txt, Icon, Press, Btn, Seg, Select, PlacePicker, Switch, Slide, Field, Row, Head, Note } from "widgets.slint";
+
+// Something on the stage. Everything is a part of its width or height.
+export struct LayerBox {
+    // camera | picture | text | friends | game
+    id: string,
+    name: string,
+    x: float,
+    y: float,
+    width: float,
+    height: float,
+    picture: image,
+    has-picture: bool,
+    // Radius of the corners against the shorter side: 0.5 makes a circle of a square
+    round: float,
+    text: string,
+    color: color,
+    // It cannot be moved.
+    fixed: bool,
+}
+
+// A layer of the clip in the editor
+export struct ClipLayer {
+    name: string,
+    on: bool,
+    // As in `PlacePicker`; -1 = somewhere else
+    place: int,
+    size: int,
+}
+
+export global Layers {
+    in-out property <bool> camera;
+    in property <[string]> cameras;
+    in-out property <int> camera-index: -1;
+    in property <string> camera-status;
+    in property <bool> camera-problem;
+    // It cannot be opened twice.
+    in property <bool> camera-recorded;
+    in property <bool> camera-shown;
+    in property <string> camera-unsupported;
+    // 0 = 16:9, 1 = 4:3, 2 = 1:1, 3 = 9:16
+    in-out property <int> shape;
+    in-out property <int> round;
+    in-out property <bool> mirror;
+    in-out property <int> zoom: 100;
+    in-out property <int> pan-x: 50;
+    in-out property <int> pan-y: 50;
+
+    in-out property <bool> picture;
+    in property <string> picture-file;
+    in-out property <bool> text;
+    in-out property <string> words;
+    in-out property <int> text-style;
+    in-out property <color> text-color: T.on-pic;
+    in property <[color]> text-colors: [T.on-pic];
+
+    in property <[LayerBox]> boxes;
+    in-out property <string> selected;
+    // Of the selected one
+    in property <int> place: -1;
+    in property <int> size;
+    in property <int> least: 4;
+    in property <int> most: 100;
+
+    callback opened();
+    callback closed();
+    callback changed();
+    callback find-cameras();
+    callback show-camera(bool);
+    callback choose-picture();
+    // The middle of a box, as a part of the stage
+    callback put-at(string, float, float);
+    // A corner of a box as in rows of two: where it is pulled to
+    callback pull(string, int, float, float);
+    // Steps to the right, down and larger
+    callback nudge(string, int, int, int);
+    callback pick-place(string, int);
+    callback set-size(string, float);
+
+    // Of the clip in the editor
+    in-out property <[ClipLayer]> of-clip;
+
+    // One film of a clip with two pictures
+    in-out property <int> film;
+    in property <[LayerBox]> film-boxes;
+    in property <float> film-shape: 1.7778;
+    in property <int> film-size: 30;
+    callback pick-film(int);
+    // The window of Discord is the second picture.
+    in property <bool> friends;
+    callback pick-friends();
+}
+
+component Level inherits HorizontalLayout {
+    in property <string> label;
+    in property <float> minimum;
+    in property <float> maximum: 100;
+    in property <int> value;
+    in property <string> unit: " %";
+    callback moved(int);
+    spacing: 12px;
+    Txt {
+        width: 96 * T.pt;
+        text: root.label;
+        font-size: 13 * T.pt;
+        color: T.tx2;
+    }
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 1;
+        Slide {
+            label: root.label;
+            minimum: root.minimum;
+            maximum: root.maximum;
+            value: root.value;
+            moved(v) => { root.moved(round(v)); }
+        }
+    }
+    Txt {
+        width: 52 * T.pt;
+        horizontal-alignment: right;
+        text: root.value + root.unit;
+        color: T.tx2;
+    }
+}
+
+// The picture of the clip in small, with everything that lies over it.
+export component PlaceStage inherits Rectangle {
+    in property <[LayerBox]> boxes;
+    in-out property <string> selected;
+    callback put-at(string, float, float);
+    callback pull(string, int, float, float);
+    callback nudge(string, int, int, int);
+    background: T.pic;
+    border-radius: T.r;
+    clip: true;
+    accessible-role: groupbox;
+    accessible-label: @tr("Place in the picture");
+    for b in root.boxes: spot := Rectangle {
+        property <bool> current: !b.fixed && root.selected == b.id;
+        property <length> short: min(self.width, self.height);
+        x: b.x * root.width;
+        y: b.y * root.height;
+        width: b.width * root.width;
+        height: b.height * root.height;
+        body := Rectangle {
+            border-radius: b.round * spot.short;
+            clip: true;
+            background: b.has-picture || b.text != "" ? transparent : b.id == "game" ? T.up2 : T.pri-dim;
+            if b.has-picture: Image {
+                width: 100%;
+                height: 100%;
+                source: b.picture;
+                image-fit: fill;
+            }
+            if !b.has-picture && b.text == "": Txt {
+                width: 100%;
+                height: 100%;
+                horizontal-alignment: center;
+                text: b.name;
+                font-size: 13 * T.pt;
+                color: T.on-pic;
+                overflow: elide;
+            }
+            if b.text != "": Text {
+                width: 100%;
+                height: 100%;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                text: b.text;
+                font-size: self.height * 0.72;
+                font-weight: 700;
+                color: b.color;
+            }
+        }
+        if !b.fixed: Rectangle {
+            border-width: spot.current ? 2px : area.has-hover ? 1px : 0px;
+            border-color: keys.has-focus ? T.on-pic : T.focus;
+            border-radius: spot.current ? 0px : body.border-radius;
+            keys := FocusScope {
+                accessible-role: button;
+                accessible-label: b.name + ". " + @tr("Arrows move it, Shift with arrows changes its size.");
+                changed has-focus => { if (self.has-focus) { root.selected = b.id; } }
+                key-pressed(e) => {
+                    if (e.text == Key.RightArrow || e.text == Key.UpArrow) {
+                        if (e.modifiers.shift) {
+                            root.nudge(b.id, 0, 0, 1);
+                        } else {
+                            root.nudge(b.id, e.text == Key.RightArrow ? 1 : 0, e.text == Key.UpArrow ? -1 : 0, 0);
+                        }
+                        return accept;
+                    }
+                    if (e.text == Key.LeftArrow || e.text == Key.DownArrow) {
+                        if (e.modifiers.shift) {
+                            root.nudge(b.id, 0, 0, -1);
+                        } else {
+                            root.nudge(b.id, e.text == Key.LeftArrow ? -1 : 0, e.text == Key.DownArrow ? 1 : 0, 0);
+                        }
+                        return accept;
+                    }
+                    return reject;
+                }
+            }
+            area := TouchArea {
+                // Where it was taken, from its middle
+                property <length> dx;
+                property <length> dy;
+                mouse-cursor: move;
+                pointer-event(e) => {
+                    if (e.kind == PointerEventKind.down) {
+                        root.selected = b.id;
+                        keys.focus();
+                        self.dx = self.mouse-x - spot.width / 2;
+                        self.dy = self.mouse-y - spot.height / 2;
+                    }
+                }
+                moved => {
+                    if (self.pressed) {
+                        root.put-at(b.id, (spot.x + self.mouse-x - self.dx) / root.width, (spot.y + self.mouse-y - self.dy) / root.height);
+                    }
+                }
+            }
+        }
+        if spot.current: Rectangle {
+            for i in 4: Rectangle {
+                property <bool> right: Math.mod(i, 2) == 1;
+                property <bool> low: i > 1;
+                x: (self.right ? spot.width - self.width : 0px);
+                y: (self.low ? spot.height - self.height : 0px);
+                width: 12px;
+                height: 12px;
+                border-radius: T.r4;
+                background: T.on-pic;
+                border-width: 2px;
+                border-color: T.focus;
+                TouchArea {
+                    mouse-cursor: parent.right == parent.low ? nwse-resize : nesw-resize;
+                    moved => {
+                        if (self.pressed) {
+                            root.pull(b.id, i, (spot.x + parent.x + self.mouse-x) / root.width, (spot.y + parent.y + self.mouse-y) / root.height);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+component Colours inherits HorizontalLayout {
+    in property <color> chosen;
+    callback picked(color);
+    spacing: 8px;
+    alignment: start;
+    for c[i] in Layers.text-colors: Press {
+        width: 30px;
+        height: 30px;
+        radius: 15px;
+        checkable: true;
+        accessible-role: checkbox;
+        checked: root.chosen == c;
+        label: [@tr("Color: white"), @tr("Color: yellow"), @tr("Color: red"), @tr("Color: green"), @tr("Color: violet")][i];
+        clicked => { root.picked(c); }
+        Rectangle {
+            border-radius: 15px;
+            border-width: parent.checked ? 2px : 0px;
+            border-color: T.focus;
+            Rectangle {
+                width: 22px;
+                height: 22px;
+                border-radius: 11px;
+                background: c;
+            }
+        }
+    }
+}
+
+// In the settings of the recording
+export component LayersCard inherits VerticalLayout {
+    property <bool> any: Layers.camera || Layers.picture || Layers.text;
+    init => { Layers.opened(); }
+    Head { text: @tr("Over the clips"); }
+    Row {
+        title: @tr("Camera");
+        text: Layers.camera-unsupported != "" ? Layers.camera-unsupported : Layers.camera-status != "" ? Layers.camera-status : @tr("Your camera over new clips, recordings and screenshots. It is on only while something is recorded or its preview is open.");
+        Switch {
+            enabled: Layers.camera-unsupported == "";
+            label: @tr("Camera");
+            on <=> Layers.camera;
+            toggled => {
+                Layers.selected = "camera";
+                Layers.changed();
+            }
+        }
+    }
+    if Layers.camera: Row {
+        title: @tr("Which camera");
+        text: Layers.cameras.length == 0 ? @tr("No camera is connected.") : "";
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: end;
+            if Layers.cameras.length > 0: Select {
+                title: @tr("Which camera");
+                model: Layers.cameras;
+                index <=> Layers.camera-index;
+                picked => { Layers.changed(); }
+            }
+            Btn {
+                icon: Icons.refresh-cw;
+                text: @tr("Search again");
+                clicked => { Layers.find-cameras(); }
+            }
+        }
+    }
+    Row {
+        title: @tr("Own picture");
+        text: Layers.picture-file != "" ? Layers.picture-file : @tr("For example your logo, as a PNG or JPG file.");
+        HorizontalLayout {
+            spacing: 12px;
+            alignment: end;
+            if Layers.picture || Layers.picture-file != "": Btn {
+                text: @tr("Choose a file");
+                clicked => { Layers.choose-picture(); }
+            }
+            VerticalLayout {
+                alignment: center;
+                Switch {
+                    label: @tr("Own picture");
+                    on <=> Layers.picture;
+                    toggled => {
+                        Layers.selected = "picture";
+                        Layers.changed();
+                        if (self.on && Layers.picture-file == "") {
+                            Layers.choose-picture();
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Row {
+        title: @tr("Text");
+        text: @tr("For example your name. You can change it in the editor of every clip.");
+        HorizontalLayout {
+            spacing: 12px;
+            if Layers.text: Field {
+                width: 240 * T.pt;
+                label: @tr("Your text");
+                placeholder: @tr("Your text");
+                text <=> Layers.words;
+                edited => { Layers.changed(); }
+                escaped => { App.release-focus(); }
+            }
+            VerticalLayout {
+                alignment: center;
+                Switch {
+                    label: @tr("Text");
+                    on <=> Layers.text;
+                    toggled => {
+                        Layers.selected = "text";
+                        Layers.changed();
+                    }
+                }
+            }
+        }
+    }
+    if root.any: HorizontalLayout {
+        padding-top: 16px;
+        padding-bottom: 8px;
+        spacing: 20px;
+        VerticalLayout {
+            alignment: start;
+            spacing: 10px;
+            stage := PlaceStage {
+                width: min(440px, (root.width - 20px) * 0.55);
+                height: self.width * 9 / 16;
+                boxes: Layers.boxes;
+                selected <=> Layers.selected;
+                put-at(id, x, y) => { Layers.put-at(id, x, y); }
+                pull(id, corner, x, y) => { Layers.pull(id, corner, x, y); }
+                nudge(id, x, y, size) => { Layers.nudge(id, x, y, size); }
+            }
+            if Layers.camera: HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                Btn {
+                    icon: Layers.camera-shown ? Icons.x : Icons.camera;
+                    enabled: !Layers.camera-recorded && Layers.cameras.length > 0;
+                    text: Layers.camera-shown ? @tr("Close the camera") : @tr("Show the camera");
+                    clicked => { Layers.show-camera(!Layers.camera-shown); }
+                }
+                if Layers.camera-recorded: Txt {
+                    text: @tr("It is being recorded now.");
+                    font-size: 13 * T.pt;
+                    color: T.tx2;
+                }
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: start;
+            spacing: 10px;
+            if Layers.selected != "": HorizontalLayout {
+                alignment: start;
+                PlacePicker {
+                    title: @tr("Place in the picture");
+                    index: Layers.place;
+                    picked(i) => { Layers.pick-place(Layers.selected, i); }
+                }
+            }
+            if Layers.selected != "": Level {
+                label: @tr("Size");
+                minimum: Layers.least;
+                maximum: Layers.most;
+                value: Layers.size;
+                moved(v) => { Layers.set-size(Layers.selected, v); }
+            }
+            if Layers.selected == "camera": Seg {
+                title: @tr("Shape");
+                model: ["16:9", "4:3", "1:1", "9:16"];
+                index <=> Layers.shape;
+                picked => { Layers.changed(); }
+            }
+            if Layers.selected == "camera": Level {
+                label: @tr("Round corners");
+                minimum: 0;
+                value: Layers.round;
+                moved(v) => {
+                    Layers.round = v;
+                    Layers.changed();
+                }
+            }
+            if Layers.selected == "camera": Level {
+                label: @tr("Zoom");
+                minimum: 100;
+                maximum: 400;
+                value: Layers.zoom;
+                moved(v) => {
+                    Layers.zoom = v;
+                    Layers.changed();
+                }
+            }
+            if Layers.selected == "camera": Level {
+                label: @tr("Left or right");
+                value: Layers.pan-x;
+                moved(v) => {
+                    Layers.pan-x = v;
+                    Layers.changed();
+                }
+            }
+            if Layers.selected == "camera": Level {
+                label: @tr("Up or down");
+                value: Layers.pan-y;
+                moved(v) => {
+                    Layers.pan-y = v;
+                    Layers.changed();
+                }
+            }
+            if Layers.selected == "camera": HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                Switch {
+                    label: @tr("Mirror image");
+                    on <=> Layers.mirror;
+                    toggled => { Layers.changed(); }
+                }
+                Txt { text: @tr("Mirror image"); }
+            }
+            if Layers.selected == "text": Seg {
+                title: @tr("Text");
+                model: [@tr("Shadow"), @tr("Background"), @tr("Outline")];
+                index <=> Layers.text-style;
+                picked => { Layers.changed(); }
+            }
+            if Layers.selected == "text": Colours {
+                chosen: Layers.text-color;
+                picked(c) => {
+                    Layers.text-color = c;
+                    Layers.changed();
+                }
+            }
+        }
+    }
+    if root.any: Note { text: @tr("The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."); }
+}
+
+// In the settings of the second screen: one press for the most usual choice.
+export component FriendsRow inherits Row {
+    title: @tr("Friends on Discord");
+    text: Layers.friends ? @tr("The window of Discord is recorded next to the game.") : @tr("Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop.");
+    if !Layers.friends: Btn {
+        kind: "pri";
+        icon: Icons.users;
+        text: @tr("Record friends");
+        clicked => { Layers.pick-friends(); }
+    }
+    if Layers.friends: Icon {
+        size: 20px;
+        source: Icons.check;
+        color: T.ok;
+    }
+}
+
+export component FilmCard inherits VerticalLayout {
+    init => { Layers.opened(); }
+    Head { text: @tr("One film with both screens"); }
+    Row {
+        title: @tr("Layout");
+        text: @tr("For “Copy one film” in the menu of a clip.");
+        Seg {
+            title: @tr("Layout");
+            model: [@tr("In the corner"), @tr("Side by side"), @tr("One above the other"), "9:16"];
+            index <=> Layers.film;
+            picked(i) => { Layers.pick-film(i); }
+        }
+    }
+    HorizontalLayout {
+        padding-top: 16px;
+        padding-bottom: 8px;
+        spacing: 20px;
+        alignment: start;
+        VerticalLayout {
+            alignment: start;
+            PlaceStage {
+                height: 220px;
+                width: self.height * Layers.film-shape;
+                boxes: Layers.film-boxes;
+                selected: "friends";
+                put-at(id, x, y) => { Layers.put-at(id, x, y); }
+                pull(id, corner, x, y) => { Layers.pull(id, corner, x, y); }
+                nudge(id, x, y, size) => { Layers.nudge(id, x, y, size); }
+            }
+        }
+        if Layers.film == 0: VerticalLayout {
+            width: 300 * T.pt;
+            alignment: start;
+            spacing: 10px;
+            Txt {
+                text: @tr("Drag the friends to a corner. Pull a handle to change their size.");
+                font-size: 13 * T.pt;
+                color: T.tx2;
+                wrap: word-wrap;
+            }
+            Level {
+                label: @tr("Size");
+                minimum: 15;
+                maximum: 60;
+                value: Layers.film-size;
+                moved(v) => { Layers.set-size("friends", v); }
+            }
+        }
+    }
+}
+
+// In the editor, for a clip that has such layers.
+export component ClipLayers inherits VerticalLayout {
+    in-out property <[ClipLayer]> layers;
+    callback changed();
+    spacing: 10px;
+    for l[i] in root.layers: VerticalLayout {
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 12px;
+            Txt {
+                horizontal-stretch: 1;
+                text: l.name;
+                font-weight: 600;
+            }
+            VerticalLayout {
+                alignment: center;
+                Switch {
+                    label: l.name;
+                    on: l.on;
+                    toggled => {
+                        root.layers[i].on = self.on;
+                        root.changed();
+                    }
+                }
+            }
+        }
+        if l.on: HorizontalLayout {
+            alignment: start;
+            PlacePicker {
+                width: 208px;
+                title: l.name;
+                index: l.place;
+                picked(at) => {
+                    root.layers[i].place = at;
+                    root.changed();
+                }
+            }
+        }
+        if l.on: Slide {
+            label: @tr("Size");
+            minimum: 4;
+            maximum: 100;
+            value: l.size;
+            released(v) => {
+                root.layers[i].size = round(v);
+                root.changed();
+            }
+        }
+    }
+}

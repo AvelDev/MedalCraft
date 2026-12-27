@@ -20,6 +20,7 @@ mod hotkeys;
 mod icons;
 mod lanes;
 mod lang;
+mod layers;
 mod length;
 mod limiter;
 mod live;
@@ -338,6 +339,7 @@ struct Gui {
     /// Of the computer, in bytes.
     memory: Option<u64>,
     second: second::Second,
+    layers: layers::State,
     screen: screen::Screen,
     looks: look::Looks,
     listening: voice::Listening,
@@ -668,7 +670,7 @@ impl Gui {
             .into(),
             size: text::human_size(c.bytes()).into(),
             favorite: c.favorite,
-            edited: c.files().any(|f| f.edit.is_some()),
+            edited: c.files().any(shelf::is_edited),
             draft: c.files().any(|f| f.draft.is_some()),
             paired: c.second.is_some(),
             selected: self.selected.contains(&c.id),
@@ -773,6 +775,7 @@ impl Gui {
         self.follow_marks(&s);
         self.show_second_status(&s);
         live::show_status(&self.ui, s.live.as_ref());
+        self.show_camera_status(&s);
 
         let old = std::mem::replace(&mut self.status, s);
         self.follow_season();
@@ -1211,6 +1214,7 @@ impl Gui {
             self.stop_voice_test();
             self.ui.global::<Form>().set_programs_state("idle".into());
             self.forget_previews();
+            self.close_camera();
         }
         self.keep_draft();
         self.editing = None;
@@ -1571,6 +1575,12 @@ impl Gui {
                 self.toast("info", &text, None);
                 self.notice("info", &text, "");
             }
+            EngineEvent::CameraMissing(why) => {
+                let why = text::no_camera(&why);
+                let text = tr!("The camera is not recorded: {why}. The game is.", why = why);
+                self.toast("info", &text, None);
+                self.notice("info", &text, "");
+            }
             EngineEvent::SecondNotSaved(m) => {
                 self.signal_sound(Sound::Failed);
                 let why = text::translate(&m);
@@ -1806,7 +1816,13 @@ impl Gui {
                     self.copy(Copy::One(second.id));
                 }
             }
-            "film-corner" | "film-side" | "film-stacked" => {
+            "film" => {
+                if let Some(card) = card {
+                    let layout = self.settings.second.film.layout;
+                    self.copy(Copy::Film(card.id, layout));
+                }
+            }
+            "film-corner" | "film-side" | "film-stacked" | "film-tall" => {
                 if let (Some(card), Some(layout)) = (card, pair::layout(action)) {
                     self.copy(Copy::Film(card.id, layout));
                 }
@@ -2571,6 +2587,7 @@ fn connect(ui: &MainWindow) {
     gif::connect(ui);
     marks::connect(ui);
     second::connect(ui);
+    layers::connect(ui);
     screen::connect(ui);
     settings::connect(ui);
     voice::connect(ui);
@@ -2793,6 +2810,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         displays: 1,
         memory: medalcraft_platform::system::memory(),
         second: second::Second::default(),
+        layers: layers::State::default(),
         screen: screen::Screen::default(),
         looks: look::Looks::default(),
         listening: voice::Listening::default(),
@@ -2855,6 +2873,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
     gui.show_news();
     gui.change_server();
     gui.forget_microphone();
+    gui.close_camera();
     gui.start();
     gui.refresh_library();
     gui.refresh_cloud();

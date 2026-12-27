@@ -3,6 +3,7 @@
 //! One task owns every adapter and reacts to commands, game events, hotkeys, finished
 //! saves and a health tick. State is published through a `watch` channel and discrete
 //! notifications through a `broadcast` channel, so any number of front-ends can attach.
+mod camera;
 pub mod config;
 pub mod disclosure;
 mod events;
@@ -24,6 +25,8 @@ pub mod storage;
 pub mod uploads;
 mod voice;
 
+use camera::CameraPart;
+pub use camera::{CameraServices, CameraStatus, NoCamera};
 pub use jobs::RenderStatus;
 use jobs::{Job, Purpose, Render};
 use library::Change;
@@ -73,6 +76,8 @@ pub struct EngineServices {
     pub video: Box<dyn VideoCapturer>,
     /// For another monitor or program next to the game.
     pub second: Option<SecondServices>,
+    /// Of the player, over the clips.
+    pub camera: Option<CameraServices>,
     pub audio: Box<dyn AudioCapturer>,
     pub audio_encoder: AudioEncoderFactory,
     pub detector: DetectorFactory,
@@ -257,6 +262,8 @@ pub enum EngineEvent {
     CaptureFailed(String),
     /// The chosen second picture is not recorded; the game is. Told once until it changes.
     SecondMissing(NoSecond),
+    /// The chosen camera is not recorded; the game is. Told once until it changes.
+    CameraMissing(NoCamera),
     /// The game was saved without its second picture. `RetryClip` tries it again.
     SecondNotSaved(String),
     GameDetected(String),
@@ -382,6 +389,7 @@ pub struct EngineStatus {
     pub pipeline: String,
     pub encoder: Option<EncoderBackend>,
     pub second: SecondStatus,
+    pub camera: CameraStatus,
     pub audio_tracks: usize,
     /// Why the sound of the game is missing from the recording.
     pub audio_problem: Option<String>,
@@ -516,6 +524,7 @@ enum Wake {
     Hotkey(hold::Key),
     Saved(Saved),
     Second(SecondWake),
+    Camera(SecondWake),
     Uploads(u64, OpenedUploads),
     Job(Job),
     Consent(screen::Answer),
@@ -550,6 +559,7 @@ type OpenedUploads = Result<Option<Arc<dyn UploadSink>>>;
 pub struct Engine {
     video: Box<dyn VideoCapturer>,
     second: Option<Second>,
+    camera: Option<CameraPart>,
     audio: Box<dyn AudioCapturer>,
     audio_encoder_factory: AudioEncoderFactory,
     audio_encoder: Option<Box<dyn AudioEncoder>>,
@@ -708,6 +718,7 @@ impl Engine {
         let engine = Self {
             video: services.video,
             second: services.second.map(Second::new),
+            camera: services.camera.map(CameraPart::new),
             audio: services.audio,
             audio_encoder_factory: services.audio_encoder,
             audio_encoder: None,
@@ -829,6 +840,7 @@ impl Engine {
             let wake = {
                 let session = &mut self.session;
                 let second = &mut self.second;
+                let camera = &mut self.camera;
                 tokio::select! {
                     c = commands.recv() => Wake::Command(c),
                     p = async {
@@ -848,6 +860,12 @@ impl Engine {
                             None => std::future::pending().await,
                         }
                     } => Wake::Second(s),
+                    s = async {
+                        match camera {
+                            Some(c) => c.source.next().await,
+                            None => std::future::pending().await,
+                        }
+                    } => Wake::Camera(s),
                     v = self.voice.next() => Wake::Voice(v),
                     n = self.events.next() => Wake::News(n),
                     a = self.screen.answer() => Wake::Consent(a),
@@ -864,6 +882,7 @@ impl Engine {
                 Wake::Game(None) => {}
                 Wake::Hotkey(e) => self.on_hotkey(e).await,
                 Wake::Second(s) => self.on_second(s),
+                Wake::Camera(s) => self.on_camera(s),
                 Wake::Saved(result) => self.on_saved(result).await,
                 Wake::Uploads(g, r) => self.on_uploads_opened(g, r),
                 Wake::Job(j) => self.on_job(j).await,
@@ -883,6 +902,9 @@ impl Engine {
         self.stop_capture("the engine stops").await;
         if let Some(second) = &mut self.second {
             second.stop_for_good().await;
+        }
+        if let Some(camera) = &mut self.camera {
+            camera.source.stop_for_good().await;
         }
         self.screen.close_for_good();
         self.end_recording_for_good().await;
@@ -1396,7 +1418,7 @@ impl Engine {
             },
             draw_cursor: s.capture.draw_cursor,
             // The times of pictures that come now and then have to be their own.
-            paired: self.is_paired() || sparse,
+            paired: self.is_paired() || self.films_camera() || sparse,
             sparse,
         };
         self.held = sparse.then_some(s.capture.fps);
@@ -1411,6 +1433,9 @@ impl Engine {
         }
         if let Some(second) = &mut self.second {
             second.buffer.clear();
+        }
+        if let Some(camera) = &mut self.camera {
+            camera.source.buffer.clear();
         }
         let (tx, rx) = mpsc::channel(PACKET_QUEUE);
         let cancel = self.shutdown.child_token();
@@ -1502,6 +1527,7 @@ impl Engine {
         }
         self.watch_second();
         self.follow_live();
+        self.watch_camera();
         Ok(())
     }
 
@@ -1624,7 +1650,8 @@ impl Engine {
     /// in them stays, as far as it is not too old for the new length.
     fn fit_buffers(&mut self) {
         // Their second picture is taken from its buffer when the sound is complete.
-        self.fit_waits = self.second.is_some() && self.waiting.is_waiting();
+        self.fit_waits =
+            (self.second.is_some() || self.camera.is_some()) && self.waiting.is_waiting();
         let (game, second) = policy::buffers(&self.settings, self.memory);
         tracing::info!(
             seconds = game.duration.as_secs(),
@@ -1634,6 +1661,10 @@ impl Engine {
         let mut result = self.video.replay_buffer().configure(game);
         if let Some(s) = &mut self.second {
             result = result.and(s.limit(second, self.fit_waits));
+        }
+        if let Some(c) = &mut self.camera {
+            let limits = policy::camera_buffer(&self.settings, self.memory);
+            result = result.and(c.source.limit(limits, self.fit_waits));
         }
         self.report(result, "cannot change the length of the buffer");
     }
@@ -1685,6 +1716,7 @@ impl Engine {
         self.finish_tails(true);
         self.stop_second();
         self.follow_live();
+        self.stop_camera();
         self.status.pipeline.clear();
         self.stale_at = Some(Instant::now() + AFTERGLOW);
         self.refresh_state();
@@ -1838,6 +1870,7 @@ impl Engine {
         self.watch_shrinking().await;
         self.summary();
         self.watch_second();
+        self.watch_camera();
         self.follow_voice();
         self.watch_events();
         if let Some(session) = &mut self.session {
@@ -1873,6 +1906,9 @@ impl Engine {
             self.video.replay_buffer().clear();
             if let Some(second) = &mut self.second {
                 second.buffer.clear();
+            }
+            if let Some(camera) = &mut self.camera {
+                camera.source.buffer.clear();
             }
         }
         let stats = self.video.replay_buffer().stats();
@@ -2101,6 +2137,9 @@ impl Engine {
             Arc::clone(&self.grabber),
             self.save_tx.clone(),
         );
+        let layers = self.settings.layers.clone();
+        let (muxer, editor) = (Arc::clone(&self.muxer), Arc::clone(&self.editor));
+        let camera = self.camera_now();
         self.grabbing += 1;
         tokio::spawn(async move {
             let result = async {
@@ -2108,6 +2147,10 @@ impl Engine {
                 let _permit = consent.await?;
                 let path = library.allocate(&metadata)?;
                 grabber.grab(target, cursor, &path).await?;
+                if !layers.is_default() {
+                    let tools = (&*muxer, &*library, &*editor);
+                    camera::onto_screenshot(&path, camera, &layers, tools).await;
+                }
                 let picture = Clip {
                     path,
                     duration: Duration::ZERO,
@@ -2203,7 +2246,11 @@ impl Engine {
         if old.capture != self.settings.capture {
             self.av1_warned = false;
         }
-        if policy::buffers(&old, self.memory) != policy::buffers(&self.settings, self.memory) {
+        let limits = |s: &Settings| {
+            let camera = policy::camera_buffer(s, self.memory);
+            (policy::buffers(s, self.memory), camera)
+        };
+        if limits(&old) != limits(&self.settings) {
             self.fit_buffers();
         }
         if self.session.is_some() && policy::capture_changed(&old, &self.settings) {

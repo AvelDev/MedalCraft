@@ -33,11 +33,13 @@ struct Need {
     game: u64,
     /// 0 without a second picture.
     second: u64,
+    /// 0 without a camera.
+    camera: u64,
 }
 
 impl Need {
     fn all(self) -> u64 {
-        self.game + self.second
+        self.game + self.second + self.camera
     }
 }
 
@@ -55,7 +57,8 @@ pub struct Budget {
     /// The most bytes in the buffer of the game and of the second picture.
     pub game: u64,
     pub second: u64,
-    /// What both take together once they are full.
+    pub camera: u64,
+    /// What they take together once they are full.
     pub usual: u64,
     /// How far back they usually reach.
     pub seconds: u32,
@@ -71,25 +74,33 @@ fn tracks(s: &Settings) -> u64 {
     u64::from(a.game_audio != GameAudio::Off) + u64::from(a.voice_enabled()) + microphone
 }
 
-/// Bytes in a second of the packets of the game with its sound, and of the second picture.
-fn rates(s: &Settings) -> (u64, u64) {
+/// Bytes in a second of the packets of the game with its sound, of the second picture and of
+/// the camera.
+fn rates(s: &Settings) -> (u64, u64, u64) {
     let game = u64::from(s.capture.bitrate) + tracks(s) * u64::from(s.audio.bitrate);
     let second = if s.second.is_used() {
         u64::from(s.second.bitrate)
     } else {
         0
     };
-    (game / 8, second / 8)
+    let camera = &s.layers.camera;
+    let camera = if camera.enabled {
+        u64::from(camera.bitrate)
+    } else {
+        0
+    };
+    (game / 8, second / 8, camera / 8)
 }
 
 fn need(s: &Settings, reach: u32) -> Need {
     // Whole parts between two keyframes are kept.
     let seconds = u64::from(reach) + u64::from(s.capture.keyframe_interval_seconds) + 1;
     let most = |rate: u64, seconds: u64| rate * seconds * PEAK.0 / PEAK.1 + rate * BURST;
-    let (game, second) = rates(s);
+    let (game, second, camera) = rates(s);
     Need {
         game: most(game, seconds),
         second: most(second, seconds + u64::from(SECOND_SPARE)),
+        camera: most(camera, seconds + u64::from(SECOND_SPARE)),
     }
 }
 
@@ -113,6 +124,7 @@ pub fn budget(s: &Settings, memory: Option<u64>) -> Budget {
         own(s.second.max_bytes, SecondSettings::AUTO_BYTES).filter(|_| need.second > 0);
     let game = own_game.unwrap_or(share(need.game));
     let second = own_second.unwrap_or(share(need.second));
+    let camera = share(need.camera);
 
     let rates = rates(s);
     let far = u64::from(reach);
@@ -122,6 +134,7 @@ pub fn budget(s: &Settings, memory: Option<u64>) -> Budget {
     };
     let of_game = reached(game, rates.0, 0);
     let of_second = reached(second, rates.1, SECOND_SPARE);
+    // A camera that reaches less far shortens no clip.
     let seconds = of_game.min(of_second);
     let limited = if of_game <= of_second {
         own_game
@@ -137,12 +150,17 @@ pub fn budget(s: &Settings, memory: Option<u64>) -> Budget {
     if need.second > 0 {
         packets += u64::from(s.second.fps);
     }
+    if need.camera > 0 {
+        packets += u64::from(s.layers.camera.fps);
+    }
     let usual = (rates.0 * far).min(game)
         + (rates.1 * (far + u64::from(SECOND_SPARE))).min(second)
+        + (rates.2 * (far + u64::from(SECOND_SPARE))).min(camera)
         + packets * PACKET * seconds;
     Budget {
         game,
         second,
+        camera,
         usual,
         seconds: u32::try_from(seconds).unwrap_or(reach),
         short,

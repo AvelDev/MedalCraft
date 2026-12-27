@@ -13,6 +13,7 @@ pub mod events;
 pub mod hold;
 pub mod hotkey;
 pub mod label;
+pub mod layers;
 pub mod length;
 pub mod library;
 pub mod live;

@@ -122,6 +122,7 @@ pub(crate) fn target(target: &CaptureTarget) -> String {
         CaptureTarget::Monitor { part, .. } => format!("monitor part={}", part.is_some()),
         CaptureTarget::TestPattern => "test pattern".into(),
         CaptureTarget::SecondPattern => "second test pattern".into(),
+        CaptureTarget::Camera(_) => "camera".into(),
     }
 }
 

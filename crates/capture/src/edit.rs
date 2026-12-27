@@ -31,9 +31,10 @@ use std::{
 };
 use tokio_util::sync::CancellationToken;
 
-mod compose;
+pub mod compose;
 pub mod fit;
 mod gif;
+mod layers;
 mod remake;
 mod shrink;
 
@@ -60,6 +61,8 @@ pub struct MediaInfo {
     /// `sounds` comes from the names in the file.
     pub named: bool,
     pub codec: String,
+    /// Where the files of the layers of its edits are, see `medalcraft_core::layers`.
+    pub layers: Option<PathBuf>,
 }
 
 impl MediaInfo {
@@ -115,6 +118,7 @@ pub fn inspect(ffmpeg: &Ffmpeg, path: &Path) -> Result<MediaInfo> {
     if info.duration_ms == 0 {
         return Err(Error::format("no video"));
     }
+    info.layers = medalcraft_core::layers::folder_of(path);
     Ok(info)
 }
 
@@ -279,7 +283,17 @@ pub fn video_filters(
     size: (u32, u32),
     offset_ms: u64,
 ) -> String {
-    let (cw, ch, x, y) = crop_rect(edit, info);
+    filters_of(edit, info, crop_rect(edit, info), size, offset_ms)
+}
+
+/// The same with another crop than that of the edit.
+fn filters_of(
+    edit: &ClipEdit,
+    info: &MediaInfo,
+    (cw, ch, x, y): (u32, u32, u32, u32),
+    size: (u32, u32),
+    offset_ms: u64,
+) -> String {
     let mut chain = vec![
         format!("crop={cw}:{ch}:{x}:{y}"),
         format!("scale={}:{}", size.0, size.1),
@@ -292,6 +306,10 @@ pub fn video_filters(
             f32::from(edit.contrast) / 100.0,
             f32::from(edit.saturation) / 100.0,
         ));
+    }
+    let layers = layers::filters(edit, info, size, offset_ms);
+    if !layers.is_empty() {
+        chain = vec![chain.join(",") + &layers];
     }
     for t in edit.texts.iter().filter(|t| !t.text.trim().is_empty()) {
         let Some(font) = font_file() else { break };
@@ -1159,6 +1177,7 @@ mod tests {
 
     fn hd() -> MediaInfo {
         MediaInfo {
+            layers: None,
             duration_ms: 10_000,
             width: 1920,
             height: 1080,

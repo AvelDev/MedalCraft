@@ -2,6 +2,7 @@
 //! clip and applied when a finished file is rendered.
 use crate::{
     Result,
+    layers::{Corner, Layer},
     media::{Clip, Sound},
 };
 use async_trait::async_trait;
@@ -121,6 +122,9 @@ pub struct ClipEdit {
     pub contrast: u16,
     pub saturation: u16,
     pub texts: Vec<TextOverlay>,
+    /// The camera and an own picture, under the texts.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub layers: Vec<Layer>,
     pub game_volume: u16,
     pub mic_volume: u16,
     pub game_muted: bool,
@@ -156,6 +160,7 @@ impl Default for ClipEdit {
             contrast: 100,
             saturation: 100,
             texts: Vec::new(),
+            layers: Vec::new(),
             game_volume: 100,
             mic_volume: 100,
             game_muted: false,
@@ -219,10 +224,30 @@ impl ClipEdit {
             contrast: self.contrast,
             saturation: self.saturation,
             texts: self.texts.clone(),
+            layers: self.shown_layers().cloned().collect(),
             speed: self.speed,
             ..Self::default()
         };
         sound_only.is_noop(duration_ms)
+    }
+
+    pub fn shown_layers(&self) -> impl Iterator<Item = &Layer> {
+        self.layers.iter().filter(|l| !l.hidden)
+    }
+
+    /// Nothing was changed in the clip but what it got when it was recorded.
+    pub fn has_only_layers(&self, duration_ms: u64) -> bool {
+        let rest = Self {
+            layers: Vec::new(),
+            texts: self
+                .texts
+                .iter()
+                .filter(|t| t.start_ms > 0 || t.end_ms < self.end_ms)
+                .cloned()
+                .collect(),
+            ..self.clone()
+        };
+        rest.is_noop(duration_ms)
     }
 
     fn program(&self, n: u8) -> ProgramVolume {
@@ -349,6 +374,9 @@ impl ClipEdit {
             p.volume = p.volume.min(MAX_VOLUME);
             p.start_ms < p.end_ms
         });
+        for l in &mut self.layers {
+            l.place = l.place.clamped();
+        }
         for t in &mut self.texts {
             t.x = t.x.min(100);
             t.y = t.y.min(100);
@@ -378,17 +406,63 @@ pub fn part_gain<'a>(parts: impl Iterator<Item = &'a VolumePart>, ms: f64) -> f6
 pub const MAX_GIF_MS: u64 = 10_000;
 
 /// How the two pictures of a clip share one film.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum Layout {
-    /// The second one small in the lower right corner of the game.
+    /// The second one small in a corner of the game, see `Inset`.
+    #[default]
     Corner,
     SideBySide,
     /// The game above the second one.
     Stacked,
+    /// The same in 9:16, for a phone: the second one whole, and the game cut to the rest.
+    Tall,
 }
 
 impl Layout {
-    pub const ALL: [Self; 3] = [Self::Corner, Self::SideBySide, Self::Stacked];
+    pub const ALL: [Self; 4] = [Self::Corner, Self::SideBySide, Self::Stacked, Self::Tall];
+}
+
+/// The second picture in `Layout::Corner`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Inset {
+    pub corner: Corner,
+    /// The most of the width of the film, in percent.
+    pub size: u8,
+}
+
+impl Default for Inset {
+    fn default() -> Self {
+        Self {
+            corner: Corner::BottomRight,
+            size: 30,
+        }
+    }
+}
+
+impl Inset {
+    pub const SIZES: std::ops::RangeInclusive<u8> = 15..=60;
+
+    fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+}
+
+/// How two pictures become one film, from the settings of the second one.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct FilmSettings {
+    /// What the shortest way to a film makes.
+    pub layout: Layout,
+    #[serde(skip_serializing_if = "Inset::is_default")]
+    pub inset: Inset,
+}
+
+impl FilmSettings {
+    pub fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
 }
 
 /// One film of two files. The edit of the game decides about the time and the sound; the look
@@ -400,6 +474,7 @@ pub struct Composition {
     /// How much later than the game the second file begins.
     pub offset_ms: u64,
     pub layout: Layout,
+    pub inset: Inset,
     /// Largest size of the film; 0 = any.
     pub max_megabytes: u32,
 }

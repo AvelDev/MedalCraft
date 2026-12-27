@@ -253,6 +253,7 @@ impl Gui {
         e.set_tool("trim".into());
         e.set_selected(-1);
         write(&e, editing.current(), &self.lanes.shown);
+        self.write_clip_layers(editing.current());
         e.set_open(true);
         e.set_both(self.card(id).is_some_and(|card| pair::in_step(&card)));
         self.viewer
@@ -297,6 +298,7 @@ impl Gui {
         e.set_source_aspect(info.width as f32 / info.height.max(1) as f32);
         e.set_lane(0);
         write(&e, &now, &self.lanes.shown);
+        self.write_clip_layers(&now);
         let Some(path) = self.clip(&id).map(|c| c.path) else {
             return;
         };
@@ -389,7 +391,8 @@ impl Gui {
     pub(super) fn live(&self) -> Option<ClipEdit> {
         let editing = self.editing.as_ref()?;
         let e = self.ui.global::<Edit>();
-        let edit = read(&e, editing.current(), &self.lanes.shown);
+        let mut edit = read(&e, editing.current(), &self.lanes.shown);
+        self.read_clip_layers(&mut edit);
         Some(self.with_volumes(edit).clamped(editing.duration_ms))
     }
 
@@ -479,6 +482,7 @@ impl Gui {
             let now = editing.current().clone();
             self.show_lanes(&now);
             write(&self.ui.global::<Edit>(), &now, &self.lanes.shown);
+            self.write_clip_layers(&now);
             self.replay_edit();
         }
     }

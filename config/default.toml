@@ -117,6 +117,28 @@ region = { x = 0, y = 0, width = 0, height = 0 }  # pixels of the monitor, at le
 # game = "mygame.exe"
 # choice = { source = "off" }
 
+# How "Copy one film" joins both pictures; without it a third of the width in the lower right corner:
+# [second.film]
+# layout = "corner"          # "corner" | "side-by-side" | "stacked" | "tall" (9:16)
+# inset = { corner = "bottom-right", size = 30 }  # "corner" only; percent of the width, 15-60
+
+# What lies over new clips, recordings and screenshots, all off by default. The file of a clip keeps
+# the plain picture; the rest is in files next to it until the clip is copied. The application writes
+# these; x, y, size and aspect of a place are in thousandths.
+# [layers.camera]
+# enabled = false            # the camera is open only during a recording and in its preview
+# device = ""                # from the system, the same after a restart
+# fps = 30
+# width = 1280
+# height = 720
+# bitrate = 3000000
+# [layers.picture]
+# enabled = false
+# file = ""                  # PNG or JPG
+# [layers.text]
+# enabled = false
+# text = { text = "", x = 50, y = 92, size = 5 }  # percent
+
 [sizes]                      # of files; MB is a million bytes, 0 = no limit, otherwise 1-4000
 # copy_mb = 20               # of copied files, each of the two of a pair; without this line the application asks
 last_mb = 0                  # what the question offers first; the application remembers it here

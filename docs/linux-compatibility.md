@@ -21,6 +21,7 @@ Earlier trials on KWin 6.8 and GNOME covered the picture from the portal, sound 
 | Game, voice chat and microphone sound separately | yes | yes, PipeWire | yes, PipeWire | yes |
 | Every program on a separate track | yes | yes (new) | yes (new) | yes (new) |
 | Second screen: monitor, program, region | yes | yes, with a second consent (new) | same (new) | yes |
+| Camera over the clips | yes | yes, Video4Linux (new) | no: the package has no access to devices | yes (new) |
 | Monitor thumbnails in the settings | yes | no: the system would ask about every monitor | no | yes |
 | Message over the game | yes | yes, layer-shell (new) | same (new) | yes, a separate window (new) |
 | Message left out of the recording | yes | Plasma 6.6 or newer (new) | same | yes when recording a game window, no for a monitor |

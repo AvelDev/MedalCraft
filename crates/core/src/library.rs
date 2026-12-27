@@ -118,6 +118,9 @@ pub struct ClipMetadata {
     /// Whose the tracks of a recording are, by their numbers, in case it has to be repaired.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub slots: BTreeMap<u8, Program>,
+    /// What it gets over the picture from the beginning. A length of 0 means all of it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub edit: Option<ClipEdit>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -293,6 +296,7 @@ pub enum ClipPatch {
     },
     /// Saving an edit drops the draft; a changed edit also forgets the uploaded copy. An edited
     /// clip does not wait to be made smaller any more: its copies are made of the full quality.
+    /// Without an edit the clip is as it was recorded, together with its layers.
     Edit(Option<ClipEdit>),
     Draft(Option<ClipEdit>),
     Link(Option<String>),
@@ -306,6 +310,10 @@ pub trait ClipLibrary: Send + Sync {
     fn allocate(&self, metadata: &ClipMetadata) -> Result<PathBuf>;
     /// Register a finished clip: write sidecar metadata and (best effort) a thumbnail.
     async fn add(&self, clip: &Clip, metadata: ClipMetadata) -> Result<ClipRecord>;
+    /// Place for a new film of the camera, see `layers`; clips keep only its name.
+    fn film_path(&self) -> Result<PathBuf>;
+    /// Copies an own picture to the library once; the answer is its name there.
+    fn keep_picture(&self, picture: &Path) -> Result<String>;
     /// File for a recording in progress, hidden from the listing until `adopt`.
     fn recording_path(&self, metadata: &ClipMetadata) -> Result<PathBuf>;
     /// Keep new metadata of a recording in progress, in case no one finishes it.

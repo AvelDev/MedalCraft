@@ -16,7 +16,7 @@ use medalcraft_core::{
     video::{EncoderBackend, NO_AV1},
 };
 use medalcraft_engine::{
-    Consent, EngineState, EngineStatus, NoSecond, SecondStatus,
+    CameraStatus, Consent, EngineState, EngineStatus, NoCamera, NoSecond, SecondStatus,
     storage::{self, Usage},
 };
 
@@ -456,6 +456,24 @@ pub fn second(s: &SecondStatus) -> (String, bool) {
         SecondStatus::Starting => (tr!("starting…").into(), false),
         SecondStatus::Recording => (tr!("recorded next to the game").into(), false),
         SecondStatus::Missing(why) => (no_second(why), true),
+    }
+}
+
+/// The same for the camera.
+pub fn camera(s: &CameraStatus) -> (&'static str, bool) {
+    match s {
+        CameraStatus::Off => ("", false),
+        CameraStatus::Starting => (tr!("starting…"), false),
+        CameraStatus::Recording => (tr!("recorded next to the game"), false),
+        CameraStatus::Missing(why) => (no_camera(why), true),
+    }
+}
+
+pub fn no_camera(why: &NoCamera) -> &'static str {
+    match why {
+        NoCamera::NotConnected => tr!("the camera is not connected"),
+        NoCamera::Busy => tr!("another program is using the camera"),
+        NoCamera::Failed => tr!("the camera does not work"),
     }
 }
 

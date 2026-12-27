@@ -1,6 +1,6 @@
 //! Clips on their way to the disk: waiting for the last sound, written, or kept after an
 //! error so that the user can try again.
-use crate::{Engine, EngineEvent, Saved, now_unix_ms, policy, storage};
+use crate::{Engine, EngineEvent, Saved, camera, now_unix_ms, policy, storage};
 use medalcraft_core::{
     config::SaveScreens,
     label,
@@ -128,6 +128,10 @@ pub(crate) struct Unsaved {
     /// The file of the game is wanted and not written yet.
     game: bool,
     second: SecondPart,
+    /// Films of the camera; `None` until they are taken from its buffer.
+    camera: Option<Vec<Vec<EncodedPacket>>>,
+    /// The camera and the other layers belong to a file that was written before.
+    layered: bool,
 }
 
 enum SecondPart {
@@ -162,6 +166,8 @@ impl Unsaved {
         } else {
             0
         };
+        let runs = self.camera.iter().flatten().filter(|_| !self.layered);
+        let game = game + runs.map(|run| sum(run, None)).sum::<u64>();
         match &self.second {
             SecondPart::Ready(pictures) => {
                 game + sum(pictures, None) + sum(&self.packets, Some(false))
@@ -298,6 +304,8 @@ impl Engine {
             held: self.held,
             game: screens != SaveScreens::Second,
             second: SecondPart::None,
+            camera: None,
+            layered: false,
         };
         let mut more = 0;
         if screens != SaveScreens::Game
@@ -397,8 +405,11 @@ impl Engine {
         }
     }
 
-    /// The second picture leaves its buffer, which soon forgets it.
+    /// The second picture and the camera leave their buffers, which soon forget them.
     fn take_second(&self, clip: &mut Unsaved) {
+        if clip.camera.is_none() {
+            clip.camera = Some(self.camera_runs(clip.start(), clip.end()));
+        }
         if !matches!(clip.second, SecondPart::Wanted) {
             return;
         }
@@ -464,6 +475,7 @@ impl Engine {
             programs: clip.programs.clone(),
             ..policy::mux_options(&self.settings)
         };
+        let layers = self.settings.layers.clone();
         let fps = Some(self.settings.second.fps);
         let (start, end) = (clip.start(), clip.end());
         let recent = self.events.recent.clone();
@@ -475,6 +487,7 @@ impl Engine {
             packets = clip.packets.len(),
             game = clip.game,
             second = matches!(clip.second, SecondPart::Ready(_)),
+            camera = clip.camera.as_ref().map_or(0, Vec::len),
             "saving clip"
         );
         tokio::spawn(async move {
@@ -509,11 +522,26 @@ impl Engine {
             let (mut clip, mut destination) = (clip, Some(destination));
             let mut record = None;
             let mut failed = None;
+            let mut second_metadata = second_metadata;
+            if !clip.layered {
+                // They lie over the game, or over the only picture that is saved.
+                let runs = clip.camera.as_deref().unwrap_or_default();
+                let films = camera::write_films(runs, clip.start(), &*muxer, &*library).await;
+                let of = if clip.game {
+                    &mut clip.metadata
+                } else {
+                    &mut second_metadata
+                };
+                of.edit = camera::first_edit(&*library, &layers, films);
+            }
             if clip.game {
                 // The packets share their data, so this copy is small.
                 let to = destination.take().unwrap_or_default();
                 match write(clip.packets.clone(), to, clip.metadata.clone(), clip.held).await {
-                    Ok(made) => (record, clip.game) = (Some(made), false),
+                    Ok(made) => {
+                        (record, clip.game, clip.layered) = (Some(made), false, true);
+                        clip.metadata.edit = None;
+                    }
                     Err(e) => failed = Some(e),
                 }
             }

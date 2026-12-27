@@ -65,29 +65,30 @@ const PACKET_QUEUE: usize = 1024;
 /// Smallest step between two pictures in a file: more than a tick of its clock.
 const STEP: Duration = Duration::from_micros(12);
 
-struct Running {
-    config: VideoConfig,
+pub(crate) struct Running {
+    pub config: VideoConfig,
     cancel: CancellationToken,
     /// `None` after the source ended.
-    packets: Option<mpsc::Receiver<EncodedPacket>>,
-    since: Instant,
+    pub packets: Option<mpsc::Receiver<EncodedPacket>>,
+    pub since: Instant,
     /// The capturer is back from its start.
-    started: bool,
+    pub started: bool,
 }
 
-type Returned = (Box<dyn VideoCapturer>, Option<Result<()>>);
+pub(crate) type Returned = (Box<dyn VideoCapturer>, Option<Result<()>>);
 
+/// Also carries the camera, see `camera::CameraPart`.
 pub(crate) struct Second {
     /// Away while a task starts or stops it.
-    video: Option<Box<dyn VideoCapturer>>,
+    pub video: Option<Box<dyn VideoCapturer>>,
     pub buffer: Box<dyn ReplayBuffer>,
     limits: Option<ReplayConfig>,
     pub screens: Arc<dyn Screens>,
-    running: Option<Running>,
-    back_tx: mpsc::Sender<Returned>,
+    pub running: Option<Running>,
+    pub back_tx: mpsc::Sender<Returned>,
     back_rx: mpsc::Receiver<Returned>,
-    look_at: Instant,
-    backoff: Duration,
+    pub look_at: Instant,
+    pub backoff: Duration,
     /// The user did not agree to share this one. Asked again with the next recording.
     refused: Option<SecondChoice>,
     /// The user knows.
@@ -154,7 +155,7 @@ impl Second {
     }
 
     /// The capturer comes back through `next`, so nothing waits for FFmpeg.
-    fn start(&mut self, config: VideoConfig, parent: &CancellationToken) {
+    pub fn start(&mut self, config: VideoConfig, parent: &CancellationToken) {
         let Some(mut video) = self.video.take() else {
             return;
         };
@@ -174,7 +175,7 @@ impl Second {
         });
     }
 
-    fn stop(&mut self) {
+    pub fn stop(&mut self) {
         let Some(running) = self.running.take() else {
             return;
         };
@@ -590,7 +591,7 @@ impl Engine {
 }
 
 /// What NVENC says when it has no free session.
-fn no_encoder_left(message: &str) -> bool {
+pub(crate) fn no_encoder_left(message: &str) -> bool {
     message
         .to_lowercase()
         .contains("openencodesessionex failed")

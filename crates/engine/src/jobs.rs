@@ -387,6 +387,7 @@ impl Engine {
             game: (game.path.clone(), edit(&game)),
             second: (second.path.clone(), edit(&second)),
             layout,
+            inset: self.settings.second.film.inset,
             max_megabytes: megabytes,
         };
         tokio::spawn(async move {

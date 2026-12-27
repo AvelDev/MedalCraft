@@ -537,6 +537,7 @@ export component PlacePicker inherits Rectangle {
     accessible-label: title;
     in-out property <int> index;
     callback picked(int);
+    property <length> step: (root.width - 11px) / 3;
     width: 224px;
     height: 126px;
     border-radius: T.r;
@@ -545,9 +546,9 @@ export component PlacePicker inherits Rectangle {
     background: T.shell;
     for name[i] in [@tr("Top left"), @tr("Top"), @tr("Top right"), @tr("Bottom left"), @tr("Bottom"), @tr("Bottom right")]: Press {
         property <int> column: mod(i, 3);
-        x: 8px + self.column * 71px;
+        x: 8px + self.column * root.step;
         y: i < 3 ? 8px : parent.height - self.height - 8px;
-        width: 66px;
+        width: root.step - 5px;
         height: 32px;
         radius: T.r6;
         label: name;

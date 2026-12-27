@@ -373,6 +373,7 @@ mod tests {
 
     fn info(width: u32, height: u32, fps: f32, duration_ms: u64) -> MediaInfo {
         MediaInfo {
+            layers: None,
             duration_ms,
             width,
             height,

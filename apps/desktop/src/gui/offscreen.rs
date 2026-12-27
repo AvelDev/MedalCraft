@@ -93,6 +93,26 @@ impl Offscreen {
         self.press_nothing();
     }
 
+    pub fn drag(&self, from: (f32, f32), to: (f32, f32)) {
+        let at = |(x, y): (f32, f32)| slint::LogicalPosition::new(x, y);
+        let button = slint::platform::PointerEventButton::Left;
+        let window = self.ui.window();
+        let send = |e| {
+            window.dispatch_event(e);
+            self.press_nothing();
+        };
+        send(WindowEvent::PointerMoved { position: at(from) });
+        send(WindowEvent::PointerPressed {
+            position: at(from),
+            button,
+        });
+        send(WindowEvent::PointerMoved { position: at(to) });
+        send(WindowEvent::PointerReleased {
+            position: at(to),
+            button,
+        });
+    }
+
     pub fn draw(&self) -> SharedPixelBuffer<Rgb8Pixel> {
         let size = self.window.size();
         let mut buffer = SharedPixelBuffer::<Rgb8Pixel>::new(size.width, size.height);

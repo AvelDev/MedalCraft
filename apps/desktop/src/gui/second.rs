@@ -277,6 +277,7 @@ impl Gui {
         } else {
             f.set_second_monitors(model(items));
         }
+        self.show_friends(choice.source, &choice.program);
         self.show_second_status(&self.status);
     }
 
@@ -390,6 +391,13 @@ impl Gui {
                 choice.region = Region::default();
                 choice.monitor = id.into();
             }
+        });
+    }
+
+    pub(super) fn record_program(&self, program: &str) {
+        self.change_second(|draft| {
+            let choice = draft.shown_mut();
+            (choice.source, choice.program) = (SecondSource::Window, program.into());
         });
     }
 
