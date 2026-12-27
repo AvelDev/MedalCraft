@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>Sceny demo MedalCraft</title>
+<!doctype html><meta charset="utf-8"><title>MedalCraft demo scenes</title>
 <style>body{margin:0;background:#000}canvas{display:block}</style>
 <canvas id="out" width="960" height="540"></canvas>
 <script id="common" type="x-shader">
@@ -28,7 +28,7 @@ mat3 look(vec3 ro,vec3 ta,float r){vec3 f=normalize(ta-ro),s=normalize(cross(vec
 
 <script id="s1" type="x-shader">
 #define STEP .95
-// Strefa 9: poligon, widok z oczu
+// Zone 9: shooting range, first-person view
 float walk(){return T*2.1;}
 vec2 map(vec3 p){
  vec2 r=vec2(p.y,1.);
@@ -39,7 +39,7 @@ vec2 map(vec3 p){
   r=mn(r,vec2(box(o-vec3(sd*(3.4+b*1.6),1.2,0),vec3(1.7,1.2+b*.5,.35),.03),3.));
   r=mn(r,vec2(box(o-vec3(-sd*(5.4),.75,2.),vec3(1.1,.75,.7),.04),4.));
   r=mn(r,vec2(box(o-vec3(-sd*7.6,2.6,-2.),vec3(.45,2.6,.45),.02),3.));
-  // tarcza opada po trafieniu
+  // the target drops after a hit
   float tz=(id*9.+4.5)-walk();float fall=smoothstep(9.,7.6,tz);
   vec3 g=o-vec3(-sd*1.4-.6*b,0.,1.2);g.yz=rot(-fall*1.5)*g.yz;
   float t=box(g-vec3(0,1.05,0),vec3(.34,.5,.05),.03);t=min(t,length((g-vec3(0,1.75,0))*vec3(1,1,2.))*.6-.12);
@@ -78,7 +78,7 @@ void main(){vec2 u=(2.*gl_FragCoord.xy-R)/R.y;float w=walk();
   c=a*(2.5*sat(dot(n,L))*s*vec3(1.,.93,.8)+o*(.55+.45*n.y)*vec3(.42,.55,.75)+o*.12);
   c+=a*shot*vec3(3.,1.8,.7)*exp(-h.x*.35);
   c=mix(c,vec3(.66,.76,.87),1.-exp(-h.x*h.x*.0005));}
- // broń
+ // weapon
  vec3 vo=vec3(-.26+.012*sin(w*1.6),.27+.012*sin(w*3.2)-.01*shot,-.62+.07*shot);vec3 vd=normalize(vec3(u,1.6));vd.xz=rot(-.05)*vd.xz;float t=0.;vec2 g;for(int i=0;i<90;i++){g=gun(vo+vd*t);if(g.x<.0006||t>3.)break;t+=g.x*.9;}
  if(t<3.){vec3 p=vo+vd*t;vec2 e=vec2(.001,0);vec3 n=normalize(vec3(gun(p+e.xyy).x-gun(p-e.xyy).x,gun(p+e.yxy).x-gun(p-e.yxy).x,gun(p+e.yyx).x-gun(p-e.yyx).x));
   vec3 a=g.y<1.5?vec3(.05,.055,.06):g.y<2.5?vec3(.16,.17,.15):g.y<3.5?vec3(.15,.19,.13)*(.8+.4*vn(p.xy*30.)):vec3(.06);
@@ -89,7 +89,7 @@ void main(){vec2 u=(2.*gl_FragCoord.xy-R)/R.y;float w=walk();
 
 <script id="s2" type="x-shader">
 #define STEP .72
-// Wybrzeże GT: wyścig o zachodzie
+// Coast GT: a race at sunset
 float cx(float z){return 7.*sin(z*.013)+3.*sin(z*.031);}
 float carz(){return T*34.+3.*sin(T*.7);}
 vec2 car(vec3 p){
@@ -145,7 +145,7 @@ void main(){vec2 u=(2.*gl_FragCoord.xy-R)/R.y;float cz=carz();float bz=cz-6.4;
 
 <script id="s3" type="x-shader">
 #define STEP .85
-// Rdzeń: lot kanałem stacji
+// Core: a flight through the station canal
 float sz(){return T*17.;}
 vec3 ship(){return vec3(1.9*sin(T*.8)+.5*sin(T*1.9),.3+.9*sin(T*.63),sz()+5.4);}
 vec2 map(vec3 p){
@@ -180,7 +180,7 @@ void main(){vec2 u=(2.*gl_FragCoord.xy-R)/R.y;vec3 s=ship();vec3 ro=vec3(s.x*.55
 </script>
 
 <script id="s4" type="x-shader">
-// Klocki: świat z sześcianów (DDA)
+// Blocks: a world of cubes (DDA)
 float H(vec2 p){return floor(9.*fbm(p*.045)+5.*vn(p*.11)+2.);}
 const float W=6.;
 float vox(vec3 c){float h=H(c.xz);if(c.y<=h)return c.y>=h-.5?(h<=W?3.:(h>12.?5.:1.)):(c.y>h-3.5?2.:4.);
@@ -208,7 +208,7 @@ void main(){vec2 u=(2.*gl_FragCoord.xy-R)/R.y;float z=T*3.1;vec2 xz=vec2(60.+5.*
 
 <script id="s5" type="x-shader">
 #define STEP .62
-// Północ: zjazd pod zorzą
+// North: a run under the aurora
 float px(float z){return 6.*sin(z*.045)+2.5*sin(z*.11);}
 float ter(vec2 p){float x=p.x-px(p.y);return 7.*fbm(p*.045)-p.y*.2+smoothstep(4.,26.,abs(x))*9.*(.5+fbm(p*.03+4.))-.5*smoothstep(3.,0.,abs(x));}
 float bz(){return T*12.5;}
@@ -238,7 +238,7 @@ void main(){vec2 u=(2.*gl_FragCoord.xy-R)/R.y;RP=rider();float z=bz()-6.2;float 
 
 <script id="s6" type="x-shader">
 #define STEP .85
-// Trzy Wieże: arena z góry
+// Three Towers: the arena from above
 vec3 hero(){return vec3(-1.5+3.*sin(T*.5),0,-1.+2.2*sin(T*.37+1.));}
 vec3 foe(){return vec3(3.6+sin(T*.7),0,3.2+1.2*cos(T*.6));}
 vec2 guy(vec3 p,float s,float id){p/=s;float b=abs(sin(T*7.+id*9.))*.07;p.y-=b;float d=min(cone(p-vec3(0,.05,0),.42,1.15),length(p-vec3(0,1.12,0))-.24);d=min(d,cap(p,vec3(.35,.45,.1),vec3(.42,1.35,.3),.04));return vec2(d*s*.85,id);}
@@ -267,7 +267,7 @@ void main(){vec2 u=(2.*gl_FragCoord.xy-R)/R.y;vec3 H=hero(),en=foe();vec3 ta=vec
 const W=960,H=540,out=document.getElementById('out'),x=out.getContext('2d');
 const glc=document.createElement('canvas');glc.width=W;glc.height=H;const gl=glc.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false});
 const src=id=>document.getElementById(id).textContent;let prog,uR,uT,cur;
-function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error('scena '+cur+': '+gl.getShaderInfoLog(o));return o}
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error('scene '+cur+': '+gl.getShaderInfoLog(o));return o}
 window.setup=n=>{cur=n;prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'));
  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,'#version 300 es\n'+src('common')+src('s'+n).replace('//MARCH',src('march'))));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);uR=gl.getUniformLocation(prog,'R');uT=gl.getUniformLocation(prog,'T')};
 const F=(s,w=700)=>x.font=`${w} ${s}px "Segoe UI",sans-serif`;
@@ -276,15 +276,15 @@ function bar(a,b,w,h,f,c){x.fillStyle='#0009';x.fillRect(a,b,w,h);x.fillStyle=c;
 function feed(list,t){list.filter(e=>t>e[0]&&t<e[0]+5).slice(-3).forEach((e,i)=>{F(13);const w=x.measureText(e[1]+'   '+e[2]).width+20;x.fillStyle='#0009';x.fillRect(W-22-w,62+i*26,w,22);txt(e[2],W-32,78+i*26,13,'#ff8d7a','right');txt(e[1],W-12-w,78+i*26,13,'#9fd0ff')})}
 const hud={1(t){const n=Math.floor(t/2.14);const a=30-(n*3+Math.min(3,Math.floor((t%2.14)/.15)))%30;
   x.strokeStyle='#eaffea';x.lineWidth=2;const s=7+((t%2.14)<.45?6:0);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([i,j])=>{x.beginPath();x.moveTo(W/2+i*s,H/2+j*s);x.lineTo(W/2+i*(s+8),H/2+j*(s+8));x.stroke()});
-  txt('100',34,H-26,30);bar(96,H-46,130,9,1,'#e8f0e8');bar(96,H-33,130,6,.62,'#6fb4ff');txt(String(a),W-90,H-26,34,'#fff','right');txt('/ 120',W-34,H-26,16,'#cdd','right');txt('Tarcze '+Math.min(18,Math.floor(t*2.1/9)+1)+' / 18',W/2,38,16,'#fff','center')},
+  txt('100',34,H-26,30);bar(96,H-46,130,9,1,'#e8f0e8');bar(96,H-33,130,6,.62,'#6fb4ff');txt(String(a),W-90,H-26,34,'#fff','right');txt('/ 120',W-34,H-26,16,'#cdd','right');txt('Targets '+Math.min(18,Math.floor(t*2.1/9)+1)+' / 18',W/2,38,16,'#fff','center')},
  2(t){const v=Math.round(212+24*Math.sin(t*.7));txt(String(v),W-60,H-52,54,'#fff','right',800);txt('km/h',W-60,H-30,14,'#ffd9b8','right');bar(W-190,H-24,130,7,.55+.35*Math.abs(Math.sin(t*1.3)),'#ffb43c');
-  txt('2 / 8',34,52,34,'#fff','left',800);txt('Okrążenie 3 / 3',34,76,14);txt('1:'+(12+t).toFixed(2).padStart(5,'0').replace('.',','),W-34,44,22,'#fff','right')},
- 3(t){x.strokeStyle='#7fe4ff';x.lineWidth=1.6;x.beginPath();x.arc(W/2,H/2-26,20,0,7);x.stroke();x.fillStyle='#7fe4ff';x.fillRect(W/2-1,H/2-27,2,2);bar(W/2-150,H-34,300,9,.78-.012*t,'#4fd3ff');txt('Osłony',W/2-150,H-42,12,'#a9ecff');txt((12400+Math.floor(t*310)).toLocaleString('pl'),34,44,26,'#fff');txt('Do rdzenia '+(9.8-t*.31).toFixed(1).replace('.',',')+' km',W-34,44,16,'#ffb59a','right')},
+  txt('2 / 8',34,52,34,'#fff','left',800);txt('Lap 3 / 3',34,76,14);txt('1:'+(12+t).toFixed(2).padStart(5,'0'),W-34,44,22,'#fff','right')},
+ 3(t){x.strokeStyle='#7fe4ff';x.lineWidth=1.6;x.beginPath();x.arc(W/2,H/2-26,20,0,7);x.stroke();x.fillStyle='#7fe4ff';x.fillRect(W/2-1,H/2-27,2,2);bar(W/2-150,H-34,300,9,.78-.012*t,'#4fd3ff');txt('Shields',W/2-150,H-42,12,'#a9ecff');txt((12400+Math.floor(t*310)).toLocaleString('en-US'),34,44,26,'#fff');txt('To the core '+(9.8-t*.31).toFixed(1)+' km',W-34,44,16,'#ffb59a','right')},
  4(t){x.strokeStyle='#fffc';x.lineWidth=2;x.beginPath();x.moveTo(W/2-9,H/2);x.lineTo(W/2+9,H/2);x.moveTo(W/2,H/2-9);x.lineTo(W/2,H/2+9);x.stroke();const c=['#6bc3c6','#8a5a34','#9a9a9a','#5c9a3a','#d9c98a','#33401f','#c7493a'];for(let i=0;i<9;i++){const a=W/2-198+i*44;x.fillStyle='#0007';x.fillRect(a,H-52,42,42);x.strokeStyle=i==0?'#fff':'#0009';x.lineWidth=i==0?3:2;x.strokeRect(a+1,H-51,40,40);if(c[i]){x.fillStyle=c[i];x.fillRect(a+11,H-41,20,20);x.fillStyle='#ffffff30';x.fillRect(a+11,H-41,20,6)}if(i>0&&c[i])txt(String([0,64,37,12,24,5,3][i]),a+38,H-15,12,'#fff','right')}for(let i=0;i<10;i++){x.fillStyle=i<8?'#e0413a':'#0008';x.fillRect(W/2-198+i*17,H-70,13,11)}},
- 5(t){txt((3200+Math.floor(t*145)).toLocaleString('pl')+' pkt',34,46,28);const a=Math.max(0,Math.sin(t*.9-.6));if(a>.72){txt('Indy 360°',W/2,130,30,'#ffd84a','center',800);txt('+ 450',W/2,158,18,'#fff','center')}txt(Math.round(62+9*Math.sin(t*1.1))+' km/h',W-34,H-30,24,'#fff','right');txt('Zjazd nr 4',34,70,14,'#cfe6ff')},
+ 5(t){txt((3200+Math.floor(t*145)).toLocaleString('en-US')+' pts',34,46,28);const a=Math.max(0,Math.sin(t*.9-.6));if(a>.72){txt('Indy 360°',W/2,130,30,'#ffd84a','center',800);txt('+ 450',W/2,158,18,'#fff','center')}txt(Math.round(62+9*Math.sin(t*1.1))+' km/h',W-34,H-30,24,'#fff','right');txt('Run no. 4',34,70,14,'#cfe6ff')},
  6(t){bar(W/2-160,H-58,320,14,.82,'#3fcf6a');bar(W/2-160,H-42,320,9,.55-.1*Math.sin(t*.6),'#4a90ff');'QWER'.split('').forEach((k,i)=>{const a=W/2-94+i*48;x.fillStyle=['#6b3df0','#1f7ae0','#1a9c74','#c0402e'][i];x.fillRect(a,H-108,42,42);x.fillStyle='#0009';const cd=i==0?Math.max(0,1-(t%3.4)/3.4):i==3?.6:0;x.fillRect(a,H-108,42,42*cd);x.strokeStyle='#e7d9a8';x.lineWidth=1.5;x.strokeRect(a,H-108,42,42);txt(k,a+37,H-71,12,'#fff','right')});txt('7 / 1 / 9',W-34,40,18,'#fff','right');txt('24:'+String(10+Math.floor(t)).padStart(2,'0'),W/2,36,18,'#fff','center');
   x.fillStyle='#0b140cdd';x.fillRect(W-146,H-146,126,126);x.strokeStyle='#7c8f6a';x.lineWidth=2;x.strokeRect(W-146,H-146,126,126);x.strokeStyle='#8a7a5a';x.lineWidth=9;x.beginPath();x.moveTo(W-138,H-28);x.lineTo(W-28,H-138);x.stroke();[['#4a90ff',-96,-70],['#4a90ff',-104,-60],['#ff5b4a',-70,-92],['#ff5b4a',-62,-104]].forEach(([c,a,b])=>{x.fillStyle=c;x.beginPath();x.arc(W+a+6*Math.sin(t*.5),H+b,4,0,7);x.fill()})}};
-const FE={1:[[3,'Kosmaty','Tarcza 04'],[9,'Kosmaty','Tarcza 09'],[15,'Kosmaty','Tarcza 13']],6:[[1.6,'Lira_','Boruta'],[11.5,'Lira_','Krzemień'],[18.5,'Lira_','Boruta']],3:[[6,'Ty','Myśliwiec'],[14,'Ty','Wieżyczka']]};
+const FE={1:[[3,'Shaggy','Target 04'],[9,'Shaggy','Target 09'],[15,'Shaggy','Target 13']],6:[[1.6,'Lira_','Boruta'],[11.5,'Lira_','Flint'],[18.5,'Lira_','Boruta']],3:[[6,'You','Fighter'],[14,'You','Turret']]};
 window.frame=t=>{gl.viewport(0,0,W,H);gl.uniform2f(uR,W,H);gl.uniform1f(uT,t);gl.drawArrays(gl.TRIANGLES,0,3);x.drawImage(glc,0,0);hud[cur](t);if(FE[cur])feed(FE[cur],t);return 1};
 window.grab=(t,q=.93)=>{frame(t);return out.toDataURL('image/jpeg',q).slice(23)};
 </script>

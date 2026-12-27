@@ -36,7 +36,7 @@ impl GameDetector for OneGame {
                 started_at_unix_ms: 1,
             },
             name: format!("{MARK} 2"),
-            executable: format!("C:/Gry/{MARK}/{MARK}.exe").into(),
+            executable: format!("C:/Games/{MARK}/{MARK}.exe").into(),
             file: format!("{MARK}.exe"),
             parent: None,
             why: Evidence::Added,
@@ -54,8 +54,8 @@ impl GameDetector for OneGame {
         cancel: CancellationToken,
     ) -> Result<()> {
         let unsure = Unsure {
-            file: format!("{MARK} edytor.exe"),
-            name: format!("{MARK} edytor"),
+            file: format!("{MARK} editor.exe"),
+            name: format!("{MARK} editor"),
         };
         let _ = events.send(GameEvent::Unsure(vec![unsure])).await;
         for game in self.snapshot().await? {
@@ -76,15 +76,15 @@ fn settings(home: &Path) -> Settings {
     s.capture.bitrate = 1_000_000;
     s.capture.keyframe_interval_seconds = 1;
     s.audio.microphone = format!("Mikrofon {MARK}");
-    s.audio.voice_programs = vec![format!("{MARK} rozmowa.exe")];
+    s.audio.voice_programs = vec![format!("{MARK} talk.exe")];
     let rule = medalcraft_core::config::ProgramRule::Off;
     s.audio
         .programs
-        .set_own(&format!("{MARK} muzyka.exe"), Some(rule));
+        .set_own(&format!("{MARK} music.exe"), Some(rule));
     s.detection.trigger = Trigger::Always;
     s.detection.extra_games = vec![format!("{MARK}.exe")];
-    s.detection.ignored = vec![format!("{MARK} inna.exe")];
-    s.clips.directory = home.join("Klipy moje");
+    s.detection.ignored = vec![format!("{MARK} other.exe")];
+    s.clips.directory = home.join("My clips");
     s.clips.clip_seconds = 1;
     s
 }
@@ -148,7 +148,7 @@ fn saved(e: &EngineEvent) -> Option<ClipRecord> {
 
 /// Words that would tell who or what; compared in lower case.
 fn forbidden(home: &Path) -> Vec<String> {
-    let mut words: Vec<String> = ["tajna", "żaba", "zaba", "klipy moje", ":\\", ":/", "/tmp"]
+    let mut words: Vec<String> = ["tajna", "żaba", "zaba", "my clips", ":\\", ":/", "/tmp"]
         .map(str::to_owned)
         .into();
     let temporary = home.parent().unwrap().file_name().unwrap();
@@ -222,7 +222,7 @@ async fn nothing_private_reaches_the_logs_and_the_report() {
     .await;
 
     // The names that the user gives.
-    let title = format!("{MARK} i koledzy");
+    let title = format!("{MARK} and friends");
     app.send(Command::RenameClip {
         id: clip.id.clone(),
         title: title.clone(),
@@ -246,7 +246,7 @@ async fn nothing_private_reaches_the_logs_and_the_report() {
     let edit = ClipEdit {
         end_ms: 700,
         texts: vec![TextOverlay {
-            text: format!("Napis {MARK}"),
+            text: format!("Text {MARK}"),
             ..TextOverlay::default()
         }],
         ..ClipEdit::default()
@@ -275,8 +275,8 @@ async fn nothing_private_reaches_the_logs_and_the_report() {
 
     // What goes wrong tells about files.
     let video = home.join(format!("film {MARK}.mp4"));
-    fs::write(&video, format!("{MARK} to nie jest film")).unwrap();
-    for path in [&video, &home.join("Nie ma mnie tu.mp4")] {
+    fs::write(&video, format!("{MARK} is not a video")).unwrap();
+    for path in [&video, &home.join("I am not here.mp4")] {
         app.send(Command::ImportClips(vec![path.clone()])).await;
         app.trouble("import").await;
     }
@@ -287,7 +287,7 @@ async fn nothing_private_reaches_the_logs_and_the_report() {
         .iter()
         .find(|c| c.id == id)
         .cloned();
-    fs::write(copy.unwrap().path, format!("{MARK} zepsuty")).unwrap();
+    fs::write(copy.unwrap().path, format!("{MARK} broken")).unwrap();
     app.send(Command::SaveCopy {
         id: id.clone(),
         edit: Box::new(ClipEdit {
@@ -310,7 +310,7 @@ async fn nothing_private_reaches_the_logs_and_the_report() {
     fs::write(&blocked, "").unwrap();
     changed.clips.directory = blocked;
     changed.detection.extra_games.push(format!("{MARK} 3.exe"));
-    changed.ffmpeg.path = home.join("ffmpeg nie ten.exe");
+    changed.ffmpeg.path = home.join("ffmpeg not this one.exe");
     changed.clips.clip_seconds = 2;
     app.send(Command::ReloadSettings(Box::new(changed.clone())))
         .await;
@@ -321,7 +321,7 @@ async fn nothing_private_reaches_the_logs_and_the_report() {
     // As a library would say it, with a path and an account.
     tracing::error!(
         path = %config_path.display(),
-        "cannot open {}: Odmowa dostępu. (os error 5)",
+        "cannot open {}: Access is denied. (os error 5)",
         config_path.display()
     );
     let broken = home.clone();
@@ -330,7 +330,7 @@ async fn nothing_private_reaches_the_logs_and_the_report() {
 
     let parts = tokio::task::spawn_blocking({
         let config_path = config_path.clone();
-        let said = format!("Nie działa plik {}", video.display());
+        let said = format!("Broken file {}", video.display());
         move || {
             report::collect(
                 "MedalCraft test",
@@ -346,7 +346,7 @@ async fn nothing_private_reaches_the_logs_and_the_report() {
     .unwrap();
     let file = report::save(&config_path, &parts).unwrap();
     // The chosen place may have a name; the log must not tell it.
-    let chosen = home.join("mój raport.zip");
+    let chosen = home.join("mój report.zip");
     report::save_to(&chosen, &parts).unwrap();
     medalcraft_logs::finish();
 
@@ -354,7 +354,7 @@ async fn nothing_private_reaches_the_logs_and_the_report() {
     let names: Vec<&str> = parts.iter().map(|p| p.name.as_str()).collect();
     assert_eq!(
         names[..4],
-        ["opis.txt", "system.txt", "ustawienia.txt", "stan.txt"]
+        ["description.txt", "system.txt", "settings.txt", "state.txt"]
     );
     assert!(names.len() > 4, "no logs in the report");
     for part in &parts {
@@ -363,13 +363,13 @@ async fn nothing_private_reaches_the_logs_and_the_report() {
     }
     check("the text", &report::as_text(&parts), &words);
     assert!(
-        parts[0].text.starts_with("Nie działa plik"),
+        parts[0].text.starts_with("Broken file"),
         "the description is a file"
     );
     assert!(!file.file_name().unwrap().to_string_lossy().contains(MARK));
     // Names in the ZIP are not packed.
     let packed = String::from_utf8_lossy(&fs::read(&file).unwrap()).into_owned();
-    assert!(!packed.contains(MARK) && !packed.contains("Klipy"));
+    assert!(!packed.contains(MARK) && !packed.contains("My clips"));
     for name in names {
         assert_eq!(packed.matches(name).count(), 2, "{name}");
     }

@@ -324,7 +324,7 @@ impl Gui {
                 g.account_state("out");
                 match answer {
                     Ok(()) | Err(CommunityError::SignedOut) => {
-                        g.toast("ok", "Wylogowano.", None);
+                        g.toast("ok", tr!("Signed out."), None);
                     }
                     Err(e @ CommunityError::Local(_)) => g.account_problem(&e),
                     Err(_) => g.toast(
@@ -418,7 +418,7 @@ fn pick_avatar() {
     let task = async {
         let file = rfd::AsyncFileDialog::new()
             .set_title(tr!("Photo"))
-            .add_filter("Obrazy", &["jpg", "jpeg", "png", "webp"])
+            .add_filter(tr!("Picture"), &["jpg", "jpeg", "png", "webp"])
             .pick_file()
             .await;
         if let Some(file) = file {
@@ -434,7 +434,7 @@ fn save_export(json: String) {
     let task = async move {
         let file = rfd::AsyncFileDialog::new()
             .set_title(tr!("Account data"))
-            .set_file_name("medalcraft-konto.json")
+            .set_file_name("medalcraft-account.json")
             .add_filter("JSON", &["json"])
             .save_file()
             .await;
@@ -472,8 +472,8 @@ mod tests {
 
     #[test]
     fn the_terms_have_a_version_and_say_that_they_are_a_draft() {
-        assert_eq!(terms_version(), "projekt-2");
-        assert!(TERMS.starts_with("PROJEKT"));
+        assert_eq!(terms_version(), "draft-3");
+        assert!(TERMS.starts_with("DRAFT"));
     }
 
     #[test]
@@ -494,6 +494,6 @@ mod tests {
         assert!(round(&jpeg).is_some());
         std::fs::write(&file, "<svg/>").unwrap();
         assert!(shrink(&file).is_none());
-        assert!(round(b"nic").is_none());
+        assert!(round(b"nothing").is_none());
     }
 }

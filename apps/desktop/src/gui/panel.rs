@@ -573,7 +573,7 @@ mod tests {
         Around {
             game,
             remembered,
-            other_monitor: Some("DRUGI".into()),
+            other_monitor: Some("SECOND".into()),
             voice_apart: true,
         }
     }
@@ -608,7 +608,7 @@ mod tests {
             let q = ui.global::<Quick>();
             let mut status = EngineStatus {
                 state: Some(EngineState::Capturing),
-                game: Some("Zielona Dolina".into()),
+                game: Some("Green Valley".into()),
                 buffered: Duration::from_secs(72),
                 ..EngineStatus::default()
             };
@@ -767,30 +767,30 @@ mod tests {
     fn pictures_full_hd() {
         lang::use_language("pl");
         let drawn = Drawn::new(1920, 1080, &Skin::default(), false);
-        drawn.picture("panel-1920x1080-ciemne", "wie-02.jpg", false);
-        drawn.picture("panel-1920x1080-jasne", "rdz-08.jpg", true);
+        drawn.picture("panel-1920x1080-dark", "wie-02.jpg", false);
+        drawn.picture("panel-1920x1080-light", "rdz-08.jpg", true);
         look::paint(&drawn.ui.global::<T>(), &larger(), false);
         drawn.settle();
         let q = drawn.ui.global::<Quick>();
         q.set_recording(true);
         q.set_recording_time("12:04".into());
         drawn.settle();
-        drawn.picture("panel-1920x1080-tekst140-ciemne", "wie-02.jpg", false);
-        drawn.picture("panel-1920x1080-tekst140-jasne", "rdz-08.jpg", true);
+        drawn.picture("panel-1920x1080-text140-dark", "wie-02.jpg", false);
+        drawn.picture("panel-1920x1080-text140-light", "rdz-08.jpg", true);
     }
 
     #[test]
     fn pictures_small() {
         lang::use_language("pl");
         let drawn = Drawn::new(1280, 720, &Skin::default(), false);
-        drawn.picture("panel-1280x720-ciemne", "wie-02.jpg", false);
-        drawn.picture("panel-1280x720-jasne", "rdz-08.jpg", true);
+        drawn.picture("panel-1280x720-dark", "wie-02.jpg", false);
+        drawn.picture("panel-1280x720-light", "rdz-08.jpg", true);
         let q = drawn.ui.global::<Quick>();
-        q.set_note("Zapisano klip: Zielona Dolina, 0:30".into());
+        q.set_note("Clip saved: Green Valley, 0:30".into());
         look::paint(&drawn.ui.global::<T>(), &larger(), false);
         drawn.settle();
-        drawn.picture("panel-1280x720-tekst140-ciemne", "wie-02.jpg", false);
-        drawn.picture("panel-1280x720-tekst140-jasne", "rdz-08.jpg", true);
+        drawn.picture("panel-1280x720-text140-dark", "wie-02.jpg", false);
+        drawn.picture("panel-1280x720-text140-light", "rdz-08.jpg", true);
     }
 
     #[test]
@@ -800,7 +800,7 @@ mod tests {
         drawn.picture("panel-1280x720-de", "wie-02.jpg", false);
         look::paint(&drawn.ui.global::<T>(), &larger(), false);
         drawn.settle();
-        drawn.picture("panel-1280x720-tekst140-de", "wie-02.jpg", false);
+        drawn.picture("panel-1280x720-text140-de", "wie-02.jpg", false);
     }
 
     #[test]
@@ -810,7 +810,7 @@ mod tests {
             ..Skin::default()
         };
         let drawn = Drawn::new(1280, 720, &light, false);
-        drawn.picture("panel-1280x720-jasny-motyw", "wie-02.jpg", false);
+        drawn.picture("panel-1280x720-light-theme", "wie-02.jpg", false);
     }
 
     #[test]
@@ -818,7 +818,7 @@ mod tests {
         let drawn = Drawn::new(420, 780, &Skin::default(), true);
         assert!(drawn.draw().iter().all(|p| p.alpha == 255));
         assert_eq!(drawn.press(Key::Escape), ["close"]);
-        drawn.picture("panel-wayland-okno", "wie-02.jpg", false);
+        drawn.picture("panel-wayland-window", "wie-02.jpg", false);
     }
 
     #[test]
@@ -902,7 +902,7 @@ mod tests {
         // Never chosen: the other monitor, and nothing where there is only one.
         let guessed = on(&s, &around(&remembered, None)).second.choice;
         assert_eq!(guessed.source, SecondSource::Monitor);
-        assert_eq!(guessed.monitor, "DRUGI");
+        assert_eq!(guessed.monitor, "SECOND");
         let mut alone = around(&remembered, None);
         alone.other_monitor = None;
         assert_eq!(on(&s, &alone), s);
@@ -930,11 +930,11 @@ mod tests {
             program: "Discord.exe".into(),
             ..SecondChoice::default()
         };
-        region.second.set_game("gra.exe", Some(own.clone()));
-        let without = off(&region, &around(&remembered, Some("Gra.exe")));
+        region.second.set_game("game.exe", Some(own.clone()));
+        let without = off(&region, &around(&remembered, Some("Game.exe")));
         assert_eq!(without.second.choice, region.second.choice);
         assert_eq!(without.second.games[0].choice.source, SecondSource::Off);
         remembered.second = own;
-        assert_eq!(on(&without, &around(&remembered, Some("gra.exe"))), region);
+        assert_eq!(on(&without, &around(&remembered, Some("game.exe"))), region);
     }
 }

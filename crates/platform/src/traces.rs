@@ -144,23 +144,23 @@ mod tests {
             for file in files {
                 let path = folder.join(file);
                 std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-                std::fs::write(path, "Firma\nZielony Las™\n").unwrap();
+                std::fs::write(path, "Company\nGreen Forest™\n").unwrap();
             }
             look(&folder.join(program))
         };
-        let unity = of("u", &["UnityPlayer.dll", "Las_Data/app.info"], "Las.exe");
+        let unity = of(
+            "u",
+            &["UnityPlayer.dll", "Forest_Data/app.info"],
+            "Forest.exe",
+        );
         assert!(unity.engine && !unity.web);
-        assert_eq!(unity.title.as_deref(), Some("Zielony Las"));
-        assert!(of("ul", &["Las_Data/app.info"], "Las.x86_64").engine);
-        assert!(of("g", &["gra.pck"], "gra.exe").engine);
-        assert!(of("ue", &[], "Statek-Win64-Shipping.exe").engine);
+        assert_eq!(unity.title.as_deref(), Some("Green Forest"));
+        assert!(of("ul", &["Forest_Data/app.info"], "Forest.x86_64").engine);
+        assert!(of("g", &["game.pck"], "game.exe").engine);
+        assert!(of("ue", &[], "Ship-Win64-Shipping.exe").engine);
         let maker = of("rpg", &["www/js/rpg_core.js", "icudtl.dat"], "Game.exe");
         assert!(maker.engine && !maker.web);
-        let app = of(
-            "e",
-            &["chrome_100_percent.pak", "icudtl.dat"],
-            "Notatki.exe",
-        );
+        let app = of("e", &["chrome_100_percent.pak", "icudtl.dat"], "Notes.exe");
         assert!(app.web && !app.engine);
         assert_eq!(of("n", &["readme.txt"], "program.exe"), Traces::default());
         assert_eq!(look(Path::new("")), Traces::default());
@@ -205,7 +205,7 @@ mod tests {
         assert_eq!(drm_time(info), Some(("42".into(), 1500, 7)));
         assert_eq!(drm_time("pos:\t0\nflags:\t02\n"), None);
         assert_eq!(
-            drm_time("drm-client-id: 1\ndrm-engine-render: zly ns"),
+            drm_time("drm-client-id: 1\ndrm-engine-render: bad ns"),
             Some(("1".into(), 0, 0))
         );
     }

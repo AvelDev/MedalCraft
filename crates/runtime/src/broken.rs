@@ -1,46 +1,31 @@
 //! Words for a settings file that was refused; both front ends show them.
 use medalcraft_engine::config::{Problem, Rejected};
 
-/// "wiersz 12, capture.fps", or nothing when the whole file is the problem.
+/// "line 12, capture.fps", or nothing when the whole file is the problem.
 pub fn place(r: &Rejected) -> String {
-    let line = r.line.map(|n| format!("wiersz {n}"));
+    let line = r.line.map(|n| format!("line {n}"));
     let parts: Vec<String> = line.into_iter().chain(r.key.clone()).collect();
     parts.join(", ")
 }
 
 pub fn reason(r: &Rejected) -> String {
     match &r.problem {
-        Problem::Unreadable(e) => format!("Nie można odczytać pliku: {e}"),
-        Problem::Syntax(e) => format!("Błąd zapisu TOML: {e}"),
+        Problem::Unreadable(e) => format!("The file cannot be read: {e}"),
+        Problem::Syntax(e) => format!("TOML syntax error: {e}"),
         Problem::UnknownKey => {
-            "Ta wersja MedalCraft nie zna tego klucza. To literówka albo plik z nowszej wersji."
+            "This version of MedalCraft does not know this key. It is a typo or the file comes from a newer version."
                 .into()
         }
-        Problem::Value(e) => format!("Niedozwolona wartość: {}", value(e)),
+        Problem::Value(e) => format!("Value not allowed: {e}"),
     }
-}
-
-fn value(message: &str) -> String {
-    const WORDS: [(&str, &str); 7] = [
-        ("unknown variant", "nieznane"),
-        ("invalid type:", "zły typ:"),
-        ("expected one of", "do wyboru:"),
-        ("expected", "oczekiwano:"),
-        ("must be in", "– dozwolony zakres:"),
-        ("must be at least", "– co najmniej"),
-        ("..=", "–"),
-    ];
-    WORDS
-        .iter()
-        .fold(message.to_owned(), |m, (en, pl)| m.replace(en, pl))
 }
 
 /// Everything in a few lines, for a terminal.
 pub fn describe(r: &Rejected) -> String {
     let place = Some(place(r)).filter(|p| !p.is_empty());
-    let place = place.map_or(String::new(), |p| format!("Miejsce: {p}\n"));
+    let place = place.map_or(String::new(), |p| format!("Place: {p}\n"));
     format!(
-        "plik ustawień został odrzucony, więc nic nie uruchomiono\nPlik: {}\n{place}{}",
+        "the settings file was refused, so nothing was started\nFile: {}\n{place}{}",
         r.path.display(),
         reason(r)
     )
@@ -62,12 +47,15 @@ mod tests {
     fn names_the_file_the_line_and_the_key() {
         let t = text("[capture]\nfps = 30\nfsp = 30\n");
         assert!(t.contains("c.toml"), "{t}");
-        assert!(t.contains("wiersz 3, capture.fsp"), "{t}");
-        assert!(t.contains("nie zna tego klucza"), "{t}");
+        assert!(t.contains("line 3, capture.fsp"), "{t}");
+        assert!(t.contains("does not know this key"), "{t}");
         let t = text("[capture]\nfps = 0\n");
-        assert!(t.contains("wiersz 2, capture.fps"), "{t}");
-        assert!(t.contains("dozwolony zakres: 1–240"), "{t}");
+        assert!(t.contains("line 2, capture.fps"), "{t}");
+        assert!(t.contains("must be in 1..=240"), "{t}");
         let t = text("[capture]\nencoder = \"magic\"\n");
-        assert!(t.contains("nieznane `magic`, do wyboru:"), "{t}");
+        assert!(
+            t.contains("unknown variant `magic`, expected one of"),
+            "{t}"
+        );
     }
 }

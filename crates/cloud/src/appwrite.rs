@@ -436,7 +436,7 @@ mod tests {
             .and(body_partial_json(json!({ "userId": "u1", "secret": "s1" })))
             .respond_with(
                 ResponseTemplate::new(201)
-                    .append_header("set-cookie", "a_session_medalcraft_legacy=inna; path=/")
+                    .append_header("set-cookie", "a_session_medalcraft_legacy=other; path=/")
                     .append_header("set-cookie", "a_session_medalcraft=se%2Bja%3D%3D; path=/"),
             )
             .mount(&server)
@@ -472,7 +472,7 @@ mod tests {
     async fn a_foreign_answer_a_refusal_and_silence_give_no_session() {
         let store = Arc::new(MemoryCredentialStore::default());
         let mut c = community("http://127.0.0.1:9", &store);
-        c.open_browser = browser(|_| "userId=u1&secret=s1&state=obcy".into());
+        c.open_browser = browser(|_| "userId=u1&secret=s1&state=other".into());
         let result = c.sign_in(CancellationToken::new()).await;
         assert!(matches!(result, Err(Failure::Forged)), "{result:?}");
 
@@ -499,7 +499,7 @@ mod tests {
         for (status, body, kept) in [
             (401, json!({ "type": "general_unauthorized_scope" }), false),
             // For example a page of a hotel network.
-            (401, json!("zaloguj się"), true),
+            (401, json!("sign in"), true),
             (402, json!({}), true),
             (429, json!({}), true),
             (404, json!({ "type": "project_not_found" }), true),
@@ -510,14 +510,14 @@ mod tests {
             Mock::given(method("POST"))
                 .respond_with(
                     ResponseTemplate::new(status)
-                        .append_header("location", "/gdzie-indziej")
+                        .append_header("location", "/elsewhere")
                         .set_body_json(&body),
                 )
                 .mount(&server)
                 .await;
             let store = Arc::new(MemoryCredentialStore::default());
             let c = community(&server.uri(), &store);
-            c.remember("sesja").unwrap();
+            c.remember("session").unwrap();
             let e = c.account().await.unwrap_err();
             assert_eq!(c.signed_in().unwrap(), kept, "{status}: {e}");
             assert_eq!(matches!(e, Failure::SignedOut), !kept, "{status}: {e}");
@@ -526,7 +526,7 @@ mod tests {
         }
         let store = Arc::new(MemoryCredentialStore::default());
         let c = community("http://127.0.0.1:9", &store);
-        c.remember("sesja").unwrap();
+        c.remember("session").unwrap();
         assert!(matches!(c.account().await, Err(Failure::Offline(_))));
         assert!(c.signed_in().unwrap());
         // Gone from this computer although the server does not know.
@@ -538,7 +538,7 @@ mod tests {
     async fn people_and_the_status() {
         let server = MockServer::start().await;
         let list = json!({ "people": [
-            { "id": "a", "state": "friend", "nick": "ala", "online": true, "game": "Gra" },
+            { "id": "a", "state": "friend", "nick": "ala", "online": true, "game": "Game" },
             { "id": "b", "state": "sent", "nick": "ola" },
             { "id": "c", "state": "z przyszłości", "nick": "ewa" },
         ], "person": { "id": "a", "state": "none" } });
@@ -546,7 +546,7 @@ mod tests {
         let store = Arc::new(MemoryCredentialStore::default());
         let c = community(&server.uri(), &store);
         assert!(matches!(
-            c.share_status(Some("Gra")).await,
+            c.share_status(Some("Game")).await,
             Err(Failure::SignedOut)
         ));
         assert!(server.received_requests().await.unwrap().is_empty());
@@ -558,7 +558,7 @@ mod tests {
         };
         let friend = Relation::Friend {
             online: true,
-            game: Some("Gra".into()),
+            game: Some("Game".into()),
         };
         let expected = [
             person("a", "ala", friend),
@@ -567,7 +567,7 @@ mod tests {
         assert_eq!(c.people().await.unwrap(), expected);
         let gone = c.change_relation("a", RelationChange::Remove).await;
         assert_eq!(gone.unwrap(), None);
-        c.share_status(Some("Gra")).await.unwrap();
+        c.share_status(Some("Game")).await.unwrap();
         c.clear_status().await.unwrap();
         let sent: Vec<Value> = server.received_requests().await.unwrap()[1..]
             .iter()
@@ -579,7 +579,7 @@ mod tests {
         };
         let remove = json!({ "id": "a", "action": "remove" });
         assert_eq!(call(0), (json!("PATCH"), json!("/friends"), remove));
-        let game = json!({ "game": "Gra" });
+        let game = json!({ "game": "Game" });
         assert_eq!(call(1), (json!("PUT"), json!("/status"), game));
         assert_eq!(call(2), (json!("DELETE"), json!("/status"), json!({})));
     }

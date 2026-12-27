@@ -602,7 +602,7 @@ mod tests {
             ..Lanes::default()
         };
         // The program of the game knows better than the clip; other kinds have no game.
-        let lanes = named(tracks(), "Inna");
+        let lanes = named(tracks(), "Other");
         assert_eq!(lanes.game_of(&short[0]), Some("Hades II"));
         assert_eq!(lanes.game_of(&short[1]), None);
         let mut old = Tracks {
@@ -611,9 +611,9 @@ mod tests {
             named: true,
         };
         let game = arrange(&old, false).remove(0);
-        assert_eq!(named(old.clone(), "Stara").game_of(&game), Some("Stara"));
+        assert_eq!(named(old.clone(), "Old").game_of(&game), Some("Old"));
         old.named = false;
-        assert_eq!(named(old, "Stara").game_of(&game), None);
+        assert_eq!(named(old, "Old").game_of(&game), None);
         let all = arrange(&tracks(), true);
         assert_eq!(
             names(&all),

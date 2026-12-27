@@ -1,73 +1,73 @@
-# Instalacja w Windows
+# Installing on Windows
 
-Potrzebny jest Windows 10 w wersji 2004 lub nowszej albo Windows 11, 64-bitowy. Nic więcej nie trzeba instalować:
-FFmpeg jest w paczce. Pliki są na stronie [wydań](https://github.com/AvelDev/MedalCraft/releases):
+You need 64-bit Windows 10 version 2004 or newer, or Windows 11. There is nothing else to install:
+FFmpeg is in the package. The files are on the [releases](https://github.com/AvelDev/MedalCraft/releases) page:
 
-| Plik | Dla kogo |
+| File | Who it is for |
 | --- | --- |
-| `MedalCraft-<wersja>-setup.exe` | Zwykła instalacja, bez uprawnień administratora |
-| `MedalCraft-<wersja>-portable.zip` | Bez instalacji: rozpakuj i uruchom `medalcraft-desktop.exe` |
-| `SHA256SUMS.txt` | Sumy do sprawdzenia obu plików |
+| `MedalCraft-<version>-setup.exe` | Normal installation, without administrator rights |
+| `MedalCraft-<version>-portable.zip` | No installation: extract it and run `medalcraft-desktop.exe` |
+| `SHA256SUMS.txt` | Sums for checking both files |
 
-## Ostrzeżenie „System Windows ochronił ten komputer”
+## The “Windows protected your PC” warning
 
-MedalCraft jest darmowy i nie ma płatnego podpisu cyfrowego. Windows nie zna więc wydawcy i przy pierwszym
-uruchomieniu pokazuje niebieskie okno SmartScreen. Przeglądarka też może ostrzec, że plik jest rzadko pobierany.
+MedalCraft is free and has no paid digital signature. Windows therefore does not know the publisher and shows a blue
+SmartScreen window at the first start. The browser may also warn you that the file is not commonly downloaded.
 
-1. Pobierz plik tylko ze strony wydań podanej wyżej.
-2. Sprawdź jego sumę (niżej).
-3. Jeśli się zgadza, wybierz w oknie „Więcej informacji”, a potem „Uruchom mimo to”.
+1. Download the file only from the releases page above.
+2. Check its sum (below).
+3. If it matches, choose “More info” in the window and then “Run anyway”.
 
-Jeśli suma się nie zgadza, nie uruchamiaj pliku. Usuń go i pobierz jeszcze raz.
-W Windows 11 z włączoną Inteligentną kontrolą aplikacji niepodpisany program może zostać zablokowany bez możliwości
-zgody. Nie wyłączaj jej tylko dla MedalCraft: ponowne włączenie może wymagać resetu systemu.
+If the sum does not match, do not run the file. Delete it and download it again.
+On Windows 11 with Smart App Control on, an unsigned program may be blocked with no way to allow it.
+Do not turn it off just for MedalCraft: turning it back on may require a system reset.
 
-## Język
+## Language
 
-Instalator najpierw pyta o język i podpowiada ten z Windows. Wybrany język dostanie też program przy pierwszym uruchomieniu; zmienisz go w ustawieniach.
-Aktualizacja nie zmienia języka programu. Wersja przenośna zaczyna w języku Windows, a gdy go nie zna, po angielsku.
+The installer first asks for the language and suggests the one Windows uses. The program gets the same language at its first start; you can change it in the settings.
+An update does not change the language of the program. The portable version starts in the Windows language, or in English if it does not know that one.
 
-## Sprawdzanie sumy SHA-256
+## Checking the SHA-256 sum
 
-Suma potwierdza, że plik na dysku jest taki sam jak na stronie wydania. W folderze z pobranym plikiem kliknij
-prawym przyciskiem puste miejsce, wybierz „Otwórz w terminalu” i wpisz (z właściwą nazwą pliku):
+The sum confirms that the file on your disk is the same as on the release page. In the folder with the downloaded file,
+right-click an empty area, choose “Open in Terminal” and type (with the right file name):
 
 ```powershell
 Get-FileHash .\MedalCraft-0.1.0-alpha.7-setup.exe
 ```
 
-Porównaj wynik z wierszem tego pliku w `SHA256SUMS.txt`. Wielkość liter nie ma znaczenia.
+Compare the result with the line for this file in `SHA256SUMS.txt`. Upper and lower case do not matter.
 
-## Aktualizacja
+## Updating
 
-Uruchom nowszy instalator. Sam zamknie działający MedalCraft i poczeka, aż zapisze on trwający klip lub nagranie.
-Jeśli program nie skończy w kilka minut, instalator przerwie pracę i nic nie zmieni. Ustawienia
-i biblioteka zostają. Powrót do starszej wersji jest możliwy, ale może ona odrzucić plik ustawień z nowszej i zapytać, co dalej.
+Run the newer installer. It closes a running MedalCraft by itself and waits until it saves the current clip or recording.
+If the program does not finish within a few minutes, the installer stops and changes nothing. Settings
+and the library stay. You can go back to an older version, but it may refuse a settings file from a newer one and ask what to do.
 
-W wersji przenośnej zakończ program (ikona obok zegara → „Zakończ”) i podmień cały folder.
-Obie wersje używają tych samych ustawień.
+For the portable version, quit the program (the icon next to the clock → “Quit”) and replace the whole folder.
+Both versions use the same settings.
 
-## Odinstalowanie
+## Uninstalling
 
-Ustawienia Windows → Aplikacje → MedalCraft → Odinstaluj. Znika program, skrót w menu Start i start z systemem.
-Deinstalator pyta, czy usunąć też ustawienia i logi; domyślnie zostają.
-**Klipy, nagrania i zrzuty ekranu nigdy nie są usuwane.** Leżą w folderze z Ustawienia → Magazyn, zwykle `Wideo\MedalCraft`.
+Windows Settings → Apps → MedalCraft → Uninstall. This removes the program, the Start menu shortcut and starting with the system.
+The uninstaller asks whether to delete the settings and logs too; by default they stay.
+**Clips, recordings and screenshots are never deleted.** They are in the folder from Settings → Storage, usually `Videos\MedalCraft`.
 
-Po wersji przenośnej wyłącz start z systemem w ustawieniach i usuń folder. Ustawienia są w `%APPDATA%\MedalCraft`,
-a logi w `%LOCALAPPDATA%\MedalCraft`.
+For the portable version, turn off starting with the system in the settings and delete the folder. Settings are in `%APPDATA%\MedalCraft`
+and logs in `%LOCALAPPDATA%\MedalCraft`.
 
-## Gdy coś nie działa
+## When something does not work
 
-Ustawienia → Zgłoś problem → „Przygotuj raport”. Powstaje plik ZIP, który możesz w całości przejrzeć przed zapisem.
-Wyślij go osobie, od której masz program, na przykład na czacie. MedalCraft sam niczego nie wysyła.
+Settings → Report a problem → “Prepare a report”. It creates a ZIP file that you can look through completely before saving it.
+Attach it to an [issue on GitHub](https://github.com/AvelDev/MedalCraft/issues); issues are public. MedalCraft sends nothing by itself.
 
-W raporcie są dzienniki ostatnich uruchomień, wersja programu, dane o sprzęcie (Windows, procesor, pamięć, karta graficzna, monitory, rodzaj dysku),
-część ustawień i liczba klipów. Nie ma nazw klipów, gier, programów i urządzeń, folderów, kont ani adresów. Opis problemu trafia do niego tylko, gdy go wpiszesz.
+The report contains logs of the last runs, the program version, hardware data (Windows, processor, memory, graphics card, monitors, type of disk),
+some of the settings and the number of clips. It has no names of clips, games, programs and devices, no folders, accounts or addresses. A description of the problem is included only if you write one.
 
-Dzienniki zajmują najwyżej 50 MB, a najstarsze znikają same.
+Logs take at most 50 MB, and the oldest ones are deleted automatically.
 
-## Instalacja bez okien
+## Installing without windows
 
-`MedalCraft-<wersja>-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART` instaluje albo aktualizuje bez pytań.
-Język wybierzesz dopiskiem, np. `/LANG=pl` (nazwy są w `installer/languages.iss`); bez niego jest język Windows.
-Program, który działał, wraca potem do zasobnika. Odinstalowanie: `unins000.exe /VERYSILENT /SUPPRESSMSGBOXES`; ustawienia zostają.
+`MedalCraft-<version>-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART` installs or updates without questions.
+Choose the language with an extra option, for example `/LANG=pl` (the names are in `installer/languages.iss`); without it the Windows language is used.
+If the program was running, it returns to the tray afterwards. Uninstalling: `unins000.exe /VERYSILENT /SUPPRESSMSGBOXES`; the settings stay.

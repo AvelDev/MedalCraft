@@ -1160,11 +1160,11 @@ mod tests {
             binary: Some(binary.into()),
             ..Player::default()
         };
-        let quiet = playing(program("cisza", "Cisza"), &["FL"]);
+        let quiet = playing(program("quiet", "Quiet"), &["FL"]);
         graph.playing.insert(20, quiet);
         for (id, player) in [
             (21, program("firefox", "Firefox")),
-            (22, program("wine64-preloader", "Gra.exe")),
+            (22, program("wine64-preloader", "Game.exe")),
             (23, program("firefox", "Firefox")),
         ] {
             let mut p = playing(player, &["FL", "FR"]);
@@ -1184,7 +1184,7 @@ mod tests {
         );
         assert_eq!(graph.inputs[WIDTH - 1], Some(WIDTH as u32 - 1));
         let files = names.slots().into_values().map(|p| p.file);
-        assert_eq!(files.collect::<Vec<_>>(), ["firefox", "Gra.exe"]);
+        assert_eq!(files.collect::<Vec<_>>(), ["firefox", "Game.exe"]);
         // It begins to play.
         let p = graph.playing.get_mut(&20).unwrap();
         (p.running, p.looked) = (true, None);

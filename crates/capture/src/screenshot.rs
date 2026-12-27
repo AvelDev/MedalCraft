@@ -297,7 +297,7 @@ mod tests {
             .collect();
         let e = grab(&ffmpeg, slow, None, Duration::from_millis(300)).unwrap_err();
         assert!(e.to_string().contains("no picture to take"), "{e}");
-        let missing = dir.path().join("brak/x.png");
+        let missing = dir.path().join("missing/x.png");
         assert!(write(b"x", &missing).is_err());
     }
 }

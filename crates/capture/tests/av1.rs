@@ -200,7 +200,7 @@ async fn a_clip_and_a_recording_keep_the_times_of_every_packet() {
     let keys: Vec<_> = (0..75).filter(|i| video[*i].keyframe).collect();
     assert_eq!(keys, [0, 30, 60]);
 
-    let clip = dir.path().join("Gra").join("a.mp4");
+    let clip = dir.path().join("Game").join("a.mp4");
     let made = FfmpegClipMuxer::new(ffmpeg.clone())
         .write(all.clone(), clip.clone(), MuxOptions::default())
         .await
@@ -345,7 +345,7 @@ async fn a_live_picture_goes_through_the_buffer_the_library_and_the_editor() {
     }
 
     let source = dir.path().join("a.mp4");
-    let library = FsClipLibrary::new(dir.path().join("klipy"), Some(ffmpeg.clone())).unwrap();
+    let library = FsClipLibrary::new(dir.path().join("clips"), Some(ffmpeg.clone())).unwrap();
     let record = library.import(&source).await.unwrap();
     assert!(record.thumbnail.is_some(), "{record:?}");
 

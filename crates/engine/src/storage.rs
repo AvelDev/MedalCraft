@@ -303,7 +303,7 @@ mod tests {
                 ..c
             },
             1 => ClipRecord {
-                albums: vec!["Najlepsze".into()],
+                albums: vec!["Best".into()],
                 ..c
             },
             2 => ClipRecord {
@@ -352,21 +352,23 @@ mod tests {
         let mut clips: Vec<ClipRecord> = (0..4)
             .map(|k| protect(k, clip(&format!("p{k}"), 900)))
             .collect();
-        clips.push(clip("wysylany", 900));
-        clips.push(clip("swiezy", 0));
-        clips.push(clip("zwykly", 2));
+        clips.push(clip("uploading", 900));
+        clips.push(clip("fresh", 0));
+        clips.push(clip("usual", 2));
         let mut trash: Vec<ClipRecord> = (0..4)
             .map(|k| protect(k, trashed(&format!("t{k}"), 900)))
             .collect();
-        trash.push(trashed("wysylany z kosza", 900));
+        trash.push(trashed("uploading from the trash", 900));
         trash.push(ClipRecord {
             trashed_unix_ms: 0,
-            ..trashed("bez daty", 1)
+            ..trashed("without a date", 1)
         });
-        trash.push(trashed("w koszu", 29));
-        trash.push(trashed("stary", 30));
-        let got = plan(&clips, &trash, &on(1), NOW, |id| id.starts_with("wysylany"));
-        assert_eq!(got.to_trash, ["zwykly"]);
-        assert_eq!(got.to_purge, ["stary"]);
+        trash.push(trashed("in the trash", 29));
+        trash.push(trashed("old", 30));
+        let got = plan(&clips, &trash, &on(1), NOW, |id| {
+            id.starts_with("uploading")
+        });
+        assert_eq!(got.to_trash, ["usual"]);
+        assert_eq!(got.to_purge, ["old"]);
     }
 }

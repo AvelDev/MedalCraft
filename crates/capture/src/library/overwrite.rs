@@ -277,14 +277,14 @@ mod tests {
     async fn the_new_version_takes_the_place_and_the_old_one_can_come_back() {
         let dir = tempfile::tempdir().unwrap();
         let lib = FsClipLibrary::new(dir.path(), None).unwrap();
-        let id = put(&lib, "Gra", "oryginał").await.id;
+        let id = put(&lib, "Game", "oryginał").await.id;
         let mut sidecar = lib.read_sidecar(&id).unwrap().unwrap();
         sidecar.marks = vec![500, 1_000, 2_000, 4_500];
         lib.write_sidecar(&id, &sidecar).unwrap();
-        fs::write(lib.thumb_path(&id), "stara miniatura").unwrap();
+        fs::write(lib.thumb_path(&id), "old thumbnail").unwrap();
         lib.set_remote_id(&id, "zdalny").await.unwrap();
         let album = ClipPatch::Album {
-            name: "Najlepsze".into(),
+            name: "Best".into(),
             member: true,
         };
         let draft = ClipPatch::Draft(Some(part(1_000, 4_000)));
@@ -297,7 +297,7 @@ mod tests {
             ..part(1_000, 4_000)
         };
         let made = lib
-            .overwrite(&[remade(&lib, &id, "nowa wersja", edit)])
+            .overwrite(&[remade(&lib, &id, "new version", edit)])
             .await
             .unwrap();
         let now = only(&lib).await;
@@ -317,7 +317,7 @@ mod tests {
             now, wanted,
             "the name, the date, the album and the star stay"
         );
-        assert_eq!(text(&now.path), "nowa wersja");
+        assert_eq!(text(&now.path), "new version");
         assert_eq!(
             lib.stamp(&id).unwrap().0,
             fs::metadata(&now.path).unwrap().modified().ok()
@@ -331,16 +331,13 @@ mod tests {
             (1, "oryginał")
         );
         assert_eq!((trash[0].duration_ms, trash[0].marks.len()), (5_000, 4));
-        assert_eq!(
-            text(trash[0].thumbnail.as_ref().unwrap()),
-            "stara miniatura"
-        );
+        assert_eq!(text(trash[0].thumbnail.as_ref().unwrap()), "old thumbnail");
         lib.restore(&trash[0].id).await.unwrap();
         let list = lib.list().await.unwrap();
         let back = list.iter().find(|c| c.id != id).unwrap();
         assert_eq!((list.len(), text(&back.path).as_str()), (2, "oryginał"));
         assert!(back.draft.is_some() && back.remote_id.is_some());
-        assert_eq!(text(&now.path), "nowa wersja");
+        assert_eq!(text(&now.path), "new version");
     }
 
     /// Everything about the clips, to compare with later.
@@ -358,11 +355,11 @@ mod tests {
         let card = put_pair(&lib).await;
         let (game, second) = (card.id.clone(), card.second.unwrap().id);
         for id in [&game, &second] {
-            fs::write(lib.thumb_path(id), "miniatura").unwrap();
+            fs::write(lib.thumb_path(id), "thumbnail").unwrap();
         }
         let before = state(&lib).await;
-        assert_eq!(before.1, ["gra", "drugi"]);
-        let both = || [&game, &second].map(|id| remade(&lib, id, "nowy plik", part(1_000, 4_000)));
+        assert_eq!(before.1, ["game", "second"]);
+        let both = || [&game, &second].map(|id| remade(&lib, id, "new file", part(1_000, 4_000)));
         let metas = || {
             fs::read_dir(dir.path().join(".medalcraft/meta"))
                 .unwrap()
@@ -380,7 +377,7 @@ mod tests {
         assert_eq!(state(&lib).await, before);
         assert_eq!(metas(), known, "nothing is left of the attempt");
         assert!(
-            files.iter().all(|f| text(&f.clip.path) == "nowy plik"),
+            files.iter().all(|f| text(&f.clip.path) == "new file"),
             "for another try"
         );
 
@@ -415,7 +412,7 @@ mod tests {
 
         lib.overwrite(&both()).await.unwrap();
         let after = state(&lib).await;
-        assert_eq!(after.1, ["nowy plik", "nowy plik"]);
+        assert_eq!(after.1, ["new file", "new file"]);
         assert_eq!(
             (after.0.len(), after.2),
             (1, 1),
@@ -439,42 +436,42 @@ mod tests {
         let lib = FsClipLibrary::new(dir.path(), None).unwrap();
         let card = put_pair(&lib).await;
         let (game, second) = (card.id.clone(), card.second.unwrap().id);
-        let later = remade(&lib, &game, "gra 2", part(2_000, 5_000));
+        let later = remade(&lib, &game, "game 2", part(2_000, 5_000));
         assert!(lib.overwrite(&[later]).await.is_err());
-        assert_eq!(state(&lib).await.1, ["gra", "drugi"]);
+        assert_eq!(state(&lib).await.1, ["game", "second"]);
 
         let offset = |c: &ClipRecord| c.second.as_ref().unwrap().offset_ms();
-        lib.overwrite(&[remade(&lib, &second, "drugi 2", part(2_000, 5_000))])
+        lib.overwrite(&[remade(&lib, &second, "second 2", part(2_000, 5_000))])
             .await
             .unwrap();
         assert_eq!(offset(&only(&lib).await), 2_000);
         // The old file alone is an ordinary clip.
         assert!(lib.trashed().await.unwrap()[0].pair.is_none());
-        lib.overwrite(&[remade(&lib, &game, "gra 2", part(1_500, 5_000))])
+        lib.overwrite(&[remade(&lib, &game, "game 2", part(1_500, 5_000))])
             .await
             .unwrap();
         assert_eq!(offset(&only(&lib).await), 500);
-        assert_eq!(state(&lib).await.1, ["gra 2", "drugi 2"]);
+        assert_eq!(state(&lib).await.1, ["game 2", "second 2"]);
     }
 
     #[tokio::test]
     async fn a_file_of_another_kind_becomes_an_mp4() {
         let dir = tempfile::tempdir().unwrap();
         let lib = FsClipLibrary::new(dir.path(), None).unwrap();
-        fs::create_dir(dir.path().join("Zaimportowane")).unwrap();
+        fs::create_dir(dir.path().join("Imported")).unwrap();
         for name in ["film.mkv", "film.mp4"] {
-            fs::write(dir.path().join("Zaimportowane").join(name), name).unwrap();
+            fs::write(dir.path().join("Imported").join(name), name).unwrap();
         }
-        let id = "Zaimportowane/film.mkv";
+        let id = "Imported/film.mkv";
         lib.patch(id, ClipPatch::Favorite(true)).await.unwrap();
-        let files = [remade(&lib, id, "nowy", part(0, 2_000))];
+        let files = [remade(&lib, id, "new", part(0, 2_000))];
         let made = lib.overwrite(&files).await.unwrap().remove(0);
         assert!(
             made.id != id && made.id.ends_with(".mp4") && made.favorite,
             "{made:?}"
         );
-        assert_eq!(text(&made.path), "nowy");
-        assert_eq!(text(&dir.path().join("Zaimportowane/film.mp4")), "film.mp4");
+        assert_eq!(text(&made.path), "new");
+        assert_eq!(text(&dir.path().join("Imported/film.mp4")), "film.mp4");
         assert_eq!(lib.list().await.unwrap().len(), 2);
         assert_eq!(text(&lib.trashed().await.unwrap()[0].path), "film.mkv");
         assert!(!lib.meta_path(id).exists());

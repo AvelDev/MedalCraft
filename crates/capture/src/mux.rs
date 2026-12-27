@@ -701,7 +701,7 @@ mod tests {
         packets.extend(voice);
         crate::record::tests::enlarge(&mut packets);
         let dir = tempfile::tempdir().unwrap();
-        let to = dir.path().join("Gra 1.mp4");
+        let to = dir.path().join("Game 1.mp4");
         mux_blocking(&ffmpeg, &packets, &to, &MuxOptions::default()).unwrap();
         let info = crate::edit::inspect(&ffmpeg, &to).unwrap();
         assert_eq!(info.audio_tracks, 2);
@@ -712,9 +712,9 @@ mod tests {
         );
         let heard = ffmpeg
             .run(
-                args.replace("Gra 1", "Gra_1")
+                args.replace("Game 1", "Game_1")
                     .split(' ')
-                    .map(|a| a.replace("Gra_1", "Gra 1")),
+                    .map(|a| a.replace("Game_1", "Game 1")),
             )
             .unwrap();
         let samples: Vec<f32> = heard
@@ -747,7 +747,7 @@ mod tests {
         )
         .unwrap();
         let ffmpeg = Ffmpeg::locate(Some(&script)).unwrap();
-        let to = dir.path().join("Gra").join("Gra 1.mp4");
+        let to = dir.path().join("Game").join("Game 1.mp4");
         let packets = [
             pkt(0, Codec::H264, 0, true, SPS_PPS_IDR),
             pkt(0, Codec::H264, 20, false, P_FRAME),

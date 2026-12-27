@@ -1,74 +1,76 @@
-# MedalCraft, zamknięta alfa: instrukcja dla testera
+# MedalCraft early alpha: a short guide
 
-MedalCraft trzyma w pamięci ostatnie minuty gry. Naciskasz F8, a ostatnie 30 sekund zapisuje się jako klip na Twoim dysku.
-Program startuje po angielsku. Polski wybierzesz w pierwszym kroku albo w Settings → App → Language; nazwy przycisków w tej instrukcji są po polsku.
-To wczesna wersja dla kilku osób. Nie przekazuj jej dalej i nie licz na nią przy czymś, czego nie da się powtórzyć.
+MedalCraft keeps the last minutes of your game in memory. Press F8 and the last 30 seconds are saved as a clip on your disk.
+The program starts in English. You can choose another language in the first step or in Settings → App → Language.
+This guide describes Windows; for Linux see https://github.com/AvelDev/MedalCraft/blob/main/docs/install-linux.md.
+This is an early public alpha. Expect bugs, and don't rely on it for anything you can't repeat.
 
-## Czego potrzebujesz
+## What you need
 
-- 64-bitowy Windows 11 albo Windows 10 w wersji 2004 lub nowszej. FFmpeg jest w paczce.
-- Karta graficzna z koderem wideo (NVIDIA, AMD lub Intel). Bez niej działa zapis procesorem, ale gra może chodzić wolniej.
-- Około 170 MB na program i miejsce na klipy: minuta to mniej więcej 120 MB.
+- 64-bit Windows 11, or Windows 10 version 2004 or newer. FFmpeg is in the package.
+- A graphics card with a video encoder (NVIDIA, AMD or Intel). Without one the processor does the recording, but the game may run slower.
+- About 170 MB for the program, plus space for clips: one minute takes roughly 120 MB.
 
-## Instalacja
+## Installation
 
-1. Uruchom plik `MedalCraft-…-setup.exe`. Nie trzeba uprawnień administratora.
-2. Windows pokaże niebieskie okno „System Windows ochronił ten komputer”, bo program nie ma płatnego podpisu cyfrowego.
-   Jeśli masz plik bezpośrednio od osoby, która zaprosiła Cię do testów, wybierz „Więcej informacji”, a potem „Uruchom mimo to”.
-   Możesz przedtem poprosić ją o sumę SHA-256 i porównać z wynikiem polecenia `Get-FileHash <plik>` w PowerShellu.
-3. Gdy Windows blokuje plik bez takiego wyboru, działa Inteligentna kontrola aplikacji. Nie wyłączaj jej, tylko daj nam znać.
+1. Download the program only from https://github.com/AvelDev/MedalCraft/releases and run `MedalCraft-…-setup.exe`. You don't need administrator rights.
+2. Windows shows a blue window, “Windows protected your PC”, because the program has no paid digital signature.
+   First compare the result of `Get-FileHash <file>` in PowerShell with the SHA-256 sum in `SHA256SUMS.txt` on the release page.
+   If they match, choose “More info” and then “Run anyway”.
+3. If Windows blocks the file without giving you that choice, Smart App Control is on. Don't turn it off, just let us know.
 
-Wersja bez instalacji: rozpakuj cały plik `…-portable.zip` i uruchom `medalcraft-desktop.exe`.
-Nowszą wersję zainstaluj na obecną. Ustawienia i klipy zostają.
+Version without installation: extract the whole `…-portable.zip` file and run `medalcraft-desktop.exe`.
+Install a newer version over the current one. Your settings and clips stay.
 
-## Pierwszy klip
+## Your first clip
 
-1. Przejdź kroki startowe: folder, skrót, mikrofon, koder i próbny klip.
-2. Uruchom grę. Nagrywanie zaczyna się samo. Gdy program zapyta „Czy to gra?”, odpowiedz.
-3. Po dobrej akcji naciśnij F8. Usłyszysz krótki sygnał, a w rogu pojawi się potwierdzenie.
-4. Klip jest w Bibliotece. Możesz go obejrzeć, przyciąć, skopiować i wkleić na czacie (Ctrl+V).
+1. Go through the first steps: folder, shortcut, microphone, encoder and a test clip.
+2. Start a game. Recording begins by itself. If the program asks whether something is a game, answer.
+3. After a good moment press F8. You hear a short sound and a confirmation appears in the corner.
+4. The clip is in the Library. You can watch it, trim it, copy it and paste it in a chat (Ctrl+V).
 
-Shift+F8 zaczyna i kończy długie nagranie, Ctrl+F8 robi zrzut ekranu. Zamknięte okno chowa się obok zegara i nagrywa dalej.
-Program kończysz tam prawym przyciskiem, „Zakończ”.
+Shift+F8 starts and stops a long recording, Ctrl+F8 takes a screenshot. When you close the window, it hides next to the clock and keeps recording.
+To exit the program, right-click its icon there and choose “Quit”.
 
-## Co warto sprawdzić
+## What is worth checking
 
-Tych rzeczy nie sprawdziliśmy jeszcze na żywo, więc najbardziej pomogą nam tutaj Twoje uwagi:
+We have not tested these things live yet, so your feedback helps most here:
 
-- Prawdziwe gry: czy zostały wykryte, czy klip ma obraz i dźwięk i czy gra nie zwolniła.
-- Gra na wyłącznym pełnym ekranie, w oknie bez ramek i w zwykłym oknie.
-- Rozmowa na Discordzie: czy w klipie słychać ją na osobnej ścieżce, a nie w dźwięku gry.
-- Mikrofon włączony w ustawieniach w trakcie gry.
-- Słuchawki odłączone i podłączone podczas nagrywania.
-- Uśpienie i obudzenie komputera podczas nagrywania.
-- Zmiana rozdzielczości, odłączenie monitora lub przeniesienie gry na drugi.
+- Real games: whether they were detected, whether the clip has picture and sound, and whether the game slowed down.
+- A game in exclusive full screen, in a borderless window and in a normal window.
+- A Discord call: whether the clip has it on a separate track and not in the game sound.
+- The microphone turned on in the settings during a game.
+- Headphones unplugged and plugged back in during recording.
+- The computer put to sleep and woken up during recording.
+- Changing the resolution, disconnecting a monitor or moving the game to another one.
 
-Poza tym używaj programu zwyczajnie: albumy, wyszukiwarka, edytor, kosz, zajęte miejsce (Ustawienia → Magazyn).
+Apart from that, use the program as usual: albums, search, the editor, the trash, used space (Settings → Storage).
 
-## Gdy coś nie działa
+## When something doesn't work
 
-1. Otwórz Ustawienia → Zgłoś problem, napisz, co się stało, i wybierz „Przygotuj raport”. Najlepiej od razu po błędzie.
-   Po awarii program sam to zaproponuje przy następnym uruchomieniu.
-2. Przejrzyj treść i wybierz „Zapisz ZIP…” albo „Kopiuj” i wklej plik na czacie.
-   Wyślij ZIP do osoby, od której masz program. Dopisz godzinę błędu i nazwę gry, bo w raporcie jej nie ma.
+1. Open Settings → Report a problem, write what happened and choose “Prepare a report”. It is best to do it right after the error.
+   After a crash the program suggests it by itself at the next start.
+2. Look through the contents and choose “Save ZIP…”.
+3. Open an issue at https://github.com/AvelDev/MedalCraft/issues and attach the ZIP. Issues are public.
+   Add the time of the error and the name of the game, because the report doesn't contain it.
 
-W raporcie są: dzienniki ostatnich uruchomień, wersja programu, dane o sprzęcie (Windows, procesor, pamięć, karta graficzna, monitory,
-rodzaj dysku), część ustawień, liczba klipów i Twój opis.
-Nie ma w nim: filmów, obrazów i dźwięku, nazw klipów, gier, programów i urządzeń, folderów, kont ani adresów.
-Program niczego nie wysyła sam.
+The report contains: logs of the last runs, the program version, hardware data (Windows, processor, memory, graphics card, monitors,
+type of disk), some of the settings, the number of clips and your description.
+It does not contain: videos, pictures and sound, names of clips, games, programs and devices, folders, accounts or addresses.
+The program sends nothing by itself.
 
-## Znane ograniczenia
+## Known limits
 
-- Wszystko działa tylko na Twoim komputerze. Nie ma kont ani wysyłania klipów do sieci.
-  Klipy na głos (domyślnie wyłączone) raz pobierają z internetu VOSK; głos nie opuszcza komputera.
-- Obraz chroniony przed nagrywaniem (np. filmy z serwisów) jest czarny. Nakładki może nie być widać w grze na wyłącznym pełnym ekranie.
-- Rozdzielanie dźwięku gry i rozmowy wymaga Windows 11 albo Windows 10 z aktualizacjami.
-- Zmiana folderu klipów działa po ponownym uruchomieniu programu.
-- Filmy dodane do folderu poza programem nie mają miniatury.
+- Everything works only on your computer. There are no accounts and clips are not uploaded.
+  Voice Clipping (off by default) downloads VOSK from the internet once; your voice never leaves the computer.
+- Picture protected against recording (for example films from streaming services) is black. The overlay may not be visible in a game in exclusive full screen.
+- Separating the game sound from the voice chat needs Windows 11 or an up-to-date Windows 10.
+- A change of the clip folder works after the program is restarted.
+- Videos added to the folder outside the program have no thumbnail.
 
-## Jak odinstalować
+## How to uninstall
 
-Ustawienia Windows → Aplikacje → MedalCraft → Odinstaluj. Program zapyta, czy usunąć też ustawienia i logi.
-Klipy, nagrania i zrzuty zostają zawsze, zwykle w `Wideo\MedalCraft`. Usuniesz je ręcznie.
-Po wersji bez instalacji wyłącz najpierw „Start z systemem” (Ustawienia → Aplikacja), a potem usuń jej folder.
-Ustawienia są w `%APPDATA%\MedalCraft`, a logi w `%LOCALAPPDATA%\MedalCraft`.
+Windows Settings → Apps → MedalCraft → Uninstall. The program asks whether to delete the settings and logs too.
+Clips, recordings and screenshots always stay, usually in `Videos\MedalCraft`. Delete them yourself if you want to.
+With the version without installation, first turn off “Start with the system” (Settings → App), then delete its folder.
+Settings are in `%APPDATA%\MedalCraft` and logs in `%LOCALAPPDATA%\MedalCraft`.

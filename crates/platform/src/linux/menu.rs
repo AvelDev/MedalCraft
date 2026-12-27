@@ -125,8 +125,8 @@ mod tests {
     fn quotes_the_path() {
         assert_eq!(argument("/a b/x"), r#""/a b/x""#);
         assert_eq!(argument(r#"/$a"%`\"#), r#""/\\$a\\"%%\\`\\\\""#);
-        let entry = entry("/gry/M.AppImage");
-        assert!(entry.contains("\nExec=\"/gry/M.AppImage\"\nTryExec=/gry/M.AppImage\n"));
+        let entry = entry("/games/M.AppImage");
+        assert!(entry.contains("\nExec=\"/games/M.AppImage\"\nTryExec=/games/M.AppImage\n"));
         assert_eq!(entry.matches("Exec=").count(), 2, "{entry}");
     }
 

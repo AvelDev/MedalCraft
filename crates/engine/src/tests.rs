@@ -2153,7 +2153,7 @@ async fn the_game_in_front_is_recorded() {
     settings.detection.trigger = Trigger::Games;
     settings.audio.game_audio = medalcraft_core::config::GameAudio::Application;
     let h = harness(settings);
-    let (first, second) = (game(5, "Pierwsza"), game(6, "Druga"));
+    let (first, second) = (game(5, "First"), game(6, "Second"));
     let named = |name: &'static str| move |s: &EngineStatus| s.game.as_deref() == Some(name);
     let starts = Arc::clone(&h.video.starts);
     let session = |n| {
@@ -2162,13 +2162,13 @@ async fn the_game_in_front_is_recorded() {
     };
     let front = |g: &ProcessInfo| GameEvent::ForegroundChanged(Some(g.identity.clone()));
     for (event, name, sessions) in [
-        (GameEvent::GameStarted(first.clone()), "Pierwsza", 1),
-        (GameEvent::GameStarted(second.clone()), "Druga", 2),
-        (front(&first), "Pierwsza", 3),
+        (GameEvent::GameStarted(first.clone()), "First", 1),
+        (GameEvent::GameStarted(second.clone()), "Second", 2),
+        (front(&first), "First", 3),
         // The same game and a program that is not a game change nothing.
-        (front(&first), "Pierwsza", 3),
-        (front(&game(9, "Notatnik")), "Pierwsza", 3),
-        (GameEvent::GameExited(first.identity.clone()), "Druga", 4),
+        (front(&first), "First", 3),
+        (front(&game(9, "Notepad")), "First", 3),
+        (GameEvent::GameExited(first.identity.clone()), "Second", 4),
     ] {
         h.games.send(event).await.unwrap();
         wait_for(&h.handle, name, named(name)).await;
@@ -2315,7 +2315,7 @@ async fn recordings_of_a_killed_application_are_recovered() {
         path
     };
     let good = left("Hades II", "pictures");
-    let bad = left("Nic", "broken");
+    let bad = left("Nothing", "broken");
     let h = harness_in(dir, Settings::default(), FileMuxer::default());
     let mut events = h.handle.events();
     let e = next_event(&mut events, |e| {
@@ -2468,13 +2468,13 @@ async fn the_desktop_may_choose_other_keys_or_have_none() {
 }
 
 fn old_clip(dir: &std::path::Path, name: &str, megabytes: u64, sidecar: &str) {
-    std::fs::create_dir_all(dir.join("Gra")).unwrap();
+    std::fs::create_dir_all(dir.join("Game")).unwrap();
     std::fs::create_dir_all(dir.join(".medalcraft/meta")).unwrap();
-    let file = std::fs::File::create(dir.join("Gra").join(format!("{name}.mp4"))).unwrap();
+    let file = std::fs::File::create(dir.join("Game").join(format!("{name}.mp4"))).unwrap();
     file.set_len(megabytes << 20).unwrap();
     if !sidecar.is_empty() {
         let text = format!(r#"{{"title":"{name}","created_unix_ms":1000{sidecar}}}"#);
-        let path = dir.join(format!(".medalcraft/meta/Gra~{name}.mp4.json"));
+        let path = dir.join(format!(".medalcraft/meta/Game~{name}.mp4.json"));
         std::fs::write(path, text).unwrap();
     }
 }
@@ -2483,24 +2483,24 @@ fn old_clip(dir: &std::path::Path, name: &str, megabytes: u64, sidecar: &str) {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn icons_of_games_are_kept_and_looked_for() {
     let dir = tempfile::tempdir().unwrap();
-    old_clip(dir.path(), "a", 1, r#","game":"Stara Gra""#);
-    old_clip(dir.path(), "b", 1, r#","game":"Stara Gra""#);
+    old_clip(dir.path(), "a", 1, r#","game":"Old Game""#);
+    old_clip(dir.path(), "b", 1, r#","game":"Old Game""#);
     old_clip(dir.path(), "c", 1, "");
     let mut settings = Settings::default();
     settings.detection.trigger = Trigger::Manual;
     let h = harness_in(dir, settings, FileMuxer::default());
     let s = wait_for(&h.handle, "icons", |s| s.icons == 1).await;
     assert!(s.library_ready && s.game_names.is_empty());
-    let found = game(10, "Nowa");
+    let found = game(10, "New");
     h.games.send(GameEvent::GameStarted(found)).await.unwrap();
     let s = wait_for(&h.handle, "a new icon", |s| s.icons == 2).await;
-    assert_eq!(s.game_names["nowa"], "Nowa");
+    assert_eq!(s.game_names["new"], "New");
     // The next looks at the folder ask for nothing.
     tokio::time::sleep(Duration::from_millis(1500)).await;
     let searched = h.icons.searched.lock().unwrap().clone();
     assert_eq!(searched.len(), 1, "{searched:?}");
-    assert!(searched[0].contains(&"Stara Gra".to_owned()));
-    assert_eq!(*h.icons.played.lock().unwrap(), ["Nowa"]);
+    assert!(searched[0].contains(&"Old Game".to_owned()));
+    assert_eq!(*h.icons.played.lock().unwrap(), ["New"]);
     finish(h).await;
 }
 
@@ -2522,13 +2522,13 @@ async fn the_clean_up_moves_only_unprotected_clips_to_the_trash() {
             &format!(r#","duration_ms":5000{extra}"#),
         );
     };
-    of("zwykly", "");
-    of("ulubiony", r#","favorite":true"#);
+    of("usual", "");
+    of("favorite", r#","favorite":true"#);
     of("album", r#","albums":["A"]"#);
-    of("szkic", r#","draft":{}"#);
-    old_clip(dir.path(), "obcy", 180, "");
+    of("draft", r#","draft":{}"#);
+    old_clip(dir.path(), "foreign", 180, "");
     // A foreign file that was once a favourite has metadata, but still no length.
-    old_clip(dir.path(), "obcy2", 180, r#","favorite":false"#);
+    old_clip(dir.path(), "foreign2", 180, r#","favorite":false"#);
 
     let mut off = tidy_settings(false);
     off.cloud.client_id = NO_UPLOADS.into();
@@ -2552,7 +2552,7 @@ async fn the_clean_up_moves_only_unprotected_clips_to_the_trash() {
         }
     );
     let s = wait_for(&h.handle, "trash", |s| s.trash.len() == 1).await;
-    assert_eq!(s.trash[0].trashed_id, "Gra/zwykly.mp4");
+    assert_eq!(s.trash[0].trashed_id, "Game/usual.mp4");
     assert!(s.trash[0].trashed_unix_ms > 0);
     assert_eq!(s.clips.len(), 5);
     assert_eq!(s.usage.trash, 180 << 20);
@@ -2787,7 +2787,7 @@ async fn many_clips_change_at_once_and_a_failure_does_not_stop_the_rest() {
     let mut events = h.handle.events();
     let s = wait_for(&h.handle, "library", |s| s.clips.len() == 100).await;
     let mut ids: Vec<String> = s.clips.iter().map(|c| c.id.clone()).collect();
-    ids.insert(50, "Gra/nie ma.mp4".into());
+    ids.insert(50, "Game/not here.mp4".into());
     // Each on its own used to fill the queue, and the rest was lost.
     for id in &ids {
         let patch = ClipPatch::Favorite(true);
@@ -2806,7 +2806,7 @@ async fn many_clips_change_at_once_and_a_failure_does_not_stop_the_rest() {
     let e = next_event(&mut events, |e| matches!(e, EngineEvent::Trashed(_))).await;
     assert!(matches!(e, EngineEvent::Trashed(clips) if clips.len() == 100));
     // Nothing was moved, so nothing says that it was.
-    let gone = vec!["Gra/nie ma.mp4".to_owned()];
+    let gone = vec!["Game/not here.mp4".to_owned()];
     h.handle.try_send(Command::TrashClips(gone)).unwrap();
     let e = next_event(&mut events, |e| {
         matches!(e, EngineEvent::Trashed(_) | EngineEvent::Warning(_))
@@ -3248,7 +3248,7 @@ fn waiting_clips(names: &[&str]) -> tempfile::TempDir {
 }
 
 fn waiting_clip(dir: &std::path::Path, name: &str, more: &str) {
-    let sidecar = format!(r#","duration_ms":5000,"game":"Gra","shrink":true{more}"#);
+    let sidecar = format!(r#","duration_ms":5000,"game":"Game","shrink":true{more}"#);
     old_clip(dir, name, 30, &sidecar);
 }
 
@@ -3392,7 +3392,7 @@ async fn waiting_clips_get_smaller_one_after_another_after_the_game() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn what_the_user_does_with_a_clip_goes_first() {
     let h = harness_in(waiting_clips(&["a"]), shrinking(), FileMuxer::default());
-    let ids = || vec!["Gra/a.mp4".to_owned()];
+    let ids = || vec!["Game/a.mp4".to_owned()];
     let patch = |patch| Command::PatchClips { ids: ids(), patch };
     let whole = |s: &EngineStatus| {
         let c = &s.clips[0];
@@ -3426,7 +3426,7 @@ async fn what_the_user_does_with_a_clip_goes_first() {
 
     // Open in the player, then with a draft: the ready file waits.
     let hold = |id: Option<&str>| Command::HoldClip(id.map(Into::into));
-    h.handle.send(hold(Some("Gra/a.mp4"))).await.unwrap();
+    h.handle.send(hold(Some("Game/a.mp4"))).await.unwrap();
     h.editor.go.store(true, Ordering::SeqCst);
     a_while().await;
     whole(&h.handle.status());
@@ -3450,7 +3450,7 @@ async fn what_the_user_does_with_a_clip_goes_first() {
     h.handle.send(patch(ClipPatch::Shrink(true))).await.unwrap();
     working().await;
     h.handle
-        .send(Command::KeepSize("Gra/a.mp4".into()))
+        .send(Command::KeepSize("Game/a.mp4".into()))
         .await
         .unwrap();
     let s = wait_for(&h.handle, "cancelled", |s| {
@@ -3488,7 +3488,7 @@ async fn a_clip_on_its_way_to_the_cloud_is_not_replaced() {
         s.shrinking.is_some() && s.cloud.available
     })
     .await;
-    let upload = Command::UploadClip("Gra/a.mp4".into());
+    let upload = Command::UploadClip("Game/a.mp4".into());
     h.handle.send(upload).await.unwrap();
     wait_for(&h.handle, "upload", |s| !s.cloud.uploads.is_empty()).await;
     h.editor.go.store(true, Ordering::SeqCst);
@@ -3507,7 +3507,7 @@ async fn a_clip_on_its_way_to_the_cloud_is_not_replaced() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_clip_that_cannot_be_smaller_stays_as_it_is() {
     let dir = waiting_clips(&["a"]);
-    let path = dir.path().join("Gra/a.mp4");
+    let path = dir.path().join("Game/a.mp4");
     let h = harness_in(dir, shrinking(), FileMuxer::default());
     let mut events = h.handle.events();
     let whole = || std::fs::metadata(&path).unwrap().len() == LARGE;
@@ -3522,7 +3522,7 @@ async fn a_clip_that_cannot_be_smaller_stays_as_it_is() {
         };
     let again = async || {
         let patch = ClipPatch::Shrink(true);
-        let ids = vec!["Gra/a.mp4".to_owned()];
+        let ids = vec!["Game/a.mp4".to_owned()];
         h.handle
             .send(Command::PatchClips { ids, patch })
             .await
@@ -3607,11 +3607,11 @@ async fn real_files_of_a_pair_get_smaller_and_keep_their_sound() {
             -metadata:s:a:0 handler_name=Game -metadata:s:a:1 handler_name=Microphone";
         let mut args: Vec<std::ffi::OsString> =
             command.split_whitespace().map(Into::into).collect();
-        args.push(dir.path().join(format!("Gra/{name}.mp4")).into());
+        args.push(dir.path().join(format!("Game/{name}.mp4")).into());
         ffmpeg.run(args).unwrap();
     }
     let look = |name: &str, folder: &std::path::Path| {
-        let path = folder.join(format!("Gra/{name}.mp4"));
+        let path = folder.join(format!("Game/{name}.mp4"));
         let info = inspect(&ffmpeg, &path).unwrap();
         (std::fs::metadata(&path).unwrap().len(), info)
     };

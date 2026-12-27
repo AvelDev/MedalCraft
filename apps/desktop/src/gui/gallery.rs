@@ -16,11 +16,11 @@ use slint::{ComponentHandle, Image, PhysicalSize, SharedString, platform::Key};
 use std::path::Path;
 
 const GAMES: [&str; 5] = [
-    "Zielona Dolina",
-    "Nocny Cień",
+    "Green Valley",
+    "Night Shadow",
     "Old Racer 2",
     "星の旅",
-    "Żaglowce: Bitwa o Zatokę Długich Nazw",
+    "Tall Ships: Battle for the Bay of Long Names",
 ];
 const PICTURES: [&str; 6] = ["rdz-20", "wie-02", "pol-20", "gt-10", "klo-20", "s9-10"];
 
@@ -115,7 +115,7 @@ fn look() -> Look {
         palette,
         ..Skin::default()
     };
-    look.keep("Nocna zmiana", ocean);
+    look.keep("Night shift", ocean);
     let skin = look.skin.clone();
     look.keep("Mój ulubiony", skin);
     look
@@ -247,7 +247,7 @@ impl Gallery<'_> {
         lib.set_count_trash(1);
         lib.set_total_size("3,4 GB".into());
         lib.set_albums(model(vec![Album {
-            name: "Najlepsze".into(),
+            name: "Best".into(),
             count: 4,
         }]));
         lib.set_games(model(vec![
@@ -501,7 +501,7 @@ impl Gallery<'_> {
         form.set_av1_note(super::settings::av1_note(&[]).into());
         form.set_probe("H.264 NVENC: OK\nHEVC NVENC: OK".into());
         form.set_config_path("C:\\MedalCraft\\config.toml".into());
-        form.set_clip_dir("D:\\Klipy\\MedalCraft".into());
+        form.set_clip_dir("D:\\Clips\\MedalCraft".into());
         let games = |list: &[(&str, &str)]| {
             let entry = |(name, file): &(&str, &str)| GameEntry {
                 name: (*name).into(),
@@ -509,9 +509,9 @@ impl Gallery<'_> {
             };
             model(list.iter().map(entry).collect())
         };
-        form.set_unsure_games(games(&[(GAMES[4], "zaglowce.exe")]));
-        form.set_added_games(games(&[(GAMES[0], "dolina.exe"), (GAMES[2], "racer.exe")]));
-        form.set_ignored_games(games(&[("edytor.exe", "edytor.exe")]));
+        form.set_unsure_games(games(&[(GAMES[4], "ships.exe")]));
+        form.set_added_games(games(&[(GAMES[0], "valley.exe"), (GAMES[2], "racer.exe")]));
+        form.set_ignored_games(games(&[("editor.exe", "editor.exe")]));
         form.set_voice_programs(strings(&["Discord.exe"]));
         let share = |name: &str, part| Share {
             name: name.into(),
@@ -611,7 +611,7 @@ impl Gallery<'_> {
         report.set_lines(strings(&["Windows 11", "", "GPU: test"]));
         self.show("settings-help-preview");
         report.set_shown("".into());
-        report.set_file("MedalCraft-raport-2026-12-24-1530.zip".into());
+        report.set_file("MedalCraft-report-2026-12-24-1530.zip".into());
         self.show("settings-help-saved");
         report.set_file("".into());
         form.set_more(true);
@@ -678,14 +678,14 @@ impl Gallery<'_> {
             note: tr!("Online").into(),
         };
         friends.set_people(model(vec![
-            person("zielona", "friend", true),
-            person("nocna", "received", false),
+            person("green", "friend", true),
+            person("night", "received", false),
         ]));
         self.show("community-friends");
         let account = ui.global::<Account>();
         account.set_state("active".into());
         account.set_initial("Z".into());
-        account.set_nick("zielona".into());
+        account.set_nick("green".into());
         ui.global::<Form>().set_section("account".into());
         app.set_view("settings".into());
         self.size(1200);
@@ -732,11 +732,11 @@ impl Gallery<'_> {
         );
         app.set_dialog_albums(model(vec![
             CheckItem {
-                name: "Najlepsze".into(),
+                name: "Best".into(),
                 on: true,
             },
             CheckItem {
-                name: "Do wycięcia".into(),
+                name: "To cut out".into(),
                 on: false,
             },
         ]));

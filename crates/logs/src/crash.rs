@@ -303,7 +303,7 @@ mod tests {
                 "/rustc/0a1b2c/library/core/src/option.rs",
                 "library/core/src/option.rs",
             ),
-            (r"D:\inne\miejsce\x.rs", "x.rs"),
+            (r"D:\other\place\x.rs", "x.rs"),
         ] {
             assert_eq!(source(file), wanted);
         }

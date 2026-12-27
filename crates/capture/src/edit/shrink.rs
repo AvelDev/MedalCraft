@@ -165,7 +165,7 @@ mod tests {
         let (was, before) = (inspect(&ffmpeg, &source).unwrap(), bytes(&source));
         assert!(was.named && was.audio_tracks == 3, "{was:?}");
 
-        let to = dir.path().join("mniejszy.mp4");
+        let to = dir.path().join("smaller.mp4");
         shrink(&ffmpeg, &source, 3, &to).await.unwrap();
         let made = inspect(&ffmpeg, &to).unwrap();
         println!(
@@ -180,7 +180,7 @@ mod tests {
 
         // Too long for the limit, and a file that is not a video: nothing is left behind.
         for (from, why) in [(source.clone(), fit::TOO_LONG), (dir.path().into(), "")] {
-            let never = dir.path().join("nic.mp4");
+            let never = dir.path().join("nothing.mp4");
             let error = shrink(&ffmpeg, &from, 1, &never).await.unwrap_err();
             assert!(error.to_string().contains(why), "{error}");
         }

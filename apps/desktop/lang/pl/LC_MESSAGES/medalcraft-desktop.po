@@ -4363,3 +4363,6 @@ msgstr "Użyj tej długości"
 msgctxt "length"
 msgid "Custom…"
 msgstr "Własna…"
+
+msgid "Signed out."
+msgstr "Wylogowano."

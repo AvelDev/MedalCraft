@@ -118,7 +118,7 @@ mod tests {
 
     #[test]
     fn a_program_that_does_not_run_has_no_window() {
-        assert_eq!(SystemScreens.window_of("nie ma takiego.exe"), None);
+        assert_eq!(SystemScreens.window_of("not here.exe"), None);
         assert_eq!(SystemScreens.window_of(""), None);
     }
 }

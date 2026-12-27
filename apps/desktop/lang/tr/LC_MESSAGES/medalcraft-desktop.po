@@ -255,6 +255,9 @@ msgstr "Metin ekle"
 msgid "Size"
 msgstr "Boyut"
 
+msgid "Background"
+msgstr "Arka plan"
+
 msgid "Filters"
 msgstr "Filtreler"
 
@@ -287,6 +290,9 @@ msgstr "Yinele, Ctrl+Y"
 
 msgid "Save as a new clip"
 msgstr "Yeni klip olarak kaydet"
+
+msgid "File size"
+msgstr "Dosya boyutu"
 
 msgid "No limit"
 msgstr "Sınır yok"
@@ -883,8 +889,23 @@ msgstr "Denemeyi başlat"
 msgid "Watch the clip"
 msgstr "Klibi izle"
 
+msgid "Best quality, the file may be large."
+msgstr "En iyi kalite, dosya büyük olabilir."
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "Bu klip kalite kaybı olmadan sınıra sığıyor."
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "Bu klip {length} sürüyor. {limit} MB ile görüntü en fazla {longest} için net olur. Klibi kısaltın veya daha büyük bir sınır seçin."
+
+msgid "The file stays below {limit} MB."
+msgstr "Dosya {limit} MB altında kalır."
+
 msgid "Preparing the file. It is copied by itself."
 msgstr "Dosya hazırlanıyor. Kendiliğinden kopyalanacak."
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "En yakın işaretten önce {time}, sonra 5 sn"
 
 msgid "Recording unavailable"
 msgstr "Kayıt kullanılamıyor"
@@ -1086,6 +1107,9 @@ msgstr "Klip klasörü {size} yer kaplıyor."
 
 msgid "Settings saved."
 msgstr "Ayarlar kaydedildi."
+
+msgid "Install the updates of Windows to get it."
+msgstr "Bunu kullanabilmek için Windows güncellemelerini yükleyin."
 
 msgid "{display}, main"
 msgstr "{display}, ana ekran"
@@ -1638,21 +1662,6 @@ msgstr "Oyun sırasında da küçült"
 msgid "Off: the work waits until no game is running. On: the game may run slower."
 msgstr "Kapalı: iş, çalışan oyun kalmayana kadar bekler. Açık: oyun yavaşlayabilir."
 
-msgid "File size"
-msgstr "Dosya boyutu"
-
-msgid "Best quality, the file may be large."
-msgstr "En iyi kalite, dosya büyük olabilir."
-
-msgid "The file stays below {limit} MB."
-msgstr "Dosya {limit} MB altında kalır."
-
-msgid "This clip fits in the limit without a loss of quality."
-msgstr "Bu klip kalite kaybı olmadan sınıra sığıyor."
-
-msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
-msgstr "Bu klip {length} sürüyor. {limit} MB ile görüntü en fazla {longest} için net olur. Klibi kısaltın veya daha büyük bir sınır seçin."
-
 msgid "Music"
 msgstr "Müzik"
 
@@ -1796,9 +1805,6 @@ msgstr "Klip kaydedildi: {title}. Yalnızca {time} sürüyor, çünkü öncesind
 
 msgid "There was nothing earlier to save"
 msgstr "Öncesinde kaydedilecek bir şey yoktu"
-
-msgid "{time} before the nearest marker and 5 s after it"
-msgstr "En yakın işaretten önce {time}, sonra 5 sn"
 
 msgid "Delete the skin?"
 msgstr "Tema silinsin mi?"
@@ -2121,9 +2127,6 @@ msgstr "MedalCraft teması"
 
 msgid "Skin exported: {name}"
 msgstr "Tema dışa aktarıldı: {name}"
-
-msgid "Background"
-msgstr "Arka plan"
 
 msgid "What's new"
 msgstr "Yenilikler"
@@ -2503,3 +2506,186 @@ msgstr "Masaüstünüz neyin paylaşılacağını soracak. Orada da aynısını 
 
 msgid "Another monitor was chosen in the window of the desktop than in the settings."
 msgstr "Masaüstünün penceresinde ayarlardakinden farklı bir monitör seçildi."
+
+msgctxt "palette"
+msgid "Turquoise"
+msgstr "Turkuaz"
+
+msgctxt "changes"
+msgid "Thanks"
+msgstr "Teşekkürler"
+
+msgid "Several shortcuts for one action, for example one for the last 30 seconds and another for 2 minutes."
+msgstr "Tek işlem için birden çok kısayol: örneğin biri son 30 saniye, diğeri 2 dakika için."
+
+msgid "One key can do two jobs: tap it for a short clip, hold it for a long one."
+msgstr "Tek tuş iki iş yapabilir: kısa klip için basın, uzun klip için basılı tutun."
+
+msgid "Voice clipping: save a clip with your own phrase, in English or Polish. It is off by default."
+msgstr "Sesle klip alma: İngilizce veya Lehçe kendi ifadenizle klip kaydedin. Varsayılan olarak kapalıdır."
+
+msgid "A turquoise palette and accent color."
+msgstr "Turkuaz renk paleti ve vurgu rengi."
+
+msgid "The shortcuts have a new, simpler page."
+msgstr "Kısayolların yeni ve daha sade bir sayfası var."
+
+msgid "Windows 10 no longer draws a yellow border around the recorded second screen."
+msgstr "Windows 10 artık kaydedilen ikinci ekranın çevresine sarı bir çerçeve çizmiyor."
+
+msgid "Separate audio tracks for programs also work on Windows 10."
+msgstr "Programlar için ayrı ses parçaları artık Windows 10’da da çalışıyor."
+
+msgid "Thank you to willowowy for the feedback."
+msgstr "Geri bildirimi için willowowy’ye teşekkür ederiz."
+
+msgid "Voice Clipping"
+msgstr "Sesle klip alma"
+
+msgid "Not available in this system."
+msgstr "Bu sistemde kullanılamıyor."
+
+msgctxt "switch"
+msgid "ON"
+msgstr "AÇIK"
+
+msgctxt "switch"
+msgid "OFF"
+msgstr "KAPALI"
+
+msgid "Download"
+msgstr "İndir"
+
+msgid "Voice Trigger Phrases"
+msgstr "Klip kaydeden ifadeler"
+
+msgid "Enter the full phrases, in English or Polish, that will trigger a clip."
+msgstr "Klip kaydedecek ifadelerin tamamını İngilizce veya Lehçe olarak girin."
+
+msgid "Add Phrase"
+msgstr "İfade ekle"
+
+msgid "Phrase"
+msgstr "İfade"
+
+msgid "What you will say"
+msgstr "Ne söyleyeceksiniz"
+
+msgid "Change: {}"
+msgstr "Değiştir: {}"
+
+msgid "Change the phrase"
+msgstr "İfadeyi değiştir"
+
+msgid "Voice Trigger Test"
+msgstr "Sesli ifade testi"
+
+msgid "Start a test session and say one of your trigger phrases to check MedalCraft can hear you."
+msgstr "MedalCraft’ın sizi duyup duymadığını görmek için testi başlatın ve ifadelerinizden birini söyleyin."
+
+msgid "Start Test"
+msgstr "Testi başlat"
+
+msgid "Stop Test"
+msgstr "Testi durdur"
+
+msgid "Loudness of the microphone"
+msgstr "Mikrofonun ses düzeyi"
+
+msgid "Your selected microphone is {}."
+msgstr "Seçili mikrofon: {}."
+
+msgid "Change it in Audio Settings"
+msgstr "Ses ayarlarında değiştir"
+
+msgid "Clip using your voice! Runs VOSK locally on your PC, requires {disk} MB of disk space and {memory} MB of RAM."
+msgstr "Sesinizle klip alın! VOSK bilgisayarınızda yerel olarak çalışır; {disk} MB disk alanı ve {memory} MB RAM gerektirir."
+
+msgid "VOSK does not know: {words}. Say it differently."
+msgstr "VOSK şunları bilmiyor: {words}. Başka sözcükler kullanın."
+
+msgctxt "microphone"
+msgid "Auto"
+msgstr "Otomatik"
+
+msgid "VOSK is not on the disk any more."
+msgstr "VOSK artık diskte değil."
+
+msgid "Downloading: {done} of {all} MB"
+msgstr "İndiriliyor: {done} / {all} MB"
+
+msgid "The download failed. Check the connection and try again."
+msgstr "İndirme başarısız oldu. Bağlantıyı kontrol edip yeniden deneyin."
+
+msgid "The downloaded file is damaged. Try again."
+msgstr "İndirilen dosya bozuk. Yeniden deneyin."
+
+msgid "Not downloaded: {why}"
+msgstr "İndirilemedi: {why}"
+
+msgid "Heard: “{phrase}”"
+msgstr "Duyulan: “{phrase}”"
+
+msgid "The test did not start: {why}"
+msgstr "Test başlamadı: {why}"
+
+msgid "Remove: {}"
+msgstr "Kaldır: {}"
+
+msgid "Add a shortcut"
+msgstr "Kısayol ekle"
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Oyunda güzel bir andan hemen sonra bu kısayolu basılı tutun. Tuşları sistem atadı; bunları Ayarlar → Kısayollar bölümünden değiştirebilirsiniz."
+
+msgid "Leaves out the game."
+msgstr "Oyunu dışarıda bırakır."
+
+msgid "Leaves out the second screen."
+msgstr "İkinci ekranı dışarıda bırakır."
+
+msgid "Long press"
+msgstr "Uzun basma"
+
+msgid "Marks a moment in a long recording."
+msgstr "Uzun kayıtta bir anı işaretler."
+
+msgid "Opens and closes them during a game."
+msgstr "Oyun sırasında bunları açar ve kapatır."
+
+msgid "Press keys…"
+msgstr "Tuşlara basın…"
+
+msgid "Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Oyunda güzel bir andan hemen sonra bu kısayola basın. Tuşları sistem atadı; bunları Ayarlar → Kısayollar bölümünden değiştirebilirsiniz."
+
+msgid "Saves a picture of the game."
+msgstr "Oyunun bir görüntüsünü kaydeder."
+
+msgid "Saves the last moments."
+msgstr "Son anları kaydeder."
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts”."
+msgstr "Yalnızca oyun ve yalnızca ikinci ekran için ayrı kısayollar “Kısayollar” bölümündedir."
+
+msgid "Shortcuts"
+msgstr "Kısayollar"
+
+msgid "Tap"
+msgstr "Basma"
+
+msgid "The shortcut for saving a clip has no keys. Change it in Settings → Shortcuts."
+msgstr "Klip kaydetme kısayoluna tuş atanmamış. Ayarlar → Kısayollar bölümünden değiştirin."
+
+msgid "These keys are used twice."
+msgstr "Bu tuşlar iki kez kullanılıyor."
+
+msgid "Use this length"
+msgstr "Bu süreyi kullan"
+
+msgctxt "length"
+msgid "Custom…"
+msgstr "Özel…"
+
+msgid "Signed out."
+msgstr "Oturum kapatıldı."

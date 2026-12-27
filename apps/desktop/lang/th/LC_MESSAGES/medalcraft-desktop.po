@@ -255,6 +255,9 @@ msgstr "เพิ่มข้อความ"
 msgid "Size"
 msgstr "ขนาด"
 
+msgid "Background"
+msgstr "พื้นหลัง"
+
 msgid "Filters"
 msgstr "ฟิลเตอร์"
 
@@ -287,6 +290,9 @@ msgstr "ทำซ้ำ, Ctrl+Y"
 
 msgid "Save as a new clip"
 msgstr "บันทึกเป็นคลิปใหม่"
+
+msgid "File size"
+msgstr "ขนาดไฟล์"
 
 msgid "No limit"
 msgstr "ไม่จำกัด"
@@ -883,8 +889,23 @@ msgstr "เริ่มการทดลอง"
 msgid "Watch the clip"
 msgstr "ดูคลิป"
 
+msgid "Best quality, the file may be large."
+msgstr "คุณภาพดีที่สุด ไฟล์อาจมีขนาดใหญ่"
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "คลิปนี้อยู่ในขนาดที่จำกัดโดยไม่เสียคุณภาพ"
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "คลิปนี้ยาว {length} ที่ {limit} MB ภาพจะคมชัดได้ถึง {longest} ตัดคลิปให้สั้นหรือเลือกขนาดที่ใหญ่ขึ้น"
+
+msgid "The file stays below {limit} MB."
+msgstr "ไฟล์จะไม่เกิน {limit} MB"
+
 msgid "Preparing the file. It is copied by itself."
 msgstr "กำลังเตรียมไฟล์ ไฟล์จะถูกคัดลอกเอง"
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "{time}ก่อนเครื่องหมายที่ใกล้ที่สุด และ 5 วินาทีหลังจากนั้น"
 
 msgid "Recording unavailable"
 msgstr "ไม่สามารถบันทึกได้"
@@ -1086,6 +1107,9 @@ msgstr "โฟลเดอร์คลิปใช้พื้นที่ {size
 
 msgid "Settings saved."
 msgstr "บันทึกการตั้งค่าแล้ว"
+
+msgid "Install the updates of Windows to get it."
+msgstr "ติดตั้งอัปเดตของ Windows เพื่อให้ใช้งานได้"
 
 msgid "{display}, main"
 msgstr "{display}, จอหลัก"
@@ -1633,21 +1657,6 @@ msgstr "ย่อระหว่างเล่นเกมด้วย"
 msgid "Off: the work waits until no game is running. On: the game may run slower."
 msgstr "ปิด: งานจะรอจนกว่าจะไม่มีเกมทำงานอยู่ เปิด: เกมอาจทำงานช้าลง"
 
-msgid "File size"
-msgstr "ขนาดไฟล์"
-
-msgid "Best quality, the file may be large."
-msgstr "คุณภาพดีที่สุด ไฟล์อาจมีขนาดใหญ่"
-
-msgid "The file stays below {limit} MB."
-msgstr "ไฟล์จะไม่เกิน {limit} MB"
-
-msgid "This clip fits in the limit without a loss of quality."
-msgstr "คลิปนี้อยู่ในขนาดที่จำกัดโดยไม่เสียคุณภาพ"
-
-msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
-msgstr "คลิปนี้ยาว {length} ที่ {limit} MB ภาพจะคมชัดได้ถึง {longest} ตัดคลิปให้สั้นหรือเลือกขนาดที่ใหญ่ขึ้น"
-
 msgid "Music"
 msgstr "เพลง"
 
@@ -1791,9 +1800,6 @@ msgstr "บันทึกคลิปแล้ว: {title} มีเพีย�
 
 msgid "There was nothing earlier to save"
 msgstr "ก่อนหน้านั้นไม่มีอะไรให้บันทึก"
-
-msgid "{time} before the nearest marker and 5 s after it"
-msgstr "{time}ก่อนเครื่องหมายที่ใกล้ที่สุด และ 5 วินาทีหลังจากนั้น"
 
 msgid "Delete the skin?"
 msgstr "ลบสกินไหม"
@@ -2116,9 +2122,6 @@ msgstr "สกินของ MedalCraft"
 
 msgid "Skin exported: {name}"
 msgstr "ส่งออกสกินแล้ว: {name}"
-
-msgid "Background"
-msgstr "พื้นหลัง"
 
 msgid "What's new"
 msgstr "มีอะไรใหม่"
@@ -2498,3 +2501,186 @@ msgstr "เดสก์ท็อปจะถามว่าจะแชร์อ
 
 msgid "Another monitor was chosen in the window of the desktop than in the settings."
 msgstr "จอที่เลือกในหน้าต่างของเดสก์ท็อปไม่ตรงกับในการตั้งค่า"
+
+msgctxt "palette"
+msgid "Turquoise"
+msgstr "เทอร์ควอยซ์"
+
+msgctxt "changes"
+msgid "Thanks"
+msgstr "ขอขอบคุณ"
+
+msgid "Several shortcuts for one action, for example one for the last 30 seconds and another for 2 minutes."
+msgstr "ตั้งปุ่มลัดหลายปุ่มให้คำสั่งเดียวได้ เช่น ปุ่มหนึ่งสำหรับ 30 วินาทีล่าสุด และอีกปุ่มสำหรับ 2 นาที"
+
+msgid "One key can do two jobs: tap it for a short clip, hold it for a long one."
+msgstr "ปุ่มเดียวทำได้สองอย่าง: กดเพื่อบันทึกคลิปสั้น กดค้างเพื่อบันทึกคลิปยาว"
+
+msgid "Voice clipping: save a clip with your own phrase, in English or Polish. It is off by default."
+msgstr "บันทึกคลิปด้วยเสียง: ใช้วลีของคุณเองเป็นภาษาอังกฤษหรือโปแลนด์ ปิดอยู่ตามค่าเริ่มต้น"
+
+msgid "A turquoise palette and accent color."
+msgstr "ชุดสีและสีเน้นเทอร์ควอยซ์"
+
+msgid "The shortcuts have a new, simpler page."
+msgstr "ปุ่มลัดมีหน้าใหม่ที่เรียบง่ายขึ้น"
+
+msgid "Windows 10 no longer draws a yellow border around the recorded second screen."
+msgstr "Windows 10 ไม่แสดงกรอบสีเหลืองรอบจอที่สองที่กำลังบันทึกอีกต่อไป"
+
+msgid "Separate audio tracks for programs also work on Windows 10."
+msgstr "แทร็กเสียงแยกตามโปรแกรมใช้ได้ใน Windows 10 ด้วยแล้ว"
+
+msgid "Thank you to willowowy for the feedback."
+msgstr "ขอบคุณ willowowy สำหรับความคิดเห็น"
+
+msgid "Voice Clipping"
+msgstr "บันทึกคลิปด้วยเสียง"
+
+msgid "Not available in this system."
+msgstr "ใช้ไม่ได้ในระบบนี้"
+
+msgctxt "switch"
+msgid "ON"
+msgstr "เปิด"
+
+msgctxt "switch"
+msgid "OFF"
+msgstr "ปิด"
+
+msgid "Download"
+msgstr "ดาวน์โหลด"
+
+msgid "Voice Trigger Phrases"
+msgstr "วลีสำหรับบันทึกคลิป"
+
+msgid "Enter the full phrases, in English or Polish, that will trigger a clip."
+msgstr "ใส่วลีเต็มที่จะใช้บันทึกคลิป เป็นภาษาอังกฤษหรือโปแลนด์"
+
+msgid "Add Phrase"
+msgstr "เพิ่มวลี"
+
+msgid "Phrase"
+msgstr "วลี"
+
+msgid "What you will say"
+msgstr "สิ่งที่คุณจะพูด"
+
+msgid "Change: {}"
+msgstr "เปลี่ยน: {}"
+
+msgid "Change the phrase"
+msgstr "เปลี่ยนวลี"
+
+msgid "Voice Trigger Test"
+msgstr "ทดสอบเสียงพูด"
+
+msgid "Start a test session and say one of your trigger phrases to check MedalCraft can hear you."
+msgstr "เริ่มการทดสอบแล้วพูดวลีของคุณสักวลี เพื่อตรวจสอบว่า MedalCraft ได้ยินคุณหรือไม่"
+
+msgid "Start Test"
+msgstr "เริ่มทดสอบ"
+
+msgid "Stop Test"
+msgstr "หยุดทดสอบ"
+
+msgid "Loudness of the microphone"
+msgstr "ความดังของไมโครโฟน"
+
+msgid "Your selected microphone is {}."
+msgstr "ไมโครโฟนที่เลือก: {}"
+
+msgid "Change it in Audio Settings"
+msgstr "เปลี่ยนในการตั้งค่าเสียง"
+
+msgid "Clip using your voice! Runs VOSK locally on your PC, requires {disk} MB of disk space and {memory} MB of RAM."
+msgstr "บันทึกคลิปด้วยเสียงของคุณ! VOSK ทำงานในคอมพิวเตอร์ของคุณเอง ต้องใช้พื้นที่ดิสก์ {disk} MB และ RAM {memory} MB"
+
+msgid "VOSK does not know: {words}. Say it differently."
+msgstr "VOSK ไม่รู้จัก: {words} ลองใช้คำอื่น"
+
+msgctxt "microphone"
+msgid "Auto"
+msgstr "อัตโนมัติ"
+
+msgid "VOSK is not on the disk any more."
+msgstr "ไม่มี VOSK ในดิสก์แล้ว"
+
+msgid "Downloading: {done} of {all} MB"
+msgstr "กำลังดาวน์โหลด: {done} จาก {all} MB"
+
+msgid "The download failed. Check the connection and try again."
+msgstr "ดาวน์โหลดไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+
+msgid "The downloaded file is damaged. Try again."
+msgstr "ไฟล์ที่ดาวน์โหลดเสียหาย ลองอีกครั้ง"
+
+msgid "Not downloaded: {why}"
+msgstr "ดาวน์โหลดไม่ได้: {why}"
+
+msgid "Heard: “{phrase}”"
+msgstr "ได้ยิน: “{phrase}”"
+
+msgid "The test did not start: {why}"
+msgstr "เริ่มการทดสอบไม่ได้: {why}"
+
+msgid "Remove: {}"
+msgstr "นำออก: {}"
+
+msgid "Add a shortcut"
+msgstr "เพิ่มปุ่มลัด"
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "กดปุ่มลัดนี้ค้างไว้ในเกมทันทีหลังช่วงเวลาดี ๆ ระบบเป็นผู้กำหนดปุ่ม คุณเปลี่ยนได้ที่ ตั้งค่า → ปุ่มลัด"
+
+msgid "Leaves out the game."
+msgstr "ไม่รวมเกม"
+
+msgid "Leaves out the second screen."
+msgstr "ไม่รวมจอที่สอง"
+
+msgid "Long press"
+msgstr "กดค้าง"
+
+msgid "Marks a moment in a long recording."
+msgstr "ทำเครื่องหมายช่วงเวลาในการบันทึกแบบยาว"
+
+msgid "Opens and closes them during a game."
+msgstr "เปิดและปิดระหว่างเล่นเกม"
+
+msgid "Press keys…"
+msgstr "กดปุ่ม…"
+
+msgid "Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "กดปุ่มลัดนี้ในเกมทันทีหลังช่วงเวลาดี ๆ ระบบเป็นผู้กำหนดปุ่ม คุณเปลี่ยนได้ที่ ตั้งค่า → ปุ่มลัด"
+
+msgid "Saves a picture of the game."
+msgstr "บันทึกภาพของเกม"
+
+msgid "Saves the last moments."
+msgstr "บันทึกช่วงเวลาที่เพิ่งผ่านไป"
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts”."
+msgstr "ปุ่มลัดแยกสำหรับเฉพาะเกมและเฉพาะจอที่สองอยู่ใน “ปุ่มลัด”"
+
+msgid "Shortcuts"
+msgstr "ปุ่มลัด"
+
+msgid "Tap"
+msgstr "กด"
+
+msgid "The shortcut for saving a clip has no keys. Change it in Settings → Shortcuts."
+msgstr "ปุ่มลัดสำหรับบันทึกคลิปยังไม่มีปุ่ม เปลี่ยนได้ที่ ตั้งค่า → ปุ่มลัด"
+
+msgid "These keys are used twice."
+msgstr "ปุ่มเหล่านี้ถูกใช้ซ้ำสองครั้ง"
+
+msgid "Use this length"
+msgstr "ใช้ความยาวนี้"
+
+msgctxt "length"
+msgid "Custom…"
+msgstr "กำหนดเอง…"
+
+msgid "Signed out."
+msgstr "ออกจากระบบแล้ว"

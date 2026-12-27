@@ -1101,7 +1101,7 @@ mod tests {
             return;
         };
         let dir = tempfile::tempdir().unwrap();
-        let source = dir.path().join("drugi.mp4");
+        let source = dir.path().join("second.mp4");
         let picture = "color=red:s=320x240:r=30:d=4,\
                        drawbox=color=blue:t=fill:enable='gte(t,2.5)',\
                        select='lt(t,1)+between(t,2.5,3)'";

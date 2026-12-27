@@ -953,7 +953,7 @@ mod tests {
         assert_eq!(look.free_name(&long).chars().count(), 40);
         assert!(!look.rename("Noc", "NOC 2"));
         assert!(look.rename("Noc", "NOC"));
-        assert!(!look.rename("nie ma", "x"));
+        assert!(!look.rename("not here", "x"));
         look.delete("noc");
         assert_eq!(look.saved.len(), 2);
     }

@@ -232,6 +232,6 @@ mod tests {
         let _ = (installed(), marked(), steam());
         let shell = std::env::var("SystemRoot").unwrap() + r"\explorer.exe";
         assert!(product(&shell).is_some());
-        assert_eq!(product(r"C:\nie\ma.exe"), None);
+        assert_eq!(product(r"C:\not\here.exe"), None);
     }
 }

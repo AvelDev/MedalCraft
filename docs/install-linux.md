@@ -1,27 +1,27 @@
-# Instalacja w Linuksie
+# Installing on Linux
 
-Są dwie drogi: jeden plik AppImage albo pakiet Flatpak. Co działa w której, mówi [docs/linux-compatibility.md](linux-compatibility.md).
+There are two ways: a single AppImage file or a Flatpak package. [docs/linux-compatibility.md](linux-compatibility.md) says what works in each.
 
 ## AppImage
 
-Potrzebny jest 64-bitowy system z glibc 2.39 lub nowszą i z PipeWire: Ubuntu 24.04, Fedora 40, Debian 13 albo nowsze.
-Nic więcej nie trzeba instalować: FFmpeg jest w paczce. Do nagrywania potrzebna jest karta z koderem wideo i jej sterownik.
+You need a 64-bit system with glibc 2.39 or newer and PipeWire: Ubuntu 24.04, Fedora 40, Debian 13 or newer.
+There is nothing else to install: FFmpeg is in the package. Recording needs a graphics card with a video encoder and its driver.
 
-1. Pobierz `MedalCraft-<wersja>-x86_64.AppImage` tylko ze strony [wydań](https://github.com/AvelDev/MedalCraft/releases)
-   i sprawdź sumę: `sha256sum MedalCraft-*.AppImage`.
-2. Połóż plik w stałym miejscu, np. w `~/Programy`, i nazwij go `MedalCraft.AppImage`. Stała nazwa przydaje się, gdy
-   własne skróty systemu mają uruchamiać polecenia MedalCraft.
-3. Pozwól go uruchamiać (`chmod +x ~/Programy/MedalCraft.AppImage`) i otwórz.
+1. Download `MedalCraft-<version>-x86_64.AppImage` only from the [releases](https://github.com/AvelDev/MedalCraft/releases) page
+   and check its sum: `sha256sum MedalCraft-*.AppImage`.
+2. Put the file in a permanent place, for example `~/Applications`, and name it `MedalCraft.AppImage`. A fixed name helps when
+   your own system shortcuts run MedalCraft commands.
+3. Make it executable (`chmod +x ~/Applications/MedalCraft.AppImage`) and open it.
 
-Przy pierwszym uruchomieniu MedalCraft dodaje się do menu programów. Jeśli przeniesiesz plik, uruchom go raz z nowego miejsca.
-Gdy system zgłasza brak FUSE, zainstaluj pakiet `fuse3` albo uruchom plik z opcją `--appimage-extract-and-run`.
+On the first start MedalCraft adds itself to the application menu. If you move the file, run it once from its new place.
+If the system reports that FUSE is missing, install the `fuse3` package or run the file with `--appimage-extract-and-run`.
 
 ## Flatpak
 
-Pakiet dla KDE Plasma w sesji Wayland (np. CachyOS). **Jest nowy i nie był jeszcze sprawdzony na prawdziwym komputerze.** Nie ma go na Flathubie ani w wydaniach; zbudujesz go z kodu.
+A package for KDE Plasma in a Wayland session (for example CachyOS). **It is new and has not been tested on a real computer yet.** It is not on Flathub or in the releases; you build it from the source.
 
-1. Zainstaluj narzędzia. CachyOS i Arch: `sudo pacman -S --needed flatpak flatpak-builder git python`.
-2. Dodaj Flathub i środowisko do budowania:
+1. Install the tools. CachyOS and Arch: `sudo pacman -S --needed flatpak flatpak-builder git python`.
+2. Add Flathub and the build environment:
 
    ```sh
    flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -29,27 +29,27 @@ Pakiet dla KDE Plasma w sesji Wayland (np. CachyOS). **Jest nowy i nie był jesz
      org.freedesktop.Sdk.Extension.rust-stable//26.08 org.freedesktop.Sdk.Extension.llvm22//26.08
    ```
 
-3. W folderze z kodem uruchom `scripts/package-flatpak.sh dist`. Potrzeba kilku GB na dysku. `--jobs 2` ogranicza obciążenie komputera.
-4. Zainstaluj wynik: `flatpak install --user dist/MedalCraft-<wersja>-x86_64.flatpak` i uruchom MedalCraft z menu.
+3. In the source folder run `scripts/package-flatpak.sh dist`. It needs a few GB of disk space. `--jobs 2` limits the load on the computer.
+4. Install the result with `flatpak install --user dist/MedalCraft-<version>-x86_64.flatpak` and start MedalCraft from the menu.
 
-Program widzi tylko folder Wideo. Aby zapisywać klipy na innym dysku, daj mu dostęp:
-`flatpak override --user --filesystem=/sciezka/do/klipow io.github.aveldev.MedalCraft`.
-Uprawnienia i powody każdego z nich są w [tabeli](linux-compatibility.md#uprawnienia-pakietu-flatpak).
+The program sees only the Videos folder. To save clips on another disk, give it access:
+`flatpak override --user --filesystem=/path/to/clips io.github.aveldev.MedalCraft`.
+The permissions and the reason for each are in the [table](linux-compatibility.md#flatpak-package-permissions).
 
-Usunięcie: `flatpak uninstall --delete-data io.github.aveldev.MedalCraft`. Klipy w folderze Wideo zostają.
+To remove it: `flatpak uninstall --delete-data io.github.aveldev.MedalCraft`. Clips in the Videos folder stay.
 
-## Zgody i skróty
+## Permissions and shortcuts
 
-- **X11:** MedalCraft sam widzi okno gry i sam przejmuje skróty.
-- **Wayland:** przy pierwszej grze system pyta, co nagrywać. Wybierz okno gry i zostaw włączone zapamiętanie wyboru.
-- **Drugi ekran na Waylandzie:** system pyta osobno. Wybierz ten sam monitor lub program co w ustawieniach MedalCraft.
-- **KDE i GNOME 48 lub nowszy:** system pyta też o skróty. Zmienisz je potem w jego ustawieniach.
-- **Inne pulpity, w tym Ubuntu 24.04:** Ustawienia → Skróty pokazują polecenia. Dodaj w systemie własny skrót i wklej jedno z nich.
+- **X11:** MedalCraft sees the game window and catches the shortcuts by itself.
+- **Wayland:** at the first game the system asks what to record. Choose the game window and leave the option to remember the choice on.
+- **Second screen on Wayland:** the system asks separately. Choose the same monitor or program as in the MedalCraft settings.
+- **KDE and GNOME 48 or newer:** the system also asks about the shortcuts. You can change them later in its settings.
+- **Other desktops, including Ubuntu 24.04:** Settings → Shortcuts shows commands. Add your own shortcut in the system and paste one of them.
 
-## Aktualizacja i usunięcie AppImage
+## Updating and removing the AppImage
 
-Zakończ MedalCraft i podmień plik. Ustawienia i klipy zostają.
+Quit MedalCraft and replace the file. Settings and clips stay.
 
-Aby usunąć program, uruchom `~/Programy/MedalCraft.AppImage --remove-data` i skasuj plik. Znikają ustawienia, logi
-i wpis w menu. **Klipów, nagrań i zrzutów ekranu to nie rusza.** Aby zachować ustawienia, skasuj tylko
-AppImage: wpis w menu przestanie się pokazywać.
+To remove the program, run `~/Applications/MedalCraft.AppImage --remove-data` and delete the file. The settings, the logs
+and the menu entry disappear. **Clips, recordings and screenshots are not touched.** To keep the settings, delete only
+the AppImage: the menu entry stops appearing.

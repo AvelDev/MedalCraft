@@ -195,7 +195,7 @@ mod tests {
         let root = TestRoot::new("copies");
         let main = Entry::under(&root.0, Path::new(r"C:\a\m.exe"), None);
         let copy = Entry::under(&root.0, Path::new(r"C:\b\m.exe"), None);
-        let config = Path::new(r"C:\t\proba.toml");
+        let config = Path::new(r"C:\t\trial.toml");
         let test = Entry::under(&root.0, Path::new(r"C:\a\m.exe"), Some(("01", config)));
         main.enable().unwrap();
         assert!(!copy.enabled() && !test.enabled());
@@ -203,7 +203,7 @@ mod tests {
         assert!(
             test.command()
                 .unwrap()
-                .ends_with(r#"--background --config "C:\t\proba.toml""#)
+                .ends_with(r#"--background --config "C:\t\trial.toml""#)
         );
         test.remove().unwrap();
         assert!(main.enabled());

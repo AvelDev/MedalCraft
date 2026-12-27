@@ -1,288 +1,288 @@
-# Projekt interfejsu MedalCraft
+# MedalCraft interface design
 
-Klikalny prototyp: [design/prototype/index.html](../design/prototype/index.html). Otwórz plik w przeglądarce, bez serwera i budowania.
-Ten dokument opisuje układ, komponenty i stany siedmiu widoków. Projekt jest przeniesiony do Slint; stan opisuje ostatnia sekcja.
+Clickable prototype: [design/prototype/index.html](../design/prototype/index.html). Open the file in a browser, without a server or a build.
+This document describes the layout, components and states of seven views. The design has been moved to Slint; the last section describes the current state.
 
-Gry, osoby, liczby i komentarze w prototypie są zmyślone. Z części społecznościowej działają konta (Ustawienia → Społeczność), znajomi i status; reszta nie ma jeszcze serwera.
+The games, people, numbers and comments in the prototype are made up. From the community part, accounts (Settings → Community), friends and status work; the rest has no server yet.
 
-## Jak oglądać
+## How to view it
 
-- Stany puste, ładowania i błędu: przycisk „Dane przykładowe” w górnym pasku. Można też dopisać do adresu `?stan=pusty`, `?stan=ladowanie`, `?stan=blad`, np. `#/biblioteka?stan=pusty`.
-- Błąd przesyłania: w tym samym menu włącz „Przerywaj przesyłanie”.
-- `F8` zapisuje przykładowy klip z każdego widoku.
-- „Importuj wideo” wczytuje prawdziwy plik z dysku. Można go przyciąć w edytorze.
-- Pliki `*.mp4` są ignorowane przez Git. Po świeżym klonowaniu odtworzy je `python design/media-src/render.py`.
+- Empty, loading and error states: the “Sample data” button in the top bar. You can also add `?state=empty`, `?state=loading` or `?state=error` to the address, for example `#/library?state=empty`.
+- Upload error: turn on “Interrupt uploads” in the same menu.
+- `F8` saves a sample clip from any view.
+- “Import a video” loads a real file from the disk. You can trim it in the editor.
+- `*.mp4` files are ignored by Git. After a fresh clone, `python design/media-src/render.py` recreates them.
 
-## Decyzje, które warto znać
+## Decisions worth knowing
 
-| Temat | Decyzja |
+| Topic | Decision |
 | --- | --- |
-| Sidebar | Pasek ikon i panel kontekstowy, jak w Medal.tv. Miniprofil jest na dole paska ikon. Znajomi online są tylko w panelu na głównej; do czasu prawdziwej głównej panel ma same klipy z dysku. |
-| Akcent | Fiolet `#6D28D9`, chyba że użytkownik wybierze inny. Czerwień jest zarezerwowana dla nagrywania i usuwania i nie zależy od skórki. |
-| „Kopiuj link” | Klip, który jest tylko na dysku, ma przycisk „Prześlij i kopiuj link”. Przesyłanie można anulować, a komunikat mówi, kto zobaczy klip. |
-| Status „Niezapisane” | Nazwany „Nieprzesłane”. Każdy klip w bibliotece jest już zapisany na dysku. |
-| Edycja | Nie zmienia oryginału na dysku. Przycięcie, kadr, teksty, filtr i miks dźwięku są zapisane obok klipu i wracają po ponownym otwarciu edytora. „Zapisz jako kopię” tworzy osobny klip. |
-| Wyjście z edytora | Nieopublikowane zmiany trafiają do szkiców. |
-| Ustawienia | Działają dopiero po zapisaniu. Wyjście bez zapisu cofa zmiany i pozwala je jednak zapisać. Wygląd widać od razu w całym oknie, ale zostaje też dopiero po zapisaniu. |
-| Premium | Nie istnieje. Nie ma kłódek, koron, bannerów ani znaku wodnego. |
+| Sidebar | An icon rail and a context panel, as in Medal.tv. The mini profile is at the bottom of the icon rail. Online friends are only in the panel on the home page; until there is a real home page, the panel holds only clips from the disk. |
+| Accent | Violet `#6D28D9`, unless the user chooses another. Red is reserved for recording and deleting and does not depend on the skin. |
+| “Copy link” | A clip that is only on the disk has an “Upload and copy link” button. The upload can be cancelled, and the message says who will see the clip. |
+| “Unsaved” status | Called “Not uploaded”. Every clip in the library is already saved on the disk. |
+| Editing | Does not change the original on the disk. The trim, crop, texts, filter and audio mix are saved next to the clip and come back when the editor is opened again. “Save as a copy” creates a separate clip. |
+| Leaving the editor | Unpublished changes go to the drafts. |
+| Settings | They take effect only after saving. Leaving without saving undoes the changes and offers to save them after all. The appearance is visible at once in the whole window, but it also stays only after saving. |
+| Premium | Does not exist. There are no padlocks, crowns, banners or watermarks. |
 
 ## Logo
 
-Odznaka z wcięciem u góry, które czyta się jako literę M, a w środku trójkąt odtwarzania: medal za chwilę zapisaną w klipie.
+A badge with a notch at the top that reads as the letter M, and a play triangle inside: a medal for a moment saved in a clip.
 
-- Źródło to `apps/desktop/ui/logo.svg` (siatka 32 × 32). Resztę w `assets/icon/` robi `make.py`: `medalcraft.ico`, `medalcraft-512.png`, sam symbol (`symbol-violet`, `-white`, `-dark`) i pliki na stronę w `web/`.
-- Kolory: fiolet `#6D28D9`, biały `#FFFFFF`, ciemny `#0F0F12`. Trójkąt jest wycięty, więc widać przez niego tło.
-- Pole ochronne: z każdej strony co najmniej 1/4 szerokości znaku.
-- Najmniejszy rozmiar: 16 px na kafelku, 20 px dla samego symbolu. Do 24 px `make.py` wyrównuje pionowe krawędzie do pikseli.
-- Na zdjęciach i pstrym tle używaj wersji na kafelku. Bez gradientów, cieni, obrysów, obracania i innych kolorów.
+- The source is `apps/desktop/ui/logo.svg` (32 × 32 grid). `make.py` makes the rest in `assets/icon/`: `medalcraft.ico`, `medalcraft-512.png`, the symbol alone (`symbol-violet`, `-white`, `-dark`) and files for a website in `web/`.
+- Colors: violet `#6D28D9`, white `#FFFFFF`, dark `#0F0F12`. The triangle is cut out, so the background shows through it.
+- Clear space: at least 1/4 of the width of the mark on each side.
+- Smallest size: 16 px on the tile, 20 px for the symbol alone. Up to 24 px `make.py` aligns vertical edges to pixels.
+- On photos and busy backgrounds use the version on the tile. No gradients, shadows, outlines, rotation or other colors.
 
-## Skórki
+## Skins
 
-Domyślny wygląd jest ciemny. Skórka to wybór trybu, palety, czterech kolorów, fontu, ikon i kilku rozmiarów; reszta jest liczona.
+The default look is dark. A skin is a choice of mode, palette, four colors, font, icons and a few sizes; the rest is calculated.
 
-- **Tokeny.** Widok nie ma własnych kolorów, rozmiarów tekstu ani fontów: bierze je z `T` w `theme.slint`. Pilnuje tego test w `gui/look.rs`. Rozmiar tekstu to `13 * T.pt`, wysokość kontrolki `36 * T.u`, rogi `T.r` albo `T.pill(…)`.
-  Wyjątki: kolory nakładane na film i miniatury (stałe, bo obraz pod nimi się nie zmienia), kolory tekstów wstawianych do klipu, okrągłe kształty.
-- **Kolory.** Użytkownik wybiera tło, panele, tekst i akcent. Pozostałe (najechanie, linie, fokus, przygaszony tekst, tekst na akcencie) liczy `core/src/color.rs`. Dla domyślnych palet są ręcznie dobrane.
-  Jasny motyw ma własne wartości, nie odwrócone: szara powłoka, białe karty, ciemniejszy akcent na tekst i ciemniejsze czerwienie.
-- **Kontrast.** Tekst musi mieć co najmniej 4,5:1 (WCAG AA) na tle i na panelach. Poniżej jest ostrzeżenie i „Popraw”, które przesuwa sam tekst, a gdy to nie wystarcza, także tło.
-- **Ikony.** Wszystkie zestawy to ten sam Lucide: zwykły, linia 1,25, linia 2,75 i dwutonowy z lekkim wypełnieniem zamkniętych kształtów (`gui/icons.rs`). Rosną razem z tekstem.
-- **Font.** Inter, Atkinson Hyperlegible Next, Nunito, JetBrains Mono albo dowolny z systemu. Znaki, których font nie ma, bierze się z Inter, a potem z fontów systemu, więc działa każdy z 22 języków.
-- **Plakietki gier.** Ikona zlewająca się z tłem dostaje podkład; w jasnym wyglądzie dostają go ikony jasne, w ciemnym ciemne.
-- **Poza skórką:** karta nad grą jest zawsze ciemna, bo leży na dowolnym obrazie i musi być czytelna, a menu ikony przy zegarze rysuje system. Okno naprawy uszkodzonych ustawień ma zawsze domyślny wygląd.
+- **Tokens.** A view has no colors, text sizes or fonts of its own: it takes them from `T` in `theme.slint`. A test in `gui/look.rs` guards this. A text size is `13 * T.pt`, the height of a control `36 * T.u`, corners `T.r` or `T.pill(…)`.
+  Exceptions: colors laid over video and thumbnails (fixed, because the picture under them does not change), colors of texts added to a clip, round shapes.
+- **Colors.** The user chooses the background, panels, text and accent. The others (hover, lines, focus, dimmed text, text on the accent) are calculated by `core/src/color.rs`. For the default palettes they are chosen by hand.
+  The light theme has its own values, not inverted ones: a gray shell, white cards, a darker accent for text and darker reds.
+- **Contrast.** Text must have at least 4.5:1 (WCAG AA) on the background and on panels. Below that there is a warning and “Fix it”, which moves the text alone and, when that is not enough, also the background.
+- **Icons.** All sets are the same Lucide: normal, line 1.25, line 2.75 and two-tone with a light fill of closed shapes (`gui/icons.rs`). They grow together with the text.
+- **Font.** Inter, Atkinson Hyperlegible Next, Nunito, JetBrains Mono or any font from the system. Characters the font lacks are taken from Inter and then from system fonts, so each of the 22 languages works.
+- **Game badges.** An icon that blends into the background gets a backing; in the light look light icons get it, in the dark look dark ones.
+- **Outside the skin:** the card over the game is always dark, because it lies on any picture and must be readable, and the menu of the icon next to the clock is drawn by the system. The window for repairing damaged settings always has the default look.
 
-**Plik skórki** (`.medalcraft-skin`) to TOML z nazwą i wartościami, najwyżej 16 KB. Nieznany klucz, zła wartość albo nowsza wersja oznacza odmowę całego pliku z wyjaśnieniem. Nie ma w nim ścieżek, obrazów ani kodu.
+**A skin file** (`.medalcraft-skin`) is TOML with a name and values, at most 16 KB. An unknown key, a wrong value or a newer version means that the whole file is refused with an explanation. It contains no paths, images or code.
 
-**Powrót** z nieczytelnego wyglądu: `Ctrl+Shift+F12` w każdym widoku, „Przywróć domyślny wygląd” w menu ikony przy zegarze (gdy skórka jest zmieniona) i start z `--default-look`. Zapisane skórki zostają.
+**Going back** from an unreadable look: `Ctrl+Shift+F12` in any view, “Restore the default look” in the menu of the icon next to the clock (when the skin is changed) and starting with `--default-look`. Saved skins stay.
 
-## Motywy okolicznościowe
+## Event themes
 
-Warstwa na wierzchu skórki: kilkadziesiąt małych kształtów w tle, lampki na górnej krawędzi i znaczek na pasku bocznym (`ui/season.slint`). Nie zmienia kolorów ani układu, nie łapie kliknięć i nie pojawia się przy odtwarzaczu i w edytorze.
+A layer on top of the skin: a few dozen small shapes in the background, lights on the top edge and an emblem on the side bar (`ui/season.slint`). It does not change colors or layout, does not catch clicks and does not appear with the player or in the editor.
 
-| Motyw | Północ | Południe |
+| Theme | North | South |
 | --- | --- | --- |
-| Zima | 1 grudnia – 28/29 lutego, bez Nowego Roku | 1 czerwca – 31 sierpnia |
-| Nowy Rok | 30 grudnia – 2 stycznia | tak samo |
-| Wiosna | marzec – maj | wrzesień – listopad, bez Halloween |
-| (jesień) | nic oprócz Halloween | nic |
-| Lato | czerwiec – sierpień | grudzień – luty, bez Nowego Roku |
-| Halloween | 24 października – 1 listopada | tak samo |
+| Winter | December 1 – February 28/29, without New Year | June 1 – August 31 |
+| New Year | December 30 – January 2 | same |
+| Spring | March – May | September – November, without Halloween |
+| (autumn) | nothing except Halloween | nothing |
+| Summer | June – August | December – February, without New Year |
+| Halloween | October 24 – November 1 | same |
 
-- Program proponuje motyw raz na sezon, w spokojnej chwili, małą kartą w rogu. „Włącz” działa do końca sezonu. Włączanie bez pytania jest osobną opcją, domyślnie wyłączoną.
-- Półkulę podaje kraj ustawiony w systemie, a gdy go nie znamy, przesunięcie czasu letniego. W krajach przy równiku program proponuje tylko Nowy Rok i Halloween; można wybrać półkulę ręcznie.
-- Ruch to jeden zegar, 12,5 klatki na sekundę. Nie istnieje, gdy: wyłączono ruch w programie albo animacje w Windows, trwa gra, nagrywanie (także bufor w trybie „Zawsze”), odtwarzanie lub edycja, okno jest schowane, zminimalizowane albo nie na wierzchu.
-- Nowy motyw: wpis w `Event` (`core/src/season.rs`) z datami, kształt w `ui/season/`, gałąź w `Motes` i `Emblem`, kolory w `SeasonTones` i nazwa w `gui/look.rs`.
+- The program suggests a theme once a season, at a quiet moment, with a small card in the corner. “Turn on” lasts until the end of the season. Turning on without asking is a separate option, off by default.
+- The hemisphere comes from the country set in the system or, when it is unknown, from the daylight saving time shift. In countries near the equator the program suggests only New Year and Halloween; you can choose the hemisphere by hand.
+- Motion is a single timer at 12.5 frames per second. It does not exist when motion is turned off in the program or animations in Windows; when a game, a recording (including the buffer in “Always” mode), playback or editing is in progress; or when the window is hidden, minimized or not on top.
+- A new theme: an entry in `Event` (`core/src/season.rs`) with dates, a shape in `ui/season/`, a branch in `Motes` and `Emblem`, colors in `SeasonTones` and a name in `gui/look.rs`.
 
-## Powłoka
+## Shell
 
 ```text
 ┌──────┬────────────────────────────────────────────────────────────────┐
-│ logo │ ← →  ● Nagrywam: gra ▾  [F8 Zapisz 15 s]  Długie     🔍  Demo 🔔│ 56
+│ logo │ ← →  ● Recording: game ▾  [F8 Save 15 s]  Long       🔍  Demo 🔔│ 56
 ├──────┼────────────┬───────────────────────────────────────────────────┤
-│ Gł.  │ Panel      │ Treść widoku                                      │
-│ Bibl.│ widoku     │                                                   │
-│ Edyt.│            │                                                   │
-│ Znaj.│            │                                                   │
+│ Home │ View       │ View content                                      │
+│ Libr.│ panel      │                                                   │
+│ Edit.│            │                                                   │
+│ Frien│            │                                                   │
 │      │            │                                                   │
 │      │            │                                                   │
 │      │            │                                                   │
-│ nowe │            │                                                   │
-│ ustaw│            │                                                   │
-│ profil            │                                                   │
+│ new  │            │                                                   │
+│ sett.│            │                                                   │
+│ profile           │                                                   │
 └──────┴────────────┴───────────────────────────────────────────────────┘
-  72        272        reszta
+  72        272        rest
 ```
 
-**Komponenty:** stan nagrywania z menu (zatrzymaj, gra, ustawienia), przycisk klipu z linią zapełnienia bufora i strzałką do zapisu klipu innej długości, długie nagranie z licznikiem, wyszukiwarka klipów, osób i gier (`Ctrl+K`), powiadomienia, powiadomienie o zapisie z akcjami „Przytnij” i „Kopiuj link”.
+**Components:** recording state with a menu (stop, game, settings), a clip button with a line that shows how full the buffer is and an arrow for saving a clip of another length, a long recording with a counter, search for clips, people and games (`Ctrl+K`), notifications, a save notification with the “Trim” and “Copy link” actions.
 
-**Stany:** nagrywa, czeka na grę (przycisk klipu wyłączony), bufor się zapełnia, zapisano. Poniżej 1100 px panel chowa się pod przycisk. Najmniejsze okno: 960×620.
+**States:** recording, waiting for a game (clip button disabled), buffer filling up, saved. Below 1100 px the panel hides behind a button. Smallest window: 960×620.
 
-## 1. Główna
+## 1. Home
 
 ```text
-Panel: Znajomi online │ [Dla Ciebie] Obserwowani  Popularne teraz  Twoje gry
-       (o) nick, gra  │ [Wszystkie][gra][gra][gra]…
-       Świeże na dysku│ ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐
-       ▭ klip     🔗  │ │ 16:9    │ │         │ │         │ │         │
-       ▭ klip     🔗  │ │(o) tytuł│ │         │ │         │ │         │
-       [Biblioteka]   │ │♥ 💬 ↗ 🔖│ │         │ │         │ │         │
+Panel: Friends online │ [For you] Following  Popular now  Your games
+       (o) nick, game │ [All][game][game][game]…
+       New on computer│ ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐
+       ▭ clip     🔗  │ │ 16:9    │ │         │ │         │ │         │
+       ▭ clip     🔗  │ │(o) title│ │         │ │         │ │         │
+       [Library]      │ │♥ 💬 ↗ 🔖│ │         │ │         │ │         │
 ```
 
-**Komponenty:** zakładki, kafle gier, karta klipu (podgląd po najechaniu z paskiem postępu, czas trwania, tytuł, gra, awatar i nick, data, polubienie, komentarze, udostępnianie, zapis na później).
+**Components:** tabs, game tiles, clip card (hover preview with a progress bar, duration, title, game, avatar and nickname, date, like, comments, sharing, save for later).
 
-**Stany:**
-- Pusty: „Zacznij od kilku znajomych” z wyszukiwaniem i popularnymi.
-- Pusty po filtrze: nazwa gry i powrót do wszystkich.
-- Ładowanie: szkielety kart.
-- Błąd: serwer nie odpowiada, a nagrywanie i biblioteka działają dalej.
+**States:**
+- Empty: “Start with a few friends” with search and popular clips.
+- Empty after filtering: the name of the game and a way back to all.
+- Loading: card skeletons.
+- Error: the server does not respond, while recording and the library keep working.
 
-## 2. Biblioteka
+## 2. Library
 
 ```text
-Panel: Wszystkie   13 │ Gra▾ Data▾ Status▾        13 klipów  Najnowsze▾ [▦|☰] 🔍
-       Zrzuty       3 │ ○ Dziś  gra              ○ Wczoraj  gra
-       Szkice       2 │ ┌─────────┐ ┌─────────┐  ┌─────────┐
-       Kosz           │ │○      ☆ │ │         │  │         │
-       Kolekcje       │ │     0:18│ │         │  │         │
-       Ulubione …     │ │ tytuł ✎ ⋮ │         │  │         │
-       [Importuj]     │ │ dysk MB fps czas    │  │         │
-       Dysk ▬▬──      │ │ Kopiuj link    ✂ ☁ │  │         │
+Panel: All         13 │ Game▾ Date▾ Status▾       13 clips  Newest▾ [▦|☰] 🔍
+       Screenshots  3 │ ○ Today  game            ○ Yesterday  game
+       Drafts       2 │ ┌─────────┐ ┌─────────┐  ┌─────────┐
+       Trash          │ │○      ☆ │ │         │  │         │
+       Collections    │ │     0:18│ │         │  │         │
+       Favorites …    │ │ title ✎ ⋮ │         │  │         │
+       [Import]       │ │ disk MB fps time    │  │         │
+       Disk ▬▬──      │ │ Copy link      ✂ ☁ │  │         │
 ```
 
-**Komponenty:** kolekcje i albumy, filtry, sortowanie, siatka i lista, wyszukiwarka, nagłówek dnia i gry nad pierwszą kartą grupy, zaznaczanie pojedyncze i grupami, pasek akcji zbiorczych (prześlij, przenieś, usuń), zmiana tytułu w miejscu, menu karty, pasek dysku, kosz z przywracaniem.
+**Components:** collections and albums, filters, sorting, grid and list, search, a day and game heading above the first card of a group, selecting one by one and by group, a bulk action bar (upload, move, delete), renaming in place, card menu, disk bar, trash with restoring.
 
-**Stany:**
-- Pusty: podpowiada skrót i oferuje zapis lub import.
-- Pusty po filtrach: „Wyczyść filtry”. Osobne teksty mają też kosz i albumy.
-- Ładowanie: szkielety.
-- Błąd: folder nie odpowiada, z odnośnikiem do ustawień magazynu.
-- Karta: spoczynek, najechanie, zaznaczenie, przesyłanie z postępem i anulowaniem, błąd przesyłania z ponowieniem, przesłany, nowo zapisany.
-- Usunięcie: do kosza z „Cofnij”. Trwałe usunięcie wymaga potwierdzenia.
+**States:**
+- Empty: names the shortcut and offers saving or importing.
+- Empty after filtering: “Clear the filters”. The trash and albums also have their own texts.
+- Loading: skeletons.
+- Error: the folder does not respond, with a link to the storage settings.
+- Card: rest, hover, selected, uploading with progress and cancelling, upload error with a retry, uploaded, just saved.
+- Deleting: to the trash with “Undo”. Permanent deletion needs confirmation.
 
-## 3. Edytor
+## 3. Editor
 
 ```text
-┌ ‹ tytuł                        ↶ ↷  [Zapisz jako kopię] [Kopiuj link] ┐
-│Przytnij│ opcje       │                         │ Publikacja           │
-│Kadr    │ narzędzia   │      podgląd 16:9       │ tytuł, tagi          │
-│Tekst   │             │                         │ kto zobaczy          │
-│Filtry  │             │  0:00,0  ◁ ▶ ▷   🔊 ⛶  │ [Opublikuj]          │
+┌ ‹ title                        ↶ ↷  [Save as a copy]    [Copy link]   ┐
+│Trim    │ options     │                         │ Publishing           │
+│Crop    │ of the tool │      16:9 preview       │ title, tags          │
+│Text    │             │                         │ who can see it       │
+│Filters │             │  0:00.0  ◁ ▶ ▷   🔊 ⛶  │ [Publish]            │
 ├────────┴─────────────┴─────────────────────────┴──────────────────────┤
-│ [Początek tutaj] [Koniec tutaj]  zakres                         – +   │
-│ Wideo          ▐▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▌                                │
-│ Tekst          ▐   [napis]           ▌                                │
-│ 🔊 Gra  ─●──   ▐▂▃▅▃▂▃▅▃▂▃▅▃▂▃▅▃▂▃▅▃▌                                │
-│ 🎤 Mikr ──●─   ▐  ▃▅▃    ▂▅▃     ▃▅ ▌                                │
+│ [Start here] [End here]  range                                  – +   │
+│ Video          ▐▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▌                                │
+│ Text           ▐   [caption]         ▌                                │
+│ 🔊 Game ─●──   ▐▂▃▅▃▂▃▅▃▂▃▅▃▂▃▅▃▂▃▅▃▌                                │
+│ 🎤 Mic  ──●─   ▐  ▃▅▃    ▂▅▃     ▃▅ ▌                                │
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
-**Komponenty:** odtwarzacz z krokiem o klatkę, uchwyty przycinania, głowica, miniatury klatek, pasek każdej ścieżki dźwięku (gra, rozmowa, mikrofon) z głośnością, wyciszeniem, „tylko ta ścieżka” i fragmentami o innej głośności, powiększanie osi (`Ctrl` + kółko), kadr 16:9, 9:16, 1:1 i 4:5 z przesuwaniem, teksty przeciągane na obrazie i na osi, filtry z korektą, historia zmian, widoczność klipu, szacowany rozmiar.
+**Components:** player with single-frame steps, trim handles, playhead, frame thumbnails, a bar for each audio track (game, voice chat, microphone) with volume, mute, “only this track” and parts with another volume, timeline zoom (`Ctrl` + wheel), 16:9, 9:16, 1:1 and 4:5 crop that can be moved, texts dragged on the picture and on the timeline, filters with adjustments, change history, clip visibility, estimated size.
 
-**Stany:**
-- Bez wybranego klipu: lista ostatnich klipów i import.
-- Pusty: podpowiada skrót.
-- Błąd: plik uszkodzony lub przeniesiony, oryginał bez zmian.
-- Publikowanie: postęp w przycisku, możliwość anulowania, potem przejście do klipu.
-- Niskie lub wąskie okno: widoczność klipu to lista tuż nad „Opublikuj”.
-- Klawisze: `Spacja`, `←` `→`, `I`, `O`, `Ctrl+Z`, `Ctrl+Y`, `Delete` dla tekstu. Uchwyty działają też ze strzałkami.
+**States:**
+- No clip chosen: a list of recent clips and import.
+- Empty: names the shortcut.
+- Error: the file is damaged or moved, the original is unchanged.
+- Publishing: progress in the button, can be cancelled, then a move to the clip.
+- Low or narrow window: clip visibility is a list just above “Publish”.
+- Keys: `Space`, `←` `→`, `I`, `O`, `Ctrl+Z`, `Ctrl+Y`, `Delete` for text. The handles also work with the arrow keys.
 
-## 4. Klip
+## 4. Clip
 
 ```text
-┌──────────────────────────────────────┐ Komentarze 3
-│                                      │ (o) [napisz komentarz      ]
-│             odtwarzacz               │     [Wstaw @0:14]   [Wyślij]
-│  ▬▬▬●──◆────◆──── (◆ komentarze)     │ (o) nick  @0:06 treść
+┌──────────────────────────────────────┐ Comments 3
+│                                      │ (o) [write a comment       ]
+│              player                  │     [Insert @0:14]    [Send]
+│  ▬▬▬●──◆────◆──── (◆ comments)       │ (o) nick  @0:06 text
 └──────────────────────────────────────┘
- Tytuł                 ♥  [Udostępnij] [Osadź] ⋮   Podobne klipy
- wyświetlenia, data, jakość                       ▭ tytuł, autor
- (o) autor                       [Obserwuj]       ▭ tytuł, autor
- opis, gra, #tagi
+ Title                 ♥  [Share] [Embed] ⋮        Similar clips
+ views, date, quality                             ▭ title, author
+ (o) author                       [Follow]        ▭ title, author
+ description, game, #tags
 ```
 
-**Komponenty:** odtwarzacz (jakość, prędkość 0,25–2×, pętla, pobieranie MP4, pełny ekran), znaczniki komentarzy na pasku, klikalny czas w komentarzu, udostępnianie, kod do osadzenia, zgłoszenie w menu.
+**Components:** player (quality, speed 0.25–2×, loop, MP4 download, full screen), comment marks on the bar, clickable time in a comment, sharing, embed code, reporting in the menu.
 
-**Stany:** klip tylko na dysku (zamiast komentarzy zachęta do przesłania), brak komentarzy, klip usunięty, ładowanie, błąd połączenia, błąd odtwarzania pliku.
+**States:** clip only on the disk (an invitation to upload instead of comments), no comments, clip deleted, loading, connection error, file playback error.
 
-## 5. Profil
+## 5. Profile
 
 ```text
-┌──────────────────────── baner ────────────────────────┐
+┌─────────────────────── banner ────────────────────────┐
 └(o)────────────────────────────────────────────────────┘
-     Nick                                 [Edytuj profil]
-     Gra w …                        albo  [Obserwuj] [Dodaj]
+     Nickname                             [Edit profile]
+     Playing …                        or  [Follow] [Add]
      bio
-     klipy  obserwujący  obserwowani  wyświetlenia
- [Wszystkie klipy] Przypięte  Albumy  Gry
- karty klipów
+     clips  followers  following  views
+ [All clips] Pinned  Albums  Games
+ clip cards
 ```
 
-**Komponenty:** baner, awatar ze statusem, statystyki, zakładki, album z okładką z trzech klipów, kafle gier, edycja nicku, opisu i banera.
+**Components:** banner, avatar with status, statistics, tabs, album with a cover made of three clips, game tiles, editing the nickname, description and banner.
 
-**Stany:** własny i cudzy profil, znajomy (można napisać), wysłane zaproszenie, brak klipów, brak przypiętych, brak albumów, ładowanie, błąd.
+**States:** your own and someone else's profile, a friend (you can write to them), invitation sent, no clips, nothing pinned, no albums, loading, error.
 
-## 6. Znajomi
+## 6. Friends
 
 ```text
-[Wszyscy 6] Online 4  Oczekujące zaproszenia 2  Wyszukaj │ Aktywność
-(o) nick, gra       ▭ ostatni klip     [Wiadomość] ⋮     │ (o) lubi klip   ▭
-(o) nick, gra       ▭ ostatni klip     [Wiadomość] ⋮     │ (o) komentuje   ▭
+[All 6] Online 4  Pending invitations 2  Search          │ Activity
+(o) nick, game      ▭ last clip        [Message] ⋮       │ (o) likes a clip ▭
+(o) nick, game      ▭ last clip        [Message] ⋮       │ (o) comments     ▭
 ```
 
-**Komponenty:** zakładki z licznikami, wiersz znajomego z ostatnim klipem, wiadomość, zaproszenie do gry, zaproszenia otrzymane i wysłane, wyszukiwarka, lista aktywności z oznaczaniem jako przeczytane.
+**Components:** tabs with counters, a friend row with the last clip, message, game invitation, received and sent invitations, search, an activity list that can be marked as read.
 
-**Stany:** brak znajomych, brak zaproszeń, brak wyników, ładowanie, błąd. Usunięcie znajomego można cofnąć. Teksty powiadomień są w czasie teraźniejszym („lubi”, „komentuje”), więc nie zakładają płci.
+**States:** no friends, no invitations, no results, loading, error. Removing a friend can be undone. Notification texts are in the present tense (“likes”, “comments”), so in languages with gendered past forms they do not assume a gender.
 
-## Co nowego
+## What's new
 
-Strona z paska bocznego, tuż nad Ustawieniami. Każda wersja to karta: numer, znaczek „Zainstalowana”, data i grupy Dodane, Zmienione, Naprawione. Pusta grupa nie istnieje.
+A page from the side bar, just above Settings. Each version is a card: number, an “Installed” badge, date and the groups Added, Changed, Fixed. There are no empty groups.
 
-- Najnowsza wersja jest rozwinięta, a po aktualizacji także wszystkie, które przyszły od ostatniego czytania. Resztę rozwija nagłówek.
-- Strzałka przy punkcie prowadzi do właściwej strony ustawień. Tekst przewijają strzałki, Page Up, Page Down, Home i End.
-- Po aktualizacji ikona na pasku ma kropkę, aż ktoś otworzy stronę. Poza kropką nic się nie dzieje: bez okien, powiadomień i zabierania fokusu. Nowa instalacja, powrót do starszej wersji i uszkodzony zapis nie dają kropki.
-- W niskim oknie z dużym tekstem ikony paska są mniejsze, a znaczek motywu znika, gdy się nie mieści.
+- The newest version is expanded and, after an update, also all that arrived since you last read the page. The heading expands the others.
+- The arrow at an item leads to the right settings page. The arrow keys, Page Up, Page Down, Home and End scroll the text.
+- After an update the icon on the bar has a dot until someone opens the page. Nothing else happens: no windows, notifications or stolen focus. A new installation, going back to an older version and a damaged record give no dot.
+- In a low window with large text the icons of the bar are smaller, and the theme emblem disappears when it does not fit.
 
-Skąd są teksty i jak dopisać zmianę: [development.md](development.md#lista-zmian).
+Where the texts come from and how to add a change: [development.md](development.md#list-of-changes).
 
-## 7. Ustawienia
+## 7. Settings
 
 ```text
-Panel: Nagrywanie     │ Nagrywanie
-       Audio          │ Tryb                 [Gdy działa gra|Zawsze|Ręcznie]
-       Skróty         │ Rozdzielczość        [720p|1080p|1440p|4K]
-       Magazyn        │ Klatki na sekundę    [30|60|120]
-       Wygląd         │ Długość klipu        [30 s        ▾]
-       Konto          │ …
-       Google Drive   │ ┌ Masz niezapisane zmiany   [Cofnij] [Zapisz] ┐
-       Diagnostyka    │ └─────────────────────────────────────────────┘
+Panel: Recording      │ Recording
+       Audio          │ Mode                 [While a game runs|Always|Manually]
+       Shortcuts      │ Resolution           [720p|1080p|1440p|4K]
+       Storage        │ Frames per second    [30|60|120]
+       Appearance     │ Clip length          [30 s        ▾]
+       Account        │ …
+       Google Drive   │ ┌ You have unsaved changes  [Undo]   [Save]   ┐
+       Diagnostics    │ └─────────────────────────────────────────────┘
 ```
 
-**Komponenty:** przełącznik segmentowy, lista, suwak z wartością, włącznik, pole skrótu nasłuchujące klawiszy, test mikrofonu, wybór pozycji nakładki na podglądzie ekranu, pasek zapisu.
+**Components:** segmented switch, list, slider with a value, toggle, a shortcut field that listens for keys, microphone test, choosing the overlay position on a screen preview, save bar.
 
-**Stany:** zmiany niezapisane, zapisane, nasłuchiwanie skrótu, konflikt skrótów, brak skrótu, uszkodzony plik konfiguracji. Pod długością klipu widać, ile pamięci zajmą ostatnie chwile; żółty tekst ostrzega, że to dużo jak na ten komputer. Zły wpis długości jest wyjaśniony od razu pod polami i nie da się go zapisać.
+**States:** changes unsaved, saved, listening for a shortcut, shortcut conflict, no shortcut, damaged configuration file. Under the clip length you see how much memory the last moments will take; yellow text warns that it is a lot for this computer. A wrong length is explained at once under the fields and cannot be saved.
 
-**Skróty:** karta z wierszem na każdą akcję: pole klawiszy, długość (tylko klip), „Naciśnięcie” albo „Przytrzymanie” i menu z wyczyszczeniem lub usunięciem. „Dodaj skrót” dokłada kolejny wiersz tej samej akcji.
+**Shortcuts:** a card with a row for each action: the key field, the length (clips only), “Tap” or “Long press” and a menu for clearing or removing. “Add a shortcut” adds another row for the same action.
 
-Google Drive i Diagnostyka nie były w briefie. Zostały, bo aplikacja ma te funkcje dzisiaj.
+Google Drive and Diagnostics were not in the brief. They stayed because the app has these features today.
 
-## Stan w aplikacji
+## State in the app
 
-| Element | Stan |
+| Element | State |
 | --- | --- |
-| Powłoka, biblioteka, ustawienia | Działa: `apps/desktop/ui` |
-| Kosz, albumy, ulubione, szkice, import | Działa |
-| Odtwarzacz | Działa: klatki z FFmpeg w `slint::Image`, dźwięk przez cpal |
-| Edytor | Działa: przycinanie, kadr, teksty, filtry, głośność, zapis nowego klipu |
-| Znaczniki | Działa: przycisk przy liczniku długiego nagrania i skrót, chorągiewki na osi czasu odtwarzacza i edytora, „Klip ze znacznika”, „Wokół znacznika” |
-| Prędkość | Działa: edytor → Przytnij, 0,25× do 2× dla całego klipu; oś czasu pokazuje czas oryginału, a napis obok długość po zmianie |
-| Klatka z klipu | Działa: ikona aparatu w odtwarzaczu i edytorze, klawisz S; plik PNG trafia do „Zrzuty ekranu” |
-| GIF | Działa: przycisk „GIF” w odtwarzaczu i edytorze, klawisz G; 3, 5 lub 10 s od głowicy, limit 10, 20, 25, 50 MB albo własny, plik trafia do schowka |
-| Drugi ekran | Działa: Ustawienia → Drugi ekran (kafle monitorów z podglądem, lista otwartych programów, rysowanie wycinka na ekranie, wybór dla każdej gry). Karta ma napis „Dwa ekrany”, a odtwarzacz i edytor przełącznik u góry (klawisz V). Główny przycisk kopiuje na karcie oba pliki, a w odtwarzaczu i edytorze ten, który widać; reszta jest w menu |
-| Limit rozmiaru | Działa: bez limitu, 10, 20, 25, 50 MB albo własna liczba od 1 do 4000. „Kopiuj” od razu pyta (strzałki zmieniają, Enter potwierdza ostatni wybór) i może zapamiętać odpowiedź; „Kopiuj z limitem” w menu karty, przy klipie i w edytorze pyta zawsze i zmienia rozmiar tylko na ten raz. Za długi klip: wyjaśnienie i „Przytnij klip”. Ten sam wybór jest w oknach „Nowy klip” i „Kopiuj jako GIF” (GIF zawsze ma limit) |
-| Zmniejszanie nowych klipów | Działa: Ustawienia → Magazyn, domyślnie wyłączone. Karta i lista mają stan „Do zmniejszenia” albo „Zmniejszam 45%”, a krzyżyk obok zostawia pełny rozmiar; w odtwarzaczu robi to przycisk |
-| Link do klipu | Przez Google Drive, na polecenie użytkownika |
-| Wygląd | Działa: Ustawienia → Wygląd, zapisane skórki, motywy okolicznościowe i propozycja raz na sezon |
-| Co nowego | Działa: pozycja na pasku bocznym nad Ustawieniami, z kropką po aktualizacji |
-| Zasobnik | Działa: ikona ze stanem (nagrywa, czeka, błąd) i menu. Zamknięcie okna chowa je tam albo kończy program. Start z systemem od razu do zasobnika |
-| Sygnał zapisu | Działa: dźwięk po zapisie i inny po błędzie, z głośnością; powiadomienie przy schowanym oknie |
-| Długie nagranie | Działa: przycisk z licznikiem na górnym pasku, osobny skrót, filtr „Długie nagrania” |
-| Nagranie ekranu | Działa: strzałka obok przycisku długiego nagrania i podmenu w zasobniku. „Nagraj ekran” (osobno dla każdego monitora), „Nagraj fragment ekranu” i ostatni fragment jeszcze raz; nagranie rusza od razu, także bez gry, a kończy je ten sam przycisk lub skrót. Stałe źródło: Ustawienia → Nagrywanie → Źródło obrazu |
-| Zrzuty ekranu | Działa: skrót, menu nagrywania i zasobnika, widok „Zrzuty ekranu”, podgląd, „Kopiuj obraz” |
-| Konto | Ustawienia → Społeczność: logowanie, zaproszenie, nick, zdjęcie, eksport i usunięcie |
-| Znajomi | Działa z serwerem społeczności: zaproszenia po nicku, lista, blokady, status i nazwa gry (domyślnie wyłączone). Bez wiadomości, aktywności i ostatniego klipu |
-| Zgłoś problem | Działa: Ustawienia → Zgłoś problem, przycisk w komunikacie o błędzie i jedna propozycja po awarii. Opis, lista plików, podgląd całej treści, „Zapisz ZIP…” z wyborem miejsca, „Pokaż w folderze”, „Kopiuj” |
-| Zapis w edytorze | Działa: jeden przycisk z wyborem „Zapisz jako nowy klip” albo „Nadpisz oryginał”, zapamiętanym. Przed nadpisaniem pytanie (można wyłączyć), stara wersja w koszu |
-| Długość klipu | Działa: Ustawienia → Nagrywanie: gotowe długości, suwak z − i +, minuty i sekundy; „Trzymaj w pamięci” w Zaawansowanych |
-| Główna, profil | Podgląd z przykładowymi danymi; potrzebny osobny serwer |
-| Ikony gier | Działa: ikona i nazwa gry w filtrze, na kartach i liście, przy klipie, w pasku nagrywania, w Ustawienia → Gry, Drugi ekran i Magazyn oraz przy dźwięku gry. Bez ikony kafelek z literą; klip bez gry ma symbol monitora |
-| Limit dysku i sprzątanie | Działa: Ustawienia → Magazyn, domyślnie bez limitu i bez usuwania |
-| Miejsce na dysku | Działa: Ustawienia → Magazyn. Klipy, długie nagrania, zrzuty, kosz i pliki pomocnicze na jednym pasku, wolne miejsce i czas nagrywania, na jaki wystarczy, 5 największych plików i 5 gier |
-| Nieudany zapis klipu | Komunikat z przyczyną i „Spróbuj ponownie” (przez 10 minut); po schowanym oknie czeka na jego powrót |
-| Brak folderu klipów | Biblioteka mówi, że folder jest niedostępny, i wraca sama razem z nim |
-| Redukcja szumów | Działa: Ustawienia → Dźwięk, z testem mikrofonu; domyślnie wyłączona |
-| Nakładka | Działa w Windows: Ustawienia → Aplikacja; karta z logo lub miniaturą, nazwą gry i skrótem, na 3 s (wykrycie gry 6 s), poza nagraniem |
-| Ścieżki dźwięku | Działa: Ustawienia → Dźwięk → Rozmowa („Osobno”, „Razem z grą”, „Wyłączona”) i „Programy do rozmów”; w edytorze paski i narzędzie „Dźwięk”. „Kopiuj plik” i wysyłanie dają jedną ścieżkę z tym, co słychać w edytorze; „Zapisz jako nowy klip” pyta o ścieżki |
-| Dźwięk programów | Działa w Windows 11 i w aktualnym Windows 10: krótka lista z ikonami (gra, rozmowa, przeglądarka #1, muzyka, mikrofon, inne) i „Pokaż każdy program” w edytorze i odtwarzaczu. Pasek grupy ustawia wszystkie jej programy naraz. Klip z linkiem zmienia się tylko w edytorze. Ustawienia → Dźwięk: osobno, razem, wyłączone |
-| Lista gier | Działa: Ustawienia → Gry, zmiany od razu; „To nie jest gra” w menu nagrywania; obok gry powód rozpoznania |
-| Pytanie „Czy to gra?” | Działa: karta w oknie, krótka informacja na nakładce lub powiadomienie, lista w Ustawienia → Gry |
-| Pierwsze uruchomienie | Działa: folder, skrót, mikrofon, koder i próbny klip; każdy krok można pominąć |
-| Brak FFmpeg | Działa: pełny ekran z „Wskaż plik”, „Sprawdź ponownie” i „Na razie bez nagrywania”; własny plik także w Diagnostyce |
+| Shell, library, settings | Works: `apps/desktop/ui` |
+| Trash, albums, favorites, drafts, import | Works |
+| Player | Works: frames from FFmpeg in `slint::Image`, sound through cpal |
+| Editor | Works: trimming, crop, texts, filters, volume, saving a new clip |
+| Markers | Works: a button next to the long recording counter and a shortcut, flags on the timeline of the player and the editor, “Clip from the marker”, “Around the marker” |
+| Speed | Works: editor → Trim, 0.25× to 2× for the whole clip; the timeline shows the time of the original, and the text next to it the length after the change |
+| Frame from a clip | Works: the camera icon in the player and the editor, the S key; the PNG file goes to “Screenshots” |
+| GIF | Works: the “GIF” button in the player and the editor, the G key; 3, 5 or 10 s from the playhead, a limit of 10, 20, 25, 50 MB or your own, the file goes to the clipboard |
+| Second screen | Works: Settings → Second screen (monitor tiles with a preview, a list of open programs, drawing a part on the screen, a choice for each game). The card says “Two screens”, and the player and the editor have a switch at the top (the V key). The main button copies both files on a card, and the visible one in the player and the editor; the rest is in the menu |
+| Size limit | Works: no limit, 10, 20, 25, 50 MB or your own number from 1 to 4000. “Copy” asks at once (the arrow keys change, Enter confirms the last choice) and can remember the answer; “Copy with a limit” in the card menu, next to a clip and in the editor always asks and changes the size only this time. Clip too long: an explanation and “Trim the clip”. The same choice is in the “New clip” and “Copy as a GIF” windows (a GIF always has a limit) |
+| Making new clips smaller | Works: Settings → Storage, off by default. The card and the list show “Waiting to shrink” or “Shrinking 45%”, and the cross next to it keeps the full size; in the player a button does it |
+| Clip link | Through Google Drive, when the user asks for it |
+| Appearance | Works: Settings → Appearance, saved skins, event themes and a suggestion once a season |
+| What's new | Works: an item on the side bar above Settings, with a dot after an update |
+| Tray | Works: an icon with the state (recording, waiting, error) and a menu. Closing the window hides it there or quits the program. Starting with the system goes straight to the tray |
+| Save sound | Works: a sound after saving and another after an error, with a volume; a notification when the window is hidden |
+| Long recording | Works: a button with a counter on the top bar, its own shortcut, the “Long recordings” filter |
+| Screen recording | Works: the arrow next to the long recording button and a submenu in the tray. “Record the screen” (separately for each monitor), “Record a part of the screen” and the last part once more; the recording starts at once, also without a game, and the same button or shortcut ends it. A permanent source: Settings → Recording → Picture source |
+| Screenshots | Works: a shortcut, the recording and tray menus, the “Screenshots” view, a preview, “Copy picture” |
+| Account | Settings → Community: sign-in, invitation, nickname, picture, export and deletion |
+| Friends | Works with a community server: invitations by nickname, a list, blocking, status and the name of the game (off by default). No messages, activity or last clip |
+| Report a problem | Works: Settings → Report a problem, a button in an error message and one suggestion after a crash. Description, list of files, preview of the whole content, “Save ZIP…” with a choice of place, “Show in folder”, “Copy” |
+| Saving in the editor | Works: one button with a choice of “Save as a new clip” or “Overwrite the original”, which is remembered. A question before overwriting (can be turned off), the old version in the trash |
+| Clip length | Works: Settings → Recording: ready lengths, a slider with − and +, minutes and seconds; “Keep in memory” in Advanced |
+| Home, profile | A preview with sample data; needs a separate server |
+| Game icons | Works: the icon and name of the game in the filter, on cards and the list, next to a clip, in the recording bar, in Settings → Games, Second screen and Storage and next to the game sound. Without an icon there is a tile with a letter; a clip without a game has a monitor symbol |
+| Disk limit and clean-up | Works: Settings → Storage, by default without a limit and without deleting |
+| Disk space | Works: Settings → Storage. Clips, long recordings, screenshots, trash and work files on one bar, free space and how much recording time it is enough for, the 5 largest files and 5 games |
+| Failed clip save | A message with the reason and “Try again” (for 10 minutes); when the window is hidden, it waits for its return |
+| Clip folder missing | The library says that the folder is unavailable, and comes back by itself together with it |
+| Noise reduction | Works: Settings → Audio, with a microphone test; off by default |
+| Overlay | Works on Windows: Settings → App; a card with the logo or a thumbnail, the name of the game and the shortcut, for 3 s (game detection 6 s), outside the recording |
+| Audio tracks | Works: Settings → Audio → Voice chat (“Separate”, “With the game”, “Off”) and “Voice chat programs”; bars and the “Audio” tool in the editor. “Copy file” and uploading give one track with what you hear in the editor; “Save as a new clip” asks about the tracks |
+| Sound of programs | Works on Windows 11 and an up-to-date Windows 10: a short list with icons (game, voice chat, browser #1, music, microphone, other) and “Show every program” in the editor and the player. The bar of a group sets all its programs at once. A clip with a link changes only in the editor. Settings → Audio: separate, together, off |
+| Game list | Works: Settings → Games, changes at once; “This is not a game” in the recording menu; the reason for the detection next to each game |
+| “Is this a game?” question | Works: a card in the window, a short note on the overlay or a notification, a list in Settings → Games |
+| First run | Works: folder, shortcut, microphone, encoder and a test clip; every step can be skipped |
+| FFmpeg missing | Works: a full screen with “Choose a file”, “Check again” and “Without recording for now”; your own file also in Diagnostics |

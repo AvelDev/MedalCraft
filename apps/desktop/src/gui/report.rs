@@ -1,4 +1,4 @@
-//! "Zgłoś problem": puts a report together, shows all of it and saves it as one file.
+//! "Report a problem": puts a report together, shows all of it and saves it as one file.
 //! Nothing is sent from here; the user gives the file to whoever they want.
 use super::*;
 use medalcraft_runtime::report::{self, Part};
@@ -201,10 +201,10 @@ fn broken_lines<'a>(lines: impl Iterator<Item = &'a str>) -> Vec<SharedString> {
 
 fn about(name: &str) -> String {
     let text = match name {
-        "opis.txt" => tr!("Your description"),
+        "description.txt" => tr!("Your description"),
         "system.txt" => tr!("Program version and hardware"),
-        "ustawienia.txt" => tr!("Settings without names and folders"),
-        "stan.txt" => tr!("What the program does and how many clips there are"),
+        "settings.txt" => tr!("Settings without names and folders"),
+        "state.txt" => tr!("What the program does and how many clips there are"),
         _ => return log_about(name).unwrap_or_else(|| tr!("Log of the program").into()),
     };
     text.into()
@@ -286,7 +286,7 @@ mod tests {
         assert_eq!(about(name), "Log from 12/24, 15:30");
         assert_eq!(about("logs/x"), tr!("Log of the program"));
         assert_eq!(
-            about("stan.txt"),
+            about("state.txt"),
             tr!("What the program does and how many clips there are")
         );
     }

@@ -756,7 +756,7 @@ mod tests {
                 Verdict::Game(Classification {
                     name: name.into(),
                     why: Evidence::Steam,
-                    file: "gra.exe".into(),
+                    file: "game.exe".into(),
                     runtime: Runtime::Native,
                     steam_app_id: None,
                 })
@@ -764,7 +764,7 @@ mod tests {
             let row = Row {
                 pid: *pid,
                 parent: *parent,
-                file: "gra.exe".into(),
+                file: "game.exe".into(),
                 started_at_unix_ms: order,
             };
             let entry = Entry {
@@ -805,7 +805,7 @@ mod tests {
     #[test]
     fn a_launcher_gives_way_to_the_game() {
         // The launcher shows a splash screen, starts the game and hides.
-        let mut w = watcher(&[(1, 0, Some("Las")), (2, 1, Some("Las")), (3, 2, None)]);
+        let mut w = watcher(&[(1, 0, Some("Forest")), (2, 1, Some("Forest")), (3, 2, None)]);
         assert_eq!(found(&mut w, Some(&[shown(1, 50)])), [(1, 10)]);
         assert_eq!(
             found(&mut w, Some(&[shown(1, 50), shown(2, 900)])),
@@ -825,7 +825,7 @@ mod tests {
 
     #[test]
     fn games_that_run_together_are_apart() {
-        let mut w = watcher(&[(1, 0, Some("Las")), (2, 0, Some("Morze"))]);
+        let mut w = watcher(&[(1, 0, Some("Forest")), (2, 0, Some("Sea"))]);
         let both = [shown(1, 50), shown(2, 60)];
         assert_eq!(found(&mut w, Some(&both)), [(1, 10), (2, 20)]);
         assert_eq!(found(&mut w, None), [(1, 0), (2, 0)]); // Wayland
@@ -834,7 +834,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn a_store_program_without_a_window_is_not_a_game_yet() {
-        let mut w = watcher(&[(1, 0, Some("Las"))]);
+        let mut w = watcher(&[(1, 0, Some("Forest"))]);
         assert!(found(&mut w, Some(&[shown(7, 50)])).is_empty());
         assert_eq!(found(&mut w, Some(&[shown(1, 50)])), [(1, 10)]);
     }
@@ -845,7 +845,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let mut w = watcher(&[]);
         let mut check = |name: &str, file: Option<&str>, whole| {
-            let folder = dir.path().join("gry").join(name);
+            let folder = dir.path().join("games").join(name);
             std::fs::create_dir_all(&folder).unwrap();
             if let Some(file) = file {
                 std::fs::write(folder.join(file), "").unwrap();
@@ -877,9 +877,9 @@ mod tests {
             check("unity", Some("UnityPlayer.dll"), true),
             Some(Evidence::Engine)
         );
-        assert_eq!(check("okno", Some("UnityPlayer.dll"), false), None);
+        assert_eq!(check("window", Some("UnityPlayer.dll"), false), None);
         assert_eq!(check("film", Some("libcef.dll"), true), None);
-        assert_eq!(check("pokaz", None, true), None);
+        assert_eq!(check("show", None, true), None);
     }
 
     #[test]

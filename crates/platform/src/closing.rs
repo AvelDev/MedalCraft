@@ -1,5 +1,5 @@
 //! Lets the installer end the running application before it replaces the file, as if the
-//! user picked "Zakończ". Copies of the program in other folders are left alone.
+//! user picked "Quit". Copies of the program in other folders are left alone.
 use std::{io, time::Duration};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

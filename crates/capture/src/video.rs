@@ -1354,13 +1354,17 @@ mod tests {
 
     #[test]
     fn the_name_of_the_game_is_not_shown() {
-        for name in ["Tajna gra.exe", "Tajna: gra (x64).exe", "gra' tajna,\\.exe"] {
+        for name in [
+            "Secret game.exe",
+            "Secret: game (x64).exe",
+            "game' secret,\\.exe",
+        ] {
             let target = CaptureTarget::Window(name.into());
             let c = config(target, EncoderBackend::Nvenc, 1920, 1080);
             let (args, label) = build_args(&c, HostOs::Windows, None, None).unwrap();
             let shown = without_program(&args);
             assert!(
-                !shown.contains("ajna") && !label.contains("ajna"),
+                !shown.contains("ecret") && !label.contains("ecret"),
                 "{shown}"
             );
             let rest = "gfxcapture=window_exe=<game>:max_framerate=60";

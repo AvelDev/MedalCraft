@@ -255,6 +255,9 @@ msgstr "テキストを追加"
 msgid "Size"
 msgstr "サイズ"
 
+msgid "Background"
+msgstr "背景"
+
 msgid "Filters"
 msgstr "フィルター"
 
@@ -287,6 +290,9 @@ msgstr "やり直す、Ctrl+Y"
 
 msgid "Save as a new clip"
 msgstr "新しいクリップとして保存"
+
+msgid "File size"
+msgstr "ファイルサイズ"
 
 msgid "No limit"
 msgstr "上限なし"
@@ -883,8 +889,23 @@ msgstr "テストを開始"
 msgid "Watch the clip"
 msgstr "クリップを見る"
 
+msgid "Best quality, the file may be large."
+msgstr "最高画質です。ファイルが大きくなることがあります。"
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "このクリップは画質を落とさずに上限に収まります。"
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "このクリップの長さは {length} です。{limit} MB で鮮明なのは {longest} までです。クリップを短くするか、上限を大きくしてください。"
+
+msgid "The file stays below {limit} MB."
+msgstr "ファイルは {limit} MB 未満になります。"
+
 msgid "Preparing the file. It is copied by itself."
 msgstr "ファイルを準備しています。終わると自動でコピーされます。"
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "最も近いマーカーの {time}前から 5 秒後まで"
 
 msgid "Recording unavailable"
 msgstr "録画を利用できません"
@@ -1086,6 +1107,9 @@ msgstr "クリップのフォルダーは {size} を使用しています。"
 
 msgid "Settings saved."
 msgstr "設定を保存しました。"
+
+msgid "Install the updates of Windows to get it."
+msgstr "利用するには Windows の更新プログラムをインストールしてください。"
 
 msgid "{display}, main"
 msgstr "{display}、メイン"
@@ -1633,21 +1657,6 @@ msgstr "ゲーム中も縮小する"
 msgid "Off: the work waits until no game is running. On: the game may run slower."
 msgstr "オフ: ゲームが動いていないときまで待ちます。オン: ゲームが遅くなることがあります。"
 
-msgid "File size"
-msgstr "ファイルサイズ"
-
-msgid "Best quality, the file may be large."
-msgstr "最高画質です。ファイルが大きくなることがあります。"
-
-msgid "The file stays below {limit} MB."
-msgstr "ファイルは {limit} MB 未満になります。"
-
-msgid "This clip fits in the limit without a loss of quality."
-msgstr "このクリップは画質を落とさずに上限に収まります。"
-
-msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
-msgstr "このクリップの長さは {length} です。{limit} MB で鮮明なのは {longest} までです。クリップを短くするか、上限を大きくしてください。"
-
 msgid "Music"
 msgstr "音楽"
 
@@ -1791,9 +1800,6 @@ msgstr "クリップを保存しました: {title}。それより前の場面が
 
 msgid "There was nothing earlier to save"
 msgstr "それより前の場面はありませんでした"
-
-msgid "{time} before the nearest marker and 5 s after it"
-msgstr "最も近いマーカーの {time}前から 5 秒後まで"
 
 msgid "Delete the skin?"
 msgstr "スキンを削除しますか？"
@@ -2116,9 +2122,6 @@ msgstr "MedalCraft のスキン"
 
 msgid "Skin exported: {name}"
 msgstr "スキンをエクスポートしました: {name}"
-
-msgid "Background"
-msgstr "背景"
 
 msgid "What's new"
 msgstr "更新情報"
@@ -2498,3 +2501,186 @@ msgstr "デスクトップが共有するものを尋ねます。そこでも同
 
 msgid "Another monitor was chosen in the window of the desktop than in the settings."
 msgstr "デスクトップのウィンドウで、設定とは別のモニターが選ばれました。"
+
+msgctxt "palette"
+msgid "Turquoise"
+msgstr "ターコイズ"
+
+msgctxt "changes"
+msgid "Thanks"
+msgstr "謝辞"
+
+msgid "Several shortcuts for one action, for example one for the last 30 seconds and another for 2 minutes."
+msgstr "1 つの操作に複数のショートカットを設定できます。たとえば、直前の 30 秒用と 2 分用です。"
+
+msgid "One key can do two jobs: tap it for a short clip, hold it for a long one."
+msgstr "1 つのキーで 2 つの操作ができます。押すと短いクリップ、長押しすると長いクリップを保存します。"
+
+msgid "Voice clipping: save a clip with your own phrase, in English or Polish. It is off by default."
+msgstr "声でクリップ: 英語またはポーランド語の好きなフレーズでクリップを保存できます。既定ではオフです。"
+
+msgid "A turquoise palette and accent color."
+msgstr "ターコイズのパレットとアクセントカラー。"
+
+msgid "The shortcuts have a new, simpler page."
+msgstr "ショートカットのページが新しく、シンプルになりました。"
+
+msgid "Windows 10 no longer draws a yellow border around the recorded second screen."
+msgstr "Windows 10 で、録画中の 2 つ目の画面の周りに黄色い枠が表示されなくなりました。"
+
+msgid "Separate audio tracks for programs also work on Windows 10."
+msgstr "プログラムごとの音声トラックが Windows 10 でも使えるようになりました。"
+
+msgid "Thank you to willowowy for the feedback."
+msgstr "フィードバックをくださった willowowy さん、ありがとうございます。"
+
+msgid "Voice Clipping"
+msgstr "声でクリップ"
+
+msgid "Not available in this system."
+msgstr "このシステムでは使えません。"
+
+msgctxt "switch"
+msgid "ON"
+msgstr "オン"
+
+msgctxt "switch"
+msgid "OFF"
+msgstr "オフ"
+
+msgid "Download"
+msgstr "ダウンロード"
+
+msgid "Voice Trigger Phrases"
+msgstr "クリップを保存するフレーズ"
+
+msgid "Enter the full phrases, in English or Polish, that will trigger a clip."
+msgstr "クリップを保存するフレーズを、英語またはポーランド語で省略せずに入力してください。"
+
+msgid "Add Phrase"
+msgstr "フレーズを追加"
+
+msgid "Phrase"
+msgstr "フレーズ"
+
+msgid "What you will say"
+msgstr "話す言葉"
+
+msgid "Change: {}"
+msgstr "変更: {}"
+
+msgid "Change the phrase"
+msgstr "フレーズを変更"
+
+msgid "Voice Trigger Test"
+msgstr "声のテスト"
+
+msgid "Start a test session and say one of your trigger phrases to check MedalCraft can hear you."
+msgstr "テストを開始してフレーズのどれかを話し、MedalCraft に声が届いているか確認してください。"
+
+msgid "Start Test"
+msgstr "テストを開始"
+
+msgid "Stop Test"
+msgstr "テストを終了"
+
+msgid "Loudness of the microphone"
+msgstr "マイクの音量"
+
+msgid "Your selected microphone is {}."
+msgstr "選択中のマイク: {}。"
+
+msgid "Change it in Audio Settings"
+msgstr "音声の設定で変更"
+
+msgid "Clip using your voice! Runs VOSK locally on your PC, requires {disk} MB of disk space and {memory} MB of RAM."
+msgstr "声でクリップを保存できます！VOSK はお使いのコンピューター内で動作し、{disk} MB のディスク容量と {memory} MB の RAM が必要です。"
+
+msgid "VOSK does not know: {words}. Say it differently."
+msgstr "VOSK が知らない言葉です: {words}。別の言い方にしてください。"
+
+msgctxt "microphone"
+msgid "Auto"
+msgstr "自動"
+
+msgid "VOSK is not on the disk any more."
+msgstr "VOSK がディスクに見つからなくなりました。"
+
+msgid "Downloading: {done} of {all} MB"
+msgstr "ダウンロード中: {done} / {all} MB"
+
+msgid "The download failed. Check the connection and try again."
+msgstr "ダウンロードできませんでした。接続を確認して、もう一度お試しください。"
+
+msgid "The downloaded file is damaged. Try again."
+msgstr "ダウンロードしたファイルが壊れています。もう一度お試しください。"
+
+msgid "Not downloaded: {why}"
+msgstr "ダウンロードできませんでした: {why}"
+
+msgid "Heard: “{phrase}”"
+msgstr "聞き取った言葉: 「{phrase}」"
+
+msgid "The test did not start: {why}"
+msgstr "テストを開始できませんでした: {why}"
+
+msgid "Remove: {}"
+msgstr "削除: {}"
+
+msgid "Add a shortcut"
+msgstr "ショートカットを追加"
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "いい場面の直後に、ゲーム内でこのショートカットを長押ししてください。キーはシステムが割り当てました。「設定 → ショートカット」で変更できます。"
+
+msgid "Leaves out the game."
+msgstr "ゲームは含めません。"
+
+msgid "Leaves out the second screen."
+msgstr "2 つ目の画面は含めません。"
+
+msgid "Long press"
+msgstr "長押し"
+
+msgid "Marks a moment in a long recording."
+msgstr "長時間録画の場面にマーカーを付けます。"
+
+msgid "Opens and closes them during a game."
+msgstr "ゲーム中に開いたり閉じたりします。"
+
+msgid "Press keys…"
+msgstr "キーを押してください…"
+
+msgid "Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "いい場面の直後に、ゲーム内でこのショートカットを押してください。キーはシステムが割り当てました。「設定 → ショートカット」で変更できます。"
+
+msgid "Saves a picture of the game."
+msgstr "ゲームの画像を保存します。"
+
+msgid "Saves the last moments."
+msgstr "直前の場面を保存します。"
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts”."
+msgstr "ゲームだけ、2 つ目の画面だけを保存するショートカットは「ショートカット」にあります。"
+
+msgid "Shortcuts"
+msgstr "ショートカット"
+
+msgid "Tap"
+msgstr "押す"
+
+msgid "The shortcut for saving a clip has no keys. Change it in Settings → Shortcuts."
+msgstr "クリップを保存するショートカットにキーがありません。「設定 → ショートカット」で変更してください。"
+
+msgid "These keys are used twice."
+msgstr "これらのキーは 2 回使われています。"
+
+msgid "Use this length"
+msgstr "この長さを使う"
+
+msgctxt "length"
+msgid "Custom…"
+msgstr "カスタム…"
+
+msgid "Signed out."
+msgstr "サインアウトしました。"

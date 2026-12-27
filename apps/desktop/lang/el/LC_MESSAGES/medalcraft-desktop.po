@@ -255,6 +255,9 @@ msgstr "Προσθήκη κειμένου"
 msgid "Size"
 msgstr "Μέγεθος"
 
+msgid "Background"
+msgstr "Φόντο"
+
 msgid "Filters"
 msgstr "Φίλτρα"
 
@@ -287,6 +290,9 @@ msgstr "Επανάληψη, Ctrl+Y"
 
 msgid "Save as a new clip"
 msgstr "Αποθήκευση ως νέο κλιπ"
+
+msgid "File size"
+msgstr "Μέγεθος αρχείου"
 
 msgid "No limit"
 msgstr "Χωρίς όριο"
@@ -883,8 +889,23 @@ msgstr "Έναρξη δοκιμής"
 msgid "Watch the clip"
 msgstr "Προβολή του κλιπ"
 
+msgid "Best quality, the file may be large."
+msgstr "Καλύτερη ποιότητα, το αρχείο μπορεί να είναι μεγάλο."
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "Αυτό το κλιπ χωράει στο όριο χωρίς απώλεια ποιότητας."
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "Αυτό το κλιπ διαρκεί {length}. Με {limit} MB η εικόνα είναι καθαρή έως {longest}. Κόψτε το κλιπ ή επιλέξτε μεγαλύτερο όριο."
+
+msgid "The file stays below {limit} MB."
+msgstr "Το αρχείο μένει κάτω από {limit} MB."
+
 msgid "Preparing the file. It is copied by itself."
 msgstr "Προετοιμασία του αρχείου. Θα αντιγραφεί μόνο του."
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "{time} πριν από τον πλησιέστερο δείκτη και 5 δ μετά"
 
 msgid "Recording unavailable"
 msgstr "Η καταγραφή δεν είναι διαθέσιμη"
@@ -1086,6 +1107,9 @@ msgstr "Ο φάκελος των κλιπ καταλαμβάνει {size}."
 
 msgid "Settings saved."
 msgstr "Οι ρυθμίσεις αποθηκεύτηκαν."
+
+msgid "Install the updates of Windows to get it."
+msgstr "Εγκαταστήστε τις ενημερώσεις των Windows για να λειτουργήσει."
 
 msgid "{display}, main"
 msgstr "{display}, κύρια"
@@ -1638,21 +1662,6 @@ msgstr "Σμίκρυνση και κατά τη διάρκεια παιχνιδ�
 msgid "Off: the work waits until no game is running. On: the game may run slower."
 msgstr "Ανενεργό: η εργασία περιμένει μέχρι να μην εκτελείται κανένα παιχνίδι. Ενεργό: το παιχνίδι μπορεί να γίνει πιο αργό."
 
-msgid "File size"
-msgstr "Μέγεθος αρχείου"
-
-msgid "Best quality, the file may be large."
-msgstr "Καλύτερη ποιότητα, το αρχείο μπορεί να είναι μεγάλο."
-
-msgid "The file stays below {limit} MB."
-msgstr "Το αρχείο μένει κάτω από {limit} MB."
-
-msgid "This clip fits in the limit without a loss of quality."
-msgstr "Αυτό το κλιπ χωράει στο όριο χωρίς απώλεια ποιότητας."
-
-msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
-msgstr "Αυτό το κλιπ διαρκεί {length}. Με {limit} MB η εικόνα είναι καθαρή έως {longest}. Κόψτε το κλιπ ή επιλέξτε μεγαλύτερο όριο."
-
 msgid "Music"
 msgstr "Μουσική"
 
@@ -1796,9 +1805,6 @@ msgstr "Το κλιπ αποθηκεύτηκε: {title}. Έχει μόνο {time
 
 msgid "There was nothing earlier to save"
 msgstr "Πριν δεν υπήρχε τίποτα για αποθήκευση"
-
-msgid "{time} before the nearest marker and 5 s after it"
-msgstr "{time} πριν από τον πλησιέστερο δείκτη και 5 δ μετά"
 
 msgid "Delete the skin?"
 msgstr "Διαγραφή του θέματος;"
@@ -2121,9 +2127,6 @@ msgstr "Θέμα του MedalCraft"
 
 msgid "Skin exported: {name}"
 msgstr "Το θέμα εξήχθη: {name}"
-
-msgid "Background"
-msgstr "Φόντο"
 
 msgid "What's new"
 msgstr "Τι νέο υπάρχει"
@@ -2503,3 +2506,186 @@ msgstr "Η επιφάνεια εργασίας θα ρωτήσει τι θα κ�
 
 msgid "Another monitor was chosen in the window of the desktop than in the settings."
 msgstr "Στο παράθυρο της επιφάνειας εργασίας επιλέχθηκε άλλη οθόνη από αυτή των ρυθμίσεων."
+
+msgctxt "palette"
+msgid "Turquoise"
+msgstr "Τιρκουάζ"
+
+msgctxt "changes"
+msgid "Thanks"
+msgstr "Ευχαριστίες"
+
+msgid "Several shortcuts for one action, for example one for the last 30 seconds and another for 2 minutes."
+msgstr "Πολλές συντομεύσεις για μία ενέργεια, για παράδειγμα μία για τα τελευταία 30 δευτερόλεπτα και άλλη για 2 λεπτά."
+
+msgid "One key can do two jobs: tap it for a short clip, hold it for a long one."
+msgstr "Ένα πλήκτρο μπορεί να κάνει δύο δουλειές: πάτημα για σύντομο κλιπ, παρατεταμένο πάτημα για μεγάλο."
+
+msgid "Voice clipping: save a clip with your own phrase, in English or Polish. It is off by default."
+msgstr "Κλιπ με τη φωνή: αποθηκεύστε ένα κλιπ με δική σας φράση, στα αγγλικά ή τα πολωνικά. Ανενεργό από προεπιλογή."
+
+msgid "A turquoise palette and accent color."
+msgstr "Παλέτα και χρώμα έμφασης σε τιρκουάζ."
+
+msgid "The shortcuts have a new, simpler page."
+msgstr "Οι συντομεύσεις έχουν νέα, πιο απλή σελίδα."
+
+msgid "Windows 10 no longer draws a yellow border around the recorded second screen."
+msgstr "Τα Windows 10 δεν σχεδιάζουν πια κίτρινο περίγραμμα γύρω από τη δεύτερη οθόνη που καταγράφεται."
+
+msgid "Separate audio tracks for programs also work on Windows 10."
+msgstr "Τα ξεχωριστά κανάλια ήχου για τα προγράμματα λειτουργούν και στα Windows 10."
+
+msgid "Thank you to willowowy for the feedback."
+msgstr "Ευχαριστούμε willowowy για τα σχόλια."
+
+msgid "Voice Clipping"
+msgstr "Κλιπ με τη φωνή"
+
+msgid "Not available in this system."
+msgstr "Δεν διατίθεται σε αυτό το σύστημα."
+
+msgctxt "switch"
+msgid "ON"
+msgstr "ΝΑΙ"
+
+msgctxt "switch"
+msgid "OFF"
+msgstr "ΟΧΙ"
+
+msgid "Download"
+msgstr "Λήψη"
+
+msgid "Voice Trigger Phrases"
+msgstr "Φράσεις ενεργοποίησης"
+
+msgid "Enter the full phrases, in English or Polish, that will trigger a clip."
+msgstr "Εισαγάγετε ολόκληρες τις φράσεις, στα αγγλικά ή τα πολωνικά, που θα αποθηκεύουν ένα κλιπ."
+
+msgid "Add Phrase"
+msgstr "Προσθήκη φράσης"
+
+msgid "Phrase"
+msgstr "Φράση"
+
+msgid "What you will say"
+msgstr "Τι θα πείτε"
+
+msgid "Change: {}"
+msgstr "Αλλαγή: {}"
+
+msgid "Change the phrase"
+msgstr "Αλλαγή της φράσης"
+
+msgid "Voice Trigger Test"
+msgstr "Δοκιμή φωνής"
+
+msgid "Start a test session and say one of your trigger phrases to check MedalCraft can hear you."
+msgstr "Ξεκινήστε μια δοκιμή και πείτε μία από τις φράσεις σας για να ελέγξετε αν σας ακούει το MedalCraft."
+
+msgid "Start Test"
+msgstr "Έναρξη δοκιμής"
+
+msgid "Stop Test"
+msgstr "Διακοπή δοκιμής"
+
+msgid "Loudness of the microphone"
+msgstr "Ένταση του μικροφώνου"
+
+msgid "Your selected microphone is {}."
+msgstr "Επιλεγμένο μικρόφωνο: {}."
+
+msgid "Change it in Audio Settings"
+msgstr "Αλλαγή στις ρυθμίσεις ήχου"
+
+msgid "Clip using your voice! Runs VOSK locally on your PC, requires {disk} MB of disk space and {memory} MB of RAM."
+msgstr "Αποθηκεύστε κλιπ με τη φωνή σας! Το VOSK εκτελείται τοπικά στον υπολογιστή σας και χρειάζεται {disk} MB χώρο στον δίσκο και {memory} MB RAM."
+
+msgid "VOSK does not know: {words}. Say it differently."
+msgstr "Το VOSK δεν γνωρίζει: {words}. Πείτε το αλλιώς."
+
+msgctxt "microphone"
+msgid "Auto"
+msgstr "Αυτόματα"
+
+msgid "VOSK is not on the disk any more."
+msgstr "Το VOSK δεν υπάρχει πια στον δίσκο."
+
+msgid "Downloading: {done} of {all} MB"
+msgstr "Λήψη: {done} από {all} MB"
+
+msgid "The download failed. Check the connection and try again."
+msgstr "Η λήψη απέτυχε. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά."
+
+msgid "The downloaded file is damaged. Try again."
+msgstr "Το αρχείο που λήφθηκε είναι κατεστραμμένο. Δοκιμάστε ξανά."
+
+msgid "Not downloaded: {why}"
+msgstr "Δεν έγινε λήψη: {why}"
+
+msgid "Heard: “{phrase}”"
+msgstr "Ακούστηκε: «{phrase}»"
+
+msgid "The test did not start: {why}"
+msgstr "Η δοκιμή δεν ξεκίνησε: {why}"
+
+msgid "Remove: {}"
+msgstr "Αφαίρεση: {}"
+
+msgid "Add a shortcut"
+msgstr "Προσθήκη συντόμευσης"
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Κρατήστε πατημένη αυτή τη συντόμευση στο παιχνίδι αμέσως μετά από μια καλή στιγμή. Τα πλήκτρα τα όρισε το σύστημα· μπορείτε να τα αλλάξετε στις Ρυθμίσεις → Συντομεύσεις."
+
+msgid "Leaves out the game."
+msgstr "Παραλείπει το παιχνίδι."
+
+msgid "Leaves out the second screen."
+msgstr "Παραλείπει τη δεύτερη οθόνη."
+
+msgid "Long press"
+msgstr "Παρατεταμένο πάτημα"
+
+msgid "Marks a moment in a long recording."
+msgstr "Σημειώνει μια στιγμή σε μια μεγάλη καταγραφή."
+
+msgid "Opens and closes them during a game."
+msgstr "Τις ανοίγει και τις κλείνει κατά τη διάρκεια ενός παιχνιδιού."
+
+msgid "Press keys…"
+msgstr "Πατήστε πλήκτρα…"
+
+msgid "Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Πατήστε αυτή τη συντόμευση στο παιχνίδι αμέσως μετά από μια καλή στιγμή. Τα πλήκτρα τα όρισε το σύστημα· μπορείτε να τα αλλάξετε στις Ρυθμίσεις → Συντομεύσεις."
+
+msgid "Saves a picture of the game."
+msgstr "Αποθηκεύει μια εικόνα του παιχνιδιού."
+
+msgid "Saves the last moments."
+msgstr "Αποθηκεύει τις τελευταίες στιγμές."
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts”."
+msgstr "Οι ξεχωριστές συντομεύσεις μόνο για το παιχνίδι και μόνο για τη δεύτερη οθόνη βρίσκονται στις «Συντομεύσεις»."
+
+msgid "Shortcuts"
+msgstr "Συντομεύσεις"
+
+msgid "Tap"
+msgstr "Πάτημα"
+
+msgid "The shortcut for saving a clip has no keys. Change it in Settings → Shortcuts."
+msgstr "Η συντόμευση για αποθήκευση κλιπ δεν έχει πλήκτρα. Αλλάξτε το στις Ρυθμίσεις → Συντομεύσεις."
+
+msgid "These keys are used twice."
+msgstr "Αυτά τα πλήκτρα χρησιμοποιούνται δύο φορές."
+
+msgid "Use this length"
+msgstr "Χρήση αυτής της διάρκειας"
+
+msgctxt "length"
+msgid "Custom…"
+msgstr "Άλλη…"
+
+msgid "Signed out."
+msgstr "Αποσυνδεθήκατε."

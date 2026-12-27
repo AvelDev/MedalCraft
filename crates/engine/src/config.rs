@@ -385,10 +385,10 @@ mod tests {
     #[test]
     fn a_refused_file_tells_the_place() {
         let key = |k: &str| Some(k.to_owned());
-        let unknown = refused("[capture]\nfps = 30\n\n[ui]\n# x = 1\nnowy = true\n");
-        assert_eq!(unknown, (Some(6), key("ui.nowy"), Problem::UnknownKey));
-        let section = refused("[capture]\nfps = 30\n[nowe]\na = 1\n");
-        assert_eq!(section, (Some(3), key("nowe"), Problem::UnknownKey));
+        let unknown = refused("[capture]\nfps = 30\n\n[ui]\n# x = 1\nnew = true\n");
+        assert_eq!(unknown, (Some(6), key("ui.new"), Problem::UnknownKey));
+        let section = refused("[capture]\nfps = 30\n[new]\na = 1\n");
+        assert_eq!(section, (Some(3), key("new"), Problem::UnknownKey));
         for (text, line, name) in [
             ("[capture]\nfps = 0\n", 2, "capture.fps"),
             ("[capture]\nfps = \"x\"\n", 2, "capture.fps"),
@@ -449,9 +449,9 @@ mod tests {
         assert_eq!(profile(&standard), None);
         assert_eq!(uploads_path(&standard), data_dir().join("uploads.sqlite"));
 
-        let other = std::env::temp_dir().join("proba").join("config.toml");
+        let other = std::env::temp_dir().join("trial").join("config.toml");
         let again = std::env::temp_dir()
-            .join("proba")
+            .join("trial")
             .join(".")
             .join("config.toml");
         let id = profile(&other).unwrap();

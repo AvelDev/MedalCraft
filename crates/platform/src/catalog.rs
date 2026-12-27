@@ -859,16 +859,16 @@ mod tests {
             p.environ = vec!["SteamAppId=480".into()];
             check(&c, &p).map(|c| c.name)
         };
-        let elsewhere = inherited("gra.x86_64", "/mnt/gry/gra/gra.x86_64");
-        assert_eq!(elsewhere.as_deref(), Some("gra.x86_64"));
+        let elsewhere = inherited("game.x86_64", "/mnt/games/game/game.x86_64");
+        assert_eq!(elsewhere.as_deref(), Some("game.x86_64"));
         let tool = "/usr/libexec/gstreamer-1.0/gst-plugin-scanner";
         assert_eq!(inherited("gst-plugin-scanner", tool), None);
         let mut wine = facts("wine64-preloader", "/opt/wine/bin/wine64-preloader");
         wine.environ = vec!["SteamAppId=480".into()];
         wine.cmd = vec![r"C:\windows\system32\xalia.exe".into()];
         assert_eq!(check(&c, &wine), None);
-        wine.cmd = vec![r"Z:\gry\gra.exe".into()];
-        assert_eq!(check(&c, &wine).unwrap().name, "gra");
+        wine.cmd = vec![r"Z:\games\game.exe".into()];
+        assert_eq!(check(&c, &wine).unwrap().name, "game");
     }
 
     #[test]
@@ -947,7 +947,7 @@ mod tests {
 
     #[test]
     fn says_where_a_game_comes_from() {
-        let c = GameCatalog::new(&["moja.exe".into()], &[]);
+        let c = GameCatalog::new(&["my.exe".into()], &[]);
         for (file, exe, why) in [
             (
                 "cs2.exe",
@@ -961,7 +961,7 @@ mod tests {
                 r"C:\Program Files\EA Games\Las\a.exe",
                 Evidence::Ea,
             ),
-            ("moja.exe", r"D:\Riot Games\Las\moja.exe", Evidence::Added),
+            ("my.exe", r"D:\Riot Games\Las\my.exe", Evidence::Added),
         ] {
             assert_eq!(check(&c, &facts(file, exe)).unwrap().why, why, "{exe}");
         }
@@ -1011,8 +1011,8 @@ mod tests {
             assert!(!open(&p), "{file}");
             assert_eq!(check(&GameCatalog::new(&[], &[]), &p), None, "{file}");
         }
-        assert!(open(&facts("Statek.exe", r"D:\Gry\Statek\Statek.exe")));
-        assert!(open(&facts("statek", "/home/u/gry/statek/statek")));
+        assert!(open(&facts("Ship.exe", r"D:\Games\Ship\Ship.exe")));
+        assert!(open(&facts("ship", "/home/u/games/ship/ship")));
     }
 
     #[test]
@@ -1024,8 +1024,8 @@ mod tests {
                 r"java -cp /x/com/mojang/minecraft/1.21/client.jar Knot",
                 true,
             ),
-            ("javaw.exe", r"javaw --gameDir C:\gry\.mc", true),
-            ("java.exe", "java -jar serwer.jar", false),
+            ("javaw.exe", r"javaw --gameDir C:\games\.mc", true),
+            ("java.exe", "java -jar server.jar", false),
         ] {
             let mut p = facts(file, "/opt/java/bin/java");
             p.cmd = vec![line.into()];
@@ -1048,7 +1048,7 @@ mod tests {
             other => panic!("{other:?}"),
         };
         let unix = |p: &std::path::Path| p.to_string_lossy().replace('\\', "/");
-        let native = facts("dolina.x86_64", &unix(&game.join("dolina.x86_64")));
+        let native = facts("valley.x86_64", &unix(&game.join("valley.x86_64")));
         let expected = "Chłodna Dolina".to_owned();
         assert_eq!(
             name(&native),
@@ -1058,11 +1058,11 @@ mod tests {
         let mut proton = facts("wine64-preloader", "/opt/proton/files/bin/wine64-preloader");
         proton.environ = vec![
             "SteamAppId=4242".into(),
-            "STEAM_COMPAT_DATA_PATH=/nie/ma/4242".into(),
+            "STEAM_COMPAT_DATA_PATH=/not/here/4242".into(),
         ];
         for exe in [
-            format!("Z:{}", unix(&game.join("bin/dolina.exe"))),
-            r"C:\Gry\dolina.exe".into(),
+            format!("Z:{}", unix(&game.join("bin/valley.exe"))),
+            r"C:\Games\valley.exe".into(),
         ] {
             proton.cmd = vec![exe];
             assert_eq!(
@@ -1071,15 +1071,15 @@ mod tests {
             );
         }
         let mut lutris = facts("wine64", "/opt/wine/bin/wine64");
-        lutris.cmd = vec!["wine64".into(), r"C:\gra\gra.exe".into()];
+        lutris.cmd = vec!["wine64".into(), r"C:\game\game.exe".into()];
         lutris.environ = vec![
-            "WINEPREFIX=/nie/ma".into(),
+            "WINEPREFIX=/not/here".into(),
             "LUTRIS_GAME_UUID=1".into(),
-            "GAME_NAME=Stara Gra".into(),
+            "GAME_NAME=Old Game".into(),
         ];
         assert_eq!(
             name(&lutris),
-            ("Stara Gra".into(), Evidence::Lutris, Runtime::Wine)
+            ("Old Game".into(), Evidence::Lutris, Runtime::Wine)
         );
         // The tools of Wine have the same variables.
         lutris.cmd = vec![r"C:\windows\system32\winecfg.exe".into()];
@@ -1089,18 +1089,18 @@ mod tests {
     #[test]
     fn programs_of_wine_have_a_place_on_the_disk() {
         let mut p = ProcessFacts::default();
-        assert_eq!(unix_path(&p, "Z:/gry/a.exe"), "/gry/a.exe");
-        assert_eq!(unix_path(&p, "/gry/a.exe"), "/gry/a.exe");
+        assert_eq!(unix_path(&p, "Z:/games/a.exe"), "/games/a.exe");
+        assert_eq!(unix_path(&p, "/games/a.exe"), "/games/a.exe");
         assert_eq!(unix_path(&p, "C:/a.exe"), "C:/a.exe");
-        p.environ = vec!["STEAM_COMPAT_DATA_PATH=/dane/1".into()];
-        assert_eq!(unix_path(&p, "C:/a.exe"), "/dane/1/pfx/drive_c/a.exe");
-        assert_eq!(unix_path(&p, "E:/a.exe"), "/dane/1/pfx/dosdevices/e:/a.exe");
+        p.environ = vec!["STEAM_COMPAT_DATA_PATH=/data/1".into()];
+        assert_eq!(unix_path(&p, "C:/a.exe"), "/data/1/pfx/drive_c/a.exe");
+        assert_eq!(unix_path(&p, "E:/a.exe"), "/data/1/pfx/dosdevices/e:/a.exe");
     }
 
     #[test]
     fn names_of_unreal_lose_their_ending() {
-        assert_eq!(plain_unreal("Statek-Win64-Shipping"), "Statek");
-        assert_eq!(plain_unreal("Statek"), "Statek");
+        assert_eq!(plain_unreal("Ship-Win64-Shipping"), "Ship");
+        assert_eq!(plain_unreal("Ship"), "Ship");
         assert_eq!(plain_unreal("-Win64-Shipping"), "-Win64-Shipping");
     }
 }

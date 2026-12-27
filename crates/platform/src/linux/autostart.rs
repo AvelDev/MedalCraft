@@ -157,8 +157,8 @@ mod tests {
             "--config".into(),
             "/a b/x.toml".into(),
         ];
-        let text = entry("/gry/M.AppImage", &arguments).unwrap();
-        let exec = "\nExec=\"/gry/M.AppImage\" \"--background\" \"--config\" \"/a b/x.toml\"\n";
+        let text = entry("/games/M.AppImage", &arguments).unwrap();
+        let exec = "\nExec=\"/games/M.AppImage\" \"--background\" \"--config\" \"/a b/x.toml\"\n";
         assert!(text.contains(exec), "{text}");
         assert!(is_on(&text));
         assert!(!is_on(&format!("{text}Hidden=true\n")));

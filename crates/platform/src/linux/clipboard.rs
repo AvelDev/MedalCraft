@@ -346,9 +346,9 @@ mod tests {
 
     #[test]
     fn files_are_written_as_the_programs_expect_them() {
-        let files = Content::Files(vec!["/gry/Mój klip.mp4".into(), "/b/100%.mp4".into()]);
+        let files = Content::Files(vec!["/games/Mój klip.mp4".into(), "/b/100%.mp4".into()]);
         let text = |kind| String::from_utf8(files.data(kind)).unwrap();
-        let (first, second) = ("file:///gry/M%C3%B3j%20klip.mp4", "file:///b/100%25.mp4");
+        let (first, second) = ("file:///games/M%C3%B3j%20klip.mp4", "file:///b/100%25.mp4");
         assert_eq!(text("text/uri-list"), format!("{first}\r\n{second}\r\n"));
         assert_eq!(
             text("x-special/gnome-copied-files"),

@@ -13,7 +13,7 @@ use std::{
 
 pub use medalcraft_logs::report::{Part, as_text, name, save_to};
 
-const UNKNOWN: &str = "nieznane";
+const UNKNOWN: &str = "unknown";
 /// Characters of the description.
 const DESCRIPTION: usize = 4000;
 
@@ -35,19 +35,19 @@ pub fn collect(
     };
     let info = system::read(&config::clip_directory(settings));
     let version = locate_ffmpeg(settings).and_then(|f| f.version());
-    let version = version.unwrap_or_else(|e| format!("nie działa: {e}"));
+    let version = version.unwrap_or_else(|e| format!("does not work: {e}"));
     let mut parts = Vec::new();
     if !said.trim().is_empty() {
         let said: String = said.trim().chars().take(DESCRIPTION).collect();
-        parts.push(clean("opis.txt", &said));
+        parts.push(clean("description.txt", &said));
     }
     let text = describe(program, &version, &info, status, probe);
     parts.push(clean("system.txt", &text));
     parts.push(clean(
-        "ustawienia.txt",
+        "settings.txt",
         &lines(disclosure::settings(settings)),
     ));
-    parts.push(clean("stan.txt", &lines(disclosure::status(status))));
+    parts.push(clean("state.txt", &lines(disclosure::status(status))));
     parts.extend(file::logs(&config::logs_path(config), &filter, &parts));
     parts
 }
@@ -85,17 +85,17 @@ fn describe(
         ("Program", program.to_owned()),
         ("System", known(info.os.as_ref())),
         (
-            "Procesor",
+            "Processor",
             format!(
-                "{}, wątki: {}",
+                "{}, threads: {}",
                 known(info.cpu.as_ref()),
                 known(info.threads)
             ),
         ),
         (
-            "Pamięć",
+            "Memory",
             format!(
-                "{}, wolne: {}",
+                "{}, free: {}",
                 known(info.memory.map(gib)),
                 known(info.free_memory.map(gib))
             ),
@@ -103,20 +103,20 @@ fn describe(
     ];
     for gpu in &info.gpus {
         let text = format!(
-            "{}, sterownik {}, pamięć {}",
+            "{}, driver {}, memory {}",
             gpu.name,
             known(gpu.driver.as_ref()),
             known(gpu.memory.map(gib))
         );
-        out.push(("Karta graficzna", text));
+        out.push(("Graphics card", text));
     }
     if info.gpus.is_empty() {
-        out.push(("Karta graficzna", UNKNOWN.into()));
+        out.push(("Graphics card", UNKNOWN.into()));
     }
     for m in &info.monitors {
-        let hdr = m.hdr.map(|on| if on { "włączony" } else { "wyłączony" });
+        let hdr = m.hdr.map(|on| if on { "on" } else { "off" });
         let text = format!(
-            "{}x{}, {} Hz, skala {}, HDR {}",
+            "{}x{}, {} Hz, scale {}, HDR {}",
             m.width,
             m.height,
             known(m.hz),
@@ -130,9 +130,9 @@ fn describe(
     }
     let space = Some(status.usage).filter(|u| u.total > 0);
     out.push((
-        "Dysk klipów",
+        "Disk of the clips",
         format!(
-            "{}, {}, wolne {} z {}",
+            "{}, {}, free {} of {}",
             known(info.disk.kind.as_ref()),
             known(info.disk.file_system.as_ref()),
             known(space.map(|u| gib(u.free))),
@@ -141,31 +141,31 @@ fn describe(
     ));
     let format = info.sound_format;
     out.push((
-        "Dźwięk",
+        "Sound",
         format!(
-            "wyjścia: {}, wejścia: {}, domyślne wyjście: {}",
+            "outputs: {}, inputs: {}, default output: {}",
             known(info.sound.map(|s| s.0)),
             known(info.sound.map(|s| s.1)),
-            known(format.map(|(hz, channels)| format!("{hz} Hz, kanały: {channels}")))
+            known(format.map(|(hz, channels)| format!("{hz} Hz, channels: {channels}")))
         ),
     ));
     out.push(("FFmpeg", ffmpeg.to_owned()));
     match probe {
-        None => out.push(("Kodery", UNKNOWN.into())),
+        None => out.push(("Encoders", UNKNOWN.into())),
         Some(probe) => {
             for (backend, names, direct) in &probe.encoders {
-                let direct = if *direct { ", bez kopiowania" } else { "" };
+                let direct = if *direct { ", without copying" } else { "" };
                 out.push((
-                    "Koder",
+                    "Encoder",
                     format!("{backend:?}: {}{direct}", names.join(", ")),
                 ));
             }
             if probe.encoders.is_empty() {
-                out.push(("Kodery", "żaden nie działa".into()));
+                out.push(("Encoders", "none works".into()));
             }
-            let yes = |b| if b { "tak" } else { "nie" }.to_owned();
-            out.push(("Dźwięk samej gry", yes(probe.per_application_audio)));
-            out.push(("Rozmowa osobno", yes(probe.voice_apart)));
+            let yes = |b| if b { "yes" } else { "no" }.to_owned();
+            out.push(("Sound of the game alone", yes(probe.per_application_audio)));
+            out.push(("Voice chat apart", yes(probe.voice_apart)));
         }
     }
     let one = |(name, value)| format!("{name}: {value}\n");
@@ -185,8 +185,8 @@ mod tests {
             &EngineStatus::default(),
             None,
         );
-        assert!(text.contains("Karta graficzna: nieznane\n"), "{text}");
-        assert!(text.contains("Monitor: nieznane\n"), "{text}");
-        assert!(text.contains("wolne nieznane z nieznane\n"), "{text}");
+        assert!(text.contains("Graphics card: unknown\n"), "{text}");
+        assert!(text.contains("Monitor: unknown\n"), "{text}");
+        assert!(text.contains("free unknown of unknown\n"), "{text}");
     }
 }

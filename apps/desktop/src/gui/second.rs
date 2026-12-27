@@ -576,13 +576,13 @@ mod tests {
         let mut draft = Draft::default();
         draft.shown_mut().source = SecondSource::Monitor;
         draft.shown_mut().monitor = "A#1".into();
-        draft.add_game("Gra.exe");
+        draft.add_game("Game.exe");
         assert_eq!(draft.shown().monitor, "A#1");
         draft.shown_mut().source = SecondSource::Off;
         assert_eq!(draft.choice.source, SecondSource::Monitor);
         assert!(draft.is_used());
         // The same game once more is not a second entry.
-        draft.add_game("gra.exe");
+        draft.add_game("game.exe");
         assert_eq!((draft.games.len(), draft.scope), (1, Some(0)));
         draft.remove_game();
         assert_eq!((draft.games.len(), draft.scope), (0, None));
@@ -596,7 +596,7 @@ mod tests {
         assert_eq!(missing(&s), None);
         s.choice.source = SecondSource::Window;
         assert!(missing(&s).unwrap().contains("program"));
-        s.choice.program = "czat.exe".into();
+        s.choice.program = "chat.exe".into();
         assert_eq!(missing(&s), None);
         s.choice.source = SecondSource::Region;
         assert!(missing(&s).unwrap().contains("monitor"));
@@ -607,7 +607,7 @@ mod tests {
             source: SecondSource::Monitor,
             ..SecondChoice::default()
         };
-        s.set_game("gra.exe", Some(own));
+        s.set_game("game.exe", Some(own));
         assert!(missing(&s).is_some());
     }
 

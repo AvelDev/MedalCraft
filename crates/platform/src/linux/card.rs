@@ -294,7 +294,7 @@ mod tests {
     #[test]
     fn lets_the_game_show_through() {
         let mut painter = Painter::default();
-        let card = painter.draw(&message("Wykryto grę", "zapisuje ostatnie 30 s"), 1.0);
+        let card = painter.draw(&message("Game detected", "saves the last 30 s"), 1.0);
         assert_eq!(card.pixels.len(), (card.width * card.height * 4) as usize);
         assert_eq!(pixel(&card, 0, 0), [0; 4], "a round corner");
         let middle = pixel(&card, card.width / 2, 4);
@@ -305,7 +305,7 @@ mod tests {
         if let Some(folder) = std::env::var_os("MEDALCRAFT_TEST_PICTURES") {
             let folder = std::path::PathBuf::from(folder);
             let texts = [
-                ("Wykryto grę: Żółw", "zapisuje ostatnie 30 s"),
+                ("Game detected: Żółw", "saves the last 30 s"),
                 ("تم حفظ المقطع", "المدة 30 ثانية"),
                 ("クリップを保存しました", "ゲーム"),
                 (
@@ -333,7 +333,7 @@ mod tests {
     #[test]
     fn a_long_text_does_not_make_it_wider_than_the_screen() {
         let mut painter = Painter::default();
-        let long = "długa nazwa ".repeat(40);
+        let long = "a long name ".repeat(40);
         for scale in [1.0, 1.5, 2.0] {
             let card = painter.draw(&message(&long, &long), scale);
             assert!(card.width as f32 <= 460.0 * scale, "{}", card.width);

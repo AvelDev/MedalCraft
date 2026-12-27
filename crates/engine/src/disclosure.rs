@@ -299,28 +299,28 @@ mod tests {
 
     fn marked() -> Settings {
         let mut s = Settings::default();
-        let tajne = || "Tajne".to_owned();
-        s.clips.directory = "C:/Tajne".into();
-        s.ffmpeg.path = "C:/Tajne/ffmpeg.exe".into();
-        s.audio.microphone = tajne();
-        s.audio.voice_programs = vec![tajne()];
-        s.detection.extra_games = vec![tajne()];
-        s.detection.ignored = vec![tajne()];
-        s.detection.unsure = vec![tajne()];
-        s.cloud.client_id = tajne();
-        s.cloud.folder_name = tajne();
-        s.ui.language = tajne();
+        let secret = || "Secret".to_owned();
+        s.clips.directory = "C:/Secret".into();
+        s.ffmpeg.path = "C:/Secret/ffmpeg.exe".into();
+        s.audio.microphone = secret();
+        s.audio.voice_programs = vec![secret()];
+        s.detection.extra_games = vec![secret()];
+        s.detection.ignored = vec![secret()];
+        s.detection.unsure = vec![secret()];
+        s.cloud.client_id = secret();
+        s.cloud.folder_name = secret();
+        s.ui.language = secret();
         s.hotkeys.game_only = "Alt+F8".into();
         s.hotkeys.second_only = "Alt+F9".into();
         s.hotkeys.overlay = "Alt+F10".into();
         s.sizes.copy_mb = Some(20);
         s.voice.enabled = true;
-        s.voice.phrases = vec![medalcraft_core::voice::Phrase::new("Tajne")];
-        s.second.choice.monitor = tajne();
-        s.second.choice.program = tajne();
-        s.capture.part.monitor = tajne();
-        s.ui.last_part.monitor = tajne();
-        s.second.set_game("Tajne", Some(SecondChoice::default()));
+        s.voice.phrases = vec![medalcraft_core::voice::Phrase::new("Secret")];
+        s.second.choice.monitor = secret();
+        s.second.choice.program = secret();
+        s.capture.part.monitor = secret();
+        s.ui.last_part.monitor = secret();
+        s.second.set_game("Secret", Some(SecondChoice::default()));
         // With every key of the look in the file
         let color = Some(medalcraft_core::color::Rgb(0x123456));
         let own = Own {
@@ -334,7 +334,7 @@ mod tests {
             accent: color,
             dark: own,
             light: own,
-            font: "system:Tajne".into(),
+            font: "system:Secret".into(),
             text_size: 120,
             side_bar: 80,
             playback_bar: 6,
@@ -347,11 +347,11 @@ mod tests {
         s.hotkeys.hold_ms = 700;
         s.hotkeys.more = vec![HotkeyEntry {
             action: medalcraft_core::hotkey::HotkeyAction::SaveClip,
-            keys: tajne(),
+            keys: secret(),
             hold: true,
             seconds: Some(120),
         }];
-        s.look.keep("Tajne", skin.clone());
+        s.look.keep("Secret", skin.clone());
         s.look.skin = skin;
         s.look.events = Events {
             theme: Some(Event::Winter),
@@ -360,7 +360,7 @@ mod tests {
             offer: false,
             motion: false,
             hemisphere: Hemisphere::South,
-            asked: vec![tajne()],
+            asked: vec![secret()],
         };
         s
     }
@@ -379,9 +379,12 @@ mod tests {
     #[test]
     fn names_do_not_get_out() {
         let shown = settings(&marked());
-        assert!(shown.iter().all(|(_, v)| !v.contains("Tajne")), "{shown:?}");
+        assert!(
+            shown.iter().all(|(_, v)| !v.contains("Secret")),
+            "{shown:?}"
+        );
         let changes = changes(&Settings::default(), &marked());
-        assert!(changes.iter().all(|c| !c.contains("Tajne")), "{changes:?}");
+        assert!(changes.iter().all(|c| !c.contains("Secret")), "{changes:?}");
         for wanted in [
             "audio.microphone=chosen",
             "clips.directory=chosen",

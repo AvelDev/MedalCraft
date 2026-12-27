@@ -60,12 +60,12 @@ mod tests {
 
     #[test]
     fn a_name_keeps_its_number() {
-        let first = clip("Moja Gra/a.mp4");
+        let first = clip("My Game/a.mp4");
         assert_eq!(clip(Path::new("x").join("a.mp4")), first);
-        assert_ne!(clip("Moja Gra/b.mp4"), first);
-        assert_eq!(program("Gra.exe"), program("gra.EXE"));
-        let text = game("Tajna gra").to_string();
-        assert!(text.starts_with("game #") && !text.contains("Tajna"));
+        assert_ne!(clip("My Game/b.mp4"), first);
+        assert_eq!(program("Game.exe"), program("game.EXE"));
+        let text = game("Secret game").to_string();
+        assert!(text.starts_with("game #") && !text.contains("Secret"));
     }
 
     #[test]

@@ -287,11 +287,11 @@ mod tests {
             })
         };
         ClipRecord {
-            id: "gra".into(),
+            id: "game".into(),
             duration_ms: 30_000,
             pair: link(false),
             second: Some(Box::new(ClipRecord {
-                id: "drugi".into(),
+                id: "second".into(),
                 duration_ms: 30_000 - offset_ms,
                 pair: link(true),
                 ..ClipRecord::default()
@@ -303,20 +303,20 @@ mod tests {
     #[test]
     fn what_is_on_the_screen_is_copied_and_a_card_copies_both() {
         let card = pair(0);
-        assert_eq!(copy(&card, "gra", true), Copy::One("gra".into()));
-        assert_eq!(copy(&card, "drugi", true), Copy::One("drugi".into()));
-        assert_eq!(copy(&card, "gra", false), Copy::Both("gra".into()));
-        assert_eq!(copy(&card, "drugi", false), Copy::Both("gra".into()));
+        assert_eq!(copy(&card, "game", true), Copy::One("game".into()));
+        assert_eq!(copy(&card, "second", true), Copy::One("second".into()));
+        assert_eq!(copy(&card, "game", false), Copy::Both("game".into()));
+        assert_eq!(copy(&card, "second", false), Copy::Both("game".into()));
         // One file is missing: an ordinary clip.
         let alone = ClipRecord {
             second: None,
             ..card.clone()
         };
-        assert_eq!(copy(&alone, "gra", false), Copy::One("gra".into()));
+        assert_eq!(copy(&alone, "game", false), Copy::One("game".into()));
 
-        assert_eq!(Copied::of(Some(&card), "gra"), Copied::Game);
-        assert_eq!(Copied::of(Some(&card), "drugi"), Copied::Second);
-        assert_eq!(Copied::of(Some(&alone), "gra"), Copied::File);
+        assert_eq!(Copied::of(Some(&card), "game"), Copied::Game);
+        assert_eq!(Copied::of(Some(&card), "second"), Copied::Second);
+        assert_eq!(Copied::of(Some(&alone), "game"), Copied::File);
         assert_eq!(Copied::of(None, "x"), Copied::File);
         // The message says which one.
         assert!(Copied::Game.text().contains("the game"));
@@ -368,7 +368,7 @@ mod tests {
         let follow = |draft: Option<ClipEdit>, saved| {
             let mut card = pair(0);
             card.second.as_mut().unwrap().draft = draft;
-            Other::of(card, "gra").unwrap().follow(&live, saved)
+            Other::of(card, "game").unwrap().follow(&live, saved)
         };
         let part = |e: &ClipEdit| (e.start_ms, e.end_ms, e.contrast);
         match &follow(None, true)[..] {
@@ -388,9 +388,9 @@ mod tests {
         }
         // Nothing to change: nothing is written.
         let whole = ClipEdit::whole(30_000);
-        let other = Other::of(pair(0), "gra").unwrap();
+        let other = Other::of(pair(0), "game").unwrap();
         assert!(other.follow(&whole, true).is_empty() && other.follow(&whole, false).is_empty());
-        assert!(!Other::of(pair(0), "drugi").unwrap().is_second);
+        assert!(!Other::of(pair(0), "second").unwrap().is_second);
     }
 
     #[test]

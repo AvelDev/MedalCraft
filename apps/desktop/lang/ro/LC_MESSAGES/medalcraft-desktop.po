@@ -255,6 +255,9 @@ msgstr "Adaugă text"
 msgid "Size"
 msgstr "Dimensiune"
 
+msgid "Background"
+msgstr "Fundal"
+
 msgid "Filters"
 msgstr "Filtre"
 
@@ -287,6 +290,9 @@ msgstr "Refă, Ctrl+Y"
 
 msgid "Save as a new clip"
 msgstr "Salvează ca un clip nou"
+
+msgid "File size"
+msgstr "Dimensiunea fișierului"
 
 msgid "No limit"
 msgstr "Fără limită"
@@ -883,8 +889,23 @@ msgstr "Începe proba"
 msgid "Watch the clip"
 msgstr "Vezi clipul"
 
+msgid "Best quality, the file may be large."
+msgstr "Cea mai bună calitate, fișierul poate fi mare."
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "Acest clip încape în limită fără pierdere de calitate."
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "Acest clip durează {length}. Cu {limit} MB imaginea este clară până la {longest}. Scurtează clipul sau alege o limită mai mare."
+
+msgid "The file stays below {limit} MB."
+msgstr "Fișierul rămâne sub {limit} MB."
+
 msgid "Preparing the file. It is copied by itself."
 msgstr "Se pregătește fișierul. Se va copia singur."
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "{time} înainte de cel mai apropiat marcaj și 5 s după el"
 
 msgid "Recording unavailable"
 msgstr "Înregistrare indisponibilă"
@@ -1086,6 +1107,9 @@ msgstr "Dosarul cu clipuri ocupă {size}."
 
 msgid "Settings saved."
 msgstr "Setările au fost salvate."
+
+msgid "Install the updates of Windows to get it."
+msgstr "Instalează actualizările Windows ca să funcționeze."
 
 msgid "{display}, main"
 msgstr "{display}, principal"
@@ -1643,21 +1667,6 @@ msgstr "Micșorează-le și în timpul jocurilor"
 msgid "Off: the work waits until no game is running. On: the game may run slower."
 msgstr "Dezactivat: lucrul așteaptă până când nu rulează niciun joc. Activat: jocul poate merge mai lent."
 
-msgid "File size"
-msgstr "Dimensiunea fișierului"
-
-msgid "Best quality, the file may be large."
-msgstr "Cea mai bună calitate, fișierul poate fi mare."
-
-msgid "The file stays below {limit} MB."
-msgstr "Fișierul rămâne sub {limit} MB."
-
-msgid "This clip fits in the limit without a loss of quality."
-msgstr "Acest clip încape în limită fără pierdere de calitate."
-
-msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
-msgstr "Acest clip durează {length}. Cu {limit} MB imaginea este clară până la {longest}. Scurtează clipul sau alege o limită mai mare."
-
 msgid "Music"
 msgstr "Muzică"
 
@@ -1801,9 +1810,6 @@ msgstr "Clip salvat: {title}. Are doar {time}, pentru că înainte nu era nimic 
 
 msgid "There was nothing earlier to save"
 msgstr "Înainte nu era nimic de salvat"
-
-msgid "{time} before the nearest marker and 5 s after it"
-msgstr "{time} înainte de cel mai apropiat marcaj și 5 s după el"
 
 msgid "Delete the skin?"
 msgstr "Ștergi tema?"
@@ -2126,9 +2132,6 @@ msgstr "Temă MedalCraft"
 
 msgid "Skin exported: {name}"
 msgstr "Temă exportată: {name}"
-
-msgid "Background"
-msgstr "Fundal"
 
 msgid "What's new"
 msgstr "Noutăți"
@@ -2508,3 +2511,186 @@ msgstr "Desktopul va întreba ce să partajezi. Alege acolo același lucru."
 
 msgid "Another monitor was chosen in the window of the desktop than in the settings."
 msgstr "În fereastra desktopului a fost ales alt monitor decât în setări."
+
+msgctxt "palette"
+msgid "Turquoise"
+msgstr "Turcoaz"
+
+msgctxt "changes"
+msgid "Thanks"
+msgstr "Mulțumiri"
+
+msgid "Several shortcuts for one action, for example one for the last 30 seconds and another for 2 minutes."
+msgstr "Mai multe scurtături pentru o singură acțiune, de exemplu una pentru ultimele 30 de secunde și alta pentru 2 minute."
+
+msgid "One key can do two jobs: tap it for a short clip, hold it for a long one."
+msgstr "O tastă poate face două lucruri: apas-o pentru un clip scurt, ține-o apăsată pentru unul lung."
+
+msgid "Voice clipping: save a clip with your own phrase, in English or Polish. It is off by default."
+msgstr "Clipuri cu vocea: salvează un clip cu propria expresie, în engleză sau poloneză. Funcția este dezactivată implicit."
+
+msgid "A turquoise palette and accent color."
+msgstr "O paletă și o culoare de accent turcoaz."
+
+msgid "The shortcuts have a new, simpler page."
+msgstr "Scurtăturile au o pagină nouă, mai simplă."
+
+msgid "Windows 10 no longer draws a yellow border around the recorded second screen."
+msgstr "Windows 10 nu mai desenează un chenar galben în jurul celui de-al doilea ecran înregistrat."
+
+msgid "Separate audio tracks for programs also work on Windows 10."
+msgstr "Pistele audio separate pentru programe funcționează și în Windows 10."
+
+msgid "Thank you to willowowy for the feedback."
+msgstr "Îi mulțumim lui willowowy pentru feedback."
+
+msgid "Voice Clipping"
+msgstr "Clipuri cu vocea"
+
+msgid "Not available in this system."
+msgstr "Nu este disponibil în acest sistem."
+
+msgctxt "switch"
+msgid "ON"
+msgstr "DA"
+
+msgctxt "switch"
+msgid "OFF"
+msgstr "NU"
+
+msgid "Download"
+msgstr "Descarcă"
+
+msgid "Voice Trigger Phrases"
+msgstr "Expresii care salvează un clip"
+
+msgid "Enter the full phrases, in English or Polish, that will trigger a clip."
+msgstr "Introdu expresiile complete, în engleză sau poloneză, care vor salva un clip."
+
+msgid "Add Phrase"
+msgstr "Adaugă o expresie"
+
+msgid "Phrase"
+msgstr "Expresie"
+
+msgid "What you will say"
+msgstr "Ce vei spune"
+
+msgid "Change: {}"
+msgstr "Schimbă: {}"
+
+msgid "Change the phrase"
+msgstr "Schimbă expresia"
+
+msgid "Voice Trigger Test"
+msgstr "Testul vocii"
+
+msgid "Start a test session and say one of your trigger phrases to check MedalCraft can hear you."
+msgstr "Pornește un test și spune una dintre expresiile tale ca să verifici dacă MedalCraft te aude."
+
+msgid "Start Test"
+msgstr "Pornește testul"
+
+msgid "Stop Test"
+msgstr "Oprește testul"
+
+msgid "Loudness of the microphone"
+msgstr "Volumul microfonului"
+
+msgid "Your selected microphone is {}."
+msgstr "Microfonul ales: {}."
+
+msgid "Change it in Audio Settings"
+msgstr "Schimbă în setările audio"
+
+msgid "Clip using your voice! Runs VOSK locally on your PC, requires {disk} MB of disk space and {memory} MB of RAM."
+msgstr "Salvează clipuri cu vocea! VOSK rulează local pe PC-ul tău și are nevoie de {disk} MB de spațiu pe disc și {memory} MB de RAM."
+
+msgid "VOSK does not know: {words}. Say it differently."
+msgstr "VOSK nu cunoaște: {words}. Spune altfel."
+
+msgctxt "microphone"
+msgid "Auto"
+msgstr "Automat"
+
+msgid "VOSK is not on the disk any more."
+msgstr "VOSK nu mai este pe disc."
+
+msgid "Downloading: {done} of {all} MB"
+msgstr "Se descarcă: {done} din {all} MB"
+
+msgid "The download failed. Check the connection and try again."
+msgstr "Descărcarea nu a reușit. Verifică conexiunea și încearcă din nou."
+
+msgid "The downloaded file is damaged. Try again."
+msgstr "Fișierul descărcat este deteriorat. Încearcă din nou."
+
+msgid "Not downloaded: {why}"
+msgstr "Nu s-a descărcat: {why}"
+
+msgid "Heard: “{phrase}”"
+msgstr "S-a auzit: „{phrase}”"
+
+msgid "The test did not start: {why}"
+msgstr "Testul nu a pornit: {why}"
+
+msgid "Remove: {}"
+msgstr "Elimină: {}"
+
+msgid "Add a shortcut"
+msgstr "Adaugă o scurtătură"
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Ține apăsată această scurtătură în joc imediat după un moment bun. Tastele au fost atribuite de sistem; le poți schimba în Setări → Scurtături."
+
+msgid "Leaves out the game."
+msgstr "Lasă jocul deoparte."
+
+msgid "Leaves out the second screen."
+msgstr "Lasă al doilea ecran deoparte."
+
+msgid "Long press"
+msgstr "Apăsare lungă"
+
+msgid "Marks a moment in a long recording."
+msgstr "Marchează un moment într-o înregistrare lungă."
+
+msgid "Opens and closes them during a game."
+msgstr "Le deschide și le închide în timpul unui joc."
+
+msgid "Press keys…"
+msgstr "Apasă tastele…"
+
+msgid "Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Apasă această scurtătură în joc imediat după un moment bun. Tastele au fost atribuite de sistem; le poți schimba în Setări → Scurtături."
+
+msgid "Saves a picture of the game."
+msgstr "Salvează o imagine din joc."
+
+msgid "Saves the last moments."
+msgstr "Salvează ultimele momente."
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts”."
+msgstr "Scurtăturile separate doar pentru joc și doar pentru al doilea ecran sunt în „Scurtături”."
+
+msgid "Shortcuts"
+msgstr "Scurtături"
+
+msgid "Tap"
+msgstr "Apăsare"
+
+msgid "The shortcut for saving a clip has no keys. Change it in Settings → Shortcuts."
+msgstr "Scurtătura pentru salvarea unui clip nu are taste. Schimb-o în Setări → Scurtături."
+
+msgid "These keys are used twice."
+msgstr "Aceste taste sunt folosite de două ori."
+
+msgid "Use this length"
+msgstr "Folosește această durată"
+
+msgctxt "length"
+msgid "Custom…"
+msgstr "Alta…"
+
+msgid "Signed out."
+msgstr "Te-ai deconectat."

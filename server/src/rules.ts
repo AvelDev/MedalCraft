@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 /** Accounts of the community. The free plan is enough for twice their expected activity. */
 export const ACCOUNTS = 150;
 /** The text shown in the application: apps/desktop/assets/terms.txt. */
-export const TERMS = "projekt-2";
+export const TERMS = "draft-3";
 export const AVATAR_BYTES = 40 * 1024;
 const AVATAR_SIDE = 512;
 /** Each friend costs two or three reads whenever the list opens. */
@@ -35,7 +35,7 @@ export function game(value: unknown): string | null | undefined {
   return text || null;
 }
 
-/** Equal for nicks that look alike: „Żółw” and „zolw”. */
+/** Equal for nicks that look alike: “Żółw” and “zolw”. */
 export function nickKey(value: string): string {
   const plain = value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
   return [...plain].map((c) => LETTERS[c] ?? c).join("");

@@ -1,6 +1,6 @@
-# Architektura i kontrakty wykonania
+# Architecture and runtime contracts
 
-## Przepływ danych
+## Data flow
 
 ```mermaid
 flowchart LR
@@ -17,417 +17,417 @@ flowchart LR
     Q --> C[CloudUploader / Google Drive]
 ```
 
-Engine jest jedynym właścicielem lifecycle sesji. Maszyna stanów:
+The engine is the only owner of the session lifecycle. State machine:
 Idle → AwaitingPermission → Capturing → Saving → Capturing → Stopping → Idle.
-Saving oznacza snapshot w tle; przechwytywanie trwa. Błędy przechodzą do Faulted,
-anulowanie kończy zadania i zwalnia zasoby w ich właściwych wątkach.
-Gdy samo źródło obrazu się skończy (gra zmienia tryb ekranu, okno znika), engine wznawia je
-bez utraty bufora i dźwięku; inny format obrazu zaczyna bufor od nowa. Okno gry wskazuje detektor
-razem z rozmiarem, z którego bierze się kształt obrazu. Nowy rozmiar w trakcie długiego nagrania czeka na jego koniec, bo plik ma jeden format. Okno jest podawane
-także gdy pojawi się później niż proces.
+Saving means a snapshot in the background; capture goes on. Errors lead to Faulted,
+and cancelling ends the tasks and releases resources on the threads that own them.
+When only the picture source ends (the game changes its screen mode, the window disappears), the engine resumes it
+without losing the buffer or the sound; a different picture format starts the buffer anew. The detector provides the game window
+together with its size, which decides the shape of the picture. A new size during a long recording waits until the recording ends, because a file has one format. The window is reported
+even if it appears later than the process.
 
-## Własność i wydajność
+## Ownership and performance
 
-Obiekty COM, konteksty PipeWire, powierzchnie DMA-BUF/D3D11 i fence'y są prywatne
-w adapterze. Publiczny port video łączy capture i encoder: powierzchnie nie muszą
-przechodzić przez API generycznego bufora CPU. Import GPU jest celem, nie obietnicą:
-format, sterownik lub koder mogą wymagać konwersji/kopii. Nie wymuszamy Send na
-natywnych uchwytach; Send dotyczy fasady z kanałem poleceń.
+COM objects, PipeWire contexts, DMA-BUF/D3D11 surfaces and fences are private
+to the adapter. The public video port combines capture and encoder: surfaces do not have to
+pass through the API of a generic CPU buffer. GPU import is a goal, not a promise:
+the format, driver or encoder may require a conversion or copy. We do not force Send on
+native handles; Send applies to the facade with a command channel.
 
-Kanały muszą mieć skończoną pojemność. Callbacki używają prealokowanych slotów i
-try_send, bez blokowania, operacji dyskowych lub HTTP. Zapełnienie
-kolejki video: odrzucenie przed encoderem albo reset do kolejnego keyframe;
-nie wolno usuwać losowych pakietów referencyjnych po kodowaniu. Audio zgłasza
-nieciągłość; worker uzupełnia ją zgodnie z zegarem. Worker sterujący zbiera liczniki
-utraconych ramek, opóźnienia, długości kolejek i szacunkowy koszt kopii.
+Channels must have a finite capacity. Callbacks use preallocated slots and
+try_send, without blocking, disk operations or HTTP. When the video queue
+is full: drop before the encoder, or reset to the next keyframe;
+random reference packets must not be removed after encoding. Audio reports
+a discontinuity, and the worker fills it according to the clock. The control worker collects counters of
+lost frames, latency, queue lengths and the estimated cost of copies.
 
-Replay przechowuje skompresowane GOP-y oraz powiązane pakiety audio w granicach
-czasu i bajtów. Zapis zaczyna się od klatki kluczowej, zachowuje extradata kodeków
-oraz poprawne PTS/DTS, rebazuje znaczniki do nowego kontenera i wyrównuje audio.
-Sięga tak daleko, jak dłuższa z dwóch wartości: `clips.clip_seconds` i `replay.duration_seconds` (`Settings::reach_seconds`). Dłuższy klip
-wydłuża więc bufor sam, a krótszy nie zmienia tego, co ktoś wybrał świadomie. Limit bajtów liczy `core/src/memory.rs`: przepływność obrazu
-razy 1,5 (tyle koder może dać przy trudnym obrazie), wszystkie ścieżki dźwięku i części między klatkami kluczowymi, osobno dla obu obrazów, razem najwyżej 1/3
-pamięci komputera. Domyślne `max_bytes` znaczy „dobierz sam”, każda inna wartość to twardy limit z pliku (najwyżej połowa pamięci).
-Zmiana długości w trakcie nagrywania tylko przestawia granice (`Engine::fit_buffers`): koder działa dalej, a to, co już jest w buforze, zostaje.
-Bufor drugiego obrazu nie maleje, dopóki jakiś klip czeka na dźwięk. `EngineEvent::ClipSaved` mówi w `short`, że w pamięci było mniej, niż chciano.
-Snapshot przypina segmenty; limit obejmuje też przypięte dane. Gdy nie ma budżetu,
-zapis należy odrzucić lub ograniczyć liczbę równoległych snapshotów. Muxer pisze
-plik tymczasowy obok docelowego (`.nazwa.partial`), utrwala go na dysku i dopiero wtedy zmienia mu nazwę.
-Nazwy rozdaje biblioteka; nazwa obiecana jednemu klipowi nie trafi do drugiego, nawet gdy pliku jeszcze nie ma.
-FFmpeg, który zawisł przy zapisie klipu (4 min) albo edycji (10 min bez znaku życia), jest kończony.
+Replay stores compressed GOPs and the related audio packets within limits
+of time and bytes. A save starts at a keyframe, keeps the codec extradata
+and correct PTS/DTS, rebases timestamps to the new container and aligns the audio.
+It reaches back as far as the longer of two values: `clips.clip_seconds` and `replay.duration_seconds` (`Settings::reach_seconds`). A longer clip
+therefore extends the buffer by itself, and a shorter one does not change what someone chose deliberately. The byte limit is calculated in `core/src/memory.rs`: the video bitrate
+times 1.5 (as much as the encoder may produce for a difficult picture), all audio tracks and the parts between keyframes, separately for both pictures, together at most 1/3
+of the computer's memory. The default `max_bytes` means "choose automatically"; any other value is a hard limit from the file (at most half of the memory).
+Changing the length while recording only moves the limits (`Engine::fit_buffers`): the encoder keeps running, and what is already in the buffer stays.
+The buffer of the second picture does not shrink while any clip is waiting for sound. `EngineEvent::ClipSaved` says in `short` that less was in memory than requested.
+A snapshot pins segments; the limit includes pinned data. When there is no budget left,
+the save should be refused or the number of parallel snapshots limited. The muxer writes
+a temporary file next to the target (`.name.partial`), flushes it to disk and only then renames it.
+The library hands out names; a name promised to one clip never goes to another, even when the file does not exist yet.
+FFmpeg that hangs while saving a clip (4 min) or editing (10 min without a sign of life) is terminated.
 
-Ścieżka, która zaczyna się później niż obraz, dostaje na początku ciszę (`mux::late_starts`), bo FFmpeg odrzuca plik ze ścieżką, której
-nie znajdzie na początku. Długie nagranie czeka na wszystkie ścieżki do 10 s; gdy dźwięk przyjdzie później, zaczyna jeden nowy plik.
+A track that starts later than the picture gets silence at the beginning (`mux::late_starts`), because FFmpeg rejects a file with a track
+that it does not find at the start. A long recording waits up to 10 s for all tracks; when sound arrives later, it starts one new file.
 
-Dźwięk przychodzi z kodera później niż obraz. Klip i kończące się nagranie czekają więc na dźwięk do końca swojego
-obrazu, najwyżej 10 s (`saving.rs`). Klip, którego nie udało się zapisać, silnik trzyma w pamięci 10 minut:
-`Command::RetryClip` zapisuje go jeszcze raz.
-`EngineEvent::SaveStarted` wychodzi zaraz po wycięciu klipu z bufora, zanim powstanie plik: wtedy gracz słyszy sygnał i widzi kartę.
-Pusty bufor i brak miejsca są sprawdzane wcześniej i dają od razu `SaveFailed`; takie samo żądanie w trakcie zapisu daje `SaveBusy`.
-`ClipSaved` niczego już nie ogłasza, a gdy plik się nie uda, przychodzi `SaveUndone` i `SaveFailed`.
-Jedna akcja może mieć wiele skrótów (`[[hotkeys.more]]`), a skrót klipu własną długość; pamięć sięga najdłuższej z nich (`Settings::reach_seconds`).
-Te same klawisze mogą robić jedną rzecz po naciśnięciu, a drugą po przytrzymaniu: `Settings::chords` składa je w jeden `Chord`, więc adapter rejestruje każdą kombinację raz
-i mówi tylko o jej miejscu na liście. Naciśnięcie czeka na puszczenie klawisza tylko wtedy, gdy przytrzymanie robi coś innego. Czas liczy `core/src/hold.rs`, a pilnuje go osobne zadanie (`engine/src/hold.rs`), bo silnik bywa zajęty.
-Adaptery mówią tylko o wciśnięciu i puszczeniu klawisza; RegisterHotKey o puszczeniu nie mówi, więc Windows pyta o stan klawisza, dopóki jest wciśnięty.
-Gdy przed grą z prawami administratora stanu klawisza nie widać, skrót z dwiema akcjami działa jak naciśnięty, a skrót tylko do przytrzymania jak przytrzymany.
-Portal Waylanda dostaje osobną nazwę dla każdej kombinacji (`save-clip`, `save-clip-120s`), żeby pulpit pamiętał jej klawisze.
-Koder dźwięku, który umarł, wraca po 5 s, a przerwa po uśpieniu
-komputera nie jest wypełniana ciszą. Nagranie z przerwą dłuższą niż minuta dzieli się na dwa pliki.
+Sound leaves the encoder later than the picture. A clip and a recording that is ending therefore wait for the sound up to the end of their
+picture, at most 10 s (`saving.rs`). The engine keeps a clip that could not be saved in memory for 10 minutes:
+`Command::RetryClip` saves it again.
+`EngineEvent::SaveStarted` is sent right after the clip is cut from the buffer, before the file exists: this is when the player hears the signal and sees the card.
+An empty buffer and a lack of space are checked earlier and give `SaveFailed` at once; the same request during a save gives `SaveBusy`.
+`ClipSaved` no longer announces anything, and when the file fails, `SaveUndone` and `SaveFailed` arrive.
+One action can have many hotkeys (`[[hotkeys.more]]`), and a clip hotkey can have its own length; memory reaches back as far as the longest of them (`Settings::reach_seconds`).
+The same keys can do one thing on a tap and another on a long press: `Settings::chords` combines them into one `Chord`, so the adapter registers every combination once
+and reports only its position on the list. A tap waits for the key to be released only when a long press does something else. `core/src/hold.rs` measures the time, and a separate task (`engine/src/hold.rs`) watches it, because the engine can be busy.
+Adapters report only that a key was pressed and released; RegisterHotKey does not report the release, so on Windows the key state is polled while the key is down.
+When the key state is not visible in front of a game with administrator rights, a hotkey with two actions acts as tapped, and a hotkey with only a long press as held.
+The Wayland portal gets a separate name for every combination (`save-clip`, `save-clip-120s`), so that the desktop remembers its keys.
+An audio encoder that died comes back after 5 s, and the gap after the computer
+sleeps is not filled with silence. A recording with a gap longer than a minute is split into two files.
 
-Długie nagranie bierze te same zakodowane pakiety co bufor, więc drugi enkoder nie jest potrzebny. Wątek
-zapisu składa z nich MPEG-TS i podaje procesowi FFmpeg, który pisze pofragmentowany MP4 w
-`.medalcraft/recordings`. Przerwany plik da się odtworzyć, a na końcu FFmpeg zamienia go w miejscu na zwykły
-MP4 (`hybrid_fragmented`, FFmpeg ≥ 7.1; starszy zostawia fragmenty). Engine nigdy nie czeka na dysk: gdy
-kolejka pakietów się zapełni, nagranie omija obraz do następnej klatki kluczowej. Nagranie żyje dłużej niż
-sesja przechwytywania. Przerwę widać jako stojący obraz i ciszę, a inny format obrazu zaczyna następny plik.
-Kończy je użytkownik, koniec gry, mniej niż 1 GB wolnego miejsca albo minuta bez obrazu. Pliki po zabitym
-programie naprawia i dodaje do biblioteki następny start.
+A long recording takes the same encoded packets as the buffer, so a second encoder is not needed. The writing
+thread builds MPEG-TS from them and passes it to an FFmpeg process, which writes fragmented MP4 in
+`.medalcraft/recordings`. An interrupted file can be played, and at the end FFmpeg converts it in place to a regular
+MP4 (`hybrid_fragmented`, FFmpeg ≥ 7.1; an older one leaves the fragments). The engine never waits for the disk: when
+the packet queue fills up, the recording skips the picture until the next keyframe. A recording lives longer than
+the capture session. A gap shows as a still picture and silence, and a different picture format starts the next file.
+It is ended by the user, the end of the game, less than 1 GB of free space or a minute without a picture. After the
+program is killed, the next start repairs the files and adds them to the library.
 
-Drugi obraz (`engine/src/second.rs`) ma własny proces FFmpeg, własny bufor z osobnym limitem pamięci i własne błędy; żaden z nich nie zatrzymuje nagrywania gry.
-Gdy nic nie jest wybrane, nie powstaje ani proces, ani bufor. Oba procesy biorą czasy klatek z jednego zegara monotonicznego systemu w chwili ich pobrania
-(`VideoConfig::paired`), więc nie trzeba ich potem zgrywać. Źródłem jest `gfxcapture`, które daje klatkę tylko po zmianie obrazu: koder drugiego strumienia
-nie czeka na następne, a plik ma zmienną liczbę klatek i znacznik w `handler_name`, po którym podgląd, edytor i render wiedzą, że trzymać ostatnią klatkę (`edit::held_filter`).
-Zapis (`second::fit`) rozciąga obraz dokładnie na granice klipu z gry. Drugi obraz, który zaczął się później, stoi na początku; w długim nagraniu jego plik zaczyna się później, a różnicę trzyma `Pair::offset_ms`.
+The second picture (`engine/src/second.rs`) has its own FFmpeg process, its own buffer with a separate memory limit and its own errors; none of them stops the recording of the game.
+When nothing is selected, neither the process nor the buffer is created. Both processes take frame times from one monotonic system clock at the moment of capture
+(`VideoConfig::paired`), so they do not need to be synchronized later. The source is `gfxcapture`, which gives a frame only after the picture changes: the encoder of the second stream
+does not wait for the next ones, and the file has a variable frame rate and a mark in `handler_name`, which tells the preview, the editor and the render to hold the last frame (`edit::held_filter`).
+A save (`second::fit`) stretches the picture exactly to the bounds of the game clip. A second picture that started later stands still at the beginning; in a long recording its file starts later, and `Pair::offset_ms` holds the difference.
 
-**Windows 10 i żółta ramka.** Przed build 20348 Windows Graphics Capture rysuje ramkę wokół nagrywanego ekranu i nie da się jej wyłączyć (`IsBorderRequired`; od 20348 `gfxcapture` sam ją wyłącza).
-Monitor i jego wycinek bierze tam więc `ddagrab` (Desktop Duplication), także do zrzutów i podglądów. `displays::duplicated` znajduje monitor po uchwycie, bo numer DXGI (karta i wyjście) to nie numer z listy monitorów.
-Bez skalowania obraz zostaje na karcie. Skalowanie, obrócony monitor i monitor innej karty idą przez pamięć (`hwdownload`), bo `scale_d3d11` nie działa na każdej karcie. Gdy `ddagrab` nie ruszy, zostaje `gfxcapture` z ramką.
-Okno gry lub programu nadal bierze `gfxcapture`, z ramką: Desktop Duplication zna tylko cały monitor, więc po Alt+Tab nagrałby inne programy.
+**Windows 10 and the yellow border.** Before build 20348, Windows Graphics Capture draws a border around the recorded screen that cannot be turned off (`IsBorderRequired`; from 20348 on `gfxcapture` turns it off itself).
+A monitor and its region are therefore captured there by `ddagrab` (Desktop Duplication), also for screenshots and previews. `displays::duplicated` finds the monitor by its handle, because the DXGI number (card and output) is not the number from the list of monitors.
+Without scaling the picture stays on the card. Scaling, a rotated monitor and a monitor of another card go through memory (`hwdownload`), because `scale_d3d11` does not work on every card. When `ddagrab` does not start, `gfxcapture` with the border remains.
+A game or program window is still captured by `gfxcapture`, with the border: Desktop Duplication knows only the whole monitor, so after Alt+Tab it would record other programs.
 
-Co 2 s silnik sprawdza monitory i okna przez `Screens`. Monitor pamiętany jest po modelu i gnieździe, nie po numerze. Zamknięte lub zminimalizowane okno programu, odłączony monitor, wycinek poza ekranem
-i gra na tym samym ekranie dają stan `NoSecond` i jeden komunikat; nigdy nie nagrywa się wtedy czegoś innego. Pod Waylandem drugi obraz ma w portalu własną zgodę (`linux/second.rs`).
+Every 2 s the engine checks monitors and windows through `Screens`. A monitor is remembered by its model and connector, not by its number. A closed or minimized program window, a disconnected monitor, a region outside the screen
+and a game on the same screen give the `NoSecond` state and one message; something else is never recorded instead. On Wayland the second picture has its own consent in the portal (`linux/second.rs`).
 
-W bibliotece para to dwa pliki z tym samym `Pair::id` w metadanych. `library::join_pairs` składa je w jeden rekord (`ClipRecord::second`), a kosz, przywracanie, nazwa, ulubione, albumy i limit miejsca działają na obu.
-Edycje i szkice należą do plików. Gdy jednego pliku brakuje, drugi jest zwykłym klipem. Film z dwóch obrazów robi `capture/src/edit/compose.rs` z zapisanych edycji obu.
+In the library a pair is two files with the same `Pair::id` in the metadata. `library::join_pairs` joins them into one record (`ClipRecord::second`), and trash, restore, name, favorites, albums and the space limit act on both.
+Edits and drafts belong to the files. When one file is missing, the other is a regular clip. `capture/src/edit/compose.rs` makes a video of two pictures from the saved edits of both.
 
-Nagranie samego ekranu (`engine/src/only_screen.rs`, `Command::RecordScreen`) to zwykłe długie nagranie z innym źródłem: monitorem albo jego fragmentem.
-Na ten czas sesja startuje od nowa z tym źródłem, bufor zaczyna się od zera, a drugi obraz stoi. Zapisane ustawienia się nie zmieniają.
-Gra, która wystartuje albo się skończy w trakcie, niczego nie zmienia; jej bufor rusza po końcu nagrania. Drugie nagranie w trakcie pierwszego dostaje odmowę.
-Klipy i nagrania mają w metadanych stałą nazwę `library::SCREEN`, którą interfejs tłumaczy. Ścieżka „gry” to wtedy dźwięk systemu, chyba że jest wyłączona.
-Tak samo działa stałe źródło `capture.target = "region"`, tylko o czasie nagrywania decyduje `detection.trigger`, jak zawsze.
+Recording only the screen (`engine/src/only_screen.rs`, `Command::RecordScreen`) is a regular long recording with a different source: a monitor or its region.
+For that time the session starts anew with this source, the buffer starts from zero and the second picture is stopped. The saved settings do not change.
+A game that starts or ends meanwhile changes nothing; its buffer starts after the recording ends. A second recording during the first one is refused.
+Clips and recordings have the fixed name `library::SCREEN` in the metadata, which the interface translates. The "game" track is then the system sound, unless it is off.
+The fixed source `capture.target = "region"` works the same way, except that `detection.trigger` decides when to record, as always.
 
-Źródło `CaptureTarget::Monitor` daje klatkę tylko po zmianie obrazu, więc plik ma ten sam znacznik co drugi obraz, a ostatnia klatka trwa do końca dźwięku.
-Co 2 s silnik szuka monitora po tożsamości. Nowa rozdzielczość daje nowy plik, a fragment jest przycinany do tego, co zostało, zawsze do parzystych boków.
-Odłączonego monitora nic nie zastępuje: silnik próbuje dalej, a po minucie kończy nagranie. Położenie monitora na pulpicie i skalowanie nie mają znaczenia, bo fragment liczy się w jego pikselach.
-Pod Waylandem ekran wskazuje się w oknie systemu, a fragment wycina filtr `crop` z obrazu portalu. Zgoda na takie nagranie ma własny token, więc nie zmienia zapamiętanego wyboru dla gier.
+The `CaptureTarget::Monitor` source gives a frame only after the picture changes, so the file has the same mark as the second picture, and the last frame lasts until the end of the sound.
+Every 2 s the engine looks for the monitor by its identity. A new resolution gives a new file, and a region is cropped to what is left, always to even sides.
+Nothing replaces a disconnected monitor: the engine keeps trying and ends the recording after a minute. The position of the monitor on the desktop and the scaling do not matter, because a region is counted in the monitor's pixels.
+On Wayland the screen is selected in a system window, and the `crop` filter cuts the region from the portal picture. The consent for such a recording has its own token, so it does not change the remembered choice for games.
 
-Instalator nie zabija programu. Każda kopia trzyma nazwane zdarzenie sesji `Local\MedalCraft-quit-<skrót ścieżki exe>`
-(`crates/platform/src/closing.rs`). `--quit` sygnalizuje je i czeka, aż nazwa zniknie, czyli aż ostatni proces tego pliku się skończy.
-Program robi wtedy to samo co po „Zakończ”: domyka nagranie i czeka na zapisywane klipy. Działa to też w oknie o odrzuconych ustawieniach.
+The installer does not kill the program. Every copy holds a named session event `Local\MedalCraft-quit-<hash of the exe path>`
+(`crates/platform/src/closing.rs`). `--quit` signals it and waits until the name disappears, that is, until the last process of this file ends.
+The program then does the same as after "Quit": it finishes the recording and waits for clips being saved. This also works in the window about rejected settings.
 
-FFmpeg jest szukany kolejno w ustawieniach, `MEDALCRAFT_FFMPEG`, folderze programu i PATH. Plik wskazany w dwóch pierwszych
-miejscach musi istnieć; nic go nie zastępuje. Bez FFmpeg GUI działa bez silnika i pokazuje ekran, z którego można go wskazać;
-`Gui::start_engine` uruchamia wtedy silnik bez restartu programu. Przy pierwszym uruchomieniu silnik rusza
-dopiero po wyborze folderu, skrótu i mikrofonu (`gui/welcome.rs`).
+FFmpeg is looked for in this order: settings, `MEDALCRAFT_FFMPEG`, the program folder and PATH. A file given in the first two
+places must exist; nothing replaces it. Without FFmpeg the GUI works without the engine and shows a screen where it can be selected;
+`Gui::start_engine` then starts the engine without restarting the program. On the first run the engine starts
+only after the folder, hotkey and microphone are chosen (`gui/welcome.rs`).
 
-Zrzut ekranu robi osobny, krótki proces FFmpeg z tym samym źródłem co nagranie, ale w pełnej rozdzielczości.
-Działa więc bez sesji i jej nie przerywa. PNG pojawia się w folderze gry dopiero jako cały plik. W bibliotece
-rekord ma typ (klip, nagranie, zrzut); brak typu w starych metadanych oznacza klip. Obcych plików PNG biblioteka nie pokazuje.
+A screenshot is made by a separate, short FFmpeg process with the same source as the recording, but in full resolution.
+It therefore works without a session and does not interrupt one. The PNG appears in the game folder only as a complete file. In the library
+a record has a type (clip, recording, screenshot); no type in old metadata means a clip. The library does not show foreign PNG files.
 
-Nakładka (`crates/platform/src/windows/overlay.rs`) to osobne okno z własnym wątkiem. Nie wchodzi do procesu gry, nie bierze fokusu ani kliknięć,
-a `WDA_EXCLUDEFROMCAPTURE` wyłącza je z przechwytywania. Kartę rysuje GDI+ (`card.rs`) raz na komunikat; potem okno tylko się przesuwa i zanika. O treści decyduje `gui/overlay.rs` na podstawie zdarzeń silnika, więc działa też bez okna programu.
+The overlay (`crates/platform/src/windows/overlay.rs`) is a separate window with its own thread. It does not enter the game process and does not take focus or clicks,
+and `WDA_EXCLUDEFROMCAPTURE` excludes it from capture. GDI+ draws the card (`card.rs`) once per message; after that the window only moves and fades. `gui/overlay.rs` decides on the content from engine events, so it also works without the program window.
 
-Szybkie ustawienia nad grą (`gui/panel.rs`, `ui/panel.slint`) to zwykłe okno Slinta na cały monitor gry, przezroczyste na środku. Otwiera je skrót `hotkeys.overlay`
-(domyślnie wyłączony) przez zdarzenie `OverlayAsked`; ten sam skrót, Esc albo kliknięcie w pusty środek zamyka. Okno bierze klawiaturę i mysz, a po zamknięciu oddaje fokus grze.
-Zmiana idzie tą samą drogą co w ustawieniach: sprawdzenie, plik, `ReloadSettings`. To, czego wymaga system (miejsce nad grą, brak na pasku zadań, wyłączenie z nagrań), robi
-`crates/platform/src/panel.rs`. Pod Waylandem okna rysowane bez karty graficznej są nieprzezroczyste, więc panel jest tam małym, pełnym oknem.
+Quick settings over the game (`gui/panel.rs`, `ui/panel.slint`) are a regular Slint window covering the whole monitor of the game, transparent in the middle. The `hotkeys.overlay` hotkey
+(off by default) opens it through the `OverlayAsked` event; the same hotkey, Esc or a click in the empty middle closes it. The window takes the keyboard and mouse, and returns focus to the game after closing.
+A change takes the same path as in the settings: validation, file, `ReloadSettings`. What the system requires (a place over the game, no taskbar entry, exclusion from recordings) is done by
+`crates/platform/src/panel.rs`. On Wayland, windows drawn without the graphics card are opaque, so the panel is a small, solid window there.
 
-Po zmianie listy gier silnik uruchamia wykrywanie od nowa i przekazuje mu znane gry. Gra, która przestała się liczyć, daje zwykłe `GameExited`,
-więc nagrywanie i długie nagranie kończą się tak samo jak po wyjściu z gry.
+After the list of games changes, the engine restarts detection and passes it the known games. A game that no longer counts gives the usual `GameExited`,
+so recording and a long recording end in the same way as after leaving the game.
 
-Redukcja szumów (`denoise.rs`, RNNoise) działa w wątku, który karmi koder AAC, i tylko na ścieżce mikrofonu.
-Opóźnienie sieci jest usuwane przed kodowaniem, więc znaczniki czasu się nie zmieniają. Kolejka przed koderem mieści 10 s dźwięku,
-żeby chwilowy brak procesora nie zostawiał ciszy. Ścieżka bez dźwięku dostaje ciszę dopiero sekundę po ostatnim pakiecie.
+Noise reduction (`denoise.rs`, RNNoise) runs on the thread that feeds the AAC encoder, and only on the microphone track.
+The latency of the network is removed before encoding, so timestamps do not change. The queue before the encoder holds 10 s of sound,
+so that a short lack of processor time does not leave silence. A track without sound gets silence only a second after the last packet.
 
-Co kilka sekund silnik czyta wolne miejsce, a po zapisie i co 10 minut sprawdza limit (`storage.rs`). Automatyczne
-sprzątanie jest domyślnie wyłączone. Wybór klipów jest osobną funkcją bez skutków ubocznych, używaną też do podglądu.
+Every few seconds the engine reads the free space, and after a save and every 10 minutes it checks the limit (`storage.rs`). Automatic
+cleanup is off by default. The selection of clips is a separate function without side effects, also used for the preview.
 
-Wszystkie ścieżki używają jednej monotonicznej osi czasu sesji. Kalibracja zegarów
-urządzeń, drift correction i resampling są obowiązkiem workerów, nie GUI.
+All tracks use one monotonic session timeline. Calibrating device
+clocks, drift correction and resampling are the duty of the workers, not the GUI.
 
-### Klipy na głos
+### Voice clips
 
-Domyślnie wyłączone (`[voice]`). Port `VoiceListener` jest w `core/src/voice.rs`, adapter VOSK w `crates/voice`, a silnik (`engine/src/voice.rs`)
-uruchamia go tylko wtedy, gdy funkcja jest włączona i działa bufor powtórki albo trwa próba mikrofonu w ustawieniach. Po zatrzymaniu model znika z pamięci.
-Zdarzenie `Heard` niesie numer frazy; silnik zapisuje klip o jej długości tak samo jak po skrócie, a podczas próby niczego nie zapisuje.
-`Settings::reach_seconds` uwzględnia najdłuższą frazę.
+Off by default (`[voice]`). The `VoiceListener` port is in `core/src/voice.rs`, the VOSK adapter in `crates/voice`, and the engine (`engine/src/voice.rs`)
+starts it only when the feature is on and either the replay buffer is running or a microphone test is in progress in the settings. After stopping, the model leaves memory.
+The `Heard` event carries the number of the phrase; the engine saves a clip of its length in the same way as after a hotkey, and saves nothing during a test.
+`Settings::reach_seconds` includes the longest phrase.
 
-- Pobieranie (`files.rs`) rusza dopiero po włączeniu w oknie: adresy, rozmiary i SHA-256 są stałe w kodzie, suma jest sprawdzana przed rozpakowaniem,
-  ścieżki spoza folderu są odrzucane, a gotowy folder pojawia się na końcu jedną zmianą nazwy. Biblioteka jest ładowana z pełnej ścieżki.
-- Są dwa modele. Angielski przychodzi z biblioteką, polski (53 MB) sam, gdy jakaś fraza nie jest angielska; każdy ładuje się tylko, gdy ma swoją frazę.
-  Polskie słowo spoza listy modelu składa się ze znanych kawałków („klipuj” to „klip uj”), bo po polsku czyta się tak, jak się pisze.
-- Dźwięk (`listen.rs`) to osobny strumień wybranego mikrofonu, 16 kHz mono, w wątku o niskim priorytecie. Brak mikrofonu oznacza ciche ponawianie.
-- Gramatyka to frazy, `[unk]` i kilka częstych słów, które przejmują podobnie brzmiące zdania. Fraza liczy się, gdy wynik częściowy jest stały,
-  końcowy ją potwierdza z wystarczającą pewnością i minęły 2 s od poprzedniej.
-- Ani dźwięk, ani rozpoznany tekst nie trafia do logów, raportu ani na dysk. Raport mówi tylko, czy funkcja jest włączona i ile jest fraz.
-- Windows x64 i Linux x86_64 z glibc; Flatpak nie ma dostępu do sieci, więc karta mówi, że funkcja jest niedostępna.
-- Próby z prawdziwym VOSK: `MEDALCRAFT_TEST_VOICE=<folder> cargo test -p medalcraft-voice -- --ignored`. Mowę tworzy Windows prosto do plików.
+- The download (`files.rs`) starts only after the feature is turned on in the window: addresses, sizes and SHA-256 are fixed in the code, the hash is checked before unpacking,
+  paths outside the folder are rejected, and the finished folder appears at the end with one rename. The library is loaded from its full path.
+- There are two models. The English one comes with the library, the Polish one (53 MB) separately when a phrase is not English; each is loaded only when it has a phrase of its own.
+  A Polish word that is not in the model's list is assembled from known pieces ("klipuj" is "klip uj"), because Polish is read as it is written.
+- Sound (`listen.rs`) is a separate stream of the selected microphone, 16 kHz mono, on a low-priority thread. A missing microphone means silent retries.
+- The grammar is the phrases, `[unk]` and a few common words that catch similar-sounding sentences. A phrase counts when the partial result is stable,
+  the final one confirms it with enough confidence and 2 s have passed since the previous one.
+- Neither the sound nor the recognized text goes to the logs, the report or the disk. The report says only whether the feature is on and how many phrases there are.
+- Windows x64 and Linux x86_64 with glibc; Flatpak has no network access, so the card says that the feature is not available.
+- Trials with the real VOSK: `MEDALCRAFT_TEST_VOICE=<folder> cargo test -p medalcraft-voice -- --ignored`. Windows generates the speech straight to files.
 
-## Systemy i wykrywanie
+## Systems and detection
 
-| Obszar | Linux | Windows |
+| Area | Linux | Windows |
 | --- | --- | --- |
-| Video | Wayland: ScreenCast portal + PipeWire (kopia przez CPU, surowe klatki na stdin FFmpeg); X11: `x11grab` | WGC/D3D11; DXGI jako późniejszy fallback |
-| Okna i aktywne okno | X11: EWMH, PID z XRes; KDE Wayland: skrypt w KWin (`linux/kwin.rs`); inne pulpity: brak | Win32 foreground/window events |
-| Audio aplikacji | połączenia tylko z węzłami PipeWire tej gry; bez PipeWire brak | process loopback i drzewo PID, każdy program osobno; Windows 10 od build 19041 po próbie, od 20348 zawsze |
-| Skróty globalne | X11: XGrabKey; Wayland: portal GlobalShortcuts, w zapasie polecenia przez gniazdo jednej instancji | RegisterHotKey |
-| GPU | NVENC / VAAPI / QSV wg drivera | NVENC / AMF / QSV wg drivera |
+| Video | Wayland: ScreenCast portal + PipeWire (copy through the CPU, raw frames on FFmpeg's stdin); X11: `x11grab` | WGC/D3D11; DXGI as a later fallback |
+| Windows and the active window | X11: EWMH, PID from XRes; KDE Wayland: a script in KWin (`linux/kwin.rs`); other desktops: none | Win32 foreground/window events |
+| Application audio | connections only with the PipeWire nodes of this game; none without PipeWire | process loopback and the PID tree, each program separately; Windows 10 from build 19041 after a trial, from 20348 always |
+| Global hotkeys | X11: XGrabKey; Wayland: GlobalShortcuts portal, with commands through the single-instance socket as a backup | RegisterHotKey |
+| GPU | NVENC / VAAPI / QSV depending on the driver | NVENC / AMF / QSV depending on the driver |
 
-Wayland nie daje uniwersalnego, cichego wyboru dowolnego okna ani globalnej
-obserwacji fokusu. Portal może wymagać wyboru użytkownika; restore token jest
-traktowany jako wrażliwy i aktualizowany zgodnie z wersją portalu. Obsługujemy
-runtime negocjację wersji i identyfikatory strumieni: serial, gdy dostępny,
-w przeciwnym razie node ID w zakresie aktywnej sesji. Monitor procesów działa
-niezależnie od ograniczonej obserwacji okien; użytkownik może wskazać grę ręcznie.
+Wayland gives no universal, silent choice of any window and no global
+observation of focus. The portal may require the user to choose; the restore token is
+treated as sensitive and updated according to the portal version. We support
+runtime negotiation of versions and stream identifiers: the serial when available,
+otherwise the node ID within the active session. The process monitor works
+independently of the limited observation of windows; the user can select the game by hand.
 
-Detektor scala drzewo procesów, metadane wykonywalnego pliku, informacje Steam,
-Wine prefix i Proton. Launcher nie jest automatycznie grą. Tożsamość to PID + czas
-startu, bo PID może zostać użyty ponownie. DirectX pod Proton może oznaczać DXVK
-lub VKD3D/Vulkan na hoście. GraphicsApi jest wskazówką z poziomem Unknown,
-a nie dowodem działania gry. Iniekcja DLL, hooki i interakcja z anti-cheat nie
-wchodzą w zakres pierwszej wersji. Skanowanie ma działać z normalnymi uprawnieniami.
+The detector combines the process tree, the metadata of the executable file, Steam information,
+the Wine prefix and Proton. A launcher is not automatically a game. The identity is PID + start
+time, because a PID can be reused. DirectX under Proton may mean DXVK
+or VKD3D/Vulkan on the host. GraphicsApi is a hint with an Unknown level,
+not proof that a game is running. DLL injection, hooks and interaction with anti-cheat are
+out of scope for the first version. Scanning must work with normal permissions.
 
-**Po czym poznajemy grę.** Pierwsza pasująca odpowiedź wygrywa:
+**How a game is recognized.** The first matching answer wins:
 
-1. Ustawienia: `ignored` nigdy, `extra_games` zawsze. Porównujemy samą nazwę pliku, więc dwa różne programy `game.exe` mają wspólną odpowiedź.
-2. Lista znanych plików (`catalog.rs`), a po niej lista programów, które grą nie są: przeglądarki, odtwarzacze, edytory, launchery, komunikatory, narzędzia.
-3. Dane sklepu na dysku (`stores.rs`), razem z prawdziwą nazwą: Steam (`appmanifest_*.acf`; typ „narzędzie” z pamięci podręcznej Steama odpada), Epic (`.item`),
-   GOG (rejestr, `goggame-*.info`), Xbox (`MicrosoftGame.config`), EA (`installerdata.xml`), Riot, Ubisoft i Battle.net (rejestr), a na Linuksie zmienne Heroic i Lutris.
-   Uszkodzony plik jest pomijany i zostaje nazwa folderu biblioteki.
-4. Zachowanie (`traces.rs`), tylko dla programów z oknem:
+1. Settings: `ignored` never, `extra_games` always. Only the file name is compared, so two different programs called `game.exe` share an answer.
+2. The list of known files (`catalog.rs`), followed by the list of programs that are not games: browsers, players, editors, launchers, messengers, tools.
+3. Store data on the disk (`stores.rs`), together with the real name: Steam (`appmanifest_*.acf`; the "tool" type from Steam's cache is excluded), Epic (`.item`),
+   GOG (registry, `goggame-*.info`), Xbox (`MicrosoftGame.config`), EA (`installerdata.xml`), Riot, Ubisoft and Battle.net (registry), and on Linux the variables of Heroic and Lutris.
+   A damaged file is skipped and the name of the library folder remains.
+4. Behavior (`traces.rs`), only for programs with a window:
 
-| Ślad | Cały monitor | Karta graficzna (3D) | Wynik |
+| Trace | Whole monitor | Graphics card (3D) | Result |
 | --- | --- | --- | --- |
-| pliki silnika obok programu (Unity, Unreal, Godot i inne) | tak | – | gra |
-| pliki silnika obok programu | nie | ≥ 2% | gra |
-| wpis Windows (`GameConfigStore`) | tak | – | gra |
-| wpis Windows | nie | ≥ 10% przez 3 odczyty | pytanie |
-| brak | tak | ≥ 10% przez 3 odczyty, bez dekodowania wideo | pytanie |
-| pliki Chromium, CEF lub Gecko | dowolnie | dowolnie | nic |
+| engine files next to the program (Unity, Unreal, Godot and others) | yes | – | game |
+| engine files next to the program | no | ≥ 2% | game |
+| Windows entry (`GameConfigStore`) | yes | – | game |
+| Windows entry | no | ≥ 10% for 3 readings | question |
+| none | yes | ≥ 10% for 3 readings, without video decoding | question |
+| Chromium, CEF or Gecko files | any | any | nothing |
 
-`GameConfigStore` myli się na pojedynczych narzędziach, dlatego sam nie wystarcza. Film 4K60 na całym ekranie zajmował ok. 3% karty (RTX 4070), stąd próg 10%.
-Lekka gra bez śladów silnika może go nie przekroczyć; wtedy zostaje „Dodaj z uruchomionych”.
-Kartę czytamy tylko dla kandydatów: liczniki „GPU Engine” na Windows, `/proc/<pid>/fdinfo` na Linuksie. Sterownik NVIDIA na Linuksie nic tam nie podaje,
-więc liczą się pliki silnika i cały ekran.
+`GameConfigStore` is wrong about some tools, so it is not enough on its own. A 4K60 video in full screen used about 3% of the card (RTX 4070), hence the 10% threshold.
+A light game without engine traces may not exceed it; "Add a running program" remains for that case.
+The card is read only for candidates: the "GPU Engine" counters on Windows, `/proc/<pid>/fdinfo` on Linux. The NVIDIA driver on Linux reports nothing there,
+so engine files and full screen are what counts.
 
-Na Windows procesy otwieramy wyłącznie z `PROCESS_QUERY_LIMITED_INFORMATION`, bez czytania pamięci, modułów i hooków. Dlatego nie używamy tam `sysinfo`,
-które prosi o `PROCESS_VM_READ`. Skan bierze same numery procesów, a szczegóły tylko nowych.
+On Windows, processes are opened only with `PROCESS_QUERY_LIMITED_INFORMATION`, without reading memory or modules and without hooks. This is why `sysinfo`,
+which asks for `PROCESS_VM_READ`, is not used there. A scan takes only process numbers, and details only of new ones.
 
-Gra ze sklepu liczy się na Windows dopiero, gdy ma okno. Procesy o tej samej nazwie gry to jedna gra; gdy launcher się zamknie, zastępuje go proces z oknem.
-Z kilku gier nagrywana jest ta na wierzchu, a długie nagranie zostaje przy swojej. Pod Waylandem poza KDE cudzych okien nie widać: pliki silnika i załadowana biblioteka
-graficzna dają grę, a o nieznane programy nie pytamy.
+On Windows a game from a store counts only once it has a window. Processes with the same game name are one game; when the launcher closes, the process with a window replaces it.
+Of several games the one in front is recorded, and a long recording stays with its own. On Wayland outside KDE, windows of other programs are not visible: engine files and a loaded graphics
+library make a game, and there are no questions about unknown programs.
 
-Niepewny program wysyła `GameEvent::Unsure`. Silnik go nie nagrywa i raz ogłasza `GameUnsure`; pytanie trafia do `detection.unsure`,
-a odpowiedź do `extra_games` albo `ignored`. Powód rozpoznania (`Evidence`) idzie z grą aż do interfejsu.
+An uncertain program sends `GameEvent::Unsure`. The engine does not record it and announces `GameUnsure` once; the question goes to `detection.unsure`,
+and the answer to `extra_games` or `ignored`. The reason for the recognition (`Evidence`) travels with the game up to the interface.
 
-PipeWire node może nie mieć wiarygodnego PID. W takim przypadku nie zgadujemy
-źródła audio i nie przełączamy się po cichu na nagranie całego systemu.
-Na Linuksie `GameAudioCapturer` łączy swój strumień z wyjściami gry. Klient PipeWire ma numer procesu sprawdzony przez serwer,
-klient PulseAudio tylko podaje swój, więc numer porównujemy z `/proc` (także `NSpid` w kontenerach) i z nazwą programu.
-Do gry należą jej potomkowie oraz programy z tym samym folderem Proton/Wine. Gdy pasuje też ktoś obcy, strumień nie jest nagrywany.
-Po 15 s bez dopasowania status dostaje `audio_problem`. Dźwięku całego systemu aplikacja wtedy nie bierze.
+A PipeWire node may not have a reliable PID. In that case we do not guess
+the audio source and do not silently switch to recording the whole system.
+On Linux `GameAudioCapturer` connects its stream to the outputs of the game. A PipeWire client has a process number verified by the server,
+while a PulseAudio client only states its own, so the number is compared with `/proc` (also `NSpid` in containers) and with the program name.
+The descendants of the game and programs with the same Proton/Wine folder belong to it. When something foreign matches too, the stream is not recorded.
+After 15 s without a match the status gets `audio_problem`. The application does not take the sound of the whole system then.
 
-PulseAudio może wymagać routingu do osobnego sinka; nie daje zawsze równoważnej
-izolacji per-process. Gra, rozmowa, mikrofon i miks mają osobne `TrackId`.
+PulseAudio may require routing to a separate sink; it does not always give equivalent
+per-process isolation. The game, voice chat, microphone and mix have separate `TrackId` values.
 
-**Rozmowa.** Programy z `audio.voice_programs` mają własną ścieżkę (`AudioSource::Programs`), a „Cały system” je pomija
-(`AudioSource::SystemWithout`). Role ścieżek zapisuje i czyta `Sound` z `core/src/media.rs`: tytuły „Gra”, „Rozmowa”, „Mikrofon”
-w MP4 i MKV; pliki bez tych nazw mają role według kolejności.
+**Voice chat.** Programs from `audio.voice_programs` have their own track (`AudioSource::Programs`), and "Whole system" leaves them out
+(`AudioSource::SystemWithout`). `Sound` from `core/src/media.rs` writes and reads the track roles: the titles `Gra` (game), `Rozmowa` (voice chat) and `Mikrofon` (microphone)
+in MP4 and MKV; files without these names have roles by order.
 
-- Windows: process loopback bierze jedno drzewo procesów na strumień i albo je nagrywa, albo pomija. Rozmowa to jeden strumień na program,
-  zsumowane w `windows/voice.rs`. Pominąć da się tylko jeden program naraz; gdy grają dwa, drugi zostaje w ścieżce gry, a `audio_problem` go wymienia.
-  Listę programów czyta jeden wątek dla obu ścieżek, co 0,4 s. Zmiana pomijanego programu to przejęcie przez nowy strumień bez luki.
-- Tryb pomijania słyszy wszystkie urządzenia wyjściowe. Mikser, który odtwarza dźwięk drugi raz (Sonar, VoiceMeeter), może przez to dać echo
-  albo wpuścić rozmowę do ścieżki gry. Wtedy pomaga ustawienie „Razem z grą”.
-- Linux: `GameAudioCapturer` ma osobny strumień PipeWire dla każdej ścieżki i łączy go z wyjściami właściwych programów; tu można pominąć ich dowolnie wiele.
-  Wyjścia filtrów i pętli (`node.link-group`) nie trafiają do ścieżki gry, bo powtarzają cudzy dźwięk. Bez PipeWire rozmowa zostaje w dźwięku systemu.
-- Gdy rozdzielić się nie da, silnik zgłasza `NO_VOICE_TRACK`. Klip bez rozmowy nie dostaje jej pustej ścieżki; długie nagranie ją ma, bo nie wiadomo z góry,
-  czy ktoś się odezwie, a edytor ukrywa pasek, na którym jest sama cisza.
+- Windows: process loopback takes one process tree per stream and either records it or leaves it out. Voice chat is one stream per program,
+  summed in `windows/voice.rs`. Only one program can be left out at a time; when two are playing, the second stays in the game track, and `audio_problem` names it.
+  One thread reads the list of programs for both tracks, every 0.4 s. When the program to leave out changes, a new stream takes over without a gap.
+- The leave-out mode hears all output devices. A mixer that plays the sound a second time (Sonar, VoiceMeeter) can therefore cause an echo
+  or let voice chat into the game track. The "With the game" setting helps then.
+- Linux: `GameAudioCapturer` has a separate PipeWire stream for every track and connects it to the outputs of the right programs; any number of them can be left out here.
+  Outputs of filters and loops (`node.link-group`) do not go to the game track, because they repeat the sound of others. Without PipeWire, voice chat stays in the system sound.
+- When separation is not possible, the engine reports `NO_VOICE_TRACK`. A clip without voice chat does not get an empty track for it; a long recording has one, because it is not known in advance
+  whether someone will speak, and the editor hides a strip that contains only silence.
 
-**Każdy program osobno.** Domyślne przy „Cały system”, Windows od 10 2004 (build 19041): jedno źródło `AudioSource::EveryProgram`
-zastępuje wtedy ścieżki gry i rozmowy. „Tylko gra”, „Wyłączony” i rozmowa „Razem z grą” działają jak wyżej. Decyzje (`platform/src/programs.rs`)
-nie wywołują systemu, więc testy sprawdzają je na zmyślonych programach; `windows/programs.rs` tylko czyta sesje i procesy i otwiera strumienie.
+**Every program separately.** The default for "Whole system", Windows from 10 2004 (build 19041): one source, `AudioSource::EveryProgram`,
+then replaces the game and voice chat tracks. "Game only", "Off" and voice chat "With the game" work as above. The decisions (`platform/src/programs.rs`)
+do not call the system, so tests check them on made-up programs; `windows/programs.rs` only reads sessions and processes and opens streams.
 
-- Kto gra: sesje audio co 0,2 s, lista procesów co 1 s albo od razu, gdy pojawi się nieznany numer. Proces to PID i czas startu, a rodzic młodszy od dziecka się nie liczy.
-- `trees` wybiera drzewa, z których żadne nie zawiera innego, a każdy grający proces jest w dokładnie jednym. Przeglądarka otwarta z Discorda ma własne drzewo,
-  dopóki Discord milczy. Gdy grają oba, Windows daje tylko ich sumę: idzie na jedną ścieżkę, a `audio_problem` wymienia te programy.
-- Gra, rozmowa, muzyka i przeglądarki dostają strumień, zanim zagrają. Inny program może stracić początek pierwszego dźwięku, do około 0,2 s.
-- 12 ścieżek: 11 własnych i jedna wspólna („Inne”) dla reszty i dla programów z wyborem „Razem”. Ścieżka należy do programu do końca sesji,
-  więc po restarcie wraca na swoją. Dźwięków systemu (proces 0) nie ma na żadnej ścieżce.
-- Wszystkie ścieżki idą jednym pakietem o 24 kanałach (`TrackId::PROGRAMS`) do jednego procesu FFmpeg, który koduje 12 strumieni AAC.
-  Nowy program nie zmienia więc kodera ani bufora. Mikrofon ma swój koder, jak dotąd. 60 s dźwięku na 12 ścieżkach to 7,8 s pracy procesora.
-- Zapis pomija ścieżki, na których przez cały plik była cisza, także mikrofon. Długie nagranie robi to na końcu.
-- Kim jest ścieżka, mówi jej tytuł w pliku: `Muzyka: Spotify [Spotify.exe]`. Przechodzi przez edycję, kopię i import; ta sama lista jest w metadanych klipu (`slots`).
-  Nazwy programów nie trafiają do logów ani raportu.
-- Gdy rozdzielić się nie da (starszy Windows, Linux bez PipeWire), zostaje podział na grę i rozmowę, a ustawienia to mówią.
+- What is playing: audio sessions every 0.2 s, the process list every 1 s or at once when an unknown number appears. A process is a PID and a start time, and a parent younger than its child does not count.
+- `trees` selects trees none of which contains another, with every playing process in exactly one. A browser opened from Discord has its own tree
+  as long as Discord is silent. When both are playing, Windows gives only their sum: it goes to one track, and `audio_problem` names these programs.
+- The game, voice chat, music and browsers get a stream before they play. Another program may lose the beginning of its first sound, up to about 0.2 s.
+- 12 tracks: 11 individual ones and one shared (titled `Inne`, other) for the rest and for programs set to "Together". A track belongs to a program until the end of the session,
+  so after a restart the program returns to its own. System sounds (process 0) are not on any track.
+- All tracks go in one packet with 24 channels (`TrackId::PROGRAMS`) to one FFmpeg process, which encodes 12 AAC streams.
+  A new program therefore does not change the encoder or the buffer. The microphone keeps its own encoder. 60 s of sound on 12 tracks takes 7.8 s of processor time.
+- A save leaves out tracks that were silent for the whole file, including the microphone. A long recording does this at the end.
+- The title of a track in the file says what it is: `Muzyka: Spotify [Spotify.exe]` (`Muzyka` is music). It survives editing, copying and import; the same list is in the clip metadata (`slots`).
+  Program names do not go to the logs or the report.
+- When separation is not possible (older Windows, Linux without PipeWire), the split into game and voice chat remains, and the settings say so.
 
-**Ikony programów.** `platform/src/icons.rs` bierze ikonę z pliku exe na osobnym wątku i zapisuje PNG do 128 px w `.medalcraft/icons` w bibliotece.
-Klip pokazuje ją także po odinstalowaniu programu. Bez ikony jest symbol rodzaju: nuta, przeglądarka, rozmowa. Nic nie jest pobierane z sieci.
+**Program icons.** `platform/src/icons.rs` takes the icon from the exe file on a separate thread and saves a PNG of up to 128 px in `.medalcraft/icons` in the library.
+A clip shows it even after the program is uninstalled. Without an icon there is a symbol of the kind: a note, a browser, a conversation. Nothing is downloaded from the network.
 
-**Ikony gier.** Kluczem jest nazwa gry (`game_icon_key`), bo tak samo gra nazywa się w klipach i folderach: inna ścieżka albo wersja exe niczego nie zmienia, a dwie gry z takim samym plikiem mają dwie ikony.
-Silnik zapisuje ikonę przy wykryciu gry (`IconStore::keep_game`). Kolejność: ikona ze sklepu (Steam, Xbox, GOG, Epic, Riot, Battle.net), plik exe gry, małe 32 px z pamięci Steam. Pierwsza o boku 48 px lub większa zostaje na zawsze, mniejsza ustępuje lepszej.
-Java, Electron, Python, DOSBox i inne programy, które tylko uruchamiają gry (`is_runtime`), nie dają swojej ikony. Minecraft bierze blok trawy z plików gry albo z launchera.
-Gry ze starszych klipów są szukane raz, po pierwszym odczycie biblioteki; `icons/games.json` pamięta, czego już szukano (same skróty nazw), i które programy to które gry (nazwa pliku i gry, bez ścieżek).
+**Game icons.** The key is the name of the game (`game_icon_key`), because this is how the game is called in clips and folders: a different path or exe version changes nothing, and two games with the same file name have two icons.
+The engine saves the icon when it detects a game (`IconStore::keep_game`). The order: the store's icon (Steam, Xbox, GOG, Epic, Riot, Battle.net), the game's exe file, the small 32 px one from Steam's cache. The first with a side of 48 px or more stays for good; a smaller one gives way to a better one.
+Java, Electron, Python, DOSBox and other programs that only run games (`is_runtime`) do not give their icon. Minecraft takes the grass block from the game files or the launcher.
+Games from older clips are looked up once, after the first read of the library; `icons/games.json` remembers what was already looked up (only hashes of names) and which programs are which games (file name and game name, without paths).
 
-`platform/src/pictures.rs` czyta ICO, PNG, JPG i ikony z plików PE jako obce dane: limity rozmiaru, wymiarów i pamięci, a zły plik to brak ikony. Działa tak samo w Linuksie, więc gry z Wine i Protona też mają ikony.
-Okno pyta o ikonę przez `Games.look` (`gui/games.rs`, element `GameMark`). Pliki czyta osobny wątek, a obraz w rozmiarze dokładnie co do piksela jest jeden dla wszystkich kart. Bez ikony jest kafelek z pierwszą literą i stałym kolorem; prawie czarne ikony dostają jasne tło.
+`platform/src/pictures.rs` reads ICO, PNG, JPG and icons from PE files as untrusted data: there are limits on size, dimensions and memory, and a bad file means no icon. It works the same on Linux, so games under Wine and Proton have icons too.
+The window asks for an icon through `Games.look` (`gui/games.rs`, the `GameMark` element). A separate thread reads the files, and one pixel-exact picture is shared by all cards. Without an icon there is a tile with the first letter and a fixed color; almost black icons get a light background.
 
-**Edycja dźwięku.** `part_gain` w `core/src/edit.rs` liczy głośność fragmentów z przejściem 20 ms. Podgląd (`gui/player.rs`, `limiter.rs`) i zapis
-(`capture/src/edit.rs`) stosują ten sam wzór i ogranicznik; test `the_preview_sounds_like_the_finished_file` porównuje wynik.
-Microsoft obiecuje process loopback od build 20348, ale Windows 10 od 2004 (19041) z aktualizacjami też go ma. Tam `wasapi.rs` raz
-otwiera na chwilę oba rodzaje strumieni i dopiero wynik mówi, czy dźwięk programów da się rozdzielić; nieudaną próbę powtarza po 30 s.
-Na starszych Windows jawnie zwracamy Unsupported dla process loopback;
-nie obiecujemy wsparcia wszystkich wydań Windows 10.
+**Audio editing.** `part_gain` in `core/src/edit.rs` calculates the volume of parts with a 20 ms transition. The preview (`gui/player.rs`, `limiter.rs`) and the export
+(`capture/src/edit.rs`) use the same formula and limiter; the test `the_preview_sounds_like_the_finished_file` compares the result.
+Microsoft promises process loopback from build 20348, but Windows 10 from 2004 (19041) with updates has it too. There `wasapi.rs`
+briefly opens both kinds of streams once, and only the result says whether the sound of programs can be separated; a failed trial is repeated after 30 s.
+On older Windows we explicitly return Unsupported for process loopback;
+we do not promise support for all releases of Windows 10.
 
-EncoderCapabilities trzeba ustalać po otwarciu urządzenia: samo istnienie nazwy
-NVENC/VAAPI/AMF/QSV w FFmpeg nie dowodzi dostępności sterownika. Probe obejmuje
-kodek, format, rozdzielczość, import GPU i obsługę wielu sesji. Software fallback
-wymaga jawnego wyboru konfiguracji. Obsługa AMF na Linuksie wymaga osobnej walidacji;
-nie zakładamy jej dostępności. AV1 też podlega sprawdzeniu generacji GPU.
+EncoderCapabilities must be determined after opening the device: the mere presence of the name
+NVENC/VAAPI/AMF/QSV in FFmpeg does not prove that the driver is available. The probe covers
+the codec, format, resolution, GPU import and support for multiple sessions. A software fallback
+requires an explicit choice in the configuration. AMF on Linux needs separate validation;
+we do not assume that it is available. AV1 also depends on a check of the GPU generation.
 
-**AV1.** FFmpeg zapisuje AV1 w MPEG-TS jako dane bez nazwy (typ 0x06) i nie umie ich stamtąd odczytać. Od kodera do nas to wystarcza:
-nasz demuxer bierze całe obrazy z czasami, a klatkę kluczową i nagłówek sekwencji rozpoznaje `av1.rs` z samych OBU, nie z flagi w TS.
-W drugą stronę, do zapisu klipu i długiego nagrania, AV1 idzie jako Matroska (`mkv.rs`, wybór w `pipe.rs`); H.264 i HEVC dalej jako TS.
-Drugi obraz jest zawsze w H.264, a edytor po zmianie obrazu też zapisuje H.264. Koder programowy to libaom w Windows (dołączany FFmpeg nie ma SVT-AV1) i SVT-AV1 w Linuksie.
-Gdy wybrano AV1, a nic dozwolonego tu go nie koduje, `select_recording` przechodzi na H.264 i silnik mówi o tym raz (`NO_AV1`).
-Próba kodera AV1 używa tych samych opcji co nagrywanie. Gdy mimo niej nagrywanie nie rusza drugi raz z rzędu, silnik próbuje od razu H.264 z tym samym źródłem.
-Jeśli to działa, winny jest koder: H.264 zostaje do zmiany kodeka lub kodera albo do ponownego uruchomienia. Jeśli nie, winne jest źródło i AV1 zostaje.
+**AV1.** FFmpeg writes AV1 to MPEG-TS as unnamed data (type 0x06) and cannot read it back from there. From the encoder to us this is enough:
+our demuxer takes whole pictures with times, and `av1.rs` recognizes the keyframe and the sequence header from the OBUs themselves, not from the flag in TS.
+In the other direction, for saving a clip and a long recording, AV1 goes as Matroska (`mkv.rs`, chosen in `pipe.rs`); H.264 and HEVC still go as TS.
+The second picture is always H.264, and the editor also writes H.264 after the picture changes. The software encoder is libaom on Windows (the bundled FFmpeg has no SVT-AV1) and SVT-AV1 on Linux.
+When AV1 is selected and nothing allowed here can encode it, `select_recording` switches to H.264 and the engine says so once (`NO_AV1`).
+The trial of an AV1 encoder uses the same options as recording. When recording still fails to start for the second time in a row, the engine immediately tries H.264 with the same source.
+If that works, the encoder is to blame: H.264 stays until the codec or encoder is changed or the program restarts. If not, the source is to blame and AV1 stays.
 
-## Chmura i trwałość
+## Cloud and durability
 
-Konta społeczności mają osobny port `Community` (`crates/core/src/community.rs`) i adapter `crates/cloud/src/appwrite.rs`. Silnik nagrywania o nich nie wie:
-odpowiedzi trafiają tylko do ustawień (`gui/account.rs`) i widoku znajomych (`gui/friends.rs`). Bez adresu serwera port nie powstaje, a bez sesji aplikacja
-łączy się dopiero po kliknięciu logowania. Sesja jest w magazynie systemowym pod skrótem pary adres + projekt, a klient HTTP nie podąża za przekierowaniami,
-więc nie trafi do innego serwera. Kod serwera jest w `server/`, opis w [server.md](server.md).
+Community accounts have a separate port, `Community` (`crates/core/src/community.rs`), and the adapter `crates/cloud/src/appwrite.rs`. The recording engine knows nothing about them:
+responses go only to the settings (`gui/account.rs`) and the friends view (`gui/friends.rs`). Without a server address the port is not created, and without a session the application
+connects only after you click sign in. The session is in the system store under a hash of the address + project pair, and the HTTP client does not follow redirects,
+so it cannot reach another server. The server code is in `server/`, described in [server.md](server.md).
 
-Bez otwarcia tych widoków łączy się tylko status (`gui/presence.rs`), i to po włączeniu przez użytkownika. Jedno zadanie w tle wysyła po kolei: sygnał co 10 minut
-albo po zmianie gry (najwyżej raz na minutę) i usunięcie statusu przy wyłączeniu, schowaniu okna bez gry, wylogowaniu i końcu programu. Na to ostatnie program
-czeka najwyżej 4 sekundy. Nieudanego sygnału nie ponawia przed następnym terminem.
+Without opening these views only the status (`gui/presence.rs`) connects, and only after the user turns it on. One background task sends in turn: a signal every 10 minutes
+or after the game changes (at most once a minute), and the removal of the status when it is turned off, when the window is hidden without a game, on sign-out and when the program ends. The program
+waits at most 4 seconds for the last one. It does not repeat a failed signal before the next scheduled time.
 
-CloudUploader jest portem dostawcy; kolejka i harmonogram są niezależne od Google.
-OAuth: aplikacja typu Desktop, systemowa przeglądarka, losowy state, PKCE S256,
-jednorazowy listener 127.0.0.1 z losowym portem, timeout i anulowanie. Nie umieszczamy
-client secret w aplikacji; tokeny i URL sesji uploadu trafiają do keyring.
-Usługę otwiera silnik w tle przez UploadSinkFactory: przy starcie i po zmianie ustawień
-chmury, więc zablokowany keyring nie opóźnia nagrywania. Secret Service może być niedostępny/zablokowany — zwracamy błąd, bez zapisu tokenu
-jawnym tekstem. CredentialRef/UploadSession.id to wyłącznie referencje.
+CloudUploader is the provider port; the queue and scheduler are independent of Google.
+OAuth: a Desktop application, the system browser, a random state, PKCE S256,
+a one-time listener on 127.0.0.1 with a random port, a timeout and cancellation. We do not put
+the client secret in the application; tokens and upload session URLs go to the keyring.
+The engine opens the service in the background through UploadSinkFactory: at startup and after the cloud
+settings change, so a locked keyring does not delay recording. Secret Service may be unavailable or locked; we then return an error, without saving the token
+in plain text. CredentialRef/UploadSession.id are only references.
 
-Minimalny zakres to drive.file. Upload resumable: chunk 8 MiB, wielokrotność 256 KiB,
-wyjątek dla ostatniego chunka. Po HTTP 308 potwierdzony offset pochodzi z Range,
-a po niejednoznacznym błędzie od query_status; nie z liczby wysłanych bajtów.
-Postęp oznacza potwierdzone bajty, callback jest szybki i wywoływany poza capture.
+The minimum scope is drive.file. Resumable upload: 8 MiB chunks, a multiple of 256 KiB,
+except for the last chunk. After HTTP 308 the confirmed offset comes from Range,
+and after an ambiguous error from query_status, not from the number of bytes sent.
+Progress means confirmed bytes; the callback is fast and called outside capture.
 
-SQLite WAL utrwala job i checkpoint; migracje wersjonuje user_version.
-Claim jest transakcją z lease, odnawianym w trakcie wysyłki; po awarii lease wygasa.
-Retry dla błędów sieci, 429/5xx i 403 z powodem *RateLimitExceeded z jitterem i limitem
-prób; brak sieci i `Retry-After` nie zużywają limitu, a przerwa trwa co najmniej tyle, ile każe serwer.
-Dwa chunki bez postępu przerywają próbę.
-401 odświeża token jednokrotnie, 404 wygasłej sesji rozpoczyna nową sesję.
-Zadania wysyła jeden worker; max_parallel_uploads jest zarezerwowane. Plik na Drive ma prywatną
-właściwość `medalcraftJob` z id zadania; zanim ponowna próba zacznie od nowa, szuka po niej gotowego pliku.
-Klip jest niezmienny od enqueue; worker sprawdza rozmiar pliku przed wysłaniem,
-a zmiana nazwy klipu z aktywnym uploadem jest odrzucana.
-Anulowanie i usuwanie lokalnych danych są osobnymi działaniami. Chmura domyślnie
-wyłączona, brak automatycznego publicznego udostępniania plików.
+SQLite WAL makes the job and checkpoint durable; user_version versions the migrations.
+A claim is a transaction with a lease, renewed during the upload; after a crash the lease expires.
+Network errors, 429/5xx and 403 with the reason *RateLimitExceeded are retried with jitter and a limit
+of attempts; no network and `Retry-After` do not use up the limit, and the pause lasts at least as long as the server says.
+Two chunks without progress end the attempt.
+401 refreshes the token once, and 404 of an expired session starts a new session.
+One worker sends the jobs; max_parallel_uploads is reserved. A file on Drive has the private
+property `medalcraftJob` with the job id; before a retry starts from zero, it uses it to look for a finished file.
+A clip is immutable from enqueue on; the worker checks the file size before sending,
+and renaming a clip with an active upload is refused.
+Cancelling and deleting local data are separate actions. The cloud is off
+by default, and files are never shared publicly on their own.
 
-## Interfejs i edycja klipów
+## Interface and clip editing
 
-GUI działa w wątku głównym, a engine w Tokio; łączą je komendy i zdarzenia. Odtwarzacz
-i miniatury dekoduje proces FFmpeg: klatki trafiają potokiem do `slint::Image`, dźwięk przez cpal.
-Edycja jest zapisem parametrów obok klipu i nie zmienia oryginału. Gotowy plik powstaje
-w kolejce zadań engine przy kopiowaniu, wysyłaniu albo zapisie nowego klipu; wynik leży
-w `.medalcraft/renders` w folderze klipów. Zmiana w edytorze, po której sekundę nic się nie dzieje, zapisuje się jako szkic,
-więc przeżywa też nagły koniec programu.
+The GUI runs on the main thread and the engine in Tokio; commands and events connect them. An FFmpeg process
+decodes the player and thumbnails: frames go through a pipe to `slint::Image`, sound through cpal.
+An edit is a record of parameters next to the clip and does not change the original. The finished file is made
+in the engine's job queue when copying, uploading or saving a new clip; the result is stored
+in `.medalcraft/renders` in the clips folder. A change in the editor followed by a second without any activity is saved as a draft,
+so it also survives a sudden end of the program.
 
-Znaczniki długiego nagrania to milisekundy od początku pliku w metadanych (`marks`; brak pola oznacza brak znaczników). W trakcie nagrania trafiają też
-do notatki obok pliku roboczego, więc przeżywają awarię. Gdy nagranie dzieli się na pliki, znacznik należy do tego, który wtedy powstawał.
+Markers of a long recording are milliseconds from the start of the file in the metadata (`marks`; no field means no markers). During recording they also go
+to a note next to the working file, so they survive a crash. When a recording is split into files, a marker belongs to the one that was being written at that moment.
 
-Klatka z klipu (`ClipEditor::frame`) przechodzi przez te same filtry co podgląd, ale w pełnym rozmiarze, i trafia do biblioteki jak zrzut ekranu.
+A frame from a clip (`ClipEditor::frame`) goes through the same filters as the preview, but in full size, and lands in the library like a screenshot.
 
-Klip z dwoma obrazami otwiera się po identyfikatorze pliku, nie karty: `Gui::clip` znajduje plik, `Gui::card` cały klip. O tym, co kopiuje przycisk, decyduje `gui/pair.rs`.
-Wycinek monitora rysuje się w osobnym oknie na zdjęciu tego monitora (`gui/region.rs`), w jego pikselach, więc skala Windows nie ma znaczenia. Zdjęcia monitorów w ustawieniach są tylko w pamięci i znikają po wyjściu z nich;
-przy `test-pattern` zastępuje je wzorzec.
+A clip with two pictures is opened by the identifier of the file, not the card: `Gui::clip` finds the file, `Gui::card` the whole clip. `gui/pair.rs` decides what the button copies.
+A monitor region is drawn in a separate window on a picture of that monitor (`gui/region.rs`), in its pixels, so Windows scaling does not matter. Pictures of monitors in the settings are only in memory and disappear when you leave the settings;
+with `test-pattern` a pattern replaces them.
 
-GIF (`capture/src/edit/gif.rs`) ma własną paletę kolorów. Jego rozmiaru nie da się przewidzieć, więc program go mierzy i w razie potrzeby zmniejsza najpierw
-liczbę klatek, potem obraz. Poniżej 192×108 plik nie powstaje.
+A GIF (`capture/src/edit/gif.rs`) has its own color palette. Its size cannot be predicted, so the program measures it and, if needed, first reduces
+the frame rate and then the picture. Below 192×108 no file is made.
 
-Prędkość (`ClipEdit::speed`) zmienia `setpts` i `atempo` na końcu łańcucha filtrów. Wszystkie inne czasy w edycji są czasami oryginału; długość gotowego pliku
-podaje `output_ms`. Podgląd używa tych samych filtrów.
+Speed (`ClipEdit::speed`) is changed by `setpts` and `atempo` at the end of the filter chain. All other times in an edit are times of the original; `output_ms`
+gives the length of the finished file. The preview uses the same filters.
 
-Plik z limitem rozmiaru robi `capture/src/edit/fit.rs`: z długości wychodzi bitrate, z bitrate’u rozmiar obrazu i liczba klatek. x264 koduje w dwóch
-przebiegach, a za duży wynik powstaje jeszcze raz z mniejszym bitrate’em. MB to milion bajtów, bo część serwisów tak liczy. Poniżej 640×360 plik nie powstaje.
-Film z dwóch obrazów liczy się tak samo. Klip bez edycji, który mieści się w limicie, jest kopiowany bez ponownego kodowania obrazu. O rozmiar pyta i zapamiętuje go `gui/fit.rs`.
+`capture/src/edit/fit.rs` makes a file with a size limit: the length gives the bitrate, and the bitrate gives the picture size and frame rate. x264 encodes in two
+passes, and a result that is too large is made again with a lower bitrate. A MB is a million bytes, because some services count this way. Below 640×360 no file is made.
+A video of two pictures is counted in the same way. A clip without edits that fits the limit is copied without encoding the picture again. `gui/fit.rs` asks for the size and remembers it.
 
-**Zmniejszanie nowych klipów** (`engine/src/shrink.rs`, `capture/src/edit/shrink.rs`). Dotyczy klipów zapisanych z bufora, także obu plików pary. Nie dotyczy długich nagrań (zwykle są za długie na taki rozmiar
-i służą do dalszej pracy), zrzutów, importów i klipów z edytora, dla których rozmiar wybiera się w oknie.
+**Shrinking new clips** (`engine/src/shrink.rs`, `capture/src/edit/shrink.rs`). This applies to clips saved from the buffer, including both files of a pair. It does not apply to long recordings (they are usually too long for such a size
+and meant for further work), screenshots, imports and clips from the editor, for which the size is chosen in the window.
 
-- Zapisany klip dostaje w metadanych `shrink: true`, więc lista oczekujących przeżywa restart. Liczy się rozmiar z ustawień w chwili pracy; wyłączenie opcji usuwa klipy z listy.
-- Jeden plik naraz, od najstarszego, FFmpeg z priorytetem Idle i kodowaniem na procesorze. Praca nie zaczyna się podczas gry, długiego nagrania i innego kodowania ani przy pełnym dysku. Start gry ją przerywa, a potem zaczyna się od nowa.
-- Nowy plik powstaje w `.medalcraft/smaller`, na tym samym dysku. Program dekoduje go całego i porównuje długość, liczbę i rodzaj ścieżek oraz rozmiar z limitem.
-- `ClipLibrary::replace` podmienia plik jedną zmianą nazwy i tylko wtedy, gdy klip ma tę samą datę i rozmiar co przed pracą, a nowy plik jest mniejszy. Nazwa, data, znaczniki, albumy i powiązanie pary zostają.
-- Klip otwarty w odtwarzaczu lub edytorze, ze szkicem, kopiowany albo wysyłany nie jest podmieniany; gotowy plik czeka. Kosz, zmiana nazwy i zapis edycji przerywają pracę. Klip z zapisaną edycją schodzi z listy, bo potrzebuje pełnej jakości.
-- Błąd zostawia oryginał. Praca jest powtarzana do 3 razy co 10 minut, potem klip schodzi z listy z komunikatem. Za długi klip schodzi od razu.
+- A saved clip gets `shrink: true` in the metadata, so the waiting list survives a restart. The size from the settings at the time of the work counts; turning the option off removes the clips from the list.
+- One file at a time, from the oldest, with FFmpeg at Idle priority and encoding on the processor. The work does not start during a game, a long recording or other encoding, or when the disk is full. Starting a game interrupts it, and it later starts from the beginning.
+- The new file is made in `.medalcraft/smaller`, on the same disk. The program decodes all of it and compares the length, the number and kind of tracks, and the size with the limit.
+- `ClipLibrary::replace` swaps the file with one rename, and only when the clip has the same date and size as before the work and the new file is smaller. The name, date, markers, albums and pair link stay.
+- A clip that is open in the player or editor, has a draft, or is being copied or uploaded is not swapped; the finished file waits. Trash, renaming and saving an edit interrupt the work. A clip with a saved edit leaves the list, because it needs full quality.
+- An error leaves the original. The work is repeated up to 3 times every 10 minutes, then the clip leaves the list with a message. A clip that is too long leaves at once.
 
-**Nadpisywanie oryginału z edytora** (`engine/src/overwrite.rs`, `capture/src/edit/remake.rs`, `capture/src/library/overwrite.rs`, `gui/overwrite.rs`).
+**Overwriting the original from the editor** (`engine/src/overwrite.rs`, `capture/src/edit/remake.rs`, `capture/src/library/overwrite.rs`, `gui/overwrite.rs`).
 
-- Nowa wersja powstaje w `.medalcraft/smaller`, na tym samym dysku, z osobnymi ścieżkami dźwięku. Program dekoduje ją całą i porównuje długość i liczbę ścieżek. Do tej chwili oryginał jest nietknięty, więc błąd, brak miejsca, „Anuluj” i zamknięcie programu niczego nie zmieniają.
-- `ClipLibrary::overwrite` przenosi oryginał do kosza jedną zmianą nazwy, a potem stawia nowy plik na jego miejscu. Błąd w dowolnym kroku cofa wszystko, także pierwszy plik pary, gdy nie udał się drugi. Po zaniku zasilania między tymi krokami oryginał jest w koszu.
-- Windows odmawia zmiany nazwy pliku otwartego w odtwarzaczu; silnik próbuje przez 15 s, potem zgłasza błąd. Własny podgląd GUI zamyka przed poleceniem i nie otwiera klipu do końca pracy.
-- Nazwa, data, gra, ulubione, albumy i para zostają. Znaczniki przesuwają się razem z obrazem. Edycja, szkic, link i plik w chmurze są zapominane. Plik innego rodzaju niż MP4 dostaje nową nazwę i nowy identyfikator.
-- Zmiana początku lub prędkości jednego pliku pary przelicza `Pair::offset_ms` (`offset_after`). Gdy obrazy nie dałyby się już zestawić, praca nie zaczyna się.
-- Klip w trakcie wysyłania albo przygotowywania jest odrzucany.
+- The new version is made in `.medalcraft/smaller`, on the same disk, with separate audio tracks. The program decodes all of it and compares the length and the number of tracks. Until then the original is untouched, so an error, lack of space, "Cancel" and closing the program change nothing.
+- `ClipLibrary::overwrite` moves the original to the trash with one rename and then puts the new file in its place. An error in any step undoes everything, including the first file of a pair when the second one fails. After a power failure between these steps the original is in the trash.
+- Windows refuses to rename a file that is open in a player; the engine tries for 15 s and then reports an error. The GUI closes its own preview before the command and does not open the clip until the work ends.
+- The name, date, game, favorite, albums and pair stay. Markers move together with the picture. The edit, draft, link and file in the cloud are forgotten. A file of a type other than MP4 gets a new name and a new identifier.
+- Changing the start or speed of one file of a pair recalculates `Pair::offset_ms` (`offset_after`). When the pictures could no longer be matched, the work does not start.
+- A clip that is being uploaded or prepared is refused.
 
-Kosz to przeniesienie w obrębie folderu klipów. Klip w koszu ma własny klucz `<czas w ms>~<gra>~<plik>` z własnym opisem
-i miniaturą, bo jego dawną nazwę może w tym czasie dostać inny klip. Pliki `.json` są zapisywane przez plik tymczasowy.
-Uszkodzony zostaje obok jako `.bad`, a opis, którego nie da się odczytać z powodu błędu dysku, nigdy nie jest nadpisywany pustym.
+The trash is a move within the clips folder. A clip in the trash has its own key `<time in ms>~<game>~<file>` with its own description
+and thumbnail, because another clip may get its former name in the meantime. `.json` files are written through a temporary file.
+A damaged one stays next to it as `.bad`, and a description that cannot be read because of a disk error is never overwritten with an empty one.
 
-Polecenia do silnika nie mają limitu kolejki. Działanie na wielu klipach to jedno polecenie z listą: błąd jednego klipu nie
-zatrzymuje reszty, a biblioteka jest czytana ponownie raz. Zmiany z zewnątrz silnik zauważa w ciągu 20 s (`engine/src/library.rs`),
-czytając folder poza swoim zadaniem. Tak samo czyta go pierwszy raz, więc nagrywanie nie czeka na dużą bibliotekę. Gdy folder zniknie, zostaje ostatnia lista i jeden komunikat. Gdy brakuje go już przy starcie,
-GUI próbuje uruchomić silnik co 10 s.
-Odrzucony plik ustawień (nieznany klucz, zła wartość, błąd odczytu) wstrzymuje start: engine nie powstaje,
-więc nic się nie nagrywa i nie tworzy w folderze klipów. GUI pyta, co dalej, a CLI kończy się błędem.
-Tylko brak pliku oznacza ustawienia domyślne.
-Na jeden plik ustawień działa jedna aplikacja okienkowa; kolejne uruchomienie pokazuje okno pierwszej i się kończy.
-Zamknięte okno znika, a w zasobniku zostaje ikona. Schowane okno nie ma odtwarzacza ani tickera
-i nie odświeża widoków; ostatni status engine czeka na jego powrót. Bez zasobnika zamknięcie okna kończy program.
-Przy końcu pracy engine czeka na zapisywane klipy, nowe klipy z edytora i importy, najwyżej 5 minut. Bufor po nagrywaniu żyje jeszcze minutę, potem jest czyszczony.
-Link do pliku w Google Drive powstaje tylko na wyraźne polecenie „Prześlij i kopiuj link”.
+Commands to the engine have no queue limit. An action on many clips is one command with a list: an error of one clip does not
+stop the rest, and the library is read again once. The engine notices outside changes within 20 s (`engine/src/library.rs`),
+reading the folder outside its own task. The first read works the same way, so recording does not wait for a large library. When the folder disappears, the last list and one message remain. When it is already missing at startup,
+the GUI tries to start the engine every 10 s.
+A rejected settings file (unknown key, wrong value, read error) holds the start: the engine is not created,
+so nothing is recorded or created in the clips folder. The GUI asks what to do next, and the CLI ends with an error.
+Only a missing file means default settings.
+One windowed application runs per settings file; another start shows the window of the first one and exits.
+A closed window disappears and the icon stays in the tray. A hidden window has no player or ticker
+and does not refresh views; the last engine status waits for its return. Without a tray, closing the window ends the program.
+On exit the engine waits for clips being saved, new clips from the editor and imports, at most 5 minutes. After recording, the buffer lives for another minute and is then cleared.
+A link to a file in Google Drive is created only on the explicit command "Upload and copy link".
 
-**Wygląd.** Model jest w `core`: `look.rs` (skórka, zapisane skórki, motywy), `color.rs` (kontrast i kolory pochodne), `season.rs` (daty i warunki ruchu). Zła wartość w `[look]` daje tylko swój domyślny odpowiednik
-i komunikat; reszta pliku działa. Gdy nic nie zmieniono, sekcji `[look]` nie ma w pliku, a `gui/look.rs` niczego nie ustawia: domyślne wartości są wkompilowane w `theme.slint`, czego pilnuje test.
-W ustawieniach okno pokazuje szkic (`Gui::looks`), w innych widokach to, co zapisane. Jasny tryb systemu jest czytany co 2 s i tylko przy „Jak w systemie”. Font trafia do Slinta dopiero po wybraniu.
-Pliki skórek czyta `engine/src/skins.rs`. Raport ma wartości wyglądu bez nazw skórek i fontów z systemu.
+**Appearance.** The model is in `core`: `look.rs` (skin, saved skins, themes), `color.rs` (contrast and derived colors), `season.rs` (dates and conditions for motion). A wrong value in `[look]` gives only its own default
+and a message; the rest of the file works. When nothing was changed, there is no `[look]` section in the file and `gui/look.rs` sets nothing: the defaults are compiled into `theme.slint`, and a test makes sure of it.
+In the settings the window shows the draft (`Gui::looks`), in other views what is saved. The system's light mode is read every 2 s and only with "As in the system". A font goes to Slint only after it is selected.
+`engine/src/skins.rs` reads skin files. The report has appearance values without the names of skins and system fonts.
 
-Dekoracje porusza jeden `slint::Timer` w `gui/season.rs`. Warunki sprawdza ticker okna co 250 ms i od razu po wykryciu gry; zatrzymanie usuwa zegar, więc nic się nie rysuje.
+One `slint::Timer` in `gui/season.rs` moves the decorations. The window ticker checks the conditions every 250 ms and right after a game is detected; stopping removes the timer, so nothing is drawn.
 
-## Logi i raport
+## Logs and report
 
-Crate `logs` zbiera wpisy `tracing`. Wołający tylko wkłada wpis do ograniczonej kolejki (4096 miejsc i 256 zapasowych dla błędów);
-filtr, wyciszanie powtórzeń i zapis robi osobny wątek. Wpis, który się nie zmieścił, jest policzony, a liczba trafia do pliku.
-Error i panika są od razu utrwalane na dysku. Gdy folder odmawia zapisu, wpisy czekają w pamięci (do 2000 wierszy), a próba powtarza się co 20 s.
+The `logs` crate collects `tracing` entries. The caller only puts an entry into a bounded queue (4096 places and 256 spare ones for errors);
+a separate thread does the filtering, silencing of repetitions and writing. Entries that did not fit are counted, and the number goes to the file.
+Errors and panics are flushed to disk at once. When the folder refuses writes, entries wait in memory (up to 2000 lines) and the attempt is repeated every 20 s.
 
-- Każde uruchomienie ma własny plik `medalcraft-<data>-<godzina>-<numer>-<część>.log`: do 4 MiB na część, 50 MiB i 40 plików razem. Najstarsze znikają pierwsze.
-- Folder: `%LOCALAPPDATA%\MedalCraft\MedalCraft\data\logs` albo `~/.local/share/medalcraft/logs`. Przy innym pliku ustawień to folder `<nazwa pliku>.logs` obok niego.
-- Pliki otwiera dopiero kopia, która zostaje: drugie uruchomienie, `--save-clip` i `--quit` nic nie zapisują. CLI pisze tylko na terminal, przez ten sam filtr.
-- Plik `running` obok logów znika przy zwykłym końcu. Gdy został, następne uruchomienie wie, że poprzednie skończyło się paniką, wyjątkiem systemu
-  albo nagle. Inna sesja logowania Windows oznacza wylogowanie lub wyłączenie komputera, a nie awarię.
-- Awaria natywna w Windows zostawia kod wyjątku i moduł z przesunięciem. Program przerwany bez obsługi wyjątku (`abort`, uszkodzona sterta)
-  i sygnały na Linuksie widać tylko jako nagły koniec.
+- Every run has its own file `medalcraft-<date>-<time>-<number>-<part>.log`: up to 4 MiB per part, 50 MiB and 40 files in total. The oldest disappear first.
+- Folder: `%LOCALAPPDATA%\MedalCraft\MedalCraft\data\logs` or `~/.local/share/medalcraft/logs`. With a different settings file it is the folder `<file name>.logs` next to it.
+- Only the copy that stays opens the files: a second start, `--save-clip` and `--quit` write nothing. The CLI writes only to the terminal, through the same filter.
+- The file `running` next to the logs disappears on a normal exit. When it is still there, the next run knows that the previous one ended with a panic, a system exception
+  or suddenly. A different Windows logon session means signing out or shutting down the computer, not a crash.
+- A native crash on Windows leaves the exception code and the module with an offset. A program ended without exception handling (`abort`, a damaged heap)
+  and signals on Linux are visible only as a sudden end.
 
-**Prywatność ma dwie warstwy.** Kod nie zapisuje nazw: `medalcraft_core::label` daje klipom, grom i programom numery ważne w jednym uruchomieniu (`clip #3`).
-Filtr (`logs/src/filter.rs`) czyści to, co przyszło w treści błędu: ścieżki, nazwy plików, wszystko w cudzysłowach, adresy, tokeny, konto i komputer.
-Ustawienia przechodzą przez listę dozwolonych pól (`engine/src/disclosure.rs`). Nowe pole nie trafia do raportu, a test wymaga decyzji o nim.
+**Privacy has two layers.** The code does not write names: `medalcraft_core::label` gives clips, games and programs numbers that are valid within one run (`clip #3`).
+The filter (`logs/src/filter.rs`) cleans what came in the text of an error: paths, file names, everything in quotation marks, addresses, tokens, the account and the computer.
+Settings go through a list of allowed fields (`engine/src/disclosure.rs`). A new field does not go to the report, and a test requires a decision about it.
 
-Raport składa `runtime/src/report.rs`: opis użytkownika, `system.txt`, `ustawienia.txt`, `stan.txt` i najnowsze logi, razem do 8 MB.
-Logi przechodzą przez filtr drugi raz, bo mogła je zapisać inna wersja. GUI pokazuje dokładnie to, co zapisze. „Kopiuj” daje do schowka ten sam ZIP jako plik, a gdy schowek nie przyjmuje plików, tekst bez starszych logów (`as_text`). Program nie ma kodu, który by raport wysyłał.
+`runtime/src/report.rs` builds the report: the user's description, `system.txt`, `settings.txt`, `state.txt` and the newest logs, up to 8 MB in total.
+The logs go through the filter a second time, because another version may have written them. The GUI shows exactly what it will save. "Copy" puts the same ZIP on the clipboard as a file, and when the clipboard does not accept files, text without the older logs (`as_text`). The program has no code that would send the report.
 
-## Zakres testów
+## Test scope
 
-Testy obejmują m.in. granice GOP, potok z syntetycznym źródłem, kolejkę/lease, OAuth
-state mismatch, anulowanie, resume 308 i wygaśnięcie sesji (atrapa HTTP).
-Docelowy zakres: deterministyczny zegar i granice GOP, backpressure, drift audio,
-restart kolejki/lease, OAuth state mismatch, timeout/anulowanie, resume 308,
-wygaśnięcie sesji, utrata urządzenia i odmowa portalu. Testy sprzętowe muszą
-obejmować X11, GNOME/KDE Wayland, Wine/Proton, Windows oraz GPU różnych producentów.
-CI nie potwierdza działania na sprzęcie.
+The tests cover, among others, GOP boundaries, the pipeline with a synthetic source, queue/lease, OAuth
+state mismatch, cancellation, resume 308 and session expiry (an HTTP mock).
+Target scope: a deterministic clock and GOP boundaries, backpressure, audio drift,
+queue/lease restart, OAuth state mismatch, timeout/cancellation, resume 308,
+session expiry, loss of a device and refusal by the portal. Hardware tests must
+cover X11, GNOME/KDE Wayland, Wine/Proton, Windows and GPUs of different vendors.
+CI does not confirm that the program works on hardware.

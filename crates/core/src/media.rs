@@ -77,7 +77,8 @@ impl Sound {
     }
 
     /// Name of the track in the file. Players show it, and it tells the tracks apart later.
-    /// A program has a better one, see `Program::title`.
+    /// A program has a better one, see `Program::title`. Files of all versions have these Polish
+    /// names, so they never change.
     pub fn title(self) -> &'static str {
         match self {
             Self::Game => "Gra",

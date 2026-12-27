@@ -1,28 +1,28 @@
-# Automatyczne aktualizacje (wyłączone)
+# Automatic updates (turned off)
 
-Kod jest gotowy w `crates/updates`, ale żadna paczka go nie zawiera. Bez funkcji kompilacji `updates` program nie łączy się z siecią,
-nie sprawdza wersji i nie ma o tym nic w interfejsie. Ten dokument opisuje, jak to działa i co trzeba zrobić, żeby włączyć.
+The code is ready in `crates/updates`, but no package contains it. Without the `updates` build feature the program does not connect to the network,
+does not check versions and shows nothing about it in the interface. This document describes how it works and what has to be done to turn it on.
 
-## Jak to działa
+## How it works
 
-1. Program pobiera `<adres>/alpha.json` i `<adres>/alpha.json.minisig`.
-2. Sprawdza podpis [minisign](https://jedisct1.github.io/minisign/) (Ed25519) kluczem publicznym wbudowanym podczas kompilacji.
-   Bez dobrego podpisu nie czyta z pliku niczego.
-3. Porównuje wersje według SemVer: `alpha.9` < `alpha.10` < `beta.1` < `rc.1` < wersja bez dopisku. Bierze tylko nowszą.
-   Najnowszą wersję, jaką mu pokazano, zapisuje w `updates/newest.txt`. Starszy manifest, nawet z dobrym podpisem, odrzuca,
-   więc nikt nie cofnie programu do wersji ze znanym błędem.
-4. Pobiera instalator do pliku `.part` w `%LOCALAPPDATA%\MedalCraft\MedalCraft\data\updates`. Przerywa, gdy plik jest dłuższy niż w manifeście,
-   a potem porównuje rozmiar i SHA-256. Zły plik od razu znika.
-5. Czeka na zwykłe zakończenie programu. Nic nie dzieje się w trakcie nagrywania ani zapisu: instalator rusza dopiero po zamknięciu silnika,
-   gdy wszystkie pliki są zapisane.
-6. Tuż przed startem sprawdza sumę jeszcze raz i trzyma plik otwarty tak, że nikt go nie podmieni. Uruchamia go
-   z `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER`. Dopisek `/startagain=1` włącza po aktualizacji nową wersję w tle.
+1. The program downloads `<address>/alpha.json` and `<address>/alpha.json.minisig`.
+2. It checks the [minisign](https://jedisct1.github.io/minisign/) signature (Ed25519) with the public key built in at compile time.
+   Without a good signature it reads nothing from the file.
+3. It compares versions according to SemVer: `alpha.9` < `alpha.10` < `beta.1` < `rc.1` < a version without a suffix. It takes only a newer one.
+   It saves the newest version it has been shown in `updates/newest.txt`. It rejects an older manifest, even one with a good signature,
+   so nobody can take the program back to a version with a known bug.
+4. It downloads the installer to a `.part` file in `%LOCALAPPDATA%\MedalCraft\MedalCraft\data\updates`. It stops when the file is longer than in the manifest,
+   and then compares the size and SHA-256. A bad file is deleted at once.
+5. It waits for the program to end normally. Nothing happens during recording or saving: the installer starts only after the engine is closed,
+   when all files are saved.
+6. Just before starting, it checks the hash once more and keeps the file open so that nobody can replace it. It runs it
+   with `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER`. Adding `/startagain=1` starts the new version in the background after the update.
 
-| Skąd jest program | Co robi moduł |
+| Where the program comes from | What the module does |
 | --- | --- |
-| Instalator Windows (obok jest `unins000.exe`) | Pobiera i instaluje |
-| Wersja przenośna, AppImage | Nic. Może kiedyś powiedzieć, że jest nowa wersja; pliki podmienia użytkownik (`Way::ByHand`) |
-| Flatpak, paczka dystrybucji, własna kompilacja | Nic i nigdy nie pyta sieci: aktualizuje sklep lub system (`Way::Store`) |
+| Windows installer (`unins000.exe` is next to it) | Downloads and installs |
+| Portable version, AppImage | Nothing. It may one day say that there is a new version; the user replaces the files (`Way::ByHand`) |
+| Flatpak, distribution package, own build | Nothing, and it never asks the network: the store or system updates it (`Way::Store`) |
 
 ## Manifest
 
@@ -42,43 +42,44 @@ nie sprawdza wersji i nie ma o tym nic w interfejsie. Ten dokument opisuje, jak 
 }
 ```
 
-Kanał `alpha` przyjmuje każdą wersję, `beta` wersje `beta`, `rc` i gotowe, `stable` tylko gotowe. Nieznane klucze są dozwolone.
-Zmiana znaczenia istniejących wymaga nowego `format`: starsze programy odrzucą taki plik i trzeba je będzie zaktualizować ręcznie.
+The `alpha` channel accepts every version, `beta` accepts `beta`, `rc` and final versions, `stable` only final ones. Unknown keys are allowed.
+Changing the meaning of existing keys requires a new `format`: older programs will reject such a file and will have to be updated by hand.
 
-## Co zrobić, żeby włączyć
+## What to do to turn it on
 
-1. **Klucz.** Na komputerze właściciela, najlepiej bez sieci: `minisign -G -p medalcraft.pub -s medalcraft.key`. Klucz prywatny ma hasło
-   i nie trafia do repozytorium, na serwer ani do GitHub Actions. Zrób kopię w innym miejscu: bez klucza nie da się już wydać aktualizacji
-   dla zainstalowanych programów, a kto go ma, może zainstalować na nich cokolwiek.
-2. **Adres.** Stały adres `https://`, pod którym będą `alpha.json` i `alpha.json.minisig`, na przykład GitHub Pages. Adres „najnowszego wydania” GitHuba
-   pomija wersje próbne, więc się nie nadaje.
-3. **Zgoda i interfejs.** To jeszcze nie istnieje i musi powstać przed włączeniem:
-   - ustawienie „Aktualizuj sam” (`config/default.toml`, `Settings`, `disclosure.rs`) i pytanie o zgodę, bo program zapewnia dziś, że sam niczego nie wysyła;
-   - wiadomość „Nowa wersja zainstaluje się po zamknięciu” z przyciskiem do listy zmian, a dla wersji przenośnej i AppImage sama informacja;
-   - opcjonalnie przycisk „Zainstaluj teraz”: aktywny tylko, gdy `Work::may_end()`, i z `start(true)`;
-   - dopisek w `docs/install-windows.md`, z czym program się łączy.
-   Miejsce na to jest w `apps/desktop/src/gui/updates.rs`.
-4. **Kompilacja.** W `scripts/package.ps1` ustaw `MEDALCRAFT_UPDATE_KEY` (drugi wiersz pliku `.pub`) i `MEDALCRAFT_UPDATE_MANIFEST` (adres `alpha.json`),
-   a do `--features gui` dopisz `updates`. Bez tych dwóch zmiennych nawet program z funkcją `updates` nikogo nie pyta.
-5. **Każde wydanie.** Najpierw opublikuj instalator, potem opisz go i podpisz, a manifest z podpisem wgraj na końcu:
+1. **Key.** On the maintainer's computer, preferably offline: `minisign -G -p medalcraft.pub -s medalcraft.key`. The private key has a password
+   and does not go to the repository, a server or GitHub Actions. Keep a copy in another place: without the key it is no longer possible to release an update
+   for installed programs, and whoever has it can install anything on them.
+2. **Address.** A permanent `https://` address for `alpha.json` and `alpha.json.minisig`, for example GitHub Pages. GitHub's "latest release" address
+   skips prereleases, so it is not suitable.
+3. **Consent and interface.** This does not exist yet and must be made before turning updates on:
+   - an "Update by itself" setting (`config/default.toml`, `Settings`, `disclosure.rs`) and a question for consent, because today the program promises that it sends nothing by itself;
+   - a message "The new version will be installed after closing" with a button to the list of changes, and only the information for the portable version and AppImage;
+   - optionally an "Install now" button: active only when `Work::may_end()`, and with `start(true)`;
+   - a note in `docs/install-windows.md` about what the program connects to.
+
+   The place for it is `apps/desktop/src/gui/updates.rs`.
+4. **Build.** In `scripts/package.ps1` set `MEDALCRAFT_UPDATE_KEY` (the second line of the `.pub` file) and `MEDALCRAFT_UPDATE_MANIFEST` (the address of `alpha.json`),
+   and add `updates` to `--features gui`. Without these two variables even a program with the `updates` feature asks nobody.
+5. **Every release.** First publish the installer, then describe and sign it, and upload the manifest with the signature last:
 
    ```powershell
-   pwsh scripts/update-manifest.ps1 -Setup dist/<wersja>/MedalCraft-<wersja>-setup.exe -Url <adres pliku w wydaniu> -Out dist/updates
+   pwsh scripts/update-manifest.ps1 -Setup dist/<version>/MedalCraft-<version>-setup.exe -Url <address of the file in the release> -Out dist/updates
    minisign -S -s medalcraft.key -m dist/updates/alpha.json
    minisign -V -p medalcraft.pub -m dist/updates/alpha.json
    ```
-6. **Próba na osobnym komputerze lub maszynie wirtualnej:** z wersji N do N+1, także podczas nagrywania, bez sieci, z uszkodzonym plikiem i ze starym manifestem.
+6. **A trial on a separate computer or virtual machine:** from version N to N+1, also during recording, without a network, with a damaged file and with an old manifest.
 
-## O czym pamiętać
+## Things to remember
 
-- Wycofanie wydania: nie wracaj do starszego numeru, wydaj nowszy. Program, który widział wersję wycofaną, starszej już nie przyjmie.
-- Kto przejmie serwer, może tylko zataić nowe wersje, pokazując stary manifest. Nie podsunie własnego pliku. Program nie wykryje takiego zatajenia.
-- Zmiana klucza: najpierw wydanie podpisane starym kluczem, które ma już wbudowany nowy.
-- Instalator nie ma podpisu Authenticode. SmartScreen nie pyta przy pliku pobranym przez program, ale Inteligentna kontrola aplikacji może go zablokować.
-- Wersja N+1 instaluje się bez pytań, więc nie może wymagać uprawnień administratora ani nowszego Windows niż N.
+- Withdrawing a release: do not go back to an older number, release a newer one. A program that has seen the withdrawn version will not accept an older one.
+- Whoever takes over the server can only hide new versions by showing an old manifest. They cannot plant their own file. The program does not detect such hiding.
+- Changing the key: first a release signed with the old key that already has the new one built in.
+- The installer has no Authenticode signature. SmartScreen does not ask about a file downloaded by the program, but Smart App Control may block it.
+- Version N+1 is installed without questions, so it must not require administrator rights or a newer Windows than N.
 
-## Testy
+## Tests
 
-`cargo test -p medalcraft-updates` działa na lokalnych danych, bez sieci: podpis (publiczny przykład z dokumentacji `minisign-verify`, więc w repozytorium nie ma żadnego klucza prywatnego),
-manifest, porównania wersji, cofanie, pobieranie i podmiana pliku. Prawdziwego instalatora żaden test nie uruchamia.
-Kompilację z interfejsem sprawdza `cargo check -p medalcraft-desktop --features updates`.
+`cargo test -p medalcraft-updates` works on local data, without a network: the signature (a public example from the `minisign-verify` documentation, so there is no private key in the repository),
+the manifest, version comparisons, going back, downloading and replacing the file. No test runs the real installer.
+`cargo check -p medalcraft-desktop --features updates` checks the build with the interface.

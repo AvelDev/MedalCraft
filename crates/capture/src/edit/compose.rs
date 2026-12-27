@@ -277,7 +277,7 @@ mod tests {
             ffmpeg.run(args).unwrap();
             to
         };
-        let (game, second) = (make("gra.mp4", "1280x720"), make("drugi.mp4", "960x720"));
+        let (game, second) = (make("game.mp4", "1280x720"), make("second.mp4", "960x720"));
         let editor = FfmpegClipEditor::new(ffmpeg.clone());
         let film = async |layout, end_ms, max_megabytes| {
             let to = dir.path().join(format!("{layout:?} {end_ms}.mp4"));
@@ -326,8 +326,8 @@ mod tests {
             ffmpeg.run(args).unwrap();
             to
         };
-        let game = make("gra.mp4", "red", "640x360", "2");
-        let second = make("drugi.mp4", "blue", "320x240", "1.5");
+        let game = make("game.mp4", "red", "640x360", "2");
+        let second = make("second.mp4", "blue", "320x240", "1.5");
         let editor = FfmpegClipEditor::new(ffmpeg.clone());
         for layout in Layout::ALL {
             let to = dir.path().join(format!("{layout:?}.mp4"));

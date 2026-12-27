@@ -418,26 +418,26 @@ mod tests {
         };
         let none = Stores::default();
         // Xbox names its pictures; one that leads out of the folder is not read.
-        let xbox = put(root.join("x/gra.exe"), exe(256, BLUE));
-        put(root.join("obcy.png"), png(300, GREEN));
+        let xbox = put(root.join("x/game.exe"), exe(256, BLUE));
+        put(root.join("foreign.png"), png(300, GREEN));
         put(root.join("x/img/logo.png"), png(100, RED));
         put(
             root.join("x/MicrosoftGame.config"),
-            r#"<Game><ShellVisuals Square150x150Logo="..\obcy.png" StoreLogo="img\logo.png"/></Game>"#,
+            r#"<Game><ShellVisuals Square150x150Logo="..\foreign.png" StoreLogo="img\logo.png"/></Game>"#,
         );
         assert_eq!(find(xbox.clone(), &none), Some(RED));
         std::fs::remove_file(root.join("x/img/logo.png")).unwrap();
         assert_eq!(find(xbox, &none), Some(BLUE));
         // GOG
-        let gog = put(root.join("g/bin/gra.exe"), exe(64, BLUE));
+        let gog = put(root.join("g/bin/game.exe"), exe(64, BLUE));
         put(root.join("g/goggame-7.ico"), ico(&[(64, png(64, RED))]));
         assert_eq!(find(gog, &none), Some(RED));
         // The small picture of Steam is better only than nothing.
         let steam = root.join("steam");
-        let gra = steam.join("steamapps/common/gra/gra.exe");
+        let game = steam.join("steamapps/common/game/game.exe");
         put(
             steam.join("steamapps/appmanifest_987654321.acf"),
-            "\"appid\" \"987654321\"\n\"name\" \"Stara Gra\"\n\"installdir\" \"gra\"\n",
+            "\"appid\" \"987654321\"\n\"name\" \"Old Game\"\n\"installdir\" \"game\"\n",
         );
         let cache = steam.join("appcache/librarycache/987654321");
         let jpg = encoded(&plain(32, [255; 4]), ImageFormat::Jpeg);
@@ -447,16 +447,16 @@ mod tests {
             encoded(&plain(400, RED), ImageFormat::Jpeg),
         );
         let stores = Stores::with(vec![], vec![steam.clone()]);
-        put(gra.clone(), "nic");
-        assert_eq!(find(gra.clone(), &stores), Some([255; 4]));
-        put(gra.clone(), exe(16, BLUE));
-        assert_eq!(find(gra.clone(), &stores), Some([255; 4]));
-        put(gra.clone(), exe(48, BLUE));
-        assert_eq!(find(gra, &stores), Some(BLUE));
-        assert_eq!(stores.steam_games(), [(987_654_321, "Stara Gra".into())]);
+        put(game.clone(), "nothing");
+        assert_eq!(find(game.clone(), &stores), Some([255; 4]));
+        put(game.clone(), exe(16, BLUE));
+        assert_eq!(find(game.clone(), &stores), Some([255; 4]));
+        put(game.clone(), exe(48, BLUE));
+        assert_eq!(find(game, &stores), Some(BLUE));
+        assert_eq!(stores.steam_games(), [(987_654_321, "Old Game".into())]);
         // A list of a store: its launcher is not the game.
-        let own = put(root.join("e/gra.exe"), exe(64, GREEN));
-        let launcher = put(root.join("sklep/launcher.exe"), exe(64, BLUE));
+        let own = put(root.join("e/game.exe"), exe(64, GREEN));
+        let launcher = put(root.join("shop/launcher.exe"), exe(64, BLUE));
         let folder = root.join("e");
         let listed = |picture: &str| {
             let new = Installed::new(&folder.to_string_lossy(), "E", Evidence::Epic).unwrap();
@@ -464,12 +464,12 @@ mod tests {
         };
         let launcher = launcher.to_string_lossy().into_owned();
         assert_eq!(find(own.clone(), &listed(&launcher)), Some(GREEN));
-        let ico = put(root.join("sklep/e.ico"), ico(&[(64, png(64, RED))]));
+        let ico = put(root.join("shop/e.ico"), ico(&[(64, png(64, RED))]));
         let ico = format!("\"{}\",0", ico.display());
         assert_eq!(find(own.clone(), &listed(&ico)), Some(RED));
-        assert!(listed("gra.exe").picture_of(|n| n == "E").is_some());
+        assert!(listed("game.exe").picture_of(|n| n == "E").is_some());
         assert!(
-            listed("../sklep/launcher.exe")
+            listed("../shop/launcher.exe")
                 .picture_of(|_| true)
                 .is_none()
         );
@@ -496,7 +496,7 @@ mod tests {
         put(
             game.join("assets/indexes/5.json"),
             format!(
-                r#"{{"objects":{{"icons/icon_32x32.png":{{"hash":"{old}"}},"icons/icon_256x256.png":{{"hash":"{hash}"}},"icons/icon_128x128.png":{{"hash":"../../zly"}}}}}}"#
+                r#"{{"objects":{{"icons/icon_32x32.png":{{"hash":"{old}"}},"icons/icon_256x256.png":{{"hash":"{hash}"}},"icons/icon_128x128.png":{{"hash":"../../bad"}}}}}}"#
             ),
         );
         assert_eq!(block(&game), None);
@@ -514,25 +514,25 @@ mod tests {
         let at = |folder: &str| dir.path().join(folder).join("game.exe");
         let first = put(at("a"), exe(32, RED));
         let other = put(at("b"), exe(64, GREEN));
-        assert!(store.keep_game(&game("Zielona Gra", &first)));
-        assert!(store.keep_game(&game("Druga", &other)));
+        assert!(store.keep_game(&game("Green Game", &first)));
+        assert!(store.keep_game(&game("Second", &other)));
         // The same program, but two games.
-        assert_eq!(kept(&store, "Zielona Gra"), Some(RED));
-        assert_eq!(kept(&store, "druga "), Some(GREEN));
+        assert_eq!(kept(&store, "Green Game"), Some(RED));
+        assert_eq!(kept(&store, "second "), Some(GREEN));
         assert!(!store.game_names().contains_key("game"));
         // Another place and a better icon, then a new version with another one.
         let moved = put(at("c"), exe(64, BLUE));
-        assert!(store.keep_game(&game("zielona  gra", &moved)));
-        assert_eq!(kept(&store, "Zielona Gra"), Some(BLUE));
+        assert!(store.keep_game(&game("green  game", &moved)));
+        assert_eq!(kept(&store, "Green Game"), Some(BLUE));
         put(at("c"), exe(128, GREEN));
-        assert!(!store.keep_game(&game("zielona  gra", &moved)));
-        assert_eq!(kept(&store, "Zielona Gra"), Some(BLUE));
+        assert!(!store.keep_game(&game("green  game", &moved)));
+        assert_eq!(kept(&store, "Green Game"), Some(BLUE));
         // Without the program and in another place of the library.
         std::fs::remove_file(&moved).unwrap();
-        assert!(!store.keep_game(&game("zielona  gra", &moved)));
-        std::fs::rename(&store.library, dir.path().join("nowe")).unwrap();
-        let store = LocalIcons::new(dir.path().join("nowe"));
-        assert_eq!(kept(&store, "Zielona Gra"), Some(BLUE));
+        assert!(!store.keep_game(&game("green  game", &moved)));
+        std::fs::rename(&store.library, dir.path().join("new")).unwrap();
+        let store = LocalIcons::new(dir.path().join("new"));
+        assert_eq!(kept(&store, "Green Game"), Some(BLUE));
         // Names of files and notes say nothing about the place of the game.
         let folder = store.library.join(".medalcraft/icons");
         let here = dir
@@ -552,30 +552,33 @@ mod tests {
     #[test]
     fn a_library_that_is_gone_is_not_made_again() {
         let (dir, store) = library();
-        let program = put(dir.path().join("gra.exe"), exe(64, RED));
+        let program = put(dir.path().join("game.exe"), exe(64, RED));
         std::fs::remove_dir(&store.library).unwrap();
-        store.keep_game(&game("Gra", &program));
-        store.keep("program:gra", &program);
-        store.find_games(&["Gra".into()]);
+        store.keep_game(&game("Game", &program));
+        store.keep("program:game", &program);
+        store.find_games(&["Game".into()]);
         assert!(!store.library.exists());
     }
 
     #[test]
     fn older_games_are_looked_for_once() {
         let (dir, store) = library();
-        let program = put(dir.path().join("e/gra.exe"), exe(64, RED));
+        let program = put(dir.path().join("e/game.exe"), exe(64, RED));
         let folder = dir.path().join("e");
-        let listed = Installed::new(&folder.to_string_lossy(), "Stara Gra", Evidence::Epic);
-        let stores = Stores::with(vec![listed.unwrap().with_picture("gra.exe")], vec![]);
-        let keys = ["stara gra", "Nie Ma Takiej Gry 5519"].map(game_icon_key);
+        let listed = Installed::new(&folder.to_string_lossy(), "Old Game", Evidence::Epic);
+        let stores = Stores::with(vec![listed.unwrap().with_picture("game.exe")], vec![]);
+        let keys = ["old game", "There Is No Such Game 5519"].map(game_icon_key);
         assert_eq!(store.search(&keys, &stores), 1);
-        assert_eq!(kept(&store, "Stara Gra"), Some(RED));
-        let names = ["Stara Gra".to_owned(), "Nie Ma Takiej Gry 5519".to_owned()];
+        assert_eq!(kept(&store, "Old Game"), Some(RED));
+        let names = [
+            "Old Game".to_owned(),
+            "There Is No Such Game 5519".to_owned(),
+        ];
         store.find_games(&names);
         let made = |s: &LocalIcons| s.notes_file().metadata().unwrap().modified().unwrap();
         let first = made(&store);
         let notes = std::fs::read_to_string(store.notes_file()).unwrap();
-        assert!(!notes.contains("Takiej"));
+        assert!(!notes.contains("Such"));
         // After a new start too.
         let store = LocalIcons::new(store.library.clone());
         assert!(!store.find_games(&names));
@@ -584,8 +587,8 @@ mod tests {
         std::fs::write(store.notes_file(), "{\"searched\": 7").unwrap();
         let store = LocalIcons::new(store.library.clone());
         assert!(store.game_names().is_empty());
-        assert!(store.keep_game(&game("Inna", &program)));
-        assert_eq!(store.game_names()["gra"], "Inna");
+        assert!(store.keep_game(&game("Other", &program)));
+        assert_eq!(store.game_names()["game"], "Other");
     }
 
     #[cfg(all(target_os = "windows", feature = "windows-native"))]
@@ -593,9 +596,9 @@ mod tests {
     fn an_icon_stays_without_its_program() {
         let (dir, store) = library();
         let windows = std::env::var_os("SystemRoot").unwrap();
-        let program = dir.path().join("Gra.exe");
+        let program = dir.path().join("Game.exe");
         std::fs::copy(Path::new(&windows).join("explorer.exe"), &program).unwrap();
-        let key = program_icon_key("Gra.exe");
+        let key = program_icon_key("Game.exe");
         store.keep(&key, &program);
         let to = icon_path(&store.library, &key);
         assert!(store.kept(&key) >= GOOD);
@@ -611,8 +614,8 @@ mod tests {
     #[test]
     fn programs_keep_their_icons_by_their_files() {
         let (dir, store) = library();
-        let key = program_icon_key("Gra.exe");
-        store.keep(&key, &put(dir.path().join("gra.exe"), exe(64, RED)));
+        let key = program_icon_key("Game.exe");
+        store.keep(&key, &put(dir.path().join("game.exe"), exe(64, RED)));
         assert_eq!(store.kept(&key), 64);
     }
 }

@@ -255,6 +255,9 @@ msgstr "Añadir texto"
 msgid "Size"
 msgstr "Tamaño"
 
+msgid "Background"
+msgstr "Fondo"
+
 msgid "Filters"
 msgstr "Filtros"
 
@@ -287,6 +290,9 @@ msgstr "Rehacer, Ctrl+Y"
 
 msgid "Save as a new clip"
 msgstr "Guardar como clip nuevo"
+
+msgid "File size"
+msgstr "Tamaño del archivo"
 
 msgid "No limit"
 msgstr "Sin límite"
@@ -883,8 +889,23 @@ msgstr "Empezar la prueba"
 msgid "Watch the clip"
 msgstr "Ver el clip"
 
+msgid "Best quality, the file may be large."
+msgstr "La mejor calidad, el archivo puede ser grande."
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "Este clip cabe en el límite sin perder calidad."
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "Este clip dura {length}. Con {limit} MB la imagen es nítida hasta {longest}. Recorta la duración del clip o elige un límite mayor."
+
+msgid "The file stays below {limit} MB."
+msgstr "El archivo ocupa menos de {limit} MB."
+
 msgid "Preparing the file. It is copied by itself."
 msgstr "Preparando el archivo. Se copiará solo."
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "{time} antes del marcador más cercano y 5 s después"
 
 msgid "Recording unavailable"
 msgstr "Grabación no disponible"
@@ -1086,6 +1107,9 @@ msgstr "La carpeta de clips ocupa {size}."
 
 msgid "Settings saved."
 msgstr "Ajustes guardados."
+
+msgid "Install the updates of Windows to get it."
+msgstr "Instala las actualizaciones de Windows para que funcione."
 
 msgid "{display}, main"
 msgstr "{display}, principal"
@@ -1638,21 +1662,6 @@ msgstr "Reducirlos también durante los juegos"
 msgid "Off: the work waits until no game is running. On: the game may run slower."
 msgstr "Desactivado: el trabajo espera a que no haya ningún juego abierto. Activado: el juego puede ir más lento."
 
-msgid "File size"
-msgstr "Tamaño del archivo"
-
-msgid "Best quality, the file may be large."
-msgstr "La mejor calidad, el archivo puede ser grande."
-
-msgid "The file stays below {limit} MB."
-msgstr "El archivo ocupa menos de {limit} MB."
-
-msgid "This clip fits in the limit without a loss of quality."
-msgstr "Este clip cabe en el límite sin perder calidad."
-
-msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
-msgstr "Este clip dura {length}. Con {limit} MB la imagen es nítida hasta {longest}. Recorta la duración del clip o elige un límite mayor."
-
 msgid "Music"
 msgstr "Música"
 
@@ -1796,9 +1805,6 @@ msgstr "Clip guardado: {title}. Solo dura {time}, porque antes no había nada qu
 
 msgid "There was nothing earlier to save"
 msgstr "Antes no había nada que guardar"
-
-msgid "{time} before the nearest marker and 5 s after it"
-msgstr "{time} antes del marcador más cercano y 5 s después"
 
 msgid "Delete the skin?"
 msgstr "¿Eliminar el aspecto?"
@@ -2121,9 +2127,6 @@ msgstr "Aspecto de MedalCraft"
 
 msgid "Skin exported: {name}"
 msgstr "Aspecto exportado: {name}"
-
-msgid "Background"
-msgstr "Fondo"
 
 msgid "What's new"
 msgstr "Novedades"
@@ -2503,3 +2506,186 @@ msgstr "Tu escritorio preguntará qué compartir. Elige allí lo mismo."
 
 msgid "Another monitor was chosen in the window of the desktop than in the settings."
 msgstr "En la ventana del escritorio se eligió un monitor distinto al de los ajustes."
+
+msgctxt "palette"
+msgid "Turquoise"
+msgstr "Turquesa"
+
+msgctxt "changes"
+msgid "Thanks"
+msgstr "Agradecimientos"
+
+msgid "Several shortcuts for one action, for example one for the last 30 seconds and another for 2 minutes."
+msgstr "Varios atajos para una misma acción, por ejemplo uno para los últimos 30 segundos y otro para 2 minutos."
+
+msgid "One key can do two jobs: tap it for a short clip, hold it for a long one."
+msgstr "Una tecla puede hacer dos cosas: púlsala para un clip corto, mantenla pulsada para uno largo."
+
+msgid "Voice clipping: save a clip with your own phrase, in English or Polish. It is off by default."
+msgstr "Clips por voz: guarda un clip con tu propia frase, en inglés o polaco. Desactivado de forma predeterminada."
+
+msgid "A turquoise palette and accent color."
+msgstr "Una paleta y un color de acento turquesa."
+
+msgid "The shortcuts have a new, simpler page."
+msgstr "Los atajos tienen una página nueva y más sencilla."
+
+msgid "Windows 10 no longer draws a yellow border around the recorded second screen."
+msgstr "Windows 10 ya no dibuja un borde amarillo alrededor de la segunda pantalla grabada."
+
+msgid "Separate audio tracks for programs also work on Windows 10."
+msgstr "Las pistas de audio separadas de los programas también funcionan en Windows 10."
+
+msgid "Thank you to willowowy for the feedback."
+msgstr "Gracias a willowowy por sus comentarios."
+
+msgid "Voice Clipping"
+msgstr "Clips por voz"
+
+msgid "Not available in this system."
+msgstr "No disponible en este sistema."
+
+msgctxt "switch"
+msgid "ON"
+msgstr "SÍ"
+
+msgctxt "switch"
+msgid "OFF"
+msgstr "NO"
+
+msgid "Download"
+msgstr "Descargar"
+
+msgid "Voice Trigger Phrases"
+msgstr "Frases de activación"
+
+msgid "Enter the full phrases, in English or Polish, that will trigger a clip."
+msgstr "Escribe las frases completas, en inglés o polaco, que guardarán un clip."
+
+msgid "Add Phrase"
+msgstr "Añadir frase"
+
+msgid "Phrase"
+msgstr "Frase"
+
+msgid "What you will say"
+msgstr "Lo que dirás"
+
+msgid "Change: {}"
+msgstr "Cambiar: {}"
+
+msgid "Change the phrase"
+msgstr "Cambiar la frase"
+
+msgid "Voice Trigger Test"
+msgstr "Prueba de activación por voz"
+
+msgid "Start a test session and say one of your trigger phrases to check MedalCraft can hear you."
+msgstr "Inicia una prueba y di una de tus frases para comprobar que MedalCraft te oye."
+
+msgid "Start Test"
+msgstr "Iniciar prueba"
+
+msgid "Stop Test"
+msgstr "Detener prueba"
+
+msgid "Loudness of the microphone"
+msgstr "Volumen del micrófono"
+
+msgid "Your selected microphone is {}."
+msgstr "Micrófono seleccionado: {}."
+
+msgid "Change it in Audio Settings"
+msgstr "Cambiar en los ajustes de audio"
+
+msgid "Clip using your voice! Runs VOSK locally on your PC, requires {disk} MB of disk space and {memory} MB of RAM."
+msgstr "¡Guarda clips con la voz! VOSK funciona localmente en tu PC y necesita {disk} MB de espacio en el disco y {memory} MB de RAM."
+
+msgid "VOSK does not know: {words}. Say it differently."
+msgstr "VOSK no conoce: {words}. Dilo de otra forma."
+
+msgctxt "microphone"
+msgid "Auto"
+msgstr "Automático"
+
+msgid "VOSK is not on the disk any more."
+msgstr "VOSK ya no está en el disco."
+
+msgid "Downloading: {done} of {all} MB"
+msgstr "Descargando: {done} de {all} MB"
+
+msgid "The download failed. Check the connection and try again."
+msgstr "La descarga ha fallado. Comprueba la conexión e inténtalo de nuevo."
+
+msgid "The downloaded file is damaged. Try again."
+msgstr "El archivo descargado está dañado. Inténtalo de nuevo."
+
+msgid "Not downloaded: {why}"
+msgstr "No se ha descargado: {why}"
+
+msgid "Heard: “{phrase}”"
+msgstr "Se ha oído: «{phrase}»"
+
+msgid "The test did not start: {why}"
+msgstr "La prueba no ha empezado: {why}"
+
+msgid "Remove: {}"
+msgstr "Quitar: {}"
+
+msgid "Add a shortcut"
+msgstr "Añadir un atajo"
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Mantén pulsado este atajo en el juego justo después de un buen momento. El sistema ha asignado las teclas; puedes cambiarlas en Ajustes → Atajos."
+
+msgid "Leaves out the game."
+msgstr "Deja fuera el juego."
+
+msgid "Leaves out the second screen."
+msgstr "Deja fuera la segunda pantalla."
+
+msgid "Long press"
+msgstr "Mantener pulsado"
+
+msgid "Marks a moment in a long recording."
+msgstr "Marca un momento en una grabación larga."
+
+msgid "Opens and closes them during a game."
+msgstr "Los abre y los cierra durante una partida."
+
+msgid "Press keys…"
+msgstr "Pulsa las teclas…"
+
+msgid "Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Pulsa este atajo en el juego justo después de un buen momento. El sistema ha asignado las teclas; puedes cambiarlas en Ajustes → Atajos."
+
+msgid "Saves a picture of the game."
+msgstr "Guarda una imagen del juego."
+
+msgid "Saves the last moments."
+msgstr "Guarda los últimos momentos."
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts”."
+msgstr "Los atajos separados para solo el juego y solo la segunda pantalla están en «Atajos»."
+
+msgid "Shortcuts"
+msgstr "Atajos"
+
+msgid "Tap"
+msgstr "Pulsar"
+
+msgid "The shortcut for saving a clip has no keys. Change it in Settings → Shortcuts."
+msgstr "El atajo para guardar un clip no tiene teclas. Cámbialo en Ajustes → Atajos."
+
+msgid "These keys are used twice."
+msgstr "Estas teclas se usan dos veces."
+
+msgid "Use this length"
+msgstr "Usar esta duración"
+
+msgctxt "length"
+msgid "Custom…"
+msgstr "Otra…"
+
+msgid "Signed out."
+msgstr "Sesión cerrada."

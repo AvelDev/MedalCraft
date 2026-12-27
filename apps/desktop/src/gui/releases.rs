@@ -1,5 +1,5 @@
 //! What changed in every version, newest first: the only place where it is written.
-//! `CHANGELOG.md` is made from it (docs/development.md, "Wydanie") and the page "What's new"
+//! `CHANGELOG.md` is made from it (docs/development.md, "Release") and the page "What's new"
 //! shows it. One short sentence for a player each, translated at least into Polish.
 use super::lang::text_id;
 
@@ -26,7 +26,7 @@ const fn at(section: &'static str, text: &'static str) -> Change {
 
 pub const RELEASES: &[Release] = &[
     Release {
-        out: Some(("0.1.0-alpha.7", (2026, 12, 26))),
+        out: Some(("0.1.0-alpha.7", (2026, 12, 27))),
         added: &[
             at(
                 "keys",

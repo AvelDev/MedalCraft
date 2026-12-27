@@ -36,7 +36,8 @@ impl Category {
         Self::Other,
     ];
 
-    /// Written into files, so it never changes and is never translated.
+    /// Written into files since the first version, so it never changes and is never translated.
+    /// That is why these are Polish.
     fn title(self) -> &'static str {
         match self {
             Self::Game => "Gra",

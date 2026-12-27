@@ -17,34 +17,34 @@ use std::{
 };
 
 const HELP: &str = "\
-MedalCraft — otwarty rejestrator klipów z gier
+MedalCraft: an open recorder of game clips
 
-UŻYCIE:
-    medalcraft-cli [OPCJE] [POLECENIE]
+USAGE:
+    medalcraft-cli [OPTIONS] [COMMAND]
 
-POLECENIA:
-    run                 Nagrywaj w tle (domyślne). Skrót zapisuje klip; w konsoli:
-                        s = zapisz klip, s 90 = ostatnie 90 sekund, shot = zrzut ekranu,
-                        rec = zacznij lub zakończ długie nagranie, start/stop, status, q = wyjście;
-                        screen 0 = nagraj sam monitor 0, screen 0 100,100,1280,720 = jego fragment
-                        (x,y,szerokość,wysokość), rec kończy;
-                        chmura: login, logout, upload (wysyła najnowszy klip)
-    probe               Sprawdź FFmpeg, enkodery sprzętowe, monitory i audio
-    clips               Lista zapisanych klipów
-    displays            Lista monitorów
-    config path         Ścieżka pliku konfiguracji
-    config show         Efektywna konfiguracja (TOML)
-    config init         Zapisz domyślną konfigurację, jeśli plik nie istnieje
-    help                Ta pomoc
+COMMANDS:
+    run                 Record in the background (default). The hotkey saves a clip. In the console:
+                        s = save a clip, s 90 = the last 90 seconds, shot = screenshot,
+                        rec = start or finish a long recording, start/stop, status, q = quit;
+                        screen 0 = record only monitor 0, screen 0 100,100,1280,720 = a part of it
+                        (x,y,width,height), rec finishes it;
+                        cloud: login, logout, upload (sends the newest clip)
+    probe               Check FFmpeg, hardware encoders, monitors and audio
+    clips               List the saved clips
+    displays            List the monitors
+    config path         Path of the settings file
+    config show         Settings in effect (TOML)
+    config init         Write the default settings if the file does not exist
+    help                This help
 
-OPCJE (dla run):
-    --config <PLIK>     Inny plik konfiguracji (lub MEDALCRAFT_CONFIG)
-    --always            Nagrywaj od startu, bez czekania na grę
-    --manual            Nagrywaj tylko po poleceniu start
-    --test-pattern      Syntetyczny obraz i dźwięk (bez uprawnień i urządzeń)
-    --software          Dopuść enkoder programowy (CPU)
-    --clip-seconds <N>  Długość klipu zapisywanego skrótem, od 1 do 3600 sekund.
-                        Pamięć na te sekundy dobiera się sama
+OPTIONS (for run):
+    --config <FILE>     Another settings file (or MEDALCRAFT_CONFIG)
+    --always            Record from the start, without waiting for a game
+    --manual            Record only after the start command
+    --test-pattern      Synthetic picture and sound (needs no permissions or devices)
+    --software          Allow the software encoder (CPU)
+    --clip-seconds <N>  Length of the clip saved by the hotkey, from 1 to 3600 seconds.
+                        The memory for it is chosen automatically
 ";
 
 #[derive(Default)]
@@ -158,39 +158,39 @@ fn human_size(bytes: u64) -> String {
 
 fn describe_state(state: &EngineState) -> String {
     match state {
-        EngineState::Idle => "bezczynny".into(),
-        EngineState::AwaitingPermission => "uruchamianie".into(),
-        EngineState::Capturing => "nagrywanie".into(),
-        EngineState::Saving => "zapisywanie klipu".into(),
-        EngineState::Stopping => "zatrzymywanie".into(),
-        EngineState::Faulted(m) => format!("błąd: {m}"),
+        EngineState::Idle => "idle".into(),
+        EngineState::AwaitingPermission => "starting".into(),
+        EngineState::Capturing => "recording".into(),
+        EngineState::Saving => "saving a clip".into(),
+        EngineState::Stopping => "stopping".into(),
+        EngineState::Faulted(m) => format!("error: {m}"),
     }
 }
 
 fn describe_stop(reason: StopReason) -> &'static str {
     match reason {
-        StopReason::User => "na żądanie",
-        StopReason::GameEnded => "gra się skończyła",
-        StopReason::LowSpace => "kończy się miejsce na dysku",
-        StopReason::CaptureLost => "obraz nie wrócił",
+        StopReason::User => "on request",
+        StopReason::GameEnded => "the game ended",
+        StopReason::LowSpace => "the disk is running out of space",
+        StopReason::CaptureLost => "the picture did not come back",
     }
 }
 
 fn describe_upload(phase: &UploadPhase) -> String {
     match phase {
-        UploadPhase::Queued => "w kolejce".into(),
-        UploadPhase::Uploading => "wysyłanie".into(),
-        UploadPhase::Retrying { in_seconds } => format!("ponowienie za {in_seconds} s"),
-        UploadPhase::Done { .. } => "wysłano".into(),
-        UploadPhase::Failed(e) => format!("błąd: {e}"),
-        UploadPhase::Cancelled => "anulowano".into(),
+        UploadPhase::Queued => "queued".into(),
+        UploadPhase::Uploading => "uploading".into(),
+        UploadPhase::Retrying { in_seconds } => format!("next try in {in_seconds} s"),
+        UploadPhase::Done { .. } => "uploaded".into(),
+        UploadPhase::Failed(e) => format!("error: {e}"),
+        UploadPhase::Cancelled => "cancelled".into(),
     }
 }
 
 fn print_status(handle: &EngineHandle) {
     let s = handle.status();
     println!(
-        "stan: {} | gra: {} | bufor: {:.0} s ({}) | potok: {}",
+        "state: {} | game: {} | buffer: {:.0} s ({}) | pipeline: {}",
         describe_state(&s.state()),
         s.game.as_deref().unwrap_or("—"),
         s.buffered.as_secs_f64(),
@@ -203,17 +203,17 @@ fn print_status(handle: &EngineHandle) {
     );
     if s.cloud.available {
         println!(
-            "chmura: {} | {}",
+            "cloud: {} | {}",
             s.cloud.provider,
             if s.cloud.signed_in {
-                "zalogowano"
+                "signed in"
             } else {
-                "nie zalogowano (login)"
+                "not signed in (login)"
             }
         );
         for u in s.cloud.uploads.iter().rev().take(5) {
             println!(
-                "  {}: {} / {} — {}",
+                "  {}: {} / {}, {}",
                 u.title,
                 human_size(u.confirmed_bytes),
                 human_size(u.total_bytes),
@@ -228,11 +228,11 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
     let clip_dir = settings_io::clip_directory(&settings);
     let trigger = settings.detection.trigger;
     let (handle, task) = medalcraft_runtime::engine::spawn(services, settings);
-    println!("MedalCraft działa. Klipy: {}", clip_dir.display());
+    println!("MedalCraft is running. Clips: {}", clip_dir.display());
     match trigger {
-        Trigger::Games => println!("Czekam na uruchomienie gry (tryb: gry)."),
-        Trigger::Always => println!("Nagrywanie ciągłe (tryb: zawsze)."),
-        Trigger::Manual => println!("Tryb ręczny: wpisz 'start', aby nagrywać."),
+        Trigger::Games => println!("Waiting for a game to start (mode: games)."),
+        Trigger::Always => println!("Recording all the time (mode: always)."),
+        Trigger::Manual => println!("Manual mode: type 'start' to record."),
     }
 
     let mut events = handle.events();
@@ -240,27 +240,27 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
         while let Ok(event) = events.recv().await {
             match event {
                 EngineEvent::CaptureStarted { pipeline, .. } => {
-                    println!("▶ nagrywanie: {pipeline}")
+                    println!("▶ recording: {pipeline}")
                 }
-                EngineEvent::CaptureStopped => println!("■ nagrywanie zatrzymane"),
-                EngineEvent::CaptureFailed(m) => eprintln!("✖ błąd przechwytywania: {m}"),
+                EngineEvent::CaptureStopped => println!("■ recording stopped"),
+                EngineEvent::CaptureFailed(m) => eprintln!("✖ capture error: {m}"),
                 EngineEvent::SecondMissing(why) => {
-                    eprintln!("⚠ drugi ekran nie jest nagrywany: {why:?}");
+                    eprintln!("⚠ the second screen is not recorded: {why:?}");
                 }
                 EngineEvent::SecondNotSaved(m) => {
-                    eprintln!("✖ nie zapisano drugiego ekranu (klip gry jest): {m}");
+                    eprintln!("✖ the second screen was not saved (the clip of the game was): {m}");
                 }
-                EngineEvent::GameDetected(g) => println!("🎮 wykryto grę: {g}"),
-                EngineEvent::GameExited(g) => println!("🎮 zamknięto grę: {g}"),
+                EngineEvent::GameDetected(g) => println!("🎮 game detected: {g}"),
+                EngineEvent::GameExited(g) => println!("🎮 game closed: {g}"),
                 EngineEvent::GameUnsure(u) => println!(
-                    "? {} wygląda jak gra. Jeśli nią jest, dopisz \"{}\" do detection.extra_games, a jeśli nie, do detection.ignored",
+                    "? {} looks like a game. If it is one, add \"{}\" to detection.extra_games, otherwise to detection.ignored",
                     u.name, u.file
                 ),
                 EngineEvent::ClipSaved { clip: r, short } => println!(
-                    "✔ zapisano klip ({:.1} s{}, {}): {}",
+                    "✔ clip saved ({:.1} s{}, {}): {}",
                     r.duration_ms as f64 / 1000.0,
                     if short {
-                        ", wcześniej nic nie było nagrane"
+                        ", nothing was recorded before that"
                     } else {
                         ""
                     },
@@ -272,36 +272,38 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                 ),
                 // Only the file counts here.
                 EngineEvent::SaveStarted { .. } | EngineEvent::SaveUndone => {}
-                EngineEvent::SaveBusy => println!("… ten klip właśnie się zapisuje"),
-                EngineEvent::SaveFailed(m) => eprintln!("✖ nie zapisano klipu: {m}"),
+                EngineEvent::SaveBusy => println!("… this clip is being saved right now"),
+                EngineEvent::SaveFailed(m) => eprintln!("✖ clip not saved: {m}"),
                 EngineEvent::ScreenshotSaved(r) => {
-                    println!("✔ zapisano zrzut ekranu: {}", r.path.display());
+                    println!("✔ screenshot saved: {}", r.path.display());
                 }
-                EngineEvent::ScreenshotFailed(m) => eprintln!("✖ nie zapisano zrzutu ekranu: {m}"),
-                EngineEvent::RecordingStarted => println!("● długie nagranie: start"),
+                EngineEvent::ScreenshotFailed(m) => eprintln!("✖ screenshot not saved: {m}"),
+                EngineEvent::RecordingStarted => println!("● long recording: started"),
                 EngineEvent::RecordingStopped(reason) => {
-                    println!("● długie nagranie: koniec ({})", describe_stop(reason));
+                    println!("● long recording: finished ({})", describe_stop(reason));
                 }
                 EngineEvent::RecordingSaved(r) | EngineEvent::RecordingRecovered(r) => println!(
-                    "✔ zapisano nagranie ({:.1} s, {}): {}",
+                    "✔ recording saved ({:.1} s, {}): {}",
                     r.duration_ms as f64 / 1000.0,
                     human_size(r.size_bytes),
                     r.path.display()
                 ),
                 EngineEvent::LowSpace(free) => {
-                    eprintln!("! na dysku zostało {} MB", free >> 20);
+                    eprintln!("! {} MB left on the disk", free >> 20);
                 }
                 EngineEvent::OverLimit { used, limit } => {
                     eprintln!(
-                        "! klipy zajmują {} MB, limit {} MB",
+                        "! the clips take {} MB, the limit is {} MB",
                         used >> 20,
                         limit >> 20
                     );
                 }
                 EngineEvent::CleanedUp { trashed, purged } => {
-                    println!("sprzątanie: do kosza {trashed}, z kosza na zawsze {purged}");
+                    println!(
+                        "cleanup: moved to the trash: {trashed}, deleted from the trash: {purged}"
+                    );
                 }
-                EngineEvent::RecordingFailed(m) => eprintln!("✖ długie nagranie: {m}"),
+                EngineEvent::RecordingFailed(m) => eprintln!("✖ long recording: {m}"),
                 EngineEvent::Warning(m) => eprintln!("⚠ {m}"),
                 // Answers to library commands that the CLI does not send.
                 EngineEvent::ScreenSeen(_)
@@ -331,8 +333,10 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
             tokio::time::sleep(Duration::from_secs(1)).await;
             let s = status.borrow().clone();
             match (&s.hotkey, &s.hotkey_error) {
-                (Some(h), _) => println!("Skrót zapisu klipu: {h} (lub wpisz 's' + Enter)"),
-                (None, Some(e)) => println!("Skrót globalny niedostępny ({e}); wpisz 's' + Enter"),
+                (Some(h), _) => println!("Hotkey that saves a clip: {h} (or type 's' + Enter)"),
+                (None, Some(e)) => {
+                    println!("The global hotkey is not available ({e}); type 's' + Enter")
+                }
                 _ => {}
             }
         });
@@ -364,7 +368,7 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                     "s" | "save" => handle.send(Command::SaveClip { seconds: None }).await?,
                     s if s.starts_with("s ") => match seconds(&s[2..]) {
                         Some(n) => handle.send(Command::SaveClip { seconds: Some(n) }).await?,
-                        None => eprintln!("podaj liczbę sekund od 1 do {FAR}, np. s 90"),
+                        None => eprintln!("give a number of seconds from 1 to {FAR}, for example s 90"),
                     },
                     "start" => handle.send(Command::StartCapture).await?,
                     "stop" => handle.send(Command::StopCapture).await?,
@@ -381,7 +385,7 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                     }
                     s if s == "screen" || s.starts_with("screen ") => match screen(&s[6..]) {
                         Some(command) => handle.send(command).await?,
-                        None => eprintln!("podaj numer monitora i ewentualnie fragment, np. screen 0 100,100,1280,720"),
+                        None => eprintln!("give the number of a monitor and optionally a part of it, for example screen 0 100,100,1280,720"),
                     },
                     "status" => print_status(&handle),
                     "login" => handle.send(Command::CloudSignIn).await?,
@@ -391,17 +395,17 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                         let videos = s.clips.iter().filter(|c| c.kind != ClipKind::Screenshot);
                         match videos.max_by_key(|c| c.created_unix_ms) {
                             Some(c) => handle.send(Command::UploadClip(c.id.clone())).await?,
-                            None => println!("brak klipów do wysłania"),
+                            None => println!("no clips to upload"),
                         }
                     }
                     "q" | "quit" | "exit" => break,
                     "" => {}
-                    other => println!("nieznane polecenie '{other}' (s, shot, rec, screen, start, stop, status, login, logout, upload, q)"),
+                    other => println!("unknown command '{other}' (s, shot, rec, screen, start, stop, status, login, logout, upload, q)"),
                 }
             }
         }
     }
-    println!("Zamykanie…");
+    println!("Closing…");
     handle.send(Command::Shutdown).await?;
     let _ = tokio::time::timeout(Duration::from_secs(10), task).await;
     Ok(())
@@ -411,26 +415,24 @@ fn probe(settings: &Settings) {
     let r = medalcraft_runtime::probe(settings);
     match &r.ffmpeg {
         Ok(v) => println!("FFmpeg: {v}"),
-        Err(e) => println!("FFmpeg: NIEDOSTĘPNY — {e}"),
+        Err(e) => println!("FFmpeg: NOT AVAILABLE: {e}"),
     }
     if r.encoders.is_empty() {
-        println!(
-            "Enkodery: brak działających (włącz allow_software_fallback lub zainstaluj sterowniki)"
-        );
+        println!("Encoders: none works (turn on allow_software_fallback or install the drivers)");
     }
     for (backend, names, zero_copy) in &r.encoders {
         println!(
-            "Enkoder {backend:?}: {}{}",
+            "Encoder {backend:?}: {}{}",
             names.join(", "),
             if *zero_copy {
-                " (bez kopii przez CPU)"
+                " (without a copy through the CPU)"
             } else {
                 ""
             }
         );
     }
     if r.displays.is_empty() {
-        println!("Monitory: brak informacji na tej platformie");
+        println!("Monitors: no information on this platform");
     }
     for d in &r.displays {
         println!(
@@ -439,23 +441,19 @@ fn probe(settings: &Settings) {
             d.name,
             d.width,
             d.height,
-            if d.primary { " (główny)" } else { "" }
+            if d.primary { " (primary)" } else { "" }
         );
     }
     println!(
-        "Audio aplikacji (per-process): {}",
-        if r.per_application_audio {
-            "tak"
-        } else {
-            "nie"
-        }
+        "Audio of single applications (per process): {}",
+        if r.per_application_audio { "yes" } else { "no" }
     );
     println!(
-        "Rozmowa na osobnej ścieżce: {}",
-        if r.voice_apart { "tak" } else { "nie" }
+        "Voice chat on its own track: {}",
+        if r.voice_apart { "yes" } else { "no" }
     );
     for (id, name) in &r.microphones {
-        println!("Mikrofon: {name}  [{id}]");
+        println!("Microphone: {name}  [{id}]");
     }
 }
 
@@ -464,7 +462,7 @@ async fn list_clips(settings: &Settings) -> Result<()> {
     let root = settings_io::clip_directory(settings);
     let library = medalcraft_capture::library::FsClipLibrary::new(&root, ffmpeg)?;
     let clips = library.list().await?;
-    println!("{} klip(ów) w {}", clips.len(), root.display());
+    println!("Clips: {} in {}", clips.len(), root.display());
     for c in clips {
         println!(
             "{:>7.1} s  {:>9}  {:<18}  {}",
@@ -482,10 +480,10 @@ fn config_command(path: &Path, settings: &Settings, sub: &str) -> Result<()> {
         "show" => print!("{}", toml_string(settings)?),
         "init" => {
             if path.exists() {
-                println!("Plik już istnieje: {}", path.display());
+                println!("The file already exists: {}", path.display());
             } else {
                 settings_io::save(path, &Settings::default())?;
-                println!("Zapisano domyślną konfigurację: {}", path.display());
+                println!("Default settings written: {}", path.display());
             }
         }
         other => return Err(Error::config(format!("unknown config command {other}"))),
@@ -509,7 +507,7 @@ fn main() {
     let done = real_main();
     medalcraft_logs::finish();
     if let Err(e) = done {
-        eprintln!("Błąd: {e}");
+        eprintln!("Error: {e}");
         std::process::exit(1);
     }
 }

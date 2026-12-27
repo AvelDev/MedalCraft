@@ -528,7 +528,7 @@ mod tests {
         s.second.bitrate = 9_000_000;
         s.second.choice.source = SecondSource::Monitor;
         s.second.choice.monitor = "ABC1234#1".into();
-        s.second.set_game("gra.exe", Some(SecondChoice::default()));
+        s.second.set_game("game.exe", Some(SecondChoice::default()));
         s.sizes.copy_mb = Some(20);
         s.sizes.shrink_mb = 33;
         s.sizes.shrink_during_games = true;

@@ -10,7 +10,7 @@
 #endif
 #ifdef Test
   #define Id "{{0C7C6D0A-7C1E-4B52-9B0B-6E8D3B1F5A11}"
-  #define Name "MedalCraft próba"
+  #define Name "MedalCraft test"
   #define OutName "MedalCraft-test"
 #else
   ; Never change it: a new one would install next to the old version instead of over it.

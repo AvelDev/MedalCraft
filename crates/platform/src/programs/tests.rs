@@ -25,7 +25,7 @@ fn sounds() -> ProgramSounds {
 }
 
 fn kind(file: &str) -> Category {
-    category(&sounds(), &[("game.exe".into(), "Gra".into())], file)
+    category(&sounds(), &[("game.exe".into(), "Game".into())], file)
 }
 
 type Short = (u32, String, Vec<String>);
@@ -476,12 +476,12 @@ fn a_program_turns_out_to_be_a_game() {
     assert_eq!(pc.names.all()[&0].program.category, Category::Other);
     pc.router
         .tracks
-        .set_games(vec![("New.exe".into(), "Nowa gra".into())]);
+        .set_games(vec![("New.exe".into(), "New game".into())]);
     pc.play(500, &[(1, "new.exe", 0.25)]);
     let program = pc.names.all()[&0].program.clone();
     assert_eq!(
         (program.category, program.name.as_str()),
-        (Category::Game, "Nowa gra")
+        (Category::Game, "New game")
     );
     assert_eq!(pc.names.all().len(), 1);
 }

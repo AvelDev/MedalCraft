@@ -462,7 +462,7 @@ mod tests {
 
     fn program_of(data: &[u8]) -> Option<Icon> {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("gra.exe");
+        let path = dir.path().join("game.exe");
         std::fs::write(&path, data).unwrap();
         of_program(&path)
     }
@@ -474,7 +474,11 @@ mod tests {
             vec![png(16, BLUE), png(256, RED), png(48, BLUE)],
             vec![old(16, BLUE), old(48, RED), old(32, BLUE)],
             // The largest one is broken.
-            vec![(256, b"\x89PNG nic".to_vec()), old(32, RED), old(16, BLUE)],
+            vec![
+                (256, b"\x89PNG nothing".to_vec()),
+                old(32, RED),
+                old(16, BLUE),
+            ],
         ] {
             let of_ico = look(of_data(&ico(&entries)));
             assert_eq!(of_ico.1, RED);
@@ -545,6 +549,6 @@ mod tests {
         }
         let dir = tempfile::tempdir().unwrap();
         assert!(of_file(dir.path()).is_none());
-        assert!(of_program(&dir.path().join("nie-ma.exe")).is_none());
+        assert!(of_program(&dir.path().join("not-here.exe")).is_none());
     }
 }

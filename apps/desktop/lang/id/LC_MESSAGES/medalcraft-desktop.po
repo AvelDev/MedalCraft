@@ -255,6 +255,9 @@ msgstr "Tambahkan teks"
 msgid "Size"
 msgstr "Ukuran"
 
+msgid "Background"
+msgstr "Latar belakang"
+
 msgid "Filters"
 msgstr "Filter"
 
@@ -287,6 +290,9 @@ msgstr "Ulangi, Ctrl+Y"
 
 msgid "Save as a new clip"
 msgstr "Simpan sebagai klip baru"
+
+msgid "File size"
+msgstr "Ukuran file"
 
 msgid "No limit"
 msgstr "Tanpa batas"
@@ -883,8 +889,23 @@ msgstr "Mulai percobaan"
 msgid "Watch the clip"
 msgstr "Tonton klip"
 
+msgid "Best quality, the file may be large."
+msgstr "Kualitas terbaik, file mungkin besar."
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "Klip ini muat dalam batas tanpa penurunan kualitas."
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "Klip ini berdurasi {length}. Dengan {limit} MB, gambar jelas hingga {longest}. Pangkas klip atau pilih batas yang lebih besar."
+
+msgid "The file stays below {limit} MB."
+msgstr "File tetap di bawah {limit} MB."
+
 msgid "Preparing the file. It is copied by itself."
 msgstr "Menyiapkan file. File akan tersalin sendiri."
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "{time} sebelum penanda terdekat dan 5 dtk setelahnya"
 
 msgid "Recording unavailable"
 msgstr "Perekaman tidak tersedia"
@@ -1086,6 +1107,9 @@ msgstr "Folder klip memakai {size}."
 
 msgid "Settings saved."
 msgstr "Pengaturan disimpan."
+
+msgid "Install the updates of Windows to get it."
+msgstr "Instal pembaruan Windows agar dapat menggunakannya."
 
 msgid "{display}, main"
 msgstr "{display}, utama"
@@ -1633,21 +1657,6 @@ msgstr "Perkecil juga saat bermain game"
 msgid "Off: the work waits until no game is running. On: the game may run slower."
 msgstr "Nonaktif: pekerjaan menunggu sampai tidak ada game yang berjalan. Aktif: game mungkin berjalan lebih lambat."
 
-msgid "File size"
-msgstr "Ukuran file"
-
-msgid "Best quality, the file may be large."
-msgstr "Kualitas terbaik, file mungkin besar."
-
-msgid "The file stays below {limit} MB."
-msgstr "File tetap di bawah {limit} MB."
-
-msgid "This clip fits in the limit without a loss of quality."
-msgstr "Klip ini muat dalam batas tanpa penurunan kualitas."
-
-msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
-msgstr "Klip ini berdurasi {length}. Dengan {limit} MB, gambar jelas hingga {longest}. Pangkas klip atau pilih batas yang lebih besar."
-
 msgid "Music"
 msgstr "Musik"
 
@@ -1791,9 +1800,6 @@ msgstr "Klip disimpan: {title}. Durasinya hanya {time} karena tidak ada yang bis
 
 msgid "There was nothing earlier to save"
 msgstr "Tidak ada yang bisa disimpan sebelumnya"
-
-msgid "{time} before the nearest marker and 5 s after it"
-msgstr "{time} sebelum penanda terdekat dan 5 dtk setelahnya"
 
 msgid "Delete the skin?"
 msgstr "Hapus skin?"
@@ -2116,9 +2122,6 @@ msgstr "Skin MedalCraft"
 
 msgid "Skin exported: {name}"
 msgstr "Skin diekspor: {name}"
-
-msgid "Background"
-msgstr "Latar belakang"
 
 msgid "What's new"
 msgstr "Yang baru"
@@ -2498,3 +2501,186 @@ msgstr "Desktop akan menanyakan apa yang dibagikan. Pilih hal yang sama di sana.
 
 msgid "Another monitor was chosen in the window of the desktop than in the settings."
 msgstr "Monitor yang dipilih di jendela desktop berbeda dari yang ada di pengaturan."
+
+msgctxt "palette"
+msgid "Turquoise"
+msgstr "Toska"
+
+msgctxt "changes"
+msgid "Thanks"
+msgstr "Terima kasih"
+
+msgid "Several shortcuts for one action, for example one for the last 30 seconds and another for 2 minutes."
+msgstr "Beberapa pintasan untuk satu tindakan, misalnya satu untuk 30 detik terakhir dan satu lagi untuk 2 menit."
+
+msgid "One key can do two jobs: tap it for a short clip, hold it for a long one."
+msgstr "Satu tombol bisa untuk dua hal: tekan untuk klip pendek, tahan untuk klip panjang."
+
+msgid "Voice clipping: save a clip with your own phrase, in English or Polish. It is off by default."
+msgstr "Klip dengan suara: simpan klip dengan frasa Anda sendiri, dalam bahasa Inggris atau Polandia. Nonaktif secara bawaan."
+
+msgid "A turquoise palette and accent color."
+msgstr "Palet dan warna aksen toska."
+
+msgid "The shortcuts have a new, simpler page."
+msgstr "Pintasan punya halaman baru yang lebih sederhana."
+
+msgid "Windows 10 no longer draws a yellow border around the recorded second screen."
+msgstr "Windows 10 tidak lagi menampilkan bingkai kuning di sekeliling layar kedua yang direkam."
+
+msgid "Separate audio tracks for programs also work on Windows 10."
+msgstr "Trek audio terpisah untuk program kini juga berfungsi di Windows 10."
+
+msgid "Thank you to willowowy for the feedback."
+msgstr "Terima kasih kepada willowowy atas masukannya."
+
+msgid "Voice Clipping"
+msgstr "Klip dengan suara"
+
+msgid "Not available in this system."
+msgstr "Tidak tersedia di sistem ini."
+
+msgctxt "switch"
+msgid "ON"
+msgstr "AKTIF"
+
+msgctxt "switch"
+msgid "OFF"
+msgstr "NONAKTIF"
+
+msgid "Download"
+msgstr "Unduh"
+
+msgid "Voice Trigger Phrases"
+msgstr "Frasa penyimpan klip"
+
+msgid "Enter the full phrases, in English or Polish, that will trigger a clip."
+msgstr "Masukkan frasa lengkap, dalam bahasa Inggris atau Polandia, yang akan menyimpan klip."
+
+msgid "Add Phrase"
+msgstr "Tambah frasa"
+
+msgid "Phrase"
+msgstr "Frasa"
+
+msgid "What you will say"
+msgstr "Yang akan Anda ucapkan"
+
+msgid "Change: {}"
+msgstr "Ubah: {}"
+
+msgid "Change the phrase"
+msgstr "Ubah frasa"
+
+msgid "Voice Trigger Test"
+msgstr "Uji frasa suara"
+
+msgid "Start a test session and say one of your trigger phrases to check MedalCraft can hear you."
+msgstr "Mulai pengujian dan ucapkan salah satu frasa Anda untuk memeriksa apakah MedalCraft dapat mendengar Anda."
+
+msgid "Start Test"
+msgstr "Mulai uji"
+
+msgid "Stop Test"
+msgstr "Hentikan uji"
+
+msgid "Loudness of the microphone"
+msgstr "Kenyaringan mikrofon"
+
+msgid "Your selected microphone is {}."
+msgstr "Mikrofon yang dipilih: {}."
+
+msgid "Change it in Audio Settings"
+msgstr "Ubah di pengaturan audio"
+
+msgid "Clip using your voice! Runs VOSK locally on your PC, requires {disk} MB of disk space and {memory} MB of RAM."
+msgstr "Buat klip dengan suara Anda! VOSK berjalan secara lokal di komputer Anda serta memerlukan {disk} MB ruang disk dan {memory} MB RAM."
+
+msgid "VOSK does not know: {words}. Say it differently."
+msgstr "VOSK tidak mengenal: {words}. Gunakan kata lain."
+
+msgctxt "microphone"
+msgid "Auto"
+msgstr "Otomatis"
+
+msgid "VOSK is not on the disk any more."
+msgstr "VOSK sudah tidak ada di disk."
+
+msgid "Downloading: {done} of {all} MB"
+msgstr "Mengunduh: {done} dari {all} MB"
+
+msgid "The download failed. Check the connection and try again."
+msgstr "Pengunduhan gagal. Periksa koneksi lalu coba lagi."
+
+msgid "The downloaded file is damaged. Try again."
+msgstr "File yang diunduh rusak. Coba lagi."
+
+msgid "Not downloaded: {why}"
+msgstr "Tidak terunduh: {why}"
+
+msgid "Heard: “{phrase}”"
+msgstr "Terdengar: “{phrase}”"
+
+msgid "The test did not start: {why}"
+msgstr "Pengujian tidak dimulai: {why}"
+
+msgid "Remove: {}"
+msgstr "Hapus: {}"
+
+msgid "Add a shortcut"
+msgstr "Tambah pintasan"
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Tahan pintasan ini di dalam game tepat setelah momen bagus. Tombolnya ditetapkan oleh sistem; Anda dapat mengubahnya di Pengaturan → Pintasan."
+
+msgid "Leaves out the game."
+msgstr "Tidak menyertakan game."
+
+msgid "Leaves out the second screen."
+msgstr "Tidak menyertakan layar kedua."
+
+msgid "Long press"
+msgstr "Tekan lama"
+
+msgid "Marks a moment in a long recording."
+msgstr "Menandai momen dalam rekaman panjang."
+
+msgid "Opens and closes them during a game."
+msgstr "Membuka dan menutupnya saat bermain."
+
+msgid "Press keys…"
+msgstr "Tekan tombol…"
+
+msgid "Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Tekan pintasan ini di dalam game tepat setelah momen bagus. Tombolnya ditetapkan oleh sistem; Anda dapat mengubahnya di Pengaturan → Pintasan."
+
+msgid "Saves a picture of the game."
+msgstr "Menyimpan gambar dari game."
+
+msgid "Saves the last moments."
+msgstr "Menyimpan momen terakhir."
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts”."
+msgstr "Pintasan terpisah untuk game saja dan layar kedua saja ada di “Pintasan”."
+
+msgid "Shortcuts"
+msgstr "Pintasan"
+
+msgid "Tap"
+msgstr "Tekan"
+
+msgid "The shortcut for saving a clip has no keys. Change it in Settings → Shortcuts."
+msgstr "Pintasan untuk menyimpan klip belum memiliki tombol. Ubah di Pengaturan → Pintasan."
+
+msgid "These keys are used twice."
+msgstr "Tombol ini dipakai dua kali."
+
+msgid "Use this length"
+msgstr "Gunakan durasi ini"
+
+msgctxt "length"
+msgid "Custom…"
+msgstr "Khusus…"
+
+msgid "Signed out."
+msgstr "Sudah keluar."

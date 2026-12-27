@@ -58,18 +58,21 @@ fn pack(part: &Part) -> io::Result<Vec<u8>> {
     packed.finish()
 }
 
-const PREFIX: &str = "MedalCraft-raport-";
+const PREFIX: &str = "MedalCraft-report-";
+/// Reports of the versions up to 0.1.0-alpha.6. They are cleaned up in the same way.
+const OLD_PREFIX: &str = "MedalCraft-raport-";
 /// Older reports go away.
 const KEPT: usize = 5;
 
 fn is_ours(name: &str) -> bool {
     let time = name
         .strip_prefix(PREFIX)
+        .or_else(|| name.strip_prefix(OLD_PREFIX))
         .and_then(|n| n.strip_suffix(".zip"));
     time.is_some_and(|t| t.len() == 15 && t.bytes().all(|b| b.is_ascii_digit() || b == b'-'))
 }
 
-/// The oldest first.
+/// The oldest first; the names from older versions sort before the new ones.
 fn list(folder: &Path) -> Vec<PathBuf> {
     let files = std::fs::read_dir(folder).into_iter().flatten().flatten();
     let mut found: Vec<_> = files
@@ -237,15 +240,24 @@ mod tests {
         for minute in 0..8 {
             let now = day.and_hms_opt(15, 30 + minute, 0).unwrap();
             let path = save_at(&folder, &[part("a", "b")], now).unwrap();
-            let name = format!("MedalCraft-raport-2026-12-24-153{minute}.zip");
+            let name = format!("MedalCraft-report-2026-12-24-153{minute}.zip");
             assert_eq!(path, folder.join(name));
         }
         assert_eq!(list(&folder).len(), KEPT);
+        let old = folder.join("MedalCraft-raport-2026-12-25-1200.zip");
+        fs::write(&old, "x").unwrap();
+        save_at(
+            &folder,
+            &[part("a", "b")],
+            day.and_hms_opt(15, 37, 0).unwrap(),
+        )
+        .unwrap();
+        assert!(!old.exists(), "a report of an older version goes first");
         assert_eq!(fs::read_dir(&folder).unwrap().count(), KEPT);
         for name in ["running", "medalcraft-20261224-120000-abcdef-01.log"] {
             fs::write(folder.join(name), "x").unwrap();
         }
-        fs::write(folder.join("MedalCraft-raport-moje.zip"), "x").unwrap();
+        fs::write(folder.join("MedalCraft-report-mine.zip"), "x").unwrap();
         forget(&folder).unwrap();
         let left: Vec<_> = fs::read_dir(&folder).unwrap().flatten().collect();
         assert_eq!(left.len(), 1);
@@ -258,12 +270,12 @@ mod tests {
     #[test]
     fn a_report_in_a_chosen_place_is_whole_or_not_there() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("raport ż.zip");
-        fs::write(&path, "starszy").unwrap();
-        let parts = [part("opis.txt", "Bez dźwięku\n")];
+        let path = dir.path().join("report ż.zip");
+        fs::write(&path, "older").unwrap();
+        let parts = [part("description.txt", "No sound\n")];
         save_to(&path, &parts).unwrap();
         assert!(fs::read(&path).unwrap().starts_with(b"PK"));
-        assert!(save_to(&dir.path().join("nie ma/raport.zip"), &parts).is_err());
+        assert!(save_to(&dir.path().join("not here/report.zip"), &parts).is_err());
         let taken = dir.path().join("folder.zip");
         fs::create_dir(&taken).unwrap();
         assert!(save_to(&taken, &parts).is_err());
@@ -273,16 +285,16 @@ mod tests {
 
     #[test]
     fn the_text_has_the_end_of_the_newest_log_only() {
-        let long: String = (0..1000).map(|i| format!("wiersz {i}\n")).collect();
+        let long: String = (0..1000).map(|i| format!("line {i}\n")).collect();
         let text = as_text(&[
-            part("opis.txt", "Zawiesza się\n"),
-            part("stan.txt", "a = 1\n"),
-            part("logs/nowy.log", &long),
-            part("logs/stary.log", "dawno\n"),
+            part("description.txt", "It hangs\n"),
+            part("state.txt", "a = 1\n"),
+            part("logs/new.log", &long),
+            part("logs/old.log", "long ago\n"),
         ]);
-        let start = "=== opis.txt ===\nZawiesza się\n\n=== stan.txt ===\na = 1\n\n=== logs/nowy.log ===\nwiersz 800\n";
+        let start = "=== description.txt ===\nIt hangs\n\n=== state.txt ===\na = 1\n\n=== logs/new.log ===\nline 800\n";
         assert!(text.starts_with(start), "{text}");
-        assert!(text.ends_with("wiersz 999\n\n") && !text.contains("dawno"));
+        assert!(text.ends_with("line 999\n\n") && !text.contains("long ago"));
     }
 
     #[test]
@@ -293,7 +305,7 @@ mod tests {
         let long = "wiersz z żółcią\n".repeat(5000);
         let parts = [
             part("system.txt", "MedalCraft"),
-            part("puste.txt", ""),
+            part("empty.txt", ""),
             part("logs/a.log", &long),
         ];
         let bytes = zip(&parts, time).unwrap();
@@ -312,7 +324,7 @@ mod tests {
         assert!(done.success());
         let read = |name: &str| fs::read_to_string(dir.path().join(name)).unwrap();
         assert_eq!(read("logs/a.log"), long);
-        assert_eq!(read("puste.txt"), "");
+        assert_eq!(read("empty.txt"), "");
     }
 
     /// Text that cannot be packed well.
@@ -336,10 +348,10 @@ mod tests {
         let noise = noise(70_000);
         for hour in 10..30 {
             let name = format!("medalcraft-20261224-{hour}0000-abcdef-01.log");
-            let text = format!("{hour} C:\\Tajne\\x\n{noise}");
+            let text = format!("{hour} C:\\Secret\\x\n{noise}");
             fs::write(dir.path().join(name), text).unwrap();
         }
-        fs::write(dir.path().join("inne.log"), "obce").unwrap();
+        fs::write(dir.path().join("other.log"), "foreign").unwrap();
         let others = [part("system.txt", "x")];
         let logs = logs_within(dir.path(), &Filter::default(), &others, 800_000);
         assert!((4..20).contains(&logs.len()), "{}", logs.len());

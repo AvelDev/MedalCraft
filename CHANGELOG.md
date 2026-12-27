@@ -1,124 +1,124 @@
-# Zmiany
+# Changelog
 
-Ten plik powstaje z `apps/desktop/src/gui/releases.rs`, tak samo jak strona „Co nowego” w programie. Nie zmieniaj go ręcznie;
-jak go odświeżyć, mówi [docs/development.md](docs/development.md#wydanie).
-Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go program, plik exe i instalator.
+This file is made from `apps/desktop/src/gui/releases.rs`, like the page "What's new" in the program. Do not edit it by hand;
+[docs/development.md](docs/development.md#release) says how to refresh it.
+The version number is only in `Cargo.toml` (`workspace.package`); the program, the exe file and the installer take it from there.
 
-## [0.1.0-alpha.7] - 2026-12-26
+## [0.1.0-alpha.7] - 2026-12-27
 
-### Dodane
+### Added
 
-- Kilka skrótów do jednej czynności, na przykład jeden na ostatnie 30 sekund, a drugi na 2 minuty.
-- Jeden klawisz może robić dwie rzeczy: krótkie naciśnięcie zapisze krótki klip, a przytrzymanie długi.
-- Klipy głosem: zapisz klip własną frazą, po polsku lub angielsku. Domyślnie wyłączone.
-- Turkusowa paleta i turkusowy kolor akcentu.
+- Several shortcuts for one action, for example one for the last 30 seconds and another for 2 minutes.
+- One key can do two jobs: tap it for a short clip, hold it for a long one.
+- Voice clipping: save a clip with your own phrase, in English or Polish. It is off by default.
+- A turquoise palette and accent color.
 
-### Zmienione
+### Changed
 
-- Skróty mają nową, prostszą stronę.
+- The shortcuts have a new, simpler page.
 
-### Naprawione
+### Fixed
 
-- Windows 10 nie rysuje już żółtej obramówki wokół nagrywanego drugiego ekranu.
-- Osobne ścieżki dźwięku programów działają też w Windows 10.
+- Windows 10 no longer draws a yellow border around the recorded second screen.
+- Separate audio tracks for programs also work on Windows 10.
 
-### Podziękowania
+### Thanks
 
-- Dziękujemy willowowy za podesłany feedback.
+- Thank you to willowowy for the feedback.
 
 ## [0.1.0-alpha.6] - 2026-12-26
 
-### Dodane
+### Added
 
-- Skrót może działać dopiero po przytrzymaniu klawiszy, więc przypadkowe naciśnięcie nic nie zrobi.
-- Szybkie ustawienia nad grą pod własnym skrótem. Są wyłączone, dopóki go nie ustawisz.
-- Menu nagrywania na górnym pasku nagrywa ekran albo jego fragment, także bez gry.
-- Długość klipu można wybrać też w Nagrywaniu: jednym kliknięciem, suwakiem albo wpisując ją.
-- Mniejsze klipy w formacie AV1, jeśli obsługuje go karta graficzna.
-- Edytor może nadpisać oryginalny klip. Stara wersja trafia do kosza.
+- A shortcut can work only when you hold its keys, so a press by accident does nothing.
+- Quick settings over the game, with a shortcut of their own. They are off until you set it.
+- The recording menu in the top bar records the screen or a part of it, also without a game.
+- The clip length can also be set in Recording: with one click, a slider or by hand.
+- Smaller clips in the AV1 format, if your graphics card supports it.
+- The editor can overwrite the original clip. The old version goes to the trash.
 
-### Zmienione
+### Changed
 
-- Dźwięk i komunikat pojawiają się od razu po użyciu skrótu. Gdy zapis się nie uda, powie o tym kolejny komunikat.
-- Komunikaty nad grą mają nowy wygląd i prześwituje przez nie gra.
-- Raport o problemie to jeden plik ZIP. Wybierasz, gdzie go zapisać, albo kopiujesz go jednym kliknięciem.
-- Instalator podpowiada język systemu, a MedalCraft przy pierwszym uruchomieniu używa wybranego.
+- The sound and the message come right after the shortcut. If saving fails, another message says so.
+- Messages over the game have a new look and let the game show through.
+- The problem report is one ZIP file. You choose where to save it, or copy it with one click.
+- The installer suggests the language of your system, and MedalCraft first starts in the one you choose.
 
 ## [0.1.0-alpha.5] - 2026-12-26
 
-### Dodane
+### Added
 
-- Jasny i ciemny wygląd albo taki jak w systemie, z gotowymi paletami i własnymi kolorami.
-- Wybór fontu, rozmiaru tekstu, ikon, odstępów i grubości pasków.
-- Własne skórki, które można zapisać, wyeksportować do pliku i zaimportować.
-- Dekoracje na różne pory roku, dla chętnych. Podczas gry stoją w miejscu.
-- Ctrl+Shift+F12 przywraca domyślny wygląd.
-- Strona „Co nowego” ze zmianami w każdej wersji.
+- A light and a dark look, or the one of the system, with palettes and your own colors.
+- A choice of the font, text size, icons, spacing and width of the bars.
+- Your own skins, which you can save, export to a file and import.
+- Optional seasonal decorations. They do not move while you play.
+- Ctrl+Shift+F12 brings the default look back.
+- The page “What's new” with the changes of every version.
 
-### Naprawione
+### Fixed
 
-- Zapisanie ustawień nie zmienia przepływności i limitu pamięci wpisanych w ich pliku.
+- Saving the settings keeps a bitrate and a memory limit entered in their file.
 
 ## [0.1.0-alpha.4] - 2026-12-26
 
-### Dodane
+### Added
 
-- Drugi ekran nagrywany obok gry: monitor, okno programu albo fragment ekranu.
-- Oba obrazy to jeden klip w bibliotece. Można skopiować oba pliki, jeden z nich albo wspólny film.
-- Dodatkowe skróty, które zapisują tylko grę albo tylko drugi ekran.
-- Kopiowanie klipu pyta o największy rozmiar pliku i może zapamiętać wybór.
-- Nowe klipy mogą być automatycznie zmniejszane.
-- W Windows 11 muzyka, przeglądarki i inne programy mają własne ścieżki dźwięku.
-- Głośność każdego programu można ustawić w odtwarzaczu i edytorze.
-- Dowolna długość klipu od 5 sekund do 20 minut.
-- Ikony gier i programów obok ich nazw.
-- Ctrl+C kopiuje otwarty lub zaznaczony klip.
+- A second screen recorded next to the game: a monitor, a program or a part of the screen.
+- Both pictures are one clip in the library. You can copy both files, one of them or a joint video.
+- Extra shortcuts that save only the game or only the second screen.
+- Copying a clip asks for the largest file size and can remember your choice.
+- New clips can be made smaller automatically.
+- On Windows 11, music, browsers and other programs have their own audio tracks.
+- The volume of each program can be set in the player and the editor.
+- Any clip length from 5 seconds to 20 minutes.
+- Icons of games and programs next to their names.
+- Ctrl+C copies the open or selected clip.
 
-### Zmienione
+### Changed
 
-- Opcja „Cały system” nagrywa teraz programy na osobnych ścieżkach.
+- The option “Whole system” now records programs on separate tracks.
 
-### Naprawione
+### Fixed
 
-- Klipy dłuższe niż około 2 minuty nie są już ucinane.
+- Clips longer than about 2 minutes are no longer cut short.
 
 ## [0.1.0-alpha.3] - 2026-12-25
 
-### Dodane
+### Added
 
-- Interfejs w 22 językach, zmieniany bez ponownego uruchamiania.
+- The interface in 22 languages, changed without a restart.
 
-### Zmienione
+### Changed
 
-- Domyślnym językiem jest teraz angielski.
+- English is now the default language.
 
-### Naprawione
+### Fixed
 
-- Uproszczone chińskie znaki są widoczne w nazwach klipów i gier.
+- Simplified Chinese characters are shown in the names of clips and games.
 
 ## [0.1.0-alpha.2] - 2026-12-25
 
-### Zmienione
+### Changed
 
-- Domyślnie nagrywa się okno gry, a nie cały ekran.
-- Nakładka pokazuje nazwę gry, skrót i miniaturę zapisanego klipu.
+- The game window is recorded by default instead of the whole screen.
+- The overlay shows the name of the game, the shortcut and a preview of the saved clip.
 
-### Naprawione
+### Fixed
 
-- Okno gry o proporcjach innych niż 16:9 nagrywa się bez czarnych pasów.
+- A game window that is not 16:9 is recorded without black bars.
 
 ## [0.1.0-alpha.1] - 2026-12-25
 
-### Dodane
+### Added
 
-- Zapis ostatnich chwil gry jednym skrótem.
-- Długie nagrania ze znacznikami i zrzuty ekranu.
-- Osobne ścieżki dla gry, mikrofonu i, w Windows 11, rozmowy.
-- Opcjonalna redukcja szumów mikrofonu.
-- Biblioteka z albumami, ulubionymi i koszem.
-- Edytor z przycinaniem, kadrem, tekstami, filtrami, prędkością i głośnością.
-- Kopiowanie klipu z limitem rozmiaru, a do 10 sekund także jako GIF.
-- Nakładka i dźwięk potwierdzają zapis klipu.
-- Po zamknięciu okna nagrywanie trwa dalej w zasobniku.
-- Podgląd zajętego miejsca na dysku i limit na nie.
-- Raport o problemie, który można przeczytać przed wysłaniem komukolwiek.
+- Saving the last moments of a game with one shortcut.
+- Long recordings with markers, and screenshots.
+- Separate tracks for the game, the microphone and, on Windows 11, the voice chat.
+- Optional noise reduction for the microphone.
+- A library with albums, favorites and a trash.
+- An editor with trimming, cropping, texts, filters, speed and volume.
+- Copying a clip with a size limit, and up to 10 seconds of it as a GIF.
+- An overlay and a sound confirm that a clip is saved.
+- Recording continues in the system tray after the window is closed.
+- A view of the disk space used, and a limit for it.
+- A problem report that you can read before you send it to anyone.

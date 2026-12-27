@@ -246,31 +246,31 @@ mod tests {
             lang::use_language(code);
             for c in changes() {
                 let text = lang::get("", c.text);
-                // The other languages wait, see docs/translations.md.
+                // A missing text shows in English.
                 assert!(*code != "pl" || text != c.text, "{text}");
                 assert!(text.chars().count() <= 150, "{code}, too long: {text}");
             }
         }
     }
 
-    /// The Polish file for people and for the page of a release.
+    /// The file for people and for the page of a release.
     fn changelog() -> String {
-        lang::use_language("pl");
+        lang::use_language("en");
         let mut out = String::from(
             "\
-# Zmiany
+# Changelog
 
-Ten plik powstaje z `apps/desktop/src/gui/releases.rs`, tak samo jak strona „Co nowego” w programie. Nie zmieniaj go ręcznie;
-jak go odświeżyć, mówi [docs/development.md](docs/development.md#wydanie).
-Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go program, plik exe i instalator.
+This file is made from `apps/desktop/src/gui/releases.rs`, like the page \"What's new\" in the program. Do not edit it by hand;
+[docs/development.md](docs/development.md#release) says how to refresh it.
+The version number is only in `Cargo.toml` (`workspace.package`); the program, the exe file and the installer take it from there.
 ",
         );
         for r in RELEASES {
             out += &match r.out {
                 Some((version, (y, m, d))) => format!("\n## [{version}] - {y}-{m:02}-{d:02}\n"),
-                None => "\n## [Niewydane]\n".into(),
+                None => "\n## [Unreleased]\n".into(),
             };
-            let titles = ["Dodane", "Zmienione", "Naprawione", "Podziękowania"];
+            let titles = ["Added", "Changed", "Fixed", "Thanks"];
             for (title, (_, changes)) in titles.iter().zip(groups(r)) {
                 if !changes.is_empty() {
                     out += &format!("\n### {title}\n\n");

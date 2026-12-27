@@ -1,172 +1,121 @@
+<div align="center">
+
+<img src="apps/desktop/ui/logo.svg" width="96" alt="">
+
 # MedalCraft
 
-Otwarty, lokalny rejestrator klipów z gier. Bez reklam, płatności i telemetrii.
-Trzyma w pamięci ostatnie minuty rozgrywki i zapisuje klip po naciśnięciu skrótu
-(domyślnie F8). Klipy zostają na dysku.
+**Save the last moments of your game with one key. Free, open source and on your own disk.**
 
-Pierwsze wydanie to zamknięta alfa 0.1.0-alpha.7: [instrukcja dla testera](docs/guide.md). Paczki powstają bez funkcji `cloud`, więc nie ma w nich
-społeczności, kont ani Google Drive.
+[![Release](https://img.shields.io/github/v/release/AvelDev/MedalCraft?include_prereleases&label=release)](https://github.com/AvelDev/MedalCraft/releases)
+[![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
+![Systems](https://img.shields.io/badge/Windows%20%7C%20Linux-x86__64-informational)
 
-| Funkcja | Windows | Linux |
-| --- | --- | --- |
-| Obraz | monitor lub okno gry, enkoder sprzętowy (FFmpeg) | X11: monitor lub okno gry (`x11grab`); Wayland: okno lub monitor wybrany w oknie systemu (portal, PipeWire); NVENC |
-| Dźwięk | każdy program i mikrofon na osobnej ścieżce albo sama gra (Windows 10 2004 lub nowszy) | to samo z PipeWire; bez niego system i mikrofon |
-| Wykrywanie gier | tak | tak, także Wine/Proton |
-| Skrót globalny | tak | X11: tak; Wayland: klawisze przydziela KDE lub GNOME; gdzie indziej polecenie do własnego skrótu |
-| Google Drive | tak (`--features cloud`) | tak (`--features cloud`), wymaga Secret Service |
+[Download](https://github.com/AvelDev/MedalCraft/releases) · [Guide](docs/guide.md) · [Changelog](CHANGELOG.md) · [Report a problem](https://github.com/AvelDev/MedalCraft/issues)
 
-Rozwój i testy odbywają się na Windows. Linux sprawdzono w kontenerach: Ubuntu 24.04 z X11
-oraz GNOME 46 i Fedora 45 z KDE Plasma 6.8 oraz GNOME 51 (Wayland), z NVENC na karcie NVIDIA i programem udającym grę.
-Pakiet Flatpak i nowe funkcje dla KDE Plasma czekają na próby; stan opisuje [docs/linux-compatibility.md](docs/linux-compatibility.md).
-Prawdziwej gry ani VAAPI nikt tam jeszcze nie sprawdził. Wysyłanie do Google Drive jest testowane na atrapie serwera, bez
-prawdziwego konta.
+<img src="docs/images/library.png" width="860" alt="The library of MedalCraft with clips from several games">
 
-## Aplikacja
+</div>
 
-- Biblioteka: gry, daty, albumy, ulubione, wyszukiwarka, kosz i import wideo.
-- Odtwarzacz z dźwiękiem, pełnym ekranem i przewijaniem po klatce.
-- Edytor: przycinanie, kadr 9:16, 1:1 i 4:5, teksty, filtry i głośność. Oryginał zostaje bez zmian.
-- Gra, rozmowa z Discorda, muzyka, każda przeglądarka i mikrofon na osobnych ścieżkach (Windows 11 i aktualny Windows 10). W edytorze ściszysz lub wyciszysz każdą z nich, także tylko we fragmencie.
-- „Kopiuj plik” wkłada gotowy klip do schowka, więc na czacie wystarczy Ctrl+V. Może zmieścić go w 10, 20, 25, 50 MB albo w rozmiarze, który wpiszesz.
-- Zamknięte okno chowa się do zasobnika, a nagrywanie i skrót działają dalej. Program może też startować z systemem (Ustawienia → Aplikacja).
-- Długie nagranie (Shift+F8) zapisuje cały mecz obok klipów. Potem można z niego wyciąć klipy w edytorze.
-- Nakładka w grze z potwierdzeniem zapisu, bez wstrzykiwania kodu do gry (Windows, X11 i KDE Plasma).
-- Wykrywanie gier: nazwy ze sklepów na dysku (Steam, Epic, GOG, Xbox i inne), a poza nimi po zachowaniu programu. Gdy brak pewności, MedalCraft raz pyta „Czy to gra?” i do odpowiedzi nie nagrywa.
-- Lista gier: dodawanie z uruchomionych programów i „To nie jest gra” w menu nagrywania.
-- Opcjonalna redukcja szumów mikrofonu z testem przed i po.
-- Opcjonalny limit miejsca. Automatyczne sprzątanie jest domyślnie wyłączone, a przed włączeniem pokazuje, co zniknie.
-- Zrzut ekranu (Ctrl+F8) zapisuje PNG w pełnej rozdzielczości, także bez włączonego nagrywania.
-- Dźwięk potwierdza zapis klipu w grze, a inny oznacza błąd. Przy schowanym oknie przychodzi też powiadomienie.
-- Raport o problemie (Ustawienia → Zgłoś problem): plik ZIP z dziennikami pracy i opisem sprzętu, bez nazw i ścieżek. Najpierw widzisz całą jego treść, a program sam nic nie wysyła.
-- W budowie z `cloud`: strona główna i profil to podgląd z przykładowymi danymi. Wyłącza go Ustawienia → Aplikacja.
-- W budowie z `cloud`: opcjonalne konto społeczności, ze znajomymi i statusem „w grze”, jest w budowie i działa na razie tylko z [lokalnym serwerem](docs/server-local.md).
+MedalCraft keeps the last minutes of your game in memory. Press **F8** and the moment that just happened becomes a clip.
+No ads, no payments, no telemetry and no account.
 
-## Instalacja w Linuksie
+> [!NOTE]
+> This is an early alpha. Windows is the main system; the Linux version has been tested mostly in containers.
 
-Jeden plik AppImage z FFmpeg w środku. Wymagania i pierwsze uruchomienie: [docs/install-linux.md](docs/install-linux.md).
+## Download
 
-## Instalacja w Windows
+Get the latest files from [Releases](https://github.com/AvelDev/MedalCraft/releases). FFmpeg is included.
 
-Instalator i wersja przenośna mają FFmpeg w środku. Jak je sprawdzić, co znaczy ostrzeżenie SmartScreen
-i co zostaje po odinstalowaniu: [docs/install-windows.md](docs/install-windows.md).
-
-## Szybki start
-
-Potrzebny jest Rust (rustup) oraz FFmpeg 8.1 lub nowszy. MedalCraft szuka go kolejno:
-w ustawieniach, w `MEDALCRAFT_FFMPEG`, w folderze programu i w PATH.
-Wersję z paczki pobiera `pwsh scripts/fetch-ffmpeg.ps1 -To <folder>`, a dla Linuksa `scripts/fetch-ffmpeg.sh <folder>`.
-
-```sh
-cargo run --release -p medalcraft-desktop --features gui,cloud --locked   # aplikacja
-cargo run --release -p medalcraft-cli --features cloud --locked           # wersja konsolowa
-cargo run -p medalcraft-cli --locked -- probe                             # diagnostyka
-```
-
-`medalcraft-cli help` opisuje polecenia i opcje. Ustawienia: ekran w GUI albo plik
-TOML (`medalcraft-cli config path`), wzór w [config/default.toml](config/default.toml).
-Konfiguracja Google Drive: [docs/development.md](docs/development.md#google-drive).
-
-## 1. Stack i narzędzia
-
-Rust + Cargo Workspace (edition 2024, resolver 3), przypięty toolchain oraz
-Cargo.lock. Rust zapewnia kontrolę czasu życia zasobów i brak garbage collectora;
-FFI umożliwia użycie PipeWire, WASAPI i API sterowników. Sam język nie gwarantuje
-zero-copy ani niskiego narzutu: kluczowe są import powierzchni GPU, synchronizacja
-oraz brak alokacji i blokowania w callbackach czasu rzeczywistego.
-
-GUI: **Slint**, wybrany przez użytkownika. Bez WebView; backend winit
-(X11/Wayland/Windows) z rendererem software. Docelowy renderer należy dobrać
-pomiarami CPU/GPU przy zminimalizowanym oknie. UI działa w głównym wątku; Tokio
-obsługuje operacje sterujące i I/O, a natywne pętle capture mają własne wątki.
-
-| Warstwa | Biblioteki / interfejsy |
+| System | File |
 | --- | --- |
-| Linux video | X11: FFmpeg `x11grab`; Wayland: ScreenCast portal (ashpd) → PipeWire (pipewire-rs) → FFmpeg |
-| Windows video | FFmpeg `ddagrab` (Desktop Duplication) i `gfxcapture` (Windows Graphics Capture) |
-| Audio | WASAPI loopback, także per-process; na Linuksie FFmpeg `pulse` i PipeWire |
-| Kodowanie/mux | proces `ffmpeg`; NVENC, AMF, QSV, VAAPI, Media Foundation po próbnym kodowaniu |
-| Cloud | reqwest + rustls, OAuth PKCE, keyring, SQLite/rusqlite |
-| Orkiestracja | Tokio, bounded channels, CancellationToken, tracing |
+| Windows 11, or Windows 10 version 2004 and newer | `MedalCraft-…-setup.exe`, or `…-portable.zip` without installing |
+| Linux x86_64 with glibc 2.39 or newer and PipeWire | `MedalCraft-…-x86_64.AppImage` |
 
-Licencja projektu: GPL-3.0-or-later. Pełny tekst: [LICENSE](LICENSE).
-Paczka zawiera niezmieniony FFmpeg 9.0.2 (GPL v3) jako osobny program:
-[assets/licenses/ffmpeg.txt](assets/licenses/ffmpeg.txt). Sterowniki i SDK producentów GPU nie są częścią repozytorium.
-Redukcja szumów używa nnnoiseless (RNNoise, BSD-3-Clause): [assets/licenses/nnnoiseless.txt](assets/licenses/nnnoiseless.txt).
-Klipy na głos używają VOSK i jego modelu (Apache-2.0). Nie ma ich w paczce, program pobiera je po włączeniu tej funkcji: [assets/licenses/vosk.txt](assets/licenses/vosk.txt).
+The Windows installer has no paid digital signature, so SmartScreen shows a warning.
+See [installing on Windows](docs/install-windows.md) and [installing on Linux](docs/install-linux.md).
 
-## 2. Struktura repozytorium
+## Features
 
-Pełne drzewo plików: [docs/repository-tree.txt](docs/repository-tree.txt).
+**Recording**
+- Instant clips, whole matches (Shift+F8) and full-resolution screenshots (Ctrl+F8)
+- Several shortcuts per action, each clip shortcut with its own length, by a tap or a long press
+- Optional voice clipping: say your own phrase in English or Polish. Speech is recognized on your computer
+- A second screen or program recorded next to the game
+- Game detection from your stores (Steam, Epic, GOG, Xbox and others) and from how a program behaves
+- Hardware encoding with NVENC, AMF, Quick Sync or VAAPI
 
-```text
-apps/
-  cli/                 rejestrator konsolowy i diagnostyka
-  desktop/             GUI Slint: biblioteka, odtwarzacz, edytor, ustawienia
-crates/
-  core/                DTO, błędy, kontrakty video/audio/detection/cloud
-  platform/            Linux i Windows; izolacja natywnych zasobów
-  capture/             video, audio, encoder, replay, mux
-  cloud/               Google Drive, credential port, kolejka i migracja SQL
-  voice/               rozpoznawanie mowy VOSK: pobieranie i nasłuch
-  engine/              stany, komendy, konfiguracja, worker uploadów
-  runtime/             composition root wspólny dla CLI i GUI, treść raportu
-  logs/                logi w plikach, filtr prywatności, ślad po awarii, ZIP
-design/                klikalny prototyp interfejsu (HTML)
-config/default.toml    przykład konfiguracji
-installer/             instalator Windows (Inno Setup)
-packaging/linux/       plik .desktop i metadane AppStream
-packaging/flatpak/     manifest Flatpak
-scripts/               sprawdzenia, FFmpeg i paczki
-.github/workflows/     budowanie i testy Linux / Windows
-```
+**Sound**
+- The game, Discord, music, browsers and the microphone on separate tracks
+- Optional noise reduction for the microphone
 
-Zależności: aplikacje → runtime → engine/core i adaptery; adaptery → core; core nie zależy
-od GUI, systemu ani transportu HTTP. Engine otrzymuje trait objects przez DI.
+**Library and editor**
+- Games, albums, favorites, search, trash and import of your own videos
+- Trim, crop to 9:16, 1:1 or 4:5, add text and filters, and set the volume of each track. The original stays as it is
+- "Copy file" puts a clip on the clipboard, shrunk to 10, 20, 25, 50 MB or your own size if you like
 
-## 3. Kluczowe interfejsy
+**Privacy**
+- Clips stay on your disk
+- Problem reports are made only when you ask, shown to you in full and never sent by the program
 
-- [VideoCapturer, ReplayBuffer, HardwareEncoder](crates/core/src/video.rs):
-  `start`, `stop`, `replay_buffer`, `hardware_encoder`, `save_last`, `capabilities`.
-- [AudioCapturer](crates/core/src/audio.rs): `list_streams`,
-  `separate_tracks`, `capture_app_audio`, `stop`, `capabilities`.
-- [GameDetector i GameEventHandler](crates/core/src/detection.rs):
-  `watch`, `snapshot`, `get_process_info`, `on_game_start`, `on_game_exit`.
-- [CloudUploader i UploadQueue](crates/core/src/cloud.rs): `authenticate`,
-  `restore`, `begin_upload`, `upload_chunk`, `query_status`, `revoke`;
-  `enqueue`, atomowe `claim_next`, `renew_lease`, `checkpoint`, `cancel`.
+The interface is available in 22 languages.
 
-Metody async są object-safe dzięki async-trait. To kontrakty sterowania;
-nie należy wywoływać ich z hard-real-time callbacka. [Architektura](docs/architecture.md)
-opisuje kolejki, zegar A/V, ograniczenia platform i kontrakty błędów.
+<p align="center">
+  <img src="docs/images/editor.png" width="49%" alt="The editor with the timeline and sound tracks">
+  <img src="docs/images/hotkeys.png" width="49%" alt="The settings of keyboard shortcuts">
+</p>
 
-## 4. Budowanie i zależności
+## What works where
+
+| | Windows | Linux |
+| --- | --- | --- |
+| Picture | monitor or game window | X11: monitor or game window; Wayland: a window or monitor picked in the system dialog |
+| Separate sound tracks | yes | yes, with PipeWire |
+| Game detection | yes | yes, also Wine and Proton |
+| Global shortcuts | yes | X11: yes; Wayland: assigned by KDE or GNOME, elsewhere a command for your own shortcut |
+
+Details and what has not been tested yet: [Linux compatibility](docs/linux-compatibility.md).
+
+Google Drive uploads and community accounts are in development. They are not in the released packages.
+
+## Build from source
+
+You need [Rust](https://rustup.rs) and FFmpeg 8.1 or newer in `PATH`. Linux also needs [a few packages](docs/development.md).
 
 ```sh
-rustup show
-cargo build --workspace --locked
-cargo test --workspace --features medalcraft-cli/cloud --locked
+git clone https://github.com/AvelDev/MedalCraft
+cd MedalCraft
+cargo run --release -p medalcraft-desktop --features gui --locked   # the application
+cargo run --release -p medalcraft-cli --locked -- help              # the command line version
 ```
 
-Flagi: `gui` (Slint, aplikacja desktopowa), `cloud` (Google Drive, kolejka SQLite),
-`windows-native` i `linux-native` (domyślne; każda działa tylko na swoim systemie).
-`ffmpeg` dołącza tylko biblioteki libav dla przyszłego adaptera.
+`pwsh scripts/fetch-ffmpeg.ps1 -To <folder>` or `scripts/fetch-ffmpeg.sh <folder>` downloads the same FFmpeg that is in the packages.
 
-Testy potoku nagrywania używają syntetycznego obrazu i zainstalowanego FFmpeg.
-[GitHub Actions](.github/workflows/ci.yml) uruchamia fmt, clippy, testy oraz build
-release na obu systemach, w Windows także nagrywanie z FFmpeg. Paczki po tagu `v*` tworzy
-[release.yml](.github/workflows/release.yml). CI nie testuje nagrywania na fizycznym GPU ani sesji desktop.
+## How it is built
 
-## 5. Środowisko deweloperskie
+A Rust workspace with a [Slint](https://slint.dev) interface, without a web view. FFmpeg runs as a separate process.
 
-Zobacz [dokładne pakiety Linux i SDK Windows](docs/development.md).
-Uruchom `bash scripts/check.sh` lub `pwsh scripts/check.ps1`.
-Zmienne środowiskowe: [.env.example](.env.example).
+| Folder | Contents |
+| --- | --- |
+| `apps/desktop`, `apps/cli` | the application and the command line version |
+| `crates/core` | shared types and interfaces |
+| `crates/capture` | picture, encoding, the replay buffer, clips and edits |
+| `crates/platform` | Windows and Linux: sound, shortcuts, windows, games |
+| `crates/engine`, `crates/runtime` | recording logic, and putting the parts together |
+| `crates/voice` | speech recognition with VOSK |
+| `crates/cloud`, `server` | Google Drive and the community server, in development |
+| `design` | the clickable prototype of the interface |
 
-## Dalsze moduły
+More: [architecture](docs/architecture.md), [development](docs/development.md), [translations](docs/translations.md).
 
-1. Wayland: obraz bez kopii przez CPU (DMA-BUF do NVENC / VAAPI).
-2. Testy sprzętowe na GPU różnych producentów, prawdziwe gry na Linuksie.
-3. Wysyłanie równoległe i anulowanie wysyłki z GUI.
+## Contributing
 
-Dokumenty: [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md),
-[architektura](docs/architecture.md), [źródła](docs/references.md).
+Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING](CONTRIBUTING.md).
+Report security problems privately, as described in [SECURITY](SECURITY.md).
+
+## License
+
+[GPL-3.0-or-later](LICENSE). The packages contain unmodified [FFmpeg](assets/licenses/ffmpeg.txt) (GPL v3) and
+use [RNNoise through nnnoiseless](assets/licenses/nnnoiseless.txt) (BSD-3-Clause). [VOSK](assets/licenses/vosk.txt) and its models (Apache-2.0)
+are downloaded only when you turn on voice clipping.
+
+MedalCraft is an independent project, not connected with Medal.tv.

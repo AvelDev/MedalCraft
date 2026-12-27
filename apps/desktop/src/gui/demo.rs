@@ -149,7 +149,7 @@ const FEED: [Entry; 12] = [
     ),
     Entry(
         "The last magazine at three in the morning",
-        "nocna_zmiana",
+        "night_shift",
         5,
         0,
         11,

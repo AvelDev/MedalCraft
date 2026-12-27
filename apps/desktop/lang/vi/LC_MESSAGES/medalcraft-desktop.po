@@ -255,6 +255,9 @@ msgstr "Thêm văn bản"
 msgid "Size"
 msgstr "Dung lượng"
 
+msgid "Background"
+msgstr "Nền"
+
 msgid "Filters"
 msgstr "Bộ lọc"
 
@@ -287,6 +290,9 @@ msgstr "Làm lại, Ctrl+Y"
 
 msgid "Save as a new clip"
 msgstr "Lưu thành clip mới"
+
+msgid "File size"
+msgstr "Dung lượng tệp"
 
 msgid "No limit"
 msgstr "Không giới hạn"
@@ -883,8 +889,23 @@ msgstr "Bắt đầu thử"
 msgid "Watch the clip"
 msgstr "Xem clip"
 
+msgid "Best quality, the file may be large."
+msgstr "Chất lượng tốt nhất, tệp có thể lớn."
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "Clip này nằm trong giới hạn mà không giảm chất lượng."
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "Clip này dài {length}. Với {limit} MB, hình ảnh rõ nét tối đa {longest}. Hãy cắt ngắn clip hoặc chọn giới hạn lớn hơn."
+
+msgid "The file stays below {limit} MB."
+msgstr "Tệp sẽ dưới {limit} MB."
+
 msgid "Preparing the file. It is copied by itself."
 msgstr "Đang chuẩn bị tệp. Tệp sẽ tự được sao chép."
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "{time} trước đánh dấu gần nhất và 5 giây sau đó"
 
 msgid "Recording unavailable"
 msgstr "Không ghi hình được"
@@ -1086,6 +1107,9 @@ msgstr "Thư mục clip chiếm {size}."
 
 msgid "Settings saved."
 msgstr "Đã lưu cài đặt."
+
+msgid "Install the updates of Windows to get it."
+msgstr "Hãy cài đặt các bản cập nhật Windows để dùng được tính năng này."
 
 msgid "{display}, main"
 msgstr "{display}, chính"
@@ -1633,21 +1657,6 @@ msgstr "Thu nhỏ cả khi đang chơi"
 msgid "Off: the work waits until no game is running. On: the game may run slower."
 msgstr "Tắt: công việc chờ đến khi không có trò chơi nào chạy. Bật: trò chơi có thể chạy chậm hơn."
 
-msgid "File size"
-msgstr "Dung lượng tệp"
-
-msgid "Best quality, the file may be large."
-msgstr "Chất lượng tốt nhất, tệp có thể lớn."
-
-msgid "The file stays below {limit} MB."
-msgstr "Tệp sẽ dưới {limit} MB."
-
-msgid "This clip fits in the limit without a loss of quality."
-msgstr "Clip này nằm trong giới hạn mà không giảm chất lượng."
-
-msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
-msgstr "Clip này dài {length}. Với {limit} MB, hình ảnh rõ nét tối đa {longest}. Hãy cắt ngắn clip hoặc chọn giới hạn lớn hơn."
-
 msgid "Music"
 msgstr "Nhạc"
 
@@ -1791,9 +1800,6 @@ msgstr "Đã lưu clip: {title}. Clip chỉ dài {time} vì trước đó không
 
 msgid "There was nothing earlier to save"
 msgstr "Trước đó không có gì để lưu"
-
-msgid "{time} before the nearest marker and 5 s after it"
-msgstr "{time} trước đánh dấu gần nhất và 5 giây sau đó"
 
 msgid "Delete the skin?"
 msgstr "Xóa giao diện?"
@@ -2116,9 +2122,6 @@ msgstr "Giao diện MedalCraft"
 
 msgid "Skin exported: {name}"
 msgstr "Đã xuất giao diện: {name}"
-
-msgid "Background"
-msgstr "Nền"
 
 msgid "What's new"
 msgstr "Có gì mới"
@@ -2498,3 +2501,186 @@ msgstr "Màn hình nền sẽ hỏi bạn muốn chia sẻ gì. Hãy chọn đú
 
 msgid "Another monitor was chosen in the window of the desktop than in the settings."
 msgstr "Màn hình được chọn trong cửa sổ của hệ thống khác với màn hình trong cài đặt."
+
+msgctxt "palette"
+msgid "Turquoise"
+msgstr "Ngọc lam"
+
+msgctxt "changes"
+msgid "Thanks"
+msgstr "Lời cảm ơn"
+
+msgid "Several shortcuts for one action, for example one for the last 30 seconds and another for 2 minutes."
+msgstr "Nhiều phím tắt cho một thao tác, ví dụ một phím cho 30 giây vừa qua và một phím khác cho 2 phút."
+
+msgid "One key can do two jobs: tap it for a short clip, hold it for a long one."
+msgstr "Một phím làm được hai việc: nhấn để lưu clip ngắn, giữ để lưu clip dài."
+
+msgid "Voice clipping: save a clip with your own phrase, in English or Polish. It is off by default."
+msgstr "Lưu clip bằng giọng nói: dùng cụm từ của riêng bạn, bằng tiếng Anh hoặc tiếng Ba Lan. Mặc định là tắt."
+
+msgid "A turquoise palette and accent color."
+msgstr "Bảng màu và màu nhấn ngọc lam."
+
+msgid "The shortcuts have a new, simpler page."
+msgstr "Phím tắt có trang mới, đơn giản hơn."
+
+msgid "Windows 10 no longer draws a yellow border around the recorded second screen."
+msgstr "Windows 10 không còn vẽ viền vàng quanh màn hình thứ hai đang được ghi."
+
+msgid "Separate audio tracks for programs also work on Windows 10."
+msgstr "Rãnh âm thanh riêng cho các chương trình giờ cũng hoạt động trên Windows 10."
+
+msgid "Thank you to willowowy for the feedback."
+msgstr "Cảm ơn willowowy đã góp ý."
+
+msgid "Voice Clipping"
+msgstr "Lưu clip bằng giọng nói"
+
+msgid "Not available in this system."
+msgstr "Không dùng được trên hệ thống này."
+
+msgctxt "switch"
+msgid "ON"
+msgstr "BẬT"
+
+msgctxt "switch"
+msgid "OFF"
+msgstr "TẮT"
+
+msgid "Download"
+msgstr "Tải xuống"
+
+msgid "Voice Trigger Phrases"
+msgstr "Cụm từ lưu clip"
+
+msgid "Enter the full phrases, in English or Polish, that will trigger a clip."
+msgstr "Nhập đầy đủ các cụm từ dùng để lưu clip, bằng tiếng Anh hoặc tiếng Ba Lan."
+
+msgid "Add Phrase"
+msgstr "Thêm cụm từ"
+
+msgid "Phrase"
+msgstr "Cụm từ"
+
+msgid "What you will say"
+msgstr "Bạn sẽ nói gì"
+
+msgid "Change: {}"
+msgstr "Thay đổi: {}"
+
+msgid "Change the phrase"
+msgstr "Thay đổi cụm từ"
+
+msgid "Voice Trigger Test"
+msgstr "Kiểm tra giọng nói"
+
+msgid "Start a test session and say one of your trigger phrases to check MedalCraft can hear you."
+msgstr "Bắt đầu kiểm tra và nói một trong các cụm từ của bạn để xem MedalCraft có nghe thấy bạn không."
+
+msgid "Start Test"
+msgstr "Bắt đầu kiểm tra"
+
+msgid "Stop Test"
+msgstr "Dừng kiểm tra"
+
+msgid "Loudness of the microphone"
+msgstr "Âm lượng của micrô"
+
+msgid "Your selected microphone is {}."
+msgstr "Micrô đã chọn: {}."
+
+msgid "Change it in Audio Settings"
+msgstr "Thay đổi trong cài đặt âm thanh"
+
+msgid "Clip using your voice! Runs VOSK locally on your PC, requires {disk} MB of disk space and {memory} MB of RAM."
+msgstr "Lưu clip bằng giọng nói của bạn! VOSK chạy ngay trên máy tính của bạn, cần {disk} MB dung lượng đĩa và {memory} MB RAM."
+
+msgid "VOSK does not know: {words}. Say it differently."
+msgstr "VOSK không biết: {words}. Hãy dùng từ khác."
+
+msgctxt "microphone"
+msgid "Auto"
+msgstr "Tự động"
+
+msgid "VOSK is not on the disk any more."
+msgstr "VOSK không còn trên đĩa nữa."
+
+msgid "Downloading: {done} of {all} MB"
+msgstr "Đang tải xuống: {done} / {all} MB"
+
+msgid "The download failed. Check the connection and try again."
+msgstr "Tải xuống không thành công. Hãy kiểm tra kết nối rồi thử lại."
+
+msgid "The downloaded file is damaged. Try again."
+msgstr "Tệp tải xuống bị hỏng. Hãy thử lại."
+
+msgid "Not downloaded: {why}"
+msgstr "Chưa tải xuống được: {why}"
+
+msgid "Heard: “{phrase}”"
+msgstr "Đã nghe thấy: “{phrase}”"
+
+msgid "The test did not start: {why}"
+msgstr "Không bắt đầu kiểm tra được: {why}"
+
+msgid "Remove: {}"
+msgstr "Gỡ bỏ: {}"
+
+msgid "Add a shortcut"
+msgstr "Thêm phím tắt"
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Hãy giữ phím tắt này trong trò chơi ngay sau một khoảnh khắc hay. Hệ thống đã gán phím; bạn có thể đổi trong Cài đặt → Phím tắt."
+
+msgid "Leaves out the game."
+msgstr "Bỏ qua trò chơi."
+
+msgid "Leaves out the second screen."
+msgstr "Bỏ qua màn hình thứ hai."
+
+msgid "Long press"
+msgstr "Nhấn giữ"
+
+msgid "Marks a moment in a long recording."
+msgstr "Đánh dấu một khoảnh khắc trong bản ghi dài."
+
+msgid "Opens and closes them during a game."
+msgstr "Mở và đóng phần này khi đang chơi."
+
+msgid "Press keys…"
+msgstr "Nhấn phím…"
+
+msgid "Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Hãy nhấn phím tắt này trong trò chơi ngay sau một khoảnh khắc hay. Hệ thống đã gán phím; bạn có thể đổi trong Cài đặt → Phím tắt."
+
+msgid "Saves a picture of the game."
+msgstr "Lưu một ảnh của trò chơi."
+
+msgid "Saves the last moments."
+msgstr "Lưu những khoảnh khắc vừa qua."
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts”."
+msgstr "Phím tắt riêng để chỉ lưu trò chơi và chỉ lưu màn hình thứ hai nằm trong “Phím tắt”."
+
+msgid "Shortcuts"
+msgstr "Phím tắt"
+
+msgid "Tap"
+msgstr "Nhấn"
+
+msgid "The shortcut for saving a clip has no keys. Change it in Settings → Shortcuts."
+msgstr "Phím tắt để lưu clip chưa có phím nào. Hãy đổi trong Cài đặt → Phím tắt."
+
+msgid "These keys are used twice."
+msgstr "Các phím này được dùng hai lần."
+
+msgid "Use this length"
+msgstr "Dùng thời lượng này"
+
+msgctxt "length"
+msgid "Custom…"
+msgstr "Tùy chỉnh…"
+
+msgid "Signed out."
+msgstr "Đã đăng xuất."

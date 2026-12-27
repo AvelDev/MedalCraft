@@ -255,6 +255,9 @@ msgstr "Добавить текст"
 msgid "Size"
 msgstr "Размер"
 
+msgid "Background"
+msgstr "Фон"
+
 msgid "Filters"
 msgstr "Фильтры"
 
@@ -287,6 +290,9 @@ msgstr "Повторить, Ctrl+Y"
 
 msgid "Save as a new clip"
 msgstr "Сохранить как новый клип"
+
+msgid "File size"
+msgstr "Размер файла"
 
 msgid "No limit"
 msgstr "Без ограничения"
@@ -883,8 +889,23 @@ msgstr "Начать пробу"
 msgid "Watch the clip"
 msgstr "Посмотреть клип"
 
+msgid "Best quality, the file may be large."
+msgstr "Лучшее качество, файл может быть большим."
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "Этот клип укладывается в ограничение без потери качества."
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "Этот клип длится {length}. При {limit} МБ изображение чёткое до {longest}. Обрежьте клип или выберите большее ограничение."
+
+msgid "The file stays below {limit} MB."
+msgstr "Файл будет меньше {limit} МБ."
+
 msgid "Preparing the file. It is copied by itself."
 msgstr "Готовим файл. Он скопируется сам."
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "{time} до ближайшей метки и 5 с после неё"
 
 msgid "Recording unavailable"
 msgstr "Запись недоступна"
@@ -1086,6 +1107,9 @@ msgstr "Папка с клипами занимает {size}."
 
 msgid "Settings saved."
 msgstr "Настройки сохранены."
+
+msgid "Install the updates of Windows to get it."
+msgstr "Чтобы это работало, установите обновления Windows."
 
 msgid "{display}, main"
 msgstr "{display}, основной"
@@ -1643,21 +1667,6 @@ msgstr "Уменьшать и во время игры"
 msgid "Off: the work waits until no game is running. On: the game may run slower."
 msgstr "Выключено: работа ждёт, пока не останется запущенных игр. Включено: игра может работать медленнее."
 
-msgid "File size"
-msgstr "Размер файла"
-
-msgid "Best quality, the file may be large."
-msgstr "Лучшее качество, файл может быть большим."
-
-msgid "The file stays below {limit} MB."
-msgstr "Файл будет меньше {limit} МБ."
-
-msgid "This clip fits in the limit without a loss of quality."
-msgstr "Этот клип укладывается в ограничение без потери качества."
-
-msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
-msgstr "Этот клип длится {length}. При {limit} МБ изображение чёткое до {longest}. Обрежьте клип или выберите большее ограничение."
-
 msgid "Music"
 msgstr "Музыка"
 
@@ -1801,9 +1810,6 @@ msgstr "Клип сохранён: {title}. В нём только {time}: ра�
 
 msgid "There was nothing earlier to save"
 msgstr "Раньше сохранять было нечего"
-
-msgid "{time} before the nearest marker and 5 s after it"
-msgstr "{time} до ближайшей метки и 5 с после неё"
 
 msgid "Delete the skin?"
 msgstr "Удалить тему?"
@@ -2126,9 +2132,6 @@ msgstr "Тема MedalCraft"
 
 msgid "Skin exported: {name}"
 msgstr "Тема экспортирована: {name}"
-
-msgid "Background"
-msgstr "Фон"
 
 msgid "What's new"
 msgstr "Что нового"
@@ -2508,3 +2511,186 @@ msgstr "Рабочий стол спросит, чем поделиться. В�
 
 msgid "Another monitor was chosen in the window of the desktop than in the settings."
 msgstr "В окне рабочего стола выбран другой монитор, чем в настройках."
+
+msgctxt "palette"
+msgid "Turquoise"
+msgstr "Бирюзовая"
+
+msgctxt "changes"
+msgid "Thanks"
+msgstr "Благодарности"
+
+msgid "Several shortcuts for one action, for example one for the last 30 seconds and another for 2 minutes."
+msgstr "Несколько сочетаний клавиш для одного действия, например одно для последних 30 секунд, а другое для 2 минут."
+
+msgid "One key can do two jobs: tap it for a short clip, hold it for a long one."
+msgstr "Одна клавиша может делать два дела: нажатие сохраняет короткий клип, удержание — длинный."
+
+msgid "Voice clipping: save a clip with your own phrase, in English or Polish. It is off by default."
+msgstr "Клипы голосом: сохраняйте клип своей фразой на английском или польском. По умолчанию выключено."
+
+msgid "A turquoise palette and accent color."
+msgstr "Бирюзовая палитра и бирюзовый цвет акцента."
+
+msgid "The shortcuts have a new, simpler page."
+msgstr "У сочетаний клавиш новая, более простая страница."
+
+msgid "Windows 10 no longer draws a yellow border around the recorded second screen."
+msgstr "Windows 10 больше не рисует жёлтую рамку вокруг записываемого второго экрана."
+
+msgid "Separate audio tracks for programs also work on Windows 10."
+msgstr "Отдельные звуковые дорожки программ работают и в Windows 10."
+
+msgid "Thank you to willowowy for the feedback."
+msgstr "Спасибо willowowy за отзыв."
+
+msgid "Voice Clipping"
+msgstr "Клипы голосом"
+
+msgid "Not available in this system."
+msgstr "Недоступно в этой системе."
+
+msgctxt "switch"
+msgid "ON"
+msgstr "ВКЛ"
+
+msgctxt "switch"
+msgid "OFF"
+msgstr "ВЫКЛ"
+
+msgid "Download"
+msgstr "Скачать"
+
+msgid "Voice Trigger Phrases"
+msgstr "Фразы для сохранения клипа"
+
+msgid "Enter the full phrases, in English or Polish, that will trigger a clip."
+msgstr "Введите полные фразы на английском или польском, которые будут сохранять клип."
+
+msgid "Add Phrase"
+msgstr "Добавить фразу"
+
+msgid "Phrase"
+msgstr "Фраза"
+
+msgid "What you will say"
+msgstr "Что вы скажете"
+
+msgid "Change: {}"
+msgstr "Изменить: {}"
+
+msgid "Change the phrase"
+msgstr "Изменить фразу"
+
+msgid "Voice Trigger Test"
+msgstr "Проверка голоса"
+
+msgid "Start a test session and say one of your trigger phrases to check MedalCraft can hear you."
+msgstr "Начните проверку и скажите одну из своих фраз, чтобы узнать, слышит ли вас MedalCraft."
+
+msgid "Start Test"
+msgstr "Начать проверку"
+
+msgid "Stop Test"
+msgstr "Остановить проверку"
+
+msgid "Loudness of the microphone"
+msgstr "Громкость микрофона"
+
+msgid "Your selected microphone is {}."
+msgstr "Выбранный микрофон: {}."
+
+msgid "Change it in Audio Settings"
+msgstr "Изменить в настройках звука"
+
+msgid "Clip using your voice! Runs VOSK locally on your PC, requires {disk} MB of disk space and {memory} MB of RAM."
+msgstr "Сохраняйте клипы голосом! VOSK работает локально на вашем ПК и требует {disk} МБ места на диске и {memory} МБ оперативной памяти."
+
+msgid "VOSK does not know: {words}. Say it differently."
+msgstr "VOSK не знает: {words}. Скажите иначе."
+
+msgctxt "microphone"
+msgid "Auto"
+msgstr "Автоматически"
+
+msgid "VOSK is not on the disk any more."
+msgstr "VOSK больше нет на диске."
+
+msgid "Downloading: {done} of {all} MB"
+msgstr "Скачивание: {done} из {all} МБ"
+
+msgid "The download failed. Check the connection and try again."
+msgstr "Не удалось скачать. Проверьте подключение и повторите попытку."
+
+msgid "The downloaded file is damaged. Try again."
+msgstr "Скачанный файл повреждён. Повторите попытку."
+
+msgid "Not downloaded: {why}"
+msgstr "Не скачано: {why}"
+
+msgid "Heard: “{phrase}”"
+msgstr "Услышано: «{phrase}»"
+
+msgid "The test did not start: {why}"
+msgstr "Проверка не началась: {why}"
+
+msgid "Remove: {}"
+msgstr "Убрать: {}"
+
+msgid "Add a shortcut"
+msgstr "Добавить сочетание клавиш"
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Удерживайте эти клавиши в игре сразу после удачного момента. Клавиши назначила система; изменить их можно в разделе «Настройки → Сочетания клавиш»."
+
+msgid "Leaves out the game."
+msgstr "Без игры."
+
+msgid "Leaves out the second screen."
+msgstr "Без второго экрана."
+
+msgid "Long press"
+msgstr "Удержание"
+
+msgid "Marks a moment in a long recording."
+msgstr "Отмечает момент в длинной записи."
+
+msgid "Opens and closes them during a game."
+msgstr "Открывает и закрывает их во время игры."
+
+msgid "Press keys…"
+msgstr "Нажмите клавиши…"
+
+msgid "Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Нажмите эти клавиши в игре сразу после удачного момента. Клавиши назначила система; изменить их можно в разделе «Настройки → Сочетания клавиш»."
+
+msgid "Saves a picture of the game."
+msgstr "Сохраняет изображение из игры."
+
+msgid "Saves the last moments."
+msgstr "Сохраняет последние моменты."
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts”."
+msgstr "Отдельные сочетания только для игры и только для второго экрана находятся в разделе «Сочетания клавиш»."
+
+msgid "Shortcuts"
+msgstr "Сочетания клавиш"
+
+msgid "Tap"
+msgstr "Нажатие"
+
+msgid "The shortcut for saving a clip has no keys. Change it in Settings → Shortcuts."
+msgstr "Для сохранения клипа не заданы клавиши. Измените это в разделе «Настройки → Сочетания клавиш»."
+
+msgid "These keys are used twice."
+msgstr "Эти клавиши используются дважды."
+
+msgid "Use this length"
+msgstr "Использовать эту длину"
+
+msgctxt "length"
+msgid "Custom…"
+msgstr "Своя…"
+
+msgid "Signed out."
+msgstr "Вы вышли из аккаунта."

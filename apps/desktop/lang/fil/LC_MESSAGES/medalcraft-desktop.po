@@ -255,6 +255,9 @@ msgstr "Magdagdag ng teksto"
 msgid "Size"
 msgstr "Laki"
 
+msgid "Background"
+msgstr "Background"
+
 msgid "Filters"
 msgstr "Mga filter"
 
@@ -287,6 +290,9 @@ msgstr "I-redo, Ctrl+Y"
 
 msgid "Save as a new clip"
 msgstr "I-save bilang bagong clip"
+
+msgid "File size"
+msgstr "Laki ng file"
 
 msgid "No limit"
 msgstr "Walang limitasyon"
@@ -883,8 +889,23 @@ msgstr "Simulan ang pagsubok"
 msgid "Watch the clip"
 msgstr "Panoorin ang clip"
 
+msgid "Best quality, the file may be large."
+msgstr "Pinakamagandang kalidad, puwedeng malaki ang file."
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "Kasya ang clip na ito sa limitasyon nang walang nawawalang kalidad."
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "{length} ang haba ng clip na ito. Sa {limit} MB, malinaw ang larawan hanggang {longest}. Paikliin ang clip o pumili ng mas malaking limitasyon."
+
+msgid "The file stays below {limit} MB."
+msgstr "Mas mababa sa {limit} MB ang file."
+
 msgid "Preparing the file. It is copied by itself."
 msgstr "Inihahanda ang file. Kusa itong makokopya."
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "{time} bago ang pinakamalapit na marker at 5 s pagkatapos nito"
 
 msgid "Recording unavailable"
 msgstr "Hindi available ang pag-record"
@@ -1086,6 +1107,9 @@ msgstr "Gumagamit ng {size} ang folder ng mga clip."
 
 msgid "Settings saved."
 msgstr "Na-save ang mga setting."
+
+msgid "Install the updates of Windows to get it."
+msgstr "I-install ang mga update ng Windows para magamit ito."
 
 msgid "{display}, main"
 msgstr "{display}, pangunahin"
@@ -1638,21 +1662,6 @@ msgstr "Paliitin din habang naglalaro"
 msgid "Off: the work waits until no game is running. On: the game may run slower."
 msgstr "Naka-off: naghihintay hanggang walang tumatakbong laro. Naka-on: puwedeng bumagal ang laro."
 
-msgid "File size"
-msgstr "Laki ng file"
-
-msgid "Best quality, the file may be large."
-msgstr "Pinakamagandang kalidad, puwedeng malaki ang file."
-
-msgid "The file stays below {limit} MB."
-msgstr "Mas mababa sa {limit} MB ang file."
-
-msgid "This clip fits in the limit without a loss of quality."
-msgstr "Kasya ang clip na ito sa limitasyon nang walang nawawalang kalidad."
-
-msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
-msgstr "{length} ang haba ng clip na ito. Sa {limit} MB, malinaw ang larawan hanggang {longest}. Paikliin ang clip o pumili ng mas malaking limitasyon."
-
 msgid "Music"
 msgstr "Musika"
 
@@ -1796,9 +1805,6 @@ msgstr "Na-save ang clip: {title}. {time} lang ito dahil walang mas maagang mase
 
 msgid "There was nothing earlier to save"
 msgstr "Walang mas maagang mase-save"
-
-msgid "{time} before the nearest marker and 5 s after it"
-msgstr "{time} bago ang pinakamalapit na marker at 5 s pagkatapos nito"
 
 msgid "Delete the skin?"
 msgstr "I-delete ang skin?"
@@ -2121,9 +2127,6 @@ msgstr "Skin ng MedalCraft"
 
 msgid "Skin exported: {name}"
 msgstr "Na-export ang skin: {name}"
-
-msgid "Background"
-msgstr "Background"
 
 msgid "What's new"
 msgstr "Ano ang bago"
@@ -2503,3 +2506,186 @@ msgstr "Itatanong ng desktop kung ano ang ibabahagi. Iyon din ang piliin doon."
 
 msgid "Another monitor was chosen in the window of the desktop than in the settings."
 msgstr "Ibang monitor ang napili sa window ng desktop kaysa sa mga setting."
+
+msgctxt "palette"
+msgid "Turquoise"
+msgstr "Turkesa"
+
+msgctxt "changes"
+msgid "Thanks"
+msgstr "Pasasalamat"
+
+msgid "Several shortcuts for one action, for example one for the last 30 seconds and another for 2 minutes."
+msgstr "Ilang shortcut para sa isang aksyon, halimbawa isa para sa huling 30 segundo at isa pa para sa 2 minuto."
+
+msgid "One key can do two jobs: tap it for a short clip, hold it for a long one."
+msgstr "Dalawa ang magagawa ng isang key: pindutin para sa maikling clip, i-hold para sa mahaba."
+
+msgid "Voice clipping: save a clip with your own phrase, in English or Polish. It is off by default."
+msgstr "Pag-clip gamit ang boses: mag-save ng clip gamit ang sarili mong parirala, sa Ingles o Polish. Naka-off ito bilang default."
+
+msgid "A turquoise palette and accent color."
+msgstr "Turkesang palette at accent na kulay."
+
+msgid "The shortcuts have a new, simpler page."
+msgstr "May bago at mas simpleng page ang mga shortcut."
+
+msgid "Windows 10 no longer draws a yellow border around the recorded second screen."
+msgstr "Hindi na naglalagay ang Windows 10 ng dilaw na border sa paligid ng nire-record na pangalawang screen."
+
+msgid "Separate audio tracks for programs also work on Windows 10."
+msgstr "Gumagana na rin sa Windows 10 ang magkakahiwalay na audio track para sa mga program."
+
+msgid "Thank you to willowowy for the feedback."
+msgstr "Salamat kay willowowy para sa feedback."
+
+msgid "Voice Clipping"
+msgstr "Pag-clip gamit ang boses"
+
+msgid "Not available in this system."
+msgstr "Hindi available sa system na ito."
+
+msgctxt "switch"
+msgid "ON"
+msgstr "ON"
+
+msgctxt "switch"
+msgid "OFF"
+msgstr "OFF"
+
+msgid "Download"
+msgstr "I-download"
+
+msgid "Voice Trigger Phrases"
+msgstr "Mga pariralang nagse-save ng clip"
+
+msgid "Enter the full phrases, in English or Polish, that will trigger a clip."
+msgstr "Ilagay ang mga buong parirala, sa Ingles o Polish, na magse-save ng clip."
+
+msgid "Add Phrase"
+msgstr "Magdagdag ng parirala"
+
+msgid "Phrase"
+msgstr "Parirala"
+
+msgid "What you will say"
+msgstr "Ang sasabihin mo"
+
+msgid "Change: {}"
+msgstr "Baguhin: {}"
+
+msgid "Change the phrase"
+msgstr "Baguhin ang parirala"
+
+msgid "Voice Trigger Test"
+msgstr "Pagsubok ng boses"
+
+msgid "Start a test session and say one of your trigger phrases to check MedalCraft can hear you."
+msgstr "Simulan ang pagsubok at sabihin ang isa sa mga parirala mo para malaman kung naririnig ka ng MedalCraft."
+
+msgid "Start Test"
+msgstr "Simulan ang pagsubok"
+
+msgid "Stop Test"
+msgstr "Ihinto ang pagsubok"
+
+msgid "Loudness of the microphone"
+msgstr "Lakas ng mikropono"
+
+msgid "Your selected microphone is {}."
+msgstr "Ang napili mong mikropono: {}."
+
+msgid "Change it in Audio Settings"
+msgstr "Baguhin sa mga setting ng audio"
+
+msgid "Clip using your voice! Runs VOSK locally on your PC, requires {disk} MB of disk space and {memory} MB of RAM."
+msgstr "Mag-clip gamit ang boses mo! Tumatakbo ang VOSK sa mismong computer mo at kailangan nito ng {disk} MB na espasyo sa disk at {memory} MB na RAM."
+
+msgid "VOSK does not know: {words}. Say it differently."
+msgstr "Hindi alam ng VOSK ang: {words}. Gumamit ng ibang salita."
+
+msgctxt "microphone"
+msgid "Auto"
+msgstr "Awtomatiko"
+
+msgid "VOSK is not on the disk any more."
+msgstr "Wala na sa disk ang VOSK."
+
+msgid "Downloading: {done} of {all} MB"
+msgstr "Dina-download: {done} sa {all} MB"
+
+msgid "The download failed. Check the connection and try again."
+msgstr "Hindi nagtagumpay ang pag-download. Tingnan ang koneksyon at subukan ulit."
+
+msgid "The downloaded file is damaged. Try again."
+msgstr "Sira ang na-download na file. Subukan ulit."
+
+msgid "Not downloaded: {why}"
+msgstr "Hindi na-download: {why}"
+
+msgid "Heard: “{phrase}”"
+msgstr "Narinig: “{phrase}”"
+
+msgid "The test did not start: {why}"
+msgstr "Hindi nagsimula ang pagsubok: {why}"
+
+msgid "Remove: {}"
+msgstr "Alisin: {}"
+
+msgid "Add a shortcut"
+msgstr "Magdagdag ng shortcut"
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "I-hold ang shortcut na ito sa laro pagkatapos na pagkatapos ng magandang sandali. Ang system ang nagtakda ng mga key; mababago mo ang mga ito sa Mga setting → Mga shortcut."
+
+msgid "Leaves out the game."
+msgstr "Hindi isinasama ang laro."
+
+msgid "Leaves out the second screen."
+msgstr "Hindi isinasama ang pangalawang screen."
+
+msgid "Long press"
+msgstr "Matagal na pindot"
+
+msgid "Marks a moment in a long recording."
+msgstr "Minamarkahan ang isang sandali sa mahabang recording."
+
+msgid "Opens and closes them during a game."
+msgstr "Binubuksan at isinasara ang mga ito habang naglalaro."
+
+msgid "Press keys…"
+msgstr "Pindutin ang mga key…"
+
+msgid "Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Pindutin ang shortcut na ito sa laro pagkatapos na pagkatapos ng magandang sandali. Ang system ang nagtakda ng mga key; mababago mo ang mga ito sa Mga setting → Mga shortcut."
+
+msgid "Saves a picture of the game."
+msgstr "Nagse-save ng larawan ng laro."
+
+msgid "Saves the last moments."
+msgstr "Sine-save ang mga huling sandali."
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts”."
+msgstr "Nasa “Mga shortcut” ang magkahiwalay na shortcut para sa laro lang at sa pangalawang screen lang."
+
+msgid "Shortcuts"
+msgstr "Mga shortcut"
+
+msgid "Tap"
+msgstr "Pindot"
+
+msgid "The shortcut for saving a clip has no keys. Change it in Settings → Shortcuts."
+msgstr "Walang key ang shortcut para mag-save ng clip. Baguhin ito sa Mga setting → Mga shortcut."
+
+msgid "These keys are used twice."
+msgstr "Dalawang beses ginamit ang mga key na ito."
+
+msgid "Use this length"
+msgstr "Gamitin ang habang ito"
+
+msgctxt "length"
+msgid "Custom…"
+msgstr "Custom…"
+
+msgid "Signed out."
+msgstr "Naka-sign out na."

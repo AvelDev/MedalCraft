@@ -345,12 +345,12 @@ mod tests {
         let t = at();
         let mut clips = vec![
             clip("Łódka nocą", Some("Żagle"), t),
-            clip("Stary", Some("Żagle"), t - 40 * DAY),
-            clip("Inny", None, t),
+            clip("Old", Some("Żagle"), t - 40 * DAY),
+            clip("Other", None, t),
         ];
         clips[2].favorite = true;
         clips[2].kind = ClipKind::Recording;
-        clips[1].albums = vec!["Lato".into()];
+        clips[1].albums = vec!["Summer".into()];
         let ids = |q: &Query| -> Vec<String> {
             select(&clips, &[], q, now().date_naive())
                 .into_iter()
@@ -370,9 +370,9 @@ mod tests {
             section: s.into(),
             ..Query::default()
         };
-        assert_eq!(ids(&section("favorites")), ["Inny"]);
-        assert_eq!(ids(&section("recordings")), ["Inny"]);
-        assert_eq!(ids(&section("album:Lato")), ["Stary"]);
+        assert_eq!(ids(&section("favorites")), ["Other"]);
+        assert_eq!(ids(&section("recordings")), ["Other"]);
+        assert_eq!(ids(&section("album:Summer")), ["Old"]);
         assert!(ids(&section("trash")).is_empty());
     }
 }

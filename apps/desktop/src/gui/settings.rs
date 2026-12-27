@@ -1178,10 +1178,10 @@ mod tests {
             command(program, None, "--save-clip"),
             "/opt/MedalCraft-0.1.0.AppImage --save-clip"
         );
-        let config = Path::new("/home/ja/moje pliki/c.toml");
+        let config = Path::new("/home/me/my files/c.toml");
         assert_eq!(
             command(program, Some(config), "--screenshot"),
-            "/opt/MedalCraft-0.1.0.AppImage --config \"/home/ja/moje pliki/c.toml\" --screenshot"
+            "/opt/MedalCraft-0.1.0.AppImage --config \"/home/me/my files/c.toml\" --screenshot"
         );
     }
 

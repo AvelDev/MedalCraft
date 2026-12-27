@@ -86,7 +86,7 @@ mod tests {
             separate_tracks: true,
             ..ClipEdit::default()
         };
-        let to = dir.path().join("nowy.mp4");
+        let to = dir.path().join("new.mp4");
         let remake = |cancel: CancellationToken| {
             let (from, edit, to) = (source.clone(), edit.clone(), to.clone());
             editor.remake(from, edit, to, Arc::clone(&none), cancel)

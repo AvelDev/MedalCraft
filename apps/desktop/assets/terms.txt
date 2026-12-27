@@ -1,21 +1,21 @@
-PROJEKT REGULAMINU (projekt-2)
-To tekst roboczy na czas testów. Nie sprawdził go jeszcze prawnik i nie obowiązuje poza testami.
+DRAFT TERMS (draft-3)
+This is a working text for tests. No lawyer has checked it yet and it does not apply outside the tests.
 
-Czym jest społeczność
-MedalCraft działa bez konta. Konto jest darmowe i opcjonalne. Dostają je osoby z zaproszeniem, od 16 lat.
+What the community is
+MedalCraft works without an account. An account is free and optional. People with an invitation, aged 16 or older, can get one.
 
-Co zapisuje serwer
-Identyfikator konta Discord, adres e-mail, nazwę z Discorda, Twój nick, obraz profilu, datę założenia konta i wersję tego tekstu. Przy logowaniu także adres IP i nazwę systemu, a przy każdym użyciu konta adres IP i czas w dzienniku serwera. Adresu e-mail nie pokazujemy innym. Klipów, listy gier i statystyk nie wysyłamy.
-Zapisuje też Twoich znajomych, zaproszenia i blokady. Status „w grze” jest wyłączony, dopóki go nie włączysz. Włączony pokazuje znajomym, że jesteś online i w co grasz.
+What the server stores
+The identifier of your Discord account, your email address, your name on Discord, your nickname, your profile picture, the date the account was made and the version of this text. When you sign in, also your IP address and the name of your system, and with every use of the account the IP address and the time in the server log. We do not show your email address to others. We do not send clips, the list of your games or statistics.
+It also stores your friends, invitations and blocks. The "in game" status is off until you turn it on. When it is on, your friends see that you are online and what you are playing.
 
-Jak długo
-Status znika po wyłączeniu, a bez odświeżenia po 15 minutach; z bazy najpóźniej godzinę później. Reszta zostaje do usunięcia konta. Usuniesz je w ustawieniach: profil znika od razu, pozostałe dane w ciągu 24 godzin. Sam numer konta zostaje do 35 dni, żeby kopia zapasowa nie przywróciła usuniętych danych.
+For how long
+The status disappears when you turn it off, or after 15 minutes without a refresh; from the database at most an hour later. The rest stays until you delete the account. You can delete it in the settings: the profile disappears at once, the other data within 24 hours. Only the account number stays for up to 35 days, so that a backup does not bring back deleted data.
 
-Czego nie wolno
-Podszywać się pod inne osoby, nękać innych, używać obraźliwych nicków i obrazów ani takich, do których nie masz praw. Konto, które łamie te zasady, może zostać usunięte.
+What is not allowed
+Pretending to be somebody else, harassing others, using offensive nicknames and pictures or ones you have no rights to. An account that breaks these rules may be deleted.
 
-Twoje prawa
-W ustawieniach pobierzesz swoje dane, zmienisz je i usuniesz konto.
+Your rights
+In the settings you can download your data, change it and delete the account.
 
-Czego jeszcze brakuje
-Adresu kontaktowego, danych administratora i pełnej polityki prywatności. Pojawią się przed otwarciem społeczności dla obcych osób.
+What is still missing
+A contact address, the details of the administrator and the full privacy policy. They will appear before the community opens to strangers.

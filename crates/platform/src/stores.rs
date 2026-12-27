@@ -641,24 +641,24 @@ mod tests {
         std::fs::write(path, text).unwrap();
     }
 
-    const MANIFEST: &str = "\"AppState\"\n{\n\t\"appid\"\t\t\"777\"\n\t\"name\"\t\t\"Mój Świat™: \\\"Gra\\\"\"\n\t\"installdir\"\t\t\"moj_swiat\"\n}\n";
+    const MANIFEST: &str = "\"AppState\"\n{\n\t\"appid\"\t\t\"777\"\n\t\"name\"\t\t\"Mój Świat™: \\\"Game\\\"\"\n\t\"installdir\"\t\t\"moj_swiat\"\n}\n";
 
     #[test]
     fn steam_manifests_name_the_folder() {
         let dir = tempfile::tempdir().unwrap();
         let apps = dir.path().join("steamapps");
-        write(apps.join("appmanifest_1.acf"), "\"AppState\"\n{ zepsuty");
+        write(apps.join("appmanifest_1.acf"), "\"AppState\"\n{ broken");
         std::fs::write(apps.join("appmanifest_2.acf"), [0xff, 0xfe, 0x00]).unwrap();
         write(apps.join("appmanifest_777.acf"), MANIFEST);
         let library = apps.to_string_lossy();
         let stores = Stores::default();
-        let name = Some("Mój Świat: \"Gra\"".to_owned());
+        let name = Some("Mój Świat: \"Game\"".to_owned());
         assert_eq!(
             stores.steam_folder(&library, "Moj_Swiat"),
             (name.clone(), false)
         );
-        assert_eq!(stores.steam_folder(&library, "inna"), (None, false));
-        assert_eq!(stores.steam_folder("/nie/ma", "inna"), (None, false));
+        assert_eq!(stores.steam_folder(&library, "other"), (None, false));
+        assert_eq!(stores.steam_folder("/not/here", "other"), (None, false));
         // Found also from another library, by its number.
         let client = tempfile::tempdir().unwrap();
         let folders = format!(
@@ -666,7 +666,7 @@ mod tests {
             dir.path().display().to_string().replace('\\', "\\\\")
         );
         write(client.path().join("steamapps/libraryfolders.vdf"), &folders);
-        let stores = Stores::with(vec![], vec!["/nie/ma".into(), client.path().into()]);
+        let stores = Stores::with(vec![], vec!["/not/here".into(), client.path().into()]);
         assert_eq!(stores.steam_app("777"), name);
         assert_eq!(stores.steam_app("778"), None);
         assert_eq!(stores.steam_app("../777"), None);
@@ -717,38 +717,38 @@ mod tests {
     fn epic_manifests_without_additions() {
         let item = |kinds: &str| {
             epic_item(&format!(
-                r#"{{"DisplayName":"Zielona Dolina","InstallLocation":"D:\\Gry\\dolina","AppCategories":[{kinds}]}}"#
+                r#"{{"DisplayName":"Green Valley","InstallLocation":"D:\\Games\\valley","AppCategories":[{kinds}]}}"#
             ))
         };
         let stores = Stores::with(vec![item(r#""public","games""#).unwrap()], vec![]);
-        let found = stores.owner("d:/Gry/Dolina/bin/game.exe").unwrap();
-        assert_eq!(found.name.as_deref(), Some("Zielona Dolina"));
+        let found = stores.owner("d:/Games/Valley/bin/game.exe").unwrap();
+        assert_eq!(found.name.as_deref(), Some("Green Valley"));
         assert_eq!(found.why, Evidence::Epic);
-        assert_eq!(stores.owner("D:/Gry/dolina2/game.exe"), None);
+        assert_eq!(stores.owner("D:/Games/valley2/game.exe"), None);
         assert!(item(r#""addons""#).is_none());
         assert!(item(r#""plugins/engine""#).is_none());
         assert!(epic_item("{").is_none());
         assert!(epic_item(r#"{"DisplayName":"X"}"#).is_none());
-        assert!(Installed::new("D:\\", "Dysk", Evidence::Epic).is_none());
+        assert!(Installed::new("D:\\", "Disk", Evidence::Epic).is_none());
     }
 
     #[test]
     fn the_inner_of_two_folders_wins() {
         let at = |folder, name| Installed::new(folder, name, Evidence::Ubisoft).unwrap();
         let stores = Stores::with(
-            vec![at("C:/Gry/A", "A"), at("C:/Gry/A/dodatek", "B")],
+            vec![at("C:/Games/A", "A"), at("C:/Games/A/addon", "B")],
             vec![],
         );
         let name = |path| stores.owner(path).unwrap().name.unwrap();
-        assert_eq!(name("C:/gry/a/dodatek/b.exe"), "B");
-        assert_eq!(name("C:/gry/a/a.exe"), "A");
+        assert_eq!(name("C:/games/a/addon/b.exe"), "B");
+        assert_eq!(name("C:/games/a/a.exe"), "A");
     }
 
     #[test]
     fn files_beside_the_game() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
-        let program = |game: &str| root.join(game).join("bin/x64/gra.exe");
+        let program = |game: &str| root.join(game).join("bin/x64/game.exe");
         write(
             root.join("x/MicrosoftGame.config"),
             r#"<?xml version="1.0"?><Game><ShellVisuals DefaultDisplayName="Lód &amp; Ogień" /></Game>"#,
@@ -763,7 +763,7 @@ mod tests {
         );
         write(
             root.join("old/__Installer/installerdata.xml"),
-            r#"<D><localeInfo locale="en_US"><title>Stara Gra</title></localeInfo></D>"#,
+            r#"<D><localeInfo locale="en_US"><title>Old Game</title></localeInfo></D>"#,
         );
         write(
             root.join("gog/goggame-2.info"),
@@ -773,18 +773,18 @@ mod tests {
             root.join("gog/goggame-1.info"),
             r#"{"gameId":"1","rootGameId":"1","name":"Wieża"}"#,
         );
-        write(root.join("zly/goggame-1.info"), "{");
+        write(root.join("bad/goggame-1.info"), "{");
         write(root.join("Port/.egstore/a.manifest"), "");
         let found = |game| beside(&program(game)).map(|f| (f.name.unwrap_or_default(), f.why));
         let is = |name: &str, why| Some((name.to_owned(), why));
         assert_eq!(found("x"), is("Lód & Ogień", Evidence::Xbox));
         assert_eq!(found("res"), is("", Evidence::Xbox));
         assert_eq!(found("ea"), is("Racing 5", Evidence::Ea));
-        assert_eq!(found("old"), is("Stara Gra", Evidence::Ea));
+        assert_eq!(found("old"), is("Old Game", Evidence::Ea));
         assert_eq!(found("gog"), is("Wieża", Evidence::Gog));
-        assert_eq!(found("zly"), None);
+        assert_eq!(found("bad"), None);
         assert_eq!(found("Port"), is("Port", Evidence::Epic));
-        assert_eq!(found("nic"), None);
+        assert_eq!(found("nothing"), None);
     }
 
     #[test]
@@ -793,7 +793,7 @@ mod tests {
         let heroic = home.path().join(".config/heroic");
         write(
             heroic.join("legendaryConfig/legendary/installed.json"),
-            r#"{"abc":{"title":"Las"}}"#,
+            r#"{"abc":{"title":"Forest"}}"#,
         );
         write(
             heroic.join("store_cache/gog_library.json"),
@@ -809,19 +809,19 @@ mod tests {
         };
         let named = |vars: &[&str]| ask(vars).unwrap().name;
         let epic = ["HEROIC_APP_NAME=abc", "HEROIC_APP_RUNNER=legendary"];
-        assert_eq!(named(&epic).as_deref(), Some("Las"));
+        assert_eq!(named(&epic).as_deref(), Some("Forest"));
         let gog = ["HEROIC_APP_NAME=7", "HEROIC_APP_RUNNER=gog"];
         assert_eq!(named(&gog).as_deref(), Some("Morze"));
         let other = ["HEROIC_APP_NAME=8", "HEROIC_APP_RUNNER=gog"];
         assert_eq!(named(&other), None);
-        let lutris = ["LUTRIS_GAME_UUID=1-2", "GAME_NAME=Stara Gra"];
-        assert_eq!(named(&lutris).as_deref(), Some("Stara Gra"));
-        assert_eq!(ask(&["GAME_NAME=Nie z Lutrisa"]), None);
+        let lutris = ["LUTRIS_GAME_UUID=1-2", "GAME_NAME=Old Game"];
+        assert_eq!(named(&lutris).as_deref(), Some("Old Game"));
+        assert_eq!(ask(&["GAME_NAME=Not from Lutris"]), None);
     }
 
     #[test]
     fn names_are_tidy() {
-        assert_eq!(tidy("  Gra®\n Druga ").as_deref(), Some("Gra Druga"));
+        assert_eq!(tidy("  Game®\n Two ").as_deref(), Some("Game Two"));
         assert_eq!(tidy("™"), None);
         assert_eq!(unescape("a &b; & c &#65;"), "a &b; & c A");
     }

@@ -255,6 +255,9 @@ msgstr "Tekst toevoegen"
 msgid "Size"
 msgstr "Grootte"
 
+msgid "Background"
+msgstr "Achtergrond"
+
 msgid "Filters"
 msgstr "Filters"
 
@@ -287,6 +290,9 @@ msgstr "Opnieuw, Ctrl+Y"
 
 msgid "Save as a new clip"
 msgstr "Als nieuwe clip opslaan"
+
+msgid "File size"
+msgstr "Bestandsgrootte"
 
 msgid "No limit"
 msgstr "Geen limiet"
@@ -883,8 +889,23 @@ msgstr "Test starten"
 msgid "Watch the clip"
 msgstr "Clip bekijken"
 
+msgid "Best quality, the file may be large."
+msgstr "Beste kwaliteit, het bestand kan groot zijn."
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "Deze clip past zonder kwaliteitsverlies binnen de limiet."
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "Deze clip duurt {length}. Met {limit} MB is het beeld scherp tot {longest}. Kort de clip in of kies een hogere limiet."
+
+msgid "The file stays below {limit} MB."
+msgstr "Het bestand blijft onder {limit} MB."
+
 msgid "Preparing the file. It is copied by itself."
 msgstr "Het bestand wordt voorbereid en daarna vanzelf gekopieerd."
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "{time} voor de dichtstbijzijnde markering en 5 s erna"
 
 msgid "Recording unavailable"
 msgstr "Opnemen niet beschikbaar"
@@ -1086,6 +1107,9 @@ msgstr "De clipmap neemt {size} in."
 
 msgid "Settings saved."
 msgstr "Instellingen opgeslagen."
+
+msgid "Install the updates of Windows to get it."
+msgstr "Installeer de updates van Windows om dit te laten werken."
 
 msgid "{display}, main"
 msgstr "{display}, hoofdscherm"
@@ -1638,21 +1662,6 @@ msgstr "Ook tijdens games verkleinen"
 msgid "Off: the work waits until no game is running. On: the game may run slower."
 msgstr "Uit: het werk wacht tot er geen game draait. Aan: de game kan trager worden."
 
-msgid "File size"
-msgstr "Bestandsgrootte"
-
-msgid "Best quality, the file may be large."
-msgstr "Beste kwaliteit, het bestand kan groot zijn."
-
-msgid "The file stays below {limit} MB."
-msgstr "Het bestand blijft onder {limit} MB."
-
-msgid "This clip fits in the limit without a loss of quality."
-msgstr "Deze clip past zonder kwaliteitsverlies binnen de limiet."
-
-msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
-msgstr "Deze clip duurt {length}. Met {limit} MB is het beeld scherp tot {longest}. Kort de clip in of kies een hogere limiet."
-
 msgid "Music"
 msgstr "Muziek"
 
@@ -1796,9 +1805,6 @@ msgstr "Clip opgeslagen: {title}. Hij duurt maar {time}, omdat er daarvoor niets
 
 msgid "There was nothing earlier to save"
 msgstr "Daarvoor was er niets op te slaan"
-
-msgid "{time} before the nearest marker and 5 s after it"
-msgstr "{time} voor de dichtstbijzijnde markering en 5 s erna"
 
 msgid "Delete the skin?"
 msgstr "Skin verwijderen?"
@@ -2121,9 +2127,6 @@ msgstr "Skin van MedalCraft"
 
 msgid "Skin exported: {name}"
 msgstr "Skin geëxporteerd: {name}"
-
-msgid "Background"
-msgstr "Achtergrond"
 
 msgid "What's new"
 msgstr "Wat is er nieuw"
@@ -2503,3 +2506,186 @@ msgstr "Je bureaublad vraagt wat je wilt delen. Kies daar hetzelfde."
 
 msgid "Another monitor was chosen in the window of the desktop than in the settings."
 msgstr "In het venster van het bureaublad is een andere monitor gekozen dan in de instellingen."
+
+msgctxt "palette"
+msgid "Turquoise"
+msgstr "Turquoise"
+
+msgctxt "changes"
+msgid "Thanks"
+msgstr "Met dank aan"
+
+msgid "Several shortcuts for one action, for example one for the last 30 seconds and another for 2 minutes."
+msgstr "Meerdere sneltoetsen voor één actie, bijvoorbeeld een voor de laatste 30 seconden en een andere voor 2 minuten."
+
+msgid "One key can do two jobs: tap it for a short clip, hold it for a long one."
+msgstr "Eén toets kan twee dingen doen: druk kort voor een korte clip, houd ingedrukt voor een lange."
+
+msgid "Voice clipping: save a clip with your own phrase, in English or Polish. It is off by default."
+msgstr "Clips met je stem: sla een clip op met je eigen zin, in het Engels of Pools. Dit staat standaard uit."
+
+msgid "A turquoise palette and accent color."
+msgstr "Een turquoise palet en accentkleur."
+
+msgid "The shortcuts have a new, simpler page."
+msgstr "De sneltoetsen hebben een nieuwe, eenvoudigere pagina."
+
+msgid "Windows 10 no longer draws a yellow border around the recorded second screen."
+msgstr "Windows 10 tekent geen gele rand meer om het opgenomen tweede scherm."
+
+msgid "Separate audio tracks for programs also work on Windows 10."
+msgstr "Aparte audiosporen voor programma’s werken ook in Windows 10."
+
+msgid "Thank you to willowowy for the feedback."
+msgstr "Bedankt, willowowy, voor de feedback."
+
+msgid "Voice Clipping"
+msgstr "Clips met je stem"
+
+msgid "Not available in this system."
+msgstr "Niet beschikbaar op dit systeem."
+
+msgctxt "switch"
+msgid "ON"
+msgstr "AAN"
+
+msgctxt "switch"
+msgid "OFF"
+msgstr "UIT"
+
+msgid "Download"
+msgstr "Downloaden"
+
+msgid "Voice Trigger Phrases"
+msgstr "Zinnen die een clip opslaan"
+
+msgid "Enter the full phrases, in English or Polish, that will trigger a clip."
+msgstr "Voer de volledige zinnen in, in het Engels of Pools, die een clip opslaan."
+
+msgid "Add Phrase"
+msgstr "Zin toevoegen"
+
+msgid "Phrase"
+msgstr "Zin"
+
+msgid "What you will say"
+msgstr "Wat je gaat zeggen"
+
+msgid "Change: {}"
+msgstr "Wijzigen: {}"
+
+msgid "Change the phrase"
+msgstr "De zin wijzigen"
+
+msgid "Voice Trigger Test"
+msgstr "Stemtest"
+
+msgid "Start a test session and say one of your trigger phrases to check MedalCraft can hear you."
+msgstr "Start een test en zeg een van je zinnen om te controleren of MedalCraft je hoort."
+
+msgid "Start Test"
+msgstr "Test starten"
+
+msgid "Stop Test"
+msgstr "Test stoppen"
+
+msgid "Loudness of the microphone"
+msgstr "Volume van de microfoon"
+
+msgid "Your selected microphone is {}."
+msgstr "Je gekozen microfoon is {}."
+
+msgid "Change it in Audio Settings"
+msgstr "Wijzigen in de audio-instellingen"
+
+msgid "Clip using your voice! Runs VOSK locally on your PC, requires {disk} MB of disk space and {memory} MB of RAM."
+msgstr "Sla clips op met je stem! VOSK draait lokaal op je pc en heeft {disk} MB schijfruimte en {memory} MB RAM nodig."
+
+msgid "VOSK does not know: {words}. Say it differently."
+msgstr "VOSK kent dit niet: {words}. Zeg het anders."
+
+msgctxt "microphone"
+msgid "Auto"
+msgstr "Automatisch"
+
+msgid "VOSK is not on the disk any more."
+msgstr "VOSK staat niet meer op de schijf."
+
+msgid "Downloading: {done} of {all} MB"
+msgstr "Downloaden: {done} van {all} MB"
+
+msgid "The download failed. Check the connection and try again."
+msgstr "Het downloaden is mislukt. Controleer de verbinding en probeer het opnieuw."
+
+msgid "The downloaded file is damaged. Try again."
+msgstr "Het gedownloade bestand is beschadigd. Probeer het opnieuw."
+
+msgid "Not downloaded: {why}"
+msgstr "Niet gedownload: {why}"
+
+msgid "Heard: “{phrase}”"
+msgstr "Gehoord: “{phrase}”"
+
+msgid "The test did not start: {why}"
+msgstr "De test is niet gestart: {why}"
+
+msgid "Remove: {}"
+msgstr "Verwijderen: {}"
+
+msgid "Add a shortcut"
+msgstr "Sneltoets toevoegen"
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Houd in het spel meteen na een mooi moment deze sneltoets ingedrukt. Het systeem heeft de toetsen toegewezen; je kunt ze wijzigen in Instellingen → Sneltoetsen."
+
+msgid "Leaves out the game."
+msgstr "Laat het spel weg."
+
+msgid "Leaves out the second screen."
+msgstr "Laat het tweede scherm weg."
+
+msgid "Long press"
+msgstr "Ingedrukt houden"
+
+msgid "Marks a moment in a long recording."
+msgstr "Markeert een moment in een lange opname."
+
+msgid "Opens and closes them during a game."
+msgstr "Opent en sluit ze tijdens een spel."
+
+msgid "Press keys…"
+msgstr "Druk op toetsen…"
+
+msgid "Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "Druk in het spel meteen na een mooi moment op deze sneltoets. Het systeem heeft de toetsen toegewezen; je kunt ze wijzigen in Instellingen → Sneltoetsen."
+
+msgid "Saves a picture of the game."
+msgstr "Slaat een beeld van het spel op."
+
+msgid "Saves the last moments."
+msgstr "Slaat de laatste momenten op."
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts”."
+msgstr "Aparte sneltoetsen voor alleen het spel en alleen het tweede scherm staan in “Sneltoetsen”."
+
+msgid "Shortcuts"
+msgstr "Sneltoetsen"
+
+msgid "Tap"
+msgstr "Indrukken"
+
+msgid "The shortcut for saving a clip has no keys. Change it in Settings → Shortcuts."
+msgstr "De sneltoets om een clip op te slaan heeft geen toetsen. Wijzig dit in Instellingen → Sneltoetsen."
+
+msgid "These keys are used twice."
+msgstr "Deze toetsen worden twee keer gebruikt."
+
+msgid "Use this length"
+msgstr "Deze lengte gebruiken"
+
+msgctxt "length"
+msgid "Custom…"
+msgstr "Anders…"
+
+msgid "Signed out."
+msgstr "Uitgelogd."

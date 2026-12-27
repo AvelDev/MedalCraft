@@ -278,7 +278,7 @@ mod tests {
     use std::time::Instant;
 
     /// Made up, one of each kind of an icon that is hard to show.
-    const ROUND: &str = "Zielona Dolina";
+    const ROUND: &str = "Green Valley";
     const BLACK: &str = "Nocny Cień";
     const TINY: &str = "Old Racer 2";
     const SQUARE: &str = "星の旅";
@@ -348,23 +348,23 @@ mod tests {
             assert!((light(c) + 0.05) / menu > 1.6, "{c:06x} in a menu");
         }
         let used: std::collections::HashSet<u32> = (0..100)
-            .map(|i| color(&game_icon_key(&format!("Gra {i}"))))
+            .map(|i| color(&game_icon_key(&format!("Game {i}"))))
             .collect();
         assert!(used.len() > 9);
         assert_eq!(
-            color(&game_icon_key("Gra  7")),
-            color(&game_icon_key("gra 7"))
+            color(&game_icon_key("Game  7")),
+            color(&game_icon_key("game 7"))
         );
     }
 
     #[test]
     fn a_picture_is_shared_and_missing_ones_get_a_letter() {
         let dir = library();
-        save(dir.path(), &program_icon_key("Notatnik.exe"), 48, |_, _| {
+        save(dir.path(), &program_icon_key("Notepad.exe"), 48, |_, _| {
             [90, 160, 250, 255]
         });
         let broken = icon_path(dir.path(), &game_icon_key("Zepsuta"));
-        std::fs::write(&broken, b"\x89PNG\r\n\x1a\n nic").unwrap();
+        std::fs::write(&broken, b"\x89PNG\r\n\x1a\n nothing").unwrap();
         let o = Offscreen::new(200, 200);
         connect(&o.ui, dir.path().into());
         let games = o.ui.global::<Games>();
@@ -376,11 +376,11 @@ mod tests {
             look()
         };
         let first = games.invoke_look(ROUND.into(), "".into(), 18, 0);
-        assert!(!first.has_picture && first.letter == "Z");
+        assert!(!first.has_picture && first.letter == "G");
         let round = ask(ROUND, "", 18);
         assert!(round.has_picture && !round.plate);
         assert_eq!(round.picture.size(), (18, 18).into());
-        assert!(round.picture == ask("zielona  dolina", "", 18).picture);
+        assert!(round.picture == ask("green  valley", "", 18).picture);
         assert_eq!(ask(ROUND, "", 36).picture.size(), (36, 36).into());
         assert_eq!(ask(TINY, "", 40).picture.size(), (40, 40).into());
         let black = ask(BLACK, "", 40);
@@ -389,7 +389,7 @@ mod tests {
             let look = ask(name, "", 18);
             assert!(!look.has_picture && !look.none && !look.letter.is_empty());
         }
-        assert!(ask("Notatnik.exe", "Notatnik.exe", 24).has_picture);
+        assert!(ask("Notepad.exe", "Notepad.exe", 24).has_picture);
         assert!(ask(shelf::no_game(), "", 18).none && ask("", "", 18).none);
         // A new icon shows up after the news from the engine.
         save(dir.path(), &game_icon_key(NONE), 64, |_, _| {
@@ -510,9 +510,9 @@ mod tests {
             model(list.iter().map(entry).collect())
         };
         form.set_section("games".into());
-        form.set_unsure_games(games(&[(NONE, "zaglowce.exe")]));
-        form.set_added_games(games(&[(ROUND, "dolina.exe"), (TINY, "racer.exe")]));
-        form.set_ignored_games(games(&[("edytor.exe", "edytor.exe")]));
+        form.set_unsure_games(games(&[(NONE, "ships.exe")]));
+        form.set_added_games(games(&[(ROUND, "valley.exe"), (TINY, "racer.exe")]));
+        form.set_ignored_games(games(&[("editor.exe", "editor.exe")]));
         app.set_view("settings".into());
         show(&o, &name("settings"));
         form.set_section("storage".into());
@@ -534,7 +534,7 @@ mod tests {
         form.set_section("second".into());
         let scopes = [lang::tr!("Every game"), ROUND, NONE].map(SharedString::from);
         form.set_second_scopes(model(scopes.to_vec()));
-        form.set_second_scope_files(model(["", "dolina.exe", "z.exe"].map(Into::into).to_vec()));
+        form.set_second_scope_files(model(["", "valley.exe", "z.exe"].map(Into::into).to_vec()));
         form.set_second_scope(1);
         show(&o, &name("second"));
     }

@@ -255,6 +255,9 @@ msgstr "添加文字"
 msgid "Size"
 msgstr "大小"
 
+msgid "Background"
+msgstr "背景"
+
 msgid "Filters"
 msgstr "滤镜"
 
@@ -287,6 +290,9 @@ msgstr "重做，Ctrl+Y"
 
 msgid "Save as a new clip"
 msgstr "另存为新剪辑"
+
+msgid "File size"
+msgstr "文件大小"
 
 msgid "No limit"
 msgstr "无上限"
@@ -883,8 +889,23 @@ msgstr "开始测试"
 msgid "Watch the clip"
 msgstr "观看剪辑"
 
+msgid "Best quality, the file may be large."
+msgstr "最佳画质，文件可能较大。"
+
+msgid "This clip fits in the limit without a loss of quality."
+msgstr "此剪辑无需损失画质即可符合上限。"
+
+msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
+msgstr "此剪辑长 {length}。{limit} MB 时，画面清晰的最长时长为 {longest}。请缩短剪辑或选择更大的上限。"
+
+msgid "The file stays below {limit} MB."
+msgstr "文件小于 {limit} MB。"
+
 msgid "Preparing the file. It is copied by itself."
 msgstr "正在准备文件，完成后会自动复制。"
+
+msgid "{time} before the nearest marker and 5 s after it"
+msgstr "最近标记之前 {time}到之后 5 秒"
 
 msgid "Recording unavailable"
 msgstr "无法录制"
@@ -1086,6 +1107,9 @@ msgstr "剪辑文件夹占用 {size}。"
 
 msgid "Settings saved."
 msgstr "设置已保存。"
+
+msgid "Install the updates of Windows to get it."
+msgstr "请安装 Windows 更新以使用此功能。"
 
 msgid "{display}, main"
 msgstr "{display}，主显示器"
@@ -1633,21 +1657,6 @@ msgstr "游戏时也缩小"
 msgid "Off: the work waits until no game is running. On: the game may run slower."
 msgstr "关闭：等到没有游戏运行时再处理。开启：游戏可能会变慢。"
 
-msgid "File size"
-msgstr "文件大小"
-
-msgid "Best quality, the file may be large."
-msgstr "最佳画质，文件可能较大。"
-
-msgid "The file stays below {limit} MB."
-msgstr "文件小于 {limit} MB。"
-
-msgid "This clip fits in the limit without a loss of quality."
-msgstr "此剪辑无需损失画质即可符合上限。"
-
-msgid "This clip lasts {length}. With {limit} MB the picture is clear for up to {longest}. Trim the clip or choose a larger limit."
-msgstr "此剪辑长 {length}。{limit} MB 时，画面清晰的最长时长为 {longest}。请缩短剪辑或选择更大的上限。"
-
 msgid "Music"
 msgstr "音乐"
 
@@ -1791,9 +1800,6 @@ msgstr "剪辑已保存：{title}。只有 {time}，因为更早没有可保存�
 
 msgid "There was nothing earlier to save"
 msgstr "更早没有可保存的内容"
-
-msgid "{time} before the nearest marker and 5 s after it"
-msgstr "最近标记之前 {time}到之后 5 秒"
 
 msgid "Delete the skin?"
 msgstr "删除皮肤？"
@@ -2116,9 +2122,6 @@ msgstr "MedalCraft 皮肤"
 
 msgid "Skin exported: {name}"
 msgstr "皮肤已导出：{name}"
-
-msgid "Background"
-msgstr "背景"
 
 msgid "What's new"
 msgstr "新内容"
@@ -2498,3 +2501,186 @@ msgstr "桌面会询问要共享什么。请在那里选择相同的内容。"
 
 msgid "Another monitor was chosen in the window of the desktop than in the settings."
 msgstr "在桌面窗口中选择的显示器与设置中的不同。"
+
+msgctxt "palette"
+msgid "Turquoise"
+msgstr "绿松石"
+
+msgctxt "changes"
+msgid "Thanks"
+msgstr "致谢"
+
+msgid "Several shortcuts for one action, for example one for the last 30 seconds and another for 2 minutes."
+msgstr "一个操作可以有多个快捷键，例如一个保存最近 30 秒，另一个保存 2 分钟。"
+
+msgid "One key can do two jobs: tap it for a short clip, hold it for a long one."
+msgstr "一个键可以做两件事：短按保存短剪辑，长按保存长剪辑。"
+
+msgid "Voice clipping: save a clip with your own phrase, in English or Polish. It is off by default."
+msgstr "语音剪辑：用你自己的英语或波兰语短语保存剪辑。默认关闭。"
+
+msgid "A turquoise palette and accent color."
+msgstr "绿松石配色和强调色。"
+
+msgid "The shortcuts have a new, simpler page."
+msgstr "快捷键有了更简洁的新页面。"
+
+msgid "Windows 10 no longer draws a yellow border around the recorded second screen."
+msgstr "Windows 10 不再在录制的第二屏幕周围显示黄色边框。"
+
+msgid "Separate audio tracks for programs also work on Windows 10."
+msgstr "程序的单独音轨现在也可在 Windows 10 上使用。"
+
+msgid "Thank you to willowowy for the feedback."
+msgstr "感谢 willowowy 的反馈。"
+
+msgid "Voice Clipping"
+msgstr "语音剪辑"
+
+msgid "Not available in this system."
+msgstr "此系统不可用。"
+
+msgctxt "switch"
+msgid "ON"
+msgstr "开"
+
+msgctxt "switch"
+msgid "OFF"
+msgstr "关"
+
+msgid "Download"
+msgstr "下载"
+
+msgid "Voice Trigger Phrases"
+msgstr "触发剪辑的短语"
+
+msgid "Enter the full phrases, in English or Polish, that will trigger a clip."
+msgstr "输入用来保存剪辑的完整短语，英语或波兰语均可。"
+
+msgid "Add Phrase"
+msgstr "添加短语"
+
+msgid "Phrase"
+msgstr "短语"
+
+msgid "What you will say"
+msgstr "你要说的话"
+
+msgid "Change: {}"
+msgstr "更改：{}"
+
+msgid "Change the phrase"
+msgstr "更改短语"
+
+msgid "Voice Trigger Test"
+msgstr "语音触发测试"
+
+msgid "Start a test session and say one of your trigger phrases to check MedalCraft can hear you."
+msgstr "开始测试并说出你的一个触发短语，检查 MedalCraft 能否听到你。"
+
+msgid "Start Test"
+msgstr "开始测试"
+
+msgid "Stop Test"
+msgstr "停止测试"
+
+msgid "Loudness of the microphone"
+msgstr "麦克风响度"
+
+msgid "Your selected microphone is {}."
+msgstr "已选择的麦克风：{}。"
+
+msgid "Change it in Audio Settings"
+msgstr "在音频设置中更改"
+
+msgid "Clip using your voice! Runs VOSK locally on your PC, requires {disk} MB of disk space and {memory} MB of RAM."
+msgstr "用你的声音保存剪辑！VOSK 在你的电脑上本地运行，需要 {disk} MB 磁盘空间和 {memory} MB 内存。"
+
+msgid "VOSK does not know: {words}. Say it differently."
+msgstr "VOSK 不认识：{words}。请换一种说法。"
+
+msgctxt "microphone"
+msgid "Auto"
+msgstr "自动"
+
+msgid "VOSK is not on the disk any more."
+msgstr "磁盘上已没有 VOSK。"
+
+msgid "Downloading: {done} of {all} MB"
+msgstr "正在下载：{done} / {all} MB"
+
+msgid "The download failed. Check the connection and try again."
+msgstr "下载失败。请检查网络连接后重试。"
+
+msgid "The downloaded file is damaged. Try again."
+msgstr "下载的文件已损坏。请重试。"
+
+msgid "Not downloaded: {why}"
+msgstr "未下载：{why}"
+
+msgid "Heard: “{phrase}”"
+msgstr "听到：“{phrase}”"
+
+msgid "The test did not start: {why}"
+msgstr "测试未能开始：{why}"
+
+msgid "Remove: {}"
+msgstr "移除：{}"
+
+msgid "Add a shortcut"
+msgstr "添加快捷键"
+
+msgid "Hold this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "精彩瞬间过后，立即在游戏中按住此快捷键。按键由系统分配，你可以在“设置 → 快捷键”中更改。"
+
+msgid "Leaves out the game."
+msgstr "不包含游戏。"
+
+msgid "Leaves out the second screen."
+msgstr "不包含第二屏幕。"
+
+msgid "Long press"
+msgstr "长按"
+
+msgid "Marks a moment in a long recording."
+msgstr "在长录制中标记一个瞬间。"
+
+msgid "Opens and closes them during a game."
+msgstr "在游戏中打开和关闭它们。"
+
+msgid "Press keys…"
+msgstr "请按键…"
+
+msgid "Press this shortcut in the game right after a good moment. The system assigned the keys; you can change them in Settings → Shortcuts."
+msgstr "精彩瞬间过后，立即在游戏中按下此快捷键。按键由系统分配，你可以在“设置 → 快捷键”中更改。"
+
+msgid "Saves a picture of the game."
+msgstr "保存游戏的图片。"
+
+msgid "Saves the last moments."
+msgstr "保存刚才的瞬间。"
+
+msgid "Separate shortcuts for the game alone and the second screen alone are in “Shortcuts”."
+msgstr "仅游戏和仅第二屏幕的单独快捷键位于“快捷键”中。"
+
+msgid "Shortcuts"
+msgstr "快捷键"
+
+msgid "Tap"
+msgstr "短按"
+
+msgid "The shortcut for saving a clip has no keys. Change it in Settings → Shortcuts."
+msgstr "保存剪辑的快捷键没有设置按键。请在“设置 → 快捷键”中更改。"
+
+msgid "These keys are used twice."
+msgstr "这些按键被使用了两次。"
+
+msgid "Use this length"
+msgstr "使用此时长"
+
+msgctxt "length"
+msgid "Custom…"
+msgstr "自定义…"
+
+msgid "Signed out."
+msgstr "已退出登录。"

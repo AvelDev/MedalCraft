@@ -1,7 +1,8 @@
+# Only by hand (Actions, CI, Run workflow): the checks and the packages are made on the
+# maintainer's computer, see docs/development.md.
 name: CI
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

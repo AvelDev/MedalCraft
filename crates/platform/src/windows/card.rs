@@ -529,14 +529,14 @@ mod tests {
     #[test]
     fn has_the_logo_the_dot_the_key_and_round_corners() {
         let library = Library::start().unwrap();
-        let card = draw(&library, &message("Wykryto grę: Żółw", Some("F8")), 1.0);
+        let card = draw(&library, &message("Game detected: Żółw", Some("F8")), 1.0);
         assert_eq!(card.pixels.len(), (card.width * card.height) as usize);
         assert_eq!(card.pixels[0], 0);
         assert!(count(&card, BRAND) > 500);
         assert!(count(&card, dot(Tone::Recording)) > 20);
         let light = card.pixels.iter().filter(|p| **p & 0xff > 0xd0).count();
         assert!(light > 200, "{light}");
-        let without = draw(&library, &message("Wykryto grę: Żółw", None), 1.0);
+        let without = draw(&library, &message("Game detected: Żółw", None), 1.0);
         assert!(without.width <= card.width);
     }
 
@@ -555,7 +555,7 @@ mod tests {
             0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
         };
         let library = Library::start().unwrap();
-        let card = draw(&library, &message("Gra", None), 1.0);
+        let card = draw(&library, &message("Game", None), 1.0);
         // Next to the right edge there is nothing but the card.
         let middle = card.width * card.height / 2 + card.width - card.shadow - 6;
         let body = card.pixels[middle as usize];
@@ -579,23 +579,23 @@ mod tests {
         };
         let demo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../apps/desktop/ui/demo");
         let library = Library::start().unwrap();
-        let mut found = message("Wykryto grę: Zielona Dolina", Some("Ctrl+Shift+F8"));
-        found.detail = "zapisuje ostatnie 30 s".into();
-        let mut saved = message("Zapisano klip, 0:30", None);
-        saved.detail = "Zielona Dolina".into();
+        let mut found = message("Game detected: Green Valley", Some("Ctrl+Shift+F8"));
+        found.detail = "saves the last 30 s".into();
+        let mut saved = message("Clip saved, 0:30", None);
+        saved.detail = "Green Valley".into();
         saved.tone = Tone::Good;
         saved.picture = Some(demo.join("rdz-20.jpg"));
-        let mut failed = message("Nie zapisano klipu", None);
-        failed.detail = "Szczegóły są w MedalCraft".into();
+        let mut failed = message("The clip was not saved", None);
+        failed.detail = "Details are in MedalCraft".into();
         failed.tone = Tone::Bad;
-        for (name, file) in [("jasne", "rdz-08.jpg"), ("ciemne", "wie-02.jpg")] {
+        for (name, file) in [("light", "rdz-08.jpg"), ("dark", "wie-02.jpg")] {
             for scale in [1.0, 1.4] {
                 let game = image::open(demo.join(file)).unwrap();
                 let (w, h) = ((560.0 * scale) as u32, (330.0 * scale) as u32);
                 let mut game = game
                     .resize_to_fill(w, h, image::imageops::FilterType::Triangle)
                     .into_rgb8();
-                if name == "jasne" {
+                if name == "light" {
                     game.pixels_mut()
                         .for_each(|p| p.0 = p.0.map(|v| 175 + v / 4));
                 }
@@ -610,7 +610,7 @@ mod tests {
                     }
                     top += card.height as u32 + (10.0 * scale) as u32;
                 }
-                let file = format!("komunikaty-{name}-{}.png", (scale * 100.0) as u32);
+                let file = format!("messages-{name}-{}.png", (scale * 100.0) as u32);
                 game.save(Path::new(&folder).join(file)).unwrap();
             }
         }
@@ -619,11 +619,11 @@ mod tests {
     #[test]
     fn grows_with_the_scale_but_not_with_a_very_long_name() {
         let library = Library::start().unwrap();
-        let short = draw(&library, &message("Gra", None), 1.0);
-        let large = draw(&library, &message("Gra", None), 2.0);
+        let short = draw(&library, &message("Game", None), 1.0);
+        let large = draw(&library, &message("Game", None), 2.0);
         assert!((large.width - 2 * short.width).abs() < 12);
         assert_eq!(large.height, 2 * short.height);
-        let long = "Bardzo długa nazwa ".repeat(20);
+        let long = "A very long name ".repeat(20);
         let long = draw(&library, &message(&long, None), 1.0);
         assert!(long.width < 480, "{}", long.width);
     }
@@ -654,7 +654,7 @@ mod tests {
         }
         bmp.extend([0x10, 0xc0, 0x20, 0xff].repeat(64));
         std::fs::write(&file, bmp).unwrap();
-        let mut m = message("Zapisano klip, 0:30", None);
+        let mut m = message("Clip saved, 0:30", None);
         m.picture = Some(file.clone());
         let card = draw(&library, &m, 1.0);
         assert_eq!(count(&card, BRAND), 0);

@@ -223,7 +223,7 @@ mod tests {
 
     fn logs() -> Logs {
         let mut filter = Filter::default();
-        filter.hide("Tajniak", "<user>");
+        filter.hide("Hiddenuser", "<user>");
         Logs::new(filter, "MedalCraft test", Limits::default(), None)
     }
 
@@ -245,8 +245,8 @@ mod tests {
             tracing::info!(frames = 12, "before the folder");
             assert!(logs.queue.flush(PATIENCE));
             logs.open(dir.path());
-            let file = std::path::PathBuf::from(r"C:\Users\Tajniak\Moja gra\x.mp4");
-            tracing::warn!(file = ?file, name = "tajniak", code = 5, "lost\nsecond line");
+            let file = std::path::PathBuf::from(r"C:\Users\Hiddenuser\My game\x.mp4");
+            tracing::warn!(file = ?file, name = "hiddenuser", code = 5, "lost\nsecond line");
             tracing::error!("cannot open {}: broken", file.display());
         });
         logs.finish();
@@ -258,7 +258,7 @@ mod tests {
             "{text}"
         );
         assert!(text.contains("cannot open <path>: broken"), "{text}");
-        let clean = !text.to_lowercase().contains("tajniak") && !text.contains("gra");
+        let clean = !text.to_lowercase().contains("hiddenuser") && !text.contains("game");
         assert!(clean, "{text}");
         let left = fs::read_dir(dir.path()).unwrap().count();
         assert_eq!(left, 1, "the note is gone");

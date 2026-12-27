@@ -1,5 +1,5 @@
-// Odtwarzacz: klip to wycinek [from, from+dur] pliku wideo. Używany w widoku klipu.
-// Kadr, filtr i napisy z edytora są tu odtwarzane, nie wypalone w pliku.
+// Player: a clip is the part [from, from+dur] of a video file. Used in the clip view.
+// The crop, filter and texts from the editor are played here, not burned into the file.
 const framed = c => {
   const v = `<video id="vid" src="${src(c)}" poster="${thumb(c)}" playsinline preload="auto"`, e = c.edit; if (!e) return v + '></video>';
   const r = RATIOS[e.ratio][0], k = (16 / 9) / r;
@@ -11,22 +11,22 @@ const Player = {
     const marks = c.comments.flatMap(k => [...k.text.matchAll(/@(\d+):(\d\d)/g)].map(m => [+m[1] * 60 + +m[2], k.u])).filter(m => m[0] <= c.dur);
     return `<div class="player paused" id="player" data-pl>
       ${framed(c)}${mix ? `<audio data-k="game" src="media/game-${sc}.m4a" preload="auto"></audio><audio data-k="mic" src="media/mic-${sc}.m4a" preload="auto"></audio>` : ''}
-      <button class="big-play" data-a="p-play" aria-label="Odtwórz">${ic('play')}</button>
+      <button class="big-play" data-a="p-play" aria-label="Play">${ic('play')}</button>
       <div class="p-ctl">
-        <div class="seek"><input type="range" id="seek" min="0" max="${c.dur}" step="0.01" value="0" aria-label="Pozycja">${marks.map(m => `<button class="mark" style="left:${m[0] / c.dur * 100}%" data-a="p-seek" data-t="${m[0]}" aria-label="Komentarz: ${USERS[m[1]].nick}, ${tc(m[0])}" title="${USERS[m[1]].nick}, ${tc(m[0])}"></button>`).join('')}</div>
+        <div class="seek"><input type="range" id="seek" min="0" max="${c.dur}" step="0.01" value="0" aria-label="Position">${marks.map(m => `<button class="mark" style="left:${m[0] / c.dur * 100}%" data-a="p-seek" data-t="${m[0]}" aria-label="Comment: ${USERS[m[1]].nick}, ${tc(m[0])}" title="${USERS[m[1]].nick}, ${tc(m[0])}"></button>`).join('')}</div>
         <div class="p-row">
-          <button class="ib" id="pp" data-a="p-play" aria-label="Odtwórz">${ic('play')}</button>
-          <button class="ib" id="mu" data-a="p-mute" aria-label="Wycisz">${ic('volume-2')}</button>
-          <span class="rng vol"><input type="range" id="vol" min="0" max="100" value="70" style="--p:70%" aria-label="Głośność"></span>
+          <button class="ib" id="pp" data-a="p-play" aria-label="Play">${ic('play')}</button>
+          <button class="ib" id="mu" data-a="p-mute" aria-label="Mute">${ic('volume-2')}</button>
+          <span class="rng vol"><input type="range" id="vol" min="0" max="100" value="70" style="--p:70%" aria-label="Volume"></span>
           <span class="time"><b id="cur">0:00</b> / ${tc(c.dur)}</span><span class="sp"></span>
-          <button class="ib txt" data-a="p-rate" aria-haspopup="menu" title="Prędkość" id="rate">1×</button>
-          <button class="ib txt" data-a="p-qual" aria-haspopup="menu" title="Jakość" id="qual">${c.res}</button>
-          <button class="ib" data-a="p-loop" id="loop" aria-pressed="true" aria-label="Pętla" title="Pętla">${ic('repeat')}</button>
-          <a class="ib" href="${src(c)}" download="${esc(title(c))}.mp4" aria-label="Pobierz MP4" title="Pobierz MP4, bez znaku wodnego">${ic('download')}</a>
-          <button class="ib" data-a="p-full" aria-label="Pełny ekran" title="Pełny ekran">${ic('maximize')}</button>
+          <button class="ib txt" data-a="p-rate" aria-haspopup="menu" title="Speed" id="rate">1×</button>
+          <button class="ib txt" data-a="p-qual" aria-haspopup="menu" title="Quality" id="qual">${c.res}</button>
+          <button class="ib" data-a="p-loop" id="loop" aria-pressed="true" aria-label="Loop" title="Loop">${ic('repeat')}</button>
+          <a class="ib" href="${src(c)}" download="${esc(title(c))}.mp4" aria-label="Download MP4" title="Download MP4, without a watermark">${ic('download')}</a>
+          <button class="ib" data-a="p-full" aria-label="Full screen" title="Full screen">${ic('maximize')}</button>
         </div>
       </div>
-      <p class="p-err" hidden>${ic('triangle-alert')}Nie można odtworzyć pliku. Sprawdź, czy nadal jest w folderze z klipami.</p>
+      <p class="p-err" hidden>${ic('triangle-alert')}The file cannot be played. Check whether it is still in the clip folder.</p>
     </div>`;
   },
   mount(c) {
@@ -37,20 +37,20 @@ const Player = {
     v.addEventListener('loadedmetadata', () => { v.currentTime = c.from + (this.startAt || 0); this.startAt = 0; tick(); }, { once: true });
     v.addEventListener('ended', () => { if (this.loop) { v.currentTime = c.from; v.play(); } });
     v.addEventListener('error', () => { $('.p-err', box).hidden = false; });
-    const st = () => { au.forEach(a => v.paused ? a.pause() : a.play().catch(() => {})); if (!v.isConnected) return; box.classList.toggle('paused', v.paused); $('#pp').innerHTML = ic(v.paused ? 'play' : 'pause'); $('#pp').setAttribute('aria-label', v.paused ? 'Odtwórz' : 'Pauza'); };
+    const st = () => { au.forEach(a => v.paused ? a.pause() : a.play().catch(() => {})); if (!v.isConnected) return; box.classList.toggle('paused', v.paused); $('#pp').innerHTML = ic(v.paused ? 'play' : 'pause'); $('#pp').setAttribute('aria-label', v.paused ? 'Play' : 'Pause'); };
     v.onplay = v.onpause = st; v.onclick = () => this.toggle();
     seek.oninput = () => { v.currentTime = c.from + +seek.value; };
     $('#vol').oninput = e => { this.vl = e.target.value / 100; this.off = false; e.target.style.setProperty('--p', e.target.value + '%'); this.vol(); };
     v.play().catch(() => {});
   },
-  // Miks z edytora: gra i mikrofon mają osobne głośności także po publikacji.
-  vol() { const v = $('#vid'), e = this.c.edit, g = k => this.off ? 0 : clamp(this.vl * (e ? e.mute[k] ? 0 : e.vol[k] / 100 : 1), 0, 1); this.au.forEach(a => { a.volume = g(a.dataset.k); }); v.volume = g('game'); v.muted = this.off || this.au.length > 0; const x = this.off || !this.vl; $('#mu').innerHTML = ic(x ? 'volume-x' : 'volume-2'); $('#mu').setAttribute('aria-label', x ? 'Włącz dźwięk' : 'Wycisz'); },
+  // Mix from the editor: the game and the microphone keep separate volumes after publishing too.
+  vol() { const v = $('#vid'), e = this.c.edit, g = k => this.off ? 0 : clamp(this.vl * (e ? e.mute[k] ? 0 : e.vol[k] / 100 : 1), 0, 1); this.au.forEach(a => { a.volume = g(a.dataset.k); }); v.volume = g('game'); v.muted = this.off || this.au.length > 0; const x = this.off || !this.vl; $('#mu').innerHTML = ic(x ? 'volume-x' : 'volume-2'); $('#mu').setAttribute('aria-label', x ? 'Unmute' : 'Mute'); },
   toggle() { const v = $('#vid'); if (!v) return; if (v.paused) { if (v.currentTime >= this.c.from + this.c.dur - 0.1) v.currentTime = this.c.from; v.play().catch(() => {}); } else v.pause(); },
   seek(t) { const v = $('#vid'); if (v) { v.currentTime = this.c.from + clamp(t, 0, this.c.dur - 0.1); } },
   now() { return clamp(($('#vid')?.currentTime || 0) - this.c.from, 0, this.c.dur); },
 };
 
-/* Podgląd po najechaniu: jeden element <video> wędruje między miniaturami */
+/* Hover preview: one <video> element moves between the thumbnails */
 const hv = document.createElement('video'); hv.muted = true; hv.playsInline = true; hv.className = 'hv'; hv.tabIndex = -1; hv.setAttribute('aria-hidden', 'true');
 let hvT = 0, hvC = null;
 function hoverOn(th) {

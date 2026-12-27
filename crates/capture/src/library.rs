@@ -36,7 +36,9 @@ const SECOND_SUFFIX: &str = " - second screen";
 const RECORDINGS: &str = "recordings";
 /// Smaller versions of clips that have not taken their place yet.
 const SMALLER: &str = "smaller";
-const IMPORT_FOLDER: &str = "Zaimportowane";
+const IMPORT_FOLDER: &str = "Imported";
+/// Imported clips from the versions up to 0.1.0-alpha.6 stay in this one.
+const OLD_IMPORT_FOLDER: &str = "Zaimportowane";
 /// An unfinished import that nobody has written to for so long was left by a closed
 /// application. A copied file keeps its old date, so the time of its creation counts too.
 const STALE_IMPORT: Duration = Duration::from_secs(3600);
@@ -295,6 +297,12 @@ fn free_name(
         .ok_or_else(|| Error::Storage("could not allocate a unique clip name".into()))
 }
 
+/// Whether the clip came from outside, by the folder in its identity.
+fn is_imported(id: &str) -> bool {
+    let folder = id.split('/').next();
+    folder == Some(IMPORT_FOLDER) || folder == Some(OLD_IMPORT_FOLDER)
+}
+
 /// Remove files that a closed application left half-way in a folder.
 fn sweep(folder: &Path, age: Duration, ours: impl Fn(&str) -> bool) -> usize {
     let entries = std::fs::read_dir(folder).into_iter().flatten().flatten();
@@ -376,9 +384,12 @@ impl FsClipLibrary {
     fn clean_up(&self) {
         let own = self.root.join(META_DIR);
         let hidden = |n: &str| n.starts_with('.') && n.ends_with(".partial");
-        let mut removed = sweep(&self.root.join(IMPORT_FOLDER), STALE_IMPORT, |n| {
-            n.ends_with(".part")
-        });
+        let mut removed = 0;
+        for folder in [IMPORT_FOLDER, OLD_IMPORT_FOLDER] {
+            removed += sweep(&self.root.join(folder), STALE_IMPORT, |n| {
+                n.ends_with(".part")
+            });
+        }
         for parent in [&self.root, &own.join("renders")] {
             let folders = std::fs::read_dir(parent).into_iter().flatten().flatten();
             for folder in folders.map(|e| e.path()).filter(|p| p.is_dir()) {
@@ -659,7 +670,7 @@ impl FsClipLibrary {
     ) -> ClipRecord {
         let mut sounds = sidecar.sounds.clone();
         // Older versions stored only the number of tracks of their recordings.
-        if sounds.is_empty() && sidecar.audio_tracks == 2 && !id.starts_with(IMPORT_FOLDER) {
+        if sounds.is_empty() && sidecar.audio_tracks == 2 && !is_imported(&id) {
             sounds = Sound::unnamed(2);
         }
         ClipRecord {
@@ -1411,9 +1422,9 @@ mod tests {
     #[test]
     fn a_folder_that_cannot_be_used_is_named_as_the_reason() {
         let dir = tempfile::tempdir().unwrap();
-        let file = dir.path().join("plik");
+        let file = dir.path().join("file");
         std::fs::write(&file, "").unwrap();
-        let error = FsClipLibrary::new(file.join("Klipy"), None).err().unwrap();
+        let error = FsClipLibrary::new(file.join("Clips"), None).err().unwrap();
         assert!(error.to_string().contains("the clip folder: "), "{error}");
     }
 
@@ -1432,20 +1443,20 @@ mod tests {
     async fn a_repeated_listing_notices_every_change() {
         let dir = tempfile::tempdir().unwrap();
         let lib = FsClipLibrary::new(dir.path(), None).unwrap();
-        std::fs::create_dir(dir.path().join("Gra")).unwrap();
-        for name in ["a.mp4", "b.mp4", "notatki.txt"] {
-            std::fs::write(dir.path().join("Gra").join(name), name).unwrap();
+        std::fs::create_dir(dir.path().join("Game")).unwrap();
+        for name in ["a.mp4", "b.mp4", "notes.txt"] {
+            std::fs::write(dir.path().join("Game").join(name), name).unwrap();
         }
         let find = |list: &[ClipRecord], id: &str| list.iter().find(|c| c.id == id).cloned();
         let list = lib.list().await.unwrap();
         assert_eq!(list.len(), 2);
-        assert_eq!(find(&list, "Gra/a.mp4").unwrap().title, "a");
+        assert_eq!(find(&list, "Game/a.mp4").unwrap().title, "a");
 
-        let a = "Gra/a.mp4";
+        let a = "Game/a.mp4";
         lib.patch(a, ClipPatch::Favorite(true)).await.unwrap();
         assert!(find(&lib.list().await.unwrap(), a).unwrap().favorite);
         // The same length as before, so only the time of the file tells.
-        for name in ["raz", "dwa"] {
+        for name in ["one", "two"] {
             lib.modify(a, |s| s.title = name.into()).unwrap();
             assert_eq!(find(&lib.list().await.unwrap(), a).unwrap().title, name);
         }
@@ -1487,7 +1498,7 @@ mod tests {
     pub(super) async fn put_pair(lib: &FsClipLibrary) -> ClipRecord {
         for second in [false, true] {
             let metadata = ClipMetadata {
-                game: Some("Gra".into()),
+                game: Some("Game".into()),
                 created_unix_ms: 1_700_000_000_000,
                 pair: Some(Pair {
                     id: "para".into(),
@@ -1497,7 +1508,7 @@ mod tests {
                 ..ClipMetadata::default()
             };
             let path = lib.allocate(&metadata).unwrap();
-            std::fs::write(&path, if second { "drugi" } else { "gra" }).unwrap();
+            std::fs::write(&path, if second { "second" } else { "game" }).unwrap();
             let clip = Clip {
                 path,
                 duration: Duration::from_secs(5),
@@ -1518,7 +1529,7 @@ mod tests {
         let clip = put_pair(&lib).await;
         let second = clip.second.clone().unwrap();
         assert_eq!(second.id, clip.id.replace(".mp4", " - second screen.mp4"));
-        assert_eq!(clip.bytes(), 8);
+        assert_eq!(clip.bytes(), 10);
 
         lib.patch(&clip.id, ClipPatch::Favorite(true))
             .await
@@ -1543,8 +1554,8 @@ mod tests {
         assert_eq!(second.title, "Zwycięstwo - second screen");
         assert!(renamed.path.is_file() && second.path.is_file());
         // The second name is taken by somebody else, so nothing changes.
-        std::fs::write(dir.path().join("Gra/Nowy - second screen.mp4"), b"x").unwrap();
-        assert!(lib.rename(&renamed.id, "Nowy").await.is_err());
+        std::fs::write(dir.path().join("Game/New - second screen.mp4"), b"x").unwrap();
+        assert!(lib.rename(&renamed.id, "New").await.is_err());
         let list = lib.list().await.unwrap();
         let same = list.iter().find(|c| c.id == renamed.id).unwrap();
         assert_eq!(same.files().count(), 2);
@@ -1581,8 +1592,8 @@ mod tests {
             assert_eq!((list.len(), &list[0].id), (1, left));
             assert!(list[0].second.is_none());
             lib.patch(left, ClipPatch::Favorite(true)).await.unwrap();
-            let renamed = lib.rename(left, "Sam").await.unwrap();
-            assert_eq!(renamed.title, "Sam");
+            let renamed = lib.rename(left, "Alone").await.unwrap();
+            assert_eq!(renamed.title, "Alone");
             lib.trash(&renamed.id).await.unwrap();
             assert_eq!(lib.trashed().await.unwrap().len(), 1);
         }
@@ -1623,7 +1634,7 @@ mod tests {
             ClipPatch::Shrink(true),
             ClipPatch::Favorite(true),
             ClipPatch::Album {
-                name: "Najlepsze".into(),
+                name: "Best".into(),
                 member: true,
             },
         ] {
@@ -1664,7 +1675,7 @@ mod tests {
     async fn the_clip_stays_when_something_is_wrong_with_the_smaller_one() {
         let dir = tempfile::tempdir().unwrap();
         let lib = FsClipLibrary::new(dir.path(), None).unwrap();
-        let clip = put(&lib, "Gra", "oryginał").await;
+        let clip = put(&lib, "Game", "oryginał").await;
         lib.patch(&clip.id, ClipPatch::Shrink(true)).await.unwrap();
         let whole = |what: &str| {
             assert_eq!(std::fs::read(&clip.path).unwrap(), "oryginał".as_bytes());
@@ -1673,12 +1684,12 @@ mod tests {
         };
         let stamp = lib.stamp(&clip.id).unwrap();
         // Empty, not smaller, and never made.
-        for content in ["", "tak samo długi"] {
+        for content in ["", "as long as it"] {
             let made = smaller(&lib, &clip.id, content);
             assert!(lib.replace(&clip.id, &made, stamp).await.is_err());
             whole(content);
         }
-        let none = dir.path().join("nic.mp4");
+        let none = dir.path().join("nothing.mp4");
         assert!(lib.replace(&clip.id, &none, stamp).await.is_err());
         whole("no file");
         // Somebody wrote to the clip after the work on it began.
@@ -1732,12 +1743,12 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let lib = FsClipLibrary::new(dir.path(), None).unwrap();
         let favorite = ClipPatch::Favorite(true);
-        let first = put(&lib, "Gra", "pierwszy").await;
+        let first = put(&lib, "Game", "first").await;
         lib.patch(&first.id, favorite).await.unwrap();
         lib.trash(&first.id).await.unwrap();
 
         // The same name again, described on its own and deleted as well.
-        let second = put(&lib, "Gra", "drugi").await;
+        let second = put(&lib, "Game", "second").await;
         assert_eq!(second.id, first.id);
         let draft = ClipPatch::Draft(Some(ClipEdit::whole(9)));
         lib.patch(&second.id, draft).await.unwrap();
@@ -1748,20 +1759,20 @@ mod tests {
         assert!(list[0].draft.is_some() && !list[0].favorite);
 
         lib.trash(&second.id).await.unwrap();
-        let third = put(&lib, "Gra", "trzeci").await;
+        let third = put(&lib, "Game", "third").await;
         std::thread::sleep(Duration::from_millis(5));
         lib.trash(&third.id).await.unwrap();
         assert_eq!(lib.trashed().await.unwrap().len(), 2);
         // By the old id the last one comes back; the other finds its place taken.
         lib.restore(&third.id).await.unwrap();
         let read = |c: &ClipRecord| std::fs::read_to_string(&c.path).unwrap();
-        assert_eq!(read(&third), "trzeci");
+        assert_eq!(read(&third), "third");
         lib.restore(&second.id).await.unwrap();
         let list = lib.list().await.unwrap();
         assert_eq!(list.len(), 2);
         let back = list.iter().find(|c| c.id != third.id).unwrap();
         assert!(back.id.ends_with(" (2).mp4") && back.title.ends_with(" (2)"));
-        assert_eq!(read(back), "drugi");
+        assert_eq!(read(back), "second");
         assert!(back.draft.is_some() && back.trashed_unix_ms == 0);
         assert!(lib.trashed().await.unwrap().is_empty());
     }
@@ -1771,24 +1782,24 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let lib = FsClipLibrary::new(dir.path(), None).unwrap();
         let old = dir.path().join(".medalcraft/trash");
-        std::fs::write(old.join("Gra~a.mp4"), b"a").unwrap();
-        std::fs::write(old.join("Gra~b.mp4"), b"b").unwrap();
-        std::fs::write(lib.thumb_path("Gra/a.mp4"), b"jpg").unwrap();
-        let a = r#"{"title":"a","favorite":true,"trashed_unix_ms":5,"trashed_id":"Gra/a.mp4"}"#;
-        std::fs::write(lib.meta_path("Gra/a.mp4"), a).unwrap();
+        std::fs::write(old.join("Game~a.mp4"), b"a").unwrap();
+        std::fs::write(old.join("Game~b.mp4"), b"b").unwrap();
+        std::fs::write(lib.thumb_path("Game/a.mp4"), b"jpg").unwrap();
+        let a = r#"{"title":"a","favorite":true,"trashed_unix_ms":5,"trashed_id":"Game/a.mp4"}"#;
+        std::fs::write(lib.meta_path("Game/a.mp4"), a).unwrap();
         // Described later for a clip in the library.
-        std::fs::write(lib.meta_path("Gra/b.mp4"), r#"{"title":"żywy"}"#).unwrap();
+        std::fs::write(lib.meta_path("Game/b.mp4"), r#"{"title":"żywy"}"#).unwrap();
 
         let lib = FsClipLibrary::new(dir.path(), None).unwrap();
         let trashed = lib.trashed().await.unwrap();
         assert_eq!(trashed.len(), 2);
         assert!(trashed[0].favorite && trashed[0].thumbnail.is_some());
-        assert!(lib.meta_path("Gra/b.mp4").exists());
-        for id in ["Gra/a.mp4", "Gra/b.mp4"] {
+        assert!(lib.meta_path("Game/b.mp4").exists());
+        for id in ["Game/a.mp4", "Game/b.mp4"] {
             lib.restore(id).await.unwrap();
         }
-        assert!(dir.path().join("Gra/b.mp4").exists());
-        let a = lib.record("Gra/a.mp4".into(), dir.path().join("Gra/a.mp4"));
+        assert!(dir.path().join("Game/b.mp4").exists());
+        let a = lib.record("Game/a.mp4".into(), dir.path().join("Game/a.mp4"));
         assert!(a.unwrap().favorite);
     }
 
@@ -1796,7 +1807,7 @@ mod tests {
     async fn what_cannot_be_read_is_not_overwritten() {
         let dir = tempfile::tempdir().unwrap();
         let lib = FsClipLibrary::new(dir.path(), None).unwrap();
-        let clip = put(&lib, "Gra", "x").await;
+        let clip = put(&lib, "Game", "x").await;
         let meta = lib.meta_path(&clip.id);
         let favorite = |on| ClipPatch::Favorite(on);
         // Damaged: the clip works on, and the old file can still be looked at.
@@ -1809,7 +1820,7 @@ mod tests {
         std::fs::remove_file(&meta).unwrap();
         std::fs::create_dir(&meta).unwrap();
         assert!(lib.patch(&clip.id, favorite(false)).await.is_err());
-        assert!(lib.rename(&clip.id, "Inny").await.is_err());
+        assert!(lib.rename(&clip.id, "Other").await.is_err());
         assert!(lib.trash(&clip.id).await.is_err());
         assert!(clip.path.exists() && meta.is_dir());
     }
@@ -1817,9 +1828,9 @@ mod tests {
     #[tokio::test]
     async fn the_library_survives_what_others_do_to_its_folders() {
         let dir = tempfile::tempdir().unwrap();
-        let root = dir.path().join("klipy");
+        let root = dir.path().join("clips");
         let lib = FsClipLibrary::new(&root, None).unwrap();
-        let clip = put(&lib, "Gra", "x").await;
+        let clip = put(&lib, "Game", "x").await;
         lib.create_album("A").await.unwrap();
         let album = ClipPatch::Album {
             name: "A".into(),
@@ -1869,11 +1880,11 @@ mod tests {
         let clip = put(&lib, "Hades", "x").await;
         let favorite = ClipPatch::Favorite(true);
         lib.patch(&clip.id, favorite).await.unwrap();
-        let clip = lib.rename(&clip.id, "akcja").await.unwrap();
-        let clip = lib.rename(&clip.id, "Akcja").await.unwrap();
-        assert_eq!(clip.title, "Akcja");
+        let clip = lib.rename(&clip.id, "action").await.unwrap();
+        let clip = lib.rename(&clip.id, "Action").await.unwrap();
+        assert_eq!(clip.title, "Action");
         let list = lib.list().await.unwrap();
-        assert_eq!((list.len(), list[0].id.as_str()), (1, "Hades/Akcja.mp4"));
+        assert_eq!((list.len(), list[0].id.as_str()), (1, "Hades/Action.mp4"));
         assert!(list[0].favorite);
         // The same folder on Windows, another one elsewhere; both clips are described.
         put(&lib, "HADES", "y").await;
@@ -1902,19 +1913,20 @@ mod tests {
             path
         };
         let stays = [
-            file("Gra/a.mp4", true),
-            file("Gra/film.mp4.part", true),
-            file("Gra/.b.mp4.partial", false),
-            file(".medalcraft/meta/Gra~x.mp4.json", true),
+            file("Game/a.mp4", true),
+            file("Game/film.mp4.part", true),
+            file("Game/.b.mp4.partial", false),
+            file(".medalcraft/meta/Game~x.mp4.json", true),
             file(".medalcraft/recordings/recording.mp4", true),
         ];
         let goes = [
-            file("Gra/.a.mp4.partial", true),
+            file("Game/.a.mp4.partial", true),
+            file("Imported/z.mp4.part", true),
             file("Zaimportowane/z.mp4.part", true),
-            file(".medalcraft/meta/Gra~x.mp4.json.tmp", true),
-            file(".medalcraft/renders/Gra~x.mp4/.x.mp4.partial", true),
+            file(".medalcraft/meta/Game~x.mp4.json.tmp", true),
+            file(".medalcraft/renders/Game~x.mp4/.x.mp4.partial", true),
             file(".medalcraft/recordings/recording.repaired", true),
-            file(".medalcraft/smaller/Gra~a.mp4.mp4", true),
+            file(".medalcraft/smaller/Game~a.mp4.mp4", true),
         ];
         FsClipLibrary::new(dir.path(), None).unwrap();
         assert!(stays.iter().all(|p| p.exists()));
@@ -1946,16 +1958,16 @@ mod tests {
             ffmpeg.run(args).ok().map(|_| path)
         };
         let mut sources: Vec<PathBuf> = [
-            ("klip.mp4", "-c:v mpeg4 -pix_fmt yuv420p"),
-            ("klip.mkv", "-c:v mpeg4 -pix_fmt yuv420p"),
-            ("klip.mov", "-c:v mpeg4 -pix_fmt yuv420p"),
+            ("clip.mp4", "-c:v mpeg4 -pix_fmt yuv420p"),
+            ("clip.mkv", "-c:v mpeg4 -pix_fmt yuv420p"),
+            ("clip.mov", "-c:v mpeg4 -pix_fmt yuv420p"),
         ]
         .into_iter()
         .map(|(name, options)| make(name, options).unwrap())
         .collect();
         // Like a browser recording: the length is not written anywhere.
         sources.extend(make(
-            "klip.webm",
+            "clip.webm",
             "-c:v libvpx -b:v 300k -c:a libopus -live 1",
         ));
         let mut read_only = std::fs::metadata(&sources[0]).unwrap().permissions();
@@ -1967,7 +1979,7 @@ mod tests {
         };
         let before: Vec<_> = sources.iter().map(state).collect();
 
-        let root = dir.path().join("klipy");
+        let root = dir.path().join("clips");
         let lib = std::sync::Arc::new(FsClipLibrary::new(&root, Some(ffmpeg.clone())).unwrap());
         // All at once and every file twice: names must not collide.
         let tasks: Vec<_> = sources
@@ -1989,10 +2001,10 @@ mod tests {
         ids.sort();
         ids.dedup();
         assert_eq!(ids.len(), 2 * sources.len());
-        assert!(ids.contains(&"Zaimportowane/klip (2).mp4".to_owned()));
+        assert!(ids.contains(&"Imported/clip (2).mp4".to_owned()));
         // The copy of a read-only file is an ordinary clip.
-        lib.delete("Zaimportowane/klip.mp4").await.unwrap();
-        lib.trash("Zaimportowane/klip (2).mp4").await.unwrap();
+        lib.delete("Imported/clip.mp4").await.unwrap();
+        lib.trash("Imported/clip (2).mp4").await.unwrap();
 
         for (name, data) in [
             ("śmieci.mkv", vec![7u8; 5000]),
@@ -2003,8 +2015,8 @@ mod tests {
             let error = lib.import(&path).await.unwrap_err().to_string();
             assert!(error.contains("no video"), "{error}");
         }
-        assert!(lib.import(&from.join("tekst.txt")).await.is_err());
-        assert!(lib.import(&from.join("nie ma.mp4")).await.is_err());
+        assert!(lib.import(&from.join("text.txt")).await.is_err());
+        assert!(lib.import(&from.join("not here.mp4")).await.is_err());
         let left = std::fs::read_dir(root.join(IMPORT_FOLDER)).unwrap();
         assert!(
             left.flatten()
@@ -2113,7 +2125,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let lib = FsClipLibrary::new(dir.path(), None).unwrap();
         let meta = ClipMetadata {
-            game: Some("Gra".into()),
+            game: Some("Game".into()),
             created_unix_ms: 1_700_000_000_000,
             ..ClipMetadata::default()
         };
@@ -2182,7 +2194,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let lib = FsClipLibrary::new(dir.path(), None).unwrap();
         let metadata = ClipMetadata {
-            game: Some("Gra".into()),
+            game: Some("Game".into()),
             created_unix_ms: 1_700_000_000_000,
             kind: ClipKind::Screenshot,
             ..ClipMetadata::default()
@@ -2199,10 +2211,10 @@ mod tests {
         lib.add(&picture, metadata).await.unwrap();
         std::fs::write(path.with_file_name("okładka.png"), b"x").unwrap();
         // Written by a version that knew only clips.
-        std::fs::write(path.with_file_name("Stary.mp4"), b"x").unwrap();
-        let old = r#"{"title":"Stary","game":"Gra","created_unix_ms":5,"duration_ms":7,
+        std::fs::write(path.with_file_name("Old.mp4"), b"x").unwrap();
+        let old = r#"{"title":"Old","game":"Game","created_unix_ms":5,"duration_ms":7,
             "audio_tracks":1,"favorite":true,"albums":["A"]}"#;
-        std::fs::write(lib.meta_path("Gra/Stary.mp4"), old).unwrap();
+        std::fs::write(lib.meta_path("Game/Old.mp4"), old).unwrap();
 
         let clips = lib.list().await.unwrap();
         let kinds: Vec<_> = clips.iter().map(|c| c.kind).collect();
@@ -2210,7 +2222,7 @@ mod tests {
         assert_eq!((clips[1].duration_ms, clips[1].favorite), (7, true));
 
         let renamed = lib.rename(&clips[0].id, "Zachód").await.unwrap();
-        assert_eq!(renamed.id, "Gra/Zachód.png");
+        assert_eq!(renamed.id, "Game/Zachód.png");
         lib.trash(&renamed.id).await.unwrap();
         assert_eq!(lib.trashed().await.unwrap()[0].kind, ClipKind::Screenshot);
         lib.restore(&renamed.id).await.unwrap();
@@ -2221,14 +2233,14 @@ mod tests {
     async fn prepared_files_can_be_cleared_except_those_in_use() {
         let dir = tempfile::tempdir().unwrap();
         let lib = FsClipLibrary::new(dir.path(), None).unwrap();
-        for id in ["Gra/a.mp4", "Gra/b.mp4"] {
+        for id in ["Game/a.mp4", "Game/b.mp4"] {
             let path = lib.render_path(id);
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             std::fs::write(path, [0; 100]).unwrap();
         }
         assert_eq!(lib.work_bytes(), 200);
-        lib.clear_renders(&["Gra/b.mp4".into()]).unwrap();
+        lib.clear_renders(&["Game/b.mp4".into()]).unwrap();
         assert_eq!(lib.work_bytes(), 100);
-        assert!(lib.render_path("Gra/b.mp4").is_file());
+        assert!(lib.render_path("Game/b.mp4").is_file());
     }
 }

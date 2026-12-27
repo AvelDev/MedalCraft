@@ -237,8 +237,8 @@ mod tests {
             ..ClipRecord::default()
         };
         ClipRecord {
-            second: Some(Box::new(of("drugi", true, 30_000 - offset_ms))),
-            ..of("gra", false, 30_000)
+            second: Some(Box::new(of("second", true, 30_000 - offset_ms))),
+            ..of("game", false, 30_000)
         }
     }
 
@@ -303,27 +303,27 @@ mod tests {
             let of = |(id, e): (String, ClipEdit)| (id, e.start_ms, e.end_ms);
             files.into_iter().map(of).collect()
         };
-        let gra = |a, b| ("gra".to_owned(), a, b);
-        let drugi = |a, b| ("drugi".to_owned(), a, b);
+        let game = |a, b| ("game".to_owned(), a, b);
+        let second = |a, b| ("second".to_owned(), a, b);
         let card = pair(2_000);
         let cut = part(5_000, 20_000, 100);
-        let both = plan(&card, "gra", &cut, true).unwrap();
-        assert_eq!(ids(both), [gra(5_000, 20_000), drugi(3_000, 18_000)]);
-        let both = plan(&card, "drugi", &cut, true).unwrap();
-        assert_eq!(ids(both), [drugi(5_000, 20_000), gra(7_000, 22_000)]);
+        let both = plan(&card, "game", &cut, true).unwrap();
+        assert_eq!(ids(both), [game(5_000, 20_000), second(3_000, 18_000)]);
+        let both = plan(&card, "second", &cut, true).unwrap();
+        assert_eq!(ids(both), [second(5_000, 20_000), game(7_000, 22_000)]);
         // Colours of one picture say nothing about the other.
         let colours = ClipEdit {
             contrast: 120,
             ..ClipEdit::whole(30_000)
         };
-        let one = plan(&card, "gra", &colours, true).unwrap();
-        assert_eq!(ids(one), [gra(0, 30_000)]);
+        let one = plan(&card, "game", &colours, true).unwrap();
+        assert_eq!(ids(one), [game(0, 30_000)]);
 
         // Alone only as long as the pictures can still be shown together.
-        let one = plan(&card, "gra", &part(1_000, 20_000, 100), false).unwrap();
-        assert_eq!(ids(one), [gra(1_000, 20_000)]);
+        let one = plan(&card, "game", &part(1_000, 20_000, 100), false).unwrap();
+        assert_eq!(ids(one), [game(1_000, 20_000)]);
         for alone in [cut, part(0, 30_000, 200)] {
-            let why = plan(&card, "gra", &alone, false).unwrap_err();
+            let why = plan(&card, "game", &alone, false).unwrap_err();
             assert!(why.contains("no longer match"), "{why}");
         }
         // An ordinary clip has nothing to match.
@@ -332,6 +332,6 @@ mod tests {
             pair: None,
             ..card
         };
-        assert!(plan(&clip, "gra", &part(9_000, 20_000, 200), false).is_ok());
+        assert!(plan(&clip, "game", &part(9_000, 20_000, 200), false).is_ok());
     }
 }

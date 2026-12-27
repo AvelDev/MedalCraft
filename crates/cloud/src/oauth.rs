@@ -92,10 +92,10 @@ pub struct LoopbackListener {
 
 const PAGE_OK: &str = "<!doctype html><meta charset=utf-8><title>MedalCraft</title>\
 <body style=\"font-family:sans-serif;background:#0e1015;color:#e8eaf0;text-align:center;padding-top:15vh\">\
-<h2>MedalCraft połączono z kontem.</h2><p>Możesz zamknąć tę kartę.</p></body>";
+<h2>MedalCraft is connected to the account.</h2><p>You can close this tab.</p></body>";
 const PAGE_ERR: &str = "<!doctype html><meta charset=utf-8><title>MedalCraft</title>\
 <body style=\"font-family:sans-serif;background:#0e1015;color:#e8eaf0;text-align:center;padding-top:15vh\">\
-<h2>Logowanie nie powiodło się.</h2><p>Wróć do MedalCraft i spróbuj ponownie.</p></body>";
+<h2>Signing in failed.</h2><p>Go back to MedalCraft and try again.</p></body>";
 
 impl LoopbackListener {
     pub async fn bind() -> Result<Self> {

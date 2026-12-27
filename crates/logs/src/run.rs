@@ -120,7 +120,7 @@ mod tests {
     #[test]
     fn a_strange_note_is_ignored() {
         let dir = tempfile::tempdir().unwrap();
-        for text in [&b""[..], b"\n\n", b"C:\\Tajne\nx", b"\xff\xfe\0", b"abc"] {
+        for text in [&b""[..], b"\n\n", b"C:\\Secret\nx", b"\xff\xfe\0", b"abc"] {
             fs::write(dir.path().join(NAME), text).unwrap();
             assert_eq!(Note::start(dir.path(), "1", "a").0, None);
         }

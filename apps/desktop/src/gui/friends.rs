@@ -388,7 +388,7 @@ mod tests {
         };
         let mut people = vec![
             person("a", Relation::Sent),
-            friend("ż", true, Some("Gra")),
+            friend("ż", true, Some("Game")),
             friend("B", false, None),
             person("z", Relation::Received),
             friend("a2", false, None),
@@ -404,7 +404,7 @@ mod tests {
         assert_eq!(tab(2), ["z", "a"]);
         assert_eq!(tab(3), ["c"]);
         let player = people.iter().find(|p| p.nick == "ż").unwrap();
-        assert_eq!(row(player, true).note, "Playing Gra");
+        assert_eq!(row(player, true).note, "Playing Game");
         assert!(!row(player, false).online);
     }
 }

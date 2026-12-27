@@ -5,25 +5,25 @@ primary_target: "design/prototype/index.html"
 related_targets: []
 ---
 
-# Prototyp aplikacji MedalCraft (7 widoków)
+# MedalCraft app prototype (7 views)
 
-Tryb: Operate. Odbiorca: gracz, który między meczami chce znaleźć klip, przyciąć go i wysłać znajomym. Dane społecznościowe są przykładowe i oznaczone w interfejsie. Prototyp HTML poprzedza przeniesienie do Slint.
+Mode: Operate. Audience: a gamer who wants to find a clip between matches, trim it and send it to friends. Community data is sample data and is labeled as such in the interface. The HTML prototype comes before the move to Slint.
 
 ## Direction contract
 
-THESIS: Droga „znajdź, przytnij, wyślij” ma być krótsza niż w Medal.tv. Układ świadomie trzyma się wzorca kategorii (pasek ikon, panel kontekstowy, gęsta siatka klipów), bo użytkownik go wskazał. Odrzucone: wszystko, co sprzedaje, czyli bannery, recap, korony i kłódki.
+THESIS: The “find, trim, send” path should be shorter than in Medal.tv. The layout deliberately follows the pattern of the category (icon rail, context panel, dense clip grid), because the brief asked for it. Rejected: everything that sells, meaning banners, recaps, crowns and padlocks.
 
-OWN-WORLD: Tło #0F0F12, powłoka #131317, karty #18181D, obrysy #26262D. Fiolet #6D28D9 tylko dla akcji głównej, zaznaczenia i zakresu przycięcia; jaśniejszy #A78BFA dla tekstu i fokusa. Czerwień wyłącznie dla nagrywania i usuwania. Inter, rogi 8 i 12 px, ikony Lucide. Kolor wnoszą same klipy.
+OWN-WORLD: Background #0F0F12, shell #131317, cards #18181D, outlines #26262D. Violet #6D28D9 only for the main action, the selection and the trim range; the lighter #A78BFA for text and focus. Red only for recording and deleting. Inter, corners 8 and 12 px, Lucide icons. The clips themselves bring the color.
 
-STORY: Użytkownik widzi, że gra się nagrywa, znajduje świeży klip po dniu i grze, kopiuje link z karty albo otwiera edytor. Zawsze wie, czy plik jest na dysku, czy w sieci.
+STORY: The user sees that the game is being recorded, finds a fresh clip by day and game, copies the link from the card or opens the editor. They always know whether the file is on the disk or online.
 
-FIRST VIEWPORT: Pasek tytułu 56 px ze stanem nagrywania i przyciskiem F8 po lewej. Pasek ikon 72 px z awatarami znajomych online i miniprofilem na dole. Panel biblioteki 272 px z kolekcjami i miejscem na dysku. Reszta to pasek filtrów i siatka 16:9; nagłówki dni stoją nad pierwszą kartą grupy. Akcja główna karty, „Kopiuj link”, leży w stopce każdej karty.
+FIRST VIEWPORT: A 56 px title bar with the recording state and the F8 button on the left. A 72 px icon rail with avatars of online friends and a mini profile at the bottom. A 272 px library panel with collections and disk space. The rest is the filter bar and the 16:9 grid; day headings stand above the first card of a group. The main action of a card, “Copy link”, is in the footer of every card.
 
-FORM: Wzorzec wskazany przez użytkownika. Sygnatura: F8 działa wszędzie, a zapisany klip wpada do biblioteki z przyciskami „Przytnij” i „Kopiuj link”. seed: none (pinned), „takie mega podobne do medaltv”, „tło #0F0F12, karty #18181D, akcenty fioletowe/indygo #6D28D9”, „Zaprojektuj szczegółowo poniższe 7 widoków”.
+FORM: The pattern was given in the brief. Signature: F8 works everywhere, and a saved clip drops into the library with the “Trim” and “Copy link” buttons. seed: none (pinned), “extremely similar to medaltv”, “background #0F0F12, cards #18181D, violet/indigo accents #6D28D9”, “design the 7 views below in detail”.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
-## Nierozstrzygnięte
+## Undecided
 
-- Skąd bierze się link do klipu bez serwera społeczności (Google Drive albo przyszły serwer).
-- Odtwarzacz i edytor w Slint: sposób dekodowania wideo.
+- Where the clip link comes from without a community server (Google Drive or a future server).
+- Player and editor in Slint: how to decode video.

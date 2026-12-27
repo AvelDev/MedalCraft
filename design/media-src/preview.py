@@ -1,4 +1,4 @@
-"""Podgląd: po 3 klatki z każdej sceny na jednym arkuszu. Użycie: python preview.py <plik.jpg>"""
+"""Preview: 3 frames of each scene on one sheet. Usage: python preview.py <file.jpg>"""
 import base64
 import io
 import pathlib
