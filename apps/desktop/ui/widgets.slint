@@ -48,6 +48,10 @@ export component Press inherits Rectangle {
     in property <bool> ring: true;
     callback clicked();
     callback double-clicked();
+    // Moved this far with the button down. True when the press is a drag now and not a click.
+    callback pulled(length, length) -> bool;
+    callback let-go();
+    property <bool> away;
     forward-focus: fs;
 
     accessible-role: button;
@@ -93,8 +97,22 @@ export component Press inherits Rectangle {
         mouse-cursor: pointer;
         clicked => {
             Tip.text = "";
-            root.by-key = false;
-            root.clicked();
+            if (!root.away) {
+                root.by-key = false;
+                root.clicked();
+            }
+        }
+        moved => {
+            if (self.pressed && !root.away) {
+                root.away = root.pulled(self.mouse-x - self.pressed-x, self.mouse-y - self.pressed-y);
+            }
+        }
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down) {
+                root.away = false;
+            } else if (e.kind != PointerEventKind.move) {
+                root.let-go();
+            }
         }
         double-clicked => {
             root.double-clicked();

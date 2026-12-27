@@ -10,7 +10,7 @@ use medalcraft_capture::{
 };
 use medalcraft_core::{
     audio::{SILENT_OUTPUT, no_test_output, test_output},
-    edit::{ClipEdit, Ratio, VolumePart, part_gain},
+    edit::{ClipEdit, Ratio, VolumePart, join_gain, part_gain, source_time},
     media::Sound,
 };
 use slint::{Rgb8Pixel, SharedPixelBuffer};
@@ -276,7 +276,7 @@ impl Viewer {
             Signal::Ended { .. } => {
                 self.playback = None;
                 self.epoch += 1;
-                self.position = self.edit.end_ms as f64 / 1000.0;
+                self.position = self.edit.clone().tight().end_ms as f64 / 1000.0;
             }
         }
         true
@@ -297,13 +297,28 @@ impl Viewer {
         }
     }
 
-    /// How much faster the time runs in the finished clip; the editor shows the source.
-    pub fn shown_speed(&self) -> f64 {
+    /// A place in the source as the time line shows it, in seconds: that of the finished clip,
+    /// without its cuts and at its speed. The editor shows the source.
+    pub fn shown(&self, position: f64) -> f64 {
         if self.trimmed {
-            self.edit.speed_factor()
+            self.edit.output_at(position * 1000.0) / 1000.0
         } else {
-            1.0
+            position
         }
+    }
+
+    /// The other way round.
+    pub fn source_of(&self, shown: f64) -> f64 {
+        if self.trimmed {
+            self.edit.source_at(shown * 1000.0) / 1000.0
+        } else {
+            shown
+        }
+    }
+
+    /// Not a part of what is shown.
+    pub fn is_hidden(&self, position: f64) -> bool {
+        self.trimmed && self.edit.is_cut((position * 1000.0) as u64)
     }
 
     pub fn set_viewport(&mut self, size: (u32, u32)) {
@@ -319,9 +334,13 @@ impl Viewer {
 
     pub fn set_edit(&mut self, edit: ClipEdit) {
         if self.edit != edit {
+            // The decoders run with the cuts they were started with.
+            let other_cuts = self.edit.cuts != edit.cuts;
             self.edit = edit;
             self.apply_gains();
-            if !self.is_playing() {
+            if self.is_playing() && other_cuts {
+                self.play();
+            } else if !self.is_playing() {
                 self.refresh();
             }
         }
@@ -383,7 +402,13 @@ impl Viewer {
     pub fn step(&mut self, frames: i32) {
         self.pause();
         let fps = self.info().map_or(30.0, |i| f64::from(i.fps.max(1.0)));
-        self.seek(self.position + f64::from(frames) / fps);
+        let step = f64::from(frames) / fps;
+        self.seek(if self.trimmed {
+            // Over the cuts.
+            self.source_of(self.shown(self.position) + step / self.edit.speed_factor())
+        } else {
+            self.position + step
+        });
     }
 
     pub fn toggle(&mut self) {
@@ -405,12 +430,17 @@ impl Viewer {
         self.playback = None;
         self.epoch += 1;
         *lock(&self.stills.0) = None;
-        let (start, end) = (
-            self.edit.start_ms as f64 / 1000.0,
-            self.edit.end_ms as f64 / 1000.0,
-        );
+        let mut left = self.edit.clone().tight();
+        let (start, end) = (left.start_ms as f64 / 1000.0, left.end_ms as f64 / 1000.0);
         if self.position < start || self.position > end - 0.1 {
             self.position = start;
+        }
+        // What will be played: from here on, or from the end of the cut that begins here.
+        let here = (self.position * 1000.0) as u64;
+        left.start_ms = here;
+        let left = left.tight();
+        if left.start_ms != here {
+            self.position = left.start_ms as f64 / 1000.0;
         }
         self.apply_gains();
         let (Some(ffmpeg), Some(size), Some(source)) = (
@@ -436,7 +466,8 @@ impl Viewer {
             from: self.position,
             to: end,
             speed: self.edit.speed_factor(),
-            tempo: edit::tempo_filter(&self.edit),
+            edit: Arc::new(left.clone()),
+            kept: left.kept(),
             held: info.held,
             shared: Arc::clone(&shared),
             _worker: Arc::clone(&self.workers),
@@ -447,12 +478,16 @@ impl Viewer {
             std::thread::spawn(move || task.keep_audio(output.as_ref(), &tracks));
         }
         let fps = info.fps.clamp(1.0, MAX_FPS);
-        let filters = edit::video_filters(&self.edit, &info, size, (self.position * 1000.0) as u64);
-        let filters = if self.edit.speed == 100 {
+        let filters = edit::video_filters(&self.edit, &info, size, left.start_ms);
+        let filters = if self.edit.speed == 100 && left.cuts.is_empty() {
             format!("fps={fps:.3},{filters}")
         } else {
-            // Texts follow the time of the source, so the speed changes after them.
-            filters + &edit::speed_filter(&self.edit, fps)
+            // Texts follow the time of the source, so the time changes after them.
+            let shown = MediaInfo {
+                fps,
+                ..info.clone()
+            };
+            filters + &edit::time_filter(&left, &shown, left.start_ms)
         };
         let length = ((end - self.position).max(0.05) * 1000.0) as u64;
         let filters = edit::held_filter(&info, length) + &filters;
@@ -517,26 +552,44 @@ struct Task {
     to: f64,
     /// Seconds of the source in one second of playing.
     speed: f64,
-    tempo: &'static str,
+    /// From here on.
+    edit: Arc<ClipEdit>,
+    kept: Vec<(u64, u64)>,
     held: bool,
     shared: Arc<Shared>,
     _worker: Arc<()>,
 }
 
 impl Task {
-    /// `skipped` and the ends are times in the source, what comes out is played.
+    /// Without the cuts, in seconds of the source.
+    fn length(&self) -> f64 {
+        match self.kept.len() {
+            0 | 1 => self.to - self.from,
+            _ => self.edit.length_ms() as f64 / 1000.0,
+        }
+    }
+
+    /// The place in the source after this many seconds of it.
+    fn place(&self, played: f64) -> f64 {
+        match self.kept.len() {
+            0 | 1 => self.from + played,
+            _ => source_time(&self.kept, played * 1000.0) / 1000.0,
+        }
+    }
+
+    /// `skipped` is time of the source without its cuts, what comes out is played.
     fn decode(&self, skipped: f64, seek: &[&str], args: &[&str]) -> std::io::Result<Decoder> {
         self.ffmpeg
             .command()
             .args(["-loglevel", "error", "-nostdin"])
             .args(seek)
-            .arg(format!("{:.3}", self.from + skipped))
+            .arg(format!("{:.3}", self.place(skipped)))
             .arg("-i")
             .arg(&self.path)
             .arg("-t")
             .arg(format!(
                 "{:.3}",
-                ((self.to - self.from - skipped) / self.speed).max(0.05)
+                ((self.length() - skipped) / self.speed).max(0.05)
             ))
             .args(args)
             .arg("-")
@@ -598,7 +651,7 @@ impl Task {
             if !busy.swap(true, Ordering::AcqRel) {
                 sink(Signal::Frame {
                     epoch,
-                    at: Some(self.from + time * self.speed),
+                    at: Some(self.place(time * self.speed)),
                     picture,
                 });
             }
@@ -612,7 +665,7 @@ impl Task {
         let mut reported = false;
         while !self.shared.stopped() {
             let skipped = self.shared.elapsed().unwrap_or(0.0) * self.speed;
-            if skipped >= self.to - self.from {
+            if skipped >= self.length() {
                 break;
             }
             match self.play_audio(output, tracks, skipped) {
@@ -646,7 +699,7 @@ impl Task {
         let shared = Arc::clone(&self.shared);
         lock(&shared.queue).clear();
         let mut consumed = (skipped / self.speed * f64::from(rate)) as u64;
-        let (from, speed, sounds) = (self.from, self.speed, tracks.to_vec());
+        let (task, sounds) = (self.clone(), tracks.to_vec());
         let mut limiter = Limiter::new(rate);
         let fill = move |data: &mut [f32]| {
             data.fill(0.0);
@@ -672,9 +725,10 @@ impl Task {
                     break;
                 }
                 let mut mix = [0.0f32; 2];
-                let ms = (from + consumed as f64 / f64::from(rate) * speed) * 1000.0;
+                let ms = task.place(consumed as f64 / f64::from(rate) * task.speed) * 1000.0;
+                let join = join_gain(&task.edit.cuts, ms) as f32;
                 for gain in &gains {
-                    let g = gain.at(ms);
+                    let g = gain.at(ms) * join;
                     for side in &mut mix {
                         *side += queue.pop_front().unwrap_or(0.0) * g;
                     }
@@ -695,7 +749,13 @@ impl Task {
 
         let rate_text = rate.to_string();
         let tidy = "aresample=async=1:first_pts=0,aformat=channel_layouts=stereo";
-        let tempo = self.tempo;
+        let cuts = edit::cut_sound(&self.edit, (self.place(skipped) * 1000.0) as u64);
+        let first = if cuts.is_empty() {
+            ""
+        } else {
+            ",aresample=48000"
+        };
+        let tempo = format!("{first}{cuts}{}", edit::tempo_filter(&self.edit));
         let graph = if tracks.len() == 1 {
             format!("[0:a:0]{tidy}{tempo}[m]")
         } else {
@@ -1119,6 +1179,68 @@ mod tests {
         assert!(output.tone(at(2.0), at(2.8), 880.0) < 0.002, "muted track");
     }
 
+    #[test]
+    fn playing_skips_what_is_cut_out() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            eprintln!("skipped: no ffmpeg");
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let path = tones(&ffmpeg, dir.path());
+        let (mut v, rx) = viewer(Some(ffmpeg));
+        let output = Arc::new(FakeOutput::default());
+        v.output = Arc::clone(&output) as Arc<dyn Output>;
+        v.set_viewport((160, 160));
+        let cut = |start_ms, end_ms| medalcraft_core::edit::Cut { start_ms, end_ms };
+        let edit = ClipEdit {
+            cuts: vec![cut(500, 1_500), cut(2_500, 3_000)],
+            ..ClipEdit::whole(3_000)
+        };
+        v.load(&path, edit, false, false);
+        while v.info().is_none() {
+            let signal = rx.recv_timeout(Duration::from_secs(20)).unwrap();
+            v.accept(&signal);
+        }
+        assert_eq!(
+            (v.shown(2.0), v.range().1),
+            (2.0, 3.0),
+            "the editor shows all of it"
+        );
+        // In a cut: it begins after it.
+        for (from, first, pictures) in [(0.0, 0.0, 40..=48), (1.0, 1.5, 26..=32)] {
+            v.seek(from);
+            v.play();
+            assert!((v.position - first).abs() < 0.001, "{}", v.position);
+            let mut times = Vec::new();
+            loop {
+                let signal = rx.recv_timeout(Duration::from_secs(20)).unwrap();
+                if !v.accept(&signal) {
+                    continue;
+                }
+                match signal {
+                    Signal::Frame { at: Some(at), .. } => times.push(at),
+                    Signal::Ended { .. } => break,
+                    _ => {}
+                }
+            }
+            assert!(
+                times.iter().all(|t| !v.edit.is_cut((t * 1000.0) as u64)),
+                "{times:?}"
+            );
+            assert!(pictures.contains(&times.len()), "{from}: {}", times.len());
+            assert_eq!(v.position, 2.5);
+        }
+        v.trimmed = true;
+        assert_eq!(
+            (v.shown(2.0), v.shown(3.0), v.source_of(1.0)),
+            (1.0, 1.5, 2.0)
+        );
+        v.seek(v.source_of(0.5));
+        v.step(-1);
+        assert!(v.position < 0.5, "over the cut: {}", v.position);
+        assert!(v.is_hidden(0.7) && !v.is_hidden(1.5));
+    }
+
     /// Loud tracks of different noise: how far what is heard here is from what the finished
     /// file has, in dB.
     fn difference_from_the_file(ffmpeg: Ffmpeg, titles: &[&str], edit: ClipEdit) -> f32 {
@@ -1238,8 +1360,16 @@ mod tests {
             ..ClipEdit::whole(5000)
         };
         let titles = ["Gra", "Rozmowa", "Mikrofon"];
-        let worst = difference_from_the_file(ffmpeg, &titles, edit);
+        let worst = difference_from_the_file(ffmpeg.clone(), &titles, edit.clone());
         assert!(worst < -20.0, "{worst} dB");
+        // And with parts cut out of the middle.
+        let cut = |start_ms, end_ms| medalcraft_core::edit::Cut { start_ms, end_ms };
+        let edit = ClipEdit {
+            cuts: vec![cut(1_200, 1_900), cut(3_100, 3_437)],
+            ..edit
+        };
+        let worst = difference_from_the_file(ffmpeg, &titles, edit);
+        assert!(worst < -20.0, "with cuts: {worst} dB");
     }
 
     /// The same with as many tracks as a recording can have.

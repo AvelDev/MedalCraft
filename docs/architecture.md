@@ -354,6 +354,32 @@ the frame rate and then the picture. Below 192×108 no file is made.
 Speed (`ClipEdit::speed`) is changed by `setpts` and `atempo` at the end of the filter chain. All other times in an edit are times of the original; `output_ms`
 gives the length of the finished file. The preview uses the same filters.
 
+**Parts cut out** (`ClipEdit::cuts`). `splits` are only places on the timeline where the user pressed S; they change nothing in the file. All times in an edit stay times of the original: `output_at` and
+`source_at` count them over, and the preview, the markers, a GIF, the second picture and `offset_after` use the same two functions. `time_filter` in `capture/src/edit.rs` drops the frames and moves the rest together, and
+`cut_sound` does the same with whole samples and fades 5 ms on both sides of a join, so that it does not click. The cuts are the last thing before the speed, so texts and the volume of parts need no changes.
+
+**Fast saving** (`capture/src/edit/quick.rs`). When an edit only makes the clip shorter (`only_shortens`; the volume may change too, because the sound is always made again), the frames from the first keyframe of each part are copied
+and only those before it, and a few at its end when they are shown out of order, are encoded.
+
+- `mp4::video` reads the index of the file. It answers only for a plain MP4: one picture, not fragmented, not turned, starting at once. Other files, 10-bit colors and clips where less than 30% could be copied go through the full render.
+- A keyframe is a place to begin only when it is closed (IDR in H.264 and HEVC): nothing after it needs anything before it.
+- H.264: x264 gives its parameter sets a number that the file does not use, and both sets are written before the first frame. HEVC: the sets stand before every joined part (`hev1`). AV1: the sequence headers have to agree in size, profile and colors.
+- FFmpeg writes the MP4 from a pipe with our own times, so nothing depends on how a demuxer cuts between frames.
+- Then the file is checked: the number and the time of every frame from the index, and all encoded frames and the neighboring copied groups are decoded with errors not allowed and compared with the source as small pictures. Any difference means a full render, with the reason in the log.
+
+**Picture size.** `max_lines` and `max_fps` belong to one new clip, not to the saved edit; they never enlarge anything.
+
+**Dragging out** (`gui/drag.rs`, `platform/src/windows/drag.rs`). A press on the picture of a clip becomes a drag after 8 logical pixels, or more when the system says so, and then no click follows. The files are the same as when copying, so the engine first makes
+the edited ones (`PrepareDrag`), one after another; when the button is no longer down by then, a message says that they are ready. On Windows the shell makes the data object and only `DROPEFFECT_COPY` is allowed, so nobody can move the original. The drag blocks the thread of the window until the button goes up.
+Under Wayland the desktop carries the files (`linux/clipboard.rs`). Under X11 there is no dragging.
+
+**Exported clips** (`capture/src/library/archive.rs`, `zip.rs`). A `.medalcraft` file is a ZIP without compression: `clips.json` with a format number and the descriptions, and the videos. The link and the number in the cloud are left out. Such a file may come from a stranger, so:
+
+- Names in it are only compared, never used as paths; the title and the game go through `sanitize_name` and existing files get no change.
+- Packed files are refused and the sizes cannot add up to more than the archive has, so it cannot grow. The free space is checked first.
+- Every video has to begin like its type says, and FFmpeg has to read its picture, in `.medalcraft/smaller`, before it moves to the library. Edits are clamped and lists and texts shortened.
+- Two files of a pair get a new common number, so the same archive can be imported twice.
+
 `capture/src/edit/fit.rs` makes a file with a size limit: the length gives the bitrate, and the bitrate gives the picture size and frame rate. x264 encodes in two
 passes, and a result that is too large is made again with a lower bitrate. A MB is a million bytes, because some services count this way. Below 640×360 no file is made.
 A video of two pictures is counted in the same way. A clip without edits that fits the limit is copied without encoding the picture again. `gui/fit.rs` asks for the size and remembers it.

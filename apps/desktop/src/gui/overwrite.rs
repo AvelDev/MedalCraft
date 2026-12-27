@@ -16,7 +16,8 @@ fn plan(
         return Ok(files);
     };
     let length = card.file(id).map_or(0, |c| c.duration_ms);
-    let moves = live.start_ms > 0 || live.end_ms < length || live.speed != 100;
+    let moves =
+        live.start_ms > 0 || live.end_ms < length || live.speed != 100 || !live.cuts.is_empty();
     let (clip, offset_ms) = (&other.clip, other.offset_ms);
     if both && moves {
         let own = clip.draft.as_ref().or(clip.edit.as_ref()).cloned();

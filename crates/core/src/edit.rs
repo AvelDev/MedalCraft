@@ -23,15 +23,23 @@ pub enum Ratio {
     Square,
     /// 4:5
     Portrait,
+    /// 16:9
+    Wide,
+    /// 4:3
+    Classic,
+    /// `crop_width` and `crop_height`.
+    Free,
 }
 
 impl Ratio {
     pub fn parts(self) -> Option<(u32, u32)> {
         match self {
-            Self::Original => None,
+            Self::Original | Self::Free => None,
             Self::Vertical => Some((9, 16)),
             Self::Square => Some((1, 1)),
             Self::Portrait => Some((4, 5)),
+            Self::Wide => Some((16, 9)),
+            Self::Classic => Some((4, 3)),
         }
     }
 }
@@ -86,6 +94,28 @@ pub struct VolumePart {
     pub volume: u16,
 }
 
+/// A part taken out of the middle.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Cut {
+    pub start_ms: u64,
+    pub end_ms: u64,
+}
+
+/// A piece of the time line between two splits or edges of cuts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Piece {
+    pub start_ms: u64,
+    pub end_ms: u64,
+    pub removed: bool,
+}
+
+/// Nothing is split closer than this to another place.
+pub const MIN_PIECE_MS: u64 = 100;
+/// The sound goes down and up again this long before and after a cut: a sudden change clicks.
+pub const JOIN_MS: u64 = 5;
+/// The smallest side of a free crop, in percent of the picture.
+pub const MIN_CROP: u8 = 10;
+
 /// The volume changes this long before and after a part: a sudden change clicks.
 pub const FADE_MS: u64 = 20;
 pub const MAX_VOLUME: u16 = 150;
@@ -113,9 +143,21 @@ impl Default for ProgramVolume {
 pub struct ClipEdit {
     pub start_ms: u64,
     pub end_ms: u64,
+    /// Parts between the start and the end that are taken out: in order and never one over
+    /// another.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub cuts: Vec<Cut>,
+    /// Places where the time line is split. They change nothing in the finished file.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub splits: Vec<u64>,
     pub ratio: Ratio,
     /// Horizontal position of the crop: 0 = left edge, 100 = right edge.
     pub pan: u8,
+    /// Vertical position of the crop: 0 = top, 100 = bottom.
+    pub pan_y: u8,
+    /// Sides of a free crop in percent of the picture.
+    pub crop_width: u8,
+    pub crop_height: u8,
     /// Percent, 100 = unchanged.
     pub brightness: u16,
     pub contrast: u16,
@@ -143,6 +185,16 @@ pub struct ClipEdit {
     pub max_megabytes: u32,
     /// Percent, 100 = unchanged. Every other time in an edit is a time in the source.
     pub speed: u16,
+    /// Largest number of lines (the shorter side) of the finished picture; 0 = as in the clip.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub max_lines: u32,
+    /// Largest number of pictures in a second; 0 = as in the clip.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub max_fps: u32,
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 impl Default for ClipEdit {
@@ -150,8 +202,13 @@ impl Default for ClipEdit {
         Self {
             start_ms: 0,
             end_ms: 0,
+            cuts: Vec::new(),
+            splits: Vec::new(),
             ratio: Ratio::Original,
             pan: 50,
+            pan_y: 50,
+            crop_width: 100,
+            crop_height: 100,
             brightness: 100,
             contrast: 100,
             saturation: 100,
@@ -169,6 +226,8 @@ impl Default for ClipEdit {
             separate_tracks: false,
             max_megabytes: 0,
             speed: 100,
+            max_lines: 0,
+            max_fps: 0,
         }
     }
 }
@@ -200,7 +259,21 @@ impl ClipEdit {
 
     /// Does nothing to a clip of this length.
     pub fn is_noop(&self, duration_ms: u64) -> bool {
-        *self == Self::whole(duration_ms)
+        let mut edit = self.clone();
+        edit.splits.clear();
+        edit == Self::whole(duration_ms)
+    }
+
+    /// Apart from its sound the finished file only has less of the clip: every picture that is
+    /// left is as it was.
+    pub fn only_shortens(&self, duration_ms: u64) -> bool {
+        let long = Self {
+            start_ms: 0,
+            end_ms: duration_ms,
+            cuts: Vec::new(),
+            ..self.clone()
+        };
+        long.keeps_picture(duration_ms)
     }
 
     /// The picture stays as it is in a clip of this length.
@@ -208,18 +281,16 @@ impl ClipEdit {
         let sound_only = Self {
             start_ms: self.start_ms,
             end_ms: self.end_ms,
+            cuts: self.cuts.clone(),
             ratio: self.ratio,
-            // The position means nothing without a crop.
-            pan: if self.ratio == Ratio::Original {
-                50
-            } else {
-                self.pan
-            },
             brightness: self.brightness,
             contrast: self.contrast,
             saturation: self.saturation,
             texts: self.texts.clone(),
             speed: self.speed,
+            max_lines: self.max_lines,
+            max_fps: self.max_fps,
+            // The place and the size mean nothing without a crop of their own.
             ..Self::default()
         };
         sound_only.is_noop(duration_ms)
@@ -310,8 +381,155 @@ impl ClipEdit {
         self.volume_parts.iter().filter(move |p| p.sound == sound)
     }
 
-    pub fn length_ms(&self) -> u64 {
+    /// From the start to the end, together with what is cut out.
+    pub fn span_ms(&self) -> u64 {
         self.end_ms.saturating_sub(self.start_ms)
+    }
+
+    /// What is left of the clip, in its own time.
+    pub fn length_ms(&self) -> u64 {
+        self.kept().iter().map(|(start, end)| end - start).sum()
+    }
+
+    /// The parts that stay, in order.
+    pub fn kept(&self) -> Vec<(u64, u64)> {
+        let mut kept = Vec::with_capacity(self.cuts.len() + 1);
+        let mut from = self.start_ms;
+        for cut in &self.cuts {
+            let start = cut.start_ms.min(self.end_ms);
+            if start > from {
+                kept.push((from, start));
+            }
+            from = from.max(cut.end_ms);
+        }
+        if self.end_ms > from {
+            kept.push((from, self.end_ms));
+        }
+        kept
+    }
+
+    /// The same edit without cuts at its edges: it starts and ends with something that stays.
+    pub fn tight(mut self) -> Self {
+        let kept = self.kept();
+        if let (Some(first), Some(last)) = (kept.first(), kept.last()) {
+            (self.start_ms, self.end_ms) = (first.0, last.1);
+            let (start, end) = (self.start_ms, self.end_ms);
+            self.cuts.retain(|c| c.end_ms > start && c.start_ms < end);
+        }
+        self
+    }
+
+    /// Whether this moment is cut out of the middle.
+    pub fn is_cut(&self, ms: u64) -> bool {
+        self.cuts
+            .iter()
+            .any(|c| (c.start_ms..c.end_ms).contains(&ms))
+    }
+
+    /// A time of the clip in the finished file. What is cut out is where it is joined.
+    pub fn output_at(&self, ms: f64) -> f64 {
+        let past = |(start, end): (u64, u64)| (ms.min(end as f64) - start as f64).max(0.0);
+        let length: f64 = self.kept().into_iter().map(past).sum();
+        length / self.speed_factor()
+    }
+
+    /// The other way round; the end is the end of the last part.
+    pub fn source_at(&self, ms: f64) -> f64 {
+        source_time(&self.kept(), ms * self.speed_factor())
+    }
+
+    /// The pieces between the start and the end, as the time line shows them.
+    pub fn pieces(&self) -> Vec<Piece> {
+        let edges = self.cuts.iter().flat_map(|c| [c.start_ms, c.end_ms]);
+        let mut places: Vec<u64> = edges
+            .chain(self.splits.iter().copied())
+            .filter(|at| *at > self.start_ms && *at < self.end_ms)
+            .chain([self.start_ms, self.end_ms])
+            .collect();
+        places.sort_unstable();
+        places.dedup();
+        let piece = |p: &[u64]| Piece {
+            start_ms: p[0],
+            end_ms: p[1],
+            removed: self.is_cut(p[0]),
+        };
+        places.windows(2).map(piece).collect()
+    }
+
+    fn piece_at(&self, ms: u64) -> Option<Piece> {
+        let mut pieces = self.pieces().into_iter();
+        pieces.find(|p| (p.start_ms..p.end_ms).contains(&ms))
+    }
+
+    /// False when there is an edge already or the place is cut out.
+    pub fn split(&mut self, ms: u64) -> bool {
+        let far = |p: &Piece| ms >= p.start_ms + MIN_PIECE_MS && ms + MIN_PIECE_MS <= p.end_ms;
+        let can = self.piece_at(ms).is_some_and(|p| !p.removed && far(&p));
+        if can {
+            self.splits.push(ms);
+            self.splits.sort_unstable();
+        }
+        can
+    }
+
+    /// Takes the piece with this moment out. False when nothing would be left of the clip.
+    pub fn cut_out(&mut self, ms: u64) -> bool {
+        let Some(piece) = self.piece_at(ms).filter(|p| !p.removed) else {
+            return false;
+        };
+        if self.length_ms() < piece.end_ms - piece.start_ms + MIN_LENGTH_MS {
+            return false;
+        }
+        self.cuts.push(Cut {
+            start_ms: piece.start_ms,
+            end_ms: piece.end_ms,
+        });
+        self.cuts.sort_unstable_by_key(|c| c.start_ms);
+        // Its edges can be moved now, and a split would stay behind.
+        self.splits
+            .retain(|s| *s != piece.start_ms && *s != piece.end_ms);
+        true
+    }
+
+    /// Moves the start or the end of a cut, as far as its neighbours, the edges of the clip and
+    /// the shortest clip allow. A cut without length goes away with `clamped`.
+    pub fn move_cut(&mut self, i: usize, start: bool, ms: u64) {
+        let Some(cut) = self.cuts.get(i).copied() else {
+            return;
+        };
+        // What the other parts leave for this one.
+        let spare = (self.length_ms() + cut.end_ms - cut.start_ms).saturating_sub(MIN_LENGTH_MS);
+        if start {
+            let before = i
+                .checked_sub(1)
+                .map_or(self.start_ms, |b| self.cuts[b].end_ms);
+            let least = before.max(cut.end_ms.saturating_sub(spare));
+            self.cuts[i].start_ms = ms.max(least).min(cut.end_ms);
+        } else {
+            let after = self.cuts.get(i + 1).map_or(self.end_ms, |a| a.start_ms);
+            let most = after.min(cut.start_ms + spare);
+            self.cuts[i].end_ms = ms.min(most).max(cut.start_ms);
+        }
+    }
+
+    /// Puts the piece with this moment back, as a piece of its own.
+    pub fn bring_back(&mut self, ms: u64) -> bool {
+        let found = |c: &Cut| (c.start_ms..c.end_ms).contains(&ms);
+        let Some(i) = self.cuts.iter().position(found) else {
+            return false;
+        };
+        let cut = self.cuts.remove(i);
+        for at in [cut.start_ms, cut.end_ms] {
+            if at > self.start_ms
+                && at < self.end_ms
+                && self.piece_at(at).is_some_and(|p| !p.removed)
+            {
+                self.splits.push(at);
+            }
+        }
+        self.splits.sort_unstable();
+        self.splits.dedup();
+        true
     }
 
     /// Length of the finished file, which a changed speed makes shorter or longer.
@@ -332,7 +550,30 @@ impl ClipEdit {
         let min = MIN_LENGTH_MS.min(duration_ms);
         self.start_ms = self.start_ms.min(self.end_ms.saturating_sub(min));
         self.end_ms = self.end_ms.max(self.start_ms + min);
+        for cut in &mut self.cuts {
+            cut.end_ms = cut.end_ms.min(duration_ms);
+        }
+        self.cuts.sort_unstable_by_key(|c| c.start_ms);
+        let mut free = 0;
+        self.cuts.retain_mut(|c| {
+            c.start_ms = c.start_ms.max(free);
+            let some = c.start_ms < c.end_ms;
+            free = if some { c.end_ms } else { free };
+            some
+        });
+        while self.length_ms() < min && !self.cuts.is_empty() {
+            self.cuts.pop();
+        }
+        self.splits.sort_unstable();
+        self.splits.dedup();
+        let cuts = std::mem::take(&mut self.cuts);
+        let on_cut = |ms: u64| cuts.iter().any(|c| (c.start_ms..=c.end_ms).contains(&ms));
+        self.splits.retain(|s| *s < duration_ms && !on_cut(*s));
+        self.cuts = cuts;
         self.pan = self.pan.min(100);
+        self.pan_y = self.pan_y.min(100);
+        self.crop_width = self.crop_width.clamp(MIN_CROP, 100);
+        self.crop_height = self.crop_height.clamp(MIN_CROP, 100);
         self.brightness = self.brightness.clamp(50, 150);
         self.contrast = self.contrast.clamp(50, 150);
         self.saturation = self.saturation.min(200);
@@ -372,6 +613,30 @@ pub fn part_gain<'a>(parts: impl Iterator<Item = &'a VolumePart>, ms: f64) -> f6
         let weight = (1.0 + inside / fade).clamp(0.0, 1.0);
         gain + (f64::from(p.volume) / 100.0 - gain) * weight
     })
+}
+
+/// The volume near the joins of what is left; 0.0 in the parts that are cut out. The exported
+/// file uses the same formula.
+pub fn join_gain(cuts: &[Cut], ms: f64) -> f64 {
+    let fade = JOIN_MS as f64;
+    cuts.iter().fold(1.0, |gain, c| {
+        let outside = (c.start_ms as f64 - ms).max(ms - c.end_ms as f64);
+        gain * (outside / fade).clamp(0.0, 1.0)
+    })
+}
+
+/// The place in the clip after `ms` of its parts have been played.
+pub fn source_time(kept: &[(u64, u64)], ms: f64) -> f64 {
+    let mut left = ms.max(0.0);
+    for (i, (start, end)) in kept.iter().enumerate() {
+        let length = (end - start) as f64;
+        // A join belongs to the part after it.
+        if left < length || i + 1 == kept.len() {
+            return *start as f64 + left.min(length);
+        }
+        left -= length;
+    }
+    0.0
 }
 
 /// Longest GIF, in its own time.
@@ -521,6 +786,122 @@ mod tests {
         assert_eq!(Sound::ALL.map(|s| e.gain(s)), [0.4, 1.0, 0.0]);
         assert!(e.volume_parts.is_empty() && !e.separate_tracks);
         assert_eq!((e.speed, e.output_ms()), (100, 800));
+        assert_eq!((e.pan_y, e.crop_width, e.cuts.len()), (50, 100, 0));
+    }
+
+    fn cut(start_ms: u64, end_ms: u64) -> Cut {
+        Cut { start_ms, end_ms }
+    }
+
+    #[test]
+    fn a_piece_goes_out_and_comes_back() {
+        let mut e = ClipEdit::whole(10_000);
+        assert!(e.split(4_000) && e.split(6_000));
+        assert!(
+            !e.split(4_050) && !e.split(0) && !e.split(9_950),
+            "too close"
+        );
+        assert!(e.is_noop(10_000), "a split changes nothing");
+        assert!(e.cut_out(5_000) && !e.cut_out(5_000) && !e.split(5_000));
+        assert_eq!((&e.cuts[..], e.splits.len()), (&[cut(4_000, 6_000)][..], 0));
+        assert_eq!(e.kept(), [(0, 4_000), (6_000, 10_000)]);
+        assert_eq!(
+            (e.length_ms(), e.span_ms(), e.output_ms()),
+            (8_000, 10_000, 8_000)
+        );
+        assert!(!e.keeps_picture(10_000) && e.only_shortens(10_000));
+        let removed: Vec<bool> = e.pieces().iter().map(|p| p.removed).collect();
+        assert_eq!(removed, [false, true, false]);
+        // The edge moved back a little: no small piece stays behind.
+        e.cuts[0].start_ms = 4_500;
+        assert_eq!(e.clone().clamped(10_000), e);
+        assert!(e.bring_back(5_000) && !e.bring_back(5_000));
+        assert_eq!((e.cuts.len(), &e.splits[..]), (0, &[4_500, 6_000][..]));
+        // The edges stop at the neighbours and leave half a second.
+        let mut edge = ClipEdit {
+            cuts: vec![cut(2_000, 3_000), cut(5_000, 6_000)],
+            ..ClipEdit::whole(10_000)
+        };
+        edge.move_cut(0, false, 9_000);
+        edge.move_cut(1, true, 0);
+        assert_eq!(edge.cuts, [cut(2_000, 5_000), cut(5_000, 6_000)]);
+        edge.move_cut(1, false, 20_000);
+        edge.move_cut(0, true, 0);
+        assert_eq!(edge.cuts, [cut(500, 5_000), cut(5_000, 10_000)]);
+        edge.move_cut(1, false, 0);
+        assert_eq!(edge.clamped(10_000).cuts, [cut(500, 5_000)]);
+        // Something has to be left.
+        assert!(e.cut_out(0) && e.cut_out(5_000) && !e.cut_out(9_000));
+        assert_eq!(e.clone().tight(), {
+            let mut only = ClipEdit::whole(10_000);
+            only.start_ms = 6_000;
+            only
+        });
+    }
+
+    #[test]
+    fn times_go_through_the_cuts_and_back() {
+        let e = ClipEdit {
+            start_ms: 1_000,
+            cuts: vec![cut(2_000, 3_000), cut(5_000, 5_500)],
+            speed: 200,
+            ..ClipEdit::whole(8_000)
+        };
+        let pairs = [
+            (1_000, 0),
+            (1_500, 250),
+            (3_000, 500),
+            (4_000, 1_000),
+            (8_000, 2_750),
+        ];
+        for (source, output) in pairs {
+            let (source, output) = (f64::from(source), f64::from(output));
+            assert_eq!(e.output_at(source), output);
+            assert_eq!(e.source_at(output), source);
+        }
+        assert_eq!(e.output_at(2_700.0), 500.0, "cut out: where it is joined");
+        assert_eq!(
+            (e.source_at(9_999.0), e.source_at(-5.0)),
+            (8_000.0, 1_000.0)
+        );
+        assert!(e.is_cut(2_000) && !e.is_cut(3_000));
+        assert_eq!(join_gain(&e.cuts, 2_500.0), 0.0);
+        assert_eq!(
+            (join_gain(&e.cuts, 1_997.5), join_gain(&e.cuts, 4_000.0)),
+            (0.5, 1.0)
+        );
+    }
+
+    #[test]
+    fn bad_cuts_from_a_file_are_put_in_order() {
+        let e = ClipEdit {
+            cuts: vec![
+                cut(5_000, 90_000),
+                cut(1_000, 3_000),
+                cut(2_000, 4_000),
+                cut(7, 7),
+            ],
+            splits: vec![9_500, 500, 500, 2_500, 70_000],
+            ..ClipEdit::whole(10_000)
+        }
+        .clamped(10_000);
+        assert_eq!(
+            e.cuts,
+            [cut(1_000, 3_000), cut(3_000, 4_000), cut(5_000, 10_000)]
+        );
+        assert_eq!(e.splits, [500]);
+        assert_eq!(e.kept(), [(0, 1_000), (4_000, 5_000)]);
+        // Nothing left: the clip is not lost.
+        let all = ClipEdit {
+            cuts: vec![cut(0, 9_900)],
+            ..ClipEdit::whole(10_000)
+        };
+        assert_eq!(all.clamped(10_000).length_ms(), 10_000);
+        let text = serde_json::to_string(&ClipEdit::whole(5)).unwrap();
+        assert!(
+            !text.contains("cuts") && !text.contains("max_lines"),
+            "{text}"
+        );
     }
 
     #[test]

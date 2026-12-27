@@ -203,6 +203,190 @@ fn index(file: &mut File) -> Result<Option<(u64, u64)>> {
     Ok(found.filter(|f| at == end && f.1 < LARGEST))
 }
 
+/// One frame of the picture in the file.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Sample {
+    pub offset: u64,
+    pub size: u32,
+    /// When it is shown, in the ticks of its track; the first one of the clip has 0.
+    pub pts: i64,
+    pub key: bool,
+}
+
+/// The track with the picture, in the order of the file.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Video {
+    pub timescale: u32,
+    /// Type of the entry in `stsd`
+    pub kind: [u8; 4],
+    /// Content of `avcC`, `hvcC` or `av1C`
+    pub config: Vec<u8>,
+    pub samples: Vec<Sample>,
+    /// Lengths of the tracks of sound.
+    pub sound_ms: Vec<u64>,
+}
+
+/// The index of the frames. `None` for files that are not a plain MP4 with one picture that
+/// begins at once: such a file has to go through a decoder.
+pub(crate) fn video(path: &Path) -> Result<Option<Video>> {
+    let mut file = File::open(path)?;
+    let Some((at, size)) = index(&mut file)? else {
+        return Ok(None);
+    };
+    let mut moov = vec![0; size as usize];
+    file.seek(SeekFrom::Start(at))?;
+    file.read_exact(&mut moov)?;
+    Ok(read_video(&moov))
+}
+
+/// Numbers of four bytes in a box, from this place on.
+fn numbers(b: &[u8], at: usize) -> Option<&[[u8; 4]]> {
+    Some(b.get(at..)?.as_chunks::<4>().0)
+}
+
+/// A place in a box of version 0, or in the longer one of version 1.
+fn by_version(b: &[u8], short: usize, long: usize) -> Option<usize> {
+    Some(if *b.get(8)? == 1 { long } else { short })
+}
+
+fn read_video(moov: &[u8]) -> Option<Video> {
+    let mvhd = find(moov, &[b"mvhd"])?;
+    let clock = number(mvhd, by_version(mvhd, 20, 28)?)?;
+    let (mut picture, mut sound_ms) = (None, Vec::new());
+    for (_, trak) in boxes(&moov[8..])?.into_iter().filter(|(k, _)| k == b"trak") {
+        match find(trak, &[b"mdia", b"hdlr"])?.get(16..20)? {
+            b"vide" if picture.is_some() => return None,
+            b"vide" => picture = Some(trak),
+            b"soun" => {
+                let tkhd = find(trak, &[b"tkhd"])?;
+                // The lower half is enough for a month.
+                let length = number(tkhd, by_version(tkhd, 28, 40)?)?;
+                sound_ms.push(u64::from(length) * 1000 / u64::from(clock.max(1)));
+            }
+            _ => {}
+        }
+    }
+    let trak = picture?;
+    // A turned picture would lose its direction.
+    let tkhd = find(trak, &[b"tkhd"])?;
+    let matrix = numbers(tkhd, by_version(tkhd, 48, 60)?)?;
+    let straight = [0x1_0000u32, 0, 0, 0, 0x1_0000].map(u32::to_be_bytes);
+    if matrix.get(..5)? != straight {
+        return None;
+    }
+    let mdhd = find(trak, &[b"mdia", b"mdhd"])?;
+    let timescale = number(mdhd, by_version(mdhd, 20, 28)?)?;
+    let table = |kind: &[u8; 4]| find(trak, &[b"mdia", b"minf", b"stbl", kind]);
+
+    let stsd = table(b"stsd")?;
+    if number(stsd, 12)? != 1 {
+        return None;
+    }
+    let entry = stsd.get(16..)?;
+    let kind = *entry.get(4..)?.first_chunk()?;
+    let config = boxes(entry.get(86..number(entry, 0)? as usize)?)?
+        .into_iter()
+        .find(|(k, _)| [*b"avcC", *b"hvcC", *b"av1C"].contains(k))?;
+    let config = config.1[8..].to_vec();
+
+    let sizes = table(b"stsz")?;
+    let (same, count) = (number(sizes, 12)?, number(sizes, 16)? as usize);
+    let sizes = numbers(sizes, 20)?;
+    // Frames of a real film never have all the same size.
+    if timescale == 0 || count == 0 || same > 0 || sizes.len() < count {
+        return None;
+    }
+    // Runs of samples with one value.
+    let spread = |b: &[u8]| -> Option<Vec<u32>> {
+        let mut out = Vec::with_capacity(count);
+        for pair in numbers(b, 16)?.as_chunks::<2>().0 {
+            let [n, value] = pair.map(u32::from_be_bytes);
+            out.extend(std::iter::repeat_n(
+                value,
+                (n as usize).min(count - out.len()),
+            ));
+        }
+        (out.len() == count).then_some(out)
+    };
+    let steps = spread(table(b"stts")?)?;
+    let later = table(b"ctts").map_or(Some(vec![0; count]), spread)?;
+    let chunks: Vec<u64> = match (table(b"stco"), table(b"co64")) {
+        (Some(b), _) => {
+            let all = numbers(b, 16)?.iter();
+            all.map(|n| u32::from_be_bytes(*n).into()).collect()
+        }
+        (None, b) => {
+            let all = b?.get(16..)?.as_chunks::<8>().0.iter();
+            all.map(|n| u64::from_be_bytes(*n)).collect()
+        }
+    };
+    // Where in the track the clip begins.
+    let begins = match find(trak, &[b"edts", b"elst"]) {
+        None => 0,
+        Some(list) if number(list, 12)? == 1 => {
+            let long = *list.get(8)? == 1;
+            let high = if long { number(list, 24)? as i32 } else { 0 };
+            let low = number(list, if long { 28 } else { 20 })?;
+            match long {
+                true => i64::from(high) << 32 | i64::from(low),
+                false => i64::from(low as i32),
+            }
+        }
+        Some(_) => return None,
+    };
+
+    let mut samples: Vec<Sample> = Vec::with_capacity(count);
+    let mut dts = 0;
+    let runs = numbers(table(b"stsc")?, 16)?.as_chunks::<3>().0;
+    for (n, run) in runs.iter().enumerate() {
+        let [first, each, _] = run.map(u32::from_be_bytes);
+        let next = runs.get(n + 1).map(|r| u32::from_be_bytes(r[0]) as usize);
+        let end = next.map_or(chunks.len(), |n| n.saturating_sub(1));
+        for chunk in chunks.get((first as usize).checked_sub(1)?..end)? {
+            let mut offset = *chunk;
+            for _ in 0..each {
+                let i = samples.len();
+                if i == count {
+                    break;
+                }
+                let size = u32::from_be_bytes(sizes[i]);
+                samples.push(Sample {
+                    offset,
+                    size,
+                    pts: dts + i64::from(later[i] as i32) - begins,
+                    key: false,
+                });
+                offset += u64::from(size);
+                dts += i64::from(steps[i]);
+            }
+        }
+    }
+    if samples.len() != count {
+        return None;
+    }
+    match table(b"stss") {
+        Some(b) => {
+            for n in numbers(b, 16)? {
+                let at = (u32::from_be_bytes(*n) as usize).checked_sub(1)?;
+                samples.get_mut(at)?.key = true;
+            }
+        }
+        None => samples.iter_mut().for_each(|s| s.key = true),
+    }
+    // Two milliseconds: the times of the file may be rounded.
+    let first = samples.iter().map(|s| s.pts).min()?;
+    if first.unsigned_abs() * 500 > u64::from(timescale) {
+        return None;
+    }
+    Some(Video {
+        timescale,
+        kind,
+        config,
+        samples,
+        sound_ms,
+    })
+}
+
 /// Names of the tracks of sound that stay. `None` when the file is not a finished one. A crash
 /// or a full disk at any moment leaves a file that can be played.
 pub fn tidy(path: &Path, names: &TrackNames) -> Result<Option<Vec<String>>> {

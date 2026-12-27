@@ -148,7 +148,13 @@ pub enum Command {
     },
     CreateAlbum(String),
     DeleteAlbum(String),
+    /// Videos and files with exported clips.
     ImportClips(Vec<PathBuf>),
+    /// Clips with all that is known about them into one file (`EngineEvent::ClipsExported`).
+    ExportClips {
+        ids: Vec<String>,
+        path: PathBuf,
+    },
     /// Render an edit into a separate clip.
     SaveCopy {
         id: String,
@@ -159,6 +165,8 @@ pub enum Command {
     Overwrite(Vec<(String, ClipEdit)>),
     /// Ask for the finished file of a clip; answered with `EngineEvent::FileReady`.
     PrepareFile(String),
+    /// The files of these clips to be dragged out of the window (`EngineEvent::DragReady`).
+    PrepareDrag(Vec<String>),
     /// Both files of a clip with a second picture (`EngineEvent::BothReady`).
     PrepareBoth {
         id: String,
@@ -302,6 +310,9 @@ pub enum EngineEvent {
     RecordingRecovered(ClipRecord),
     RecordingFailed(String),
     ClipImported(ClipRecord),
+    /// So many clips from one file.
+    ClipsImported(usize),
+    ClipsExported(PathBuf),
     CopySaved(ClipRecord),
     /// These files are the edited versions now. A file that was not an MP4 has a new id.
     Overwritten {
@@ -319,6 +330,9 @@ pub enum EngineEvent {
         /// The limit it was asked for, here and below; 0 = none.
         megabytes: u32,
     },
+    /// Some of the files for `PrepareDrag` have to be made first.
+    DragPreparing,
+    DragReady(Vec<PathBuf>),
     BothReady {
         clip_id: String,
         game: PathBuf,
@@ -570,6 +584,8 @@ pub struct Engine {
     shrinking: shrink::Shrinking,
     /// Clips whose two files are being prepared to go out together.
     together: Vec<jobs::Together>,
+    /// Files that are being prepared for a drag, one after another.
+    dragged: jobs::Dragged,
     /// Clips whose link is to be created once their upload ends.
     share_wanted: HashSet<String>,
     jobs_tx: mpsc::Sender<Job>,
@@ -714,6 +730,7 @@ impl Engine {
             renders: Vec::new(),
             shrinking: shrink::Shrinking::default(),
             together: Vec::new(),
+            dragged: jobs::Dragged::new(),
             share_wanted: HashSet::new(),
             jobs_tx,
             jobs_rx,
@@ -927,7 +944,7 @@ impl Engine {
             }
             Command::ClearRenders => self.clear_renders().await,
             Command::PatchClips { ids, patch } => {
-                self.change(&ids, Change::Patch(patch)).await;
+                self.change(&ids, Change::Patch(Box::new(patch))).await;
             }
             Command::CreateAlbum(name) => {
                 let r = self.library.create_album(&name).await;
@@ -940,9 +957,11 @@ impl Engine {
                 self.refresh_library().await;
             }
             Command::ImportClips(paths) => self.import(paths),
+            Command::ExportClips { ids, path } => self.export(&ids, path),
             Command::SaveCopy { id, edit } => self.save_copy(&id, *edit),
             Command::Overwrite(files) => self.overwrite(files).await,
             Command::PrepareFile(id) => self.prepare(&id, Purpose::File),
+            Command::PrepareDrag(ids) => self.prepare_drag(&ids),
             Command::PrepareBoth { id, megabytes } => self.prepare_both(&id, megabytes),
             Command::PrepareFilm {
                 id,

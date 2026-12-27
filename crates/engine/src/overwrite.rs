@@ -118,7 +118,7 @@ impl Engine {
             };
             // As many tracks as before, so that the new version can be edited further.
             edit.separate_tracks = true;
-            edit.max_megabytes = 0;
+            (edit.max_megabytes, edit.max_lines, edit.max_fps) = (0, 0, 0);
             works.push(Work {
                 stamp: self.library.stamp(&id)?,
                 made: self.library.remade_path(&id),

@@ -22,9 +22,10 @@ struct Exchanged<'a> {
 /// Marks of the old file that the new one still has, at the same pictures.
 fn moved_marks(marks: &[u64], edit: &ClipEdit, duration_ms: u64) -> Vec<u64> {
     let part = edit.start_ms..=edit.end_ms;
-    let kept = marks.iter().filter(|m| part.contains(m));
-    kept.map(|m| (m - edit.start_ms) * 100 / u64::from(edit.speed.max(1)))
-        .map(|m| m.min(duration_ms))
+    let kept = marks
+        .iter()
+        .filter(|m| part.contains(m) && !edit.is_cut(**m));
+    kept.map(|m| (edit.output_at(*m as f64) as u64).min(duration_ms))
         .collect()
 }
 

@@ -7,6 +7,7 @@ mod account;
 mod broken;
 mod clipboard;
 mod demo;
+mod drag;
 mod editor;
 mod fit;
 mod frame;
@@ -62,7 +63,7 @@ use medalcraft_core::{
     edit::ClipEdit,
     hotkey::HotkeyAction,
     label,
-    library::{ClipKind, ClipPatch, ClipRecord},
+    library::{ARCHIVE, ClipKind, ClipPatch, ClipRecord},
 };
 use medalcraft_engine::{
     Command, EngineEvent, EngineHandle, EngineStatus, StopReason, config as settings_io, storage,
@@ -412,6 +413,7 @@ struct Gui {
     #[cfg(all(target_os = "linux", feature = "linux-native"))]
     shared_clipboard: clipboard::Shared,
     copying: fit::Copying,
+    pull: drag::Pull,
 }
 
 impl Gui {
@@ -1373,17 +1375,14 @@ impl Gui {
 
     fn show_position(&self) {
         let player = self.ui.global::<crate::gui::Player>();
-        let (from, to) = self.viewer.range();
-        let speed = self.viewer.shown_speed();
-        player.set_position(((self.viewer.position - from) / speed) as f32);
-        player.set_duration(((to - from) / speed) as f32);
+        let to = self.viewer.range().1;
+        player.set_position(self.viewer.shown(self.viewer.position) as f32);
+        player.set_duration(self.viewer.shown(to) as f32);
         player.set_playing(self.viewer.is_playing());
     }
 
     fn seek(&mut self, position: f64) {
-        let from = self.viewer.range().0;
-        self.viewer
-            .seek(from + position * self.viewer.shown_speed());
+        self.viewer.seek(self.viewer.source_of(position));
         self.show_position();
     }
 
@@ -1536,6 +1535,14 @@ impl Gui {
                     self.go(Place::new("editor", &c.id));
                 }
             }
+            EngineEvent::ClipsImported(n) => {
+                let text = tr!("Imported: {title}", title = text::clips_label(n));
+                self.toast("ok", &text, None);
+            }
+            EngineEvent::ClipsExported(path) => {
+                let name = path.file_name().unwrap_or_default().to_string_lossy();
+                self.toast("ok", &tr!("Exported: {name}", name = name), None);
+            }
             EngineEvent::CopySaved(c) => {
                 let text = tr!("New clip saved: {title}", title = c.title);
                 self.toast("ok", &text, None);
@@ -1551,6 +1558,8 @@ impl Gui {
                 let what = Copied::of(self.card(&clip_id).as_ref(), &clip_id);
                 self.copied(&[path], what, Some(megabytes));
             }
+            EngineEvent::DragPreparing => self.drag_takes_time(),
+            EngineEvent::DragReady(files) => self.drag_ready(files),
             EngineEvent::BothReady {
                 game,
                 second,
@@ -1866,6 +1875,11 @@ impl Gui {
                 }
             }
             "albums" => self.album_dialog(vec![whole]),
+            "export" => {
+                if let Some(c) = card {
+                    export_dialog(vec![whole], c.title);
+                }
+            }
             "new-album" => {
                 let subject = if self.ui.global::<App>().get_dialog() == "albums" {
                     self.subject.clone()
@@ -1969,6 +1983,10 @@ impl Gui {
                 self.selected.clear();
             }
             "albums" => return self.album_dialog(ids),
+            "export" => {
+                export_dialog(ids, "MedalCraft".into());
+                self.selected.clear();
+            }
             _ => self.selected.clear(),
         }
         self.refresh_library();
@@ -2169,6 +2187,12 @@ impl Gui {
         let window = self.ui.window();
         let (size, at) = (window.size(), window.position());
         tray::sharpen_icon(window);
+        // It has to hear about the press that begins a drag.
+        #[cfg(all(target_os = "linux", feature = "linux-native"))]
+        if self.window_look.is_none() {
+            self.window_clipboard();
+        }
+        let window = self.ui.window();
         // The width and the height are told one after the other.
         let look = (size, at, window.is_fullscreen(), window.is_maximized());
         if self.window_look.replace(look) == Some(look) {
@@ -2352,6 +2376,7 @@ impl Gui {
                     let second = self.ui.global::<crate::gui::Player>().get_screen() == 1;
                     self.show_screen(!second);
                 }
+                "s" if editing && !shift => self.split(),
                 "s" => self.save_frame(),
                 "g" => self.ask_about_gif(),
                 "n" => return self.jump_to_mark(1),
@@ -2413,7 +2438,10 @@ fn import_dialog() {
     let task = async {
         let files = rfd::AsyncFileDialog::new()
             .set_title(tr!("Import a video"))
-            .add_filter(tr!("Video"), &["mp4", "mkv", "webm", "mov"])
+            .add_filter(
+                tr!("Videos and exported clips"),
+                &["mp4", "mkv", "webm", "mov", ARCHIVE],
+            )
             .pick_files()
             .await;
         with(|g| {
@@ -2421,6 +2449,33 @@ fn import_dialog() {
                 let paths = files.iter().map(|f| f.path().to_path_buf()).collect();
                 g.send(Command::ImportClips(paths));
                 g.toast("info", tr!("Importing the video."), None);
+            }
+        });
+    };
+    if let Err(e) = slint::spawn_local(task) {
+        tracing::warn!(error = %e, "no file dialog");
+    }
+}
+
+/// One file with everything about these clips.
+fn export_dialog(ids: Vec<String>, name: String) {
+    let task = async move {
+        let file = rfd::AsyncFileDialog::new()
+            .set_title(tr!("Export"))
+            .add_filter(tr!("Exported clips"), &[ARCHIVE])
+            .set_file_name(format!("{name}.{ARCHIVE}"))
+            .save_file()
+            .await;
+        with(|g| {
+            if let Some(file) = file {
+                let mut path = file.path().to_path_buf();
+                if !path
+                    .extension()
+                    .is_some_and(|e| e.eq_ignore_ascii_case(ARCHIVE))
+                {
+                    path.add_extension(ARCHIVE);
+                }
+                g.send(Command::ExportClips { ids, path });
             }
         });
     };
@@ -2554,6 +2609,7 @@ fn connect(ui: &MainWindow) {
 
     editor::connect(ui);
     lanes::connect(ui);
+    drag::connect(ui);
     fit::connect(ui);
     gif::connect(ui);
     marks::connect(ui);
@@ -2831,6 +2887,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         #[cfg(all(target_os = "linux", feature = "linux-native"))]
         shared_clipboard: clipboard::Shared::default(),
         copying: fit::Copying::default(),
+        pull: drag::Pull::default(),
     };
     let background = background && gui.starts_hidden();
     gui.set_volume();

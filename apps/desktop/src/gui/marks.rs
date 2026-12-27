@@ -48,7 +48,7 @@ impl Gui {
             .unwrap_or_default()
             .into_iter()
             .map(|m| m as f64 / 1000.0)
-            .filter(|m| (from..=to).contains(m))
+            .filter(|m| (from..=to).contains(m) && !self.viewer.is_hidden(*m))
             .collect();
         marks.sort_by(f64::total_cmp);
         marks
@@ -56,8 +56,7 @@ impl Gui {
 
     pub(super) fn show_marks(&self) {
         let m = self.ui.global::<Marks>();
-        let (from, speed) = (self.viewer.range().0, self.viewer.shown_speed());
-        let shown = |mark: f64| ((mark - from) / speed) as f32;
+        let shown = |mark: f64| self.viewer.shown(mark) as f32;
         m.set_at(model(self.marks().into_iter().map(shown).collect()));
         let before = self.settings.clips.clip_seconds;
         let place = tr!(

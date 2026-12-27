@@ -5,6 +5,7 @@ pub mod autostart;
 mod card;
 pub mod closing;
 pub mod displays;
+pub mod drag;
 pub mod game_windows;
 pub mod gpu;
 pub mod hotkeys;

@@ -12,7 +12,9 @@ use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
     config::EncoderChoice,
-    edit::{ClipEdit, ClipEditor, Composition, FADE_MS, RenderProgress, TextStyle},
+    edit::{
+        ClipEdit, ClipEditor, Composition, Cut, FADE_MS, JOIN_MS, Ratio, RenderProgress, TextStyle,
+    },
     label,
     media::{Clip, Codec, Sound, TrackId},
     programs::Program,
@@ -20,7 +22,7 @@ use medalcraft_core::{
 };
 use std::{
     ffi::OsString,
-    io::{BufRead, BufReader},
+    io::{BufRead, BufReader, Write},
     path::{Path, PathBuf},
     process::Stdio,
     sync::{
@@ -34,8 +36,14 @@ use tokio_util::sync::CancellationToken;
 mod compose;
 pub mod fit;
 mod gif;
+#[cfg(test)]
+mod numbered;
+mod quick;
 mod remake;
 mod shrink;
+
+/// Writes everything to the process.
+type Feed<'a> = dyn Fn(&mut dyn Write) -> Result<()> + Sync + 'a;
 
 /// Without a sign of life for this long a render has stopped. Moving the index to the start of
 /// a file of many gigabytes is silent work.
@@ -225,21 +233,42 @@ fn even(v: u32) -> u32 {
 /// Crop rectangle (w, h, x, y) in source pixels.
 pub fn crop_rect(edit: &ClipEdit, info: &MediaInfo) -> (u32, u32, u32, u32) {
     let (w, h) = (info.width, info.height);
-    let Some((rw, rh)) = edit.ratio.parts() else {
-        return (even(w), even(h), 0, 0);
+    let (cw, ch) = match edit.ratio.parts() {
+        Some((rw, rh)) if w * rh > h * rw => (h * rw / rh, h),
+        Some((rw, rh)) => (w, w * rh / rw),
+        None if edit.ratio == Ratio::Free => {
+            let part = |side: u32, percent: u8| side * u32::from(percent) / 100;
+            (part(w, edit.crop_width), part(h, edit.crop_height))
+        }
+        None => return (even(w), even(h), 0, 0),
     };
-    let (cw, ch) = if w * rh > h * rw {
-        (even(h * rw / rh), even(h))
-    } else {
-        (even(w), even(w * rh / rw))
-    };
-    let x = (w - cw.min(w)) * u32::from(edit.pan) / 100;
-    (cw, ch, x, (h - ch.min(h)) / 2)
+    let (cw, ch) = (even(cw), even(ch));
+    let place =
+        |side: u32, taken: u32, percent: u8| side.saturating_sub(taken) * u32::from(percent) / 100;
+    (cw, ch, place(w, cw, edit.pan), place(h, ch, edit.pan_y))
 }
 
 fn crop_size(edit: &ClipEdit, info: &MediaInfo) -> (u32, u32) {
     let (w, h, _, _) = crop_rect(edit, info);
     (w, h)
+}
+
+/// Size of the finished picture: the crop, or less when the edit limits its lines.
+pub fn output_size(edit: &ClipEdit, info: &MediaInfo) -> (u32, u32) {
+    let (w, h) = crop_size(edit, info);
+    if edit.max_lines == 0 || w.min(h) <= edit.max_lines {
+        return (w, h);
+    }
+    let scaled = |v: u32| (v * edit.max_lines).div_ceil(w.min(h));
+    fit((w, h), (scaled(w), scaled(h)))
+}
+
+/// Pictures in a second of the finished file.
+pub fn output_fps(edit: &ClipEdit, info: &MediaInfo) -> f32 {
+    match edit.max_fps {
+        0 => info.fps,
+        most => info.fps.min(most as f32),
+    }
 }
 
 /// Largest even size with this aspect ratio inside the box; never larger than the source.
@@ -321,13 +350,46 @@ pub fn video_filters(
     chain.join(",")
 }
 
-/// Follows the filters of the picture, whose times are those of the source. Empty at the
-/// usual speed. The number of pictures in a second stays.
-pub fn speed_filter(edit: &ClipEdit, fps: f32) -> String {
-    if edit.speed == 100 {
+/// An expression for each cut that is true inside it.
+fn cut_times(edit: &ClipEdit, start_ms: u64) -> Vec<String> {
+    // Half a millisecond earlier: times are rounded.
+    let at = |ms: u64| (ms as f64 - start_ms as f64 - 0.5) / 1000.0;
+    let inside = |c: &Cut| {
+        let (from, to) = (at(c.start_ms), at(c.end_ms));
+        format!("gte(t,{from:.4})*lt(t,{to:.4})")
+    };
+    edit.cuts.iter().map(inside).collect()
+}
+
+/// Takes the cut parts out and closes the gaps. `start_ms` is the source time of the first
+/// decoded frame. Empty without cuts.
+fn cut_filter(edit: &ClipEdit, start_ms: u64) -> String {
+    if edit.cuts.is_empty() {
         return String::new();
     }
-    format!(",setpts=PTS/{},fps={fps:.3}", edit.speed_factor())
+    let gone = edit.cuts.iter().map(|c| {
+        let to = (c.end_ms as f64 - start_ms as f64 - 0.5) / 1000.0;
+        format!("gte(T,{to:.4})*{}", seconds(c.end_ms - c.start_ms))
+    });
+    format!(
+        ",select='not({})',setpts='PTS-({})/TB'",
+        cut_times(edit, start_ms).join("+"),
+        gone.collect::<Vec<_>>().join("+")
+    )
+}
+
+/// Follows the filters of the picture, whose times are those of the source: cuts and speed.
+/// Empty when neither changes and the number of pictures in a second stays.
+pub fn time_filter(edit: &ClipEdit, info: &MediaInfo, start_ms: u64) -> String {
+    let fps = output_fps(edit, info);
+    if edit.speed == 100 && edit.cuts.is_empty() && fps == info.fps {
+        return String::new();
+    }
+    let speed = match edit.speed {
+        100 => String::new(),
+        _ => format!(",setpts=PTS/{}", edit.speed_factor()),
+    };
+    format!("{}{speed},fps={fps:.3}", cut_filter(edit, start_ms))
 }
 
 /// The same for the sound; its pitch stays.
@@ -349,7 +411,20 @@ pub(crate) const ALIGNED: &str = "aresample=async=1:first_pts=0";
 /// The preview does the same: `Limiter` in the player of the application.
 const LIMITER: &str = "alimiter=limit=0.97:level=0:latency=1";
 
-/// Volumes of the parts of a track, the same as `medalcraft_core::edit::part_gain`.
+/// `cut_filter` for the sound, which has to have 48 kHz. Empty without cuts.
+pub fn cut_sound(edit: &ClipEdit, start_ms: u64) -> String {
+    if edit.cuts.is_empty() {
+        return String::new();
+    }
+    // Whole blocks are taken out, each a millisecond long.
+    format!(
+        ",asetnsamples=n=48:p=0,aselect='not({})',asetpts=N/SR/TB,asetnsamples=n=1024:p=0",
+        cut_times(edit, start_ms).join("+")
+    )
+}
+
+/// Volumes of the parts of a track and the fades at the cuts, the same as `part_gain` and
+/// `join_gain` in `medalcraft_core::edit`. Then the cut parts are taken out.
 /// `start_ms` is the time in the clip at which the file is read.
 fn part_filter(edit: &ClipEdit, sound: Sound, start_ms: u64) -> String {
     let at = |ms: u64| (ms as f64 - start_ms as f64) / 1000.0;
@@ -362,15 +437,23 @@ fn part_filter(edit: &ClipEdit, sound: Sound, start_ms: u64) -> String {
             f64::from(p.volume) / 100.0
         ));
     }
-    if edit.parts_of(sound).next().is_none() {
+    if edit.parts_of(sound).next().is_none() && edit.cuts.is_empty() {
         return String::new();
+    }
+    for c in &edit.cuts {
+        let (from, to) = (at(c.start_ms), at(c.end_ms));
+        let fade = JOIN_MS as f64 / 1000.0;
+        gain.push_str(&format!(
+            "st(0,ld(0)*clip(max(({from:.3})-t,t-({to:.3}))/{fade},0,1));"
+        ));
     }
     // The volume changes only between blocks. With 8 samples in one the steps are 43 dB
     // below the sound, for the 20 ms of a fade.
-    format!(
-        ",asetnsamples=n=8:p=0,volume='{gain}ld(0)':eval=frame:precision=float,\
-         asetnsamples=n=1024:p=0"
-    )
+    let volume = format!("asetnsamples=n=8:p=0,volume='{gain}ld(0)':eval=frame:precision=float");
+    if edit.cuts.is_empty() {
+        return format!(",{volume},asetnsamples=n=1024:p=0");
+    }
+    format!(",aresample=48000,{volume}{}", cut_sound(edit, start_ms))
 }
 
 /// The sound of a finished file.
@@ -643,13 +726,13 @@ impl FfmpegClipEditor {
         let held = encoder.and_then(|_| held_input(info, source, edit.start_ms));
         if encoder.is_some() {
             args.extend(os(["-ss", &seconds(edit.start_ms)]));
-            args.extend(os(["-t", &seconds(edit.length_ms())]));
+            args.extend(os(["-t", &seconds(edit.span_ms())]));
             graph.push(format!(
                 "[{}:v:0]{}{}{}[v]",
                 u8::from(held.is_some()),
-                held_filter(info, edit.length_ms()),
-                video_filters(edit, info, crop_size(edit, info), edit.start_ms),
-                speed_filter(edit, info.fps)
+                held_filter(info, edit.span_ms()),
+                video_filters(edit, info, output_size(edit, info), edit.start_ms),
+                time_filter(edit, info, edit.start_ms)
             ));
         }
         args.push("-i".into());
@@ -679,13 +762,40 @@ impl FfmpegClipEditor {
         Ok(args)
     }
 
+    /// False when the picture has to be coded again, also because of the limit of the size.
+    fn join(
+        ffmpeg: &Ffmpeg,
+        probe: &FfmpegEncoderProbe,
+        files: (&Path, &Path),
+        what: (&ClipEdit, &MediaInfo),
+        progress: &RenderProgress,
+        cancel: &CancellationToken,
+    ) -> Result<bool> {
+        const SOUND: u64 = 192_000;
+        let (edit, info) = what;
+        let limit = match edit.max_megabytes {
+            0 => u64::MAX,
+            megabytes => fit::limit_bytes(megabytes),
+        };
+        if edit.max_megabytes > 0 {
+            let tracks = audio_filters(edit, &info.sounds).outputs.len() as u64;
+            let sound = SOUND / 8 * tracks * edit.output_ms() / 1000;
+            let picture = quick::picture_bytes(files.0, edit).unwrap_or(limit);
+            if picture + sound > limit / 100 * 97 {
+                return Ok(false);
+            }
+        }
+        let made = quick::render(ffmpeg, probe, files, what, SOUND, progress, cancel)?;
+        Ok(made && std::fs::metadata(files.1)?.len() <= limit)
+    }
+
     fn picture_arguments(
         source: &Path,
         edit: &ClipEdit,
         info: &MediaInfo,
         encoder: &str,
     ) -> Result<Vec<OsString>> {
-        let (cw, ch) = crop_size(edit, info);
+        let (cw, ch) = output_size(edit, info);
         // Keep the source quality per pixel, with headroom for the second generation.
         let source_rate = std::fs::metadata(source)?.len() * 8000 / info.duration_ms.max(1);
         let area = u64::from(cw) * u64::from(ch) * 100
@@ -710,10 +820,22 @@ impl FfmpegClipEditor {
         progress: &RenderProgress,
         cancel: &CancellationToken,
     ) -> Result<()> {
+        Self::run_fed(ffmpeg, args, length_ms, progress, cancel, None)
+    }
+
+    /// `feed` writes to the standard input of FFmpeg.
+    fn run_fed(
+        ffmpeg: &Ffmpeg,
+        args: Vec<OsString>,
+        length_ms: u64,
+        progress: &RenderProgress,
+        cancel: &CancellationToken,
+        feed: Option<&Feed<'_>>,
+    ) -> Result<()> {
         let mut child = ffmpeg
             .command()
             .args(args)
-            .stdin(Stdio::null())
+            .stdin(feed.map_or_else(Stdio::null, |_| Stdio::piped()))
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()?;
@@ -739,20 +861,32 @@ impl FfmpegClipEditor {
                 }
             })
         });
-        let status = wait_unless(&mut child, || {
-            let last = Duration::from_millis(heard.load(Ordering::Relaxed));
-            if cancel.is_cancelled() {
-                Some(Error::Cancelled)
-            } else {
-                (begun.elapsed().saturating_sub(last) > PATIENCE).then(hangs)
-            }
+        let pipe = child.stdin.take();
+        let (status, fed) = std::thread::scope(|scope| {
+            // The end of the process ends a write that hangs.
+            let feeder = feed
+                .zip(pipe)
+                .map(|(feed, mut pipe)| scope.spawn(move || feed(&mut pipe)));
+            let status = wait_unless(&mut child, || {
+                let last = Duration::from_millis(heard.load(Ordering::Relaxed));
+                if cancel.is_cancelled() {
+                    Some(Error::Cancelled)
+                } else {
+                    (begun.elapsed().saturating_sub(last) > PATIENCE).then(hangs)
+                }
+            });
+            let fed = feeder.map_or(Ok(()), |f| {
+                f.join()
+                    .unwrap_or_else(|_| Err(Error::backend("writer panicked")))
+            });
+            (status, fed)
         });
         for thread in [lines, reader].into_iter().flatten() {
             let _ = thread.join();
         }
         let status = status?;
         if status.success() {
-            Ok(())
+            fed
         } else {
             Err(Error::backend(
                 tail.summary().unwrap_or_else(|| "render failed".into()),
@@ -775,18 +909,30 @@ impl ClipEditor for FfmpegClipEditor {
         let probe = Arc::clone(&self.probe);
         tokio::task::spawn_blocking(move || {
             let info = inspect(&ffmpeg, &source)?;
-            let edit = edit.clamped(info.duration_ms);
+            let edit = edit.clamped(info.duration_ms).tight();
             // Without a change of the picture only the sound is made again: fast and lossless.
             let limited = edit.max_megabytes > 0;
-            let encoder = if limited || edit.keeps_picture(info.duration_ms) {
+            let begun = Instant::now();
+            let part = temp_path(&destination);
+            let keeps = edit.keeps_picture(info.duration_ms);
+            // Nearly the same for a clip that is only shorter.
+            let joined = !keeps && edit.only_shortens(info.duration_ms) && {
+                let files = (source.as_path(), part.as_path());
+                let made = Self::join(&ffmpeg, &probe, files, (&edit, &info), &progress, &cancel);
+                if made.is_err() {
+                    let _ = std::fs::remove_file(&part);
+                }
+                made?
+            };
+            let encoder = if limited || keeps || joined {
                 None
             } else {
                 // The first call probes real encoders, which takes a moment.
                 Some(Self::encoder(&probe)?)
             };
-            let begun = Instant::now();
-            let part = temp_path(&destination);
-            let made = if limited {
+            let made = if joined {
+                Ok(())
+            } else if limited {
                 let encoder = || Self::encoder(&probe);
                 let files = (source.as_path(), part.as_path());
                 fit::render(&ffmpeg, encoder, files, &edit, &info, &progress, &cancel)
@@ -798,6 +944,8 @@ impl ClipEditor for FfmpegClipEditor {
             tracing::info!(
                 clip = %label::clip(&source),
                 encoder,
+                joined,
+                cuts = edit.cuts.len(),
                 length_ms = edit.output_ms(),
                 speed = edit.speed,
                 texts = edit.texts.len(),
@@ -952,7 +1100,7 @@ impl ClipEditor for FfmpegClipEditor {
         let ffmpeg = self.ffmpeg.clone();
         tokio::task::spawn_blocking(move || {
             let info = inspect(&ffmpeg, &source)?;
-            let edit = edit.clamped(info.duration_ms);
+            let edit = edit.clamped(info.duration_ms).tight();
             let begun = Instant::now();
             let part = temp_path(&destination);
             let files = (source.as_path(), part.as_path());

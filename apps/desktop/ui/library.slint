@@ -119,6 +119,8 @@ component Opener inherits Press {
     property <bool> wanted: grid && Lib.wanted == item.id;
     label: (item.trashed ? @tr("Restore: {}", item.title) : item.kind == "screenshot" ? @tr("Show: {}", item.title) : @tr("Play: {}", item.title)) + (item.paired ? ", " + @tr("Two screens") : "");
     space-clicks: !grid;
+    pulled(x, y) => { return !root.item.trashed && Lib.pulled(root.item.id, x / 1px, y / 1px); }
+    let-go => { Lib.let-go(); }
     function take() {
         if (self.wanted) {
             Lib.wanted = "";
@@ -154,6 +156,7 @@ component ClipMenu inherits Menu {
         { id: "rename", text: @tr("Rename") },
         { id: "favorite", text: item.favorite ? @tr("Remove from favorites") : @tr("Add to favorites") },
         { id: "albums", text: @tr("Add to an album") },
+        { id: "export", text: @tr("Export") },
         { id: "reveal", text: @tr("Show in folder") },
         { id: "external", text: @tr("Open in another program") },
         { id: "trash", text: @tr("Move to trash"), danger: true },
@@ -170,6 +173,7 @@ component ClipMenu inherits Menu {
         { id: "rename", text: @tr("Rename") },
         { id: "favorite", text: item.favorite ? @tr("Remove from favorites") : @tr("Add to favorites") },
         { id: "albums", text: @tr("Add to an album") },
+        { id: "export", text: @tr("Export") },
         { id: "reveal", text: @tr("Show in folder") },
         { id: "external", text: @tr("Open in another program") },
         { id: "trash", text: @tr("Move to trash"), danger: true },
@@ -180,6 +184,7 @@ component ClipMenu inherits Menu {
         { id: "rename", text: @tr("Rename") },
         { id: "favorite", text: item.favorite ? @tr("Remove from favorites") : @tr("Add to favorites") },
         { id: "albums", text: @tr("Add to an album") },
+        { id: "export", text: @tr("Export") },
         { id: "reveal", text: @tr("Show in folder") },
         { id: "external", text: @tr("Open in another program") },
         { id: "trash", text: @tr("Move to trash"), danger: true },
@@ -934,6 +939,12 @@ export component LibraryView inherits Rectangle {
                 text: @tr("To an album");
                 icon: Icons.folder-plus;
                 clicked => { Lib.bulk("albums"); }
+            }
+            Btn {
+                kind: "ghost";
+                text: @tr("Export");
+                icon: Icons.share-2;
+                clicked => { Lib.bulk("export"); }
             }
             Btn {
                 kind: "danger";

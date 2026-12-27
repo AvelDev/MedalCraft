@@ -9,11 +9,11 @@ const LONGEST: usize = 16 * 1024;
 
 /// Files of the user are recognised by these endings even without a folder.
 #[rustfmt::skip]
-const FILES: [&str; 47] = [
+const FILES: [&str; 48] = [
     "mp4", "mkv", "webm", "mov", "avi", "m4v", "wmv", "flv", "m4a", "mp3", "aac", "wav", "flac",
     "ogg", "opus", "png", "jpg", "jpeg", "webp", "gif", "bmp", "json", "toml", "txt", "log", "zip",
     "exe", "msi", "lnk", "bat", "cmd", "url", "ini", "cfg", "db", "sqlite", "srt", "part", "tmp",
-    "repaired", "desktop", "appimage", "doc", "docx", "pdf", "csv", "html",
+    "repaired", "desktop", "appimage", "doc", "docx", "pdf", "csv", "html", "medalcraft",
 ];
 
 /// Files of the application that say nothing about the user.

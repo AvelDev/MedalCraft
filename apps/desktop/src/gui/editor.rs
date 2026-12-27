@@ -1,7 +1,7 @@
 //! Clip editor: the Slint globals hold the live values, this module turns them into a
 //! `ClipEdit`, keeps the undo history and stores the result.
 use super::{
-    CheckItem, Edit, Gui, MainWindow, TextItem, VolumeItem,
+    CheckItem, CutItem, Edit, Gui, MainWindow, PieceItem, TextItem, VolumeItem,
     lanes::{self, Part, Shown, Tracks},
     lang,
     lang::tr,
@@ -9,7 +9,7 @@ use super::{
 };
 use medalcraft_capture::edit as media;
 use medalcraft_core::{
-    edit::{ClipEdit, MIN_LENGTH_MS, Ratio, SPEEDS, TextOverlay, TextStyle},
+    edit::{ClipEdit, Cut, MIN_LENGTH_MS, Piece, Ratio, SPEEDS, TextOverlay, TextStyle},
     library::{ClipPatch, ClipRecord},
     media::Sound,
 };
@@ -132,12 +132,18 @@ pub(super) fn percent<T: TryFrom<i32> + Default>(v: f32) -> T {
     T::try_from(v.round() as i32).unwrap_or_default()
 }
 
-const RATIOS: [Ratio; 4] = [
+const RATIOS: [Ratio; 7] = [
     Ratio::Original,
     Ratio::Vertical,
     Ratio::Square,
     Ratio::Portrait,
+    Ratio::Wide,
+    Ratio::Classic,
+    Ratio::Free,
 ];
+/// Smaller pictures and fewer of them in a second for a new clip.
+const LINES: [u32; 4] = [1440, 1080, 720, 480];
+const RATES: [u32; 3] = [60, 30, 15];
 const STYLES: [TextStyle; 3] = [TextStyle::Shadow, TextStyle::Box, TextStyle::Outline];
 
 fn choice<T: Copy>(all: &[T], i: i32) -> T {
@@ -151,14 +157,62 @@ fn index<T: PartialEq>(all: &[T], v: &T) -> i32 {
     all.iter().position(|a| a == v).unwrap_or(0) as i32
 }
 
+/// Those that nobody moved are exactly as before: the controls count in seconds.
+fn cuts(e: &Edit, base: &[Cut]) -> Vec<Cut> {
+    let exact = |shown: f32, was: Option<u64>| match was {
+        Some(was) if seconds(was) == shown => was,
+        _ => ms(shown),
+    };
+    let cut = |(i, c): (usize, CutItem)| Cut {
+        start_ms: exact(c.start, base.get(i).map(|b| b.start_ms)),
+        end_ms: exact(c.end, base.get(i).map(|b| b.end_ms)),
+    };
+    e.get_cuts().iter().enumerate().map(cut).collect()
+}
+
+fn cut_item(c: &Cut) -> CutItem {
+    CutItem {
+        start: seconds(c.start_ms),
+        end: seconds(c.end_ms),
+    }
+}
+
+fn write_cuts(e: &Edit, v: &ClipEdit) {
+    e.set_cuts(model(v.cuts.iter().map(cut_item).collect()));
+}
+
+/// The pieces on the time line and what can be done with the chosen one.
+fn write_pieces(e: &Edit, v: &ClipEdit) {
+    let item = |p: Piece| PieceItem {
+        start: seconds(p.start_ms),
+        end: seconds(p.end_ms),
+        removed: p.removed,
+    };
+    let pieces: Vec<PieceItem> = v.pieces().into_iter().map(item).collect();
+    let at = e.get_piece();
+    let chosen = pieces.iter().find(|p| p.start <= at && at < p.end);
+    e.set_piece_state(match chosen {
+        Some(p) if p.removed => 2,
+        Some(_) if pieces.len() > 1 => 1,
+        _ => 0,
+    });
+    if !e.get_pieces().iter().eq(pieces.iter().cloned()) {
+        e.set_pieces(model(pieces));
+    }
+}
+
 /// `base` holds what the controls do not show, and everything that belongs to the lanes.
 fn read(e: &Edit, base: &ClipEdit, shown: &[Shown]) -> ClipEdit {
     let parts: Vec<Part> = e.get_parts().iter().filter_map(|p| p.part()).collect();
     ClipEdit {
         start_ms: ms(e.get_start()),
         end_ms: ms(e.get_end()),
+        cuts: cuts(e, &base.cuts),
         ratio: choice(&RATIOS, e.get_ratio()),
         pan: percent(e.get_pan()),
+        pan_y: percent(e.get_pan_y()),
+        crop_width: percent(e.get_crop_w()),
+        crop_height: percent(e.get_crop_h()),
         brightness: percent(e.get_brightness()),
         contrast: percent(e.get_contrast()),
         saturation: percent(e.get_saturation()),
@@ -197,8 +251,12 @@ fn write_parts(e: &Edit, v: &ClipEdit, shown: &[Shown]) {
 fn write(e: &Edit, v: &ClipEdit, shown: &[Shown]) {
     e.set_start(seconds(v.start_ms));
     e.set_end(seconds(v.end_ms));
+    write_cuts(e, v);
     e.set_ratio(index(&RATIOS, &v.ratio));
     e.set_pan(v.pan.into());
+    e.set_pan_y(v.pan_y.into());
+    e.set_crop_w(v.crop_width.into());
+    e.set_crop_h(v.crop_height.into());
     e.set_brightness(v.brightness.into());
     e.set_contrast(v.contrast.into());
     e.set_saturation(v.saturation.into());
@@ -252,6 +310,7 @@ impl Gui {
         e.set_strip(Image::default());
         e.set_tool("trim".into());
         e.set_selected(-1);
+        e.set_piece(-1.0);
         write(&e, editing.current(), &self.lanes.shown);
         e.set_open(true);
         e.set_both(self.card(id).is_some_and(|card| pair::in_step(&card)));
@@ -407,6 +466,7 @@ impl Gui {
         };
         let e = self.ui.global::<Edit>();
         e.set_point(lang::point().into());
+        write_pieces(&e, &live);
         let dirty = live != editing.saved || self.parts_differ();
         e.set_dirty(dirty);
         self.show_save(&live, editing.duration_ms, dirty);
@@ -442,6 +502,10 @@ impl Gui {
 
     pub(super) fn commit_edit(&mut self) {
         if let Some(live) = self.live() {
+            let e = self.ui.global::<Edit>();
+            if e.get_cuts().row_count() != live.cuts.len() {
+                write_cuts(&e, &live);
+            }
             self.commit(live);
         }
     }
@@ -468,6 +532,50 @@ impl Gui {
     fn set_live(&mut self, change: impl FnOnce(&Edit)) {
         change(&self.ui.global::<Edit>());
         self.commit_edit();
+    }
+
+    /// At the playhead.
+    pub(super) fn split(&mut self) {
+        let at = (self.viewer.position * 1000.0).round() as u64;
+        if let Some(mut edit) = self.live()
+            && edit.split(at)
+        {
+            self.commit(edit);
+        }
+    }
+
+    /// Does something with the chosen piece; false when it refuses.
+    fn change_piece(&mut self, change: impl FnOnce(&mut ClipEdit, u64) -> bool) -> bool {
+        let e = self.ui.global::<Edit>();
+        let Some(mut edit) = self.live() else {
+            return true;
+        };
+        let changed = change(&mut edit, ms(e.get_piece()));
+        if changed {
+            write_cuts(&e, &edit);
+            self.commit(edit);
+        }
+        changed
+    }
+
+    fn cut_out(&mut self) {
+        let chosen = self.ui.global::<Edit>().get_piece_state() == 1;
+        if chosen && !self.change_piece(ClipEdit::cut_out) {
+            self.problem(tr!("At least half a second of the clip has to stay."));
+        }
+    }
+
+    fn move_cut(&mut self, i: i32, start: bool, to: f32) {
+        let (Some(editing), Ok(i)) = (&self.editing, usize::try_from(i)) else {
+            return;
+        };
+        let e = self.ui.global::<Edit>();
+        // Not `live`: a cut dragged to nothing stays in the list until the end of the drag.
+        let mut edit = read(&e, editing.current(), &self.lanes.shown);
+        edit.move_cut(i, start, ms(to));
+        if let Some(cut) = edit.cuts.get(i) {
+            e.get_cuts().set_row_data(i, cut_item(cut));
+        }
     }
 
     pub(super) fn travel_edits(&mut self, by: isize) {
@@ -589,10 +697,11 @@ impl Gui {
 
     /// Delete: whatever is selected in the open tool.
     pub(super) fn remove_selected(&mut self) {
-        if self.ui.global::<Edit>().get_tool() == "sound" {
-            self.remove_part();
-        } else {
-            self.remove_text();
+        let tool = self.ui.global::<Edit>().get_tool();
+        match tool.as_str() {
+            "sound" => self.remove_part(),
+            "trim" => self.cut_out(),
+            _ => self.remove_text(),
         }
     }
 
@@ -619,7 +728,44 @@ impl Gui {
             Vec::new()
         }));
         e.set_separate(false);
+        self.offer_pictures(&live);
         self.dialog("copy-sound", Vec::new(), "", "");
+    }
+
+    /// Only what makes the picture smaller.
+    fn offer_pictures(&self, live: &ClipEdit) {
+        let (mut sizes, mut rates): (Vec<slint::SharedString>, Vec<slint::SharedString>) =
+            (Vec::new(), Vec::new());
+        if let Some(info) = self.viewer.info() {
+            let (w, h) = media::output_size(live, info);
+            sizes.push(tr!("As in the clip").into());
+            let less = LINES.into_iter().filter(|l| *l < w.min(h));
+            sizes.extend(less.map(|l| format!("{l}p").into()));
+            rates.push(tr!("As in the clip").into());
+            let fewer = RATES.into_iter().filter(|r| *r as f32 * 1.05 < info.fps);
+            rates.extend(fewer.map(|r| format!("{r} {}", tr!("fps")).into()));
+        }
+        let e = self.ui.global::<Edit>();
+        e.set_size(0);
+        e.set_sizes(model(sizes));
+        e.set_rate(0);
+        e.set_rates(model(rates));
+    }
+
+    /// With the picture chosen for a new clip.
+    pub(super) fn with_picture(&self, edit: ClipEdit) -> ClipEdit {
+        let e = self.ui.global::<Edit>();
+        let chosen = |names: slint::ModelRc<slint::SharedString>, i: i32| {
+            let name = usize::try_from(i).ok().filter(|i| *i > 0);
+            let name = name.and_then(|i| names.row_data(i)).unwrap_or_default();
+            let digits = name.chars().take_while(char::is_ascii_digit);
+            digits.collect::<String>().parse().unwrap_or(0)
+        };
+        ClipEdit {
+            max_lines: chosen(e.get_sizes(), e.get_size()),
+            max_fps: chosen(e.get_rates(), e.get_rate()),
+            ..edit
+        }
     }
 
     pub(super) fn save_copy(&mut self) {
@@ -646,6 +792,7 @@ impl Gui {
         let Some(megabytes) = self.chosen_size() else {
             return;
         };
+        let mut edit = self.with_picture(edit);
         edit.max_megabytes = megabytes;
         let id = editing.id.clone();
         self.send(Command::SaveCopy {
@@ -768,12 +915,28 @@ pub fn connect(ui: &MainWindow) {
     });
     e.on_whole(|| {
         with(|g| {
-            g.set_live(|e| {
-                e.set_start(0.0);
-                e.set_end(e.get_duration());
-            });
+            let duration_ms = g.editing.as_ref().map(|e| e.duration_ms);
+            if let (Some(live), Some(end_ms)) = (g.live(), duration_ms) {
+                let edit = ClipEdit {
+                    start_ms: 0,
+                    end_ms,
+                    cuts: Vec::new(),
+                    splits: Vec::new(),
+                    ..live
+                };
+                write(&g.ui.global::<Edit>(), &edit, &g.lanes.shown);
+                g.commit(edit);
+            }
         });
     });
+    e.on_split(|| with(Gui::split));
+    e.on_cut_out(|| with(Gui::cut_out));
+    e.on_bring_back(|| {
+        with(|g| {
+            g.change_piece(ClipEdit::bring_back);
+        });
+    });
+    e.on_move_cut(|i, start, to| with(|g| g.move_cut(i, start, to)));
     e.on_set_start_here(|| with(|g| g.mark(true)));
     e.on_set_end_here(|| with(|g| g.mark(false)));
     e.on_preset(|i| {

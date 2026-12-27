@@ -12,6 +12,7 @@ workspace = true
 medalcraft-core.workspace = true
 async-trait.workspace = true
 chrono.workspace = true
+flate2.workspace = true
 fs4.workspace = true
 nnnoiseless.workspace = true
 serde.workspace = true

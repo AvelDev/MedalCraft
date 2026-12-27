@@ -4,7 +4,7 @@ use crate::{Engine, EngineEvent, Saved, library::Listed, uploads::UploadPhase};
 use medalcraft_core::{
     Error, Result,
     edit::{ClipEdit, Composition, Layout, RenderProgress},
-    library::{ClipKind, ClipMetadata, ClipPatch, ClipRecord},
+    library::{ARCHIVE, ClipKind, ClipMetadata, ClipPatch, ClipRecord, join_pairs},
     media::{Clip, TrackId},
 };
 use std::{
@@ -34,6 +34,8 @@ pub(crate) enum Purpose {
     Both,
     /// Two pictures in one film (`EngineEvent::FilmReady`).
     Film,
+    /// One of the files in `Dragged`.
+    Drag,
     Upload,
 }
 
@@ -43,6 +45,9 @@ pub(crate) struct Together {
     second: (String, Option<PathBuf>),
     megabytes: u32,
 }
+
+/// Files that are wanted for a drag, with those that are ready.
+pub(crate) type Dragged = Vec<(String, Option<PathBuf>)>;
 
 pub(crate) struct Render {
     clip_id: String,
@@ -56,6 +61,15 @@ pub(crate) enum Job {
     Imported {
         file: String,
         result: Result<ClipRecord>,
+    },
+    /// The clips of an archive, each with its own answer.
+    Unpacked {
+        file: String,
+        result: Result<Vec<Result<ClipRecord>>>,
+    },
+    Exported {
+        ids: Vec<String>,
+        result: Result<PathBuf>,
     },
     /// A separate clip made from an edit.
     Copied {
@@ -202,10 +216,68 @@ impl Engine {
                     .file_name()
                     .map(|n| n.to_string_lossy().into_owned())
                     .unwrap_or_default();
-                let result = library.import(&path).await;
-                let _ = tx.send(Job::Imported { file, result }).await;
+                let archive = path.extension();
+                let archive = archive.is_some_and(|e| e.eq_ignore_ascii_case(ARCHIVE));
+                let job = if archive {
+                    let result = library.import_archive(&path).await;
+                    Job::Unpacked { file, result }
+                } else {
+                    let result = library.import(&path).await;
+                    Job::Imported { file, result }
+                };
+                let _ = tx.send(job).await;
             }
         });
+    }
+
+    /// The files are only read, but they must not go away in the meantime.
+    pub(crate) fn export(&mut self, ids: &[String], path: PathBuf) {
+        let mut ids: Vec<String> = ids.iter().flat_map(|id| self.ids_of(id)).collect();
+        ids.dedup();
+        if ids.iter().any(|id| self.is_rendering(id)) {
+            self.warn("the clip is already being prepared".into());
+            return;
+        }
+        let clips: Vec<ClipRecord> = ids.iter().filter_map(|id| self.clip(id)).collect();
+        let (progress, cancel) = self.track_renders(&clips.iter().collect::<Vec<_>>());
+        let (library, tx) = (Arc::clone(&self.library), self.jobs_tx.clone());
+        tokio::spawn(async move {
+            let done = library.export(&ids, &path, progress, cancel).await;
+            let result = done.map(|()| path);
+            let _ = tx.send(Job::Exported { ids, result }).await;
+        });
+    }
+
+    async fn on_unpacked(&mut self, file: &str, result: Result<Vec<Result<ClipRecord>>>) {
+        let done = match result {
+            Ok(done) => done,
+            Err(e) => return self.warn(format!("cannot import \"{file}\": {e}")),
+        };
+        self.refresh_library().await;
+        let all = done.len();
+        let (mut clips, mut failed) = (Vec::new(), Vec::new());
+        for one in done {
+            match one {
+                Ok(clip) => clips.push(clip),
+                Err(e) => failed.push(e),
+            }
+        }
+        for clip in &clips {
+            crate::note_saved("import", clip);
+        }
+        if let Some(why) = failed.first() {
+            let failed = failed.len();
+            self.warn(format!(
+                "{failed} of {all}: cannot import \"{file}\": {why}"
+            ));
+        }
+        // A pair is one clip.
+        let count = join_pairs(clips.clone()).len();
+        match clips.pop() {
+            Some(clip) if clips.is_empty() => self.emit(EngineEvent::ClipImported(clip)),
+            Some(_) => self.emit(EngineEvent::ClipsImported(count)),
+            None => {}
+        }
     }
 
     /// Render `edit` of a clip into a new clip of the library.
@@ -322,6 +394,53 @@ impl Engine {
         });
         self.prepare_within(&game.id, Purpose::Both, megabytes);
         self.prepare_within(&second.id, Purpose::Both, megabytes);
+    }
+
+    /// The newest wish counts; files made for the older one stay ready.
+    pub(crate) fn prepare_drag(&mut self, ids: &[String]) {
+        let files = ids.iter().filter_map(|id| self.clip(id));
+        let files: Vec<ClipRecord> = files
+            .flat_map(|c| c.files().cloned().collect::<Vec<_>>())
+            .collect();
+        let ready = |clip: &ClipRecord| match pending_edit(clip) {
+            None => Some(clip.path.clone()),
+            Some(_) => Some(self.library.render_path(&clip.id)).filter(|p| p.is_file()),
+        };
+        let files = files.iter().map(|c| (c.id.clone(), ready(c)));
+        self.dragged = files.collect();
+        if self.dragged.iter().any(|(_, path)| path.is_none()) {
+            self.emit(EngineEvent::DragPreparing);
+        }
+        self.next_dragged();
+    }
+
+    fn next_dragged(&mut self) {
+        match self.dragged.iter().find(|(_, path)| path.is_none()) {
+            // The one that is being made for something else ends the same way.
+            Some((id, _)) if self.is_rendering(id) => {}
+            Some((id, _)) => {
+                let id = id.clone();
+                self.prepare(&id, Purpose::Drag);
+            }
+            None if self.dragged.is_empty() => {}
+            None => {
+                let files = std::mem::take(&mut self.dragged);
+                let files = files.into_iter().filter_map(|(_, path)| path);
+                let ready = EngineEvent::DragReady(files.collect());
+                self.emit(ready);
+            }
+        }
+    }
+
+    /// Something of this clip has been made, for a drag or not.
+    fn note_dragged(&mut self, id: &str, whole: Option<&PathBuf>) {
+        let Some(file) = self.dragged.iter_mut().find(|(wanted, _)| wanted == id) else {
+            return;
+        };
+        if file.1.is_none() {
+            file.1 = whole.cloned();
+            self.next_dragged();
+        }
     }
 
     fn one_of_both(&mut self, id: &str, path: PathBuf) {
@@ -590,7 +709,10 @@ impl Engine {
     pub(crate) async fn on_job(&mut self, job: Job) {
         if matches!(
             job,
-            Job::Imported { .. } | Job::Copied { .. } | Job::Overwritten { .. }
+            Job::Imported { .. }
+                | Job::Unpacked { .. }
+                | Job::Copied { .. }
+                | Job::Overwritten { .. }
         ) {
             self.status.making = self.status.making.saturating_sub(1);
         }
@@ -606,6 +728,15 @@ impl Engine {
                 file,
                 result: Err(e),
             } => self.warn(format!("cannot import \"{file}\": {e}")),
+            Job::Unpacked { file, result } => self.on_unpacked(&file, result).await,
+            Job::Exported { ids, result } => {
+                self.forget_renders(&ids);
+                match result {
+                    Ok(path) => self.emit(EngineEvent::ClipsExported(path)),
+                    Err(Error::Cancelled) => {}
+                    Err(e) => self.warn(format!("cannot export: {e}")),
+                }
+            }
             Job::Copied { source, result } => {
                 self.renders.retain(|r| r.clip_id != source);
                 match result {
@@ -626,7 +757,16 @@ impl Engine {
                 result,
             } => {
                 self.renders.retain(|r| r.clip_id != clip_id);
+                match (&result, purpose) {
+                    (Ok(path), purpose) => {
+                        let whole = megabytes == 0 && purpose != Purpose::Film;
+                        self.note_dragged(&clip_id, whole.then_some(path));
+                    }
+                    (Err(_), Purpose::Drag) => self.dragged.clear(),
+                    (Err(_), _) => self.note_dragged(&clip_id, None),
+                }
                 match (purpose, result) {
+                    (Purpose::Drag, Ok(_)) => {}
                     (Purpose::File, Ok(path)) => {
                         self.emit(EngineEvent::FileReady {
                             clip_id,

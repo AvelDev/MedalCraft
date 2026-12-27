@@ -28,6 +28,10 @@ Install a newer version over the current one. Your settings and clips stay.
 2. Start a game. Recording begins by itself. If the program asks whether something is a game, answer.
 3. After a good moment press F8. You hear a short sound and a confirmation appears in the corner.
 4. The clip is in the Library. You can watch it, trim it, copy it and paste it in a chat (Ctrl+V).
+   You can also drag it with the mouse from the Library straight into a chat, a browser or a folder; the original stays where it is.
+
+In the editor S cuts the clip at the playhead, and Delete removes the chosen part. A removed part stays dimmed on the timeline and can be brought back.
+“Export” in the menu of a clip saves it with its edits, markers and albums to one `.medalcraft` file, and “Import a video” reads such a file.
 
 Shift+F8 starts and stops a long recording, Ctrl+F8 takes a screenshot. When you close the window, it hides next to the clock and keeps recording.
 To exit the program, right-click its icon there and choose “Quit”.

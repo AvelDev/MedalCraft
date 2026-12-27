@@ -1,7 +1,7 @@
 //! A clip with two pictures in the player, in the editor and on its way to the clipboard.
 use super::{Edit, Gui, Place, clipboard::What, lang::tr};
 use medalcraft_core::{
-    edit::{ClipEdit, Layout, MIN_LENGTH_MS},
+    edit::{ClipEdit, Cut, Layout, MIN_LENGTH_MS},
     library::{ClipPatch, ClipRecord},
 };
 use slint::ComponentHandle;
@@ -89,7 +89,7 @@ fn moved(ms: u64, offset_ms: u64, to_second: bool) -> u64 {
     }
 }
 
-/// `base` with the part and the speed of `like`, which belongs to the other picture.
+/// `base` with the part, the cuts and the speed of `like`, which belongs to the other picture.
 pub fn same_part(
     base: &ClipEdit,
     like: &ClipEdit,
@@ -100,10 +100,18 @@ pub fn same_part(
     let end = moved(like.end_ms, offset_ms, to_second)
         .max(MIN_LENGTH_MS)
         .min(duration_ms);
-    let start = moved(like.start_ms, offset_ms, to_second);
+    let there = |ms: u64| moved(ms, offset_ms, to_second);
+    let start = there(like.start_ms);
+    let cuts = like.cuts.iter().map(|c| Cut {
+        start_ms: there(c.start_ms),
+        end_ms: there(c.end_ms),
+    });
+    let splits = like.splits.iter().map(|s| there(*s));
     ClipEdit {
         start_ms: start.min(end.saturating_sub(MIN_LENGTH_MS)),
         end_ms: end,
+        cuts: cuts.collect(),
+        splits: splits.filter(|s| *s > 0).collect(),
         speed: like.speed,
         ..base.clone()
     }
@@ -125,9 +133,12 @@ pub fn in_step(card: &ClipRecord) -> bool {
     let (game, other) = (edit_of(card), edit_of(second));
     let wanted = same_part(&other, &game, second.offset_ms(), true, second.duration_ms);
     let near = |a: u64, b: u64| a.abs_diff(b) <= 50;
+    let alike = |(a, b): (&Cut, &Cut)| near(a.start_ms, b.start_ms) && near(a.end_ms, b.end_ms);
     near(wanted.start_ms, other.start_ms)
         && near(wanted.end_ms, other.end_ms)
         && wanted.speed == other.speed
+        && wanted.cuts.len() == other.cuts.len()
+        && wanted.cuts.iter().zip(&other.cuts).all(alike)
 }
 
 /// The other file of a pair.
