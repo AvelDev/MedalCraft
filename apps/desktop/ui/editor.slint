@@ -1,6 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
+import { Layers, ClipLayers } from "layers.slint";
 import { App, Lib, Player, Edit, Mix, TextItem, VolumeItem } from "state.slint";
 import { Txt, Icon, Press, Btn, IconBtn, Slide, Seg, Select, Menu, Switch, Field, Empty } from "widgets.slint";
 import { Lane, LaneView, Sounds } from "lanes.slint";
@@ -502,6 +503,10 @@ component Tools inherits Rectangle {
                         icon: Icons.trash-2;
                         clicked => { Edit.remove-text(); }
                     }
+                }
+                if Layers.of-clip.length > 0: ClipLayers {
+                    layers <=> Layers.of-clip;
+                    changed => { Edit.commit(); }
                 }
             }
             if Edit.tool == "sound": SoundTool { }

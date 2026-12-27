@@ -93,6 +93,8 @@ pub(crate) struct CameraPart {
     filmed: Duration,
     heard: Instant,
     told: Option<NoCamera>,
+    /// It failed since it worked last.
+    failed: bool,
     /// The graphics card makes as many recordings as it can already.
     on_processor: bool,
 }
@@ -109,6 +111,7 @@ impl CameraPart {
             filmed: Duration::ZERO,
             heard: Instant::now(),
             told: None,
+            failed: false,
             on_processor: false,
         }
     }
@@ -446,6 +449,7 @@ impl Engine {
             camera.source.backoff = FIRST_BACKOFF;
             camera.source.look_at = Instant::now();
             camera.told = None;
+            camera.failed = false;
             camera.on_processor = false;
         }
         self.show_camera(CameraStatus::Off);
@@ -473,6 +477,10 @@ impl Engine {
         let why = why_missing(message);
         camera.source.look_at = Instant::now() + camera.source.backoff.min(MAX_BACKOFF);
         camera.source.backoff = (camera.source.backoff * 2).min(MAX_BACKOFF);
+        // The preview of the settings may still hold it: nobody is told about the first time.
+        if !std::mem::replace(&mut camera.failed, true) {
+            return;
+        }
         if camera.told.as_ref() != Some(&why) {
             // The message has the name of the camera.
             tracing::warn!(?why, "the camera is not recorded");
@@ -517,7 +525,7 @@ impl Engine {
                         if let Some(running) = &mut camera.source.running {
                             running.started = true;
                         }
-                        camera.told = None;
+                        (camera.told, camera.failed) = (None, false);
                         tracing::info!("the camera is recorded");
                         self.show_camera(CameraStatus::Recording);
                     }

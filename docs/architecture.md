@@ -100,6 +100,33 @@ and a game on the same screen give the `NoSecond` state and one message; somethi
 In the library a pair is two files with the same `Pair::id` in the metadata. `library::join_pairs` joins them into one record (`ClipRecord::second`), and trash, restore, name, favorites, albums and the space limit act on both.
 Edits and drafts belong to the files. When one file is missing, the other is a regular clip. `capture/src/edit/compose.rs` makes a video of two pictures from the saved edits of both.
 
+The layout of that film and the corner and size of the small picture are settings (`second.film`); `compose::sketch` gives the same arrangement to the small stage in the settings.
+"Friends on Discord" only fills in the program of the second picture: the first Discord with a window from the list `config::DISCORD`.
+
+**Camera, own picture and text over a clip** (`core/src/layers.rs`). The camera is recorded like the second picture (`engine/src/camera.rs` uses `second::Second`): its own FFmpeg, buffer and errors, and times from the common clock.
+It is not a second card in the library. A save writes the camera of that interval as a film into `.medalcraft/layers`, and the edit of the clip gets a layer with the name of the film, how much later it begins (`Film::offset_ms`) and its place.
+`edit::video_filters` draws the layers with `movie=` and `overlay`, so the player, thumbnails, copies, GIFs and one film of two pictures show the same, and the place can be changed or the layer hidden afterwards. The file of the clip itself keeps the plain picture.
+An own picture is a layer too, kept once under the hash of its contents. The text from the settings is an ordinary text of the editor in the first edit of the clip.
+"Edited" in the library means more than these (`ClipEdit::has_only_layers`), and "make new clips smaller" still works on them. The files of layers are deleted with the last clip that names them, also one in the trash.
+A screenshot gets the layers burned in at once.
+
+Why not burn the camera into the recording: 1080p60 of a game with a 720p30 camera on a computer with NVENC, processor time of all FFmpeg processes, in percent of one core:
+
+| Way | Processor |
+|---|---|
+| Only the game, all the way on the graphics card | 3–7% |
+| Camera burned in (`hwdownload`, `overlay`, `hwupload`) | about 52% |
+| Camera as its own film, x264 veryfast | 27–33% |
+| Camera as its own film, x264 ultrafast | about 11% |
+| Camera as its own film, `h264_nvenc` | about 8%, of which 3% is the source |
+
+Burning in takes every frame of the game off the card. A film of its own does not touch the game, costs the least with a hardware encoder and can still be moved. When the card has no free session, the processor encodes the camera.
+These numbers come from synthetic sources (`lavfi`); a real camera adds the cost of its driver and of decoding MJPEG.
+
+The camera is opened only during a session and while its preview in the settings is open. Its preview is closed before a recording needs it. A missing or busy camera gives `NoCamera` and one message, and the engine tries again every 2 to 10 s; an open one without a picture for 10 s is restarted.
+An interval in which the camera was away gives two films with a gap. A long recording gets films of its own (`Engine::film`) through the same `StreamRecorder`; the note for a crash names them, and the repair fixes them too.
+Cameras come from DirectShow or Video4Linux through FFmpeg (`capture/src/camera.rs`). Their names never go to the logs. With the test picture as the source of the game, a pattern replaces the camera.
+
 Recording only the screen (`engine/src/only_screen.rs`, `Command::RecordScreen`) is a regular long recording with a different source: a monitor or its region.
 For that time the session starts anew with this source, the buffer starts from zero and the second picture is stopped. The saved settings do not change.
 A game that starts or ends meanwhile changes nothing; its buffer starts after the recording ends. A second recording during the first one is refused.

@@ -4,7 +4,7 @@ use super::{
     SpaceRow,
     clipboard::What,
     lang::{self, tr},
-    length, model, post, screen, second,
+    layers, length, model, post, screen, second,
     shelf::{self, Sort},
     sound::{self, Sound},
     text, welcome, with,
@@ -222,6 +222,7 @@ impl Gui {
         self.screen.part.replace(self.settings.capture.part.clone());
         self.show_part();
         self.load_second();
+        self.load_layers();
         self.show_games();
         f.set_autostart_ready(self.autostart.is_some());
         f.set_autostart(self.autostart_on);
@@ -433,6 +434,7 @@ impl Gui {
         };
         let mut settings = form::to_settings(&self.settings, &values, &self.microphones);
         settings.look = self.current_look().clone();
+        self.with_layers(&mut settings);
         settings
     }
 
@@ -604,7 +606,8 @@ impl Gui {
             return;
         }
         let missing = screen::missing(&updated.capture);
-        if let Some(text) = missing.or_else(|| second::missing(&updated.second)) {
+        let missing = missing.or_else(|| second::missing(&updated.second));
+        if let Some(text) = missing.or_else(|| layers::missing(&updated.layers)) {
             self.ui.global::<Form>().set_error(text.into());
             return;
         }
@@ -636,6 +639,8 @@ impl Gui {
             self.change_server();
         }
         self.follow_overlay();
+        // The recording may need it at once.
+        self.close_camera();
         self.send(Command::ReloadSettings(Box::new(updated)));
         if self.engine.is_none() {
             self.start_engine();

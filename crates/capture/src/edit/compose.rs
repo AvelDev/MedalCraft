@@ -76,6 +76,47 @@ fn places(layout: Layout, inset: Inset, game: (u32, u32), second: (u32, u32)) ->
     }
 }
 
+/// The film in small, for the choice of a layout: both pictures are 16:9.
+pub struct Sketch {
+    /// Width against the height.
+    pub shape: f32,
+    /// Left, top, width and height as parts of the film.
+    pub game: [f32; 4],
+    pub second: [f32; 4],
+}
+
+pub fn sketch(layout: Layout, inset: Inset) -> Sketch {
+    let wide = (1920, 1080);
+    let p = places(layout, inset, wide, wide);
+    let (w, h) = (p.canvas.0 as f32, p.canvas.1 as f32);
+    let place = |x: u32, y: u32, size: (u32, u32)| {
+        let (x, y) = (x as f32 / w, y as f32 / h);
+        [x, y, size.0 as f32 / w, size.1 as f32 / h]
+    };
+    let far = |all: u32, part: u32, far: bool| match far {
+        true => all - part - margin(p.canvas),
+        false => margin(p.canvas),
+    };
+    let (x, y) = match layout {
+        Layout::Corner => (
+            far(p.canvas.0, p.second.0, inset.corner.is_right()),
+            far(p.canvas.1, p.second.1, inset.corner.is_bottom()),
+        ),
+        Layout::SideBySide => (p.game.0, 0),
+        Layout::Stacked | Layout::Tall => ((p.canvas.0 - p.second.0) / 2, p.game.1),
+    };
+    Sketch {
+        shape: w / h,
+        game: place(0, 0, p.game),
+        second: place(x, y, p.second),
+    }
+}
+
+/// Between a small picture and the edge.
+fn margin(canvas: (u32, u32)) -> u32 {
+    canvas.0 / 60
+}
+
 /// The largest size with this shape in the box, also larger than the source.
 fn scale((w, h): (u32, u32), (max_w, max_h): (u32, u32)) -> (u32, u32) {
     let k = (f64::from(max_w) / f64::from(w)).min(f64::from(max_h) / f64::from(h));
@@ -144,7 +185,7 @@ fn arguments(
     };
     let join = match layout {
         Layout::Corner => {
-            let margin = sizes.canvas.0 / 60;
+            let margin = margin(sizes.canvas);
             let place = |far: bool, side: &str| match far {
                 true => format!("{}-{}-{margin}", side.to_uppercase(), side),
                 false => margin.to_string(),
@@ -315,6 +356,23 @@ mod tests {
                 assert!((shape(p.second) / shape(s) - 1.0).abs() < 0.03, "{p:?}");
             }
         }
+    }
+
+    #[test]
+    fn a_sketch_shows_the_film() {
+        for layout in Layout::ALL {
+            for corner in Corner::ALL {
+                let s = sketch(layout, Inset { corner, size: 40 });
+                let [x, y, w, h] = s.second;
+                assert!(x >= 0.0 && y >= 0.0 && x + w < 1.001 && y + h < 1.001);
+                if layout == Layout::Corner {
+                    assert_eq!((x > 0.5, y > 0.5), (corner.is_right(), corner.is_bottom()));
+                } else {
+                    assert!(x + 0.001 > s.game[2] || y + 0.001 > s.game[3]);
+                }
+            }
+        }
+        assert!(sketch(Layout::Tall, Inset::default()).shape < 0.57);
     }
 
     #[test]

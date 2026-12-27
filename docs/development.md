@@ -108,6 +108,8 @@ The clipboard is shared even by a hidden desktop and a separate window station.
 With this variable, `cargo test -p medalcraft-runtime --features windows-native --test duplication -- --ignored --nocapture` checks the real screens. The picture stays in memory.
 AV1 on the graphics card is checked by `cargo test -p medalcraft-capture --test av1 -- --ignored --nocapture`: a few seconds of a test picture, without windows, sound or the screen. Run it when nobody is playing.
 
+The camera is tested only with a pattern (`Camera::PATTERN`), never with a real one; settings with the test picture as the source use it too.
+
 The second picture from real monitors is checked with two windows with a clock: `cargo build -p medalcraft-platform --example trial_clock`. The stripes in the window are milliseconds written as bits,
 so the offset between the files can be calculated from the frames without looking at the screen.
 `python scripts/trial-second-screen.py --yes` does this in about 7 minutes. It shows two small windows with stripes and records both monitors, so run it only with the consent of the person at the computer and never while they are playing.

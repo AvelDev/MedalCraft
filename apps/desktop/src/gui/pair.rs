@@ -75,6 +75,7 @@ pub fn layout(action: &str) -> Option<Layout> {
         "film-corner" => Layout::Corner,
         "film-side" => Layout::SideBySide,
         "film-stacked" => Layout::Stacked,
+        "film-tall" => Layout::Tall,
         _ => return None,
     })
 }
@@ -417,7 +418,7 @@ mod tests {
     #[test]
     fn every_layout_has_its_action() {
         for all in Layout::ALL {
-            let found = ["film-corner", "film-side", "film-stacked"].map(layout);
+            let found = ["film-corner", "film-side", "film-stacked", "film-tall"].map(layout);
             assert!(found.contains(&Some(all)));
         }
         assert_eq!(layout("copy-both"), None);

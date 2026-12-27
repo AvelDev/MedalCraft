@@ -4,6 +4,7 @@ import { Icons } from "icons.slint";
 import { Form, MonitorItem } from "state.slint";
 import { Txt, Icon, Press, Btn, Seg, Select, Row, Head, Note } from "widgets.slint";
 import { Amount, ProgramPicker } from "rows.slint";
+import { FilmCard, FriendsRow } from "layers.slint";
 
 component MonitorTile inherits Press {
     in property <MonitorItem> item;
@@ -99,6 +100,7 @@ export component SecondSection inherits VerticalLayout {
                 }
             }
         }
+        FriendsRow { }
         Row {
             title: @tr("What to record");
             text: Form.second-source == 0 ? @tr("Only the game is recorded.") : Form.second-source == 2 ? @tr("Only the window of this program. When it is closed or minimized, nothing else is recorded in its place.") : @tr("Everything visible there is recorded, also private messages and notifications.");
@@ -162,6 +164,7 @@ export component SecondSection inherits VerticalLayout {
                     picked => { Form.changed(); }
                 }
             }
+            FilmCard { }
             Head { text: @tr("Quality of the second screen"); }
             Row {
                 title: @tr("Resolution");

@@ -214,7 +214,10 @@ impl Default for CameraSettings {
             width: 1280,
             height: 720,
             bitrate: 3_000_000,
+            // The lower right corner
             place: Place {
+                x: 871,
+                y: 857,
                 aspect: 1778,
                 round: 20,
                 mirror: true,

@@ -838,6 +838,15 @@ impl DetectionSettings {
     }
 }
 
+/// Programs with the window of a conversation on Discord, the usual ones first.
+pub const DISCORD: [&str; 5] = [
+    "Discord.exe",
+    "DiscordPTB.exe",
+    "DiscordCanary.exe",
+    "Vesktop.exe",
+    "DiscordDevelopment.exe",
+];
+
 /// Name of a program for comparisons: "Discord.exe" and "discord" are the same.
 pub fn plain_name(file: &str) -> String {
     let name = file.trim().to_lowercase();

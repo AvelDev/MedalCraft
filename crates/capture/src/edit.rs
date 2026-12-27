@@ -31,7 +31,7 @@ use std::{
 };
 use tokio_util::sync::CancellationToken;
 
-mod compose;
+pub mod compose;
 pub mod fit;
 mod gif;
 mod layers;

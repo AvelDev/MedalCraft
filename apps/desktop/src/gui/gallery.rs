@@ -781,6 +781,7 @@ impl Gallery<'_> {
 
     pub fn draw(&self) {
         self.shell();
+        super::layers::tests::fill(&self.o.ui);
         self.library();
         self.player();
         self.editor();

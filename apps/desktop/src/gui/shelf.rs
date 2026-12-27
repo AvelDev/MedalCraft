@@ -5,6 +5,12 @@ use medalcraft_core::library::{ClipKind, ClipRecord, SCREEN};
 use std::collections::HashMap;
 
 /// Label of clips recorded without a detected game.
+/// The user changed something in it, apart from what it was recorded with.
+pub fn is_edited(c: &ClipRecord) -> bool {
+    let edit = c.edit.as_ref();
+    edit.is_some_and(|e| !e.has_only_layers(c.duration_ms))
+}
+
 pub fn no_game() -> &'static str {
     tr!("Desktop")
 }
@@ -126,7 +132,7 @@ pub fn select(
                 || match q.status.as_deref() {
                     Some("disk") => c.files().all(|f| f.remote_id.is_none()),
                     Some("cloud") => c.files().any(|f| f.remote_id.is_some()),
-                    Some("edited") => c.files().any(|f| f.edit.is_some()),
+                    Some("edited") => c.files().any(is_edited),
                     _ => true,
                 }
         })
