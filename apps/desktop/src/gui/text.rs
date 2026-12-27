@@ -423,6 +423,12 @@ pub fn hotkey_problems(s: &EngineStatus) -> Vec<String> {
                 why = e
             )
         }
+        Some(HotkeyAction::ToggleLive) => {
+            tr!(
+                "The shortcut for the live stream does not work: {why}",
+                why = e
+            )
+        }
         Some(HotkeyAction::Overlay) => {
             tr!(
                 "The shortcut for the quick settings over the game does not work: {why}",

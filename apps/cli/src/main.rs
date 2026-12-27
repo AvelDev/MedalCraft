@@ -4,6 +4,7 @@ use medalcraft_core::{
     Error, Result,
     config::{EncoderChoice, Region, Settings, TargetMode, Trigger},
     library::{ClipKind, ClipLibrary},
+    live::{LiveEnd, LiveLink, LiveService},
     memory::FAR,
 };
 use medalcraft_runtime::engine::{
@@ -28,7 +29,11 @@ COMMANDS:
                         rec = start or finish a long recording, start/stop, status, q = quit;
                         screen 0 = record only monitor 0, screen 0 100,100,1280,720 = a part of it
                         (x,y,width,height), rec finishes it;
+                        live = start or end the live stream to the services of [live] in the settings;
                         cloud: login, logout, upload (sends the newest clip)
+    live key <SERVICE>  Read a stream key from the standard input and keep it in the keyring of
+                        the system; an empty line removes it. Services: twitch, youtube, kick,
+                        server
     probe               Check FFmpeg, hardware encoders, monitors and audio
     clips               List the saved clips
     displays            List the monitors
@@ -201,6 +206,33 @@ fn print_status(handle: &EngineHandle) {
             &s.pipeline
         }
     );
+    if let Some(live) = &s.live {
+        println!(
+            "live: {} s | {} kbit/s | dropped frames: {}{}",
+            live.seconds,
+            live.kbps(),
+            live.all_dropped(),
+            if live.waiting {
+                " | waiting for a picture"
+            } else {
+                ""
+            }
+        );
+        for l in &live.links {
+            let state = match l.link {
+                LiveLink::Ready => "ready".into(),
+                LiveLink::Connecting => "connecting".into(),
+                LiveLink::Live => "live".into(),
+                LiveLink::Waiting(n) => format!("next try in {n} s"),
+            };
+            let problem = l.problem.as_deref().map(|p| format!(", {p}"));
+            println!(
+                "  {}: {state}{}",
+                l.service.name(),
+                problem.unwrap_or_default()
+            );
+        }
+    }
     if s.cloud.available {
         println!(
             "cloud: {} | {}",
@@ -304,6 +336,21 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                     );
                 }
                 EngineEvent::RecordingFailed(m) => eprintln!("✖ long recording: {m}"),
+                EngineEvent::LiveStarted => println!("◉ live: started"),
+                EngineEvent::LiveStopped(LiveEnd::User) => println!("◉ live: ended"),
+                EngineEvent::LiveStopped(LiveEnd::NoPicture) => {
+                    println!("◉ live: ended, there was no picture for 10 minutes");
+                }
+                EngineEvent::LiveFailed(m) => eprintln!("✖ no live stream: {m}"),
+                EngineEvent::LiveLost(to, m) => {
+                    eprintln!("⚠ {} does not get the stream: {m}", to.name());
+                }
+                EngineEvent::LiveBack(to) => println!("✔ {} gets the stream again", to.name()),
+                EngineEvent::LiveAsked => {
+                    println!(
+                        "? type 'live' to go live; the hotkey works after live.confirmed = true"
+                    );
+                }
                 EngineEvent::Warning(m) => eprintln!("⚠ {m}"),
                 // Answers to library commands that the CLI does not send.
                 EngineEvent::ScreenSeen(_)
@@ -383,6 +430,11 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                             })
                             .await?;
                     }
+                    "live" => {
+                        let on = handle.status().live.is_some();
+                        let command = if on { Command::StopLive } else { Command::StartLive };
+                        handle.send(command).await?;
+                    }
                     s if s == "screen" || s.starts_with("screen ") => match screen(&s[6..]) {
                         Some(command) => handle.send(command).await?,
                         None => eprintln!("give the number of a monitor and optionally a part of it, for example screen 0 100,100,1280,720"),
@@ -400,7 +452,7 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                     }
                     "q" | "quit" | "exit" => break,
                     "" => {}
-                    other => println!("unknown command '{other}' (s, shot, rec, screen, start, stop, status, login, logout, upload, q)"),
+                    other => println!("unknown command '{other}' (s, shot, rec, live, screen, start, stop, status, login, logout, upload, q)"),
                 }
             }
         }
@@ -455,6 +507,28 @@ fn probe(settings: &Settings) {
     for (id, name) in &r.microphones {
         println!("Microphone: {name}  [{id}]");
     }
+}
+
+/// The key comes from the standard input, because arguments can be read by other programs.
+fn live_key(config: &Path, service: &str) -> Result<()> {
+    let service = LiveService::from_id(service)
+        .ok_or_else(|| Error::config("the service has to be twitch, youtube, kick or server"))?;
+    eprintln!(
+        "Stream key for {} (it will be visible here):",
+        service.name()
+    );
+    let mut key = String::new();
+    std::io::stdin().lock().read_line(&mut key)?;
+    medalcraft_runtime::live::StreamKeys::new(config).set(service, &key)?;
+    println!(
+        "{}",
+        if key.trim().is_empty() {
+            "Removed."
+        } else {
+            "Saved."
+        }
+    );
+    Ok(())
 }
 
 async fn list_clips(settings: &Settings) -> Result<()> {
@@ -535,6 +609,7 @@ fn real_main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         .build()?;
     match command.as_slice() {
         [] | ["run"] => Ok(runtime.block_on(run(settings, &path))?),
+        ["live", "key", service] => Ok(live_key(&path, service)?),
         ["probe"] => {
             probe(&settings);
             Ok(())

@@ -10,13 +10,14 @@ use medalcraft_engine::EngineStatus;
 use slint::{ComponentHandle, Model, ModelRc, SharedString};
 
 /// Names of the actions in the window.
-const NAMES: [(HotkeyAction, &str); 7] = [
+const NAMES: [(HotkeyAction, &str); 8] = [
     (HotkeyAction::SaveClip, "clip"),
     (HotkeyAction::ToggleRecording, "recording"),
     (HotkeyAction::AddMark, "mark"),
     (HotkeyAction::TakeScreenshot, "screenshot"),
     (HotkeyAction::SaveGame, "game"),
     (HotkeyAction::SaveSecond, "second"),
+    (HotkeyAction::ToggleLive, "live"),
     (HotkeyAction::Overlay, "overlay"),
 ];
 
@@ -198,7 +199,7 @@ mod tests {
         let rows: Vec<HotkeyRow> = of.hotkeys.iter().map(row).collect();
         let back: Vec<Edited> = rows.iter().filter_map(edited).collect();
         assert_eq!(back, of.hotkeys);
-        assert_eq!(HotkeyAction::ALL.map(name).map(str::is_empty), [false; 7]);
+        assert_eq!(HotkeyAction::ALL.map(name).map(str::is_empty), [false; 8]);
     }
 
     #[test]

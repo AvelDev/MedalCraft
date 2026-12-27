@@ -1,0 +1,362 @@
+// The live stream: its card in the settings, and what the menu of the recorder shows of it.
+import { T } from "theme.slint";
+import { Icons } from "icons.slint";
+import { App, Form } from "state.slint";
+import { Txt, Icon, Press, Btn, Select, Switch, Field, Note, Seg } from "widgets.slint";
+
+export struct LiveRow {
+    id: string,
+    name: string,
+    on: bool,
+    // The address wants a key at all.
+    keyed: bool,
+    // "" = not known yet | none | saved
+    key: string,
+    // Empty = the usual one
+    server: string,
+    usual: string,
+    error: string,
+}
+
+export struct LiveSound {
+    id: string,
+    name: string,
+    on: bool,
+}
+
+export struct LiveState {
+    name: string,
+    text: string,
+    // ok | busy | bad
+    kind: string,
+}
+
+export global Live {
+    // This system can do it.
+    in property <bool> available: true;
+    in property <[LiveRow]> rows;
+    in property <[LiveSound]> sounds;
+    // Why some sound has no switch of its own
+    in property <string> sounds-note;
+    in property <[string]> sizes;
+    in-out property <int> size;
+    in property <[string]> rates;
+    in-out property <int> rate;
+    in property <[string]> bitrates;
+    in-out property <int> bitrate;
+    // More than one of the services takes
+    in property <string> bitrate-note;
+    // Some destination is chosen.
+    in property <bool> ready;
+    // Row whose saved key is being replaced; -1 = none
+    in-out property <int> replacing: -1;
+    // The settings scroll to the card.
+    in-out property <bool> seek;
+
+    // Now
+    in property <bool> on;
+    // Somebody gets the picture.
+    in property <bool> on-air;
+    in property <string> time;
+    in property <string> text;
+    in property <[LiveState]> links;
+
+    callback toggle();
+    callback turn(string, bool);
+    // The key is not kept here.
+    callback set-key(string, string);
+    callback set-server(string, string);
+    callback turn-sound(string, bool);
+    callback pick();
+}
+
+component Line inherits Rectangle {
+    height: 1px;
+    background: T.line;
+}
+
+component Part inherits HorizontalLayout {
+    in property <string> title;
+    in property <string> text;
+    in property <color> tone: T.tx2;
+    spacing: 24px;
+    VerticalLayout {
+        horizontal-stretch: 1;
+        alignment: center;
+        spacing: 3px;
+        Txt {
+            text: root.title;
+            font-weight: 600;
+        }
+        if root.text != "": Note {
+            text: root.text;
+            color: root.tone;
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        @children
+    }
+}
+
+component Destination inherits VerticalLayout {
+    in property <LiveRow> it;
+    in property <int> place;
+    // What is being typed, for the button next to the field
+    property <string> entered;
+    property <bool> asks: root.it.key == "none" || Live.replacing == root.place;
+    spacing: 10px;
+    Part {
+        title: root.it.name;
+        text: root.it.error != "" ? root.it.error : !root.it.on || !root.it.keyed ? "" : root.it.key == "saved" ? @tr("The stream key is saved in the keyring of the system.") : root.it.key == "none" ? @tr("Paste the stream key from the page of the service.") : "";
+        tone: root.it.error != "" ? T.bad : T.tx2;
+        Switch {
+            label: root.it.name;
+            on: root.it.on;
+            toggled => { Live.turn(root.it.id, !root.it.on); }
+        }
+    }
+    if root.it.on && root.it.keyed && root.it.key != "": HorizontalLayout {
+        spacing: 8px;
+        if root.asks: HorizontalLayout {
+            horizontal-stretch: 1;
+            spacing: 8px;
+        key := Field {
+            horizontal-stretch: 1;
+            masked: true;
+            label: @tr("Stream key") + ", " + root.it.name;
+            placeholder: @tr("Stream key");
+            accepted(text) => {
+                Live.set-key(root.it.id, text);
+                self.text = "";
+                root.entered = "";
+            }
+            escaped => {
+                self.text = "";
+                root.entered = "";
+                Live.replacing = -1;
+                App.release-focus();
+            }
+            edited(text) => { root.entered = text; }
+        }
+        Btn {
+            text: @tr("Save");
+            label: @tr("Save the stream key") + ", " + root.it.name;
+            enabled: root.entered != "";
+            clicked => {
+                Live.set-key(root.it.id, root.entered);
+                key.text = "";
+                root.entered = "";
+            }
+        }
+        }
+        if !root.asks: Btn {
+            small: true;
+            text: @tr("Change the key");
+            label: self.text + ", " + root.it.name;
+            clicked => { Live.replacing = root.place; }
+        }
+        if !root.asks: Btn {
+            small: true;
+            text: @tr("Remove the key");
+            label: self.text + ", " + root.it.name;
+            clicked => { Live.set-key(root.it.id, ""); }
+        }
+        if !root.asks: Rectangle { horizontal-stretch: 1; }
+    }
+    if root.it.on: HorizontalLayout {
+        spacing: 12px;
+        Txt {
+            text: @tr("Server");
+            color: T.tx2;
+            font-size: 13 * T.pt;
+        }
+        address := Field {
+            horizontal-stretch: 1;
+            label: @tr("Server") + ", " + root.it.name;
+            placeholder: root.it.usual;
+            text: root.it.server;
+            accepted(text) => { Live.set-server(root.it.id, text); }
+            escaped => {
+                self.text = root.it.server;
+                App.release-focus();
+            }
+            changed focused => {
+                if (!self.focused && self.text != root.it.server) {
+                    Live.set-server(root.it.id, self.text);
+                }
+            }
+        }
+    }
+}
+
+export component LiveCard inherits VerticalLayout {
+    padding-top: 24px;
+    Rectangle {
+        background: T.card;
+        border-radius: T.r2;
+        border-width: 1px;
+        border-color: T.line;
+        VerticalLayout {
+            padding: 20px;
+            padding-top: 16px;
+            spacing: 16px;
+            Txt {
+                text: @tr("Live streaming");
+                font-size: 16 * T.pt;
+                font-weight: 600;
+            }
+            Note { text: @tr("The recorded picture, sent live. Nothing is sent until you choose “Go live” in the recording menu."); }
+            for row[i] in Live.rows: VerticalLayout {
+                spacing: 16px;
+                Line { }
+                Destination {
+                    it: row;
+                    place: i;
+                }
+            }
+            Line { }
+            Part {
+                title: @tr("Resolution");
+                text: @tr("When the stream differs from the recording, also in bitrate, its picture is encoded a second time.");
+                Select {
+                    title: @tr("Resolution") + ", " + @tr("Live streaming");
+                    model: Live.sizes;
+                    index <=> Live.size;
+                    picked => { Live.pick(); }
+                }
+            }
+            Part {
+                title: @tr("Frames per second");
+                Seg {
+                    title: @tr("Frames per second") + ", " + @tr("Live streaming");
+                    model: Live.rates;
+                    index <=> Live.rate;
+                    picked => { Live.pick(); }
+                }
+            }
+            Part {
+                title: @tr("Bitrate");
+                text: Live.bitrate-note != "" ? Live.bitrate-note : @tr("Your internet connection has to send this much to every service.");
+                tone: Live.bitrate-note != "" ? T.warn : T.tx2;
+                Select {
+                    title: @tr("Bitrate") + ", " + @tr("Live streaming");
+                    model: Live.bitrates;
+                    index <=> Live.bitrate;
+                    picked => { Live.pick(); }
+                }
+            }
+            Line { }
+            Part {
+                title: @tr("Sound of the stream");
+                text: Live.sounds-note != "" ? Live.sounds-note : @tr("The clips keep all of their sound. This can be changed during a stream.");
+            }
+            for sound in Live.sounds: HorizontalLayout {
+                height: 32 * T.u;
+                Txt {
+                    horizontal-stretch: 1;
+                    text: sound.name;
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Switch {
+                        label: @tr("Sound of the stream") + ", " + sound.name;
+                        on: sound.on;
+                        toggled => { Live.turn-sound(sound.id, !sound.on); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Inside the menu of the recorder.
+export component LiveMenu inherits VerticalLayout {
+    callback done();
+    spacing: 8px;
+    if Live.on: HorizontalLayout {
+        spacing: 9px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 9px;
+                height: 9px;
+                border-radius: 4.5px;
+                background: Live.on-air ? T.rec : T.warn;
+            }
+        }
+        Txt {
+            horizontal-stretch: 1;
+            text: @tr("Live") + ", " + Live.time;
+            font-weight: 600;
+        }
+    }
+    if Live.on: Txt {
+        text: Live.text;
+        font-size: 13 * T.pt;
+        color: T.tx2;
+        wrap: word-wrap;
+    }
+    if Live.on: VerticalLayout {
+        spacing: 4px;
+        for link in Live.links: HorizontalLayout {
+            spacing: 12px;
+            VerticalLayout {
+                alignment: start;
+                Txt {
+                    text: link.name;
+                    font-size: 13 * T.pt;
+                }
+            }
+            Txt {
+                horizontal-stretch: 1;
+                horizontal-alignment: right;
+                text: link.text;
+                font-size: 13 * T.pt;
+                color: link.kind == "ok" ? T.ok : link.kind == "bad" ? T.bad : T.tx2;
+                wrap: word-wrap;
+            }
+        }
+    }
+    Btn {
+        text: Live.on ? @tr("End stream") : Live.ready ? @tr("Go live") : @tr("Set up a live stream");
+        icon: Live.on ? Icons.square-fill : Icons.megaphone;
+        kind: Live.on ? "danger" : "plain";
+        enabled: App.engine-ready;
+        clicked => {
+            Live.toggle();
+            root.done();
+        }
+    }
+}
+
+// In the top bar while a stream is on: nobody may forget about it.
+export component LiveSign inherits Press {
+    in property <bool> cramped;
+    horizontal-stretch: 0;
+    label: @tr("Live") + ", " + Live.time + ". " + Live.text;
+    tip: Live.text;
+    Rectangle {
+        border-radius: T.r;
+        background: Live.on-air ? T.rec : root.hover ? T.up2 : T.up;
+        border-width: 1px;
+        border-color: Live.on-air ? T.rec : T.warn;
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 8px;
+        if !root.cramped: Txt {
+            text: @tr("Live");
+            font-weight: 700;
+            color: Live.on-air ? white : T.tx;
+            min-width: self.preferred-width;
+        }
+        Txt {
+            text: Live.time;
+            font-weight: 600;
+            color: Live.on-air ? white : T.tx;
+            min-width: self.preferred-width;
+        }
+    }
+}

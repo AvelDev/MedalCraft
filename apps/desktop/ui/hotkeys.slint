@@ -3,6 +3,7 @@ import { T, HotkeyTones } from "theme.slint";
 import { Icons } from "icons.slint";
 import { Form, HotkeyRow } from "state.slint";
 import { Txt, Icon, Press, Btn, IconBtn, Dropdown, Menu, MenuItem, MenuKeys, Row } from "widgets.slint";
+import { Live } from "live.slint";
 import { LengthDrop } from "length.slint";
 
 global Actions {
@@ -13,6 +14,7 @@ global Actions {
             : action == "screenshot" ? @tr("Screenshot")
             : action == "game" ? @tr("Save only the game")
             : action == "second" ? @tr("Save only the second screen")
+            : action == "live" ? @tr("Live stream")
             : @tr("Quick settings over the game")
     }
     public pure function text(action: string) -> string {
@@ -22,6 +24,7 @@ global Actions {
             : action == "screenshot" ? @tr("Saves a picture of the game.")
             : action == "game" ? @tr("Leaves out the second screen.")
             : action == "second" ? @tr("Leaves out the game.")
+            : action == "live" ? @tr("Starts and ends the live stream.")
             : @tr("Opens and closes them during a game.")
     }
     public pure function icon(action: string) -> image {
@@ -31,6 +34,7 @@ global Actions {
             : action == "screenshot" ? Icons.camera
             : action == "game" ? Icons.gamepad-2
             : action == "second" ? Icons.monitor
+            : action == "live" ? Icons.megaphone
             : Icons.sliders-horizontal
     }
     public pure function tone(action: string) -> color {
@@ -395,8 +399,8 @@ component AddButton inherits Press {
                 width: parent.width - 14px;
                 height: parent.height - 14px;
                 property <[string]> actions: Form.second-used
-                    ? ["clip", "recording", "mark", "screenshot", "game", "second", "overlay"]
-                    : ["clip", "recording", "mark", "screenshot", "overlay"];
+                    ? (Live.available ? ["clip", "recording", "mark", "screenshot", "game", "second", "live", "overlay"] : ["clip", "recording", "mark", "screenshot", "game", "second", "overlay"])
+                    : (Live.available ? ["clip", "recording", "mark", "screenshot", "live", "overlay"] : ["clip", "recording", "mark", "screenshot", "overlay"]);
                 count: self.actions.length;
                 first: root.by-key ? 0 : -1;
                 list := VerticalLayout {
@@ -492,7 +496,7 @@ export component HotkeySection inherits VerticalLayout {
                 for row[i] in Form.hotkeys: VerticalLayout {
                     property <bool> main: row.action == "clip" || row.action == "recording" || row.action == "mark" || row.action == "screenshot";
                     // Where the desktop has the keys, it offers every action that makes sense.
-                    property <bool> offered: Form.keys-by != "application" && (row.action == "overlay" || Form.second-used);
+                    property <bool> offered: Form.keys-by != "application" && (row.action == "overlay" || (row.action == "live" && Live.available) || Form.second-used);
                     if row.added ? Form.keys-by != "nobody" : self.main || row.keys != "" || self.offered: Line {
                         at: i;
                         it: row;

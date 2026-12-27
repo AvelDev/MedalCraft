@@ -1,9 +1,10 @@
 //! What the message above the game says, and when.
-use super::{Gui, lang::tr, shelf, text};
+use super::{Gui, lang::tr, live, shelf, text};
 use medalcraft_core::{
     config::{Settings, TargetMode, Trigger},
     hotkey::HotkeyAction,
     library::{ClipRecord, SCREEN},
+    live::LiveEnd,
 };
 use medalcraft_engine::{EngineEvent, EngineStatus, Shows, StopReason};
 use medalcraft_platform::overlay::{Message, Overlay, SUPPORTED, Tone};
@@ -162,6 +163,35 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
             tr!("Start a long recording first"),
         ),
         E::RecordingFailed(_) => bad(tr!("Long recording does not work")),
+        E::LiveAsked => say(
+            Tone::Bad,
+            tr!("The stream has not started"),
+            tr!("Confirm it in MedalCraft the first time"),
+        ),
+        E::LiveStarted => say(
+            Tone::Recording,
+            tr!("You are live"),
+            &live::places(now.settings),
+        ),
+        E::LiveStopped(LiveEnd::User) => say(Tone::Good, tr!("The stream has ended"), ""),
+        E::LiveStopped(LiveEnd::NoPicture) => bad(tr!("The stream has ended")),
+        E::LiveFailed(_) => bad(tr!("The stream has not started")),
+        E::LiveLost(service, why) => say(
+            Tone::Bad,
+            &tr!(
+                "{service} does not get the stream",
+                service = live::name(*service)
+            ),
+            &live::why(why),
+        ),
+        E::LiveBack(service) => say(
+            Tone::Good,
+            &tr!(
+                "{service} gets the stream again",
+                service = live::name(*service)
+            ),
+            "",
+        ),
         E::ScreenshotSaved(c) => Message {
             picture: c.thumbnail.clone(),
             ..say(Tone::Good, tr!("Screenshot saved"), game(c))

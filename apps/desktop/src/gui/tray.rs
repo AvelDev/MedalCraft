@@ -25,6 +25,10 @@ fn describe(s: &EngineStatus) -> (&'static str, String) {
     if s.recording.is_some() && !alone {
         text = tr!("{state}, long recording in progress", state = text);
     }
+    if let Some(live) = &s.live {
+        let time = text::minutes(live.seconds);
+        text = format!("{}, {time}. {text}", tr!("Live"));
+    }
     if let (Some(problem), "idle") = (text::hotkey_problem(s), kind) {
         return tip("error", &problem);
     }
@@ -242,6 +246,13 @@ impl Gui {
     }
 
     pub(super) fn quit(&mut self) {
+        if self.asks_about_live() {
+            return;
+        }
+        self.quit_now();
+    }
+
+    pub(super) fn quit_now(&mut self) {
         let _ = self.ui.hide();
         let _ = slint::quit_event_loop();
     }

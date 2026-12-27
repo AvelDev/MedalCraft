@@ -97,13 +97,14 @@ const SAVED_SCREENS: [SaveScreens; 3] = [SaveScreens::Both, SaveScreens::Game, S
 pub const LIMITS: [u32; 8] = [0, 10, 20, 50, 100, 200, 500, 1000];
 pub const TRASH_DAYS: [u32; 5] = [1, 7, 14, 30, 90];
 /// In the order of the rows in the window.
-const HOTKEYS: [HotkeyAction; 7] = [
+const HOTKEYS: [HotkeyAction; 8] = [
     HotkeyAction::SaveClip,
     HotkeyAction::ToggleRecording,
     HotkeyAction::AddMark,
     HotkeyAction::TakeScreenshot,
     HotkeyAction::SaveGame,
     HotkeyAction::SaveSecond,
+    HotkeyAction::ToggleLive,
     HotkeyAction::Overlay,
 ];
 
@@ -233,6 +234,7 @@ fn take_hotkeys(s: &mut Settings, rows: &[Hotkey]) {
             HotkeyAction::AddMark => &mut h.mark,
             HotkeyAction::SaveGame => &mut h.game_only,
             HotkeyAction::SaveSecond => &mut h.second_only,
+            HotkeyAction::ToggleLive => &mut h.live,
             HotkeyAction::Overlay => &mut h.overlay,
         };
         keys.clone_from(&entry.keys);

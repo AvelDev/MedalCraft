@@ -21,6 +21,7 @@ mod lanes;
 mod lang;
 mod length;
 mod limiter;
+mod live;
 mod look;
 mod marks;
 mod news;
@@ -339,6 +340,7 @@ struct Gui {
     screen: screen::Screen,
     looks: look::Looks,
     listening: voice::Listening,
+    airing: live::Airing,
     season: season::Season,
     reading: news::Reading,
 
@@ -769,6 +771,7 @@ impl Gui {
         self.follow_keys(&s);
         self.follow_marks(&s);
         self.show_second_status(&s);
+        live::show_status(&self.ui, s.live.as_ref());
 
         let old = std::mem::replace(&mut self.status, s);
         self.follow_season();
@@ -1675,6 +1678,12 @@ impl Gui {
                 self.notice("ok", &text, "");
             }
             EngineEvent::Warning(m) => self.problem(&text::translate(&m)),
+            EngineEvent::LiveAsked
+            | EngineEvent::LiveStarted
+            | EngineEvent::LiveStopped(_)
+            | EngineEvent::LiveFailed(_)
+            | EngineEvent::LiveLost(..)
+            | EngineEvent::LiveBack(_) => self.live_event(event),
             EngineEvent::VoiceReady
             | EngineEvent::VoiceLevel(_)
             | EngineEvent::VoiceHeard(_)
@@ -2102,6 +2111,8 @@ impl Gui {
                 }
             }
             "fit" => self.accept_size(),
+            "go-live" => self.go_live(),
+            "quit-live" => self.quit_now(),
             "overwrite" => {
                 if app.get_dialog_mute() {
                     self.save_ui(|ui| ui.confirm_overwrite = false);
@@ -2561,6 +2572,7 @@ fn connect(ui: &MainWindow) {
     screen::connect(ui);
     settings::connect(ui);
     voice::connect(ui);
+    live::connect(ui);
     look::connect(ui);
     account::connect(ui);
     friends::connect(ui);
@@ -2781,6 +2793,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         screen: screen::Screen::default(),
         looks: look::Looks::default(),
         listening: voice::Listening::default(),
+        airing: live::Airing::default(),
         season: season::Season::default(),
         reading,
         status: EngineStatus {

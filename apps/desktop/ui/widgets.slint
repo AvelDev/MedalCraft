@@ -707,6 +707,8 @@ export component Field inherits Rectangle {
     in property <string> label: placeholder;
     in property <image> icon;
     in property <bool> clearable;
+    // For a secret
+    in property <bool> masked;
     in-out property <string> text <=> input.text;
     out property <bool> focused: input.has-focus;
     callback edited(string);
@@ -754,6 +756,7 @@ export component Field inherits Rectangle {
                 selection-background-color: T.pri;
                 selection-foreground-color: T.on-pri;
                 accessible-label: root.label;
+                input-type: root.masked ? InputType.password : InputType.text;
                 edited => {
                     root.edited(self.text);
                 }

@@ -74,7 +74,7 @@ What cannot be known because of this:
 
 ## Flatpak package permissions
 
-The package **has no network access**: packages are made without the community and Google Drive.
+The package **has no network access**: packages are made without the community and Google Drive, and live streaming is hidden.
 
 | Permission | What for | Without it |
 | --- | --- | --- |

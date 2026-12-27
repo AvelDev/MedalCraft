@@ -22,11 +22,12 @@ import { Fit, SizeChoice, RememberSize } from "fit.slint";
 import { NewsView } from "news.slint";
 import { Marks, AddMark } from "marks.slint";
 import { Voice } from "voice.slint";
+import { Live, LiveMenu, LiveSign } from "live.slint";
 import { Gif, GifChoice } from "gif.slint";
 import { RegionPicker } from "second.slint";
 import { Look } from "look.slint";
 import { Season, Motes, Lamps, Emblem } from "season.slint";
-export { T, Voice, Look, Season, RegionPicker, BrokenSettings, Welcome, App, Lib, Player, Edit, Mix, Form, Demo, Account, Friends, Report, Icons, Tray, Fit, Marks, Gif, Games, News, Quick, QuickPanel }
+export { T, Voice, Live, Look, Season, RegionPicker, BrokenSettings, Welcome, App, Lib, Player, Edit, Mix, Form, Demo, Account, Friends, Report, Icons, Tray, Fit, Marks, Gif, Games, News, Quick, QuickPanel }
 
 component RailItem inherits Press {
     in property <image> icon;
@@ -272,6 +273,16 @@ component RecorderMenu inherits PopupWindow {
                     App.take-screenshot();
                     root.close();
                 }
+            }
+            if Live.available: Rectangle {
+                height: 17px;
+                Rectangle {
+                    height: 1px;
+                    background: T.line;
+                }
+            }
+            if Live.available: LiveMenu {
+                done => { root.close(); }
             }
         }
     }
@@ -558,6 +569,10 @@ component TopBar inherits Rectangle {
             }
         }
         if App.recording: AddMark { }
+        if Live.on: LiveSign {
+            cramped: root.cramped || root.width < 1000 * T.pt;
+            clicked => { recorder.show(); }
+        }
         Rectangle { horizontal-stretch: 1; }
         search := Field {
             // With a large text it gives way too, so the bell stays in the window.
@@ -613,7 +628,9 @@ component Dialog inherits PopupWindow {
     close-policy: no-auto-close;
     width: 420 * T.pt;
     height: box.preferred-height;
-    property <bool> asks: App.dialog == "purge" || App.dialog == "empty-trash" || App.dialog == "delete-album" || App.dialog == "cleanup" || App.dialog == "delete-account" || App.dialog == "remove-friend" || App.dialog == "block" || App.dialog == "delete-skin";
+    property <bool> asks: App.dialog == "purge" || App.dialog == "empty-trash" || App.dialog == "delete-album" || App.dialog == "cleanup" || App.dialog == "delete-account" || App.dialog == "remove-friend" || App.dialog == "block" || App.dialog == "delete-skin" || root.live;
+    // Everybody will see it, or it ends with the program.
+    property <bool> live: App.dialog == "go-live" || App.dialog == "quit-live";
     property <bool> explains: App.dialog == "tray";
     property <bool> overwrites: App.dialog == "overwrite";
     property <bool> sounds: App.dialog == "copy-sound";
@@ -678,7 +695,7 @@ component Dialog inherits PopupWindow {
             padding: 22px;
             spacing: 14px;
             heading := Txt {
-                text: root.sounds ? @tr("New clip") : root.fits ? @tr("Copy with a size limit") : root.gif ? @tr("Copy as a GIF") : App.dialog == "rename" || App.dialog == "rename-skin" ? @tr("Rename") : App.dialog == "delete-skin" ? @tr("Delete the skin?") : App.dialog == "albums" ? @tr("Add to an album") : App.dialog == "new-album" ? @tr("New album") : App.dialog == "delete-album" ? @tr("Delete the album?") : App.dialog == "delete-account" ? @tr("Delete the account?") : App.dialog == "remove-friend" ? @tr("Remove from friends?") : App.dialog == "block" ? @tr("Block this person?") : App.dialog == "purge" ? @tr("Delete permanently?") : App.dialog == "cleanup" ? @tr("Turn on the clean-up?") : root.overwrites ? @tr("Overwrite the original?") : root.explains ? @tr("MedalCraft keeps running") : @tr("Empty the trash?");
+                text: App.dialog == "go-live" ? @tr("Go live?") : App.dialog == "quit-live" ? @tr("You are live") : root.sounds ? @tr("New clip") : root.fits ? @tr("Copy with a size limit") : root.gif ? @tr("Copy as a GIF") : App.dialog == "rename" || App.dialog == "rename-skin" ? @tr("Rename") : App.dialog == "delete-skin" ? @tr("Delete the skin?") : App.dialog == "albums" ? @tr("Add to an album") : App.dialog == "new-album" ? @tr("New album") : App.dialog == "delete-album" ? @tr("Delete the album?") : App.dialog == "delete-account" ? @tr("Delete the account?") : App.dialog == "remove-friend" ? @tr("Remove from friends?") : App.dialog == "block" ? @tr("Block this person?") : App.dialog == "purge" ? @tr("Delete permanently?") : App.dialog == "cleanup" ? @tr("Turn on the clean-up?") : root.overwrites ? @tr("Overwrite the original?") : root.explains ? @tr("MedalCraft keeps running") : @tr("Empty the trash?");
                 font-size: 18 * T.pt;
                 font-weight: 600;
             }
@@ -812,7 +829,7 @@ component Dialog inherits PopupWindow {
                 Btn {
                     kind: root.asks ? "danger" : "pri";
                     enabled: root.problem == "";
-                    text: root.explains ? @tr("Hide the window") : root.overwrites ? @tr("Overwrite") : App.dialog == "albums" ? @tr("Done") : App.dialog == "new-album" ? @tr("Create") : App.dialog == "cleanup" ? @tr("Save and clean up") : App.dialog == "block" ? @tr("Block") : root.fits || root.gif ? @tr("Copy") : App.dialog == "remove-friend" ? @tr("Remove") : root.asks ? @tr("Delete") : @tr("Save");
+                    text: root.explains ? @tr("Hide the window") : root.overwrites ? @tr("Overwrite") : App.dialog == "albums" ? @tr("Done") : App.dialog == "new-album" ? @tr("Create") : App.dialog == "cleanup" ? @tr("Save and clean up") : App.dialog == "block" ? @tr("Block") : root.fits || root.gif ? @tr("Copy") : App.dialog == "remove-friend" ? @tr("Remove") : App.dialog == "go-live" ? @tr("Go live") : App.dialog == "quit-live" ? @tr("End stream and quit") : root.asks ? @tr("Delete") : @tr("Save");
                     clicked => { App.dialog-accept(); }
                 }
             }

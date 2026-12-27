@@ -30,6 +30,10 @@ Install a newer version over the current one. Your settings and clips stay.
 4. The clip is in the Library. You can watch it, trim it, copy it and paste it in a chat (Ctrl+V).
 
 Shift+F8 starts and stops a long recording, Ctrl+F8 takes a screenshot. When you close the window, it hides next to the clock and keeps recording.
+
+To stream live, open Settings → Recording → Live streaming, turn on a service and paste its stream key. Then choose “Go live” in the recording menu at the top.
+The key is kept in the keyring of the system. Viewers hear the game and the microphone; voice chat and music are off until you turn them on.
+
 To exit the program, right-click its icon there and choose “Quit”.
 
 ## What is worth checking
@@ -57,12 +61,13 @@ Apart from that, use the program as usual: albums, search, the editor, the trash
 The report contains: logs of the last runs, the program version, hardware data (Windows, processor, memory, graphics card, monitors,
 type of disk), some of the settings, the number of clips and your description.
 It does not contain: videos, pictures and sound, names of clips, games, programs and devices, folders, accounts or addresses.
-The program sends nothing by itself.
+The program sends nothing by itself. Live streaming sends only after “Go live”.
 
 ## Known limits
 
 - Everything works only on your computer. There are no accounts and clips are not uploaded.
   Voice Clipping (off by default) downloads VOSK from the internet once; your voice never leaves the computer.
+- A stream of the whole screen may be interrupted by the service when nothing moves on it. SRT works without a key or password.
 - Picture protected against recording (for example films from streaming services) is black. The overlay may not be visible in a game in exclusive full screen.
 - Separating the game sound from the voice chat needs Windows 11 or an up-to-date Windows 10.
 - A change of the clip folder works after the program is restarted.

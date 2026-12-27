@@ -12,6 +12,8 @@ flowchart LR
     A --> W[Audio worker / resample / encode]
     H --> R[Encoded GOP replay ring]
     W --> R
+    H --> L[Live mixer → a client for each service]
+    W --> L
     R --> M[Mux worker → local clip]
     M --> Q[Durable upload queue]
     Q --> C[CloudUploader / Google Drive]
@@ -162,6 +164,30 @@ The `Heard` event carries the number of the phrase; the engine saves a clip of i
 - Neither the sound nor the recognized text goes to the logs, the report or the disk. The report says only whether the feature is on and how many phrases there are.
 - Windows x64 and Linux x86_64 with glibc; Flatpak has no network access, so the card says that the feature is not available.
 - Trials with the real VOSK: `MEDALCRAFT_TEST_VOICE=<folder> cargo test -p medalcraft-voice -- --ignored`. Windows generates the speech straight to files.
+
+### Live streaming
+
+Off until somebody chooses “Go live” (`[live]`). The types and the `LiveStreamer`/`LiveStream` ports are in `core/src/live.rs`, the adapter in `capture/src/live.rs`,
+the decisions in `engine/src/live.rs`, the keys in `runtime/src/live.rs`. The game is captured once: `Engine::on_packet` gives the same encoded packets to the buffer, the recordings and the stream.
+
+- **Path.** Packets → bounded queue (4096) → one FFmpeg (the mixer) → MPEG-TS → one `Uplink` thread for each service. The mixer mixes the chosen tracks of sound into one AAC track.
+  It copies the picture when it is H.264 of the same size and frame rate, with a key frame at least every 2 s and a bitrate that fits (1.5 × recording ≤ stream); otherwise it encodes it a second time with a constant bitrate.
+  The second encoder tries decoding on the NVIDIA card, then another hardware decoder, then the processor.
+- **Cost**, processor time for 10 s of 1080p60 with two tracks of sound: copying 0.42 s (4 % of one core); 720p60 from NVDEC to NVENC 1.8 s (18 %); with scaling on the processor 3.4–3.7 s;
+  decoding on the processor and NVENC 6.4 s; everything on the processor (x264 veryfast) 11.7 s.
+- **A slow network does not reach the clips.** `push` never waits. Every uplink has its own queue of 4 s; when it is full, pictures are left out up to the next key frame and counted. One service that does not answer
+  does not stop the others. Reconnecting waits 2, 4, 8, 15 and 30 s.
+- **Keys** are only in the keyring of the system (`live-twitch` and so on; feature `keyring` of `medalcraft-cloud`, without the cloud). FFmpeg shows its whole address in the list of processes, so RTMP and RTMPS are sent by
+  our own client (`capture/src/rtmp.rs`, rustls); a key repeated by a server is removed from its message. SRT goes through FFmpeg, so it takes no key and no password, only a `streamid`. An address with a password is refused, because the settings are a plain file.
+- **What nobody expects to be seen stays out.** With the game window as the source, a picture of the desktop never goes out: the stream waits for the game and ends after 10 minutes without it. Nothing from the buffer before the start goes out either.
+  The voice chat, music and browsers are off by default. A sound can be turned off during a stream; the other settings work from the next one.
+- `picture()` in `capture/src/live.rs` builds the picture of the stream and is the place for a second screen or a camera later.
+- RTMP needs a picture all the time, but a monitor or a part of it gives none while nothing changes. A service may then end the stream.
+
+Recommendations of the services (H.264, AAC, constant bitrate, a key frame every 2 s): Twitch [ingest](https://dev.twitch.tv/docs/video-broadcast/) and [servers](https://ingest.twitch.tv/ingests),
+YouTube [settings](https://support.google.com/youtube/answer/2853702?hl=en) and [RTMPS](https://developers.google.com/youtube/v3/live/guides/rtmps-ingestion?hl=en),
+Kick [help](https://help.kick.com/en/articles/7066931-how-to-stream-on-kick-com). Limits of 6 Mbit/s (Twitch) and 8 Mbit/s (Kick) only give a hint in the window.
+Tests use an FFmpeg listener on 127.0.0.1 and never a real service.
 
 ## Systems and detection
 

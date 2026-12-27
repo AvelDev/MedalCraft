@@ -13,6 +13,7 @@ import { ReportSection, ReportPreview } from "report.slint";
 import { LengthPicker } from "length.slint";
 import { VoiceCard } from "voice.slint";
 import { HotkeySection } from "hotkeys.slint";
+import { Live, LiveCard } from "live.slint";
 
 // A size from a list, or one written by hand when the last entry is chosen.
 component SizeSelect inherits VerticalLayout {
@@ -261,7 +262,15 @@ export component SettingsView inherits Rectangle {
         height: parent.height - (Form.dirty || Form.error != "" ? 68 * T.u : 0px);
         y: 0;
     }
-    ScrollView {
+    property <bool> seek: Live.seek;
+    changed seek => {
+        if (self.seek) {
+            Live.seek = false;
+            view.content-y = min(0px, max(view.visible-height - page.preferred-height, -card-at));
+        }
+    }
+    property <length> card-at;
+    view := ScrollView {
         visible: !root.preview;
         x: 0;
         y: 0;
@@ -429,6 +438,10 @@ export component SettingsView inherits Rectangle {
                         index <=> Form.kept;
                         picked => { Form.changed(); }
                     }
+                }
+                if Live.available: LiveCard {
+                    init => { root.card-at = self.y; }
+                    changed y => { root.card-at = self.y; }
                 }
             }
             if Form.section == "second": SecondSection { }
