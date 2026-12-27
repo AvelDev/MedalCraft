@@ -767,6 +767,16 @@ pub trait ClipEditor: Send + Sync {
         cancel: CancellationToken,
     ) -> Result<Clip>;
 
+    /// Only the sound of what `render` makes, as one mix in an MP3.
+    async fn sound(
+        &self,
+        source: PathBuf,
+        edit: ClipEdit,
+        destination: PathBuf,
+        progress: RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<()>;
+
     /// The whole clip again in at most `megabytes`, to take the place of its file: the same
     /// length and the same tracks. The result has been read back to its end and compared with
     /// the source. Works at a low priority.

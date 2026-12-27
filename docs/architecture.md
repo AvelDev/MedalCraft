@@ -436,6 +436,8 @@ so it also survives a sudden end of the program.
 Markers are milliseconds from the start of the file in the metadata (`marks`; no field means no markers). During recording they also go
 to a note next to the working file, so they survive a crash. When a recording is split into files, a marker belongs to the one that was being written at that moment.
 
+The user adds and removes them later too (`ClipPatch::Mark`). In a clip with two pictures both files get the marker, each in its own time.
+
 A frame from a clip (`ClipEditor::frame`) goes through the same filters as the preview, but in full size, and lands in the library like a screenshot.
 
 A clip with two pictures is opened by the identifier of the file, not the card: `Gui::clip` finds the file, `Gui::card` the whole clip. `gui/pair.rs` decides what the button copies.
@@ -466,6 +468,13 @@ and only those before it, and a few at its end when they are shown out of order,
 **Dragging out** (`gui/drag.rs`, `platform/src/windows/drag.rs`). A press on the picture of a clip becomes a drag after 8 logical pixels, or more when the system says so, and then no click follows. The files are the same as when copying, so the engine first makes
 the edited ones (`PrepareDrag`), one after another; when the button is no longer down by then, a message says that they are ready. On Windows the shell makes the data object and only `DROPEFFECT_COPY` is allowed, so nobody can move the original. The drag blocks the thread of the window until the button goes up.
 Under Wayland the desktop carries the files (`linux/clipboard.rs`). Under X11 there is no dragging.
+
+**Share window** (`core/src/share.rs`, `platform/src/windows/share.rs`). It gets the same files as a drag, and opens when they are ready. Where the system has no such window, `App.can-share` is off and the menus do not have the entry.
+
+**The sound alone** (`capture/src/edit/sound.rs`) goes through the filters of the finished clip as one mix and is encoded with libmp3lame at 320 kb/s.
+
+**Loudness in Settings → Audio** (`core::audio::Levels`, `gui/meters.rs`). The audio encoder measures the sound that it gets anyway, and only when somebody asked for the result within the last second. The page asks at most 15 times per second while it can be seen.
+Nothing is opened for it, so the bars stay empty when nothing is recorded.
 
 **Exported clips** (`capture/src/library/archive.rs`, `zip.rs`). A `.medalcraft` file is a ZIP without compression: `clips.json` with a format number and the descriptions, the videos, and the films of the camera and own pictures under `layers/` (they get new names in the other library). The link and the number in the cloud are left out. Such a file may come from a stranger, so:
 

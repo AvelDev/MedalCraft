@@ -3,9 +3,14 @@ use crate::{
     config::ProgramSounds,
     media::{EncodedPacket, ProcessIdentity, TrackId},
     programs::TrackNames,
+    voice::loudness,
 };
 use async_trait::async_trait;
-use std::{sync::Arc, time::Duration};
+use std::{
+    collections::BTreeMap,
+    sync::{Arc, Mutex, MutexGuard, PoisonError},
+    time::{Duration, Instant},
+};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
@@ -101,6 +106,52 @@ impl AudioPacket {
     }
 }
 
+/// How loud every track has been since somebody looked. Nothing is measured while nobody does.
+#[derive(Debug, Default)]
+pub struct Levels(Mutex<Measured>);
+
+#[derive(Debug, Default)]
+struct Measured {
+    asked: Option<Instant>,
+    loud: BTreeMap<TrackId, f32>,
+}
+
+impl Levels {
+    /// Whoever looks does it more often than this.
+    const PATIENCE: Duration = Duration::from_secs(1);
+
+    fn lock(&self) -> MutexGuard<'_, Measured> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    pub fn hear(&self, packet: &AudioPacket) {
+        let mut measured = self.lock();
+        if measured.asked.is_none_or(|t| t.elapsed() > Self::PATIENCE) {
+            return;
+        }
+        let mut note = |track, level: f32| {
+            let loudest = measured.loud.entry(track).or_default();
+            *loudest = loudest.max(level);
+        };
+        if packet.track != TrackId::PROGRAMS {
+            return note(packet.track, loudness(packet.samples.iter().copied()));
+        }
+        let channels = usize::from(packet.channels);
+        for n in 0..channels / 2 {
+            let frames = packet.samples.chunks_exact(channels);
+            let own = frames.flat_map(|f| [f[2 * n], f[2 * n + 1]]);
+            note(TrackId::program(n as u8), loudness(own));
+        }
+    }
+
+    /// The loudest moments since the last call, 0..=1; a track without sound may be missing.
+    pub fn take(&self) -> BTreeMap<TrackId, f32> {
+        let mut measured = self.lock();
+        measured.asked = Some(Instant::now());
+        std::mem::take(&mut measured.loud)
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct AudioCapabilities {
     pub per_application: bool,
@@ -144,6 +195,8 @@ pub trait AudioCapturer: Send + Sync {
 /// silence so every track stays continuous even when a loopback source is idle.
 #[async_trait]
 pub trait AudioEncoder: Send {
+    /// Before `start`: tell here how loud the sound that comes in is.
+    fn measure(&mut self, _levels: Arc<Levels>) {}
     async fn start(
         &mut self,
         input: mpsc::Receiver<AudioPacket>,
@@ -151,4 +204,37 @@ pub trait AudioEncoder: Send {
         cancel: CancellationToken,
     ) -> Result<()>;
     async fn stop(&mut self) -> Result<()>;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn levels_are_measured_only_for_somebody() {
+        let packet = |track, channels: u16, samples: Vec<f32>| AudioPacket {
+            track,
+            pts: Duration::ZERO,
+            sample_rate: 48_000,
+            channels,
+            samples: samples.into(),
+        };
+        let levels = Levels::default();
+        let game = packet(TrackId::GAME_AUDIO, 2, vec![1.0; 960]);
+        levels.hear(&game);
+        assert!(levels.take().is_empty(), "nobody looked");
+        levels.hear(&game);
+        levels.hear(&packet(TrackId::GAME_AUDIO, 2, vec![0.0; 960]));
+        assert_eq!(levels.take()[&TrackId::GAME_AUDIO], 1.0, "the loudest");
+        assert!(levels.take().is_empty(), "from the beginning again");
+        // Every program on its own: only the second one plays.
+        levels.hear(&packet(
+            TrackId::PROGRAMS,
+            4,
+            [0.0, 0.0, 1.0, 1.0].repeat(480),
+        ));
+        let loud = levels.take();
+        assert_eq!(loud[&TrackId::program(0)], 0.0);
+        assert_eq!(loud[&TrackId::program(1)], 1.0);
+    }
 }

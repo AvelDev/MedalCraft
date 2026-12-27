@@ -249,6 +249,28 @@ impl Engine {
         });
     }
 
+    /// Ends like an export: the file goes out of the library.
+    pub(crate) fn save_sound(&mut self, id: &str, path: PathBuf) {
+        let Some(clip) = self.clip(id) else {
+            self.warn(format!("clip \"{id}\" not found"));
+            return;
+        };
+        if self.is_rendering(id) {
+            self.warn("the clip is already being prepared".into());
+            return;
+        }
+        let whole = || ClipEdit::whole(clip.duration_ms);
+        let edit = clip.edit.clone().unwrap_or_else(whole);
+        let (progress, cancel) = self.track_render(&clip);
+        let (editor, tx) = (Arc::clone(&self.editor), self.jobs_tx.clone());
+        tokio::spawn(async move {
+            let made = editor.sound(clip.path, edit, path.clone(), progress, cancel);
+            let result = made.await.map(|()| path);
+            let ids = vec![clip.id];
+            let _ = tx.send(Job::Exported { ids, result }).await;
+        });
+    }
+
     async fn on_unpacked(&mut self, file: &str, result: Result<Vec<Result<ClipRecord>>>) {
         let done = match result {
             Ok(done) => done,

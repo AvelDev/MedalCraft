@@ -93,6 +93,7 @@ modules:
       - --disable-ffprobe
       - --enable-libx264
       - --enable-libx265
+      - --enable-libmp3lame
       # Clips in AV1: the decoder of FFmpeg itself needs a graphics card. The library is in the
       # runtime, its headers in the SDK.
       - --enable-libdav1d

@@ -163,7 +163,7 @@ Panel: All         13 │ Game▾ Date▾ Status▾       13 clips  Newest▾ [�
 - Error: the file is damaged or moved, the original is unchanged.
 - Publishing: progress in the button, can be cancelled, then a move to the clip.
 - Low or narrow window: clip visibility is a list just above “Publish”.
-- Keys: `Space`, `←` `→`, `I`, `O`, `Ctrl+Z`, `Ctrl+Y`, `Delete` for text. The handles also work with the arrow keys.
+- Keys: `Space`, `←` `→`, `I`, `O`, `B` for a marker, `Ctrl+Z`, `Ctrl+Y`, `Delete` for text. The handles also work with the arrow keys.
 
 ## 4. Clip
 

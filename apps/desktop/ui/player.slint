@@ -283,7 +283,7 @@ export component ClipView inherits Rectangle {
                             IconBtn {
                                 icon: Icons.pencil;
                                 icon-size: 16px;
-                                tip: @tr("Rename");
+                                tip: @tr("Rename, F2");
                                 clicked => { App.act("rename", Player.clip.id); }
                             }
                         }
@@ -383,6 +383,22 @@ export component ClipView inherits Rectangle {
                             icon: Icons.trash-2;
                             tip: @tr("Move to trash");
                             clicked => { App.act("trash", Player.clip.id); }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 4px;
+                        alignment: start;
+                        if App.can-share: IconBtn {
+                            icon: Icons.share-2;
+                            tip: @tr("Share…");
+                            enabled: Player.clip.progress < 0;
+                            clicked => { App.act("share-window", Player.clip.id); }
+                        }
+                        if !root.picture: IconBtn {
+                            icon: Icons.music;
+                            tip: @tr("Save the sound");
+                            enabled: Player.clip.progress < 0;
+                            clicked => { App.act("save-sound", Player.clip.id); }
                         }
                         if !root.picture: Btn {
                             kind: "ghost";

@@ -3570,6 +3570,7 @@ dependencies = [
  "wayland-backend",
  "wayland-client",
  "windows",
+ "windows-collections",
  "x11rb",
  "zbus 5.19.0",
 ]

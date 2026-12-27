@@ -8,6 +8,8 @@ export struct MenuItem {
     text: string,
     checked: bool,
     danger: bool,
+    // Not on this system.
+    hidden: bool,
 }
 
 export component Txt inherits Text {
@@ -202,17 +204,31 @@ export component IconBtn inherits Press {
 // Arrow keys in a list of menu rows; `at` is the row with the focus.
 export component MenuKeys inherits FocusScope {
     in property <int> count;
+    // Only to go past the hidden ones.
+    in property <[MenuItem]> items;
     in property <int> first: -1;
     in-out property <int> at: -1;
     init => {
         self.focus();
         self.at = self.first;
     }
+    function down() {
+        self.at = self.at + 1 >= self.count ? 0 : self.at + 1;
+    }
+    function up() {
+        self.at = self.at <= 0 ? self.count - 1 : self.at - 1;
+    }
     key-pressed(e) => {
         if (e.text == Key.DownArrow) {
-            self.at = self.at + 1 >= self.count ? 0 : self.at + 1;
+            self.down();
+            if (self.items[self.at].hidden) {
+                self.down();
+            }
         } else if (e.text == Key.UpArrow) {
-            self.at = self.at <= 0 ? self.count - 1 : self.at - 1;
+            self.up();
+            if (self.items[self.at].hidden) {
+                self.up();
+            }
         } else if (e.text == Key.Home) {
             self.at = 0;
         } else if (e.text == Key.End) {
@@ -235,7 +251,8 @@ component MenuRow inherits Press {
     in property <MenuItem> item;
     // The entries are games, apart from the one without an id.
     in property <bool> games;
-    height: 34 * T.u;
+    height: item.hidden ? 0px : 34 * T.u;
+    visible: !item.hidden;
     radius: T.r6;
     label: item.text;
     Rectangle {
@@ -288,6 +305,7 @@ export component Menu inherits PopupWindow {
             content-height: list.preferred-height;
             keys := MenuKeys {
                 count: root.items.length;
+                items: root.items;
                 first: root.by-key ? 0 : -1;
             list := VerticalLayout {
                 alignment: start;

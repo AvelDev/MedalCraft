@@ -842,6 +842,10 @@ fn translate_cause(message: &str) -> String {
             text_id!("The GIF does not fit in the limit. Choose a shorter part or a larger limit."),
         ),
         (
+            "unsupported capability: the clip has no sound",
+            text_id!("This clip has no sound."),
+        ),
+        (
             "unsupported capability: this program is not FFmpeg",
             if cfg!(windows) {
                 text_id!("This is not FFmpeg. Choose the ffmpeg.exe file.")

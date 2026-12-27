@@ -84,6 +84,7 @@ fn menu(settings: &Settings) -> Vec<MenuItem> {
         text: tr!("Save the last {time}", time = text::length(*seconds)).into(),
         checked: *seconds == usual,
         danger: false,
+        hidden: false,
     };
     lengths.iter().map(entry).collect()
 }

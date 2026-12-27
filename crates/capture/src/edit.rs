@@ -42,6 +42,7 @@ mod numbered;
 mod quick;
 mod remake;
 mod shrink;
+mod sound;
 
 /// Writes everything to the process.
 type Feed<'a> = dyn Fn(&mut dyn Write) -> Result<()> + Sync + 'a;
@@ -1037,6 +1038,39 @@ impl ClipEditor for FfmpegClipEditor {
         .map_err(|e| Error::backend(e.to_string()))?
     }
 
+    async fn sound(
+        &self,
+        source: PathBuf,
+        edit: ClipEdit,
+        destination: PathBuf,
+        progress: RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<()> {
+        let ffmpeg = self.ffmpeg.clone();
+        tokio::task::spawn_blocking(move || {
+            let info = inspect(&ffmpeg, &source)?;
+            let edit = edit.clamped(info.duration_ms).tight();
+            let begun = Instant::now();
+            let part = temp_path(&destination);
+            let result = sound::arguments(&source, edit.clone(), &info, &part)
+                .and_then(|args| Self::run(&ffmpeg, args, edit.output_ms(), &progress, &cancel))
+                .and_then(|()| put_in_place(&part, &destination));
+            if result.is_err() {
+                let _ = std::fs::remove_file(&part);
+            }
+            tracing::info!(
+                clip = %label::clip(&source),
+                length_ms = edit.output_ms(),
+                ms = begun.elapsed().as_millis() as u64,
+                done = result.is_ok(),
+                "sound saved"
+            );
+            result
+        })
+        .await
+        .map_err(|e| Error::backend(e.to_string()))?
+    }
+
     async fn shrink(
         &self,
         source: PathBuf,
@@ -1417,7 +1451,7 @@ mod tests {
     }
 
     /// Left channel of a track.
-    fn pcm(ffmpeg: &Ffmpeg, path: &Path, track: usize) -> Vec<f32> {
+    pub(super) fn pcm(ffmpeg: &Ffmpeg, path: &Path, track: usize) -> Vec<f32> {
         let mut args = os(["-loglevel", "error", "-nostdin", "-i"]);
         args.push(path.into());
         args.extend(os([
@@ -1434,7 +1468,7 @@ mod tests {
         samples.map(|b| f32::from_le_bytes(*b)).collect()
     }
 
-    fn tone(samples: &[f32], hz: f32) -> f32 {
+    pub(super) fn tone(samples: &[f32], hz: f32) -> f32 {
         let (mut re, mut im) = (0.0, 0.0);
         for (i, s) in samples.iter().enumerate() {
             let a = std::f32::consts::TAU * hz * i as f32 / 48_000.0;

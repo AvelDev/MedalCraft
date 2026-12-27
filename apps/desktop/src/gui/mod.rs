@@ -27,9 +27,11 @@ mod limiter;
 mod live;
 mod look;
 mod marks;
+mod meters;
 mod news;
 #[cfg(test)]
 mod offscreen;
+mod outside;
 mod overlay;
 mod overwrite;
 mod pair;
@@ -419,6 +421,9 @@ struct Gui {
     shared_clipboard: clipboard::Shared,
     copying: fit::Copying,
     pull: drag::Pull,
+    /// The share window of the system, where there is one.
+    sharing: Option<Rc<dyn medalcraft_core::share::ShareWindow>>,
+    meters_read: Instant,
 }
 
 impl Gui {
@@ -1000,6 +1005,7 @@ impl Gui {
             text: text.into(),
             checked,
             danger: false,
+            hidden: false,
         };
         let mut names: Vec<&str> = self.status.clips.iter().map(shelf::game).collect();
         names.sort_by_key(|n| n.to_lowercase());
@@ -1907,6 +1913,12 @@ impl Gui {
                     export_dialog(vec![whole], c.title);
                 }
             }
+            "save-sound" => {
+                if let Some(c) = clip {
+                    outside::sound_dialog(c.id, card.map_or(c.title, |card| card.title));
+                }
+            }
+            "share-window" => self.ask_to_share(id),
             "new-album" => {
                 let subject = if self.ui.global::<App>().get_dialog() == "albums" {
                     self.subject.clone()
@@ -2341,6 +2353,19 @@ impl Gui {
             }
             return true;
         }
+        if is(Key::F2) {
+            let id = match place.view.as_str() {
+                "clip" => Some(place.clip.clone()),
+                "library" if self.query.section != "trash" => {
+                    shelf::one_clip(&self.ui.global::<Lib>().get_focused(), &self.selected)
+                }
+                _ => None,
+            };
+            if let Some(id) = &id {
+                self.act("rename", id);
+            }
+            return id.is_some();
+        }
         if is(Key::Delete) {
             match place.view.as_str() {
                 "library" => self.bulk("trash"),
@@ -2408,6 +2433,7 @@ impl Gui {
                 "s" if editing && !shift => self.split(),
                 "s" => self.save_frame(),
                 "g" => self.ask_about_gif(),
+                "b" => self.toggle_mark(),
                 "n" => return self.jump_to_mark(1),
                 "p" => return self.jump_to_mark(-1),
                 "i" if editing => self.mark(true),
@@ -2488,23 +2514,38 @@ fn import_dialog() {
 
 /// One file with everything about these clips.
 fn export_dialog(ids: Vec<String>, name: String) {
+    let command = |path| Command::ExportClips { ids, path };
+    save_as(
+        tr!("Export"),
+        (tr!("Exported clips"), ARCHIVE),
+        &name,
+        command,
+    );
+}
+
+/// Asks for a place for a new file of this kind: its name for people and its extension.
+fn save_as(
+    title: &str,
+    (kind, extension): (&str, &'static str),
+    name: &str,
+    command: impl FnOnce(PathBuf) -> Command + 'static,
+) {
+    let dialog = rfd::AsyncFileDialog::new()
+        .set_title(title)
+        .add_filter(kind, &[extension])
+        .set_file_name(format!("{name}.{extension}"));
     let task = async move {
-        let file = rfd::AsyncFileDialog::new()
-            .set_title(tr!("Export"))
-            .add_filter(tr!("Exported clips"), &[ARCHIVE])
-            .set_file_name(format!("{name}.{ARCHIVE}"))
-            .save_file()
-            .await;
+        let file = dialog.save_file().await;
         with(|g| {
             if let Some(file) = file {
                 let mut path = file.path().to_path_buf();
                 if !path
                     .extension()
-                    .is_some_and(|e| e.eq_ignore_ascii_case(ARCHIVE))
+                    .is_some_and(|e| e.eq_ignore_ascii_case(extension))
                 {
-                    path.add_extension(ARCHIVE);
+                    path.add_extension(extension);
                 }
-                g.send(Command::ExportClips { ids, path });
+                g.send(command(path));
             }
         });
     };
@@ -2842,6 +2883,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
                 g.keep_full_screen();
                 g.follow_autostart();
                 g.follow_look();
+                g.follow_levels();
             });
         },
     );
@@ -2922,6 +2964,8 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         shared_clipboard: clipboard::Shared::default(),
         copying: fit::Copying::default(),
         pull: drag::Pull::default(),
+        sharing: outside::share_window(&ui),
+        meters_read: Instant::now(),
     };
     let background = background && gui.starts_hidden();
     gui.set_volume();

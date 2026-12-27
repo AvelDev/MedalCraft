@@ -12,7 +12,7 @@ use medalcraft_core::{
     layers::{self, Layer},
     library::{
         ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord, DiskSpace, FileStamp, Pair,
-        Remade, join_pairs,
+        Remade, change_mark, join_pairs,
     },
     media::{Clip, Sound},
     programs::Program,
@@ -1025,6 +1025,9 @@ impl FsClipLibrary {
             ClipPatch::Draft(draft) => s.draft = draft,
             ClipPatch::Link(link) => s.link = link,
             ClipPatch::Shrink(on) => s.shrink = on,
+            ClipPatch::Mark { at_ms, on } => {
+                (s.marks, s.mark_kinds) = change_mark(&s.marks, &s.mark_kinds, at_ms, on);
+            }
         })
     }
 
@@ -1713,6 +1716,39 @@ mod tests {
         let mut list = lib.list().await.unwrap();
         assert_eq!(list.len(), 1);
         list.remove(0)
+    }
+
+    #[tokio::test]
+    async fn a_mark_is_kept_with_its_kind() {
+        use medalcraft_core::events::MarkKind;
+        let dir = tempfile::tempdir().unwrap();
+        let lib = FsClipLibrary::new(dir.path(), None).unwrap();
+        let metadata = ClipMetadata {
+            marks: vec![3_000],
+            mark_kinds: vec![MarkKind::Kill],
+            ..ClipMetadata::default()
+        };
+        let path = lib.allocate(&metadata).unwrap();
+        std::fs::write(&path, "x").unwrap();
+        let clip = Clip {
+            path,
+            duration: Duration::from_secs(5),
+            ..Clip::default()
+        };
+        let id = lib.add(&clip, metadata).await.unwrap().id;
+        let mark = |at_ms, on| lib.patch(&id, ClipPatch::Mark { at_ms, on });
+        mark(1_000, true).await.unwrap();
+        // Read from the disk again.
+        let lib = FsClipLibrary::new(dir.path(), None).unwrap();
+        let marked = async || lib.list().await.unwrap()[0].marked().collect::<Vec<_>>();
+        let both = [(1_000, MarkKind::Hand), (3_000, MarkKind::Kill)];
+        assert_eq!(marked().await, both);
+        let gone = ClipPatch::Mark {
+            at_ms: 3_000,
+            on: false,
+        };
+        lib.patch(&id, gone).await.unwrap();
+        assert_eq!(marked().await, both[..1]);
     }
 
     #[tokio::test]

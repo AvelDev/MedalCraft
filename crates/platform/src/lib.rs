@@ -16,6 +16,7 @@ pub mod pictures;
 mod processes;
 pub mod programs;
 pub mod screens;
+pub mod share;
 pub mod stores;
 pub mod system;
 pub mod traces;

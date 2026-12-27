@@ -2,9 +2,9 @@
 //! the comparison of two versions pixel by pixel. The pictures go where `offscreen` puts them.
 use super::{
     Account, Album, App, AudioLane, CheckItem, ClipItem, ClipRow, CutItem, Detail, Edit, Fit, Form,
-    Friend, Friends, GameEntry, Gif, Lib, Marks, MenuItem, Mix, MonitorItem, Notice, PieceItem,
-    Question, Report, ReportFile, Share, SpaceRow, TextItem, Toast, VolumeItem, Welcome, demo,
-    games,
+    Friend, Friends, GameEntry, Gif, Lib, Marks, MenuItem, Meters, Mix, MonitorItem, Notice,
+    PieceItem, Question, Report, ReportFile, Share, SpaceRow, TextItem, Toast, VolumeItem, Welcome,
+    demo, games,
     lang::{self, tr},
     model,
     offscreen::Offscreen,
@@ -94,6 +94,7 @@ fn entry(id: &str, text: &str, checked: bool, danger: bool) -> MenuItem {
         text: text.into(),
         checked,
         danger,
+        hidden: false,
     }
 }
 
@@ -398,6 +399,7 @@ impl Gallery<'_> {
             progress: -1.0,
             ..clip(0)
         });
+        app.set_can_share(true);
         player.set_details(model(
             [
                 (tr!("Length"), "0:30"),
@@ -683,6 +685,9 @@ impl Gallery<'_> {
         form.set_section("audio".into());
         form.set_microphone(1);
         form.set_mix(true);
+        let meters = ui.global::<Meters>();
+        meters.set_game(0.7);
+        meters.set_microphone(0.3);
         self.show("settings-audio-limiter");
         form.set_target(0);
         form.set_section("help".into());

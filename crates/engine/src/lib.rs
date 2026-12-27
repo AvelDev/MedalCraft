@@ -32,7 +32,7 @@ use jobs::{Job, Purpose, Render};
 use library::Change;
 use medalcraft_core::{
     Error, Result,
-    audio::{AudioCapabilities, AudioCapturer, AudioEncoder, NO_VOICE_TRACK, TrackRoute},
+    audio::{AudioCapabilities, AudioCapturer, AudioEncoder, Levels, NO_VOICE_TRACK, TrackRoute},
     clock::SessionClock,
     config::{Blend, DetectionSettings, Region, SaveScreens, Settings},
     detection::{Evidence, GameDetector, GameEvent, ProcessInfo, Unsure},
@@ -47,6 +47,7 @@ use medalcraft_core::{
     },
     live::{LiveEnd, LiveService, LiveStatus, LiveStreamer},
     media::{Clip, ClipMuxer, Codec, EncodedPacket, ProcessIdentity, StreamRecorder, TrackId},
+    programs::TrackNames,
     video::{
         CaptureTarget, EncoderBackend, EncoderCapability, EncoderConfig, FrameGrabber, NO_AV1,
         ScreenAccess, VideoCapturer, VideoConfig, select_recording,
@@ -169,6 +170,11 @@ pub enum Command {
     /// Clips with all that is known about them into one file (`EngineEvent::ClipsExported`).
     ExportClips {
         ids: Vec<String>,
+        path: PathBuf,
+    },
+    /// The sound of a clip as it is edited, in an MP3; answered like `ExportClips`.
+    SaveSound {
+        id: String,
         path: PathBuf,
     },
     /// Render an edit into a separate clip.
@@ -339,6 +345,7 @@ pub enum EngineEvent {
     ClipImported(ClipRecord),
     /// So many clips from one file.
     ClipsImported(usize),
+    /// Also the sound of one, see `Command::SaveSound`.
     ClipsExported(PathBuf),
     CopySaved(ClipRecord),
     /// These files are the edited versions now. A file that was not an MP4 has a new id.
@@ -405,6 +412,10 @@ pub struct EngineStatus {
     pub second: SecondStatus,
     pub camera: CameraStatus,
     pub audio_tracks: usize,
+    /// How loud they are, for whoever looks.
+    pub levels: Arc<Levels>,
+    /// Whose the tracks of the programs are.
+    pub programs: TrackNames,
     /// Why the sound of the game is missing from the recording.
     pub audio_problem: Option<String>,
     pub buffered: Duration,
@@ -1015,6 +1026,7 @@ impl Engine {
             }
             Command::ImportClips(paths) => self.import(paths),
             Command::ExportClips { ids, path } => self.export(&ids, path),
+            Command::SaveSound { id, path } => self.save_sound(&id, path),
             Command::SaveCopy { id, edit } => self.save_copy(&id, *edit),
             Command::Overwrite(files) => self.overwrite(files).await,
             Command::PrepareFile(id) => self.prepare(&id, Purpose::File),
@@ -1660,6 +1672,8 @@ impl Engine {
         self.audio.separate_tracks(routes)?;
         let (pcm_tx, pcm_rx) = mpsc::channel(PCM_QUEUE);
         let mut encoder = (self.audio_encoder_factory)(&self.settings);
+        encoder.measure(Arc::clone(&self.status.levels));
+        self.status.programs = self.audio.programs();
         encoder.start(pcm_rx, packets, cancel.clone()).await?;
         if let Err(e) = self.audio.capture_app_audio(pcm_tx, cancel).await {
             let _ = encoder.stop().await;
