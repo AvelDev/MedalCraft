@@ -256,6 +256,8 @@ async fn a_clip_saved_during_a_stream_is_whole() {
     let library = FsClipLibrary::new(dir.path().join("clips"), Some(ffmpeg.clone())).unwrap();
     let sound = ffmpeg.clone();
     let services = EngineServices {
+        camera: None,
+        events: None,
         video: Box::new(FfmpegVideoCapturer::new(ffmpeg.clone())),
         second: None,
         audio: Box::new(TestToneAudioCapturer::default()),
