@@ -19,6 +19,7 @@ medalcraft-runtime = { path = "crates/runtime" }
 medalcraft-logs = { path = "crates/logs" }
 medalcraft-updates = { path = "crates/updates" }
 medalcraft-voice = { path = "crates/voice" }
+medalcraft-events = { path = "crates/events" }
 async-trait = "0.1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 serde_json = "1"

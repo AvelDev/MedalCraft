@@ -3446,6 +3446,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "medalcraft-events"
+version = "0.1.0-alpha.7"
+dependencies = [
+ "chrono",
+ "getrandom 0.3.4",
+ "medalcraft-core",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "medalcraft-logs"
 version = "0.1.0-alpha.7"
 dependencies = [
@@ -3496,6 +3511,7 @@ dependencies = [
  "medalcraft-cloud",
  "medalcraft-core",
  "medalcraft-engine",
+ "medalcraft-events",
  "medalcraft-logs",
  "medalcraft-platform",
  "medalcraft-voice",

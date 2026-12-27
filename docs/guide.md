@@ -63,6 +63,8 @@ The program sends nothing by itself.
 
 - Everything works only on your computer. There are no accounts and clips are not uploaded.
   Voice Clipping (off by default) downloads VOSK from the internet once; your voice never leaves the computer.
+- Game events (Settings → Games, off by default) work with Counter-Strike 2, Dota 2, League of Legends, Teamfight Tactics, Rocket League and osu! with tosu.
+  Names of clips from the games are in English. Your own replay in osu! from the last 24 hours counts like a played map.
 - Picture protected against recording (for example films from streaming services) is black. The overlay may not be visible in a game in exclusive full screen.
 - Separating the game sound from the voice chat needs Windows 11 or an up-to-date Windows 10.
 - A change of the clip folder works after the program is restarted.

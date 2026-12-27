@@ -12,6 +12,7 @@ import { LookSection } from "look.slint";
 import { ReportSection, ReportPreview } from "report.slint";
 import { LengthPicker } from "length.slint";
 import { VoiceCard } from "voice.slint";
+import { GameEvents, GameEventsCard } from "events.slint";
 import { HotkeySection } from "hotkeys.slint";
 
 // A size from a list, or one written by hand when the last entry is chosen.
@@ -479,6 +480,7 @@ export component SettingsView inherits Rectangle {
                         clicked => { Form.change-game("forget", g.file); }
                     }
                 }
+                if GameEvents.available: GameEventsCard { }
             }
             if Form.section == "audio": VerticalLayout {
                 Head { text: @tr("In the recording"); }

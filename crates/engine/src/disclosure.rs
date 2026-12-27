@@ -3,8 +3,10 @@
 use crate::{EngineStatus, SecondStatus};
 use medalcraft_core::{
     config::{
-        HotkeyEntry, LANGUAGES, ProgramAudio, ScreenPart, SecondSettings, Settings, VoiceSettings,
+        EventSettings, HotkeyEntry, LANGUAGES, ProgramAudio, ScreenPart, SecondSettings, Settings,
+        VoiceSettings,
     },
+    events::EventGame,
     hotkey::Hotkey,
     library::ClipKind,
 };
@@ -120,6 +122,32 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
     if s.voice != VoiceSettings::default() {
         all.push(("voice.enabled", v(s.voice.enabled)));
         all.push(("voice.phrases", count(s.voice.phrases.len())));
+    }
+    if s.events != EventSettings::default() {
+        all.push(("events.daily_limit", v(s.events.daily_limit)));
+        for (game, enabled, clips) in [
+            (EventGame::Cs2, "events.cs2.enabled", "events.cs2.clips"),
+            (
+                EventGame::Dota2,
+                "events.dota2.enabled",
+                "events.dota2.clips",
+            ),
+            (
+                EventGame::League,
+                "events.league.enabled",
+                "events.league.clips",
+            ),
+            (EventGame::Osu, "events.osu.enabled", "events.osu.clips"),
+            (
+                EventGame::RocketLeague,
+                "events.rocket_league.enabled",
+                "events.rocket_league.clips",
+            ),
+        ] {
+            let choice = s.events.of(game);
+            all.push((enabled, v(choice.enabled)));
+            all.push((clips, v(&choice.clips)));
+        }
     }
     if !s.hotkeys.more.is_empty() {
         let one = |h: &HotkeyEntry| {
@@ -315,6 +343,7 @@ mod tests {
         s.hotkeys.overlay = "Alt+F10".into();
         s.sizes.copy_mb = Some(20);
         s.voice.enabled = true;
+        s.events.cs2.enabled = true;
         s.voice.phrases = vec![medalcraft_core::voice::Phrase::new("Secret")];
         s.second.choice.monitor = secret();
         s.second.choice.program = secret();

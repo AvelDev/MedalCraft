@@ -1,7 +1,8 @@
-//! Moments marked during a long recording, in the player and in the editor.
-use super::{Gui, MainWindow, Marks, lang::tr, model, with};
+//! Moments marked by the player or by the game, in the player and in the editor.
+use super::{Gui, MainWindow, Marks, events::mark_name, lang::tr, model, with};
 use medalcraft_core::{
     edit::{ClipEdit, MIN_LENGTH_MS},
+    events::MarkKind,
     hotkey::HotkeyAction,
 };
 use medalcraft_engine::{Command, EngineStatus};
@@ -30,6 +31,16 @@ fn nearest(marks: &[f64], position: f64) -> Option<f64> {
         .min_by(|a, b| far(a).total_cmp(&far(b)))
 }
 
+pub(super) fn look(kind: MarkKind) -> &'static str {
+    match kind {
+        MarkKind::Hand => "hand",
+        MarkKind::Kill => "kill",
+        MarkKind::Death => "death",
+        MarkKind::Round | MarkKind::Match => "end",
+        MarkKind::Goal | MarkKind::Save => "goal",
+    }
+}
+
 /// Start and end of a clip with this mark.
 fn around(mark: f64, before_seconds: u32, duration_ms: u64) -> (u64, u64) {
     let at = ((mark.max(0.0) * 1000.0) as u64).min(duration_ms);
@@ -40,17 +51,19 @@ fn around(mark: f64, before_seconds: u32, duration_ms: u64) -> (u64, u64) {
 
 impl Gui {
     fn marks(&self) -> Vec<f64> {
+        self.marked().into_iter().map(|m| m.0).collect()
+    }
+
+    fn marked(&self) -> Vec<(f64, MarkKind)> {
         let id = self.editing_id().unwrap_or_else(|| self.place().clip);
         let (from, to) = self.viewer.range();
-        let mut marks: Vec<f64> = self
-            .clip(&id)
-            .map(|c| c.marks)
-            .unwrap_or_default()
-            .into_iter()
-            .map(|m| m as f64 / 1000.0)
-            .filter(|m| (from..=to).contains(m))
+        let clip = self.clip(&id);
+        let marks = clip.iter().flat_map(|c| c.marked());
+        let mut marks: Vec<_> = marks
+            .map(|(m, kind)| (m as f64 / 1000.0, kind))
+            .filter(|(m, _)| (from..=to).contains(m))
             .collect();
-        marks.sort_by(f64::total_cmp);
+        marks.sort_by(|a, b| a.0.total_cmp(&b.0));
         marks
     }
 
@@ -58,7 +71,11 @@ impl Gui {
         let m = self.ui.global::<Marks>();
         let (from, speed) = (self.viewer.range().0, self.viewer.shown_speed());
         let shown = |mark: f64| ((mark - from) / speed) as f32;
-        m.set_at(model(self.marks().into_iter().map(shown).collect()));
+        let marks = self.marked();
+        // Before the places: a flag without a look would be one of the player.
+        m.set_looks(model(marks.iter().map(|m| look(m.1).into()).collect()));
+        m.set_names(model(marks.iter().map(|m| mark_name(m.1).into()).collect()));
+        m.set_at(model(marks.iter().map(|m| shown(m.0)).collect()));
         let before = self.settings.clips.clip_seconds;
         let place = tr!(
             "{time} before the nearest marker and 5 s after it",

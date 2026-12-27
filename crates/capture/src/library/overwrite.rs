@@ -5,7 +5,7 @@ use super::{FsClipLibrary, Sidecar, now_ms};
 use medalcraft_core::{
     Error, Result,
     edit::ClipEdit,
-    library::{ClipLibrary, Pair, Remade, offset_after},
+    library::{ClipLibrary, Pair, Remade, offset_after, split_kinds, with_kinds},
     media::Sound,
 };
 use std::path::{Path, PathBuf};
@@ -20,12 +20,13 @@ struct Exchanged<'a> {
 }
 
 /// Marks of the old file that the new one still has, at the same pictures.
-fn moved_marks(marks: &[u64], edit: &ClipEdit, duration_ms: u64) -> Vec<u64> {
+fn move_marks(sidecar: &mut Sidecar, edit: &ClipEdit, duration_ms: u64) {
     let part = edit.start_ms..=edit.end_ms;
-    let kept = marks.iter().filter(|m| part.contains(m));
-    kept.map(|m| (m - edit.start_ms) * 100 / u64::from(edit.speed.max(1)))
-        .map(|m| m.min(duration_ms))
-        .collect()
+    let place = |m: u64| (m - edit.start_ms) * 100 / u64::from(edit.speed.max(1));
+    let marks = with_kinds(&sidecar.marks, &sidecar.mark_kinds);
+    let kept = marks.filter(|(m, _)| part.contains(m));
+    let moved = split_kinds(kept.map(|(m, kind)| (place(m).min(duration_ms), kind)));
+    (sidecar.marks, sidecar.mark_kinds) = moved;
 }
 
 impl FsClipLibrary {
@@ -155,7 +156,7 @@ impl FsClipLibrary {
             .ok_or_else(|| Error::Storage("the new clip escaped the root".into()))?;
 
         let duration_ms = clip.duration.as_millis() as u64;
-        sidecar.marks = moved_marks(&sidecar.marks, &remade.edit, duration_ms);
+        move_marks(&mut sidecar, &remade.edit, duration_ms);
         sidecar.duration_ms = duration_ms;
         sidecar.audio_tracks = clip.tracks.len().saturating_sub(1) as u32;
         sidecar.sounds = clip.tracks.iter().filter_map(|t| Sound::of(*t)).collect();
@@ -234,6 +235,7 @@ mod tests {
     use super::super::tests::{put, put_pair};
     use super::*;
     use medalcraft_core::{
+        events::MarkKind,
         library::{ClipPatch, ClipRecord},
         media::{Clip, TrackId},
     };
@@ -280,6 +282,7 @@ mod tests {
         let id = put(&lib, "Game", "oryginał").await.id;
         let mut sidecar = lib.read_sidecar(&id).unwrap().unwrap();
         sidecar.marks = vec![500, 1_000, 2_000, 4_500];
+        sidecar.mark_kinds = vec![MarkKind::Hand, MarkKind::Kill];
         lib.write_sidecar(&id, &sidecar).unwrap();
         fs::write(lib.thumb_path(&id), "old thumbnail").unwrap();
         lib.set_remote_id(&id, "zdalny").await.unwrap();
@@ -308,6 +311,7 @@ mod tests {
             audio_tracks: 1,
             sounds: vec![Sound::Game],
             marks: vec![0, 500],
+            mark_kinds: vec![MarkKind::Kill, MarkKind::Hand],
             thumbnail: None,
             draft: None,
             remote_id: None,

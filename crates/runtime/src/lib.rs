@@ -1,6 +1,7 @@
 //! Composition root shared by the CLI and the desktop app: picks the adapters available
 //! on this OS/build and wires them into `EngineServices`.
 pub mod broken;
+pub mod events;
 pub mod report;
 pub mod voice;
 
@@ -130,7 +131,8 @@ pub fn check_ffmpeg(path: &Path) -> Result<()> {
 }
 
 /// Everything the application keeps outside the clip folder: settings, the upload queue, the
-/// logs, what was downloaded for the voice and the sign-in. Not for a running application.
+/// logs, what was downloaded for the voice, the files in
+/// the folders of games and the sign-in. Not for a running application.
 pub fn forget(config: &Path) -> Result<()> {
     #[cfg(feature = "cloud")]
     let signed_out = cloud::sign_out(config);
@@ -142,10 +144,12 @@ pub fn forget(config: &Path) -> Result<()> {
     )
     .and(signed_out);
     let voice = voice::forget(config);
+    let events = events::forget(config);
     let logs = medalcraft_logs::report::forget(&medalcraft_engine::config::logs_path(config));
     medalcraft_engine::config::forget(config)
         .and(signed_out)
         .and(voice)
+        .and(events)
         .and(logs.map_err(Into::into))
 }
 
@@ -202,6 +206,7 @@ pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
         memory: medalcraft_platform::system::memory(),
         hotkeys: default_hotkeys(),
         voice: voice::listener(settings, &ffmpeg, config),
+        events: events::listener(config),
         #[cfg(feature = "cloud")]
         uploads: Some(Arc::new(cloud::GoogleDriveUploads(config.into()))),
         #[cfg(not(feature = "cloud"))]
@@ -396,6 +401,86 @@ mod cloud {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use medalcraft_core::{
+        clock::SessionClock,
+        events::{
+            AutoClip, EventGame, Followed, GameEvents, GameNews, Happened, Happening, MarkKind,
+        },
+    };
+
+    /// Says what the test wants, as if a game did.
+    struct Script(std::sync::mpsc::Sender<tokio::sync::mpsc::Sender<GameNews>>);
+
+    impl GameEvents for Script {
+        fn follow(&mut self, _: Followed, news: &tokio::sync::mpsc::Sender<GameNews>) {
+            let _ = self.0.send(news.clone());
+        }
+    }
+
+    /// With the real FFmpeg, a drawn picture and a synthetic sound.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_event_of_a_game_makes_a_file_with_a_name_and_marks() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut settings = Settings::default();
+        settings.capture.target = TargetMode::TestPattern;
+        settings.capture.encoder = medalcraft_core::config::EncoderChoice::Software;
+        (settings.capture.width, settings.capture.height) = (320, 180);
+        (settings.capture.fps, settings.capture.bitrate) = (30, 1_000_000);
+        settings.capture.keyframe_interval_seconds = 1;
+        settings.detection.trigger = medalcraft_core::config::Trigger::Always;
+        settings.clips.directory = dir.path().join("clips");
+        // No keys of this computer are taken.
+        settings.clips.hotkey.clear();
+        let keys = &mut settings.hotkeys;
+        for key in [&mut keys.recording, &mut keys.screenshot, &mut keys.mark] {
+            key.clear();
+        }
+        settings.events.cs2.enabled = true;
+        settings.events.cs2.clips = vec![AutoClip::Ace];
+        let Ok(mut services) = build(&settings, &dir.path().join("config.toml")) else {
+            return;
+        };
+        let (tx, rx) = std::sync::mpsc::channel();
+        services.events = Some(Box::new(Script(tx)));
+        let (handle, task) = engine::spawn(services, settings);
+        let mut events = handle.events();
+        let mut status = handle.watch();
+        let ready = status.wait_for(|s| s.buffered >= Duration::from_secs(4));
+        let ready = tokio::time::timeout(Duration::from_secs(30), ready).await;
+        drop(ready.expect("a full buffer").unwrap());
+        let news = rx.recv_timeout(Duration::from_secs(5)).unwrap();
+        let now = SessionClock::now();
+        let kill = Happened::Kill { headshot: false };
+        for (ago, what) in [(2, kill), (1, kill), (0, kill), (0, Happened::Ace)] {
+            let event = Happening {
+                game: EventGame::Cs2,
+                at: now - Duration::from_secs(ago),
+                what,
+                place: Some("Inferno".into()),
+                row: 1,
+            };
+            news.send(GameNews::Happened(event)).await.unwrap();
+        }
+        let saved = tokio::time::timeout(Duration::from_secs(40), async {
+            loop {
+                match events.recv().await.unwrap() {
+                    engine::EngineEvent::ClipSaved { clip, .. } => return clip,
+                    engine::EngineEvent::SaveFailed(why) => panic!("{why}"),
+                    _ => {}
+                }
+            }
+        });
+        let clip = saved.await.expect("a clip saved by itself");
+        assert_eq!(clip.title, "Ace on Inferno");
+        assert!(clip.automatic && clip.size_bytes > 10_000 && clip.path.is_file());
+        assert_eq!(clip.mark_kinds, [MarkKind::Kill; 3]);
+        // The last kill was 5 seconds before the end.
+        let from_end = clip.duration_ms - clip.marks[2];
+        assert!((4000..7500).contains(&from_end), "{from_end}");
+        assert!((900..1100).contains(&(clip.marks[1] - clip.marks[0])));
+        handle.send(engine::Command::Shutdown).await.unwrap();
+        task.await.unwrap();
+    }
 
     #[test]
     fn the_microphone_test_gives_both_versions() {

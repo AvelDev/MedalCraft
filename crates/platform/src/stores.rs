@@ -166,6 +166,23 @@ impl Stores {
             .collect()
     }
 
+    /// Where Steam put this game; more than one folder when copies were left behind.
+    pub fn steam_folders(&self, id: u32) -> Vec<PathBuf> {
+        let libraries = self.steam.iter().flat_map(|client| steam_libraries(client));
+        let mut all: Vec<PathBuf> = libraries
+            .filter_map(|l| {
+                let apps = l.join("steamapps");
+                let text = read_text(&apps.join(format!("appmanifest_{id}.acf")))?;
+                let folder = plain_part(&vdf_value(&text, "installdir")?)?;
+                let folder = std::fs::canonicalize(apps.join("common").join(folder)).ok()?;
+                folder.is_dir().then_some(folder)
+            })
+            .collect();
+        all.sort();
+        all.dedup();
+        all
+    }
+
     /// What Steam keeps of a game on this disk, the best first.
     pub fn steam_pictures(&self, id: u32) -> Vec<PathBuf> {
         let mut all = Vec::new();

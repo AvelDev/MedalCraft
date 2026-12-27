@@ -17,7 +17,7 @@ const TIDY_EVERY: Duration = Duration::from_secs(600);
 /// How often the free space is read, in ticks of the engine.
 const SPACE_TICKS: u32 = if cfg!(test) { 1 } else { 20 };
 const SETTLE: Duration = Duration::from_secs(if cfg!(test) { 0 } else { 2 });
-const DAY_MS: u64 = 24 * 3600 * 1000;
+pub(crate) const DAY_MS: u64 = 24 * 3600 * 1000;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Usage {

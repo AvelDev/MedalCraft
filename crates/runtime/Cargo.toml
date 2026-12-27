@@ -16,6 +16,7 @@ medalcraft-cloud.workspace = true
 medalcraft-engine.workspace = true
 medalcraft-logs.workspace = true
 medalcraft-voice.workspace = true
+medalcraft-events.workspace = true
 async-trait = { workspace = true, optional = true }
 tokio.workspace = true
 tokio-util.workspace = true

@@ -253,6 +253,7 @@ Google Drive and Diagnostics were not in the brief. They stayed because the app 
 | Player | Works: frames from FFmpeg in `slint::Image`, sound through cpal |
 | Editor | Works: trimming, crop, texts, filters, volume, saving a new clip |
 | Markers | Works: a button next to the long recording counter and a shortcut, flags on the timeline of the player and the editor, “Clip from the marker”, “Around the marker” |
+| Game events | Works: Settings → Games, one card with a switch for each game and buttons for clips saved by themselves. What the game marked has smaller flags: a dot for a kill, a goal or a save, a ring for a death, a line for the end of a round or a match |
 | Speed | Works: editor → Trim, 0.25× to 2× for the whole clip; the timeline shows the time of the original, and the text next to it the length after the change |
 | Frame from a clip | Works: the camera icon in the player and the editor, the S key; the PNG file goes to “Screenshots” |
 | GIF | Works: the “GIF” button in the player and the editor, the G key; 3, 5 or 10 s from the playhead, a limit of 10, 20, 25, 50 MB or your own, the file goes to the clipboard |

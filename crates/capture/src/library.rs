@@ -8,6 +8,7 @@ use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
     edit::ClipEdit,
+    events::MarkKind,
     library::{
         ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord, DiskSpace, FileStamp, Pair,
         Remade, join_pairs,
@@ -69,6 +70,10 @@ struct Sidecar {
     trashed_unix_ms: u64,
     trashed_id: String,
     marks: Vec<u64>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    mark_kinds: Vec<MarkKind>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    automatic: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pair: Option<Pair>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -696,6 +701,8 @@ impl FsClipLibrary {
             edit: sidecar.edit,
             draft: sidecar.draft,
             marks: sidecar.marks,
+            mark_kinds: sidecar.mark_kinds,
+            automatic: sidecar.automatic,
             pair: sidecar.pair,
             shrink: sidecar.shrink,
             second: None,
@@ -883,6 +890,13 @@ impl FsClipLibrary {
         let title = sanitize_name(title);
         let new_path = path.with_file_name(format!("{title}.{ext}"));
         if new_path == path {
+            // The clip could have had a name from the game until now.
+            if let Some(mut sidecar) = self.read_sidecar(id)?
+                && sidecar.title != title
+            {
+                sidecar.title = title;
+                self.write_sidecar(id, &sidecar)?;
+            }
             return self.record(id.to_owned(), path);
         }
         // Only the size of the letters changes.
@@ -1109,7 +1123,7 @@ impl ClipLibrary for FsClipLibrary {
         self.promised().remove(&clip.path);
         let duration_ms = clip.duration.as_millis() as u64;
         let sidecar = Sidecar {
-            title: stem(&clip.path),
+            title: metadata.title.unwrap_or_else(|| stem(&clip.path)),
             kind: metadata.kind,
             game: metadata.game,
             created_unix_ms: if metadata.created_unix_ms == 0 {
@@ -1129,6 +1143,8 @@ impl ClipLibrary for FsClipLibrary {
                 .iter()
                 .map(|m| *m.min(&duration_ms))
                 .collect(),
+            mark_kinds: metadata.mark_kinds,
+            automatic: metadata.automatic,
             ..Sidecar::default()
         };
         if let Err(e) = self.write_sidecar(&id, &sidecar) {
@@ -2033,6 +2049,45 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_clip_can_have_a_name_from_the_game() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = FsClipLibrary::new(dir.path(), None).unwrap();
+        let meta = ClipMetadata {
+            game: Some("Counter-Strike 2".into()),
+            created_unix_ms: 1_700_000_000_000,
+            title: Some("3 kills on Mirage".into()),
+            marks: vec![1000, 2000, 99_000],
+            mark_kinds: vec![MarkKind::Kill, MarkKind::Death],
+            automatic: true,
+            ..ClipMetadata::default()
+        };
+        let path = lib.allocate(&meta).unwrap();
+        std::fs::write(&path, b"fake mp4").unwrap();
+        let clip = Clip {
+            path: path.clone(),
+            duration: Duration::from_secs(8),
+            tracks: vec![medalcraft_core::media::TrackId::VIDEO],
+            ..Clip::default()
+        };
+        let rec = lib.add(&clip, meta).await.unwrap();
+        assert_eq!(rec.title, "3 kills on Mirage");
+        assert!(rec.automatic && rec.path == path);
+        let listed = lib.list().await.unwrap().remove(0);
+        let marked = [
+            (1000, MarkKind::Kill),
+            (2000, MarkKind::Death),
+            (8000, MarkKind::Hand),
+        ];
+        assert_eq!(listed.marked().collect::<Vec<_>>(), marked);
+        // What the user types wins, also the name that the file has already.
+        let own = stem(&path);
+        let named = lib.rename(&rec.id, &own).await.unwrap();
+        assert_eq!((named.title, named.path), (own, path));
+        let named = lib.rename(&rec.id, "Best").await.unwrap();
+        assert_eq!((named.title.as_str(), named.marks.len()), ("Best", 3));
+    }
+
+    #[tokio::test]
     async fn marks_survive_a_crash_a_rename_and_old_metadata() {
         let dir = tempfile::tempdir().unwrap();
         let lib = FsClipLibrary::new(dir.path(), None).unwrap();
@@ -2060,6 +2115,7 @@ mod tests {
 
         let meta = lib.meta_path(&rec.id);
         let text = std::fs::read_to_string(&meta).unwrap();
+        assert!(!text.contains("mark_kinds"), "{text}");
         let mut old: serde_json::Value = serde_json::from_str(&text).unwrap();
         old.as_object_mut().unwrap().remove("marks").unwrap();
         std::fs::write(&meta, old.to_string()).unwrap();

@@ -236,6 +236,7 @@ impl Gui {
         f.set_dirty(false);
         self.load_look();
         self.show_voice();
+        self.show_events();
         self.follow_lengths();
         self.refresh_storage();
     }

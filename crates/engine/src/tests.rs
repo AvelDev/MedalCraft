@@ -8,6 +8,7 @@ use medalcraft_core::{
         DetectionSettings, HotkeyEntry, Region, SecondChoice, SecondSource, TargetMode, Trigger,
     },
     detection::{Evidence, GameWindow, GraphicsApi, Runtime},
+    events::{AutoClip, Followed, Happened, Happening, MarkKind},
     library::{ClipKind, DiskSpace},
     media::{Clip, Codec, MuxOptions, ProcessIdentity, RecordingRequest, TrackId},
     programs::{Category, Heard, Program, TrackNames},
@@ -667,6 +668,20 @@ impl IconStore for FakeIcons {
     }
 }
 
+/// Games that say what the test wants.
+#[derive(Clone, Default)]
+struct FakeGames {
+    followed: Arc<Mutex<Vec<Followed>>>,
+    news: Arc<Mutex<Option<mpsc::Sender<GameNews>>>>,
+}
+
+impl GameEvents for FakeGames {
+    fn follow(&mut self, wanted: Followed, news: &mpsc::Sender<GameNews>) {
+        self.followed.lock().unwrap().push(wanted);
+        *self.news.lock().unwrap() = Some(news.clone());
+    }
+}
+
 struct Harness {
     handle: EngineHandle,
     task: tokio::task::JoinHandle<()>,
@@ -677,6 +692,7 @@ struct Harness {
     audio: AudioControl,
     hotkeys: HotkeyControl,
     voice: VoiceControl,
+    says: FakeGames,
     editor: EditorControl,
     icons: FakeIcons,
     /// Free space the library reports.
@@ -780,6 +796,7 @@ fn harness_with_sound(
     let sound = audio.clone();
     let hotkeys = HotkeyControl::default();
     let voice = VoiceControl::default();
+    let says = FakeGames::default();
     let editor = EditorControl::default();
     let icons = FakeIcons::default();
     let (games_tx, games_rx) = mpsc::channel(8);
@@ -828,6 +845,7 @@ fn harness_with_sound(
         editor: Arc::new(CopyEditor(editor.clone())),
         hotkeys: Box::new(FakeHotkeys(hotkeys.clone())),
         voice: Some(Box::new(voice.clone())),
+        events: Some(Box::new(says.clone())),
         memory: Some(16 << 30),
         uploads: (settings.cloud.client_id != NO_UPLOADS).then(|| Arc::new(FakeUploads) as _),
     };
@@ -842,6 +860,7 @@ fn harness_with_sound(
         audio,
         hotkeys,
         voice,
+        says,
         editor,
         icons,
         free,
@@ -2306,9 +2325,7 @@ async fn recordings_of_a_killed_application_are_recovered() {
             created_unix_ms: 1_700_000_000_000,
             kind: ClipKind::Recording,
             marks: vec![700],
-            pair: None,
-            shrink: false,
-            slots: Default::default(),
+            ..ClipMetadata::default()
         };
         let path = library.recording_path(&metadata).unwrap();
         std::fs::write(&path, data).unwrap();
@@ -4253,5 +4270,208 @@ async fn a_test_of_the_voice_saves_nothing() {
     // The same listener goes on, now for clips.
     voice.send(VoiceEvent::Heard(0)).await.unwrap();
     assert_eq!(story(&mut events, 2).await, ["started", "saved"]);
+    finish(h).await;
+}
+
+/// A game that is listened to, with a sender of its events.
+async fn heard(h: &Harness, file: &str) -> mpsc::Sender<GameNews> {
+    h.games
+        .send(GameEvent::GameStarted(game(9, file)))
+        .await
+        .unwrap();
+    let playing = || {
+        h.says
+            .followed
+            .lock()
+            .unwrap()
+            .last()
+            .unwrap()
+            .playing
+            .len()
+    };
+    eventually("the game", || playing() == 1).await;
+    h.says.news.lock().unwrap().clone().unwrap()
+}
+
+fn kill(row: u64) -> GameNews {
+    happened(Happened::Kill { headshot: false }, row)
+}
+
+fn happened(what: Happened, row: u64) -> GameNews {
+    GameNews::Happened(Happening {
+        game: EventGame::Cs2,
+        at: SessionClock::now(),
+        what,
+        place: Some("Mirage".into()),
+        row,
+    })
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn games_name_and_mark_clips_and_recordings() {
+    let mut settings = always();
+    settings.events.cs2.enabled = true;
+    let h = harness(settings);
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "buffer", |s| {
+        s.buffered > Duration::from_millis(300)
+    })
+    .await;
+    let news = heard(&h, "cs2").await;
+    news.send(GameNews::Link(EventGame::Cs2, Link::Heard))
+        .await
+        .unwrap();
+    wait_for(&h.handle, "the link", |s| {
+        s.links.get(&EventGame::Cs2) == Some(&Link::Heard)
+    })
+    .await;
+    press(&h, HotkeyAction::ToggleRecording).await;
+    wait_for(&h.handle, "recording", |s| {
+        s.recording.as_ref().is_some_and(|r| r.bytes > 5000)
+    })
+    .await;
+    for _ in 0..3 {
+        news.send(kill(1)).await.unwrap();
+    }
+    news.send(happened(Happened::Death, 1)).await.unwrap();
+    news.send(kill(2)).await.unwrap();
+    // A game that is off is not believed.
+    let GameNews::Happened(mut other) = kill(3) else {
+        panic!()
+    };
+    other.game = EventGame::Dota2;
+    news.send(GameNews::Happened(other)).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(700)).await;
+    press(&h, HotkeyAction::AddMark).await;
+    next_event(&mut events, |e| matches!(e, EngineEvent::MarkAdded { .. })).await;
+    // Only those of the player are counted.
+    wait_for(&h.handle, "one mark", |s| {
+        s.recording.as_ref().is_some_and(|r| r.marks == 1)
+    })
+    .await;
+
+    press(&h, HotkeyAction::SaveClip).await;
+    let clip = saved(&mut events).await;
+    assert_eq!(clip.title, "3 kills on Mirage");
+    assert!(!clip.automatic);
+    use MarkKind::*;
+    let kinds = |c: &ClipRecord| c.marked().map(|m| m.1).collect::<Vec<_>>();
+    assert_eq!(kinds(&clip), [Kill, Kill, Kill, Death, Kill]);
+    press(&h, HotkeyAction::ToggleRecording).await;
+    let record = recorded(&mut events).await;
+    assert_eq!(kinds(&record), [Kill, Kill, Kill, Death, Kill, Hand]);
+    assert!(!record.title.contains("kills"), "{}", record.title);
+    assert!(record.marks.is_sorted());
+
+    // The next clips have what is in them, and what the user types stays.
+    let rename = Command::RenameClip {
+        id: clip.id,
+        title: "Mine".into(),
+    };
+    h.handle.send(rename).await.unwrap();
+    wait_for(&h.handle, "the name", |s| {
+        s.clips.iter().any(|c| c.title == "Mine")
+    })
+    .await;
+    h.handle.send(Command::StopCapture).await.unwrap();
+    let quiet = || {
+        h.says
+            .followed
+            .lock()
+            .unwrap()
+            .last()
+            .unwrap()
+            .playing
+            .is_empty()
+    };
+    eventually("nobody listens", quiet).await;
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn clips_are_saved_by_themselves_up_to_a_limit() {
+    let mut settings = always();
+    settings.events.cs2.enabled = true;
+    let h = harness(settings.clone());
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "buffer", |s| {
+        s.buffered > Duration::from_millis(300)
+    })
+    .await;
+    let news = heard(&h, "cs2").await;
+    for _ in 0..3 {
+        news.send(kill(1)).await.unwrap();
+    }
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+    assert!(h.handle.status().clips.is_empty(), "nothing was chosen");
+
+    settings.events.cs2.clips = vec![AutoClip::ThreeKills, AutoClip::Win];
+    settings.events.daily_limit = 2;
+    let reload = Command::ReloadSettings(Box::new(settings));
+    h.handle.send(reload).await.unwrap();
+    wait_for(&h.handle, "settings", |s| {
+        s.settings.events.daily_limit == 2
+    })
+    .await;
+    for _ in 0..4 {
+        news.send(kill(2)).await.unwrap();
+    }
+    let won = happened(Happened::MatchEnd { won: Some(true) }, 2);
+    news.send(won.clone()).await.unwrap();
+    let clip = saved(&mut events).await;
+    assert_eq!(clip.title, "4 kills on Mirage");
+    assert!(clip.automatic);
+    assert_eq!(clip.marks.len(), 8);
+    tokio::time::sleep(Duration::from_millis(1200)).await;
+    assert_eq!(
+        h.handle.status().clips.len(),
+        1,
+        "close events are one clip"
+    );
+
+    news.send(won.clone()).await.unwrap();
+    assert!(saved(&mut events).await.automatic);
+    news.send(won.clone()).await.unwrap();
+    let full = |e: &EngineEvent| matches!(e, EngineEvent::Warning(_));
+    let EngineEvent::Warning(why) = next_event(&mut events, full).await else {
+        panic!()
+    };
+    assert_eq!(why, "clips are not saved by themselves until tomorrow: 2");
+    // One's own key still works.
+    press(&h, HotkeyAction::SaveClip).await;
+    assert!(!saved(&mut events).await.automatic);
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_full_disk_gets_no_clips_by_themselves() {
+    let mut settings = always();
+    settings.events.cs2.enabled = true;
+    settings.events.cs2.clips = vec![AutoClip::Ace];
+    let h = harness(settings);
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "buffer", |s| {
+        s.buffered > Duration::from_millis(300)
+    })
+    .await;
+    let news = heard(&h, "cs2").await;
+    h.free.store(2 << 30, Ordering::SeqCst);
+    news.send(happened(Happened::Ace, 1)).await.unwrap();
+    let why = |e: &EngineEvent| *e == EngineEvent::Warning(events::NO_ROOM.into());
+    next_event(&mut events, why).await;
+    assert!(h.handle.status().clips.is_empty());
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn no_game_is_listened_to_by_default() {
+    let h = harness(always());
+    h.games
+        .send(GameEvent::GameStarted(game(9, "cs2")))
+        .await
+        .unwrap();
+    wait_for(&h.handle, "game", |s| s.game.is_some() && s.is_capturing()).await;
+    tokio::time::sleep(Duration::from_millis(700)).await;
+    assert_eq!(*h.says.followed.lock().unwrap(), [Followed::default()]);
     finish(h).await;
 }

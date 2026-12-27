@@ -1041,6 +1041,10 @@ mod tests {
         std::fs::create_dir_all(&game).unwrap();
         let manifest = "\"AppState\"\n{\n\"appid\" \"4242\"\n\"name\" \"Chłodna Dolina\"\n\"installdir\" \"chlodna_dolina\"\n}";
         std::fs::write(steam.join("steamapps/appmanifest_4242.acf"), manifest).unwrap();
+        let steam_only = Stores::with(Vec::new(), vec![steam.clone()]);
+        let place = std::fs::canonicalize(&game).unwrap();
+        assert_eq!(steam_only.steam_folders(4242), [place]);
+        assert!(steam_only.steam_folders(424).is_empty());
         let stores = Stores::with(vec![], vec![steam.clone()]);
         let c = GameCatalog::new(&[], &[]);
         let name = |p: &ProcessFacts| match c.classify(p, &stores) {

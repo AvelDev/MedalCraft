@@ -613,6 +613,14 @@ pub fn translate(message: &str) -> String {
             text_id!("The clip was not deleted: {why}"),
         ),
         (
+            "clips are not saved by themselves until tomorrow: ",
+            text_id!("Clips are not saved by themselves any more today. The limit is {why}."),
+        ),
+        (
+            "clips are not saved by themselves: there is little free space",
+            text_id!("A clip was not saved by itself, because little space is left."),
+        ),
+        (
             "nothing to save again",
             text_id!("This clip is no longer in memory."),
         ),

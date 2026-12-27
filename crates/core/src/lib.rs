@@ -9,6 +9,7 @@ pub mod config;
 pub mod detection;
 pub mod edit;
 pub mod error;
+pub mod events;
 pub mod hold;
 pub mod hotkey;
 pub mod label;

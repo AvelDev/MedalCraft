@@ -9,6 +9,8 @@ use super::{
     offscreen::Offscreen,
 };
 use medalcraft_core::{
+    config::{EventChoice, EventSettings},
+    events::{AutoClip, EventGame, Link, MarkKind},
     look::{Look, Palette, Skin},
     season::Event,
 };
@@ -418,7 +420,20 @@ impl Gallery<'_> {
         player.set_frame(picture(3));
         player.set_has_frame(true);
         self.lanes();
-        ui.global::<Marks>().set_at(model(vec![6.0, 21.0]));
+        let marks = ui.global::<Marks>();
+        let kinds = [
+            MarkKind::Hand,
+            MarkKind::Kill,
+            MarkKind::Kill,
+            MarkKind::Death,
+            MarkKind::Match,
+            MarkKind::Goal,
+        ];
+        marks.set_looks(model(kinds.map(|k| super::marks::look(k).into()).to_vec()));
+        marks.set_names(model(
+            kinds.map(|k| super::events::mark_name(k).into()).to_vec(),
+        ));
+        marks.set_at(model(vec![6.0, 9.0, 10.5, 14.0, 18.0, 21.0]));
         self.show("player");
         app.set_fullscreen(true);
         self.show("player-full");
@@ -513,6 +528,22 @@ impl Gallery<'_> {
         form.set_added_games(games(&[(GAMES[0], "valley.exe"), (GAMES[2], "racer.exe")]));
         form.set_ignored_games(games(&[("editor.exe", "editor.exe")]));
         form.set_voice_programs(strings(&["Discord.exe"]));
+        let mut events = EventSettings::default();
+        for (game, clips) in [
+            (EventGame::Cs2, vec![AutoClip::Ace, AutoClip::FourKills]),
+            (EventGame::Dota2, vec![]),
+            (EventGame::Osu, vec![]),
+        ] {
+            *events.of_mut(game) = EventChoice {
+                enabled: true,
+                clips,
+            };
+        }
+        let links = [
+            (EventGame::Cs2, Link::Heard),
+            (EventGame::Dota2, Link::NotFound),
+        ];
+        super::events::show(ui, &events, &links.into());
         let share = |name: &str, part| Share {
             name: name.into(),
             size: "12 GB".into(),

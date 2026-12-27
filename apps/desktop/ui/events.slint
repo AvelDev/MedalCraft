@@ -1,0 +1,116 @@
+// Games that say what happens in them: the card in the settings of games.
+import { T } from "theme.slint";
+import { Txt, Switch, Note, Pill } from "widgets.slint";
+import { GameMarkBox } from "games.slint";
+
+export struct EventClip {
+    text: string,
+    on: bool,
+}
+
+export struct EventGameItem {
+    name: string,
+    on: bool,
+    // How it works, or what the player has to do
+    text: string,
+    problem: bool,
+    clips: [EventClip],
+}
+
+export global GameEvents {
+    // This system can do it.
+    in property <bool> available: true;
+    in property <[EventGameItem]> games;
+    // About clips saved by themselves; empty when there are none
+    in property <string> limit;
+    callback turn(int, bool);
+    // The game, and the place on its list of clips
+    callback pick(int, int);
+}
+
+component GameEventRow inherits VerticalLayout {
+    in property <EventGameItem> item;
+    in property <int> place;
+    spacing: 12px;
+    Rectangle {
+        height: 1px;
+        background: T.line;
+    }
+    HorizontalLayout {
+        spacing: 14px;
+        GameMarkBox {
+            name: root.item.name;
+            size: 32px;
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 3px;
+            horizontal-stretch: 1;
+            Txt {
+                text: root.item.name;
+                font-weight: 600;
+            }
+            Note {
+                text: root.item.text;
+                color: root.item.problem ? T.warn : T.tx2;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            Switch {
+                property <bool> wanted: root.item.on;
+                label: root.item.name;
+                on: root.item.on;
+                changed wanted => { self.on = self.wanted; }
+                toggled => { GameEvents.turn(root.place, self.on); }
+            }
+        }
+    }
+    if root.item.on: HorizontalLayout {
+        padding-left: 46px;
+        alignment: start;
+        spacing: 6px;
+        VerticalLayout {
+            alignment: center;
+            Note {
+                text: @tr("Save a clip by itself after:");
+                wrap: no-wrap;
+            }
+        }
+        for clip[i] in root.item.clips: Pill {
+            height: 30 * T.u;
+            text: clip.text;
+            checked: clip.on;
+            clicked => { GameEvents.pick(root.place, i); }
+        }
+    }
+}
+
+export component GameEventsCard inherits VerticalLayout {
+    padding-top: 24px;
+    Rectangle {
+        background: T.card;
+        border-radius: T.r2;
+        border-width: 1px;
+        border-color: T.line;
+        VerticalLayout {
+            padding: 20px;
+            padding-top: 16px;
+            spacing: 12px;
+            VerticalLayout {
+                spacing: 3px;
+                Txt {
+                    text: @tr("Game events");
+                    font-size: 16 * T.pt;
+                    font-weight: 600;
+                }
+                Note { text: @tr("These games can say what you did. Clips get names like “3 kills on Mirage” and markers on the timeline. Nothing leaves this computer."); }
+            }
+            for item[i] in GameEvents.games: GameEventRow {
+                item: item;
+                place: i;
+            }
+            if GameEvents.limit != "": Note { text: GameEvents.limit; }
+        }
+    }
+}
