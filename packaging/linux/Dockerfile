@@ -10,4 +10,5 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
 ENV PATH=/root/.cargo/bin:$PATH CARGO_TARGET_DIR=/cache/target
-WORKDIR /build
+# Not /build: that is also a folder in the target of Cargo, and package-linux.sh looks for this name.
+WORKDIR /medalcraft-source
