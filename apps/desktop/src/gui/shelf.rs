@@ -259,6 +259,13 @@ pub fn by_game(clips: &[ClipRecord], count: usize) -> Vec<(&str, u64)> {
     games
 }
 
+/// The clip that a key is about: the one with the focus, or the only selected one.
+pub fn one_clip(focused: &str, selected: &std::collections::HashSet<String>) -> Option<String> {
+    let only = || selected.iter().next().filter(|_| selected.len() == 1);
+    let focused = Some(focused).filter(|f| !f.is_empty()).map(Into::into);
+    focused.or_else(|| only().cloned())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -380,5 +387,16 @@ mod tests {
         assert_eq!(ids(&section("recordings")), ["Other"]);
         assert_eq!(ids(&section("album:Summer")), ["Old"]);
         assert!(ids(&section("trash")).is_empty());
+    }
+
+    #[test]
+    fn a_key_is_about_one_clip() {
+        let of = |focused: &str, selected: &[&str]| {
+            one_clip(focused, &selected.iter().map(|s| (*s).to_owned()).collect())
+        };
+        assert_eq!(of("a", &["b", "c"]).as_deref(), Some("a"));
+        assert_eq!(of("", &["b"]).as_deref(), Some("b"));
+        assert_eq!(of("", &["b", "c"]), None);
+        assert_eq!(of("", &[]), None);
     }
 }

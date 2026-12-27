@@ -30,6 +30,9 @@ Install a newer version over the current one. Your settings and clips stay.
 4. The clip is in the Library. You can watch it, trim it, copy it and paste it in a chat (Ctrl+V).
    You can also drag it with the mouse from the Library straight into a chat, a browser or a folder; the original stays where it is.
 
+B puts a marker at the shown moment of a clip and takes away the one that is there. F2 changes the name.
+“Save the sound” in the menu of a clip makes an MP3 of it with your edits, and on Windows “Share…” opens the share window of the system.
+
 In the editor S cuts the clip at the playhead, and Delete removes the chosen part. A removed part stays dimmed on the timeline and can be brought back.
 “Export” in the menu of a clip saves it with its edits, markers and albums to one `.medalcraft` file, and “Import a video” reads such a file.
 
@@ -47,7 +50,7 @@ We have not tested these things live yet, so your feedback helps most here:
 - Real games: whether they were detected, whether the clip has picture and sound, and whether the game slowed down.
 - A game in exclusive full screen, in a borderless window and in a normal window.
 - A Discord call: whether the clip has it on a separate track and not in the game sound.
-- The microphone turned on in the settings during a game.
+- The microphone turned on in the settings during a game. The bars in Settings → Audio show how loud each recorded source is.
 - Headphones unplugged and plugged back in during recording.
 - The computer put to sleep and woken up during recording.
 - Changing the resolution, disconnecting a monitor or moving the game to another one.

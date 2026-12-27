@@ -38,6 +38,37 @@ export component Amount inherits Rectangle {
     }
 }
 
+// How loud the recorded sources are, 0–1; nothing moves while nothing is recorded.
+export global Meters {
+    in property <float> game;
+    in property <float> voice;
+    in property <float> microphone;
+    in property <float> music;
+    in property <float> browsers;
+    in property <float> others;
+}
+
+// Under the choice for a source.
+export component LevelBar inherits Rectangle {
+    in property <float> level;
+    in property <string> name;
+    height: 12px;
+    accessible-role: image;
+    accessible-label: @tr("Loudness: {}", root.name);
+    Rectangle {
+        y: parent.height - self.height;
+        height: 4px;
+        border-radius: 2px;
+        background: T.line2;
+        Rectangle {
+            x: 0;
+            width: parent.width * clamp(root.level, 0, 1);
+            border-radius: parent.border-radius;
+            background: T.focus;
+        }
+    }
+}
+
 // What happens with the sound of a program.
 export component RuleSeg inherits Seg {
     model: [@tr("program" => "Separate"), @tr("program" => "Together"), @tr("program" => "Off")];

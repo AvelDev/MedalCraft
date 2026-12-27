@@ -10,7 +10,7 @@ use medalcraft_core::{
     Error, Result,
     audio::{
         AudioCapabilities, AudioCapturer, AudioEncoder, AudioPacket, AudioSource, AudioStream,
-        TrackRoute,
+        Levels, TrackRoute,
     },
     clock::{OffsetEstimator, SessionClock},
     media::{Codec, EncodedPacket, TrackId},
@@ -467,6 +467,7 @@ pub struct FfmpegAudioEncoder {
     bitrate: u32,
     denoise: bool,
     mono: bool,
+    levels: Arc<Levels>,
     running: Option<(CancellationToken, tokio::task::JoinHandle<()>)>,
 }
 
@@ -477,6 +478,7 @@ impl FfmpegAudioEncoder {
             bitrate,
             denoise: false,
             mono: false,
+            levels: Arc::default(),
             running: None,
         }
     }
@@ -497,6 +499,7 @@ impl FfmpegAudioEncoder {
 async fn dispatch(
     mut encoders: Encoders,
     mut input: mpsc::Receiver<AudioPacket>,
+    levels: Arc<Levels>,
     cancel: CancellationToken,
 ) {
     let mut tick = tokio::time::interval(Duration::from_millis(100));
@@ -507,7 +510,10 @@ async fn dispatch(
             biased;
             _ = cancel.cancelled() => break,
             packet = input.recv() => match packet {
-                Some(packet) => encoders.push(packet).await,
+                Some(packet) => {
+                    levels.hear(&packet);
+                    encoders.push(packet).await;
+                }
                 None => break,
             },
             _ = tick.tick() => encoders.tick(SessionClock::now()).await,
@@ -523,6 +529,9 @@ async fn dispatch(
 
 #[async_trait]
 impl AudioEncoder for FfmpegAudioEncoder {
+    fn measure(&mut self, levels: Arc<Levels>) {
+        self.levels = levels;
+    }
     async fn start(
         &mut self,
         input: mpsc::Receiver<AudioPacket>,
@@ -542,7 +551,12 @@ impl AudioEncoder for FfmpegAudioEncoder {
             open: HashMap::new(),
             failed: HashMap::new(),
         };
-        let task = tokio::spawn(dispatch(encoders, input, stop.clone()));
+        let task = tokio::spawn(dispatch(
+            encoders,
+            input,
+            Arc::clone(&self.levels),
+            stop.clone(),
+        ));
         self.running = Some((stop, task));
         Ok(())
     }

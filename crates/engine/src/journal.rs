@@ -57,6 +57,7 @@ pub(crate) fn command(c: &Command) -> String {
                 ClipPatch::Draft(e) => format!("draft={}", e.is_some()),
                 ClipPatch::Link(l) => format!("link={}", l.is_some()),
                 ClipPatch::Shrink(on) => format!("shrink={on}"),
+                ClipPatch::Mark { at_ms, on } => format!("mark={on} at {at_ms} ms"),
             };
             format!("change {}: {what}", clips(ids))
         }
@@ -64,6 +65,7 @@ pub(crate) fn command(c: &Command) -> String {
         Command::DeleteAlbum(_) => "delete album".into(),
         Command::ImportClips(files) => format!("import {} files", files.len()),
         Command::ExportClips { ids, .. } => format!("export {}", clips(ids)),
+        Command::SaveSound { id, .. } => clip("save the sound of", id),
         Command::SaveCopy { id, .. } => clip("save copy of", id),
         Command::Overwrite(files) => {
             let ids: Vec<String> = files.iter().map(|(id, _)| id.clone()).collect();

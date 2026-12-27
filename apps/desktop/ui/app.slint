@@ -27,9 +27,10 @@ import { GameEvents } from "events.slint";
 import { Gif, GifChoice } from "gif.slint";
 import { RegionPicker } from "second.slint";
 import { Look } from "look.slint";
+import { Meters } from "rows.slint";
 import { Layers } from "layers.slint";
 import { Season, Motes, Lamps, Emblem } from "season.slint";
-export { T, Voice, Live, Look, Season, RegionPicker, BrokenSettings, Welcome, App, Lib, Player, Edit, Mix, Form, Demo, Account, Friends, Report, Icons, Tray, Fit, Marks, Gif, Games, News, Quick, QuickPanel, GameEvents, Layers }
+export { T, Voice, Live, Look, Season, RegionPicker, BrokenSettings, Welcome, App, Lib, Player, Edit, Mix, Form, Demo, Account, Friends, Report, Icons, Tray, Fit, Marks, Gif, Games, News, Quick, QuickPanel, GameEvents, Layers, Meters }
 
 component RailItem inherits Press {
     in property <image> icon;
@@ -924,6 +925,10 @@ export component MainWindow inherits Window {
     keys := FocusScope {
         focus-on-tab-navigation: false;
         key-pressed(e) => {
+            // Held down it would come and go.
+            if (e.repeat && (e.text == "b" || e.text == "B")) {
+                return accept;
+            }
             if (App.dialog == "" && root.key(e.text, e.modifiers.control, e.modifiers.shift)) {
                 return accept;
             }

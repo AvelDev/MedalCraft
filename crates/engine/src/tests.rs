@@ -588,6 +588,17 @@ impl ClipEditor for CopyEditor {
         std::fs::write(&destination, format!("{at_ms}-{}", edit.pan))?;
         Ok(())
     }
+    async fn sound(
+        &self,
+        source: PathBuf,
+        edit: ClipEdit,
+        destination: PathBuf,
+        progress: medalcraft_core::edit::RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<()> {
+        let made = self.render(source, edit, destination, progress, cancel);
+        made.await.map(|_| ())
+    }
     async fn gif(
         &self,
         source: PathBuf,
@@ -3191,6 +3202,22 @@ async fn a_clip_has_two_files_on_one_card() {
     assert_eq!(done, EngineEvent::ClipsExported(path.clone()));
     let size = std::fs::metadata(&path).unwrap().len();
     assert!(size > clip.size_bytes + second.size_bytes);
+    // The sound goes the same way, with the saved edit.
+    let sound = h.dir.path().join("sound.mp3");
+    let id = second.id.clone();
+    let save = Command::SaveSound {
+        id: id.clone(),
+        path: sound.clone(),
+    };
+    send(save).await.unwrap();
+    wait_for(&h.handle, "the progress", |s| {
+        s.renders.iter().any(|r| r.clip_id == id)
+    })
+    .await;
+    let done = next_event(&mut events, |e| matches!(e, EngineEvent::ClipsExported(_))).await;
+    assert_eq!(done, EngineEvent::ClipsExported(sound.clone()));
+    assert_eq!(std::fs::read_to_string(sound).unwrap(), "0-8");
+    assert!(h.handle.status().renders.is_empty());
     send(Command::ImportClips(vec![path])).await.unwrap();
     let done = next_event(&mut events, |e| matches!(e, EngineEvent::Warning(_))).await;
     let EngineEvent::Warning(text) = done else {

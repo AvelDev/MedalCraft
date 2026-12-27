@@ -231,6 +231,21 @@ pub fn split_kinds(marks: impl Iterator<Item = (u64, MarkKind)>) -> (Vec<u64>, V
     (marks, kinds)
 }
 
+/// The marks with one more of the player at this moment, or without the ones that are there.
+pub fn change_mark(
+    marks: &[u64],
+    kinds: &[MarkKind],
+    at_ms: u64,
+    on: bool,
+) -> (Vec<u64>, Vec<MarkKind>) {
+    let others = with_kinds(marks, kinds).filter(|m| m.0 != at_ms);
+    let mut all: Vec<_> = others
+        .chain(on.then_some((at_ms, MarkKind::Hand)))
+        .collect();
+    all.sort_by_key(|m| m.0);
+    split_kinds(all.into_iter())
+}
+
 /// Puts the second pictures into the clips they were recorded with.
 pub fn join_pairs(records: Vec<ClipRecord>) -> Vec<ClipRecord> {
     let is_second = |r: &ClipRecord| r.pair.as_ref().is_some_and(|p| p.second);
@@ -326,6 +341,11 @@ pub enum ClipPatch {
     Link(Option<String>),
     /// See `ClipRecord::shrink`.
     Shrink(bool),
+    /// See `change_mark`. The time is that of the file.
+    Mark {
+        at_ms: u64,
+        on: bool,
+    },
 }
 
 #[async_trait]
@@ -453,6 +473,21 @@ mod tests {
         assert_eq!(of(2_000, Some(cut(5_000)), None), None);
         // Before the second one begins only the game loses something.
         assert_eq!(of(2_000, Some(cut(500)), None), Some(1_000));
+    }
+
+    #[test]
+    fn marks_and_their_kinds_change_together() {
+        let (marks, kinds) = change_mark(&[1_000, 3_000], &[MarkKind::Kill], 2_000, true);
+        assert_eq!(marks, [1_000, 2_000, 3_000]);
+        assert_eq!(kinds, [MarkKind::Kill, MarkKind::Hand, MarkKind::Hand]);
+        // Without the mark of the game all are of the player, so there are no kinds.
+        let (marks, kinds) = change_mark(&marks, &kinds, 1_000, false);
+        assert_eq!((marks, kinds), (vec![2_000, 3_000], vec![]));
+        let first = change_mark(&[2_000], &[MarkKind::Death], 500, true);
+        assert_eq!(
+            first,
+            (vec![500, 2_000], vec![MarkKind::Hand, MarkKind::Death])
+        );
     }
 
     #[test]

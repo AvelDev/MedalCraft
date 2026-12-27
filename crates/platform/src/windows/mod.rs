@@ -15,6 +15,7 @@ pub mod overlay;
 pub mod panel;
 pub mod processes;
 mod programs;
+pub mod share;
 pub mod stores;
 pub mod studio;
 pub mod system;

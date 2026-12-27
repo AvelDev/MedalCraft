@@ -23,6 +23,7 @@ pub mod memory;
 pub mod programs;
 pub mod season;
 pub mod session;
+pub mod share;
 pub mod video;
 pub mod voice;
 pub use error::{Error, Result};

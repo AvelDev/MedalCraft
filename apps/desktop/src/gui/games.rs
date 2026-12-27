@@ -478,6 +478,7 @@ mod tests {
             text: text.into(),
             checked,
             danger: false,
+            hidden: false,
         };
         let mut filter = vec![entry("", lang::tr!("All games"), true)];
         let names = [ROUND, BLACK, TINY, SQUARE, NONE, shelf::no_game(), GREEK];

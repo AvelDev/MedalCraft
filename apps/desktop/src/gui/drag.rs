@@ -16,6 +16,8 @@ pub enum Pull {
     Waiting,
     /// The button went up before the files were ready.
     TooLate,
+    /// No drag: the files are for the share window, with this title.
+    Share(String),
 }
 
 /// `tolerance` is what the system takes for a click, in physical pixels.
@@ -61,7 +63,10 @@ impl Gui {
     }
 
     pub(super) fn drag_takes_time(&mut self) {
-        let text = tr!("Preparing the file. You can drag it in a moment.");
+        let text = match self.pull {
+            Pull::Share(_) => tr!("Preparing the file. The share window opens by itself."),
+            _ => tr!("Preparing the file. You can drag it in a moment."),
+        };
         self.toast("info", text, None);
     }
 
@@ -77,6 +82,7 @@ impl Gui {
                 });
             }
             Pull::TooLate => self.toast("ok", tr!("The file is ready to be dragged."), None),
+            Pull::Share(title) => self.share_files(title, files),
             Pull::None => {}
         }
     }

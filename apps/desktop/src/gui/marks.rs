@@ -4,6 +4,7 @@ use medalcraft_core::{
     edit::{ClipEdit, MIN_LENGTH_MS},
     events::MarkKind,
     hotkey::HotkeyAction,
+    library::{ClipPatch, ClipRecord, change_mark},
 };
 use medalcraft_engine::{Command, EngineStatus};
 use slint::ComponentHandle;
@@ -39,6 +40,24 @@ pub(super) fn look(kind: MarkKind) -> &'static str {
         MarkKind::Round | MarkKind::Match => "end",
         MarkKind::Goal | MarkKind::Save => "goal",
     }
+}
+
+/// The same mark in every file of a clip, each with its own time: a new one, or the one that is
+/// near. `at_ms` is the time of the game.
+fn in_files(card: &ClipRecord, at_ms: u64, on: bool) -> Vec<(String, u64)> {
+    let place = |c: &ClipRecord| {
+        let at = at_ms.checked_sub(c.offset_ms())?;
+        if on {
+            return (c.duration_ms == 0 || at <= c.duration_ms).then_some(at);
+        }
+        let far = |m: &u64| m.abs_diff(at);
+        let nearest = c.marks.iter().copied().min_by_key(far)?;
+        (far(&nearest) <= (NEAR * 1000.0) as u64).then_some(nearest)
+    };
+    let files = card.files();
+    files
+        .filter_map(|c| Some((c.id.clone(), place(c)?)))
+        .collect()
 }
 
 /// Start and end of a clip with this mark.
@@ -101,6 +120,28 @@ impl Gui {
         to.is_some()
     }
 
+    /// A new mark at the moment on the screen, or none when there is one already.
+    pub(super) fn toggle_mark(&mut self) {
+        let id = self.editing_id().unwrap_or_else(|| self.place().clip);
+        let Some(card) = self.card(&id) else { return };
+        if self.viewer.info().is_none() || self.is_overwritten(&id) {
+            return;
+        }
+        let now = self.viewer.position;
+        let old = nearest(&self.marks(), now).filter(|m| (m - now).abs() <= NEAR);
+        let at = (old.unwrap_or(now) * 1000.0).round() as u64;
+        let offset = card.file(&id).map_or(0, ClipRecord::offset_ms);
+        let on = old.is_none();
+        for (id, at_ms) in in_files(&card, at + offset, on) {
+            // Seen at once; the library follows.
+            self.change_file(&id, |c| {
+                (c.marks, c.mark_kinds) = change_mark(&c.marks, &c.mark_kinds, at_ms, on);
+            });
+            self.patch(&id, ClipPatch::Mark { at_ms, on });
+        }
+        self.show_marks();
+    }
+
     fn clip_around_mark(&mut self) {
         let Some(mark) = nearest(&self.marks(), self.viewer.position) else {
             return;
@@ -151,6 +192,35 @@ mod tests {
         assert_eq!(neighbour(&marks, 10.0, -1), None);
         assert_eq!(nearest(&marks, 45.0), Some(60.0));
         assert_eq!(nearest(&[], 45.0), None);
+    }
+
+    #[test]
+    fn both_pictures_get_the_mark() {
+        let file = |id: &str, offset_ms, marks: &[u64]| ClipRecord {
+            id: id.into(),
+            duration_ms: 10_000,
+            marks: marks.into(),
+            pair: Some(medalcraft_core::library::Pair {
+                id: "p".into(),
+                second: offset_ms > 0,
+                offset_ms,
+            }),
+            ..ClipRecord::default()
+        };
+        let card = ClipRecord {
+            second: Some(Box::new(file("second", 2_000, &[3_001]))),
+            ..file("game", 0, &[1_000, 5_000])
+        };
+        let places = |at, on| -> Vec<u64> {
+            let files = in_files(&card, at, on);
+            files.into_iter().map(|f| f.1).collect()
+        };
+        assert_eq!(places(4_000, true), [4_000, 2_000]);
+        assert_eq!(places(5_000, false), [5_000, 3_001]);
+        // Before the second picture begins, and after the game ends.
+        assert_eq!(places(1_000, true), [1_000]);
+        assert_eq!(places(1_000, false), [1_000]);
+        assert_eq!(places(11_000, true), [9_000]);
     }
 
     #[test]

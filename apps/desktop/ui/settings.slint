@@ -5,7 +5,7 @@ import { App, Form, Report, SpaceRow } from "state.slint";
 import { Txt, Icon, Press, Btn, Seg, Select, PlacePicker, IconBtn, Switch, Field, Row, Head, Note } from "widgets.slint";
 import { SideItem } from "library.slint";
 import { GameMarkBox } from "games.slint";
-import { Amount, GameName, GameRow, ProgramPicker, RuleRow, RuleSeg } from "rows.slint";
+import { Amount, GameName, GameRow, LevelBar, Meters, ProgramPicker, RuleRow, RuleSeg } from "rows.slint";
 import { SecondSection } from "second.slint";
 import { AccountSection } from "account.slint";
 import { LookSection } from "look.slint";
@@ -538,6 +538,10 @@ export component SettingsView inherits Rectangle {
                             Form.changed();
                         }
                     }
+                    if Form.game-audio != 2: LevelBar {
+                        level: Meters.game;
+                        name: @tr("Game sound");
+                    }
                 }
                 Row {
                     title: @tr("Voice chat");
@@ -556,6 +560,10 @@ export component SettingsView inherits Rectangle {
                             Form.voice = i == 0 ? 0 : 2;
                             Form.changed();
                         }
+                    }
+                    if Form.voice == 0 && Form.voice-separable: LevelBar {
+                        level: Meters.voice;
+                        name: @tr("Voice chat");
                     }
                 }
                 Row {
@@ -578,6 +586,10 @@ export component SettingsView inherits Rectangle {
                             index <=> Form.music;
                             picked => { Form.changed(); }
                         }
+                        if Form.music != 2: LevelBar {
+                            level: Meters.music;
+                            name: @tr("Music players");
+                        }
                     }
                     Row {
                         title: @tr("Browsers");
@@ -586,6 +598,10 @@ export component SettingsView inherits Rectangle {
                             index <=> Form.browsers;
                             picked => { Form.changed(); }
                         }
+                        if Form.browsers != 2: LevelBar {
+                            level: Meters.browsers;
+                            name: @tr("Browsers");
+                        }
                     }
                     Row {
                         title: @tr("Other programs");
@@ -593,6 +609,10 @@ export component SettingsView inherits Rectangle {
                             title: @tr("Other programs");
                             index <=> Form.other-programs;
                             picked => { Form.changed(); }
+                        }
+                        if Form.other-programs != 2: LevelBar {
+                            level: Meters.others;
+                            name: @tr("Other programs");
                         }
                     }
                 }
@@ -604,6 +624,10 @@ export component SettingsView inherits Rectangle {
                         model: Form.microphones;
                         index <=> Form.microphone;
                         picked => { Form.changed(); }
+                    }
+                    if Form.microphone > 0: LevelBar {
+                        level: Meters.microphone;
+                        name: @tr("Microphone");
                     }
                 }
                 Row {
