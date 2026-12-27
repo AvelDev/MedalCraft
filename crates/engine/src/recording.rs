@@ -8,8 +8,9 @@ use medalcraft_core::{
     Error, Result,
     clock::SessionClock,
     config::SaveScreens,
+    events::MarkKind,
     label,
-    library::{ClipKind, ClipLibrary, ClipMetadata, Pair, SCREEN},
+    library::{ClipKind, ClipLibrary, ClipMetadata, Pair, SCREEN, split_kinds},
     media::{Clip, EncodedPacket, MuxOptions, RecordingRequest, StreamRecorder, TrackId},
     programs::{Program, TrackNames},
 };
@@ -29,6 +30,8 @@ const QUEUE: usize = 4096;
 const PATIENCE: Duration = Duration::from_secs(if cfg!(test) { 3 } else { 60 });
 /// Free space below which a recording ends: the system and other programs need some too.
 pub const RESERVE: u64 = 1 << 30;
+/// More than a day of a busy game.
+const MOST_MARKS: usize = 10_000;
 /// How often the free space is checked, in ticks of the engine.
 const SPACE_TICKS: u32 = 10;
 
@@ -46,7 +49,7 @@ pub enum StopReason {
 pub struct RecordingStatus {
     pub seconds: u64,
     pub bytes: u64,
-    /// Moments marked so far.
+    /// Moments marked by the player so far.
     pub marks: usize,
     /// The screen without a game, asked for with `Command::RecordScreen`.
     pub screen: bool,
@@ -69,7 +72,7 @@ struct Moments {
     parts: Vec<Part>,
     /// Those of the second picture, which has the same marks.
     seconds: Vec<Part>,
-    marks: Vec<Duration>,
+    marks: Vec<(Duration, MarkKind)>,
 }
 
 impl Moments {
@@ -96,17 +99,20 @@ impl Moments {
 
     /// Marks of one file, in milliseconds from its beginning. A mark belongs to the file
     /// that was being written then.
-    fn of(&self, second: bool, part: usize) -> Vec<u64> {
+    fn of(&self, second: bool, part: usize) -> (Vec<u64>, Vec<MarkKind>) {
         let parts = if second { &self.seconds } else { &self.parts };
         let Some(at) = parts.get(part).map(|p| p.at) else {
-            return Vec::new();
+            return Default::default();
         };
         let next = parts.get(part + 1).map_or(Duration::MAX, |p| p.at);
-        self.marks
+        // A game can say something later than the player.
+        let mut marks: Vec<_> = self
+            .marks
             .iter()
-            .filter(|m| (at..next).contains(*m))
-            .map(|m| (*m - at).as_millis() as u64)
-            .collect()
+            .filter(|m| (at..next).contains(&m.0))
+            .collect();
+        marks.sort_by_key(|m| m.0);
+        split_kinds(marks.iter().map(|m| ((m.0 - at).as_millis() as u64, m.1)))
     }
 }
 
@@ -169,10 +175,8 @@ fn metadata(
         game,
         created_unix_ms,
         kind: ClipKind::Recording,
-        marks: Vec::new(),
         pair,
-        shrink: false,
-        slots: BTreeMap::new(),
+        ..ClipMetadata::default()
     }
 }
 
@@ -438,12 +442,12 @@ impl Engine {
                             let (created, pair) = (part.created_unix_ms, part.pair.clone());
                             (created, pair, m.of(second, i))
                         }
-                        None => (now_unix_ms(), None, Vec::new()),
+                        None => (now_unix_ms(), None, Default::default()),
                     }
                 };
                 files += 1;
                 let mut metadata = metadata(&label, created, pair);
-                metadata.marks = marks;
+                (metadata.marks, metadata.mark_kinds) = marks;
                 let result = library.adopt(clip, metadata).await;
                 let _ = tx.send(Saved::Recording(result)).await;
             }
@@ -552,7 +556,9 @@ impl Engine {
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner)
                 .marks
-                .len(),
+                .iter()
+                .filter(|m| m.1 == MarkKind::Hand)
+                .count(),
             screen,
         });
     }
@@ -564,11 +570,7 @@ impl Engine {
             return;
         };
         let seconds = r.started.elapsed().as_secs();
-        let now = SessionClock::now();
-        let moments = r.moments.lock();
-        let mut moments = moments.unwrap_or_else(PoisonError::into_inner);
-        moments.marks.push(now);
-        drop(moments);
+        self.push_mark(SessionClock::now(), MarkKind::Hand);
         self.keep_note();
         tracing::info!(seconds, "moment marked");
         self.show_recording();
@@ -576,8 +578,22 @@ impl Engine {
         self.publish();
     }
 
+    /// False without a recording.
+    pub(crate) fn push_mark(&self, at: Duration, kind: MarkKind) -> bool {
+        let Some(r) = &self.recording else {
+            return false;
+        };
+        let moments = r.moments.lock();
+        let mut moments = moments.unwrap_or_else(PoisonError::into_inner);
+        let more = moments.marks.len() < MOST_MARKS;
+        if more {
+            moments.marks.push((at, kind));
+        }
+        more
+    }
+
     /// What a crash would lose: the marks, and whose the tracks are.
-    fn keep_note(&self) {
+    pub(crate) fn keep_note(&self) {
         let Some(r) = &self.recording else { return };
         let (moments, label) = (Arc::clone(&r.moments), Arc::clone(&r.label));
         let (library, programs) = (Arc::clone(&self.library), r.programs.clone());
@@ -589,7 +605,7 @@ impl Engine {
                     continue;
                 };
                 let mut metadata = metadata(&label, part.created_unix_ms, part.pair.clone());
-                metadata.marks = m.of(second, parts.len() - 1);
+                (metadata.marks, metadata.mark_kinds) = m.of(second, parts.len() - 1);
                 metadata.slots = programs.slots();
                 if let Err(e) = library.note_recording(&part.path, &metadata) {
                     tracing::warn!(error = %e, "nothing kept for a crash");
@@ -733,12 +749,16 @@ mod tests {
         let mut moments = Moments {
             parts: vec![part("a", 100), part("b", 160)],
             seconds: vec![part("c", 130)],
-            marks: [110, 159, 160, 200].map(Duration::from_secs).to_vec(),
+            marks: [160, 110, 159, 200]
+                .map(|s| (Duration::from_secs(s), MarkKind::Hand))
+                .to_vec(),
         };
-        assert_eq!(moments.of(false, 0), [10_000, 59_000]);
-        assert_eq!(moments.of(false, 1), [0, 40_000]);
-        assert!(moments.of(false, 2).is_empty());
-        assert_eq!(moments.of(true, 0), [29_000, 30_000, 70_000]);
+        assert_eq!(moments.of(false, 0), (vec![10_000, 59_000], vec![]));
+        assert_eq!(moments.of(false, 1).0, [0, 40_000]);
+        assert!(moments.of(false, 2).0.is_empty());
+        assert_eq!(moments.of(true, 0).0, [29_000, 30_000, 70_000]);
+        moments.marks[1].1 = MarkKind::Kill;
+        assert_eq!(moments.of(false, 0).1, [MarkKind::Kill, MarkKind::Hand]);
 
         // A second picture belongs to the file that was being written, once.
         let mut pair = |seconds| moments.pair_at(Duration::from_secs(seconds));

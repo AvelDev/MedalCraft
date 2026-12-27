@@ -237,6 +237,7 @@ impl Gui {
         self.load_look();
         self.show_voice();
         self.show_live();
+        self.show_events();
         self.follow_lengths();
         self.refresh_storage();
     }

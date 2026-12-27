@@ -1,6 +1,7 @@
 //! User settings DTO and validation. Loading from disk/environment lives in the engine.
 use crate::{
     Error, Result,
+    events::{AutoClip, EventGame},
     hotkey::{Chord, Hotkey, HotkeyAction, Shortcut},
     live::LiveSettings,
     look::Look,
@@ -28,6 +29,8 @@ pub struct Settings {
     /// Also out of the file until it is used.
     #[serde(skip_serializing_if = "LiveSettings::is_default")]
     pub live: LiveSettings,
+    #[serde(skip_serializing_if = "EventSettings::is_default")]
+    pub events: EventSettings,
     pub storage: StorageSettings,
     /// Also out of the file until it is used.
     #[serde(skip_serializing_if = "SizeSettings::is_default")]
@@ -488,6 +491,78 @@ impl VoiceSettings {
             if !voice::is_length(phrase.seconds) {
                 return Err(Error::config("voice.phrases: seconds must be in 1..=3600"));
             }
+        }
+        Ok(())
+    }
+}
+
+/// What games say about themselves: names and marks of clips, and clips saved by themselves.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct EventSettings {
+    /// Clips saved by themselves in 24 hours; then it waits.
+    pub daily_limit: u32,
+    pub cs2: EventChoice,
+    pub dota2: EventChoice,
+    pub league: EventChoice,
+    pub osu: EventChoice,
+    pub rocket_league: EventChoice,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct EventChoice {
+    pub enabled: bool,
+    /// After what a clip is saved by itself.
+    pub clips: Vec<AutoClip>,
+}
+
+impl Default for EventSettings {
+    fn default() -> Self {
+        let off = EventChoice::default;
+        Self {
+            daily_limit: 50,
+            cs2: off(),
+            dota2: off(),
+            league: off(),
+            osu: off(),
+            rocket_league: off(),
+        }
+    }
+}
+
+impl EventSettings {
+    fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+
+    pub fn of(&self, game: EventGame) -> &EventChoice {
+        match game {
+            EventGame::Cs2 => &self.cs2,
+            EventGame::Dota2 => &self.dota2,
+            EventGame::League => &self.league,
+            EventGame::Osu => &self.osu,
+            EventGame::RocketLeague => &self.rocket_league,
+        }
+    }
+
+    pub fn of_mut(&mut self, game: EventGame) -> &mut EventChoice {
+        match game {
+            EventGame::Cs2 => &mut self.cs2,
+            EventGame::Dota2 => &mut self.dota2,
+            EventGame::League => &mut self.league,
+            EventGame::Osu => &mut self.osu,
+            EventGame::RocketLeague => &mut self.rocket_league,
+        }
+    }
+
+    pub fn on(&self) -> impl Iterator<Item = EventGame> {
+        EventGame::ALL.into_iter().filter(|g| self.of(*g).enabled)
+    }
+
+    fn validate(&self) -> Result<()> {
+        if !(1..=1000).contains(&self.daily_limit) {
+            return Err(Error::config("events.daily_limit must be in 1..=1000"));
         }
         Ok(())
     }
@@ -1227,6 +1302,7 @@ impl Settings {
         self.sizes.validate()?;
         self.voice.validate()?;
         self.live.validate()?;
+        self.events.validate()?;
         let a = &self.audio;
         if !(32_000..=512_000).contains(&a.bitrate) {
             return Err(Error::config("audio.bitrate must be in 32..=512 kbit/s"));
@@ -1368,6 +1444,27 @@ mod tests {
         s.voice.phrases.clear();
         s.validate().unwrap();
         s.voice.phrases = vec![Phrase::new("Clip"); 21];
+        assert!(s.validate().is_err());
+    }
+
+    #[test]
+    fn games_are_not_listened_to_until_they_are_turned_on() {
+        let mut s = Settings::default();
+        assert_eq!(s.events.on().count(), 0);
+        assert!(!toml::to_string(&s).unwrap().contains("events"));
+        s.events.of_mut(EventGame::Cs2).enabled = true;
+        s.events.cs2.clips = vec![AutoClip::Ace, AutoClip::FourKills];
+        s.validate().unwrap();
+        let text = toml::to_string_pretty(&s).unwrap();
+        assert_eq!(toml::from_str::<Settings>(&text).unwrap(), s, "{text}");
+        let read = "[events.rocket_league]\nenabled = true\nclips = [\"goal\"]";
+        let read: Settings = toml::from_str(read).unwrap();
+        assert_eq!(
+            read.events.on().collect::<Vec<_>>(),
+            [EventGame::RocketLeague]
+        );
+        assert_eq!(read.events.daily_limit, 50);
+        s.events.daily_limit = 0;
         assert!(s.validate().is_err());
     }
 

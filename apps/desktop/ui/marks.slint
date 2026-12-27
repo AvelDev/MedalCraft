@@ -1,5 +1,5 @@
 // Moments marked during a long recording: flags on the timelines and jumps between them.
-import { T } from "theme.slint";
+import { T, Tip, HotkeyTones } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Player } from "state.slint";
 import { IconBtn, Btn } from "widgets.slint";
@@ -7,6 +7,10 @@ import { IconBtn, Btn } from "widgets.slint";
 export global Marks {
     // Seconds on the timeline of the open video, only those it shows
     in property <[float]> at;
+    // Next to `at`: "" = made by the player, else what happened in the game
+    in property <[string]> names;
+    // hand | kill | death | end | goal
+    in property <[string]> looks;
     in property <string> around-tip;
     callback go(float);
     // -1 the earlier one, 1 the later one
@@ -23,20 +27,43 @@ export component MarkFlags inherits Rectangle {
     // Length of the timeline in seconds, and its free space on both sides
     in property <float> length;
     in property <length> margin;
-    for t in Marks.at: TouchArea {
+    for t[i] in Marks.at: TouchArea {
+        property <string> look: Marks.looks[i];
+        property <string> name: Marks.names[i];
         x: root.margin + (root.width - 2 * root.margin) * clamp(t / max(root.length, 0.001), 0, 1) - 6px;
         y: 0;
         width: 12px;
         height: root.height;
         mouse-cursor: pointer;
         accessible-role: button;
-        accessible-label: @tr("Marker {}", Player.clock(t));
+        accessible-label: self.name == "" ? @tr("Marker {}", Player.clock(t)) : self.name + " " + Player.clock(t);
         accessible-action-default => { Marks.go(t); }
         clicked => {
             App.release-focus();
             Marks.go(t);
         }
-        Image {
+        changed has-hover => {
+            if (self.name != "" && self.has-hover) {
+                Tip.x = self.absolute-position.x + self.width / 2;
+                Tip.y = self.absolute-position.y + self.height + 6px;
+                Tip.text = self.accessible-label;
+            } else if (Tip.text == self.accessible-label) {
+                Tip.text = "";
+            }
+        }
+        // What the game marked is smaller than what the player did.
+        if self.look != "" && self.look != "hand": Rectangle {
+            property <bool> end: parent.look == "end";
+            property <color> tone: parent.has-hover ? T.head : parent.look == "kill" ? HotkeyTones.clip : parent.look == "goal" ? HotkeyTones.recording : T.tx2;
+            y: (12px - self.height) / 2;
+            width: self.end ? 3px : 8px;
+            height: self.end ? 12px : 8px;
+            border-radius: self.width / 2;
+            border-width: parent.look == "death" ? 2px : 0px;
+            border-color: self.tone;
+            background: parent.look == "death" ? T.bg : self.tone;
+        }
+        if self.look == "" || self.look == "hand": Image {
             y: 0;
             width: 12px;
             height: 12px;

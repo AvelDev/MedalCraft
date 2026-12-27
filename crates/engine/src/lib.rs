@@ -5,6 +5,7 @@
 //! notifications through a `broadcast` channel, so any number of front-ends can attach.
 pub mod config;
 pub mod disclosure;
+mod events;
 mod hold;
 mod jobs;
 mod journal;
@@ -33,6 +34,7 @@ use medalcraft_core::{
     config::{DetectionSettings, Region, SaveScreens, Settings},
     detection::{Evidence, GameDetector, GameEvent, ProcessInfo, Unsure},
     edit::{ClipEdit, ClipEditor, Layout},
+    events::{EventGame, GameEvents, GameNews, Link},
     hold::Holds,
     hotkey::{Chord, HotkeyAction, HotkeyEvent, HotkeyOwner, HotkeyService, Shortcut},
     label,
@@ -55,7 +57,7 @@ pub use screen::Consent;
 pub use second::{NoSecond, SecondServices, SecondStatus, same_monitor};
 use second::{Second, SecondWake};
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{BTreeMap, HashMap, HashSet},
     path::PathBuf,
     sync::Arc,
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
@@ -88,6 +90,8 @@ pub struct EngineServices {
     /// Hears the phrases that save clips; missing where the system has nothing for it.
     pub voice: Option<Box<dyn VoiceListener>>,
     pub live: Option<Arc<dyn LiveStreamer>>,
+    /// `None` = this build cannot listen to games.
+    pub events: Option<Box<dyn GameEvents>>,
     /// Memory of the computer in bytes, which limits how much of it the last moments take.
     pub memory: Option<u64>,
 }
@@ -416,6 +420,8 @@ pub struct EngineStatus {
     pub icons: u64,
     /// Names of games by the plain names of their programs.
     pub game_names: Arc<HashMap<String, String>>,
+    /// Games that are listened to, and whether they can be heard.
+    pub links: BTreeMap<EventGame, Link>,
     pub settings: Settings,
     pub cloud: CloudState,
 }
@@ -514,6 +520,7 @@ enum Wake {
     Job(Job),
     Consent(screen::Answer),
     Voice(VoiceEvent),
+    News(GameNews),
     Tick,
 }
 
@@ -594,6 +601,7 @@ pub struct Engine {
     jobs_rx: mpsc::Receiver<Job>,
     hotkeys: Box<dyn HotkeyService>,
     voice: voice::Voice,
+    events: events::Events,
     uploads_factory: Option<Arc<dyn UploadSinkFactory>>,
     uploads: Option<Arc<dyn UploadSink>>,
     /// Bumped on every (re)open so that late results of older opens are dropped.
@@ -738,6 +746,7 @@ impl Engine {
             jobs_rx,
             hotkeys: services.hotkeys,
             voice: voice::Voice::new(services.voice),
+            events: events::Events::new(services.events),
             uploads_factory: services.uploads,
             uploads: None,
             uploads_generation: 0,
@@ -840,6 +849,7 @@ impl Engine {
                         }
                     } => Wake::Second(s),
                     v = self.voice.next() => Wake::Voice(v),
+                    n = self.events.next() => Wake::News(n),
                     a = self.screen.answer() => Wake::Consent(a),
                     _ = tick.tick() => Wake::Tick,
                 }
@@ -859,6 +869,7 @@ impl Engine {
                 Wake::Job(j) => self.on_job(j).await,
                 Wake::Consent(a) => self.on_consent(a).await,
                 Wake::Voice(v) => self.on_voice(v),
+                Wake::News(n) => self.on_game_news(n),
                 Wake::Tick => self.on_tick().await,
             }
         }
@@ -866,6 +877,7 @@ impl Engine {
         self.set_state(EngineState::Stopping);
         self.hotkeys.stop();
         self.voice.stop();
+        self.events.stop();
         self.drop_work().await;
         self.end_live_for_good().await;
         self.stop_capture("the engine stops").await;
@@ -1028,6 +1040,7 @@ impl Engine {
             Command::Shutdown => {}
         }
         self.follow_voice();
+        self.follow_events();
         self.refresh_state();
         self.publish();
     }
@@ -1826,6 +1839,7 @@ impl Engine {
         self.summary();
         self.watch_second();
         self.follow_voice();
+        self.watch_events();
         if let Some(session) = &mut self.session {
             let health = self.video.health();
             if !health.running {

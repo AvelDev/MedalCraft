@@ -78,6 +78,26 @@ hold_ms = 500                # for how long, 300-2000
 #     { text = "Medal clip at", seconds = 30 },
 # ]
 
+# What games say about themselves, used only for those turned on. Clips get names and markers.
+# clips = after what a clip is saved by itself; empty = never.
+# [events]
+# daily_limit = 50           # clips saved by themselves in 24 hours, 1..=1000
+# [events.cs2]               # writes a file in the folder of the game
+# enabled = false
+# clips = []                 # "ace" | "four-kills" | "three-kills" | "win"
+# [events.dota2]             # the same, and -gamestateintegration in the launch options
+# enabled = false
+# clips = []                 # "five-kills" | "four-kills" | "three-kills" | "win"
+# [events.league]            # also Teamfight Tactics
+# enabled = false
+# clips = []                 # like dota2
+# [events.osu]               # needs tosu or gosumemory
+# enabled = false
+# clips = []                 # "full-combo" | "pass"
+# [events.rocket_league]     # needs PacketSendRate in DefaultStatsAPI.ini of the game
+# enabled = false
+# clips = []                 # "goal" | "save" | "win"
+
 [second]                     # another picture recorded next to the game, in a file of its own
 save = "both"                # what clips.hotkey saves: "both" | "game" | "second"
 fps = 30

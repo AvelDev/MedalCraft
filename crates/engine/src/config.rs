@@ -63,6 +63,14 @@ pub fn voice_path(config: &Path) -> PathBuf {
     }
 }
 
+/// Address and token which games got to say what happens in them, and the files with it.
+pub fn events_path(config: &Path) -> PathBuf {
+    match profile(config) {
+        None => data_dir().join("events.json"),
+        Some(_) => config.with_extension("events.json"),
+    }
+}
+
 /// The version whose changes were read, for the page "What's new".
 pub fn news_path(config: &Path) -> PathBuf {
     match profile(config) {

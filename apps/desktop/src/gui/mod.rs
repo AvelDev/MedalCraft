@@ -8,6 +8,7 @@ mod broken;
 mod clipboard;
 mod demo;
 mod editor;
+mod events;
 mod fit;
 mod frame;
 mod friends;
@@ -776,6 +777,7 @@ impl Gui {
         let old = std::mem::replace(&mut self.status, s);
         self.follow_season();
         self.refresh_status();
+        self.follow_events(&old);
         let new = &self.status;
         if old.usage != new.usage {
             self.refresh_storage();
@@ -2573,6 +2575,7 @@ fn connect(ui: &MainWindow) {
     settings::connect(ui);
     voice::connect(ui);
     live::connect(ui);
+    events::connect(ui);
     look::connect(ui);
     account::connect(ui);
     friends::connect(ui);

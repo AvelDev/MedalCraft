@@ -246,6 +246,15 @@ impl Engine {
 
     /// `screens`: what to save instead of what is set.
     pub(crate) fn save_clip(&mut self, seconds: Option<u32>, screens: Option<SaveScreens>) {
+        self.save_last(seconds, screens, false);
+    }
+
+    /// Nobody asked for it now, so the list of clips tells it apart.
+    pub(crate) fn save_after_event(&mut self, seconds: u32) {
+        self.save_last(Some(seconds), None, true);
+    }
+
+    fn save_last(&mut self, seconds: Option<u32>, screens: Option<SaveScreens>, automatic: bool) {
         let asked = screens;
         let screens = screens.unwrap_or(self.settings.second.save);
         let seconds = seconds.unwrap_or(self.settings.clips.clip_seconds).max(1);
@@ -269,6 +278,7 @@ impl Engine {
                 .filter(|_| self.only_screen.is_none())
                 .or(self.only_screen.as_ref().map(|_| SCREEN.into())),
             created_unix_ms: now_unix_ms(),
+            automatic,
             ..ClipMetadata::default()
         };
         let mut tail = match &self.session {
@@ -455,6 +465,8 @@ impl Engine {
             ..policy::mux_options(&self.settings)
         };
         let fps = Some(self.settings.second.fps);
+        let (start, end) = (clip.start(), clip.end());
+        let recent = self.events.recent.clone();
         let label = label::clip(&destination);
         tracing::info!(
             clip = %label,
@@ -466,7 +478,7 @@ impl Engine {
             "saving clip"
         );
         tokio::spawn(async move {
-            let write = async |packets, destination: PathBuf, metadata: ClipMetadata, held| {
+            let write = async |packets, destination: PathBuf, mut metadata: ClipMetadata, held| {
                 let begun = Instant::now();
                 let label = label::clip(&destination);
                 let made = muxer
@@ -481,6 +493,7 @@ impl Engine {
                     .await?;
                 let write_ms = begun.elapsed().as_millis() as u64;
                 let length_ms = made.duration.as_millis() as u64;
+                recent.describe(&mut metadata, start, end);
                 let record = library.add(&made, metadata).await?;
                 tracing::info!(
                     clip = %label,

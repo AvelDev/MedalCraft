@@ -3,6 +3,7 @@ use crate::{
     Result,
     detection::ProcessInfo,
     edit::ClipEdit,
+    events::MarkKind,
     media::{Clip, Sound},
     programs::Program,
 };
@@ -100,6 +101,15 @@ pub struct ClipMetadata {
     pub kind: ClipKind,
     /// Moments marked by the player, in milliseconds from the start of the file.
     pub marks: Vec<u64>,
+    /// What they stand for, one for each; the ones that lack were made by the player.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub mark_kinds: Vec<MarkKind>,
+    /// Instead of the name of the file.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    /// Saved by itself after an event of the game.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub automatic: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pair: Option<Pair>,
     /// See `ClipRecord::shrink`.
@@ -154,6 +164,10 @@ pub struct ClipRecord {
     /// See `ClipMetadata::marks`.
     #[serde(default)]
     pub marks: Vec<u64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub mark_kinds: Vec<MarkKind>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub automatic: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pair: Option<Pair>,
     /// Waits to be made smaller. Kept with the clip, so that it survives a restart.
@@ -166,6 +180,11 @@ pub struct ClipRecord {
 }
 
 impl ClipRecord {
+    /// The marks with what they stand for.
+    pub fn marked(&self) -> impl Iterator<Item = (u64, MarkKind)> {
+        with_kinds(&self.marks, &self.mark_kinds)
+    }
+
     /// This clip and its second picture.
     pub fn files(&self) -> impl Iterator<Item = &ClipRecord> {
         std::iter::once(self).chain(self.second.as_deref())
@@ -185,6 +204,24 @@ impl ClipRecord {
     pub fn offset_ms(&self) -> u64 {
         self.pair.as_ref().map_or(0, |p| p.offset_ms)
     }
+}
+
+/// Marks with their kinds; see `ClipMetadata::mark_kinds`.
+pub fn with_kinds(marks: &[u64], kinds: &[MarkKind]) -> impl Iterator<Item = (u64, MarkKind)> {
+    let kinds = kinds
+        .iter()
+        .copied()
+        .chain(std::iter::repeat(MarkKind::Hand));
+    marks.iter().copied().zip(kinds)
+}
+
+/// The other way round. Without marks of games the kinds are empty, as in older files.
+pub fn split_kinds(marks: impl Iterator<Item = (u64, MarkKind)>) -> (Vec<u64>, Vec<MarkKind>) {
+    let (marks, mut kinds): (Vec<_>, Vec<_>) = marks.unzip();
+    if kinds.iter().all(|k| *k == MarkKind::Hand) {
+        kinds.clear();
+    }
+    (marks, kinds)
 }
 
 /// Puts the second pictures into the clips they were recorded with.

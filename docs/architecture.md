@@ -189,6 +189,35 @@ YouTube [settings](https://support.google.com/youtube/answer/2853702?hl=en) and 
 Kick [help](https://help.kick.com/en/articles/7066931-how-to-stream-on-kick-com). Limits of 6 Mbit/s (Twitch) and 8 Mbit/s (Kick) only give a hint in the window.
 Tests use an FFmpeg listener on 127.0.0.1 and never a real service.
 
+### Game events
+
+Off by default (`[events]`, a switch for each game). The `GameEvents` port and the names of clips are in `core/src/events.rs`, the adapter in `crates/events`,
+the logic in `engine/src/events.rs`. Only interfaces opened by the makers of the games are used: no memory reading, no injected code, no reading of the screen.
+A game is listened to only while it runs and something is recorded. Everything stays on 127.0.0.1; names of players, the token and addresses do not go to the logs or the report.
+
+| Game | Interface | What the player has to do |
+| --- | --- | --- |
+| Counter-Strike 2 | Game State Integration: the game posts its state to us | start the game again |
+| Dota 2 | the same | the launch option `-gamestateintegration` and a new start |
+| League of Legends, Teamfight Tactics | Live Client Data API, `https://127.0.0.1:2999` | nothing |
+| Rocket League | Stats API, TCP 49123 | `PacketSendRate` in `DefaultStatsAPI.ini` and a new start |
+| osu! | none of its own: tosu or gosumemory, `http://127.0.0.1:24050` | run one of them |
+
+- **Files in games** (`files.rs`): `gamestate_integration_medalcraft.cfg` is written after the game is turned on, removed after it is turned off and on uninstall (`runtime::forget`).
+  The folder comes from the Steam library (`Stores::steam_folders`). The address, a random token of 256 bits and the list of written files are in `events.json` next to the upload queue;
+  the list is saved first, so that no file is left behind.
+- **The listener** (`gsi.rs`) is bound to 127.0.0.1 and takes only `POST` with the right token, our own `Host`, no `Origin` and a body of at most 512 KB, from at most 8 connections.
+- **Riot's certificate**: the client for League trusts only the root from `riotgames.pem` and speaks only to 127.0.0.1, without a proxy and without redirects.
+- **Only the player**: Counter-Strike compares the shown player with the owner of the game and ignores states with `allplayers` (sent only to spectators and in replays); in Dota 2 a spectator gets teams instead of a player;
+  League gives a spectator no active player; in Rocket League whoever sees the boost of both teams is watching; osu! results need the name of the signed-in player and a map played a moment before.
+- Each game sends differences to a channel with `try_send`; a full one loses the event, never a frame. The engine keeps the last 2000 events in memory.
+- **Names**: the best row of kills in the clip ("3 kills on Mirage"), not their sum. A row is one life in one round, or one fight. The name goes to the metadata, the file keeps the game and the date.
+  It is given once, when the clip is written, so it never replaces what the user typed. Long recordings keep their names.
+- **Markers** have a kind in `mark_kinds`, next to `marks`; missing kinds are markers of the player, and files without them look as before.
+- **Clips saved by themselves**: the engine waits 5 s after a chosen event, longer when something more happens, and saves from 10 s before the first kill of the row, 20 s to 2 min in total.
+  They stop at `daily_limit` in 24 hours, below 3 GB of free space and above the space limit of the user. `ClipRecord::automatic` counts them after a restart too.
+- Not used: War Thunder (its local page describes everybody and does not say who the player is) and Minecraft (its log is a translated text, not an interface).
+
 ## Systems and detection
 
 | Area | Linux | Windows |
@@ -365,7 +394,7 @@ in the engine's job queue when copying, uploading or saving a new clip; the resu
 in `.medalcraft/renders` in the clips folder. A change in the editor followed by a second without any activity is saved as a draft,
 so it also survives a sudden end of the program.
 
-Markers of a long recording are milliseconds from the start of the file in the metadata (`marks`; no field means no markers). During recording they also go
+Markers are milliseconds from the start of the file in the metadata (`marks`; no field means no markers). During recording they also go
 to a note next to the working file, so they survive a crash. When a recording is split into files, a marker belongs to the one that was being written at that moment.
 
 A frame from a clip (`ClipEditor::frame`) goes through the same filters as the preview, but in full size, and lands in the library like a screenshot.
