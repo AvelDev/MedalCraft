@@ -139,6 +139,7 @@ impl Screen {
                 width: m.width.into(),
                 height: m.height.into(),
                 primary: m.primary,
+                ..DisplayInfo::default()
             });
         }
         // The first one is the default in the settings.

@@ -88,6 +88,43 @@ impl CodecChoice {
     }
 }
 
+/// For new fields: older versions refuse unknown keys, so they stay out of the file.
+fn is_default<T: Default + PartialEq>(value: &T) -> bool {
+    *value == T::default()
+}
+
+/// How long the shutter of a camera would be open for every picture.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Blend {
+    #[default]
+    Off,
+    /// Half of the time, as in films.
+    Light,
+    /// All the time.
+    Strong,
+}
+
+impl Blend {
+    pub fn is_on(self) -> bool {
+        self != Self::Off
+    }
+
+    /// The part of the time between two pictures.
+    pub fn shutter(self) -> f64 {
+        match self {
+            Self::Off => 0.0,
+            Self::Light => 0.5,
+            Self::Strong => 1.0,
+        }
+    }
+}
+
+/// The highest number of pictures in a second. Encoders that are slower offer less.
+pub const MAX_FPS: u32 = 540;
+/// Above it only a fast encoder keeps up, so the choice waits for a test of it.
+pub const USUAL_FPS: u32 = 240;
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct CaptureSettings {
@@ -104,6 +141,12 @@ pub struct CaptureSettings {
     pub bitrate: u32,
     pub keyframe_interval_seconds: u32,
     pub draw_cursor: bool,
+    /// Motion blur out of more pictures than the clip has.
+    #[serde(skip_serializing_if = "is_default")]
+    pub blend: Blend,
+    /// Bright colours of a monitor in HDR stay in the clip.
+    #[serde(skip_serializing_if = "is_default")]
+    pub hdr: bool,
     /// For `TargetMode::Region`.
     #[serde(skip_serializing_if = "ScreenPart::is_default")]
     pub part: ScreenPart,
@@ -123,6 +166,8 @@ impl Default for CaptureSettings {
             bitrate: 16_000_000,
             keyframe_interval_seconds: 2,
             draw_cursor: true,
+            blend: Blend::Off,
+            hdr: false,
             part: ScreenPart::default(),
         }
     }
@@ -602,6 +647,12 @@ pub struct AudioSettings {
     pub microphone: String,
     /// Only for the microphone.
     pub noise_reduction: bool,
+    /// The voice in the middle also when the microphone has two channels.
+    #[serde(skip_serializing_if = "is_default")]
+    pub microphone_mono: bool,
+    /// Loud moments of the mixed sound are turned down instead of being cut off.
+    #[serde(skip_serializing_if = "is_default")]
+    pub limiter: bool,
     pub bitrate: u32,
     /// Out of the file until it is used, because older versions refuse unknown keys.
     #[serde(skip_serializing_if = "ProgramAudio::is_default")]
@@ -718,6 +769,8 @@ impl Default for AudioSettings {
                 .into(),
             microphone: "off".into(),
             noise_reduction: false,
+            microphone_mono: false,
+            limiter: false,
             bitrate: 160_000,
             programs: ProgramAudio::default(),
         }
@@ -1139,8 +1192,8 @@ impl Settings {
             return Err(Error::config("ui.save_sound_volume must be in 0..=100"));
         }
         let c = &self.capture;
-        if !(1..=240).contains(&c.fps) {
-            return Err(Error::config("capture.fps must be in 1..=240"));
+        if !(1..=MAX_FPS).contains(&c.fps) {
+            return Err(Error::config("capture.fps must be in 1..=540"));
         }
         for (name, v) in [("width", c.width), ("height", c.height)] {
             if v != 0 && (!(64..=8192).contains(&v) || !v.is_multiple_of(2)) {

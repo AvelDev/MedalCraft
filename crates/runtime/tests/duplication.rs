@@ -30,6 +30,8 @@ fn config(target: CaptureTarget, backend: EncoderBackend, bound: (u32, u32)) -> 
             keyframe_interval: Duration::from_secs(1),
         },
         draw_cursor: true,
+        blend: Default::default(),
+        hdr: false,
         paired: true,
         sparse: true,
     }

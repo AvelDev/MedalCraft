@@ -5,6 +5,7 @@ use crate::{
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use std::{
+    borrow::Cow,
     path::{Path, PathBuf},
     sync::{Arc, atomic::AtomicU64},
     time::Duration,
@@ -163,6 +164,59 @@ impl Codec {
     }
 }
 
+/// A file with packets that left the memory.
+pub trait PacketFile: Send + Sync + std::fmt::Debug {
+    fn read(&self, at: u64, to: &mut [u8]) -> Result<()>;
+}
+
+/// The bytes of a packet, in the memory or in a file that lives as long as somebody needs it.
+#[derive(Clone, Debug)]
+pub enum PacketData {
+    Memory(Arc<[u8]>),
+    File {
+        file: Arc<dyn PacketFile>,
+        at: u64,
+        len: u32,
+    },
+}
+
+impl PacketData {
+    pub fn len(&self) -> usize {
+        match self {
+            Self::Memory(data) => data.len(),
+            Self::File { len, .. } => *len as usize,
+        }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// Reads the disk when they are not in the memory, so not for a thread that must not wait.
+    pub fn bytes(&self) -> Result<Cow<'_, [u8]>> {
+        match self {
+            Self::Memory(data) => Ok(Cow::Borrowed(data)),
+            Self::File { file, at, len } => {
+                let mut data = vec![0; *len as usize];
+                file.read(*at, &mut data)?;
+                Ok(Cow::Owned(data))
+            }
+        }
+    }
+}
+
+impl From<Vec<u8>> for PacketData {
+    fn from(data: Vec<u8>) -> Self {
+        Self::Memory(data.into())
+    }
+}
+
+impl From<Arc<[u8]>> for PacketData {
+    fn from(data: Arc<[u8]>) -> Self {
+        Self::Memory(data)
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct EncodedPacket {
     pub track: TrackId,
@@ -172,7 +226,7 @@ pub struct EncodedPacket {
     pub dts: Duration,
     pub duration: Duration,
     pub keyframe: bool,
-    pub data: std::sync::Arc<[u8]>,
+    pub data: PacketData,
 }
 
 impl EncodedPacket {
@@ -203,6 +257,8 @@ pub struct Clip {
 pub struct MuxOptions {
     /// Downmix every audio track into one when writing the clip.
     pub mix_audio: bool,
+    /// Turn down loud moments of that mix instead of cutting them off.
+    pub limiter: bool,
     /// Human-readable stream titles stored in the container.
     pub track_titles: Vec<(TrackId, String)>,
     /// Whose the tracks of the programs are, known best at the end.

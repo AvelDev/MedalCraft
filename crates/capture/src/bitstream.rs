@@ -1,6 +1,6 @@
 //! Minimal elementary-stream inspection: Annex B NAL units and ADTS frames. For AV1 see `av1`.
 use crate::av1;
-use medalcraft_core::media::Codec;
+use medalcraft_core::{media::Codec, video::Light};
 
 /// Iterate NAL unit payloads (without start codes) of an Annex B byte stream.
 pub fn nal_units(data: &[u8]) -> impl Iterator<Item = &[u8]> {
@@ -67,6 +67,54 @@ pub fn parameter_sets(codec: Codec, access_unit: &[u8]) -> Vec<u8> {
         out.extend_from_slice(nal);
     }
     out
+}
+
+/// The key frame with what the monitor in HDR10 reaches, for players that fit it to theirs.
+pub fn with_light(codec: Codec, access_unit: &[u8], light: &Light) -> Vec<u8> {
+    match codec {
+        Codec::Av1 => av1::with_light(access_unit, light),
+        Codec::Hevc => {
+            let picture = nal_units(access_unit)
+                .find(|n| nal_type(codec, n).is_some_and(|t| t < 32))
+                .map_or(0, |n| n.as_ptr() as usize - access_unit.as_ptr() as usize);
+            // Its start code goes with it.
+            let mut at = picture.saturating_sub(3);
+            if at > 0 && access_unit[at - 1] == 0 {
+                at -= 1;
+            }
+            let (before, after) = access_unit.split_at(at);
+            [before, &light_of_hevc(light), after].concat()
+        }
+        _ => access_unit.to_vec(),
+    }
+}
+
+/// Messages 137 (colours and light of the monitor) and 144 (the brightest light).
+fn light_of_hevc(light: &Light) -> Vec<u8> {
+    let mut message = vec![137, 24];
+    let [red, green, blue, white] = light.colours;
+    for v in [green, blue, red, white].iter().flatten() {
+        message.extend(((v * 50_000.0).round() as u16).to_be_bytes());
+    }
+    for v in [light.peak, light.darkest] {
+        message.extend(((f64::from(v) * 10_000.0).round() as u32).to_be_bytes());
+    }
+    message.extend([144, 4]);
+    for v in [light.peak, light.full] {
+        message.extend((v.round() as u16).to_be_bytes());
+    }
+    message.push(0x80);
+    let mut unit = vec![0, 0, 0, 1, 39 << 1, 1];
+    let mut zeros = 0;
+    for byte in message {
+        if zeros == 2 && byte <= 3 {
+            unit.push(3);
+            zeros = 0;
+        }
+        zeros = if byte == 0 { zeros + 1 } else { 0 };
+        unit.push(byte);
+    }
+    unit
 }
 
 pub fn has_parameter_sets(codec: Codec, access_unit: &[u8]) -> bool {

@@ -51,7 +51,7 @@ mod tests {
         assert!(t.contains("does not know this key"), "{t}");
         let t = text("[capture]\nfps = 0\n");
         assert!(t.contains("line 2, capture.fps"), "{t}");
-        assert!(t.contains("must be in 1..=240"), "{t}");
+        assert!(t.contains("must be in 1..=540"), "{t}");
         let t = text("[capture]\nencoder = \"magic\"\n");
         assert!(
             t.contains("unknown variant `magic`, expected one of"),

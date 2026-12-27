@@ -4,7 +4,7 @@
 use crate::{Engine, EngineEvent, journal, policy};
 use medalcraft_core::{
     Result,
-    config::{Region, SecondChoice, SecondSource, Settings},
+    config::{Blend, Region, SecondChoice, SecondSource, Settings},
     media::{Codec, EncodedPacket},
     video::{
         CaptureTarget, EncoderConfig, Monitor, ReplayBuffer, ReplayConfig, Screens, VideoCapturer,
@@ -345,6 +345,9 @@ fn config(settings: &Settings, target: CaptureTarget) -> VideoConfig {
             )),
         },
         draw_cursor: settings.capture.draw_cursor,
+        // Its pictures come only when something changes.
+        blend: Blend::Off,
+        hdr: false,
         paired: true,
     }
 }
@@ -446,7 +449,7 @@ impl Engine {
             Ok(backend) => backend,
             Err(e) => return self.no_second(NoSecond::Failed(e.to_string())),
         };
-        let (_, replay) = policy::buffers(&self.settings, self.memory);
+        let (_, replay) = policy::buffers(&self.settings, self.room());
         tracing::info!(source = %journal::target(&wanted.target), "second picture starts");
         if let Some(second) = &mut self.second {
             if let Err(e) = second.limit(replay, false) {

@@ -2,7 +2,7 @@
 //! temporary file next to the destination and atomically rename it on success.
 use crate::{
     bitstream,
-    edit::ALIGNED,
+    edit::{ALIGNED, LIMITER},
     ffmpeg::{Ffmpeg, StderrTail, hangs, wait_unless},
     pipe::{self, PipeMuxer},
     ts::{self, mux::MuxPacket},
@@ -28,6 +28,14 @@ const START_OFFSET_TICKS: u64 = ts::CLOCK_HZ;
 const WRITE_BATCH: usize = 1 << 20;
 /// The longest time for one clip, also on a slow disk. Less than the engine waits at its end.
 const PATIENCE: Duration = Duration::from_secs(240);
+/// A clip of an hour may have many gigabytes: they get the time of a slow disk, twice, because
+/// the finished file is written once more.
+const SLOW_DISK: u64 = 40 << 20;
+
+fn patience(packets: &[EncodedPacket]) -> Duration {
+    let bytes: u64 = packets.iter().map(|p| p.data.len() as u64).sum();
+    PATIENCE.max(Duration::from_secs(60 + 2 * bytes / SLOW_DISK))
+}
 
 #[derive(Clone)]
 pub struct FfmpegClipMuxer {
@@ -131,7 +139,9 @@ pub(crate) fn late_starts(packets: &[&EncodedPacket], start: Duration) -> Vec<En
         if !seen.insert(first.track) {
             continue;
         }
-        let Some(frame) = bitstream::silence(&first.data) else {
+        // It comes from the disk when the buffer is a long one.
+        let sound = first.data.bytes().unwrap_or_default();
+        let Some(frame) = bitstream::silence(&sound) else {
             continue;
         };
         let frame: Arc<[u8]> = frame.into();
@@ -140,7 +150,7 @@ pub(crate) fn late_starts(packets: &[&EncodedPacket], start: Duration) -> Vec<En
             made.push(EncodedPacket {
                 pts: at,
                 dts: at,
-                data: Arc::clone(&frame),
+                data: Arc::clone(&frame).into(),
                 ..(*first).clone()
             });
             at += bitstream::AAC_FRAME;
@@ -186,13 +196,13 @@ pub fn write_stream(
             .iter()
             .position(|(id, _)| *id == p.track)
             .expect("track in plan");
-        let mut data: std::borrow::Cow<'_, [u8]> = std::borrow::Cow::Borrowed(&p.data);
+        let mut data = p.data.bytes()?;
         if p.codec.is_video() && p.keyframe {
-            if bitstream::has_parameter_sets(p.codec, &p.data) {
-                parameter_sets = Some(bitstream::parameter_sets(p.codec, &p.data));
+            if bitstream::has_parameter_sets(p.codec, &data) {
+                parameter_sets = Some(bitstream::parameter_sets(p.codec, &data));
             } else if let Some(ps) = &parameter_sets {
                 let mut owned = ps.clone();
-                owned.extend_from_slice(&p.data);
+                owned.extend_from_slice(&data);
                 data = std::borrow::Cow::Owned(owned);
             }
         }
@@ -328,9 +338,15 @@ pub(crate) fn stream_args(
             .map(|i| format!("[0:a:{i}]{ALIGNED}[a{i}];"))
             .collect();
         let inputs: String = (0..audio_count).map(|i| format!("[a{i}]")).collect();
+        let limiter = match options.limiter {
+            true => format!(",{LIMITER}"),
+            false => String::new(),
+        };
         args.extend([
             "-filter_complex".into(),
-            format!("{aligned}{inputs}amix=inputs={audio_count}:duration=longest:normalize=0[mix]"),
+            format!(
+                "{aligned}{inputs}amix=inputs={audio_count}:duration=longest:normalize=0{limiter}[mix]"
+            ),
             "-map".into(),
             "[mix]".into(),
             "-c:v".into(),
@@ -404,7 +420,7 @@ fn mux_blocking(
     options: &MuxOptions,
 ) -> Result<Clip> {
     let tracks = plan(packets, &options.programs)?.tracks;
-    let begun = Instant::now();
+    let (begun, patience) = (Instant::now(), patience(packets));
     if let Some(parent) = destination.parent() {
         std::fs::create_dir_all(parent)?;
     }
@@ -434,7 +450,7 @@ fn mux_blocking(
             });
             (written, begun.elapsed())
         });
-        let ended = wait_unless(&mut child, || (begun.elapsed() > PATIENCE).then(hangs));
+        let ended = wait_unless(&mut child, || (begun.elapsed() > patience).then(hangs));
         let (written, fed) = writer
             .join()
             .unwrap_or_else(|_| (Err(Error::backend("writer panicked")), Duration::ZERO));
@@ -608,6 +624,38 @@ mod tests {
         let joined = ffmpeg_args(&tracks, &mixed, None, Path::new("out.mp4")).join(" ");
         assert!(joined.contains("[a0][a1]amix=inputs=2"));
         assert!(joined.ends_with("-y out.mp4"));
+        assert!(!joined.contains("alimiter"));
+        let limited = MuxOptions {
+            limiter: true,
+            ..mixed
+        };
+        let joined = ffmpeg_args(&tracks, &limited, None, Path::new("out.mp4")).join(" ");
+        assert!(joined.contains(&format!("normalize=0,{LIMITER}[mix]")));
+    }
+
+    #[test]
+    fn the_limiter_keeps_loud_sounds_below_the_top() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            eprintln!("skipped: no ffmpeg");
+            return;
+        };
+        let peak = |rest: &str| {
+            let tone = |hz| format!("aevalsrc=0.8*sin({hz}*2*PI*t):s=48000:d=1");
+            let (a, b) = (tone(440), tone(620));
+            let graph = format!("{a}[a];{b}[b];[a][b]amix=inputs=2:normalize=0{rest}");
+            let out = ffmpeg
+                .command()
+                .args(["-v", "error", "-filter_complex", &graph])
+                .args(["-f", "f32le", "pipe:1"])
+                .output()
+                .unwrap();
+            let samples = out.stdout.as_chunks::<4>().0.iter();
+            let samples = samples.map(|b| f32::from_le_bytes(*b).abs());
+            samples.fold(0.0, f32::max)
+        };
+        assert!(peak("") > 1.4);
+        let limited = peak(&format!(",{LIMITER}"));
+        assert!((0.9..=1.0).contains(&limited), "{limited}");
     }
 
     #[test]

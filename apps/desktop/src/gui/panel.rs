@@ -523,7 +523,7 @@ impl Gui {
         if new == self.settings {
             return Ok(String::new());
         }
-        if let Some(text) = super::length::refused(&new, &self.settings, self.memory) {
+        if let Some(text) = super::length::refused(&new, &self.settings, self.room()) {
             return Err(text);
         }
         let failed = |e: medalcraft_core::Error| {

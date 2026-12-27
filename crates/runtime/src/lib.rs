@@ -24,7 +24,10 @@ use medalcraft_core::{
     audio::AudioCapturer,
     community::Community,
     config::{GameAudio, Settings, TargetMode},
-    video::{EncoderBackend, HardwareEncoder, Picture, Pictures, ScreenAccess, VideoCapturer},
+    video::{
+        EncoderBackend, EncoderCapability, HardwareEncoder, Picture, Pictures, ScreenAccess,
+        VideoCapturer, select_recording,
+    },
 };
 use medalcraft_engine::{EngineServices, SecondServices, config::clip_directory};
 use medalcraft_platform::{
@@ -92,6 +95,7 @@ fn screen(config: &Path) -> Screen {
 
 fn second_video(ffmpeg: &Ffmpeg, config: &Path) -> Box<dyn VideoCapturer> {
     let video = FfmpegVideoCapturer::new(ffmpeg.clone())
+        .with_studio(displays::studio())
         .with_output_resolver(Arc::new(displays::duplicated));
     #[cfg(all(target_os = "linux", feature = "linux-native"))]
     if medalcraft_core::session::is_wayland() {
@@ -164,8 +168,11 @@ pub fn community(settings: &Settings, config: &Path) -> Result<Option<Arc<dyn Co
 pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
     let ffmpeg = locate_ffmpeg(settings)?;
     let (screen, pictures) = screen(config);
+    let buffer = medalcraft_capture::library::buffer_folder(&clip_directory(settings));
     let video = FfmpegVideoCapturer::new(ffmpeg.clone())
+        .with_buffer_folder(buffer.clone())
         .with_pictures(pictures.clone())
+        .with_studio(displays::studio())
         .with_display_resolver(Arc::new(displays::display_area))
         .with_output_resolver(Arc::new(displays::duplicated));
     let library = FsClipLibrary::new(clip_directory(settings), Some(ffmpeg.clone()))?;
@@ -174,13 +181,14 @@ pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
         video: Box::new(video),
         second: Some(SecondServices {
             video: second_video(&ffmpeg, config),
-            buffer: Box::new(GopReplayBuffer::default()),
+            buffer: Box::new(GopReplayBuffer::default().with_folder(buffer)),
             screens: Arc::new(SystemScreens),
         }),
         audio: audio_capturer(settings, &ffmpeg),
         audio_encoder: Box::new(move |s: &Settings| {
             let encoder = FfmpegAudioEncoder::new(encoder_ffmpeg.clone(), s.audio.bitrate);
-            Box::new(encoder.with_noise_reduction(s.audio.noise_reduction))
+            let encoder = encoder.with_noise_reduction(s.audio.noise_reduction);
+            Box::new(encoder.with_mono(s.audio.microphone_mono))
         }),
         detector: Box::new(|s: &Settings| {
             let catalog = GameCatalog::new(&s.detection.extra_games, &s.detection.ignored);
@@ -191,6 +199,7 @@ pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
         grabber: Arc::new(
             FfmpegFrameGrabber::new(ffmpeg.clone())
                 .with_pictures(pictures)
+                .with_studio(displays::studio())
                 .with_display_resolver(Arc::new(displays::display_area))
                 .with_output_resolver(Arc::new(displays::duplicated)),
         ),
@@ -221,6 +230,24 @@ pub struct ProbeReport {
     /// Every program can have its own track.
     pub programs_apart: bool,
     pub microphones: Vec<(String, String)>,
+    /// Pictures in a second that the encoder of these settings makes.
+    pub fastest: Option<u32>,
+}
+
+/// Measures the encoder that these settings would use.
+fn fastest(settings: &Settings, ffmpeg: &Ffmpeg, caps: &[EncoderCapability]) -> Option<u32> {
+    let c = &settings.capture;
+    let software = c.allow_software_fallback;
+    let (backend, codec) = select_recording(c.encoder, c.codec.codec(), software, caps).ok()?;
+    let size = match (c.width, c.height) {
+        (0, _) | (_, 0) => {
+            let all = displays::list_displays();
+            let biggest = all.iter().max_by_key(|d| d.width * d.height)?;
+            (biggest.width & !1, biggest.height & !1)
+        }
+        size => size,
+    };
+    medalcraft_capture::encoder::speed(ffmpeg, backend, codec, size, c.bitrate).ok()?
 }
 
 pub fn probe(settings: &Settings) -> ProbeReport {
@@ -232,6 +259,7 @@ pub fn probe(settings: &Settings) -> ProbeReport {
         voice_apart: false,
         programs_apart: false,
         microphones: Vec::new(),
+        fastest: None,
     };
     match locate_ffmpeg(settings) {
         Ok(ffmpeg) => {
@@ -241,6 +269,7 @@ pub fn probe(settings: &Settings) -> ProbeReport {
                 .map_err(|e| e.to_string());
             let probe = medalcraft_capture::encoder::FfmpegEncoderProbe::new(ffmpeg.clone());
             if let Ok(caps) = probe.capabilities() {
+                report.fastest = fastest(settings, &ffmpeg, &caps);
                 report.encoders = caps
                     .into_iter()
                     .map(|c| {

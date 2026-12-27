@@ -15,5 +15,6 @@ mod pipe;
 pub mod record;
 pub mod replay;
 pub mod screenshot;
+mod spill;
 pub mod ts;
 pub mod video;

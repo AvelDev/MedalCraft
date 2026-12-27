@@ -560,6 +560,19 @@ export global Form {
     callback pick-part-display(int);
     callback draw-part();
     in-out property <int> fps: 60;
+    // Those that the encoder makes, as texts
+    in property <[string]> rates: ["60"];
+    in-out property <int> rate;
+    in property <string> rate-note;
+    // Mixed pictures: 0 off, 1 light, 2 strong
+    in-out property <int> blend;
+    // The program can mix the pictures of this source; the fastest monitor, 0 = unknown
+    in property <bool> blend-ready;
+    in property <int> hz;
+    in property <string> blend-load;
+    in-out property <bool> hdr;
+    // A monitor is in HDR and the encoder of the graphics card writes it.
+    in property <bool> hdr-ready;
     in-out property <int> resolution: 2;
     in-out property <int> bitrate: 16;
     in-out property <int> encoder;
@@ -630,6 +643,8 @@ export global Form {
     callback change-rule(string, int);
     in-out property <int> microphone;
     in-out property <bool> noise-reduction;
+    in-out property <bool> mono;
+    in-out property <bool> limiter;
     // idle | listening | ready
     in property <string> mic-test: "idle";
     in property <string> mic-text;

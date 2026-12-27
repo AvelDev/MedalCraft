@@ -15,6 +15,7 @@ pub mod panel;
 pub mod processes;
 mod programs;
 pub mod stores;
+pub mod studio;
 pub mod system;
 pub mod tray;
 mod voice;

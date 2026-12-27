@@ -29,7 +29,7 @@ use medalcraft_core::{
     Error, Result,
     audio::{AudioCapabilities, AudioCapturer, AudioEncoder, NO_VOICE_TRACK, TrackRoute},
     clock::SessionClock,
-    config::{DetectionSettings, Region, SaveScreens, Settings},
+    config::{Blend, DetectionSettings, Region, SaveScreens, Settings},
     detection::{Evidence, GameDetector, GameEvent, ProcessInfo, Unsure},
     edit::{ClipEdit, ClipEditor, Layout},
     hold::Holds,
@@ -1327,6 +1327,8 @@ impl Engine {
             self.warn(NO_AV1.into());
         }
         let target = self.source()?;
+        self.refresh_space();
+        let room = self.room();
         let alone = self.only_screen.is_some();
         let game = self.current_game().filter(|_| !alone).cloned();
         let s = &self.settings;
@@ -1354,12 +1356,14 @@ impl Engine {
                 )),
             },
             draw_cursor: s.capture.draw_cursor,
+            blend: if sparse { Blend::Off } else { s.capture.blend },
+            hdr: s.capture.hdr,
             // The times of pictures that come now and then have to be their own.
             paired: self.is_paired() || sparse,
             sparse,
         };
         self.held = sparse.then_some(s.capture.fps);
-        let (replay, _) = policy::buffers(s, self.memory);
+        let (replay, _) = policy::buffers(s, room);
         let options = policy::mux_options(s);
         {
             let buffer = self.video.replay_buffer();
@@ -1583,10 +1587,11 @@ impl Engine {
     fn fit_buffers(&mut self) {
         // Their second picture is taken from its buffer when the sound is complete.
         self.fit_waits = self.second.is_some() && self.waiting.is_waiting();
-        let (game, second) = policy::buffers(&self.settings, self.memory);
+        let (game, second) = policy::buffers(&self.settings, self.room());
         tracing::info!(
             seconds = game.duration.as_secs(),
             mb = game.max_bytes / 1_000_000,
+            disk_mb = game.max_disk / 1_000_000,
             "length of the buffer"
         );
         let mut result = self.video.replay_buffer().configure(game);
@@ -2156,7 +2161,8 @@ impl Engine {
         if old.capture != self.settings.capture {
             self.av1_warned = false;
         }
-        if policy::buffers(&old, self.memory) != policy::buffers(&self.settings, self.memory) {
+        let room = self.room();
+        if policy::buffers(&old, room) != policy::buffers(&self.settings, room) {
             self.fit_buffers();
         }
         if self.session.is_some() && policy::capture_changed(&old, &self.settings) {

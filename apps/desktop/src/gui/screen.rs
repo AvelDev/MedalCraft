@@ -226,6 +226,7 @@ impl Gui {
                 width: p.width(),
                 height: p.height(),
                 primary: true,
+                ..DisplayInfo::default()
             };
             region::open(&display, p, region, |t| self.paint_window(t))
         });
@@ -282,6 +283,7 @@ mod tests {
             width: 1920,
             height: 1080,
             primary: index == 0,
+            ..DisplayInfo::default()
         }
     }
 

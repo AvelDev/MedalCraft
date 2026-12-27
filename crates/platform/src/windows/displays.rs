@@ -1,8 +1,9 @@
 use crate::displays::DisplayInfo;
 use ::windows::Win32::{
     Devices::Display::{
-        DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME, DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME,
-        DISPLAYCONFIG_DEVICE_INFO_HEADER, DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO,
+        DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL, DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME,
+        DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME, DISPLAYCONFIG_DEVICE_INFO_HEADER,
+        DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO, DISPLAYCONFIG_SDR_WHITE_LEVEL,
         DISPLAYCONFIG_SOURCE_DEVICE_NAME, DISPLAYCONFIG_TARGET_DEVICE_NAME,
         DisplayConfigGetDeviceInfo, GetDisplayConfigBufferSizes, QDC_ONLY_ACTIVE_PATHS,
         QueryDisplayConfig,
@@ -11,10 +12,11 @@ use ::windows::Win32::{
     Graphics::{
         Dxgi::{
             Common::{
-                DXGI_MODE_ROTATION, DXGI_MODE_ROTATION_ROTATE90, DXGI_MODE_ROTATION_ROTATE180,
+                DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020, DXGI_MODE_ROTATION,
+                DXGI_MODE_ROTATION_ROTATE90, DXGI_MODE_ROTATION_ROTATE180,
                 DXGI_MODE_ROTATION_ROTATE270,
             },
-            CreateDXGIFactory1, IDXGIFactory1,
+            CreateDXGIFactory1, IDXGIFactory1, IDXGIOutput6,
         },
         Gdi::{
             DEVMODEW, ENUM_CURRENT_SETTINGS, EnumDisplayMonitors, EnumDisplaySettingsW,
@@ -22,8 +24,8 @@ use ::windows::Win32::{
         },
     },
 };
-use ::windows::core::{BOOL, PCWSTR};
-use medalcraft_core::video::{CaptureTarget, Output};
+use ::windows::core::{BOOL, Interface, PCWSTR};
+use medalcraft_core::video::{CaptureTarget, Light, Output};
 
 const MONITORINFOF_PRIMARY: u32 = 1;
 
@@ -74,6 +76,11 @@ unsafe extern "system" fn collect(monitor: HMONITOR, _: HDC, _: *mut RECT, data:
             width,
             height,
             primary: info.monitorInfo.dwFlags & MONITORINFOF_PRIMARY != 0,
+            // 0 and 1 mean "the usual one".
+            hz: Some(mode.dmDisplayFrequency)
+                .filter(|hz| *hz > 1)
+                .unwrap_or(0),
+            hdr: false,
         });
     }
     BOOL(1)
@@ -90,8 +97,9 @@ pub fn list() -> Vec<DisplayInfo> {
             LPARAM(&mut out as *mut Vec<DisplayInfo> as isize),
         );
     }
-    let names = names();
+    let (names, hdr) = (names(), hdr());
     for d in &mut out {
+        d.hdr = hdr.iter().any(|h| h.monitor == d.handle);
         if let Some(n) = names.iter().find(|n| n.source == d.name) {
             (d.id, d.title) = (n.id.clone(), n.title.clone());
         }
@@ -105,6 +113,79 @@ const NO_BORDER_BUILD: u32 = 20348;
 
 pub fn draws_border(build: Option<u32>) -> bool {
     build.is_some_and(|build| build < NO_BORDER_BUILD)
+}
+
+/// A monitor that shows HDR now.
+#[derive(Clone, Copy, Debug)]
+pub struct Hdr {
+    pub monitor: u64,
+    /// Nits of the white of everything that is not HDR.
+    pub white: f32,
+    pub light: Light,
+}
+
+pub fn hdr() -> Vec<Hdr> {
+    let mut all = Vec::new();
+    // SAFETY: COM calls on interfaces that these functions return and keep alive.
+    unsafe {
+        let Ok(factory) = CreateDXGIFactory1::<IDXGIFactory1>() else {
+            return all;
+        };
+        let cards = (0..).map_while(|i| factory.EnumAdapters(i).ok());
+        for output in cards.flat_map(|c| (0..).map_while(move |i| c.EnumOutputs(i).ok())) {
+            let about = output.cast::<IDXGIOutput6>().and_then(|o| o.GetDesc1());
+            let Ok(d) = about else { continue };
+            if d.ColorSpace != DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020 {
+                continue;
+            }
+            all.push(Hdr {
+                monitor: d.Monitor.0 as usize as u64,
+                white: white_of(&text(&d.DeviceName)).unwrap_or(200.0),
+                light: Light {
+                    peak: d.MaxLuminance,
+                    full: d.MaxFullFrameLuminance,
+                    darkest: d.MinLuminance,
+                    colours: [d.RedPrimary, d.GreenPrimary, d.BluePrimary, d.WhitePoint],
+                },
+            });
+        }
+    }
+    all
+}
+
+/// Brightness of SDR on a monitor with this name of its source, as set in Windows.
+fn white_of(source: &str) -> Option<f32> {
+    let path = paths()
+        .into_iter()
+        .find(|p| source_of(p).as_deref() == Some(source))?;
+    let mut level = DISPLAYCONFIG_SDR_WHITE_LEVEL {
+        header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
+            r#type: DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL,
+            size: size_of::<DISPLAYCONFIG_SDR_WHITE_LEVEL>() as u32,
+            adapterId: path.targetInfo.adapterId,
+            id: path.targetInfo.id,
+        },
+        ..Default::default()
+    };
+    // SAFETY: a live structure that starts with a header with its kind and size.
+    let known = unsafe { DisplayConfigGetDeviceInfo(&mut level.header) == 0 };
+    // 1000 is 80 nits.
+    (known && level.SDRWhiteLevel > 0).then_some(level.SDRWhiteLevel as f32 * 0.08)
+}
+
+fn source_of(p: &DISPLAYCONFIG_PATH_INFO) -> Option<String> {
+    let mut source = DISPLAYCONFIG_SOURCE_DEVICE_NAME {
+        header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
+            r#type: DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME,
+            size: size_of::<DISPLAYCONFIG_SOURCE_DEVICE_NAME>() as u32,
+            adapterId: p.sourceInfo.adapterId,
+            id: p.sourceInfo.id,
+        },
+        ..Default::default()
+    };
+    // SAFETY: as above.
+    let known = unsafe { DisplayConfigGetDeviceInfo(&mut source.header) == 0 };
+    known.then(|| text(&source.viewGdiDeviceName))
 }
 
 /// A monitor as DXGI, and so FFmpeg, counts it.
@@ -198,8 +279,8 @@ fn identity(path: &str) -> Option<String> {
     (!model.is_empty()).then(|| format!("{model}#{instance}"))
 }
 
-/// Names and identities of the monitors in use; empty when Windows does not tell.
-fn names() -> Vec<Name> {
+/// The monitors in use; empty when Windows does not tell.
+fn paths() -> Vec<DISPLAYCONFIG_PATH_INFO> {
     let (mut paths, mut modes) = (Vec::new(), Vec::new());
     let (mut path_count, mut mode_count) = (0u32, 0u32);
     // SAFETY: the counts are live, and the second call gets buffers of the sizes it is told.
@@ -224,16 +305,12 @@ fn names() -> Vec<Name> {
         return Vec::new();
     }
     paths.truncate(path_count as usize);
+    paths
+}
+
+/// Names and identities of the monitors in use.
+fn names() -> Vec<Name> {
     let named = |p: &DISPLAYCONFIG_PATH_INFO| {
-        let mut source = DISPLAYCONFIG_SOURCE_DEVICE_NAME {
-            header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
-                r#type: DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME,
-                size: size_of::<DISPLAYCONFIG_SOURCE_DEVICE_NAME>() as u32,
-                adapterId: p.sourceInfo.adapterId,
-                id: p.sourceInfo.id,
-            },
-            ..Default::default()
-        };
         let mut target = DISPLAYCONFIG_TARGET_DEVICE_NAME {
             header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
                 r#type: DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME,
@@ -243,20 +320,16 @@ fn names() -> Vec<Name> {
             },
             ..Default::default()
         };
-        // SAFETY: both structures are live and start with a header that tells their kind and
-        // size.
-        let known = unsafe {
-            DisplayConfigGetDeviceInfo(&mut source.header) == 0
-                && DisplayConfigGetDeviceInfo(&mut target.header) == 0
-        };
+        // SAFETY: a live structure that starts with a header with its kind and size.
+        let known = unsafe { DisplayConfigGetDeviceInfo(&mut target.header) == 0 };
         known.then_some(())?;
         Some(Name {
-            source: text(&source.viewGdiDeviceName),
+            source: source_of(p)?,
             title: text(&target.monitorFriendlyDeviceName),
             id: identity(&text(&target.monitorDevicePath))?,
         })
     };
-    paths.iter().filter_map(named).collect()
+    paths().iter().filter_map(named).collect()
 }
 
 #[cfg(test)]
@@ -296,7 +369,7 @@ mod tests {
             y: 0,
             width,
             height,
-            primary: false,
+            ..DisplayInfo::default()
         };
         let shown = [
             shown(0, 11, (1920, 1080)),

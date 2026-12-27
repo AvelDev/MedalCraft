@@ -1,6 +1,6 @@
 use crate::{
     Result,
-    config::Region,
+    config::{Blend, Region},
     media::{Clip, Codec, EncodedPacket, MuxOptions, ProcessIdentity},
 };
 use async_trait::async_trait;
@@ -198,6 +198,19 @@ pub struct Output {
     pub height: u32,
 }
 
+/// Fit `source` inside the `bound` box keeping aspect ratio; never upscale; even sizes.
+pub fn fit_within(source: (u32, u32), bound: (u32, u32)) -> (u32, u32) {
+    let (sw, sh) = (f64::from(source.0.max(2)), f64::from(source.1.max(2)));
+    if bound.0 == 0 || bound.1 == 0 {
+        return (source.0 & !1, source.1 & !1);
+    }
+    let scale = (f64::from(bound.0) / sw)
+        .min(f64::from(bound.1) / sh)
+        .min(1.0);
+    let even = |v: f64| ((v / 2.0).floor() as u32 * 2).max(2);
+    (even(sw * scale), even(sh * scale))
+}
+
 #[derive(Clone, Debug)]
 pub struct VideoConfig {
     pub target: CaptureTarget,
@@ -207,6 +220,10 @@ pub struct VideoConfig {
     pub fps: u32,
     pub encoder: EncoderConfig,
     pub draw_cursor: bool,
+    /// Every picture is made of all those that were seen since the previous one.
+    pub blend: Blend,
+    /// Colours of a monitor in HDR stay; without it they are made fit for others.
+    pub hdr: bool,
     /// Two pictures are recorded together: their times come from one clock when they are
     /// taken, and their keyframes come at the same moments.
     pub paired: bool,
@@ -218,14 +235,20 @@ pub struct VideoConfig {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReplayConfig {
     pub duration: Duration,
+    /// In the memory.
     pub max_bytes: usize,
+    /// More may go to files; 0 = nothing does.
+    pub max_disk: u64,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ReplayStats {
     /// Span between the oldest retained keyframe and the newest packet.
     pub buffered: Duration,
+    /// In the memory.
     pub bytes: usize,
+    /// In files, also those that only a clip being saved still needs.
+    pub disk: u64,
     pub packets: usize,
     pub gops: usize,
     /// Packets rejected because they could not start or extend a decodable GOP.
@@ -286,9 +309,13 @@ pub trait FrameGrabber: Send + Sync {
 pub enum PixelFormat {
     Bgrx,
     Rgbx,
+    /// BT.709 in the limited range, as recordings have it.
+    Nv12,
+    /// HDR10: BT.2020 with the PQ curve, 10 bits.
+    P010,
 }
 
-/// A picture in the main memory, four bytes for a pixel, without padding.
+/// A picture in the main memory without padding.
 #[derive(Clone, Debug)]
 pub struct Picture {
     /// Grows with every picture of a source; the first one is 1.
@@ -304,6 +331,38 @@ pub trait Pictures: Send + Sync {
     /// Wait for a picture newer than number `after`. `None`: nothing changed for that long.
     /// An error: the source is gone.
     fn next(&self, after: u64, patience: Duration) -> Result<Option<Picture>>;
+}
+
+/// What the light of a monitor in HDR reaches, in nits.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Light {
+    pub peak: f32,
+    /// Of a whole white picture.
+    pub full: f32,
+    pub darkest: f32,
+    /// Red, green, blue and white: x and y.
+    pub colours: [[f32; 2]; 4],
+}
+
+/// How the graphics card prepares the pictures before they are recorded.
+#[derive(Clone, Debug)]
+pub struct Treatment {
+    pub target: CaptureTarget,
+    /// Bounding box; 0 keeps the native size.
+    pub bound: (u32, u32),
+    pub fps: u32,
+    pub cursor: bool,
+    pub blend: Blend,
+    /// `P010` only for a monitor in HDR.
+    pub format: PixelFormat,
+}
+
+/// A graphics card that mixes pictures and changes the colours of HDR by itself.
+pub trait Studio: Send + Sync {
+    /// The monitor that shows the target is in HDR now.
+    fn light(&self, target: &CaptureTarget) -> Option<Light>;
+    /// The pictures come as long as somebody holds them.
+    fn open(&self, treatment: &Treatment) -> Result<Arc<dyn Pictures>>;
 }
 
 /// Which of the remembered consents is meant.

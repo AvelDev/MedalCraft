@@ -76,6 +76,14 @@ struct TrackEncoder {
     reader: Option<JoinHandle<()>>,
 }
 
+/// The same sound in every channel.
+fn to_middle(samples: &mut [f32], channels: u16) {
+    for frame in samples.chunks_exact_mut(usize::from(channels.max(1))) {
+        let middle = frame.iter().sum::<f32>() / frame.len() as f32;
+        frame.fill(middle);
+    }
+}
+
 /// One process encodes all programs. Twelve of them would take twelve times the memory, and
 /// the tracks could drift apart.
 fn program_args(tracks: u16) -> Vec<String> {
@@ -139,6 +147,7 @@ impl TrackEncoder {
         first: &AudioPacket,
         bitrate: u32,
         denoise: bool,
+        mono: bool,
         output: mpsc::Sender<EncodedPacket>,
     ) -> Result<Self> {
         let (track, base) = (first.track, first.pts);
@@ -190,7 +199,10 @@ impl TrackEncoder {
                     let bytes: Vec<u8> = samples.iter().flat_map(|s| s.to_le_bytes()).collect();
                     stdin.write_all(&bytes).is_ok()
                 };
-                for chunk in pcm_rx {
+                for mut chunk in pcm_rx {
+                    if mono {
+                        to_middle(&mut chunk, channels);
+                    }
                     let ok = match &mut denoiser {
                         Some(d) => write(&d.process(&chunk)),
                         None => write(&chunk),
@@ -352,6 +364,7 @@ struct Encoders {
     ffmpeg: Ffmpeg,
     bitrate: u32,
     denoise: bool,
+    mono: bool,
     output: mpsc::Sender<EncodedPacket>,
     open: HashMap<TrackId, TrackEncoder>,
     /// Tracks whose encoder failed, with the time of the next try.
@@ -374,8 +387,9 @@ impl Encoders {
                 return;
             }
             let denoise = self.denoise && track == TrackId::MICROPHONE;
-            let output = self.output.clone();
-            match TrackEncoder::spawn(&self.ffmpeg, &packet, self.bitrate, denoise, output) {
+            let mono = self.mono && track == TrackId::MICROPHONE;
+            let (output, bitrate) = (self.output.clone(), self.bitrate);
+            match TrackEncoder::spawn(&self.ffmpeg, &packet, bitrate, denoise, mono, output) {
                 Ok(t) => {
                     let (rate, channels) = (packet.sample_rate, packet.channels);
                     tracing::debug!(track = track.0, rate, channels, "audio encoder started");
@@ -452,6 +466,7 @@ pub struct FfmpegAudioEncoder {
     ffmpeg: Ffmpeg,
     bitrate: u32,
     denoise: bool,
+    mono: bool,
     running: Option<(CancellationToken, tokio::task::JoinHandle<()>)>,
 }
 
@@ -461,8 +476,15 @@ impl FfmpegAudioEncoder {
             ffmpeg,
             bitrate,
             denoise: false,
+            mono: false,
             running: None,
         }
+    }
+
+    /// The microphone sounds the same on both sides.
+    pub fn with_mono(mut self, on: bool) -> Self {
+        self.mono = on;
+        self
     }
 
     /// Reduce the noise of the microphone track; other tracks stay as they are.
@@ -515,6 +537,7 @@ impl AudioEncoder for FfmpegAudioEncoder {
             ffmpeg: self.ffmpeg.clone(),
             bitrate: self.bitrate,
             denoise: self.denoise,
+            mono: self.mono,
             output,
             open: HashMap::new(),
             failed: HashMap::new(),
@@ -897,6 +920,15 @@ mod tests {
     }
 
     #[test]
+    fn mono_puts_one_sided_sound_in_the_middle() {
+        let mut sound = [0.8, 0.0, -0.4, 0.2];
+        to_middle(&mut sound, 2);
+        assert_eq!(sound, [0.4, 0.4, -0.1, -0.1]);
+        to_middle(&mut sound, 1);
+        assert_eq!(sound, [0.4, 0.4, -0.1, -0.1]);
+    }
+
+    #[test]
     fn rejects_duplicate_and_video_track_ids() {
         assert!(reject_duplicate_tracks(&[route(1), route(2)]).is_ok());
         assert!(reject_duplicate_tracks(&[route(1), route(1)]).is_err());
@@ -981,7 +1013,10 @@ mod tests {
                 first.insert(p.pts);
             }
             last.insert(p.track, p.pts);
-            streams.entry(p.track).or_default().extend(&p.data[..]);
+            streams
+                .entry(p.track)
+                .or_default()
+                .extend(&p.data.bytes().unwrap()[..]);
         }
         // All the sound came at once, as after a stall, and none of it may be lost.
         for end in last.values() {
@@ -1085,6 +1120,7 @@ mod tests {
             ffmpeg,
             bitrate: 160_000,
             denoise: false,
+            mono: false,
             output,
             open: HashMap::new(),
             failed: HashMap::new(),
@@ -1165,7 +1201,10 @@ mod tests {
                 assert!(packets.iter().all(EncodedPacket::is_silence), "{n}");
                 continue;
             };
-            let bytes: Vec<u8> = packets.iter().flat_map(|p| p.data.to_vec()).collect();
+            let bytes: Vec<u8> = packets
+                .iter()
+                .flat_map(|p| p.data.bytes().unwrap().to_vec())
+                .collect();
             let samples = decode(&ffmpeg, &bytes);
             let samples = &samples[AAC_FRAME as usize..];
             let loud = |s: &f32| s.abs() > 0.1;
@@ -1214,7 +1253,7 @@ mod tests {
         encoder.stop().await.unwrap();
         let (mut bytes, mut end) = (Vec::new(), start);
         while let Some(p) = out.recv().await {
-            bytes.extend(&p.data[..]);
+            bytes.extend(&p.data.bytes().unwrap()[..]);
             end = p.pts;
         }
         assert!(end > start + Duration::from_millis(4000), "{end:?}");
