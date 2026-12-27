@@ -639,7 +639,7 @@ pub(crate) mod tests {
         for end in 0..body.len() {
             assert!(Value::read_all(&body[..end]).len() < all.len());
         }
-        let deep = [vec![3, 0, 1, b'a'].repeat(5000), vec![5]].concat();
+        let deep = [[3, 0, 1, b'a'].repeat(5000), vec![5]].concat();
         assert!(Value::read_all(&deep).is_empty());
     }
 

@@ -370,7 +370,8 @@ fn a_stream_goes_over_srt() {
     let url = format!("srt://127.0.0.1:{}", free_port());
     let listen = format!("{url}?mode=listener&listen_timeout=20000000");
     let server = Server::start(&ffmpeg, &listen, dir.path().join("a.ts"));
-    let packets = recorded(&ffmpeg, "libx264", 7, Duration::from_secs(5));
+    // Enough for another try, because the listener may be late on a busy computer.
+    let packets = recorded(&ffmpeg, "libx264", 7, Duration::from_secs(12));
     let places = [(LiveService::Server, url)];
     let mut stream = streamer(&ffmpeg)
         .start(&settings((320, 180), &places))

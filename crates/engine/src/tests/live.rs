@@ -286,7 +286,7 @@ async fn a_clip_saved_during_a_stream_is_whole() {
     let wait = |what: &'static str, f: fn(&EngineStatus) -> bool| {
         let mut rx = handle.watch();
         async move {
-            let found = tokio::time::timeout(long, rx.wait_for(|s| f(s))).await;
+            let found = tokio::time::timeout(long, rx.wait_for(f)).await;
             found
                 .unwrap_or_else(|_| panic!("no {what}"))
                 .unwrap()

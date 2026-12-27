@@ -349,13 +349,13 @@ export component LiveSign inherits Press {
         if !root.cramped: Txt {
             text: @tr("Live");
             font-weight: 700;
-            color: Live.on-air ? white : T.tx;
+            color: Live.on-air ? T.on-rec : T.tx;
             min-width: self.preferred-width;
         }
         Txt {
             text: Live.time;
             font-weight: 600;
-            color: Live.on-air ? white : T.tx;
+            color: Live.on-air ? T.on-rec : T.tx;
             min-width: self.preferred-width;
         }
     }
