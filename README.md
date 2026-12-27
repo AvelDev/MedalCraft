@@ -64,6 +64,7 @@ See [installing on Windows](docs/install-windows.md) and [installing on Linux](d
 - Trim, cut parts out of the middle, crop to any shape, add text and filters, and set the volume of each track. The original stays as it is
 - Drag clips into a chat, a browser or a folder, or copy the file, shrunk to 10, 20, 25, 50 MB or your own size if you like
 - Clips with their edits, markers and albums in one file for another computer
+- The sound alone as an MP3, and the share window of Windows
 
 **Privacy**
 - Clips stay on your disk

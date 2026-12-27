@@ -3278,3 +3278,24 @@ msgstr "Gekürzte Clips werden viel schneller gespeichert und behalten ihre ursp
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "Einen Frame im Editor speichern ist jetzt Umschalt+S."
+
+msgid "Sound"
+msgstr "Ton"
+
+msgid "Save the sound"
+msgstr "Ton speichern"
+
+msgid "Share…"
+msgstr "Teilen…"
+
+msgid "Rename, F2"
+msgstr "Umbenennen, F2"
+
+msgid "Loudness: {}"
+msgstr "Lautstärke: {}"
+
+msgid "The share window did not open."
+msgstr "Das Teilen-Fenster hat sich nicht geöffnet."
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "Die Datei wird vorbereitet. Das Teilen-Fenster öffnet sich von selbst."

@@ -3271,3 +3271,24 @@ msgstr "คลิปที่ตัดให้สั้นลงจะบัน
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "การบันทึกเฟรมในตัวแก้ไขตอนนี้คือ Shift+S"
+
+msgid "Sound"
+msgstr "เสียง"
+
+msgid "Save the sound"
+msgstr "บันทึกเสียง"
+
+msgid "Share…"
+msgstr "แชร์…"
+
+msgid "Rename, F2"
+msgstr "เปลี่ยนชื่อ, F2"
+
+msgid "Loudness: {}"
+msgstr "ระดับเสียง: {}"
+
+msgid "The share window did not open."
+msgstr "หน้าต่างแชร์ไม่เปิดขึ้นมา"
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "กำลังเตรียมไฟล์ หน้าต่างแชร์จะเปิดขึ้นเอง"

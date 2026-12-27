@@ -3271,3 +3271,24 @@ msgstr "縮短的剪輯儲存快得多，並保持原本的畫質。"
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "在編輯器中儲存影格現在是 Shift+S。"
+
+msgid "Sound"
+msgstr "聲音"
+
+msgid "Save the sound"
+msgstr "儲存聲音"
+
+msgid "Share…"
+msgstr "分享…"
+
+msgid "Rename, F2"
+msgstr "重新命名，F2"
+
+msgid "Loudness: {}"
+msgstr "音量大小：{}"
+
+msgid "The share window did not open."
+msgstr "分享視窗未能開啟。"
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "正在準備檔案。分享視窗會自動開啟。"

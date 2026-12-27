@@ -3285,3 +3285,24 @@ msgstr "Укороченные клипы сохраняются намного 
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "Сохранение кадра в редакторе теперь — Shift+S."
+
+msgid "Sound"
+msgstr "Звук"
+
+msgid "Save the sound"
+msgstr "Сохранить звук"
+
+msgid "Share…"
+msgstr "Поделиться…"
+
+msgid "Rename, F2"
+msgstr "Переименовать, F2"
+
+msgid "Loudness: {}"
+msgstr "Уровень звука: {}"
+
+msgid "The share window did not open."
+msgstr "Окно «Поделиться» не открылось."
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "Файл готовится. Окно «Поделиться» откроется само."

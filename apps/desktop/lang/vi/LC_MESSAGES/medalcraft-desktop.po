@@ -3271,3 +3271,24 @@ msgstr "Clip đã cắt được lưu nhanh hơn nhiều và giữ nguyên chấ
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "Lưu khung hình trong trình chỉnh sửa giờ là Shift+S."
+
+msgid "Sound"
+msgstr "Âm thanh"
+
+msgid "Save the sound"
+msgstr "Lưu âm thanh"
+
+msgid "Share…"
+msgstr "Chia sẻ…"
+
+msgid "Rename, F2"
+msgstr "Đổi tên, F2"
+
+msgid "Loudness: {}"
+msgstr "Mức âm thanh: {}"
+
+msgid "The share window did not open."
+msgstr "Cửa sổ chia sẻ không mở được."
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "Đang chuẩn bị tệp. Cửa sổ chia sẻ sẽ tự mở."

@@ -3306,3 +3306,24 @@ msgstr "المقاطع المختصرة تُحفظ أسرع بكثير وتحت�
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "حفظ إطار في المحرر أصبح Shift+S الآن."
+
+msgid "Sound"
+msgstr "الصوت"
+
+msgid "Save the sound"
+msgstr "حفظ الصوت"
+
+msgid "Share…"
+msgstr "مشاركة…"
+
+msgid "Rename, F2"
+msgstr "إعادة التسمية، F2"
+
+msgid "Loudness: {}"
+msgstr "مستوى الصوت: {}"
+
+msgid "The share window did not open."
+msgstr "لم تُفتح نافذة المشاركة."
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "جارٍ تجهيز الملف. ستُفتح نافذة المشاركة من تلقاء نفسها."

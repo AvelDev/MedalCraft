@@ -3271,3 +3271,24 @@ msgstr "Klip yang dipersingkat tersimpan jauh lebih cepat dan mempertahankan kua
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "Menyimpan bingkai di editor sekarang Shift+S."
+
+msgid "Sound"
+msgstr "Suara"
+
+msgid "Save the sound"
+msgstr "Simpan suara"
+
+msgid "Share…"
+msgstr "Bagikan…"
+
+msgid "Rename, F2"
+msgstr "Ganti nama, F2"
+
+msgid "Loudness: {}"
+msgstr "Tingkat suara: {}"
+
+msgid "The share window did not open."
+msgstr "Jendela berbagi tidak terbuka."
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "Menyiapkan file. Jendela berbagi akan terbuka sendiri."

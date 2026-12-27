@@ -3271,3 +3271,24 @@ msgstr "缩短后的剪辑保存得快得多，并保持原始画质。"
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "在编辑器中保存帧现在是 Shift+S。"
+
+msgid "Sound"
+msgstr "声音"
+
+msgid "Save the sound"
+msgstr "保存声音"
+
+msgid "Share…"
+msgstr "分享…"
+
+msgid "Rename, F2"
+msgstr "重命名，F2"
+
+msgid "Loudness: {}"
+msgstr "音量大小：{}"
+
+msgid "The share window did not open."
+msgstr "分享窗口未能打开。"
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "正在准备文件。分享窗口会自动打开。"

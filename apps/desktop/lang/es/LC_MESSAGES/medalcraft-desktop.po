@@ -3278,3 +3278,24 @@ msgstr "Los clips recortados se guardan mucho más rápido y conservan su calida
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "Guardar un fotograma en el editor ahora es Mayús+S."
+
+msgid "Sound"
+msgstr "Sonido"
+
+msgid "Save the sound"
+msgstr "Guardar el sonido"
+
+msgid "Share…"
+msgstr "Compartir…"
+
+msgid "Rename, F2"
+msgstr "Cambiar nombre, F2"
+
+msgid "Loudness: {}"
+msgstr "Nivel de sonido: {}"
+
+msgid "The share window did not open."
+msgstr "La ventana para compartir no se abrió."
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "Preparando el archivo. La ventana para compartir se abrirá sola."

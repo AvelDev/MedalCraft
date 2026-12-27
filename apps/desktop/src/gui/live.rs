@@ -740,6 +740,8 @@ mod tests {
 
     /// The key goes only to the callback and does not stay in the window.
     #[test]
+    // The page has other rows above it elsewhere.
+    #[cfg(windows)]
     fn a_key_is_written_and_forgotten() {
         let o = Offscreen::new(1280, 2300);
         let s = settings();

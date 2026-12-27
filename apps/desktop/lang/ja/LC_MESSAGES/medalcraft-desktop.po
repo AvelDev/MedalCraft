@@ -3271,3 +3271,24 @@ msgstr "短くしたクリップは保存がずっと速く、元の画質を保
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "エディターでのフレーム保存は、今はShift+Sです。"
+
+msgid "Sound"
+msgstr "音声"
+
+msgid "Save the sound"
+msgstr "音声を保存"
+
+msgid "Share…"
+msgstr "共有…"
+
+msgid "Rename, F2"
+msgstr "名前を変更、F2"
+
+msgid "Loudness: {}"
+msgstr "音量レベル: {}"
+
+msgid "The share window did not open."
+msgstr "共有ウィンドウを開けませんでした。"
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "ファイルを準備しています。共有ウィンドウは自動で開きます。"

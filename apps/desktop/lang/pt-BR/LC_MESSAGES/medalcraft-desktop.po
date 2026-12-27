@@ -3278,3 +3278,24 @@ msgstr "Clipes encurtados são salvos muito mais rápido e mantêm a qualidade o
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "Salvar um quadro no editor agora é Shift+S."
+
+msgid "Sound"
+msgstr "Som"
+
+msgid "Save the sound"
+msgstr "Salvar o som"
+
+msgid "Share…"
+msgstr "Compartilhar…"
+
+msgid "Rename, F2"
+msgstr "Renomear, F2"
+
+msgid "Loudness: {}"
+msgstr "Nível do som: {}"
+
+msgid "The share window did not open."
+msgstr "A janela de compartilhamento não abriu."
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "Preparando o arquivo. A janela de compartilhamento abre sozinha."

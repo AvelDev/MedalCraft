@@ -3278,3 +3278,24 @@ msgstr "Mas mabilis na nase-save ang mga pinaikling clip at pinananatili ang ori
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "Ang pag-save ng frame sa editor ay Shift+S na ngayon."
+
+msgid "Sound"
+msgstr "Tunog"
+
+msgid "Save the sound"
+msgstr "I-save ang tunog"
+
+msgid "Share…"
+msgstr "Ibahagi…"
+
+msgid "Rename, F2"
+msgstr "Palitan ang pangalan, F2"
+
+msgid "Loudness: {}"
+msgstr "Lakas ng tunog: {}"
+
+msgid "The share window did not open."
+msgstr "Hindi nagbukas ang window ng pagbabahagi."
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "Inihahanda ang file. Kusang magbubukas ang window ng pagbabahagi."

@@ -3278,3 +3278,24 @@ msgstr "Τα συντομευμένα κλιπ αποθηκεύονται πολ
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "Η αποθήκευση καρέ στον επεξεργαστή είναι πλέον Shift+S."
+
+msgid "Sound"
+msgstr "Ήχος"
+
+msgid "Save the sound"
+msgstr "Αποθήκευση του ήχου"
+
+msgid "Share…"
+msgstr "Κοινή χρήση…"
+
+msgid "Rename, F2"
+msgstr "Μετονομασία, F2"
+
+msgid "Loudness: {}"
+msgstr "Στάθμη ήχου: {}"
+
+msgid "The share window did not open."
+msgstr "Το παράθυρο κοινής χρήσης δεν άνοιξε."
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "Προετοιμασία του αρχείου. Το παράθυρο κοινής χρήσης θα ανοίξει μόνο του."

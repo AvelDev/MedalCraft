@@ -3278,3 +3278,24 @@ msgstr "I clip accorciati si salvano molto più in fretta e mantengono la qualit
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "Salvare un fotogramma nell'editor ora è Maiusc+S."
+
+msgid "Sound"
+msgstr "Suono"
+
+msgid "Save the sound"
+msgstr "Salva il suono"
+
+msgid "Share…"
+msgstr "Condividi…"
+
+msgid "Rename, F2"
+msgstr "Rinomina, F2"
+
+msgid "Loudness: {}"
+msgstr "Livello sonoro: {}"
+
+msgid "The share window did not open."
+msgstr "La finestra di condivisione non si è aperta."
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "Preparo il file. La finestra di condivisione si aprirà da sola."

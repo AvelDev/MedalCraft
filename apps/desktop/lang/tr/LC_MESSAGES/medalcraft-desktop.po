@@ -3278,3 +3278,24 @@ msgstr "Kısaltılmış klipler çok daha hızlı kaydedilir ve özgün kalitele
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "Düzenleyicide bir kareyi kaydetmek artık Shift+S."
+
+msgid "Sound"
+msgstr "Ses"
+
+msgid "Save the sound"
+msgstr "Sesi kaydet"
+
+msgid "Share…"
+msgstr "Paylaş…"
+
+msgid "Rename, F2"
+msgstr "Yeniden adlandır, F2"
+
+msgid "Loudness: {}"
+msgstr "Ses düzeyi: {}"
+
+msgid "The share window did not open."
+msgstr "Paylaşım penceresi açılmadı."
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "Dosya hazırlanıyor. Paylaşım penceresi kendiliğinden açılacak."

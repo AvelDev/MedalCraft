@@ -3278,3 +3278,24 @@ msgstr "Ingekorte clips worden veel sneller opgeslagen en behouden hun oorspronk
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "Een beeld opslaan in de editor is nu Shift+S."
+
+msgid "Sound"
+msgstr "Geluid"
+
+msgid "Save the sound"
+msgstr "Geluid opslaan"
+
+msgid "Share…"
+msgstr "Delen…"
+
+msgid "Rename, F2"
+msgstr "Naam wijzigen, F2"
+
+msgid "Loudness: {}"
+msgstr "Geluidsniveau: {}"
+
+msgid "The share window did not open."
+msgstr "Het deelvenster is niet geopend."
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "Het bestand wordt voorbereid. Het deelvenster opent vanzelf."

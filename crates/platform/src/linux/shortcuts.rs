@@ -306,10 +306,11 @@ mod tests {
             chords.push(chord(HotkeyAction::SaveClip, seconds));
         }
         let ids = ids(&chords);
+        let own = HotkeyAction::ALL.len();
         // Desktops remember these from older versions.
         assert_eq!(ids[..2], ["save-clip", "toggle-recording"]);
         assert_eq!(
-            ids[7..],
+            ids[own..],
             ["save-clip-120s", "save-clip-120s-2", "save-clip-2"]
         );
         for (i, id) in ids.iter().enumerate() {
@@ -317,7 +318,7 @@ mod tests {
         }
         assert_eq!(place(&ids, "other"), None);
         assert_eq!(proposal(&chords, &ids).len(), chords.len());
-        chords[7].held = chords[0].tap;
-        assert_eq!(describe(&chords[7]), "Save clip (120 s); held: Save clip");
+        chords[own].held = chords[0].tap;
+        assert_eq!(describe(&chords[own]), "Save clip (120 s); held: Save clip");
     }
 }

@@ -3285,3 +3285,24 @@ msgstr "Clipurile scurtate se salvează mult mai repede și își păstrează ca
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "Salvarea unui cadru în editor este acum Shift+S."
+
+msgid "Sound"
+msgstr "Sunet"
+
+msgid "Save the sound"
+msgstr "Salvează sunetul"
+
+msgid "Share…"
+msgstr "Distribuie…"
+
+msgid "Rename, F2"
+msgstr "Redenumește, F2"
+
+msgid "Loudness: {}"
+msgstr "Nivelul sunetului: {}"
+
+msgid "The share window did not open."
+msgstr "Fereastra de distribuire nu s-a deschis."
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "Pregătesc fișierul. Fereastra de distribuire se va deschide singură."

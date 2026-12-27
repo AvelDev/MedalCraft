@@ -3278,3 +3278,24 @@ msgstr "Les clips raccourcis s'enregistrent beaucoup plus vite et gardent leur q
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "Enregistrer une image dans l'éditeur se fait maintenant avec Maj+S."
+
+msgid "Sound"
+msgstr "Son"
+
+msgid "Save the sound"
+msgstr "Enregistrer le son"
+
+msgid "Share…"
+msgstr "Partager…"
+
+msgid "Rename, F2"
+msgstr "Renommer, F2"
+
+msgid "Loudness: {}"
+msgstr "Niveau sonore : {}"
+
+msgid "The share window did not open."
+msgstr "La fenêtre de partage ne s’est pas ouverte."
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "Préparation du fichier. La fenêtre de partage s’ouvrira d’elle-même."

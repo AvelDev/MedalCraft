@@ -4957,3 +4957,24 @@ msgstr "Skrócone klipy zapisują się dużo szybciej i zachowują pierwotną ja
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "Zapisanie klatki w edytorze to teraz Shift+S."
+
+msgid "Sound"
+msgstr "Dźwięk"
+
+msgid "Save the sound"
+msgstr "Zapisz dźwięk"
+
+msgid "Share…"
+msgstr "Udostępnij…"
+
+msgid "Rename, F2"
+msgstr "Zmień nazwę, F2"
+
+msgid "Loudness: {}"
+msgstr "Głośność: {}"
+
+msgid "The share window did not open."
+msgstr "Okno udostępniania się nie otworzyło."
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "Przygotowuję plik. Okno udostępniania otworzy się samo."

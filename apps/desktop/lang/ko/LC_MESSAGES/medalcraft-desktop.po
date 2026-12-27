@@ -3271,3 +3271,24 @@ msgstr "줄인 클립은 훨씬 빨리 저장되며 원래 화질을 유지합�
 
 msgid "Saving a frame in the editor is now Shift+S."
 msgstr "편집기에서 프레임 저장은 이제 Shift+S입니다."
+
+msgid "Sound"
+msgstr "소리"
+
+msgid "Save the sound"
+msgstr "소리 저장"
+
+msgid "Share…"
+msgstr "공유…"
+
+msgid "Rename, F2"
+msgstr "이름 바꾸기, F2"
+
+msgid "Loudness: {}"
+msgstr "소리 크기: {}"
+
+msgid "The share window did not open."
+msgstr "공유 창이 열리지 않았습니다."
+
+msgid "Preparing the file. The share window opens by itself."
+msgstr "파일을 준비하고 있습니다. 공유 창이 자동으로 열립니다."
