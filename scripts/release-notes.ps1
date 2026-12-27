@@ -26,7 +26,7 @@ $changes
 
 Pobierz ``MedalCraft-$version-setup.exe`` albo wersję przenośną ``MedalCraft-$version-portable.zip``.
 Instalator nie ma płatnego podpisu cyfrowego, więc Windows pokaże ostrzeżenie. Co wtedy zrobić i jak sprawdzić
-sumę z pliku ``SHA256SUMS.txt``: [docs/instalacja.md](https://github.com/AvelDev/MedalCraft/blob/$Tag/docs/instalacja.md).
+sumę z pliku ``SHA256SUMS.txt``: [docs/install-windows.md](https://github.com/AvelDev/MedalCraft/blob/$Tag/docs/install-windows.md).
 
 W paczce jest FFmpeg (GPL v3). Jego kod źródłowy jest w załączonym pliku ``ffmpeg-*.tar.xz``.
 "@

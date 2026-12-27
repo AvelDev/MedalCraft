@@ -246,7 +246,7 @@ mod tests {
             lang::use_language(code);
             for c in changes() {
                 let text = lang::get("", c.text);
-                // The other languages wait, see docs/tlumaczenia.md.
+                // The other languages wait, see docs/translations.md.
                 assert!(*code != "pl" || text != c.text, "{text}");
                 assert!(text.chars().count() <= 150, "{code}, too long: {text}");
             }

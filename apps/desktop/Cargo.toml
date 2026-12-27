@@ -62,5 +62,5 @@ gui = [
 linux-native = ["medalcraft-runtime/linux-native"]
 windows-native = ["medalcraft-runtime/windows-native"]
 cloud = ["medalcraft-runtime/cloud"]
-# Not ready for use, see docs/aktualizacje.md. No package is built with it.
+# Not ready for use, see docs/updates.md. No package is built with it.
 updates = ["gui", "dep:medalcraft-updates"]

@@ -150,12 +150,12 @@ Tekst źródłowy jest po angielsku, w kodzie: `@tr("Save")` w Slincie, `tr!("Cl
 `trn!("{n} clip", "{n} clips", n)` dla liczby mnogiej. Oba czytają te same pliki `apps/desktop/lang/<kod>/LC_MESSAGES/medalcraft-desktop.po`,
 wbudowane w exe: dla Slinta robi to `slint-build`, dla Rusta `build.rs`. Brak wpisu oznacza tekst angielski.
 
-- **Nowy tekst:** wpisz go po angielsku w kodzie, dopisz do pliku `pl` (jest pełny i pilnuje tego test). Innych języków na razie nie uzupełniamy ([dlaczego](tlumaczenia.md)).
+- **Nowy tekst:** wpisz go po angielsku w kodzie, dopisz do pliku `pl` (jest pełny i pilnuje tego test). Innych języków na razie nie uzupełniamy ([dlaczego](translations.md)).
   Tekst zapisany w stałej oznacz `text_id!`. Liczba mnoga działa tylko w Ruście. Słowo o dwóch znaczeniach dostaje kontekst: `@tr("after" => "…")`.
 - **Tekst trzymany w Ruście** (nie w `@tr`) musi się odświeżyć po zmianie języka: robi to `Gui::relabel`.
 - **Nowy język:** plik `.po` z nagłówkiem `Plural-Forms`, kod i nazwa w `LANGUAGES` w `crates/core/src/config.rs`, kod w komentarzu `config/default.toml`.
   Warunki liczby mnogiej pisz jako `a ? 0 : b ? 1 : 2`, bez zewnętrznych nawiasów.
-- Słownik i źródła: [tlumaczenia.md](tlumaczenia.md). Logi, CLI, nazwy plików i raport nie są tłumaczone.
+- Słownik i źródła: [translations.md](translations.md). Logi, CLI, nazwy plików i raport nie są tłumaczone.
 - Sprawdza to `cargo test -p medalcraft-desktop --features gui lang`.
 
 ## Logi
@@ -190,7 +190,7 @@ pwsh scripts/package.ps1 -Out dist/0.1.0-alpha.1 -Iscc <folder>/ISCC.exe
 
 Skrypt buduje program, pobiera FFmpeg, zbiera licencje i tworzy instalator, ZIP oraz `SHA256SUMS.txt`. Każde wydanie ma własny folder
 (np. `dist/0.1.0-alpha.1`), a gdy leży w nim AppImage tej wersji, jego suma też trafia do pliku.
-Obok paczek jest `Instrukcja.txt` dla testera (`docs/alfa.md`), bo ostrzeżenie SmartScreen przychodzi przed instalacją.
+Obok paczek jest `Guide.txt` dla testera (`docs/guide.md`), bo ostrzeżenie SmartScreen przychodzi przed instalacją.
 Paczki powstają bez funkcji `cloud`: społeczność, konta i Google Drive nie mają jeszcze publicznego serwera. Bez niej interfejs nie pokazuje ich
 wcale, także gdy włącza je stary plik ustawień (`App.online`, `ONLINE` w `gui/mod.rs`). Wartości w pliku zostają.
 Ścieżki źródeł w programie zamienia na `cargo` i `medalcraft`, a gdy mimo to zostałby w nim folder użytkownika, kończy się błędem. Zwykłe `cargo build --release` tego nie robi, więc takiego pliku nie rozdawaj.
@@ -221,7 +221,7 @@ i nie znają nazwy. Cudzego wpisu o tej nazwie nie zmienia, a `--remove-data` us
 ### Flatpak
 
 `scripts/package-flatpak.sh dist` buduje z ostatniego commita pakiet z manifestu `packaging/flatpak/io.github.aveldev.MedalCraft.yml`. Potrzebne narzędzia
-i środowisko wymienia [docs/instalacja-linux.md](instalacja-linux.md#flatpak), a uprawnienia [docs/linux-zgodnosc.md](linux-zgodnosc.md#uprawnienia-pakietu-flatpak).
+i środowisko wymienia [docs/install-linux.md](install-linux.md#flatpak), a uprawnienia [docs/linux-compatibility.md](linux-compatibility.md#uprawnienia-pakietu-flatpak).
 Budowanie nie ma sieci: `scripts/cargo-sources.py` spisuje crate'y z `Cargo.lock` jako źródła z sumami. FFmpeg 9.0.2, x264 i x265 powstają z kodu, bo FFmpeg ze środowiska ich nie ma.
 Rust pochodzi z rozszerzenia SDK, więc bywa nowszy niż w `rust-toolchain.toml`.
 `--sources-only` zatrzymuje się przed budowaniem i zostawia folder dla `flatpak-builder-lint`.

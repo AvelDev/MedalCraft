@@ -1,4 +1,4 @@
-# Describes the installer of a release for automatic updates; see docs/aktualizacje.md.
+# Describes the installer of a release for automatic updates; see docs/updates.md.
 #   pwsh scripts/update-manifest.ps1 -Setup <MedalCraft-…-setup.exe> -Url <where it will be> -Out <folder> [-Channel alpha]
 # Sign the result by hand, with a key that is not in the repository or on the server:
 #   minisign -S -s <private key> -m <folder>/<channel>.json

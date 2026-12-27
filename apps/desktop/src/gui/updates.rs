@@ -1,5 +1,5 @@
 //! Updates in the background, only in a build with the feature `updates`; no package has it
-//! yet. What is still missing before that: docs/aktualizacje.md.
+//! yet. What is still missing before that: docs/updates.md.
 use medalcraft_updates::{
     Config, Result, check, http::Https, install, install::Ready, manifest::Channel, place,
     policy::Work,

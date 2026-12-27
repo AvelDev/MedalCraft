@@ -1,5 +1,5 @@
 # Built by scripts/package-flatpak.sh, which puts the sources and cargo-sources.json next to it.
-# Every permission is explained in docs/linux-zgodnosc.md.
+# Every permission is explained in docs/linux-compatibility.md.
 id: io.github.aveldev.MedalCraft
 runtime: org.freedesktop.Platform
 runtime-version: '26.08'
@@ -130,7 +130,7 @@ modules:
       - install -Dm644 packaging/linux/$FLATPAK_ID.desktop -t /app/share/applications
       - install -Dm644 packaging/linux/$FLATPAK_ID.metainfo.xml -t /app/share/metainfo
       - install -Dm644 apps/desktop/ui/logo.svg /app/share/icons/hicolor/scalable/apps/$FLATPAK_ID.svg
-      - install -Dm644 docs/alfa.md /app/share/doc/medalcraft/Instrukcja.txt
+      - install -Dm644 docs/guide.md /app/share/doc/medalcraft/Guide.txt
       - install -Dm644 LICENSE /app/share/licenses/$FLATPAK_ID/medalcraft/LICENSE.txt
       - install -Dm644 assets/licenses/nnnoiseless.txt assets/fonts/*-LICENSE.txt -t /app/share/licenses/$FLATPAK_ID/medalcraft
       - install -Dm644 design/prototype/assets/LUCIDE-LICENSE /app/share/licenses/$FLATPAK_ID/medalcraft/Lucide-LICENSE.txt

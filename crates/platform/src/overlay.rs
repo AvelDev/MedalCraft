@@ -43,7 +43,7 @@ pub fn position(place: OverlayPlace, area: Area, size: (i32, i32), margin: i32) 
 }
 
 /// Whether this build can show the message. Windows leaves it out of the recordings; on Linux
-/// only KDE Plasma can, see docs/linux-zgodnosc.md.
+/// only KDE Plasma can, see docs/linux-compatibility.md.
 pub const SUPPORTED: bool = cfg!(any(
     all(target_os = "windows", feature = "windows-native"),
     all(target_os = "linux", feature = "linux-native")

@@ -4,7 +4,7 @@ Otwarty, lokalny rejestrator klipów z gier. Bez reklam, płatności i telemetri
 Trzyma w pamięci ostatnie minuty rozgrywki i zapisuje klip po naciśnięciu skrótu
 (domyślnie F8). Klipy zostają na dysku.
 
-Pierwsze wydanie to zamknięta alfa 0.1.0-alpha.7: [instrukcja dla testera](docs/alfa.md). Paczki powstają bez funkcji `cloud`, więc nie ma w nich
+Pierwsze wydanie to zamknięta alfa 0.1.0-alpha.7: [instrukcja dla testera](docs/guide.md). Paczki powstają bez funkcji `cloud`, więc nie ma w nich
 społeczności, kont ani Google Drive.
 
 | Funkcja | Windows | Linux |
@@ -17,7 +17,7 @@ społeczności, kont ani Google Drive.
 
 Rozwój i testy odbywają się na Windows. Linux sprawdzono w kontenerach: Ubuntu 24.04 z X11
 oraz GNOME 46 i Fedora 45 z KDE Plasma 6.8 oraz GNOME 51 (Wayland), z NVENC na karcie NVIDIA i programem udającym grę.
-Pakiet Flatpak i nowe funkcje dla KDE Plasma czekają na próby; stan opisuje [docs/linux-zgodnosc.md](docs/linux-zgodnosc.md).
+Pakiet Flatpak i nowe funkcje dla KDE Plasma czekają na próby; stan opisuje [docs/linux-compatibility.md](docs/linux-compatibility.md).
 Prawdziwej gry ani VAAPI nikt tam jeszcze nie sprawdził. Wysyłanie do Google Drive jest testowane na atrapie serwera, bez
 prawdziwego konta.
 
@@ -43,12 +43,12 @@ prawdziwego konta.
 
 ## Instalacja w Linuksie
 
-Jeden plik AppImage z FFmpeg w środku. Wymagania i pierwsze uruchomienie: [docs/instalacja-linux.md](docs/instalacja-linux.md).
+Jeden plik AppImage z FFmpeg w środku. Wymagania i pierwsze uruchomienie: [docs/install-linux.md](docs/install-linux.md).
 
 ## Instalacja w Windows
 
 Instalator i wersja przenośna mają FFmpeg w środku. Jak je sprawdzić, co znaczy ostrzeżenie SmartScreen
-i co zostaje po odinstalowaniu: [docs/instalacja.md](docs/instalacja.md).
+i co zostaje po odinstalowaniu: [docs/install-windows.md](docs/install-windows.md).
 
 ## Szybki start
 

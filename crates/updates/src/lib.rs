@@ -1,6 +1,6 @@
 //! Updates of the installed application: a signed description of a release, the decision
 //! whether to take it, the download and the start of the installer. Nothing here runs by
-//! itself, and no package contains it: see docs/aktualizacje.md.
+//! itself, and no package contains it: see docs/updates.md.
 #[cfg(feature = "http")]
 pub mod http;
 pub mod install;

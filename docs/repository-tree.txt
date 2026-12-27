@@ -322,15 +322,15 @@ MedalCraft/
 │       │   └── thumb-6-22.jpg
 │       └── index.html
 ├── docs/
-│   ├── alfa.md
+│   ├── guide.md
 │   ├── architecture.md
 │   ├── development.md
-│   ├── instalacja-linux.md
-│   ├── instalacja.md
+│   ├── install-linux.md
+│   ├── install-windows.md
 │   ├── references.md
 │   ├── repository-tree.txt
 │   ├── server.md
-│   ├── tlumaczenia.md
+│   ├── translations.md
 │   └── ui-design.md
 ├── installer/
 │   └── medalcraft.iss

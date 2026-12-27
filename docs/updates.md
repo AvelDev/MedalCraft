@@ -56,7 +56,7 @@ Zmiana znaczenia istniejących wymaga nowego `format`: starsze programy odrzucą
    - ustawienie „Aktualizuj sam” (`config/default.toml`, `Settings`, `disclosure.rs`) i pytanie o zgodę, bo program zapewnia dziś, że sam niczego nie wysyła;
    - wiadomość „Nowa wersja zainstaluje się po zamknięciu” z przyciskiem do listy zmian, a dla wersji przenośnej i AppImage sama informacja;
    - opcjonalnie przycisk „Zainstaluj teraz”: aktywny tylko, gdy `Work::may_end()`, i z `start(true)`;
-   - dopisek w `docs/instalacja.md`, z czym program się łączy.
+   - dopisek w `docs/install-windows.md`, z czym program się łączy.
    Miejsce na to jest w `apps/desktop/src/gui/updates.rs`.
 4. **Kompilacja.** W `scripts/package.ps1` ustaw `MEDALCRAFT_UPDATE_KEY` (drugi wiersz pliku `.pub`) i `MEDALCRAFT_UPDATE_MANIFEST` (adres `alpha.json`),
    a do `--features gui` dopisz `updates`. Bez tych dwóch zmiennych nawet program z funkcją `updates` nikogo nie pyta.

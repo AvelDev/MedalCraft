@@ -65,8 +65,8 @@ try {
     }
     Copy-Item $Exe "$files/medalcraft-desktop.exe"
     Copy-Item LICENSE "$files/LICENSE.txt"
-    Copy-Item CHANGELOG.md, docs/instalacja.md $files
-    Copy-Item docs/alfa.md "$files/Instrukcja.txt"
+    Copy-Item CHANGELOG.md, docs/install-windows.md $files
+    Copy-Item docs/guide.md "$files/Guide.txt"
     Copy-Item assets/licenses/nnnoiseless.txt, assets/licenses/vosk.txt "$files/licenses"
     Copy-Item assets/fonts/*-LICENSE.txt "$files/licenses"
     Copy-Item design/prototype/assets/LUCIDE-LICENSE "$files/licenses/Lucide-LICENSE.txt"
@@ -89,7 +89,7 @@ try {
     }
 
     # For the testers, who need it before the installation.
-    Copy-Item docs/alfa.md "$Out/Instrukcja.txt"
+    Copy-Item docs/guide.md "$Out/Guide.txt"
 
     # The format of sha256sum, with bare names.
     $sums = "$name-portable.zip", "$name-setup.exe", "$name-x86_64.AppImage" |

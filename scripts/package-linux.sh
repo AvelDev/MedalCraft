@@ -67,7 +67,7 @@ fi
 install -m 755 "$ffmpeg/ffmpeg" "$app/usr/bin/ffmpeg"
 install -m 644 "$ffmpeg"/licenses/* "$licences"
 install -m 644 LICENSE "$licences/LICENSE.txt"
-install -Dm 644 docs/alfa.md "$app/usr/share/doc/medalcraft/Instrukcja.txt"
+install -Dm 644 docs/guide.md "$app/usr/share/doc/medalcraft/Guide.txt"
 install -m 644 assets/licenses/nnnoiseless.txt assets/licenses/vosk.txt assets/fonts/*-LICENSE.txt "$licences"
 install -m 644 design/prototype/assets/LUCIDE-LICENSE "$licences/Lucide-LICENSE.txt"
 python3 scripts/crate-licenses.py "$licences/rust-crates.txt" <"$work/metadata.json"

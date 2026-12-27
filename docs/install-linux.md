@@ -1,6 +1,6 @@
 # Instalacja w Linuksie
 
-Są dwie drogi: jeden plik AppImage albo pakiet Flatpak. Co działa w której, mówi [docs/linux-zgodnosc.md](linux-zgodnosc.md).
+Są dwie drogi: jeden plik AppImage albo pakiet Flatpak. Co działa w której, mówi [docs/linux-compatibility.md](linux-compatibility.md).
 
 ## AppImage
 
@@ -34,7 +34,7 @@ Pakiet dla KDE Plasma w sesji Wayland (np. CachyOS). **Jest nowy i nie był jesz
 
 Program widzi tylko folder Wideo. Aby zapisywać klipy na innym dysku, daj mu dostęp:
 `flatpak override --user --filesystem=/sciezka/do/klipow io.github.aveldev.MedalCraft`.
-Uprawnienia i powody każdego z nich są w [tabeli](linux-zgodnosc.md#uprawnienia-pakietu-flatpak).
+Uprawnienia i powody każdego z nich są w [tabeli](linux-compatibility.md#uprawnienia-pakietu-flatpak).
 
 Usunięcie: `flatpak uninstall --delete-data io.github.aveldev.MedalCraft`. Klipy w folderze Wideo zostają.
 
