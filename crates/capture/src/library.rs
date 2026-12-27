@@ -40,6 +40,8 @@ const RECORDINGS: &str = "recordings";
 const LONELY_LAYER: Duration = Duration::from_secs(48 * 3600);
 /// Smaller versions of clips that have not taken their place yet.
 const SMALLER: &str = "smaller";
+/// The older part of a long replay buffer.
+const BUFFER: &str = "buffer";
 const IMPORT_FOLDER: &str = "Imported";
 /// Imported clips from the versions up to 0.1.0-alpha.6 stay in this one.
 const OLD_IMPORT_FOLDER: &str = "Zaimportowane";
@@ -103,6 +105,11 @@ fn disk_space(path: &Path) -> Result<DiskSpace> {
         free: fs4::available_space(path)?,
         total: fs4::total_space(path)?,
     })
+}
+
+/// Made when it is needed, see `spill`.
+pub fn buffer_folder(root: &Path) -> PathBuf {
+    root.join(META_DIR).join(BUFFER)
 }
 
 /// Size of all files in a folder and its subfolders.
@@ -407,6 +414,8 @@ impl FsClipLibrary {
         }
         // Made again when the clip still waits for it.
         removed += sweep(&own.join(SMALLER), STALE_CLIP, |_| true);
+        // Left when the computer lost its power; those in use cannot be removed.
+        removed += sweep(&own.join(BUFFER), Duration::ZERO, |n| n.ends_with(".part"));
         for folder in [&own, &own.join("meta"), &self.recordings()] {
             removed += sweep(folder, STALE_CLIP, |n| {
                 n.ends_with(".json.tmp") || n.ends_with(".repaired")

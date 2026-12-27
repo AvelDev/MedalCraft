@@ -281,6 +281,8 @@ Google Drive and Diagnostics were not in the brief. They stayed because the app 
 | Disk space | Works: Settings → Storage. Clips, long recordings, screenshots, trash and work files on one bar, free space and how much recording time it is enough for, the 5 largest files and 5 games |
 | Failed clip save | A message with the reason and “Try again” (for 10 minutes); when the window is hidden, it waits for its return |
 | Clip folder missing | The library says that the folder is unavailable, and comes back by itself together with it |
+| Smooth motion, Keep HDR | Works: Settings → Recording; off by default, shown only where they are possible |
+| Mono microphone, Limit loud moments | Works: Settings → Audio; off by default |
 | Noise reduction | Works: Settings → Audio, with a microphone test; off by default |
 | Overlay | Works on Windows: Settings → App; a card with the logo or a thumbnail, the name of the game and the shortcut, for 3 s (game detection 6 s), outside the recording |
 | Audio tracks | Works: Settings → Audio → Voice chat (“Separate”, “With the game”, “Off”) and “Voice chat programs”; bars and the “Audio” tool in the editor. “Copy file” and uploading give one track with what you hear in the editor; “Save as a new clip” asks about the tracks |

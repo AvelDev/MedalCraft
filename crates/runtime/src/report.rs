@@ -163,6 +163,9 @@ fn describe(
             if probe.encoders.is_empty() {
                 out.push(("Encoders", "none works".into()));
             }
+            if let Some(fps) = probe.fastest {
+                out.push(("Speed of the encoder", format!("{fps} fps")));
+            }
             let yes = |b| if b { "yes" } else { "no" }.to_owned();
             out.push(("Sound of the game alone", yes(probe.per_application_audio)));
             out.push(("Voice chat apart", yes(probe.voice_apart)));

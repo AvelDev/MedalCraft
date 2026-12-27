@@ -18,6 +18,7 @@ pub mod record;
 pub mod replay;
 mod rtmp;
 pub mod screenshot;
+mod spill;
 pub mod ts;
 mod uplink;
 pub mod video;

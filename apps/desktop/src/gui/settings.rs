@@ -12,7 +12,9 @@ use super::{
 use crate::form::{self, FormValues};
 use chrono::Local;
 use medalcraft_core::{
-    config::{EncoderChoice, LANGUAGES, Settings, SizeSettings, StorageSettings, UiSettings},
+    config::{
+        EncoderChoice, LANGUAGES, MAX_FPS, Settings, SizeSettings, StorageSettings, UiSettings,
+    },
     detection::Unsure,
     hotkey::{Hotkey, HotkeyAction, HotkeyOwner},
     length::{OFFERED, at as length_at},
@@ -184,6 +186,9 @@ impl Gui {
         f.set_codec(v.codec);
         f.set_software(v.allow_software);
         f.set_cursor(v.draw_cursor);
+        f.set_blend(v.blend);
+        f.set_hdr(v.hdr);
+        self.show_rates();
         f.set_kept(v.kept);
         f.set_clip_minutes(v.clip_minutes.into());
         f.set_clip_seconds(v.clip_seconds.into());
@@ -204,6 +209,8 @@ impl Gui {
         f.set_other_programs(v.other_programs);
         f.set_microphone(v.microphone);
         f.set_noise_reduction(v.noise_reduction);
+        f.set_mono(v.mono);
+        f.set_limiter(v.limiter);
         f.set_mix(v.mix_audio);
         f.set_directory(v.directory.into());
         f.set_ffmpeg(v.ffmpeg.into());
@@ -268,6 +275,7 @@ impl Gui {
             microphone: set_microphone,
             save_sound: set_save_sound,
         );
+        self.show_rates();
         if (&old.clip_minutes, &old.clip_seconds) != (&new.clip_minutes, &new.clip_seconds) {
             f.set_clip_minutes(new.clip_minutes.into());
             f.set_clip_seconds(new.clip_seconds.into());
@@ -276,6 +284,53 @@ impl Gui {
             self.load_second();
         }
         self.form_changed();
+    }
+
+    /// The choices of the pictures in a second, and what mixing them takes.
+    pub(super) fn show_rates(&self) {
+        let f = self.ui.global::<Form>();
+        let now = u32::try_from(f.get_fps()).unwrap_or(0);
+        let probe = self.probe.as_deref();
+        let fastest = probe.and_then(|p| p.fastest);
+        let rates = form::rates(now, fastest);
+        let place = rates.iter().position(|r| *r == now).unwrap_or(0);
+        let names: Vec<SharedString> = rates.iter().map(|r| r.to_string().into()).collect();
+        // A new list closes the open one.
+        if !f.get_rates().iter().eq(names.iter().cloned()) {
+            f.set_rates(model(names));
+        }
+        f.set_rate(place as i32);
+        let slow = fastest.filter(|most| *most < now.max(MAX_FPS));
+        let note = slow.map(|most| {
+            tr!(
+                "This encoder makes up to {n} pictures in a second at this size.",
+                n = most
+            )
+        });
+        f.set_rate_note(note.unwrap_or_default().into());
+        f.set_blend_ready(cfg!(windows) || !medalcraft_core::session::is_wayland());
+        let displays = probe.map(|p| &p.displays[..]).unwrap_or_default();
+        f.set_hz(displays.iter().map(|d| d.hz as i32).max().unwrap_or(0));
+        let writes = |name: &String| name == "hevc_nvenc" || name == "av1_nvenc";
+        let writes = probe.is_some_and(|p| p.encoders.iter().any(|e| e.1.iter().any(writes)));
+        f.set_hdr_ready(cfg!(windows) && writes && displays.iter().any(|d| d.hdr));
+        f.set_blend_load(self.blend_load().into());
+    }
+
+    /// How much of the processor mixing takes, for the size and the number in the form.
+    fn blend_load(&self) -> String {
+        let s = self.read_form();
+        let c = &s.capture;
+        let size = match (c.width, c.height) {
+            (0, _) | (_, 0) => (2560, 1440),
+            size => size,
+        };
+        let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
+        let part = medalcraft_capture::video::blend_load(size, c.fps) / threads as f64;
+        tr!(
+            "It takes about {n}% of the processor.",
+            n = (part * 100.0).ceil().max(1.0)
+        )
     }
 
     fn show_sizes(&self) {
@@ -393,6 +448,8 @@ impl Gui {
             codec: f.get_codec(),
             allow_software: f.get_software(),
             draw_cursor: f.get_cursor(),
+            blend: f.get_blend(),
+            hdr: f.get_hdr(),
             kept: f.get_kept(),
             clip_minutes: f.get_clip_minutes().to_string(),
             clip_seconds: f.get_clip_seconds().to_string(),
@@ -419,6 +476,8 @@ impl Gui {
             other_programs: f.get_other_programs(),
             microphone: f.get_microphone(),
             noise_reduction: f.get_noise_reduction(),
+            mono: f.get_mono(),
+            limiter: f.get_limiter(),
             mix_audio: f.get_mix(),
             directory: f.get_directory().to_string(),
             ffmpeg: f.get_ffmpeg().to_string(),
@@ -602,7 +661,7 @@ impl Gui {
             self.ui.global::<Form>().set_error(text.into());
             return;
         }
-        if let Some(text) = length::refused(&updated, &self.settings, self.memory) {
+        if let Some(text) = length::refused(&updated, &self.settings, self.room()) {
             let text = format!("{}: {text}", tr!("Clip length"));
             self.ui.global::<Form>().set_error(text.into());
             return;
@@ -1158,6 +1217,7 @@ impl Gui {
         f.set_microphones(model(names.into_iter().chain(found).collect()));
         f.set_display(display);
         f.set_microphone(microphone);
+        self.show_rates();
         self.show_part();
         self.show_second();
     }

@@ -292,8 +292,8 @@ impl Gui {
         }
         let mut new = self.settings.clone();
         new.voice.phrases[place].seconds = seconds;
-        if memory::is_too_much(&new, &self.settings, self.memory) {
-            let longest = memory::longest(&new, self.memory);
+        if memory::is_too_much(&new, &self.settings, self.room()) {
+            let longest = memory::longest(&new, self.room());
             return self.problem(&length::why(Refused::Memory { longest }));
         }
         memory::make_room(&mut new, &self.settings);

@@ -2,7 +2,7 @@ use medalcraft_core::video::{Area, CaptureTarget, Output};
 
 /// A monitor as seen by the capture backend (index order matches FFmpeg's monitor index
 /// on Windows; on X11 the main monitor comes first). Wayland has no main one.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DisplayInfo {
     pub index: u32,
     pub name: String,
@@ -18,6 +18,10 @@ pub struct DisplayInfo {
     pub width: u32,
     pub height: u32,
     pub primary: bool,
+    /// Pictures in a second; 0 = unknown.
+    pub hz: u32,
+    /// It shows HDR now.
+    pub hdr: bool,
 }
 
 pub fn list_displays() -> Vec<DisplayInfo> {
@@ -67,6 +71,18 @@ pub fn duplicated(target: &CaptureTarget) -> Option<Output> {
     #[cfg(not(all(target_os = "windows", feature = "windows-native")))]
     {
         let _ = target;
+        None
+    }
+}
+
+/// Mixes pictures on the graphics card and changes the colours of HDR.
+pub fn studio() -> Option<std::sync::Arc<dyn medalcraft_core::video::Studio>> {
+    #[cfg(all(target_os = "windows", feature = "windows-native"))]
+    {
+        Some(std::sync::Arc::new(crate::windows::studio::WindowsStudio))
+    }
+    #[cfg(not(all(target_os = "windows", feature = "windows-native")))]
+    {
         None
     }
 }

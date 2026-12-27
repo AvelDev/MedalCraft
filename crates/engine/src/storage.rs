@@ -6,6 +6,7 @@ use medalcraft_core::{
     config::{GameAudio, Settings, StorageSettings},
     label,
     library::ClipRecord,
+    memory::Room,
 };
 use std::time::{Duration, Instant};
 
@@ -28,6 +29,8 @@ pub struct Usage {
     /// The part of `work` that is made again when needed.
     pub renders: u64,
     pub free: u64,
+    /// Files of the replay buffer, a part of `work`.
+    pub buffer: u64,
     /// 0 = unknown.
     pub total: u64,
 }
@@ -35,6 +38,18 @@ pub struct Usage {
 impl Usage {
     pub fn is_low(&self) -> bool {
         self.total > 0 && self.free < LOW_SPACE
+    }
+}
+
+/// What the last moments may take. A file of theirs never fills the disk nor goes over the
+/// limit of the clips.
+pub fn room(u: &Usage, memory: Option<u64>, s: &StorageSettings) -> Room {
+    let free = (u.free + u.buffer).saturating_sub(LOW_SPACE) / 2;
+    let allowed = limit_bytes(s).map(|l| l.saturating_sub(u.clips + u.trash));
+    let disk = allowed.map_or(free, |allowed| free.min(allowed));
+    Room {
+        memory,
+        disk: if u.total > 0 { disk } else { 0 },
     }
 }
 
@@ -154,7 +169,15 @@ impl Engine {
         self.refresh_space();
     }
 
-    fn refresh_space(&mut self) {
+    pub(crate) fn room(&self) -> Room {
+        room(&self.status.usage, self.memory, &self.settings.storage)
+    }
+
+    pub(crate) fn refresh_space(&mut self) {
+        let second = self.second.as_ref().map_or(0, |s| s.buffer.stats().disk);
+        let camera = self.camera.as_ref();
+        let camera = camera.map_or(0, |c| c.source.buffer.stats().disk);
+        self.status.usage.buffer = self.video.replay_buffer().stats().disk + second + camera;
         if let Ok(space) = self.library.space() {
             self.status.usage.free = space.free;
             self.status.usage.total = space.total;

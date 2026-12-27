@@ -365,7 +365,7 @@ pub fn tempo_filter(edit: &ClipEdit) -> &'static str {
 pub(crate) const ALIGNED: &str = "aresample=async=1:first_pts=0";
 
 /// The preview does the same: `Limiter` in the player of the application.
-const LIMITER: &str = "alimiter=limit=0.97:level=0:latency=1";
+pub(crate) const LIMITER: &str = "alimiter=limit=0.97:level=0:latency=1";
 
 /// Volumes of the parts of a track, the same as `medalcraft_core::edit::part_gain`.
 /// `start_ms` is the time in the clip at which the file is read.

@@ -3,10 +3,12 @@
 use crate::{
     ffmpeg::{Ffmpeg, StderrTail},
     host::HostOs,
+    ts::demux::TsDemuxer,
     video::{Frames, encoder_args},
 };
 use medalcraft_core::{
     Error, Result,
+    config::{Blend, MAX_FPS},
     media::Codec,
     video::{
         CaptureTarget, EncoderBackend, EncoderCapability, EncoderConfig, HardwareEncoder,
@@ -15,6 +17,7 @@ use medalcraft_core::{
 };
 use std::{
     collections::HashSet,
+    io::Read,
     process::Stdio,
     sync::Mutex,
     time::{Duration, Instant},
@@ -94,6 +97,8 @@ fn test_args(backend: EncoderBackend, codec: Codec, name: &str) -> Result<Vec<St
                     keyframe_interval: Duration::from_secs(2),
                 },
                 draw_cursor: false,
+                blend: Blend::Off,
+                hdr: false,
                 paired: false,
                 sparse: false,
             },
@@ -271,6 +276,76 @@ impl FfmpegEncoderProbe {
     }
 }
 
+/// Pictures in a second that this encoder makes with the options of a very fast recording.
+/// `None`: it does not work with them. Takes a second or two.
+pub fn speed(
+    ffmpeg: &Ffmpeg,
+    backend: EncoderBackend,
+    codec: Codec,
+    size: (u32, u32),
+    bitrate: u32,
+) -> Result<Option<u32>> {
+    const LONGEST: Duration = Duration::from_secs(3);
+    let (width, height) = size;
+    let config = VideoConfig {
+        target: CaptureTarget::TestPattern,
+        width,
+        height,
+        fps: MAX_FPS,
+        encoder: EncoderConfig {
+            backend,
+            codec,
+            bitrate,
+            keyframe_interval: Duration::from_secs(2),
+        },
+        draw_cursor: false,
+        blend: Blend::Off,
+        hdr: false,
+        paired: false,
+        sparse: false,
+    };
+    let mut cmd = ffmpeg.command();
+    cmd.args(["-loglevel", "error", "-nostdin"]);
+    if backend == EncoderBackend::Vaapi {
+        cmd.args(["-vaapi_device", VAAPI_DEVICE]);
+    }
+    // A few pictures again and again: making them must not be the slow part.
+    let pattern = format!(
+        "testsrc2=size={width}x{height}:rate={MAX_FPS},format=nv12,loop=-1:12:0,\
+         setpts=N/{MAX_FPS}/TB"
+    );
+    cmd.args(["-f", "lavfi", "-i", &pattern, "-frames:v", "600"]);
+    cmd.args(encoder_args(&config, Frames::Cpu, None)?);
+    cmd.args(["-f", "mpegts", "-flush_packets", "1", "pipe:1"]);
+    let mut child = cmd
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()?;
+    let mut out = child.stdout.take().expect("stdout piped");
+    let mut demux = TsDemuxer::without_waiting();
+    let (mut first, mut last, mut pictures) = (None, Instant::now(), 0u32);
+    let mut buf = vec![0; 256 * 1024];
+    while let Ok(n @ 1..) = out.read(&mut buf) {
+        pictures += demux.push(&buf[..n]).len() as u32;
+        if pictures > 0 {
+            last = Instant::now();
+            // Its start is not a part of the speed, so those before are not counted.
+            let (since, _) = *first.get_or_insert((last, pictures));
+            if last - since > LONGEST {
+                break;
+            }
+        }
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+    Ok(first.and_then(|(since, early)| {
+        let seconds = (last - since).as_secs_f64();
+        let made = f64::from(pictures - early);
+        (made > 30.0 && seconds > 0.0).then(|| (made / seconds) as u32)
+    }))
+}
+
 impl HardwareEncoder for FfmpegEncoderProbe {
     fn capabilities(&self) -> Result<Vec<EncoderCapability>> {
         let mut cache = self
@@ -352,6 +427,27 @@ mod tests {
         assert!(set.contains("h264_qsv"));
         assert!(!set.contains("="));
         assert!(!set.contains("------"));
+    }
+
+    #[test]
+    fn the_speed_of_an_encoder_is_measured() {
+        let Ok(ffmpeg) = Ffmpeg::locate(None) else {
+            eprintln!("skipped: no ffmpeg");
+            return;
+        };
+        let software = |size| {
+            speed(
+                &ffmpeg,
+                EncoderBackend::Software,
+                Codec::H264,
+                size,
+                4_000_000,
+            )
+        };
+        let (small, big) = (software((320, 180)), software((2560, 1440)));
+        let (small, big) = (small.unwrap().unwrap(), big.unwrap().unwrap_or(0));
+        assert!(small > big, "{small} {big}");
+        assert_eq!(software((0, 0)).unwrap(), None);
     }
 
     #[test]

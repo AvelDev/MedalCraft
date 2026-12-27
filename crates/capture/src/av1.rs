@@ -1,8 +1,10 @@
 //! AV1 elementary stream: open bitstream units (OBU) and the sequence header.
 //! One packet holds one temporal unit: everything needed to show one picture.
+use medalcraft_core::video::Light;
 
 const SEQUENCE_HEADER: u8 = 1;
 const TEMPORAL_DELIMITER: u8 = 2;
+const METADATA: u8 = 5;
 const FRAME_HEADER: u8 = 3;
 const FRAME: u8 = 6;
 const HAS_SIZE: u8 = 0x02;
@@ -76,6 +78,39 @@ pub fn sequence_header(unit: &[u8]) -> Vec<u8> {
     let mut out = Vec::new();
     if let Some(header) = obus(unit).find(|o| o.kind == SEQUENCE_HEADER) {
         header.write(&mut out);
+    }
+    out
+}
+
+/// The light of HDR10 behind the sequence header.
+pub fn with_light(unit: &[u8], light: &Light) -> Vec<u8> {
+    let mut out = Vec::with_capacity(unit.len() + 64);
+    let fixed = |v: f32, bits: u32| (v * (1u32 << bits) as f32).round();
+    // Each begins with its kind and ends with one bit of 1.
+    let mut brightest = vec![1];
+    brightest.extend((light.peak as u16).to_be_bytes());
+    brightest.extend((light.full as u16).to_be_bytes());
+    brightest.push(0x80);
+    let mut screen = vec![2];
+    for v in light.colours.iter().flatten() {
+        screen.extend((fixed(*v, 16) as u16).to_be_bytes());
+    }
+    screen.extend((fixed(light.peak, 8) as u32).to_be_bytes());
+    screen.extend((fixed(light.darkest, 14) as u32).to_be_bytes());
+    screen.push(0x80);
+    for obu in obus(unit) {
+        obu.write(&mut out);
+        if obu.kind == SEQUENCE_HEADER {
+            for payload in [&brightest, &screen] {
+                let header = &[METADATA << 3];
+                Obu {
+                    kind: METADATA,
+                    header,
+                    payload,
+                }
+                .write(&mut out);
+            }
+        }
     }
     out
 }

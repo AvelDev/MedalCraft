@@ -5,13 +5,14 @@ use crate::form;
 use medalcraft_core::{
     config::Settings,
     length::{self, OFFERED, Refused},
-    memory::{self, LONGEST_CLIP, SHORTEST_CLIP, Short},
+    memory::{self, LONGEST_CLIP, Room, SHORTEST_CLIP, Short},
 };
+use medalcraft_engine::storage;
 use slint::{ComponentHandle, Model};
 
 /// Why these settings cannot be used, when it is about the length of a clip.
-pub fn refused(new: &Settings, old: &Settings, memory: Option<u64>) -> Option<String> {
-    Some(why(length::check(new, old, memory).err()?))
+pub fn refused(new: &Settings, old: &Settings, room: impl Into<Room>) -> Option<String> {
+    Some(why(length::check(new, old, room).err()?))
 }
 
 /// The same for every place that asks `medalcraft_core::length`.
@@ -23,17 +24,25 @@ pub fn why(refused: Refused) -> String {
             to = text::length(LONGEST_CLIP)
         ),
         Refused::Memory { longest } => tr!(
-            "This computer has too little memory for that. With this quality of the picture, up to {time} fits. For more, use a long recording.",
+            "This computer has too little memory and disk space for that. With this quality of the picture, up to {time} fits. For more, use a long recording.",
             time = text::length(longest)
         ),
     }
 }
 
 /// What the last moments take, and whether it is a warning.
-fn note(new: &Settings, memory: Option<u64>) -> (String, bool) {
-    let b = memory::budget(new, memory);
+fn note(new: &Settings, room: impl Into<Room>) -> (String, bool) {
+    let room = room.into();
+    let b = memory::budget(new, room);
     let (time, size) = (text::length(b.seconds), text::human_size(b.usual));
-    let mut note = if b.seconds > new.clips.clip_seconds {
+    let mut note = if b.on_disk > 0 {
+        tr!(
+            "The last {time} take about {size} of memory and {disk} on the disk while recording.",
+            time = time,
+            size = size,
+            disk = text::human_size(b.on_disk)
+        )
+    } else if b.seconds > new.clips.clip_seconds {
         // Another number than the length of the clip needs an explanation.
         tr!(
             "The app keeps the last {time} in memory for longer clips, about {size} while recording.",
@@ -49,9 +58,10 @@ fn note(new: &Settings, memory: Option<u64>) -> (String, bool) {
     };
     let short = b.short.map(|why| match why {
         Short::OwnLimit => tr!("More does not fit in the limit from the settings file."),
+        Short::Memory if b.on_disk > 0 => tr!("More does not fit on the disk."),
         Short::Memory => tr!("More does not fit in the memory of this computer."),
     });
-    let much = memory::is_much(b.usual, memory);
+    let much = memory::is_much(b.usual, room.memory);
     let much_text =
         much.then(|| tr!("That is a lot for this computer: a game may need this memory."));
     for more in short.into_iter().chain(much_text) {
@@ -79,6 +89,11 @@ fn menu(settings: &Settings) -> Vec<MenuItem> {
 }
 
 impl Gui {
+    /// What the last moments may take on this computer.
+    pub(super) fn room(&self) -> Room {
+        storage::room(&self.latest().usage, self.memory, &self.settings.storage)
+    }
+
     /// Names of the lengths, without touching the choices.
     pub(super) fn show_lengths(&self) {
         let f = self.ui.global::<Form>();
@@ -101,7 +116,7 @@ impl Gui {
         let seconds = new.clips.clip_seconds;
         let offered = OFFERED.iter().position(|s| *s == seconds);
         f.set_clip(offered.map_or(-1, |i| i as i32));
-        let refused = refused(&new, &self.settings, self.memory);
+        let refused = refused(&new, &self.settings, self.room());
         f.set_clip_error(refused.unwrap_or_default().into());
         if seconds == form::NO_LENGTH {
             f.set_memory_note("".into());
@@ -110,7 +125,7 @@ impl Gui {
         f.set_clip_length(i32::try_from(seconds).unwrap_or(i32::MAX));
         f.set_clip_text(text::length(seconds).into());
         f.set_clip_stop(length::stop_of(seconds) as f32);
-        let (note, warns) = note(&new, self.memory);
+        let (note, warns) = note(&new, self.room());
         f.set_memory_note(note.into());
         f.set_memory_warns(warns);
     }
@@ -200,6 +215,15 @@ mod tests {
             warns && text.contains("The last 29 s") && text.contains("settings file"),
             "{text}"
         );
+
+        let room = Room {
+            memory: Some(16 * GB),
+            disk: 200 * GB,
+        };
+        let (hour, warns) = note(&clip(3600, 0), room);
+        assert!(!warns, "{hour}");
+        assert!(hour.contains("The last 60 min") && hour.contains("on the disk"));
+        assert_eq!(refused(&clip(3600, 0), &clip(30, 120), room), None);
 
         let no = refused(&clip(1200, 0), &clip(30, 120), Some(4 * GB)).unwrap();
         assert!(no.contains("up to 7 min"), "{no}");

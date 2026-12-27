@@ -194,7 +194,7 @@ mod tests {
         let (_dir, r) = refused("[capture]\nfps = 0\n");
         assert_eq!(place(&r), "line 2, capture.fps");
         assert!(
-            reason(&r).contains("allowed range: 1–240"),
+            reason(&r).contains("allowed range: 1–540"),
             "{}",
             reason(&r)
         );

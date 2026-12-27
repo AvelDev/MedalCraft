@@ -6,8 +6,7 @@ use crate::{
     programs::PROGRAM_TRACKS,
 };
 
-/// Lengths of a clip, in seconds; see `length`. A longer moment is a job for a long recording:
-/// it goes straight to the disk and takes no memory.
+/// Lengths of a clip, in seconds; see `length`. A longer moment is a job for a long recording.
 pub const SHORTEST_CLIP: u32 = 1;
 pub const LONGEST_CLIP: u32 = FAR;
 /// The memory never reaches less far than this.
@@ -26,6 +25,22 @@ const PACKET: u64 = 160;
 const SOUND_PACKETS: u64 = 48;
 /// When the system does not tell.
 const UNKNOWN: u64 = 8 << 30;
+
+/// What the computer has for the last moments. When they do not fit in the memory, their older
+/// part goes to a file.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Room {
+    /// Of the whole computer.
+    pub memory: Option<u64>,
+    /// Bytes that the file may take; 0 = no file.
+    pub disk: u64,
+}
+
+impl From<Option<u64>> for Room {
+    fn from(memory: Option<u64>) -> Self {
+        Self { memory, disk: 0 }
+    }
+}
 
 /// Bytes of the packets that a buffer has to have room for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,12 +69,18 @@ pub enum Short {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Budget {
-    /// The most bytes in the buffer of the game and of the second picture.
+    /// The most bytes in the buffer of the game, of the second picture and of the camera.
     pub game: u64,
     pub second: u64,
     pub camera: u64,
-    /// What they take together once they are full.
+    /// The most bytes of each in the file, next to those in the memory.
+    pub game_disk: u64,
+    pub second_disk: u64,
+    pub camera_disk: u64,
+    /// The memory that all take together once they are full.
     pub usual: u64,
+    /// The same for the file; 0 = everything stays in the memory.
+    pub on_disk: u64,
     /// How far back they usually reach.
     pub seconds: u32,
     pub short: Option<Short>,
@@ -110,12 +131,34 @@ fn safe(memory: Option<u64>) -> u64 {
     memory.unwrap_or(UNKNOWN) / 3
 }
 
-/// `memory`: of the whole computer.
-pub fn budget(s: &Settings, memory: Option<u64>) -> Budget {
+/// What stays in the memory when the rest is in the file.
+fn beside_file(memory: Option<u64>) -> u64 {
+    (memory.unwrap_or(UNKNOWN) / 16).clamp(256 << 20, 2 << 30)
+}
+
+/// Whether that much has to go to the file, and fits there.
+fn needs_file(all: u64, room: Room) -> bool {
+    all > safe(room.memory) && all <= beside_file(room.memory).saturating_add(room.disk)
+}
+
+fn part_of(all: u64, part: u64, whole: u64) -> u64 {
+    (u128::from(all) * u128::from(part) / u128::from(whole.max(1))) as u64
+}
+
+pub fn budget(s: &Settings, room: impl Into<Room>) -> Budget {
+    let room = room.into();
+    let memory = room.memory;
     let reach = s.reach_seconds();
     let need = need(s, reach);
-    let most = safe(memory).min(need.all());
-    let share = |part: u64| (u128::from(most) * u128::from(part) / u128::from(need.all())) as u64;
+    // Less than the whole length also fits better there than in the memory.
+    let file = need.all() > safe(memory) && beside_file(memory) + room.disk > safe(memory);
+    let (most, disk) = if file {
+        let most = beside_file(memory).min(need.all());
+        (most, (need.all() - most).min(room.disk))
+    } else {
+        (safe(memory).min(need.all()), 0)
+    };
+    let share = |part: u64| part_of(most, part, need.all());
     // A limit written by hand is kept, unless it could take everything.
     let own =
         |limit: u64, usual: u64| (limit != usual).then(|| limit.min(memory.unwrap_or(UNKNOWN) / 2));
@@ -125,6 +168,13 @@ pub fn budget(s: &Settings, memory: Option<u64>) -> Budget {
     let game = own_game.unwrap_or(share(need.game));
     let second = own_second.unwrap_or(share(need.second));
     let camera = share(need.camera);
+    let stored = |own: Option<u64>, part: u64| match own {
+        Some(_) => 0,
+        None => part_of(disk, part, need.all()),
+    };
+    let game_disk = stored(own_game, need.game);
+    let second_disk = stored(own_second, need.second);
+    let camera_disk = stored(None, need.camera);
 
     let rates = rates(s);
     let far = u64::from(reach);
@@ -132,9 +182,9 @@ pub fn budget(s: &Settings, memory: Option<u64>) -> Budget {
         let seconds = bytes.checked_div(rate);
         seconds.map_or(far, |s| s.saturating_sub(spare.into()).min(far))
     };
-    let of_game = reached(game, rates.0, 0);
-    let of_second = reached(second, rates.1, SECOND_SPARE);
     // A camera that reaches less far shortens no clip.
+    let of_game = reached(game + game_disk, rates.0, 0);
+    let of_second = reached(second + second_disk, rates.1, SECOND_SPARE);
     let seconds = of_game.min(of_second);
     let limited = if of_game <= of_second {
         own_game
@@ -153,15 +203,24 @@ pub fn budget(s: &Settings, memory: Option<u64>) -> Budget {
     if need.camera > 0 {
         packets += u64::from(s.layers.camera.fps);
     }
-    let usual = (rates.0 * far).min(game)
-        + (rates.1 * (far + u64::from(SECOND_SPARE))).min(second)
-        + (rates.2 * (far + u64::from(SECOND_SPARE))).min(camera)
-        + packets * PACKET * seconds;
+    let spare = far + u64::from(SECOND_SPARE);
+    let parts = [
+        (rates.0 * far, game, game_disk),
+        (rates.1 * spare, second, second_disk),
+        (rates.2 * spare, camera, camera_disk),
+    ];
+    let sum = |f: fn(&(u64, u64, u64)) -> u64| parts.iter().map(f).sum::<u64>();
+    let usual = sum(|p| p.0.min(p.1)) + packets * PACKET * seconds;
+    let on_disk = sum(|p| p.0.saturating_sub(p.1).min(p.2));
     Budget {
         game,
         second,
         camera,
+        game_disk,
+        second_disk,
+        camera_disk,
         usual,
+        on_disk,
         seconds: u32::try_from(seconds).unwrap_or(reach),
         short,
     }
@@ -173,14 +232,19 @@ pub fn is_much(usual: u64, memory: Option<u64>) -> bool {
 }
 
 /// Whether the change asks for more than this computer can give. What was set before may stay.
-pub fn is_too_much(new: &Settings, old: &Settings, memory: Option<u64>) -> bool {
+pub fn is_too_much(new: &Settings, old: &Settings, room: impl Into<Room>) -> bool {
     let all = |s: &Settings| need(s, s.reach_seconds()).all();
-    all(new) > safe(memory) && all(new) > all(old)
+    !fits(all(new), room.into()) && all(new) > all(old)
+}
+
+fn fits(all: u64, room: Room) -> bool {
+    all <= safe(room.memory) || needs_file(all, room)
 }
 
 /// The longest clip that is safe with the other settings.
-pub fn longest(s: &Settings, memory: Option<u64>) -> u32 {
-    let fits = |seconds: &u32| need(s, *seconds).all() <= safe(memory);
+pub fn longest(s: &Settings, room: impl Into<Room>) -> u32 {
+    let room = room.into();
+    let fits = |seconds: &u32| fits(need(s, *seconds).all(), room);
     (1..=FAR).rev().find(fits).unwrap_or(0)
 }
 
@@ -288,6 +352,53 @@ mod tests {
         longer.clips.clip_seconds = 90;
         make_room(&mut longer, &large);
         assert_eq!(longer.replay.max_bytes, 4 * GB);
+    }
+
+    #[test]
+    fn an_hour_goes_to_the_disk_when_it_does_not_fit_in_the_memory() {
+        let room = |memory, disk| Room {
+            memory: Some(memory * GB),
+            disk: disk * GB,
+        };
+        let (hour, old) = (clip(3600), clip(30));
+        let b = budget(&hour, room(16, 100));
+        assert_eq!((b.seconds, b.short), (3600, None));
+        assert_eq!(b.game, GB, "a little in the memory");
+        assert!(
+            b.usual < 2 * GB && !is_much(b.usual, Some(16 * GB)),
+            "{b:?}"
+        );
+        assert!((6 * GB..8 * GB).contains(&b.on_disk), "{b:?}");
+        assert!(b.game_disk > b.on_disk, "room for a hard picture");
+        assert!(!is_too_much(&hour, &old, room(16, 100)));
+        assert_eq!(longest(&old, room(16, 100)), 3600);
+        // The usual length never touches the disk, nor does an hour that fits.
+        assert_eq!(budget(&old, room(16, 100)).game_disk, 0);
+        assert_eq!(budget(&hour, room(64, 100)).game_disk, 0);
+        // Little of it: shorter, and refused as a new choice.
+        let b = budget(&hour, room(16, 6));
+        assert!(b.game_disk <= 6 * GB && b.short == Some(Short::Memory));
+        assert!(is_too_much(&hour, &old, room(16, 6)));
+        assert_eq!(budget(&hour, room(16, 1)).game_disk, 0, "no gain");
+        // Both pictures share the file; a limit written by hand stays a limit.
+        let mut both = with_second(hour.clone());
+        let b = budget(&both, room(16, 100));
+        assert!(b.second_disk > 0 && b.game_disk + b.second_disk <= 100 * GB);
+        assert_eq!(b.short, None);
+        both.replay.max_bytes = 64 << 20;
+        let b = budget(&both, room(16, 100));
+        assert_eq!((b.game, b.game_disk), (64 << 20, 0));
+        assert_eq!(b.short, Some(Short::OwnLimit));
+        // The camera goes there as well, so it lasts as long as the game.
+        let mut filmed = hour.clone();
+        filmed.layers.camera.enabled = true;
+        let b = budget(&filmed, room(16, 100));
+        let whole = u64::from(filmed.layers.camera.bitrate) / 8 * 3600;
+        assert!(
+            b.camera_disk > 0 && b.camera + b.camera_disk >= whole,
+            "{b:?}"
+        );
+        assert_eq!(budget(&hour, room(16, 100)).camera_disk, 0);
     }
 
     #[test]

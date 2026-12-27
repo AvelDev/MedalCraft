@@ -227,6 +227,7 @@ impl Engine {
             mbps = %format_args!("{:.1}", counted.bytes as f64 * 8e-6 / seconds),
             buffer_s = stats.buffered.as_secs(),
             buffer_mb = stats.bytes / 1_000_000,
+            buffer_disk_mb = stats.disk / 1_000_000,
             dropped_packets = stats.dropped_packets,
             sound = sound.join(" "),
             second = ?self.second.as_ref().map(|s| {

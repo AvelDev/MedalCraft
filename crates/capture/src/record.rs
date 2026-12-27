@@ -100,7 +100,8 @@ struct Part {
 }
 
 fn sets_of(p: &EncodedPacket) -> Vec<u8> {
-    bitstream::parameter_sets(p.codec, &p.data)
+    let data = p.data.bytes().unwrap_or_default();
+    bitstream::parameter_sets(p.codec, &data)
 }
 
 impl Part {
@@ -223,13 +224,14 @@ impl Part {
         if p.pts.max(p.dts) < self.start || self.is_after_break(p) {
             return Ok(());
         }
+        let data = p.data.bytes()?;
         if p.codec.is_video() {
             self.end = self.end.max(p.end());
             let mut at = p.pts;
             if self.held {
                 if self.shown.is_none() {
                     for _ in 0..REPEATS {
-                        self.put(p, at, &p.data);
+                        self.put(p, at, &data);
                         at += CLOSE;
                     }
                 }
@@ -238,12 +240,12 @@ impl Part {
             }
             if p.keyframe
                 && !self.parameter_sets.is_empty()
-                && !bitstream::has_parameter_sets(p.codec, &p.data)
+                && !bitstream::has_parameter_sets(p.codec, &data)
             {
-                let data = [&self.parameter_sets[..], &p.data].concat();
+                let data = [&self.parameter_sets[..], &data].concat();
                 self.put(p, at, &data);
             } else {
-                self.put(p, at, &p.data);
+                self.put(p, at, &data);
             }
         } else {
             let mut end = self.sound.get(&p.track).copied().unwrap_or(self.start);
@@ -251,7 +253,7 @@ impl Part {
                 return Ok(()); // already written
             }
             if p.pts > end + AUDIO_HOLE
-                && let Some(frame) = bitstream::silence(&p.data)
+                && let Some(frame) = bitstream::silence(&data)
             {
                 while end + bitstream::AAC_FRAME <= p.pts {
                     self.put(p, end, frame);
@@ -261,7 +263,7 @@ impl Part {
                     }
                 }
             }
-            self.put(p, p.pts, &p.data);
+            self.put(p, p.pts, &data);
             self.sound.insert(p.track, p.end());
         }
         self.flush()
@@ -558,7 +560,7 @@ pub(crate) mod tests {
     pub(crate) fn enlarge(packets: &mut [EncodedPacket]) {
         for p in packets.iter_mut().filter(|p| p.codec.is_video()) {
             let filler = [&[0, 0, 1, 12][..], &[0xff; 60_000], &[0x80]].concat();
-            p.data = [&p.data[..], &filler].concat().into();
+            p.data = [&p.data.bytes().unwrap()[..], &filler].concat().into();
         }
     }
 
@@ -917,12 +919,17 @@ pub(crate) mod tests {
             .collect();
         all.retain(|p| p.codec.is_video());
         for p in sound {
-            let quiet: Arc<[u8]> = bitstream::silence(&p.data).unwrap().into();
+            let sound = p.data.bytes().unwrap();
+            let quiet: Arc<[u8]> = bitstream::silence(&sound).unwrap().into();
             for n in 0..12 {
                 let heard = n == 0 || (n == 5 && p.pts >= at + Duration::from_secs(3));
                 all.push(EncodedPacket {
                     track: TrackId::program(n),
-                    data: Arc::clone(if heard { &p.data } else { &quiet }),
+                    data: if heard {
+                        p.data.clone()
+                    } else {
+                        Arc::clone(&quiet).into()
+                    },
                     ..p.clone()
                 });
             }

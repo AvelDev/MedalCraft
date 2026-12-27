@@ -311,7 +311,7 @@ impl Worker {
         }
         let Some(source) = &self.source else { return };
         if packet.codec.is_video() && packet.keyframe {
-            let sets = bitstream::parameter_sets(packet.codec, &packet.data);
+            let sets = bitstream::parameter_sets(packet.codec, packet.data.fresh());
             let other = |m: &Mixer| !sets.is_empty() && sets != m.sets;
             if self.mixer.as_ref().is_some_and(other) {
                 tracing::info!("live: the picture has another format");
@@ -397,7 +397,7 @@ fn fits(source: &LiveSource, settings: &LiveSettings, first: &EncodedPacket) -> 
         && e.keyframe_interval <= KEYFRAMES
         // The recording may take half as much again for a moment.
         && u64::from(e.bitrate) * 3 / 2 <= u64::from(settings.bitrate)
-        && bitstream::h264_size(&first.data) == Some((settings.width, settings.height))
+        && bitstream::h264_size(first.data.fresh()) == Some((settings.width, settings.height))
 }
 
 /// How the recorded picture is decoded and scaled before it is encoded again.
@@ -534,7 +534,7 @@ fn mixer_args(b: &Begin<'_>, tracks: usize) -> Result<Vec<String>> {
 
 /// A silent frame of the same kind as the others of its track.
 fn silent(like: Option<&EncodedPacket>) -> Arc<[u8]> {
-    let frame = like.and_then(|p| bitstream::silence(&p.data));
+    let frame = like.and_then(|p| bitstream::silence(p.data.fresh()));
     frame.unwrap_or(bitstream::SILENT_STEREO.as_slice()).into()
 }
 
@@ -638,11 +638,11 @@ impl Mixer {
             return Ok(());
         }
         if p.codec.is_video() {
-            if p.keyframe && !bitstream::has_parameter_sets(p.codec, &p.data) {
-                let data = [&self.sets[..], &p.data].concat();
+            if p.keyframe && !bitstream::has_parameter_sets(p.codec, p.data.fresh()) {
+                let data = [&self.sets[..], p.data.fresh()].concat();
                 self.put(0, p, &data);
             } else {
-                self.put(0, p, &p.data);
+                self.put(0, p, p.data.fresh());
             }
         } else if let Some(i) = self.sound.iter().position(|t| t.id == p.track) {
             let track = &mut self.sound[i];
@@ -653,7 +653,7 @@ impl Mixer {
             track.end = p.end();
             let heard = sounds.lets(p.track, &source.programs);
             let silence = Arc::clone(&track.silence);
-            self.put(i + 1, p, if heard { &p.data } else { &silence });
+            self.put(i + 1, p, if heard { p.data.fresh() } else { &silence[..] });
         }
         self.fill_late(p.dts);
         let written = self.stdin.write_all(&self.buffer);
@@ -667,8 +667,7 @@ impl Mixer {
             while self.sound[i].end + LATE < now {
                 let frame = silence_at(&self.sound[i], self.sound[i].end);
                 self.sound[i].end = frame.end();
-                let data = Arc::clone(&frame.data);
-                self.put(i + 1, &frame, &data);
+                self.put(i + 1, &frame, frame.data.fresh());
             }
         }
     }
@@ -698,7 +697,7 @@ fn silence_at(track: &Track, at: Duration) -> EncodedPacket {
         dts: at,
         duration: AAC_FRAME,
         keyframe: true,
-        data: Arc::clone(&track.silence),
+        data: Arc::clone(&track.silence).into(),
     }
 }
 
@@ -726,7 +725,7 @@ fn hand_out(mut stdout: impl Read, start: Duration, shared: &Shared, made: &Atom
                 dts: time(dts),
                 duration: AAC_FRAME,
                 keyframe: true,
-                data: Arc::from([]),
+                data: Vec::new().into(),
             };
             if codec.is_video() {
                 packet.keyframe = bitstream::is_keyframe(codec, &unit.data);

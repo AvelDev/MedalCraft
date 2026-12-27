@@ -2,7 +2,7 @@
 //! is written by hand. Every place that changes the length asks here whether it may be used.
 use crate::{
     config::Settings,
-    memory::{self, LONGEST_CLIP, SHORTEST_CLIP},
+    memory::{self, LONGEST_CLIP, Room, SHORTEST_CLIP},
 };
 
 /// One click for each, in seconds.
@@ -13,7 +13,7 @@ pub const OFFERED: [u32; 6] = [15, 30, 60, 120, 300, 600];
 pub enum Refused {
     /// Not between `SHORTEST_CLIP` and `LONGEST_CLIP`.
     Range,
-    /// This computer has too little memory; with the other settings this much fits.
+    /// Too little memory and space on the disk; with the other settings this much fits.
     Memory { longest: u32 },
 }
 
@@ -22,14 +22,15 @@ pub fn is_allowed(seconds: u32) -> bool {
 }
 
 /// `new` may be used instead of `old`. What is in the settings already stays correct.
-pub fn check(new: &Settings, old: &Settings, memory: Option<u64>) -> Result<(), Refused> {
+pub fn check(new: &Settings, old: &Settings, room: impl Into<Room>) -> Result<(), Refused> {
+    let room = room.into();
     let seconds = new.clips.clip_seconds;
     let mut more = new.hotkeys.more.iter().filter_map(|h| h.seconds);
     if !is_allowed(seconds) && seconds != old.clips.clip_seconds || more.any(|s| !is_allowed(s)) {
         return Err(Refused::Range);
     }
-    if memory::is_too_much(new, old, memory) {
-        let longest = memory::longest(new, memory).min(LONGEST_CLIP);
+    if memory::is_too_much(new, old, room) {
+        let longest = memory::longest(new, room).min(LONGEST_CLIP);
         return Err(Refused::Memory { longest });
     }
     Ok(())
@@ -37,10 +38,10 @@ pub fn check(new: &Settings, old: &Settings, memory: Option<u64>) -> Result<(), 
 
 /// The settings with another length of a clip, or why it cannot be used. For places that change
 /// only the length.
-pub fn changed(old: &Settings, seconds: u32, memory: Option<u64>) -> Result<Settings, Refused> {
+pub fn changed(old: &Settings, seconds: u32, room: impl Into<Room>) -> Result<Settings, Refused> {
     let mut new = old.clone();
     new.clips.clip_seconds = seconds;
-    check(&new, old, memory)?;
+    check(&new, old, room)?;
     memory::make_room(&mut new, old);
     Ok(new)
 }

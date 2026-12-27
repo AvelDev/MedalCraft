@@ -13,14 +13,16 @@ use crate::{
     ts::{self, TimestampUnwrapper, demux::TsDemuxer},
 };
 use async_trait::async_trait;
+pub use medalcraft_core::video::fit_within;
 use medalcraft_core::{
     Error, Result,
     clock::{OffsetEstimator, SessionClock},
-    config::Region,
+    config::{Blend, Region, USUAL_FPS},
     media::{Codec, EncodedPacket, TrackId},
     video::{
-        Area, CaptureHealth, CaptureTarget, EncoderBackend, HardwareEncoder, Output, Picture,
-        Pictures, PixelFormat, ReplayBuffer, VideoCapturer, VideoConfig,
+        Area, CaptureHealth, CaptureTarget, EncoderBackend, HardwareEncoder, Light, Output,
+        Picture, Pictures, PixelFormat, ReplayBuffer, Studio, Treatment, VideoCapturer,
+        VideoConfig,
     },
 };
 use std::{
@@ -45,19 +47,6 @@ pub(crate) enum Frames {
     /// D3D11 textures (ddagrab / gfxcapture).
     D3d11,
     Cpu,
-}
-
-/// Fit `source` inside the `bound` box keeping aspect ratio; never upscale; even sizes.
-pub fn fit_within(source: (u32, u32), bound: (u32, u32)) -> (u32, u32) {
-    let (sw, sh) = (f64::from(source.0.max(2)), f64::from(source.1.max(2)));
-    if bound.0 == 0 || bound.1 == 0 {
-        return (source.0 & !1, source.1 & !1);
-    }
-    let scale = (f64::from(bound.0) / sw)
-        .min(f64::from(bound.1) / sh)
-        .min(1.0);
-    let even = |v: f64| ((v / 2.0).floor() as u32 * 2).max(2);
-    (even(sw * scale), even(sh * scale))
 }
 
 pub(crate) fn graph_input(graph: String) -> Vec<String> {
@@ -98,6 +87,8 @@ pub(crate) fn raw_input(picture: &Picture, live: bool) -> Vec<String> {
     let format = match picture.format {
         PixelFormat::Bgrx => "bgr0",
         PixelFormat::Rgbx => "rgb0",
+        PixelFormat::Nv12 => "nv12",
+        PixelFormat::P010 => "p010le",
     };
     let size = format!("{}x{}", picture.width, picture.height);
     let mut args = ["-f", "rawvideo", "-pixel_format", format, "-video_size"]
@@ -245,18 +236,91 @@ pub(crate) fn drawn_clock() -> String {
 /// Bits of the clock in the test pictures: it starts again after about 65 seconds.
 pub const CLOCK_BITS: u32 = 16;
 
+/// Threads for a million pixels in every second, see `cost` in the studio.
+const COPY_COST: f64 = 0.0016;
+const MIX_COST: f64 = 0.0024;
+/// Pictures in a second that a screen can still be copied to the main memory.
+const MOST_COPIES: u32 = 240;
+
+/// How many threads of the processor mixing takes, measured on a computer from 2021: the
+/// graphics card mixes on Windows, and only the finished pictures are copied.
+pub fn blend_load((width, height): (u32, u32), fps: u32) -> f64 {
+    let pixels = f64::from(width) * f64::from(height) * 1e-6;
+    let fps = f64::from(fps);
+    if cfg!(windows) {
+        return pixels * fps * COPY_COST;
+    }
+    let copies = fps * f64::from(samples(Blend::Strong, fps as u32).0);
+    pixels * copies * MIX_COST
+}
+
+/// Whether FFmpeg has to mix the pictures of this source; see `Studio` for Windows.
+fn mixes(target: &CaptureTarget, os: HostOs) -> bool {
+    match target {
+        CaptureTarget::TestPattern => true,
+        CaptureTarget::Display(_) | CaptureTarget::Window(_) => os == HostOs::Linux,
+        _ => false,
+    }
+}
+
+/// How many times faster the source is taken, and how many of these pictures make one.
+fn samples(blend: Blend, fps: u32) -> (u32, u32) {
+    let faster = (MOST_COPIES / fps.max(1)).min(4);
+    if !blend.is_on() || faster < 2 {
+        return (1, 1);
+    }
+    let mixed = (f64::from(faster) * blend.shutter()).round() as u32;
+    (faster, mixed.max(2))
+}
+
+fn mixed((faster, mixed): (u32, u32), fps: u32) -> Option<String> {
+    (faster > 1).then(|| format!("format=yuv420p,tmix=frames={mixed},fps={fps}"))
+}
+
+/// Pictures of the studio come at even times, but reach FFmpeg a little sooner or later. They
+/// go to the nearest place of the clip after the previous one, unless they are really late.
+/// `fps` fills the places without a picture: there the screen stood still.
+fn even(fps: u32) -> String {
+    format!(
+        "settb=1/90000,setpts='if(N,if(lt(abs(T*{fps}-ld(0)-1),0.9),st(0,ld(0)+1),\
+         st(0,max(ld(0)+1,round(T*{fps})))),st(0,round(T*{fps})))/{fps}/TB',fps={fps}"
+    )
+}
+
+/// Colours of the pictures of the studio, which the encoder writes into the stream.
+fn colours(hdr: bool) -> &'static str {
+    if hdr {
+        "setparams=range=tv:color_primaries=bt2020:color_trc=smpte2084:colorspace=bt2020nc"
+    } else {
+        "setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709"
+    }
+}
+
+/// Whether this encoder writes HDR10.
+pub fn keeps_hdr(backend: EncoderBackend, codec: Codec) -> bool {
+    backend == EncoderBackend::Nvenc && codec != Codec::H264
+}
+
 #[allow(clippy::too_many_arguments)]
 fn build_source(
     target: &CaptureTarget,
     bound: (u32, u32),
     fps: u32,
     draw_cursor: bool,
+    blend: Blend,
     paired: bool,
     os: HostOs,
     display: Option<Area>,
     first: Option<&Picture>,
 ) -> Result<Source> {
     let cursor = u8::from(draw_cursor);
+    // FFmpeg mixes pictures only on the processor.
+    let samples = if mixes(target, os) {
+        samples(blend, fps)
+    } else {
+        (1, 1)
+    };
+    let (clip_fps, fps) = (fps, fps * samples.0);
     match (target, os) {
         (CaptureTarget::TestPattern | CaptureTarget::SecondPattern, _) => {
             let (w, h) = if bound.0 == 0 { (1280, 720) } else { bound };
@@ -279,7 +343,7 @@ fn build_source(
                 args,
                 frames: Frames::Cpu,
                 label: name.into(),
-                scale_filter: None,
+                scale_filter: mixed(samples, clip_fps),
             })
         }
         (CaptureTarget::Monitor { handle, area, part }, HostOs::Windows) => {
@@ -401,7 +465,9 @@ fn build_source(
             // An empty name means the display of the session.
             args.extend(["-i".into(), String::new()]);
             let window = matches!(target, CaptureTarget::Window(_));
-            let scale_filter = Some(fit_filter(bound, window));
+            let fitted = Some(fit_filter(bound, window));
+            let mixed = fitted.iter().cloned().chain(mixed(samples, clip_fps));
+            let scale_filter = Some(mixed.collect::<Vec<_>>().join(","));
             Ok(Source {
                 args,
                 frames: Frames::Cpu,
@@ -532,6 +598,8 @@ pub(crate) fn encoder_args(
         | (EncoderBackend::Nvenc | EncoderBackend::Amf | EncoderBackend::QuickSync, Frames::Cpu) => {
             filters.push(if enc.backend == EncoderBackend::Software {
                 "format=yuv420p".into()
+            } else if config.hdr {
+                "format=p010le".into()
             } else {
                 "format=nv12".into()
             });
@@ -544,6 +612,8 @@ pub(crate) fn encoder_args(
     }
     args.extend(["-c:v".into(), name.into()]);
     let s = |v: &str| v.to_string();
+    // The usual quality is too slow for them.
+    let fast = config.fps > USUAL_FPS;
     let rate = [
         s("-b:v"),
         bitrate.to_string(),
@@ -556,7 +626,7 @@ pub(crate) fn encoder_args(
         EncoderBackend::Nvenc => {
             args.extend([
                 s("-preset"),
-                s("p4"),
+                s(if fast { "p1" } else { "p4" }),
                 s("-tune"),
                 s("hq"),
                 s("-rc"),
@@ -573,7 +643,7 @@ pub(crate) fn encoder_args(
                 s("-usage"),
                 s("transcoding"),
                 s("-quality"),
-                s("balanced"),
+                s(if fast { "speed" } else { "balanced" }),
                 s("-rc"),
                 s("vbr_peak"),
             ]);
@@ -590,7 +660,7 @@ pub(crate) fn encoder_args(
             }
         }
         EncoderBackend::QuickSync => {
-            args.extend([s("-preset"), s("medium")]);
+            args.extend([s("-preset"), s(if fast { "veryfast" } else { "medium" })]);
             if enc.codec != Codec::Av1 {
                 args.extend([s("-look_ahead"), s("0")]);
             }
@@ -611,7 +681,7 @@ pub(crate) fn encoder_args(
             args.extend(software_av1(name, bitrate, &rate));
         }
         EncoderBackend::Software => {
-            args.extend([s("-preset"), s("veryfast")]);
+            args.extend([s("-preset"), s(if fast { "ultrafast" } else { "veryfast" })]);
             // Pictures held back by the encoder would be placed that much later than the sound.
             args.extend([s("-tune"), s("zerolatency")]);
             args.extend(rate);
@@ -656,6 +726,7 @@ pub fn build_args(
         (config.width, config.height),
         config.fps,
         config.draw_cursor,
+        config.blend,
         config.paired,
         os,
         display,
@@ -746,7 +817,17 @@ pub(crate) fn picture_args(
     output: Option<&Output>,
 ) -> Result<Vec<Vec<String>>> {
     let copied = output.and_then(|o| duplication(target, o, (0, 0), 60, draw_cursor, true));
-    let usual = build_source(target, (0, 0), 60, draw_cursor, false, os, display, None)?;
+    let usual = build_source(
+        target,
+        (0, 0),
+        60,
+        draw_cursor,
+        Blend::Off,
+        false,
+        os,
+        display,
+        None,
+    )?;
     Ok(copied.into_iter().chain([usual]).map(one_picture).collect())
 }
 
@@ -760,6 +841,20 @@ fn one_picture(source: Source) -> Vec<String> {
     after_source(&mut args, source.args, picture.to_vec());
     args.extend(["-f", "image2pipe", "pipe:1"].map(String::from));
     args
+}
+
+fn studio_source(config: &VideoConfig, first: &Picture) -> Source {
+    let what = match (config.blend.is_on(), config.hdr) {
+        (_, true) => "HDR",
+        (true, _) => "blended",
+        _ => "SDR of HDR",
+    };
+    Source {
+        args: raw_input(first, true),
+        frames: Frames::Cpu,
+        label: format!("studio({what})"),
+        scale_filter: Some(format!("{},{}", even(config.fps), colours(config.hdr))),
+    }
 }
 
 /// The arguments without the name of the game.
@@ -779,6 +874,8 @@ fn without_program(args: &[String]) -> String {
 struct PacketMapper {
     /// The times are those of the session already, see `session_time`.
     paired: bool,
+    /// Written into every keyframe of HDR10.
+    light: Option<Light>,
     pts: TimestampUnwrapper,
     dts: TimestampUnwrapper,
     estimator: OffsetEstimator,
@@ -799,9 +896,10 @@ fn near(raw: u64, now: Duration) -> Duration {
 }
 
 impl PacketMapper {
-    fn new(fps: u32, paired: bool) -> Self {
+    fn new(fps: u32, paired: bool, light: Option<Light>) -> Self {
         Self {
             paired,
+            light,
             pts: TimestampUnwrapper::default(),
             dts: TimestampUnwrapper::default(),
             estimator: OffsetEstimator::new(30),
@@ -810,7 +908,7 @@ impl PacketMapper {
         }
     }
 
-    fn map(&mut self, pes: ts::demux::PesPacket, arrival: Duration) -> Vec<EncodedPacket> {
+    fn map(&mut self, mut pes: ts::demux::PesPacket, arrival: Duration) -> Vec<EncodedPacket> {
         let Some(codec) = ts::codec_for_stream_type(pes.stream_type).filter(|c| c.is_video())
         else {
             return Vec::new();
@@ -821,6 +919,9 @@ impl PacketMapper {
         // An encoder may call an AV1 picture without a sequence of its own a key too.
         let marked = pes.random_access && codec != Codec::Av1;
         let keyframe = marked || crate::bitstream::is_keyframe(codec, &pes.data);
+        if let Some(light) = self.light.as_ref().filter(|_| keyframe) {
+            pes.data = crate::bitstream::with_light(codec, &pes.data, light);
+        }
         if self.paired {
             return vec![EncodedPacket {
                 track: TrackId::VIDEO,
@@ -945,6 +1046,9 @@ pub struct FfmpegVideoCapturer {
     display: Option<DisplayResolver>,
     output: Option<OutputResolver>,
     pictures: Option<Arc<dyn Pictures>>,
+    /// Of the next capture, when it keeps HDR.
+    light: Option<Light>,
+    studio: Option<Arc<dyn Studio>>,
     health: Arc<Mutex<CaptureHealth>>,
     progress: StderrTail,
     running: Option<Running>,
@@ -960,10 +1064,18 @@ impl FfmpegVideoCapturer {
             display: None,
             output: None,
             pictures: None,
+            light: None,
+            studio: None,
             health: Arc::new(Mutex::new(CaptureHealth::default())),
             progress: StderrTail::default(),
             running: None,
         }
+    }
+
+    /// Where a long replay buffer keeps its older part.
+    pub fn with_buffer_folder(mut self, folder: std::path::PathBuf) -> Self {
+        self.replay = std::mem::take(&mut self.replay).with_folder(folder);
+        self
     }
 
     pub fn with_display_resolver(mut self, resolver: DisplayResolver) -> Self {
@@ -980,6 +1092,53 @@ impl FfmpegVideoCapturer {
     pub fn with_pictures(mut self, pictures: Option<Arc<dyn Pictures>>) -> Self {
         self.pictures = pictures;
         self
+    }
+
+    /// Mixes pictures and takes a monitor in HDR.
+    pub fn with_studio(mut self, studio: Option<Arc<dyn Studio>>) -> Self {
+        self.studio = studio;
+        self
+    }
+
+    /// The studio, when the pictures need it. It draws a border where `output` avoids one.
+    async fn treated(
+        &self,
+        config: &VideoConfig,
+        output: Option<&Output>,
+    ) -> Result<Option<(Arc<dyn Pictures>, Picture, Option<Light>)>> {
+        let Some(studio) = self.studio.clone().filter(|_| output.is_none()) else {
+            return Ok(None);
+        };
+        let config = config.clone();
+        let open = move || {
+            let light = studio.light(&config.target);
+            if light.is_none() && !config.blend.is_on() {
+                return Ok::<_, Error>(None);
+            }
+            let encoder = &config.encoder;
+            let keeps = config.hdr && keeps_hdr(encoder.backend, encoder.codec);
+            let light = light.filter(|_| keeps);
+            let pictures = studio.open(&Treatment {
+                bound: (config.width, config.height),
+                fps: config.fps,
+                cursor: config.draw_cursor,
+                blend: config.blend,
+                format: match light {
+                    Some(_) => PixelFormat::P010,
+                    None => PixelFormat::Nv12,
+                },
+                target: config.target,
+            })?;
+            Ok(Some((pictures, light)))
+        };
+        let opened = tokio::task::spawn_blocking(open)
+            .await
+            .map_err(|e| Error::backend(format!("studio task: {e}")))??;
+        let Some((pictures, light)) = opened else {
+            return Ok(None);
+        };
+        let first = first_picture(&pictures).await?;
+        Ok(Some((pictures, first, light)))
     }
 
     fn set_health(&self, f: impl FnOnce(&mut CaptureHealth)) {
@@ -1022,7 +1181,7 @@ fn terminate(child: &Arc<Mutex<Option<Child>>>, stdin: Option<ChildStdin>, grace
 #[allow(clippy::too_many_arguments)]
 fn reader_loop(
     mut stdout: impl Read,
-    (fps, paired): (u32, bool),
+    mut mapper: PacketMapper,
     tx: mpsc::Sender<EncodedPacket>,
     started: oneshot::Sender<()>,
     health: Arc<Mutex<CaptureHealth>>,
@@ -1030,12 +1189,11 @@ fn reader_loop(
     child: Arc<Mutex<Option<Child>>>,
     tail: StderrTail,
 ) {
-    let mut demux = if paired {
+    let mut demux = if mapper.paired {
         TsDemuxer::without_waiting()
     } else {
         TsDemuxer::new()
     };
-    let mut mapper = PacketMapper::new(fps, paired);
     let mut forwarder = Forwarder {
         tx,
         waiting_for_keyframe: false,
@@ -1146,6 +1304,32 @@ impl VideoCapturer for FfmpegVideoCapturer {
             }
             _ => None,
         };
+        let mut config = config;
+        let hdr = std::mem::take(&mut config.hdr);
+        let asked = VideoConfig {
+            hdr,
+            ..config.clone()
+        };
+        match self.treated(&asked, output.as_ref()).await {
+            Ok(Some((pictures, first, light))) => {
+                config.hdr = light.is_some();
+                let plan = plan(&config, studio_source(&config, &first))?;
+                self.light = light;
+                let (packets, fed) = (packets.clone(), Some((pictures, first)));
+                let started = self.launch(&config, &plan, packets, &cancel, fed).await;
+                self.light = None;
+                match started {
+                    Err(e) if !cancel.is_cancelled() => {
+                        tracing::warn!(error = %e, "the graphics card does not prepare the pictures");
+                    }
+                    other => return other,
+                }
+                config.hdr = false;
+            }
+            Ok(None) => {}
+            // Something is recorded in any case, only without the mixing.
+            Err(e) => tracing::warn!(error = %e, "the graphics card does not prepare the pictures"),
+        }
         let first = pictures.as_ref().map(|(_, first)| first);
         let mut plans = plans(&config, self.os, display, first, output.as_ref())?;
         let Some(last) = plans.pop() else {
@@ -1279,11 +1463,13 @@ impl FfmpegVideoCapturer {
                 Arc::clone(&child),
                 tail.clone(),
             );
-            let fps = (config.fps, config.paired);
+            let mapper = PacketMapper::new(config.fps, config.paired, self.light);
             std::thread::Builder::new()
                 .name("video-reader".into())
                 .spawn(move || {
-                    reader_loop(stdout, fps, packets, started_tx, health, stop, child, tail)
+                    reader_loop(
+                        stdout, mapper, packets, started_tx, health, stop, child, tail,
+                    )
                 })
                 .map_err(|e| Error::backend(format!("spawn reader: {e}")))?
         };
@@ -1339,6 +1525,9 @@ impl Drop for FfmpegVideoCapturer {
 }
 
 #[cfg(test)]
+mod studio_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use medalcraft_core::video::EncoderConfig;
@@ -1356,6 +1545,8 @@ mod tests {
                 keyframe_interval: Duration::from_secs(2),
             },
             draw_cursor: true,
+            blend: Blend::Off,
+            hdr: false,
             paired: false,
             sparse: false,
         }
@@ -1963,7 +2154,7 @@ mod tests {
 
     #[test]
     fn a_pair_keeps_its_times_from_the_first_picture() {
-        let mut m = PacketMapper::new(30, true);
+        let mut m = PacketMapper::new(30, true, None);
         let pes = ts::demux::PesPacket {
             pid: 256,
             stream_type: ts::STREAM_TYPE_H264,
@@ -1978,7 +2169,7 @@ mod tests {
 
     #[test]
     fn mapper_buffers_until_offset_is_frozen() {
-        let mut m = PacketMapper::new(60, false);
+        let mut m = PacketMapper::new(60, false, None);
         let mut out = Vec::new();
         for i in 0..40u64 {
             let ticks = 126_000 + i * 1500; // 1.4 s start, 60 fps

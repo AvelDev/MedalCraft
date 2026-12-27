@@ -52,7 +52,7 @@ fn recorded(ffmpeg: &Ffmpeg, codec: &str, seconds: u32, at: Duration) -> Vec<Enc
             continue;
         }
         let mut frames = AdtsSplitter::default();
-        frames.push(&packet.data);
+        frames.push(packet.data.fresh());
         while let Some((_, frame)) = frames.next_frame() {
             (packet.data, packet.duration) = (frame.into(), AAC_FRAME);
             out.push(packet.clone());
@@ -67,6 +67,8 @@ fn recorded(ffmpeg: &Ffmpeg, codec: &str, seconds: u32, at: Duration) -> Vec<Enc
 fn source(codec: Codec, encoder: EncoderBackend, tracks: &[TrackId]) -> LiveSource {
     LiveSource {
         video: VideoConfig {
+            blend: Default::default(),
+            hdr: false,
             target: CaptureTarget::TestPattern,
             width: 320,
             height: 180,
@@ -419,7 +421,7 @@ fn every_way_of_encoding_gives_the_size_of_the_stream() {
                     settings: &settings,
                     source: &source,
                     first,
-                    sets: bitstream::parameter_sets(codec, &first.data),
+                    sets: bitstream::parameter_sets(codec, first.data.fresh()),
                     heads: &BTreeMap::new(),
                     way: Some(*way),
                 };
@@ -447,7 +449,7 @@ fn only_a_picture_like_the_stream_goes_out_as_it_is() {
     let Some(ffmpeg) = ffmpeg() else { return };
     let packets = recorded(&ffmpeg, "libx264", 1, Duration::ZERO);
     let first = packets.iter().find(|p| p.codec.is_video()).unwrap();
-    assert_eq!(bitstream::h264_size(&first.data), Some((320, 180)));
+    assert_eq!(bitstream::h264_size(first.data.fresh()), Some((320, 180)));
     let same = source(Codec::H264, EncoderBackend::Software, &[]);
     let settings = settings((320, 180), &[]);
     assert!(fits(&same, &settings, first));
@@ -502,7 +504,7 @@ fn no_process_gets_a_key() {
         dts: Duration::ZERO,
         duration: Duration::ZERO,
         keyframe: true,
-        data: Arc::from([]),
+        data: Vec::new().into(),
     };
     let Some(ffmpeg) = ffmpeg() else { return };
     let begin = Begin {

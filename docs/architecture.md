@@ -49,7 +49,9 @@ and correct PTS/DTS, rebases timestamps to the new container and aligns the audi
 It reaches back as far as the longer of two values: `clips.clip_seconds` and `replay.duration_seconds` (`Settings::reach_seconds`). A longer clip
 therefore extends the buffer by itself, and a shorter one does not change what someone chose deliberately. The byte limit is calculated in `core/src/memory.rs`: the video bitrate
 times 1.5 (as much as the encoder may produce for a difficult picture), all audio tracks and the parts between keyframes, separately for both pictures, together at most 1/3
-of the computer's memory. The default `max_bytes` means "choose automatically"; any other value is a hard limit from the file (at most half of the memory).
+of the computer's memory. When the clip needs more, a small part (1/16 of the memory, 256 MiB–2 GiB) stays in memory and the older GOPs go to disk (`capture/src/spill.rs`):
+segments of 64 MiB in `.medalcraft/buffer` of the clip folder, written by their own thread and never moved. The system deletes them when they are closed, also after a crash; what is left anyway goes away at the next start.
+The room for them (`storage::room`) is half of the free space above the low-space limit, and never more than what is left of `storage.limit_gb`. A disk that fails or is too slow only shortens the buffer. The default `max_bytes` means "choose automatically"; any other value is a hard limit from the file (at most half of the memory).
 Changing the length while recording only moves the limits (`Engine::fit_buffers`): the encoder keeps running, and what is already in the buffer stays.
 The buffer of the second picture does not shrink while any clip is waiting for sound. `EngineEvent::ClipSaved` says in `short` that less was in memory than requested.
 A snapshot pins segments; the limit includes pinned data. When there is no budget left,
@@ -163,6 +165,16 @@ A change takes the same path as in the settings: validation, file, `ReloadSettin
 
 After the list of games changes, the engine restarts detection and passes it the known games. A game that no longer counts gives the usual `GameExited`,
 so recording and a long recording end in the same way as after leaving the game.
+
+Frame rates above 240 (up to 540) use the fastest preset of the encoder. The settings offer them only after `encoder::speed` measured that the chosen encoder reaches them at the chosen size.
+
+Smooth motion (`capture.blend`) and monitors in HDR go through our own capture on Windows (`platform/src/windows/studio`, port `Studio`): Windows Graphics Capture gives every picture of the monitor, a shader adds them up in linear light,
+each weighted by the time it was visible, and only the finished picture is read from the graphics card and given to FFmpeg as NV12 or P010. FFmpeg could mix too (`tmix`), but it would copy every picture of the source through the processor.
+On X11 and for the test pattern that is what happens, with at most 4 pictures for one and 240 in a second. On Wayland there is no mixing, so the setting is hidden.
+A monitor in HDR is always tone mapped to BT.709, because the 8-bit way cuts off everything brighter than its white. With `capture.hdr`, NVENC and HEVC or AV1 it is recorded as HDR10 (P010, PQ, BT.2020);
+`bitstream::with_light` writes the light and colours of the monitor into every keyframe, because the encoder does not get them from raw pictures.
+
+`audio.microphone_mono` averages the channels before the encoder. `audio.limiter` adds `alimiter` behind the mix, so it works only with `clips.mix_audio_on_export`.
 
 Noise reduction (`denoise.rs`, RNNoise) runs on the thread that feeds the AAC encoder, and only on the microphone track.
 The latency of the network is removed before encoding, so timestamps do not change. The queue before the encoder holds 10 s of sound,

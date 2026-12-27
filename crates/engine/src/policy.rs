@@ -4,7 +4,7 @@ use medalcraft_core::{
     config::{GameAudio, Settings, TargetMode, Trigger, VoiceAudio},
     detection::{GameWindow, ProcessInfo},
     media::{MuxOptions, Sound, TrackId},
-    memory,
+    memory::{self, Room},
     programs::PROGRAM_TRACKS,
     video::{CaptureTarget, ReplayConfig},
 };
@@ -184,33 +184,35 @@ pub fn voice_is_missing(settings: &Settings, routes: &[TrackRoute]) -> bool {
         }
 }
 
-/// Limits of the buffers of the game and of the second picture.
-pub fn buffers(settings: &Settings, memory: Option<u64>) -> (ReplayConfig, ReplayConfig) {
-    let budget = memory::budget(settings, memory);
-    let limits = |seconds: u32, bytes: u64| ReplayConfig {
-        duration: Duration::from_secs(seconds.into()),
-        max_bytes: usize::try_from(bytes).unwrap_or(usize::MAX).max(1),
-    };
-    let reach = settings.reach_seconds();
-    (
-        limits(reach, budget.game),
-        limits(reach + memory::SECOND_SPARE, budget.second),
-    )
-}
-
-/// Limits of the buffer of the camera.
-pub fn camera_buffer(settings: &Settings, memory: Option<u64>) -> ReplayConfig {
-    let seconds = settings.reach_seconds() + memory::SECOND_SPARE;
-    let bytes = memory::budget(settings, memory).camera;
+fn limits(seconds: u32, bytes: u64, max_disk: u64) -> ReplayConfig {
     ReplayConfig {
+        max_disk,
         duration: Duration::from_secs(seconds.into()),
         max_bytes: usize::try_from(bytes).unwrap_or(usize::MAX).max(1),
     }
 }
 
+/// Limits of the buffers of the game and of the second picture.
+pub fn buffers(settings: &Settings, room: impl Into<Room>) -> (ReplayConfig, ReplayConfig) {
+    let b = memory::budget(settings, room);
+    let reach = settings.reach_seconds();
+    (
+        limits(reach, b.game, b.game_disk),
+        limits(reach + memory::SECOND_SPARE, b.second, b.second_disk),
+    )
+}
+
+/// Limits of the buffer of the camera.
+pub fn camera_buffer(settings: &Settings, room: impl Into<Room>) -> ReplayConfig {
+    let b = memory::budget(settings, room);
+    let seconds = settings.reach_seconds() + memory::SECOND_SPARE;
+    limits(seconds, b.camera, b.camera_disk)
+}
+
 pub fn mux_options(settings: &Settings) -> MuxOptions {
     MuxOptions {
         mix_audio: settings.clips.mix_audio_on_export,
+        limiter: settings.audio.limiter,
         track_titles: Sound::ALL.map(|s| (s.track(), s.title().into())).into(),
         ..MuxOptions::default()
     }

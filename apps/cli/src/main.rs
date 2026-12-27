@@ -486,16 +486,21 @@ fn probe(settings: &Settings) {
             }
         );
     }
+    if let Some(fps) = r.fastest {
+        println!("The chosen encoder makes up to {fps} pictures in a second");
+    }
     if r.displays.is_empty() {
         println!("Monitors: no information on this platform");
     }
     for d in &r.displays {
         println!(
-            "Monitor {}: {} {}x{}{}",
+            "Monitor {}: {} {}x{}, {} Hz{}{}",
             d.index,
             d.name,
             d.width,
             d.height,
+            d.hz,
+            if d.hdr { ", HDR" } else { "" },
             if d.primary { " (primary)" } else { "" }
         );
     }

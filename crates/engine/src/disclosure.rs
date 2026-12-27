@@ -132,6 +132,19 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
         ("ui.language", v(LANGUAGES[u.language_index()])),
     ];
     // Like in the file: what was never used is not there.
+    let quiet = Settings::default();
+    let news = [
+        ("capture.blend", c.blend != quiet.capture.blend, v(c.blend)),
+        ("capture.hdr", c.hdr, v(c.hdr)),
+        (
+            "audio.microphone_mono",
+            a.microphone_mono,
+            v(a.microphone_mono),
+        ),
+        ("audio.limiter", a.limiter, v(a.limiter)),
+    ];
+    let used = news.into_iter().filter(|(_, used, _)| *used);
+    all.extend(used.map(|(key, _, value)| (key, value)));
     for (key, hotkey) in [
         ("hotkeys.game_only", &s.hotkeys.game_only),
         ("hotkeys.second_only", &s.hotkeys.second_only),
@@ -447,6 +460,8 @@ mod tests {
             s.live.destination_mut(service).server = "rtmp://Secret/live".into();
         }
         s.sizes.copy_mb = Some(20);
+        s.capture.blend = medalcraft_core::config::Blend::Light;
+        (s.capture.hdr, s.audio.microphone_mono, s.audio.limiter) = (true, true, true);
         s.voice.enabled = true;
         s.events.cs2.enabled = true;
         s.voice.phrases = vec![medalcraft_core::voice::Phrase::new("Secret")];

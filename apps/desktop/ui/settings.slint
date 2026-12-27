@@ -375,13 +375,25 @@ export component SettingsView inherits Rectangle {
                 }
                 Row {
                     title: @tr("Frames per second");
-                    Amount {
-                        label: @tr("Frames per second");
-                        minimum: 10;
-                        maximum: 240;
-                        step: 10;
-                        unit: @tr("fps");
-                        value <=> Form.fps;
+                    text: Form.rate-note;
+                    Select {
+                        title: @tr("Frames per second");
+                        model: Form.rates;
+                        index <=> Form.rate;
+                        picked => {
+                            Form.fps = Form.rates[Form.rate].to-float();
+                            Form.changed();
+                        }
+                    }
+                }
+                if Form.blend > 0 || (Form.blend-ready && (Form.hz == 0 || Form.hz * 10 >= Form.fps * 19)): Row {
+                    title: @tr("Smooth motion");
+                    text: @tr("Mixes several pictures into each one. The monitor needs at least twice as many Hz.") + " " + Form.blend-load;
+                    Seg {
+                        title: @tr("Smooth motion");
+                        model: [@tr("Off"), @tr("blur" => "Light"), @tr("blur" => "Strong")];
+                        index <=> Form.blend;
+                        picked => { Form.changed(); }
                     }
                 }
                 Row {
@@ -392,6 +404,15 @@ export component SettingsView inherits Rectangle {
                         model: ["H.264", "HEVC", Form.av1-missing ? @tr("AV1 (unavailable)") : "AV1"];
                         index <=> Form.codec;
                         picked => { Form.changed(); }
+                    }
+                }
+                if Form.hdr || (Form.hdr-ready && Form.codec != 0): Row {
+                    title: @tr("Keep HDR");
+                    text: @tr("For screens and players with HDR. Elsewhere the colours are pale. When off, clips look right everywhere.");
+                    Switch {
+                        label: @tr("Keep HDR");
+                        on <=> Form.hdr;
+                        toggled => { Form.changed(); }
                     }
                 }
                 Row {
@@ -595,6 +616,15 @@ export component SettingsView inherits Rectangle {
                     }
                 }
                 if Form.microphone > 0: Row {
+                    title: @tr("Mono microphone");
+                    text: @tr("The same sound on both sides, for a voice heard only on one.");
+                    Switch {
+                        label: @tr("Mono microphone");
+                        on <=> Form.mono;
+                        toggled => { Form.changed(); }
+                    }
+                }
+                if Form.microphone > 0: Row {
                     title: @tr("Microphone test");
                     text: Form.mic-text;
                     HorizontalLayout {
@@ -623,6 +653,15 @@ export component SettingsView inherits Rectangle {
                     Switch {
                         label: @tr("One track in the file");
                         on <=> Form.mix;
+                        toggled => { Form.changed(); }
+                    }
+                }
+                if Form.mix: Row {
+                    title: @tr("Limit loud moments");
+                    text: @tr("The mixed sound does not crackle when everything is loud at once.");
+                    Switch {
+                        label: @tr("Limit loud moments");
+                        on <=> Form.limiter;
                         toggled => { Form.changed(); }
                     }
                 }

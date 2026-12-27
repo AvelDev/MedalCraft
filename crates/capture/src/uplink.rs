@@ -449,7 +449,7 @@ impl Rtmp {
             return self.send_sound(packet, ms);
         }
         if packet.keyframe
-            && let Some(about) = avc_configuration(&packet.data)
+            && let Some(about) = avc_configuration(packet.data.fresh())
             && about != self.picture
         {
             self.to
@@ -461,7 +461,7 @@ impl Rtmp {
         self.body.push(if packet.keyframe { 0x17 } else { 0x27 });
         self.body.push(1);
         self.body.extend(&later.to_be_bytes()[1..]);
-        for nal in bitstream::nal_units(&packet.data) {
+        for nal in bitstream::nal_units(packet.data.fresh()) {
             // The configuration has 7 and 8, and 9 only separates pictures.
             if matches!(nal[0] & 0x1F, 7..=9) {
                 continue;
@@ -473,7 +473,7 @@ impl Rtmp {
     }
 
     fn send_sound(&mut self, packet: &EncodedPacket, ms: u32) -> Result<()> {
-        let header = AdtsHeader::parse(&packet.data);
+        let header = AdtsHeader::parse(packet.data.fresh());
         let Some(header) = header.filter(|h| h.header_length < packet.data.len()) else {
             return Ok(());
         };
@@ -484,7 +484,8 @@ impl Rtmp {
         }
         self.body.clear();
         self.body.extend([0xAF, 1]);
-        self.body.extend(&packet.data[header.header_length..]);
+        self.body
+            .extend(&packet.data.fresh()[header.header_length..]);
         self.to.audio(ms, &self.body)
     }
 }
@@ -593,7 +594,7 @@ impl Srt {
                 pts: ticks(at + packet.pts.saturating_sub(packet.dts)),
                 dts: ticks(at),
                 keyframe: packet.keyframe,
-                data: &packet.data,
+                data: packet.data.fresh(),
             },
             &mut self.buffer,
         );
@@ -646,7 +647,7 @@ mod tests {
             dts: at,
             duration: Duration::from_millis(20),
             keyframe,
-            data: [0].into(),
+            data: vec![0].into(),
         }
     }
 

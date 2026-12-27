@@ -62,6 +62,8 @@ fn config(backend: EncoderBackend, width: u32, height: u32, paired: bool) -> Vid
             keyframe_interval: Duration::from_secs(1),
         },
         draw_cursor: false,
+        blend: Default::default(),
+        hdr: false,
         paired,
         sparse: false,
     }
@@ -97,7 +99,7 @@ fn is_whole(ffmpeg: &Ffmpeg, file: &Path, first: &EncodedPacket) {
     let data = std::fs::read(file).unwrap();
     let at = data.windows(4).position(|w| w == b"av1C").expect("av1C") + 4;
     assert_eq!(data[at], 0x81);
-    let header = bitstream::parameter_sets(Codec::Av1, &first.data);
+    let header = bitstream::parameter_sets(Codec::Av1, &first.data.bytes().unwrap());
     assert!(data[at + 4..].starts_with(&header));
     let flags = probe(
         ffmpeg,
@@ -312,6 +314,7 @@ async fn capture(
     video.replay_buffer().configure(ReplayConfig {
         duration: Duration::from_secs(seconds),
         max_bytes: 64 << 20,
+        max_disk: 0,
     })?;
     let end = tokio::time::Instant::now() + Duration::from_secs(seconds + 2);
     while let Ok(Some(p)) = tokio::time::timeout_at(end, rx.recv()).await {

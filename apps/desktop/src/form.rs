@@ -1,9 +1,9 @@
 //! Mapping between `Settings` and the settings form (indices of combo boxes etc.).
 //! Pure code so it is unit-tested without building the GUI.
 use medalcraft_core::config::{
-    AudioSettings, CloseAction, CodecChoice, EncoderChoice, GameAudio, HotkeyEntry, OverlayPlace,
-    ProgramRule, SIZE_RANGE, SIZES, SaveScreens, ScreenPart, SecondChoice, SecondGame, Settings,
-    TargetMode, Trigger, VoiceAudio,
+    AudioSettings, Blend, CloseAction, CodecChoice, EncoderChoice, GameAudio, HotkeyEntry,
+    OverlayPlace, ProgramRule, SIZE_RANGE, SIZES, SaveScreens, ScreenPart, SecondChoice,
+    SecondGame, Settings, TargetMode, Trigger, USUAL_FPS, VoiceAudio,
 };
 use medalcraft_core::hotkey::HotkeyAction;
 use medalcraft_core::{length, memory};
@@ -31,6 +31,9 @@ pub struct FormValues {
     pub codec: i32,
     pub allow_software: bool,
     pub draw_cursor: bool,
+    /// 0 off, 1 light, 2 strong
+    pub blend: i32,
+    pub hdr: bool,
     /// Place in `KEPT`; the one after them is the file's value.
     pub kept: i32,
     pub clip_minutes: String,
@@ -64,6 +67,8 @@ pub struct FormValues {
     pub other_programs: i32,
     pub microphone: i32,
     pub noise_reduction: bool,
+    pub mono: bool,
+    pub limiter: bool,
     pub mix_audio: bool,
     pub directory: String,
     pub ffmpeg: String,
@@ -109,7 +114,21 @@ const HOTKEYS: [HotkeyAction; 8] = [
 ];
 
 /// The least that is kept in the memory, 0 = as long as the clip.
-pub const KEPT: [u32; 6] = [0, 60, 120, 300, 600, 1200];
+pub const KEPT: [u32; 8] = [0, 60, 120, 300, 600, 1200, 1800, 3600];
+const BLENDS: [Blend; 3] = [Blend::Off, Blend::Light, Blend::Strong];
+const RATES: [u32; 9] = [30, 60, 90, 120, 144, 240, 360, 480, 540];
+
+/// Pictures in a second to choose from: as many as the encoder makes, and the value of now.
+pub fn rates(now: u32, fastest: Option<u32>) -> Vec<u32> {
+    // The measured speed is that of a computer that does nothing else.
+    let most = fastest.map_or(0, |f| f / 10 * 9).max(USUAL_FPS);
+    let mut all: Vec<u32> = RATES.into_iter().filter(|r| *r <= most).collect();
+    all.push(now);
+    all.sort_unstable();
+    all.dedup();
+    all
+}
+
 const CUSTOM_RESOLUTION: i32 = 5;
 /// In the order of the picker, row by row.
 const OVERLAY_PLACES: [OverlayPlace; 6] = [
@@ -295,6 +314,8 @@ pub fn from_settings(
         codec: index_of(&CODECS, &c.codec),
         allow_software: c.allow_software_fallback,
         draw_cursor: c.draw_cursor,
+        blend: index_of(&BLENDS, &c.blend),
+        hdr: c.hdr,
         kept: offered(&KEPT, s.replay.duration_seconds),
         clip_minutes,
         clip_seconds,
@@ -327,6 +348,8 @@ pub fn from_settings(
         other_programs: index_of(&RULES, &s.audio.programs.others),
         microphone,
         noise_reduction: s.audio.noise_reduction,
+        mono: s.audio.microphone_mono,
+        limiter: s.audio.limiter,
         mix_audio: s.clips.mix_audio_on_export,
         directory: s.clips.directory.display().to_string(),
         ffmpeg: s.ffmpeg.path.display().to_string(),
@@ -391,6 +414,8 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.capture.codec = pick(&CODECS, f.codec, CodecChoice::H264);
     s.capture.allow_software_fallback = f.allow_software;
     s.capture.draw_cursor = f.draw_cursor;
+    s.capture.blend = pick(&BLENDS, f.blend, Blend::Off);
+    s.capture.hdr = f.hdr;
     s.replay.duration_seconds = pick(&KEPT, f.kept, s.replay.duration_seconds);
     s.clips.clip_seconds = length::written(&f.clip_minutes, &f.clip_seconds, s.clips.clip_seconds)
         .unwrap_or(NO_LENGTH);
@@ -440,6 +465,8 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
             .map_or_else(|| "default".into(), |(id, _)| id.clone()),
     };
     s.audio.noise_reduction = f.noise_reduction;
+    s.audio.microphone_mono = f.mono;
+    s.audio.limiter = f.limiter;
     s.clips.mix_audio_on_export = f.mix_audio;
     s.clips.directory = PathBuf::from(f.directory.trim());
     s.ffmpeg.path = PathBuf::from(f.ffmpeg.trim());
@@ -471,6 +498,15 @@ mod tests {
     }
 
     #[test]
+    fn only_a_fast_encoder_offers_very_many_pictures() {
+        assert_eq!(rates(60, None).last(), Some(&240));
+        assert_eq!(rates(60, Some(90)).last(), Some(&240), "as before");
+        assert_eq!(rates(60, Some(450)).last(), Some(&360));
+        assert_eq!(rates(60, Some(900)).last(), Some(&540));
+        assert_eq!(rates(500, None)[5..], [240, 500], "what is in use stays");
+    }
+
+    #[test]
     fn round_trips_defaults() {
         let s = Settings::default();
         let f = from_settings(&s, &mics(), 2);
@@ -492,6 +528,8 @@ mod tests {
         s.audio.game_audio = GameAudio::Off;
         s.audio.microphone = "{id-2}".into();
         s.audio.noise_reduction = true;
+        (s.audio.microphone_mono, s.audio.limiter) = (true, true);
+        (s.capture.blend, s.capture.hdr) = (Blend::Strong, true);
         s.audio.voice_audio = VoiceAudio::Separate;
         s.audio.programs.separate = false;
         s.audio.programs.music = ProgramRule::Off;

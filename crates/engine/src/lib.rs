@@ -34,7 +34,7 @@ use medalcraft_core::{
     Error, Result,
     audio::{AudioCapabilities, AudioCapturer, AudioEncoder, NO_VOICE_TRACK, TrackRoute},
     clock::SessionClock,
-    config::{DetectionSettings, Region, SaveScreens, Settings},
+    config::{Blend, DetectionSettings, Region, SaveScreens, Settings},
     detection::{Evidence, GameDetector, GameEvent, ProcessInfo, Unsure},
     edit::{ClipEdit, ClipEditor, Layout},
     events::{EventGame, GameEvents, GameNews, Link},
@@ -1390,6 +1390,8 @@ impl Engine {
             self.warn(NO_AV1.into());
         }
         let target = self.source()?;
+        self.refresh_space();
+        let room = self.room();
         let alone = self.only_screen.is_some();
         let game = self.current_game().filter(|_| !alone).cloned();
         let s = &self.settings;
@@ -1417,12 +1419,14 @@ impl Engine {
                 )),
             },
             draw_cursor: s.capture.draw_cursor,
+            blend: if sparse { Blend::Off } else { s.capture.blend },
+            hdr: s.capture.hdr,
             // The times of pictures that come now and then have to be their own.
             paired: self.is_paired() || self.films_camera() || sparse,
             sparse,
         };
         self.held = sparse.then_some(s.capture.fps);
-        let (replay, _) = policy::buffers(s, self.memory);
+        let (replay, _) = policy::buffers(s, room);
         let options = policy::mux_options(s);
         {
             let buffer = self.video.replay_buffer();
@@ -1652,18 +1656,19 @@ impl Engine {
         // Their second picture is taken from its buffer when the sound is complete.
         self.fit_waits =
             (self.second.is_some() || self.camera.is_some()) && self.waiting.is_waiting();
-        let (game, second) = policy::buffers(&self.settings, self.memory);
+        let (game, second) = policy::buffers(&self.settings, self.room());
         tracing::info!(
             seconds = game.duration.as_secs(),
             mb = game.max_bytes / 1_000_000,
+            disk_mb = game.max_disk / 1_000_000,
             "length of the buffer"
         );
         let mut result = self.video.replay_buffer().configure(game);
         if let Some(s) = &mut self.second {
             result = result.and(s.limit(second, self.fit_waits));
         }
+        let limits = policy::camera_buffer(&self.settings, self.room());
         if let Some(c) = &mut self.camera {
-            let limits = policy::camera_buffer(&self.settings, self.memory);
             result = result.and(c.source.limit(limits, self.fit_waits));
         }
         self.report(result, "cannot change the length of the buffer");
@@ -2246,10 +2251,8 @@ impl Engine {
         if old.capture != self.settings.capture {
             self.av1_warned = false;
         }
-        let limits = |s: &Settings| {
-            let camera = policy::camera_buffer(s, self.memory);
-            (policy::buffers(s, self.memory), camera)
-        };
+        let room = self.room();
+        let limits = |s: &Settings| (policy::buffers(s, room), policy::camera_buffer(s, room));
         if limits(&old) != limits(&self.settings) {
             self.fit_buffers();
         }

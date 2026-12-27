@@ -61,6 +61,7 @@ fn describe(info: &OutputInfo) -> Option<DisplayInfo> {
         width: width.try_into().ok()?,
         height: height.try_into().ok()?,
         primary: false,
+        ..DisplayInfo::default()
     })
 }
 

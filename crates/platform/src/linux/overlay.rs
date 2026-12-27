@@ -568,6 +568,7 @@ mod tests {
             width: 1920,
             height: 1080,
             primary: index == 0,
+            ..DisplayInfo::default()
         };
         let all = [monitor(0, 0), monitor(1, 1920)];
         let at = |x| monitor_at(&all, (x, 500)).map(|d| d.index);

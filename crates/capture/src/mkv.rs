@@ -95,7 +95,8 @@ fn track(id: u64, head: &EncodedPacket) -> Result<Vec<u8>> {
     ]
     .concat();
     let (duration, name, private, about) = if head.codec.is_video() {
-        let sequence = av1::Sequence::parse(&head.data).ok_or_else(|| broken("its header"))?;
+        let sequence =
+            av1::Sequence::parse(&head.data.bytes()?).ok_or_else(|| broken("its header"))?;
         let size = [
             number(0xB0, u64::from(sequence.width)),
             number(0xBA, u64::from(sequence.height)),
@@ -104,7 +105,7 @@ fn track(id: u64, head: &EncodedPacket) -> Result<Vec<u8>> {
         let private = sequence.configuration();
         (duration, "V_AV1", private, element(0xE0, &size.concat()))
     } else {
-        let h = AdtsHeader::parse(&head.data).ok_or_else(|| broken("its header"))?;
+        let h = AdtsHeader::parse(&head.data.bytes()?).ok_or_else(|| broken("its header"))?;
         let sound = [
             element(0xB5, &f64::from(h.sample_rate).to_be_bytes()),
             number(0x9F, u64::from(h.channels)),

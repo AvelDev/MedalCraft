@@ -9,7 +9,10 @@ use crate::{
 use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
-    video::{CaptureTarget, FrameGrabber, Output, Picture, Pictures},
+    config::Blend,
+    video::{
+        CaptureTarget, FrameGrabber, Output, Picture, Pictures, PixelFormat, Studio, Treatment,
+    },
 };
 use std::{
     io::{Read, Write},
@@ -39,6 +42,7 @@ pub struct FfmpegFrameGrabber {
     display: Option<DisplayResolver>,
     output: Option<OutputResolver>,
     pictures: Option<Arc<dyn Pictures>>,
+    studio: Option<Arc<dyn Studio>>,
 }
 
 impl FfmpegFrameGrabber {
@@ -48,6 +52,7 @@ impl FfmpegFrameGrabber {
             display: None,
             output: None,
             pictures: None,
+            studio: None,
         }
     }
 
@@ -59,6 +64,33 @@ impl FfmpegFrameGrabber {
     pub fn with_output_resolver(mut self, resolver: OutputResolver) -> Self {
         self.output = Some(resolver);
         self
+    }
+
+    /// Takes a monitor in HDR, which would be too bright otherwise.
+    pub fn with_studio(mut self, studio: Option<Arc<dyn Studio>>) -> Self {
+        self.studio = studio;
+        self
+    }
+
+    /// `None`: it is not in HDR, or the usual way has to do.
+    async fn treated(&self, target: &CaptureTarget, cursor: bool) -> Option<Picture> {
+        let (studio, target) = (self.studio.clone()?, target.clone());
+        let open = move || {
+            studio.light(&target)?;
+            let opened = studio.open(&Treatment {
+                target,
+                bound: (0, 0),
+                fps: 60,
+                cursor,
+                blend: Blend::Off,
+                format: PixelFormat::Bgrx,
+            });
+            opened
+                .inspect_err(|e| tracing::warn!(error = %e, "a picture in HDR"))
+                .ok()
+        };
+        let pictures = tokio::task::spawn_blocking(open).await.ok()??;
+        first_picture(&pictures).await.ok()
     }
 
     pub fn with_pictures(mut self, pictures: Option<Arc<dyn Pictures>>) -> Self {
@@ -176,12 +208,13 @@ impl FfmpegFrameGrabber {
             (CaptureTarget::Display(index), Some(resolve)) => resolve(index),
             _ => None,
         };
+        let output = self.output.as_ref().and_then(|find| find(&target));
         let input = match (&target, &self.pictures) {
             (CaptureTarget::PortalSelection { .. }, Some(p)) => Some(first_picture(p).await?),
+            _ if output.is_none() => self.treated(&target, cursor).await,
             _ => None,
         };
         let ffmpeg = self.ffmpeg.clone();
-        let output = self.output.as_ref().and_then(|find| find(&target));
         let work: Box<dyn FnOnce() -> Result<Vec<u8>> + Send> = match input {
             Some(picture) => {
                 let mut args = vec!["-loglevel".into(), "error".into()];

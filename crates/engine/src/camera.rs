@@ -340,6 +340,8 @@ fn config(settings: &Settings, target: CaptureTarget, backend: EncoderBackend) -
             keyframe_interval: Duration::from_secs(keyframes.into()),
         },
         draw_cursor: false,
+        blend: Default::default(),
+        hdr: false,
         paired: true,
         sparse: false,
     }
@@ -425,7 +427,7 @@ impl Engine {
         let backend = backend
             .filter(|_| !on_processor)
             .unwrap_or(EncoderBackend::Software);
-        let limits = policy::camera_buffer(&self.settings, self.memory);
+        let limits = policy::camera_buffer(&self.settings, self.room());
         let wanted = config(&self.settings, target, backend);
         tracing::info!(?backend, "the camera starts");
         if let Some(camera) = &mut self.camera {

@@ -4,7 +4,7 @@
 [capture]
 target = "game-window"       # "game-window" (without a game: the monitor) | "monitor" | "region" (see part)
 display = 0                  # monitor index (see `medalcraft-cli displays`)
-fps = 60
+fps = 60                     # 1-540; the settings offer more than 240 when the encoder is fast enough
 width = 1920                 # bounding box, aspect ratio preserved; 0 x 0 = native
 height = 1080
 codec = "h264"               # "h264" | "hevc" | "av1" (smaller files of the same quality; needs a new graphics card,
@@ -14,6 +14,9 @@ allow_software_fallback = false
 bitrate = 16000000
 keyframe_interval_seconds = 2
 draw_cursor = true
+blend = "off"                # smooth motion: "off" | "light" (half of the time of a picture) | "strong" (all of it)
+hdr = false                  # true = a monitor in HDR is recorded as HDR10 (NVENC with hevc or av1);
+                             # false = its picture is changed into usual colours
 # The part of a monitor for target = "region". The application fills it in: the identity of the monitor
 # and pixels on it, at least 160 x 160.
 # part = { monitor = "", region = { x = 0, y = 0, width = 0, height = 0 } }
@@ -23,6 +26,7 @@ duration_seconds = 120       # keeps at least this much in memory, 5-3600; a lon
                              # 0 = only as much as the clip needs
 max_bytes = 268435456        # this number = as much memory as the length needs, at most a third of the computer's;
                              # any other one is a hard limit in bytes, and longer clips are cut to it
+                             # What does not fit in memory waits in a temporary file in the folder of the clips.
 
 [clips]
 directory = ""               # empty = <Videos>/MedalCraft
@@ -162,6 +166,8 @@ voice_audio = "auto"
 voice_programs = ["Discord.exe", "DiscordPTB.exe", "DiscordCanary.exe"]
 microphone = "off"           # "off" | "default" | device id/name
 noise_reduction = false      # RNNoise on the microphone track
+microphone_mono = false      # true = the same sound on both sides
+limiter = false              # true = turns down loud moments of clips.mix_audio_on_export
 bitrate = 160000
 
 # Windows 10 2004 or newer, only with game_audio = "system" and voice_audio not "together".

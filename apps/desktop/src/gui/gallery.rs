@@ -630,6 +630,23 @@ impl Gallery<'_> {
         form.set_part("1280×720 pixels, 320 from the left and 180 from the top".into());
         self.show("settings-part");
         form.set_target(0);
+        form.set_rates(strings(&["30", "60", "90", "120", "144", "240", "360"]));
+        form.set_rate(1);
+        form.set_rate_note(
+            "This encoder makes up to 410 pictures in a second at this size.".into(),
+        );
+        form.set_blend_ready(true);
+        form.set_hz(165);
+        form.set_blend(1);
+        form.set_blend_load("It takes about 2% of the processor.".into());
+        form.set_hdr_ready(true);
+        form.set_codec(1);
+        self.show("settings-smooth-hdr");
+        form.set_section("audio".into());
+        form.set_microphone(1);
+        form.set_mix(true);
+        self.show("settings-audio-limiter");
+        form.set_target(0);
         form.set_section("help".into());
         let report = ui.global::<Report>();
         report.set_state("ready".into());
