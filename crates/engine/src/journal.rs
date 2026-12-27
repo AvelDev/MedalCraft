@@ -34,6 +34,8 @@ pub(crate) fn command(c: &Command) -> String {
         Command::RetryClip => "save the failed clip again".into(),
         Command::StartRecording => "start recording".into(),
         Command::StopRecording => "stop recording".into(),
+        Command::StartLive => "go live".into(),
+        Command::StopLive => "end the live stream".into(),
         Command::RecordScreen { region, .. } => {
             format!("record the screen part={}", region.is_some())
         }

@@ -43,10 +43,10 @@ impl CredentialStore for MemoryCredentialStore {
     }
 }
 
-#[cfg(feature = "google-drive")]
+#[cfg(feature = "keyring")]
 pub use keyring_store::KeyringCredentialStore;
 
-#[cfg(feature = "google-drive")]
+#[cfg(feature = "keyring")]
 mod keyring_store {
     use super::CredentialStore;
     use medalcraft_core::{Error, Result};

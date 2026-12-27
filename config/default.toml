@@ -37,9 +37,10 @@ mark = ""                    # marks a moment of a long recording
 game_only = ""               # saves only the game, whatever second.save says
 second_only = ""             # saves only the second picture
 overlay = ""                 # shows and closes the quick settings over the game
+# live = ""                  # starts and ends the live stream; before the first one the window asks
 hold = []                    # actions whose keys have to be held instead of pressed: "save-clip" (clips.hotkey),
                              # "toggle-recording", "take-screenshot", "add-mark", "save-game", "save-second",
-                             # "overlay"
+                             # "overlay", "toggle-live"
 hold_ms = 500                # for how long, 300-2000
 
 # More hotkeys for any action. The same keys may be tapped for one thing and held for another:
@@ -48,6 +49,25 @@ hold_ms = 500                # for how long, 300-2000
 # keys = "F8"
 # hold = true                # false when missing
 # seconds = 180              # length of this clip; clips.clip_seconds when missing
+
+# Live streaming. Nothing connects before "Go live". The stream keys are not here: they are in the
+# keyring of the system.
+# [live]
+# width = 1920
+# height = 1080
+# fps = 60                   # 10-120, never more than capture.fps
+# bitrate = 6000000          # of the picture, in bits per second, 0.5-50 Mbit/s
+# confirmed = false          # the user agreed once in the window; until then the hotkey only asks
+# [live.sounds]              # what the viewers hear; the clips keep everything
+# game = true                # also the whole computer, when it is recorded as one track
+# voice = false              # programs for talking
+# microphone = true
+# music = false
+# browsers = false
+# others = false
+# [live.twitch]              # and live.youtube, live.kick, live.server
+# enabled = false
+# server = ""                # rtmp://, rtmps:// or srt://, without a key; "" = the usual one of the service
 
 # Clips saved with a spoken phrase. The first turning on in the application downloads VOSK.
 # [voice]

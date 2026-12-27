@@ -206,6 +206,7 @@ impl Engine {
                     || (!packet.is_silence() && session.loud.insert(packet.track));
             }
         }
+        self.push_live(&packet);
         if let Some(r) = &mut self.recording {
             r.push(&packet);
         }

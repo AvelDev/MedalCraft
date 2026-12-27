@@ -30,6 +30,7 @@ fn name(action: HotkeyAction) -> &'static str {
         HotkeyAction::SaveGame => "save-game",
         HotkeyAction::SaveSecond => "save-second-screen",
         HotkeyAction::Overlay => "overlay",
+        HotkeyAction::ToggleLive => "toggle-live",
     }
 }
 
@@ -43,6 +44,7 @@ fn description(action: HotkeyAction) -> &'static str {
         HotkeyAction::SaveGame => "Save clip of the game only",
         HotkeyAction::SaveSecond => "Save clip of the second screen only",
         HotkeyAction::Overlay => "Show the quick settings over the game",
+        HotkeyAction::ToggleLive => "Start or end the live stream",
     }
 }
 

@@ -9,6 +9,7 @@ mod hold;
 mod jobs;
 mod journal;
 mod library;
+mod live;
 mod only_screen;
 mod overwrite;
 pub mod policy;
@@ -39,6 +40,7 @@ use medalcraft_core::{
         ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord, IconStore, SCREEN,
         program_icon_key,
     },
+    live::{LiveEnd, LiveService, LiveStatus, LiveStreamer},
     media::{Clip, ClipMuxer, Codec, EncodedPacket, ProcessIdentity, StreamRecorder, TrackId},
     video::{
         CaptureTarget, EncoderBackend, EncoderCapability, EncoderConfig, FrameGrabber, NO_AV1,
@@ -85,6 +87,7 @@ pub struct EngineServices {
     pub uploads: Option<Arc<dyn UploadSinkFactory>>,
     /// Hears the phrases that save clips; missing where the system has nothing for it.
     pub voice: Option<Box<dyn VoiceListener>>,
+    pub live: Option<Arc<dyn LiveStreamer>>,
     /// Memory of the computer in bytes, which limits how much of it the last moments take.
     pub memory: Option<u64>,
 }
@@ -113,6 +116,10 @@ pub enum Command {
     /// Long recording; starts the capture when nothing is being captured.
     StartRecording,
     StopRecording,
+    /// Go live with the destinations from the settings. The front-end has asked the user before
+    /// the first time.
+    StartLive,
+    StopLive,
     /// A long recording of a monitor or of a part of it instead of the game, once. It ends
     /// like any other; the settings stay as they are.
     RecordScreen {
@@ -294,6 +301,15 @@ pub enum EngineEvent {
     NothingToMark,
     /// The hotkey of the quick settings above the game; the desktop shows or closes them.
     OverlayAsked,
+    /// The hotkey of the live stream, and the user has never agreed to one.
+    LiveAsked,
+    /// It goes out with the first picture that may be shown.
+    LiveStarted,
+    LiveStopped(LiveEnd),
+    LiveFailed(String),
+    /// This destination is not live; it is tried again. The others go on.
+    LiveLost(LiveService, String),
+    LiveBack(LiveService),
     /// The file is being finished.
     RecordingStopped(StopReason),
     /// A change of the picture format on the way makes more than one file.
@@ -373,6 +389,7 @@ pub struct EngineStatus {
     /// New clips from the editor and imports in progress.
     pub making: usize,
     pub recording: Option<RecordingStatus>,
+    pub live: Option<LiveStatus>,
     pub last_clip: Option<ClipRecord>,
     pub last_error: Option<String>,
     pub warning: Option<String>,
@@ -551,6 +568,7 @@ pub struct Engine {
     held: Option<u32>,
     /// The second picture of the same recording.
     second_recording: Option<Recording>,
+    streaming: live::Streaming,
     /// Ended recordings that still wait for their last sound.
     closing: Vec<(Recording, Tail)>,
     waiting: saving::Waiting,
@@ -700,6 +718,7 @@ impl Engine {
             monitors_at: Instant::now(),
             held: None,
             second_recording: None,
+            streaming: live::Streaming::new(services.live),
             closing: Vec::new(),
             waiting: saving::Waiting::default(),
             counters: journal::Counters::default(),
@@ -848,6 +867,7 @@ impl Engine {
         self.hotkeys.stop();
         self.voice.stop();
         self.drop_work().await;
+        self.end_live_for_good().await;
         self.stop_capture("the engine stops").await;
         if let Some(second) = &mut self.second {
             second.stop_for_good().await;
@@ -889,10 +909,13 @@ impl Engine {
                     r.borrowed = Some(Some(false));
                 }
                 self.end_recording(StopReason::User).await;
+                self.end_live(LiveEnd::User).await;
             }
             Command::SaveClip { seconds } => self.save_clip(seconds, None),
             Command::RetryClip => self.retry_clip(),
             Command::StartRecording => self.start_recording().await,
+            Command::StartLive => self.start_live().await,
+            Command::StopLive => self.end_live(LiveEnd::User).await,
             Command::RecordScreen { monitor, region } => {
                 self.record_screen(monitor, region).await;
             }
@@ -1187,6 +1210,10 @@ impl Engine {
             HotkeyAction::TakeScreenshot => self.take_screenshot(),
             HotkeyAction::AddMark => self.add_mark(),
             HotkeyAction::Overlay => self.emit(EngineEvent::OverlayAsked),
+            HotkeyAction::ToggleLive => {
+                self.toggle_live().await;
+                self.publish();
+            }
             HotkeyAction::ToggleRecording => {
                 self.toggle_recording().await;
                 self.publish();
@@ -1243,6 +1270,7 @@ impl Engine {
 
     fn wants_capture(&self) -> bool {
         self.only_screen.is_some()
+            || self.live_wants_capture()
             || policy::should_capture(
                 self.settings.detection.trigger,
                 !self.games.is_empty(),
@@ -1460,6 +1488,7 @@ impl Engine {
             });
         }
         self.watch_second();
+        self.follow_live();
         Ok(())
     }
 
@@ -1642,6 +1671,7 @@ impl Engine {
         }
         self.finish_tails(true);
         self.stop_second();
+        self.follow_live();
         self.status.pipeline.clear();
         self.stale_at = Some(Instant::now() + AFTERGLOW);
         self.refresh_state();
@@ -1667,6 +1697,7 @@ impl Engine {
         session.resumed = Instant::now();
         self.status.pipeline = self.video.health().pipeline;
         tracing::info!(pipeline = %self.status.pipeline, "video source switched");
+        self.follow_live();
         Ok(())
     }
 
@@ -1785,6 +1816,7 @@ impl Engine {
         }
         self.watch_library();
         self.watch_recording().await;
+        self.watch_live().await;
         if self.resize_waits && self.status.recording.is_none() {
             self.follow_window().await;
         }
@@ -2100,6 +2132,7 @@ impl Engine {
             tracing::info!("setting {change}");
         }
         let old = std::mem::replace(&mut self.settings, settings);
+        self.live_settings_changed(&old);
         if old.clips.hotkey != self.settings.clips.hotkey || old.hotkeys != self.settings.hotkeys {
             self.register_hotkeys();
         }

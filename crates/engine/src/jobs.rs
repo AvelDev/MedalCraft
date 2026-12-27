@@ -81,6 +81,7 @@ pub(crate) enum Job {
     Listed(u64, Result<Listed>),
     /// There are new icons or names of games; these are all names.
     Icons(HashMap<String, String>),
+    Live(u64, Result<crate::live::Started>),
 }
 
 /// Edit applied to files that leave the library; `None` = the original is fine. Players and
@@ -667,6 +668,7 @@ impl Engine {
                 Err(e) => self.warn(format!("cannot create the link: {e}")),
             },
             Job::Listed(at, listed) => self.on_listed(at, listed),
+            Job::Live(id, started) => self.on_live_started(id, started).await,
             Job::Icons(names) => {
                 self.status.icons += 1;
                 self.status.game_names = Arc::new(names);

@@ -12,7 +12,7 @@ workspace = true
 medalcraft-core.workspace = true
 medalcraft-platform.workspace = true
 medalcraft-capture.workspace = true
-medalcraft-cloud.workspace = true
+medalcraft-cloud = { workspace = true, features = ["keyring"] }
 medalcraft-engine.workspace = true
 medalcraft-logs.workspace = true
 medalcraft-voice.workspace = true

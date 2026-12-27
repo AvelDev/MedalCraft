@@ -143,10 +143,12 @@ pub enum HotkeyAction {
     SaveSecond,
     /// Show or close the quick settings above the game.
     Overlay,
+    /// Start or end the live stream.
+    ToggleLive,
 }
 
 impl HotkeyAction {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::SaveClip,
         Self::ToggleRecording,
         Self::TakeScreenshot,
@@ -154,6 +156,7 @@ impl HotkeyAction {
         Self::SaveGame,
         Self::SaveSecond,
         Self::Overlay,
+        Self::ToggleLive,
     ];
 
     /// The actions that save the last moments, so they can have a length of their own.

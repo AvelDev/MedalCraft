@@ -23,7 +23,9 @@ wiremock.workspace = true
 
 [features]
 default = []
-google-drive = ["dep:chrono", "dep:reqwest", "dep:keyring", "dep:sha2", "dep:base64", "dep:getrandom", "dep:open"]
+# The keyring of the system for secrets, without anything that connects.
+keyring = ["dep:keyring"]
+google-drive = ["keyring", "dep:chrono", "dep:reqwest", "dep:sha2", "dep:base64", "dep:getrandom", "dep:open"]
 sqlite-queue = ["dep:rusqlite"]
 [dependencies.chrono]
 workspace = true

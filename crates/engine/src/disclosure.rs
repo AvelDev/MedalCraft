@@ -111,6 +111,7 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
         ("hotkeys.game_only", &s.hotkeys.game_only),
         ("hotkeys.second_only", &s.hotkeys.second_only),
         ("hotkeys.overlay", &s.hotkeys.overlay),
+        ("hotkeys.live", &s.hotkeys.live),
     ] {
         if !hotkey.is_empty() {
             all.push((key, hotkey.clone()));
@@ -120,6 +121,35 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
     if s.voice != VoiceSettings::default() {
         all.push(("voice.enabled", v(s.voice.enabled)));
         all.push(("voice.phrases", count(s.voice.phrases.len())));
+    }
+    // Which services, but not the addresses. The keys are not in the settings at all.
+    if !s.live.is_default() {
+        let live = &s.live;
+        all.extend([
+            ("live.width", v(live.width)),
+            ("live.height", v(live.height)),
+            ("live.fps", v(live.fps)),
+            ("live.bitrate", v(live.bitrate)),
+            ("live.confirmed", v(live.confirmed)),
+            ("live.sounds.game", v(live.sounds.game)),
+            ("live.sounds.voice", v(live.sounds.voice)),
+            ("live.sounds.microphone", v(live.sounds.microphone)),
+            ("live.sounds.music", v(live.sounds.music)),
+            ("live.sounds.browsers", v(live.sounds.browsers)),
+            ("live.sounds.others", v(live.sounds.others)),
+            ("live.twitch.enabled", v(live.twitch.enabled)),
+            ("live.youtube.enabled", v(live.youtube.enabled)),
+            ("live.kick.enabled", v(live.kick.enabled)),
+            ("live.server.enabled", v(live.server.enabled)),
+        ]);
+        let servers = [
+            ("live.twitch.server", &live.twitch),
+            ("live.youtube.server", &live.youtube),
+            ("live.kick.server", &live.kick),
+            ("live.server.server", &live.server),
+        ];
+        let own = servers.into_iter().filter(|(_, d)| !d.server.is_empty());
+        all.extend(own.map(|(key, _)| (key, chosen(true))));
     }
     if !s.hotkeys.more.is_empty() {
         let one = |h: &HotkeyEntry| {
@@ -223,6 +253,7 @@ pub fn status(s: &EngineStatus) -> Vec<Shown> {
         ("dropped packets", s.dropped_packets.to_string()),
         ("being saved", s.saving.to_string()),
         ("long recording", yes(s.recording.is_some())),
+        ("live", yes(s.live.is_some())),
         ("hotkeys that work", s.keys.len().to_string()),
         ("hotkeys that do not", s.hotkey_problems.len().to_string()),
         ("hotkeys by", format!("{:?}", s.hotkeys_by)),
@@ -313,6 +344,10 @@ mod tests {
         s.hotkeys.game_only = "Alt+F8".into();
         s.hotkeys.second_only = "Alt+F9".into();
         s.hotkeys.overlay = "Alt+F10".into();
+        s.hotkeys.live = "Alt+F11".into();
+        for service in medalcraft_core::live::LiveService::ALL {
+            s.live.destination_mut(service).server = "rtmp://Secret/live".into();
+        }
         s.sizes.copy_mb = Some(20);
         s.voice.enabled = true;
         s.voice.phrases = vec![medalcraft_core::voice::Phrase::new("Secret")];

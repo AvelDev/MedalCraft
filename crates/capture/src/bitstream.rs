@@ -76,6 +76,112 @@ pub fn has_parameter_sets(codec: Codec, access_unit: &[u8]) -> bool {
     nal_units(access_unit).any(|n| is_parameter_set(codec, n))
 }
 
+/// Reads the bits of a parameter set of H.264.
+struct Bits {
+    data: Vec<u8>,
+    at: usize,
+}
+
+impl Bits {
+    fn new(nal: &[u8]) -> Self {
+        // A 3 after two zeros only keeps them from looking like a start code.
+        let data = nal.iter().enumerate();
+        let data = data.filter(|(i, b)| **b != 3 || *i < 2 || nal[i - 2..*i] != [0, 0]);
+        Self {
+            data: data.map(|(_, b)| *b).collect(),
+            at: 0,
+        }
+    }
+
+    fn take(&mut self, count: usize) -> Option<u32> {
+        let mut value = 0;
+        for _ in 0..count {
+            let byte = self.data.get(self.at / 8)?;
+            value = value << 1 | u32::from(byte >> (7 - self.at % 8) & 1);
+            self.at += 1;
+        }
+        Some(value)
+    }
+
+    /// Exp-Golomb.
+    fn number(&mut self) -> Option<u32> {
+        let mut zeros = 0;
+        while self.take(1)? == 0 {
+            zeros += 1;
+            if zeros > 31 {
+                return None;
+            }
+        }
+        Some((1u32 << zeros) - 1 + self.take(zeros)?)
+    }
+}
+
+/// Width and height that a parameter set of H.264 in this access unit gives to the picture.
+pub fn h264_size(access_unit: &[u8]) -> Option<(u32, u32)> {
+    let sps = nal_units(access_unit).find(|n| nal_type(Codec::H264, n) == Some(7))?;
+    let mut b = Bits::new(sps.get(1..)?);
+    let profile = b.take(8)?;
+    b.take(16)?;
+    b.number()?;
+    let mut chroma = 1;
+    if [100, 110, 122, 244, 44, 83, 86, 118, 128].contains(&profile) {
+        chroma = b.number()?;
+        if chroma == 3 {
+            b.take(1)?;
+        }
+        b.number()?;
+        b.number()?;
+        b.take(1)?;
+        if b.take(1)? == 1 {
+            return None; // scaling lists, which no encoder here writes
+        }
+    }
+    b.number()?;
+    match b.number()? {
+        0 => drop(b.number()?),
+        1 => {
+            b.take(1)?;
+            b.number()?;
+            b.number()?;
+            for _ in 0..b.number()?.min(255) {
+                b.number()?;
+            }
+        }
+        _ => {}
+    }
+    b.number()?;
+    b.take(1)?;
+    let (columns, rows) = (b.number()?.checked_add(1)?, b.number()?.checked_add(1)?);
+    let frames = b.take(1)?;
+    if frames == 0 {
+        b.take(1)?;
+    }
+    b.take(1)?;
+    let mut cut = [0; 4];
+    if b.take(1)? == 1 {
+        for side in &mut cut {
+            *side = b.number()?;
+        }
+    }
+    let (across, down) = match chroma {
+        1 => (2, 2),
+        2 => (2, 1),
+        _ => (1, 1),
+    };
+    let size = |blocks: u32, step: u32, cut: u32| {
+        let cut = cut.checked_mul(step)?;
+        blocks.checked_mul(16)?.checked_sub(cut)
+    };
+    Some((
+        size(columns, across, cut[0].checked_add(cut[1])?)?,
+        size(
+            rows.checked_mul(2 - frames)?,
+            down * (2 - frames),
+            cut[2].checked_add(cut[3])?,
+        )?,
+    ))
+}
+
 const ADTS_RATES: [u32; 13] = [
     96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350,
 ];
@@ -191,7 +297,7 @@ pub const AAC_FRAME: std::time::Duration =
 const SILENT_MONO: [u8; 11] = [
     0xff, 0xf1, 0x4c, 0x40, 0x01, 0x7f, 0xfc, 0x01, 0x18, 0x20, 0x07,
 ];
-const SILENT_STEREO: [u8; 13] = [
+pub(crate) const SILENT_STEREO: [u8; 13] = [
     0xff, 0xf1, 0x4c, 0x80, 0x01, 0xbf, 0xfc, 0x21, 0x10, 0x04, 0x60, 0x8c, 0x1c,
 ];
 

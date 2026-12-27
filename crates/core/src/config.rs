@@ -2,6 +2,7 @@
 use crate::{
     Error, Result,
     hotkey::{Chord, Hotkey, HotkeyAction, Shortcut},
+    live::LiveSettings,
     look::Look,
     media::Codec,
     memory::{FAR, LEAST},
@@ -24,6 +25,9 @@ pub struct Settings {
     /// Also out of the file until it is used.
     #[serde(skip_serializing_if = "VoiceSettings::is_default")]
     pub voice: VoiceSettings,
+    /// Also out of the file until it is used.
+    #[serde(skip_serializing_if = "LiveSettings::is_default")]
+    pub live: LiveSettings,
     pub storage: StorageSettings,
     /// Also out of the file until it is used.
     #[serde(skip_serializing_if = "SizeSettings::is_default")]
@@ -507,6 +511,9 @@ pub struct HotkeySettings {
     /// Shows and closes the quick settings above the game.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub overlay: String,
+    /// Starts and ends the live stream.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub live: String,
     /// Actions whose keys, `clips.hotkey` included, have to be held for `hold_ms`.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub hold: Vec<HotkeyAction>,
@@ -557,6 +564,7 @@ impl Default for HotkeySettings {
             game_only: String::new(),
             second_only: String::new(),
             overlay: String::new(),
+            live: String::new(),
             hold: Vec::new(),
             hold_ms: USUAL_HOLD,
             more: Vec::new(),
@@ -1082,6 +1090,7 @@ impl Settings {
                 HotkeyAction::SaveGame => &h.game_only,
                 HotkeyAction::SaveSecond => &h.second_only,
                 HotkeyAction::Overlay => &h.overlay,
+                HotkeyAction::ToggleLive => &h.live,
             };
             HotkeyEntry {
                 action,
@@ -1191,6 +1200,7 @@ impl Settings {
             ("hotkeys.game_only", &h.game_only),
             ("hotkeys.second_only", &h.second_only),
             ("hotkeys.overlay", &h.overlay),
+            ("hotkeys.live", &h.live),
         ];
         let more = h.more.iter().map(|m| ("hotkeys.more", &m.keys));
         for (key, text) in main.into_iter().chain(more) {
@@ -1216,6 +1226,7 @@ impl Settings {
         }
         self.sizes.validate()?;
         self.voice.validate()?;
+        self.live.validate()?;
         let a = &self.audio;
         if !(32_000..=512_000).contains(&a.bitrate) {
             return Err(Error::config("audio.bitrate must be in 32..=512 kbit/s"));

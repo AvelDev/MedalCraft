@@ -1,5 +1,8 @@
 //! Engine behaviour against in-memory fakes: no FFmpeg, devices or GPU needed.
 use super::*;
+#[path = "tests/live.rs"]
+mod live;
+
 use async_trait::async_trait;
 use medalcraft_capture::{library::FsClipLibrary, replay::GopReplayBuffer};
 use medalcraft_core::{
@@ -677,6 +680,7 @@ struct Harness {
     audio: AudioControl,
     hotkeys: HotkeyControl,
     voice: VoiceControl,
+    live: live::Control,
     editor: EditorControl,
     icons: FakeIcons,
     /// Free space the library reports.
@@ -780,6 +784,7 @@ fn harness_with_sound(
     let sound = audio.clone();
     let hotkeys = HotkeyControl::default();
     let voice = VoiceControl::default();
+    let live = live::Control::default();
     let editor = EditorControl::default();
     let icons = FakeIcons::default();
     let (games_tx, games_rx) = mpsc::channel(8);
@@ -828,6 +833,7 @@ fn harness_with_sound(
         editor: Arc::new(CopyEditor(editor.clone())),
         hotkeys: Box::new(FakeHotkeys(hotkeys.clone())),
         voice: Some(Box::new(voice.clone())),
+        live: Some(Arc::new(live.clone())),
         memory: Some(16 << 30),
         uploads: (settings.cloud.client_id != NO_UPLOADS).then(|| Arc::new(FakeUploads) as _),
     };
@@ -842,6 +848,7 @@ fn harness_with_sound(
         audio,
         hotkeys,
         voice,
+        live,
         editor,
         icons,
         free,

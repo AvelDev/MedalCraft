@@ -14,6 +14,7 @@ pub mod hotkey;
 pub mod label;
 pub mod length;
 pub mod library;
+pub mod live;
 pub mod look;
 pub mod media;
 pub mod memory;
