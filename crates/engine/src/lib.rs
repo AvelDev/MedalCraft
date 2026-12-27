@@ -114,6 +114,8 @@ pub enum EngineState {
 }
 
 #[derive(Clone, Debug)]
+// A few of them at a time wait in a queue, so their size does not matter.
+#[allow(clippy::large_enum_variant)]
 pub enum Command {
     StartCapture,
     StopCapture,

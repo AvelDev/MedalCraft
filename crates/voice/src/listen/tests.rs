@@ -1,6 +1,8 @@
 //! With the real VOSK. The first test downloads it, so they run only when asked for:
 //! `MEDALCRAFT_TEST_VOICE=<folder> cargo test -p medalcraft-voice -- --ignored --nocapture`.
 //! Speech is made by Windows straight into files; nothing is played or recorded.
+// The speech for them is made by Windows.
+#![cfg_attr(not(windows), allow(dead_code))]
 use super::*;
 use medalcraft_core::audio::{AudioCapabilities, AudioStream};
 use std::time::Instant;
