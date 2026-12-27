@@ -280,6 +280,15 @@ impl Sequence {
         Some(())
     }
 
+    /// Decoders can go on from one to the other: the same size and the same kind of colours.
+    pub fn same_picture(&self, other: &Self) -> bool {
+        let look = |s: &Self| {
+            let bits = (s.high_bit_depth, s.twelve_bit, s.monochrome, s.subsampling);
+            (s.width, s.height, s.profile, bits)
+        };
+        look(self) == look(other)
+    }
+
     /// `AV1CodecConfigurationRecord`, the content of the `av1C` box.
     pub fn configuration(&self) -> Vec<u8> {
         let bit = |on: bool, place: u8| u8::from(on) << place;

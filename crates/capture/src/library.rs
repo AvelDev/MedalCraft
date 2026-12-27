@@ -7,7 +7,7 @@ use crate::{
 use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
-    edit::ClipEdit,
+    edit::{ClipEdit, RenderProgress},
     events::MarkKind,
     layers::{self, Layer},
     library::{
@@ -26,8 +26,11 @@ use std::{
     sync::{Mutex, MutexGuard, PoisonError},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
+use tokio_util::sync::CancellationToken;
 
+mod archive;
 mod overwrite;
+mod zip;
 
 const META_DIR: &str = ".medalcraft";
 const CLIP_EXTENSIONS: [&str; 5] = ["mp4", "mkv", "ts", "webm", "mov"];
@@ -1351,6 +1354,20 @@ impl ClipLibrary for FsClipLibrary {
             programs: info.programs,
         };
         self.add(&clip, ClipMetadata::default()).await
+    }
+
+    async fn export(
+        &self,
+        ids: &[String],
+        to: &Path,
+        progress: RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<()> {
+        self.write_archive(ids, to, progress, cancel).await
+    }
+
+    async fn import_archive(&self, source: &Path) -> Result<Vec<Result<ClipRecord>>> {
+        self.read_archive(source).await
     }
 
     fn render_path(&self, id: &str) -> PathBuf {

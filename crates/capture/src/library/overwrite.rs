@@ -22,9 +22,9 @@ struct Exchanged<'a> {
 /// Marks of the old file that the new one still has, at the same pictures.
 fn move_marks(sidecar: &mut Sidecar, edit: &ClipEdit, duration_ms: u64) {
     let part = edit.start_ms..=edit.end_ms;
-    let place = |m: u64| (m - edit.start_ms) * 100 / u64::from(edit.speed.max(1));
+    let place = |m: u64| edit.output_at(m as f64) as u64;
     let marks = with_kinds(&sidecar.marks, &sidecar.mark_kinds);
-    let kept = marks.filter(|(m, _)| part.contains(m));
+    let kept = marks.filter(|(m, _)| part.contains(m) && !edit.is_cut(*m));
     let moved = split_kinds(kept.map(|(m, kind)| (place(m).min(duration_ms), kind)));
     (sidecar.marks, sidecar.mark_kinds) = moved;
 }

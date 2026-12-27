@@ -4,7 +4,7 @@
 //! better than a large one made of blocks. Below the smallest picture nothing is made.
 use super::{
     FfmpegClipEditor, MediaInfo, audio_filters, crop_size, fit, held_filter, held_input, os,
-    seconds, speed_filter, video_filters,
+    output_fps, output_size, seconds, time_filter, video_filters,
 };
 use crate::ffmpeg::Ffmpeg;
 use medalcraft_core::{
@@ -85,12 +85,12 @@ pub fn longest_ms(megabytes: u32, tracks: usize) -> u64 {
 
 /// `None` when the clip is too long. `tracks` is the number of tracks of sound in the file.
 pub fn plan(edit: &ClipEdit, info: &MediaInfo, tracks: usize) -> Option<Plan> {
-    let source = crop_size(edit, info);
+    let source = output_size(edit, info);
     plan_of(
         edit.max_megabytes,
         edit.output_ms(),
         source,
-        info.fps,
+        output_fps(edit, info),
         tracks,
     )
 }
@@ -182,11 +182,11 @@ fn arguments(
     if !matches!(picture, Picture::Keep) {
         held = held_input(info, source, edit.start_ms);
         args.extend(os(["-ss", &seconds(edit.start_ms)]));
-        args.extend(os(["-t", &seconds(edit.length_ms())]));
+        args.extend(os(["-t", &seconds(edit.span_ms())]));
         let filters = video_filters(edit, info, plan.size, edit.start_ms);
         let fps = plan.fps.map_or(String::new(), |f| format!(",fps={f}"));
-        let speed = speed_filter(edit, info.fps);
-        let first = held_filter(info, edit.length_ms());
+        let speed = time_filter(edit, info, edit.start_ms);
+        let first = held_filter(info, edit.span_ms());
         let input = u8::from(held.is_some());
         graph.push(format!("[{input}:v:0]{first}{filters}{speed}{fps}[v]"));
     }

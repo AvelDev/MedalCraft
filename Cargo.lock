@@ -3402,6 +3402,7 @@ dependencies = [
  "async-trait",
  "chrono",
  "ffmpeg-next",
+ "flate2",
  "fs4",
  "medalcraft-core",
  "nnnoiseless",

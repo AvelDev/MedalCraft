@@ -1,6 +1,6 @@
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
-import { App, Mix, Player } from "state.slint";
+import { App, Lib, Mix, Player } from "state.slint";
 import { Txt, Icon, Press, Btn, IconBtn, Slide, Empty, Seg, Dropdown, Note } from "widgets.slint";
 import { GameMarkBox } from "games.slint";
 import { Lane, LaneView } from "lanes.slint";
@@ -56,6 +56,9 @@ export component Overwriting inherits Rectangle {
 // Picture area shared by the player and the editor.
 export component Stage inherits Rectangle {
     in property <bool> rounded: true;
+    // The clip can be dragged out of the window by its picture.
+    in property <bool> drags;
+    property <bool> away;
     callback clicked();
     callback double-clicked();
     function report() {
@@ -87,8 +90,22 @@ export component Stage inherits Rectangle {
     }
     TouchArea {
         clicked => {
-            App.release-focus();
-            root.clicked();
+            if (!root.away) {
+                App.release-focus();
+                root.clicked();
+            }
+        }
+        moved => {
+            if (root.drags && self.pressed && !root.away) {
+                root.away = Lib.pulled(Player.clip.id, (self.mouse-x - self.pressed-x) / 1px, (self.mouse-y - self.pressed-y) / 1px);
+            }
+        }
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down) {
+                root.away = false;
+            } else if (e.kind != PointerEventKind.move) {
+                Lib.let-go();
+            }
         }
         double-clicked => { root.double-clicked(); }
     }
@@ -239,6 +256,7 @@ export component ClipView inherits Rectangle {
             if Player.clip.paired: ScreenSwitch { }
             Stage {
                 vertical-stretch: 1;
+                drags: true;
                 clicked => { root.toggle(); }
                 double-clicked => { App.fullscreen = true; }
             }

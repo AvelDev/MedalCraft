@@ -6,7 +6,7 @@ import { Palette } from "std-widgets.slint";
 import { T, Tip } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Lib, Player, Edit, Mix, Form, Demo, Welcome, Account, Friends, Report, News } from "state.slint";
-import { Txt, Icon, Press, Btn, IconBtn, Field, Menu, Seg, Switch } from "widgets.slint";
+import { Txt, Icon, Press, Btn, IconBtn, Field, Menu, Seg, Select, Switch } from "widgets.slint";
 import { Games, GameMarkBox } from "games.slint";
 import { LibraryPanel, LibraryView } from "library.slint";
 import { ClipView } from "player.slint";
@@ -774,6 +774,41 @@ component Dialog inherits PopupWindow {
                     color: T.tx2;
                     font-size: 13 * T.pt;
                     wrap: word-wrap;
+                }
+            }
+            if root.sounds && (Edit.sizes.length > 1 || Edit.rates.length > 1): HorizontalLayout {
+                spacing: 12px;
+                padding-bottom: 10px;
+                alignment: start;
+                if Edit.sizes.length > 1: VerticalLayout {
+                    spacing: 8px;
+                    Txt {
+                        text: @tr("Resolution");
+                        font-size: 13 * T.pt;
+                        color: T.tx2;
+                    }
+                    Select {
+                        title: @tr("Resolution");
+                        width: 180 * T.pt;
+                        model: Edit.sizes;
+                        index <=> Edit.size;
+                        picked => { Fit.changed(Edit.separate ? root.heard : 1); }
+                    }
+                }
+                if Edit.rates.length > 1: VerticalLayout {
+                    spacing: 8px;
+                    Txt {
+                        text: @tr("Frames per second");
+                        font-size: 13 * T.pt;
+                        color: T.tx2;
+                    }
+                    Select {
+                        title: @tr("Frames per second");
+                        width: 180 * T.pt;
+                        model: Edit.rates;
+                        index <=> Edit.rate;
+                        picked => { Fit.changed(Edit.separate ? root.heard : 1); }
+                    }
                 }
             }
             if root.sounds || root.fits: SizeChoice {

@@ -128,6 +128,19 @@ export struct AudioLane {
 }
 
 // Another volume in a part of a track.
+// Taken out of the middle of a clip
+export struct CutItem {
+    start: float,
+    end: float,
+}
+
+// Between two splits or edges of cuts
+export struct PieceItem {
+    start: float,
+    end: float,
+    removed: bool,
+}
+
 export struct VolumeItem {
     lane: int,
     // One track of the lane, -1 = all of them
@@ -379,6 +392,9 @@ export global Lib {
     callback clear-filters();
     callback set-columns(int);
     callback bulk(string);
+    // The clip, or all the selected ones, are dragged by the picture; pixels from the press on.
+    callback pulled(string, float, float) -> bool;
+    callback let-go();
 }
 
 export global Player {
@@ -440,9 +456,23 @@ export global Edit {
 
     in-out property <float> start;
     in-out property <float> end;
-    // 0 original, 1 = 9:16, 2 = 1:1, 3 = 4:5
+    in-out property <[CutItem]> cuts;
+    // Nothing to choose from while there is only one.
+    in property <[PieceItem]> pieces;
+    // A moment in the chosen piece, -1 = none
+    in-out property <float> piece: -1;
+    // 0 = none, 1 = it stays, 2 = it is cut out
+    in property <int> piece-state;
+    // 0 original, 1 = 9:16, 2 = 1:1, 3 = 4:5, 4 = 16:9, 5 = 4:3, 6 = free
     in-out property <int> ratio;
     in-out property <float> pan: 50;
+    in-out property <float> pan-y: 50;
+    // Of a free crop, in percent of the picture
+    in-out property <float> crop-w: 100;
+    in-out property <float> crop-h: 100;
+    pure public function aspect(ratio: int) -> float {
+        return ratio == 1 ? 0.5625 : ratio == 2 ? 1 : ratio == 3 ? 0.8 : ratio == 4 ? 1.7778 : ratio == 5 ? 1.3333 : ratio == 6 ? self.source-aspect * self.crop-w / self.crop-h : self.source-aspect;
+    }
     in-out property <float> brightness: 100;
     in-out property <float> contrast: 100;
     in-out property <float> saturation: 100;
@@ -463,6 +493,11 @@ export global Edit {
     in-out property <[CheckItem]> outputs;
     in-out property <int> outputs-on;
     in-out property <bool> separate;
+    // Sizes of its picture and pictures in a second; the first is that of the clip.
+    in property <[string]> sizes;
+    in-out property <int> size;
+    in property <[string]> rates;
+    in-out property <int> rate;
     in-out property <[TextItem]> texts;
     in-out property <int> selected: -1;
 
@@ -476,6 +511,11 @@ export global Edit {
     callback whole();
     callback set-start-here();
     callback set-end-here();
+    callback split();
+    callback cut-out();
+    callback bring-back();
+    // Number of the cut, its start or its end, and the new place.
+    callback move-cut(int, bool, float);
     callback preset(int);
     callback add-text();
     callback remove-text();

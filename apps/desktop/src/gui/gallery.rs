@@ -1,9 +1,10 @@
 //! Every main view drawn in memory with made-up data, for people who judge the look and for
 //! the comparison of two versions pixel by pixel. The pictures go where `offscreen` puts them.
 use super::{
-    Account, Album, App, AudioLane, CheckItem, ClipItem, ClipRow, Detail, Edit, Fit, Form, Friend,
-    Friends, GameEntry, Gif, Lib, Marks, MenuItem, Mix, MonitorItem, Notice, Question, Report,
-    ReportFile, Share, SpaceRow, TextItem, Toast, VolumeItem, Welcome, demo, games,
+    Account, Album, App, AudioLane, CheckItem, ClipItem, ClipRow, CutItem, Detail, Edit, Fit, Form,
+    Friend, Friends, GameEntry, Gif, Lib, Marks, MenuItem, Mix, MonitorItem, Notice, PieceItem,
+    Question, Report, ReportFile, Share, SpaceRow, TextItem, Toast, VolumeItem, Welcome, demo,
+    games,
     lang::{self, tr},
     model,
     offscreen::Offscreen,
@@ -477,6 +478,43 @@ impl Gallery<'_> {
             edit.set_ratio(i32::from(tool == "crop") * 2);
             edit.set_selected(if tool == "text" { 0 } else { -1 });
             self.show(&format!("editor-{tool}"));
+        }
+        edit.set_tool("crop".into());
+        edit.set_ratio(6);
+        edit.set_crop_w(60.0);
+        edit.set_crop_h(70.0);
+        edit.set_pan_y(30.0);
+        self.show("editor-crop-free");
+        edit.set_ratio(0);
+        edit.set_tool("trim".into());
+        edit.set_cuts(model(vec![CutItem {
+            start: 10.0,
+            end: 16.0,
+        }]));
+        let piece = |start, end, removed| PieceItem {
+            start,
+            end,
+            removed,
+        };
+        edit.set_pieces(model(vec![
+            piece(4.0, 10.0, false),
+            piece(10.0, 16.0, true),
+            piece(16.0, 20.0, false),
+            piece(20.0, 25.0, false),
+        ]));
+        edit.set_piece(18.0);
+        edit.set_piece_state(1);
+        self.show("editor-cuts");
+        edit.set_piece(13.0);
+        edit.set_piece_state(2);
+        self.show("editor-cut-chosen");
+        if self.wants("dialog-new-clip") {
+            edit.set_sizes(strings(&[tr!("As in the clip"), "1080p", "720p", "480p"]));
+            edit.set_rates(strings(&[tr!("As in the clip"), "30 fps"]));
+            app.set_dialog("copy-sound".into());
+            self.show("dialog-new-clip");
+            app.set_dialog("".into());
+            self.o.press_nothing();
         }
         edit.set_overwrites(true);
         self.show("editor-overwrite");

@@ -3,8 +3,8 @@
 //! How large a GIF gets depends on what moves in it, so its size is measured and the
 //! picture gets smaller until the file is below the limit.
 use super::{
-    FfmpegClipEditor, MediaInfo, crop_size, fit, held_filter, held_input, os, seconds,
-    speed_filter, video_filters,
+    FfmpegClipEditor, MediaInfo, crop_size, fit, held_filter, held_input, os, seconds, time_filter,
+    video_filters,
 };
 use crate::ffmpeg::Ffmpeg;
 use medalcraft_core::{
@@ -43,7 +43,7 @@ fn arguments(
         args.extend(held);
     } else {
         args.extend(os(["-ss", &seconds(edit.start_ms)]));
-        args.extend(os(["-t", &seconds(edit.length_ms()), "-i"]));
+        args.extend(os(["-t", &seconds(edit.span_ms()), "-i"]));
         args.push(source.into());
     }
     // Colours chosen for this clip. An ordered pattern stands still where the picture does,
@@ -51,9 +51,9 @@ fn arguments(
     let graph = format!(
         "[0:v:0]{}{}{},fps={fps},split[a][b];[a]palettegen=stats_mode=diff[p];\
          [b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle[v]",
-        held_filter(info, edit.length_ms()),
+        held_filter(info, edit.span_ms()),
         video_filters(edit, info, size, edit.start_ms),
-        speed_filter(edit, info.fps),
+        time_filter(edit, info, edit.start_ms),
     );
     args.extend(os(["-filter_complex", &graph, "-map", "[v]"]));
     args.extend(os(["-loop", "0", "-progress", "pipe:1", "-f", "gif"]));

@@ -359,6 +359,10 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                 EngineEvent::ScreenSeen(_)
                 | EngineEvent::Trashed(_)
                 | EngineEvent::ClipImported(_)
+                | EngineEvent::ClipsImported(_)
+                | EngineEvent::ClipsExported(_)
+                | EngineEvent::DragPreparing
+                | EngineEvent::DragReady(_)
                 | EngineEvent::CopySaved(_)
                 | EngineEvent::FileReady { .. }
                 | EngineEvent::BothReady { .. }

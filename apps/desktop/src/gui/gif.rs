@@ -15,10 +15,13 @@ fn chosen<T: Copy>(all: &[T], i: i32) -> T {
 /// The part from here on, in the time of the source. At the end of the clip it is the last
 /// part. Tenths of a second are exact enough and make a readable name.
 fn part(edit: &ClipEdit, at_ms: u64, seconds: u64) -> (u64, u64) {
-    let length = (seconds as f64 * 1000.0 * edit.speed_factor()) as u64;
-    let last = edit.end_ms.saturating_sub(length.max(MIN_LENGTH_MS));
+    let least = MIN_LENGTH_MS as f64 / edit.speed_factor();
+    let length = seconds as f64 * 1000.0;
+    let last = edit.output_ms() as f64 - length.max(least);
+    let last = edit.source_at(last.max(0.0)) as u64;
     let start = at_ms.min(last).max(edit.start_ms).div_ceil(100) * 100;
-    (start, (start + length).min(edit.end_ms))
+    let end = edit.source_at(edit.output_at(start as f64) + length);
+    (start, end as u64)
 }
 
 impl Gui {
@@ -37,8 +40,7 @@ impl Gui {
 
     fn show_gif_part(&self) {
         let (start, end) = self.gif_part();
-        let (from, speed) = (self.viewer.range().0, self.viewer.shown_speed());
-        let shown = |ms: u64| text::clock(((ms as f64 / 1000.0 - from) / speed) as f32);
+        let shown = |ms: u64| text::clock(self.viewer.shown(ms as f64 / 1000.0) as f32);
         let note = tr!(
             "From {start} to {end}. Choose the place on the timeline. A GIF has no sound.",
             start = shown(start),

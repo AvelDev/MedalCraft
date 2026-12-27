@@ -3149,6 +3149,23 @@ async fn a_clip_has_two_files_on_one_card() {
         wait_for(&h.handle, "the other one", |s| s.renders.is_empty()).await;
     }
     *h.editor.too_long.lock().unwrap() = None;
+    // Both files again, for a drag: what is not there is made first, the next time at once.
+    for made in [true, false] {
+        let ids = vec![clip.id.clone()];
+        send(Command::PrepareDrag(ids)).await.unwrap();
+        let drag =
+            |e: &EngineEvent| matches!(e, EngineEvent::DragPreparing | EngineEvent::DragReady(_));
+        let mut event = next_event(&mut events, drag).await;
+        if made {
+            assert_eq!(event, EngineEvent::DragPreparing);
+            event = next_event(&mut events, drag).await;
+        }
+        let EngineEvent::DragReady(files) = event else {
+            panic!("{event:?}");
+        };
+        assert_eq!(files.len(), 2);
+        assert!(files.iter().all(|f| f.is_file() && *f != second.path));
+    }
     let film = Command::PrepareFilm {
         id: clip.id.clone(),
         layout: Layout::Stacked,
@@ -3161,6 +3178,32 @@ async fn a_clip_has_two_files_on_one_card() {
     };
     assert!(path.to_string_lossy().contains("(25 MB)"));
     assert_eq!(std::fs::read_to_string(path).unwrap(), "Stacked 25");
+
+    // Both go into one file; without FFmpeg nothing from such a file is taken in unchecked.
+    let path = h.dir.path().join("Clips.medalcraft");
+    let ids = vec![clip.id.clone()];
+    let export = Command::ExportClips {
+        ids,
+        path: path.clone(),
+    };
+    send(export).await.unwrap();
+    let done = next_event(&mut events, |e| matches!(e, EngineEvent::ClipsExported(_))).await;
+    assert_eq!(done, EngineEvent::ClipsExported(path.clone()));
+    let size = std::fs::metadata(&path).unwrap().len();
+    assert!(size > clip.size_bytes + second.size_bytes);
+    send(Command::ImportClips(vec![path])).await.unwrap();
+    let done = next_event(&mut events, |e| matches!(e, EngineEvent::Warning(_))).await;
+    let EngineEvent::Warning(text) = done else {
+        unreachable!()
+    };
+    assert!(
+        text.starts_with("cannot import \"Clips.medalcraft\": "),
+        "{text}"
+    );
+    wait_for(&h.handle, "nothing in progress", |s| {
+        s.making == 0 && s.renders.is_empty()
+    })
+    .await;
 
     send(Command::TrashClips(vec![clip.id.clone()]))
         .await

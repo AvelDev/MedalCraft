@@ -2,7 +2,7 @@
 use crate::{
     Result,
     detection::ProcessInfo,
-    edit::ClipEdit,
+    edit::{ClipEdit, RenderProgress},
     events::MarkKind,
     media::{Clip, Sound},
     programs::Program,
@@ -11,6 +11,7 @@ use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
+use tokio_util::sync::CancellationToken;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -76,6 +77,9 @@ pub fn icon_path(library: &Path, key: &str) -> PathBuf {
     let folder = library.join(".medalcraft").join("icons");
     folder.join(format!("{name}-{number:016x}.png"))
 }
+
+/// Extension of a file with exported clips.
+pub const ARCHIVE: &str = "medalcraft";
 
 /// Two files recorded together: the game and the second picture.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -267,8 +271,8 @@ pub struct Remade {
 }
 
 /// `Pair::offset_ms` after these edits became the files themselves; `None` = that file stays as
-/// it is. No answer when the pictures would not match any more: another speed, or a game that
-/// begins later than its second picture.
+/// it is. No answer when the pictures would not match any more: another speed, other cuts, or a
+/// game that begins later than its second picture.
 pub fn offset_after(
     offset_ms: u64,
     game: Option<&ClipEdit>,
@@ -276,13 +280,33 @@ pub fn offset_after(
 ) -> Option<u64> {
     // About one picture; rounding must not refuse anything.
     const NEAR: u64 = 50;
-    let place = |e: Option<&ClipEdit>| e.map_or((0, 100), |e| (e.start_ms, e.speed));
-    let ((game, speed), (second, same)) = (place(game), place(second));
-    let begins = offset_ms + second;
-    if speed != same || begins + NEAR < game {
+    let edit = |e: Option<&ClipEdit>| {
+        let whole = || ClipEdit::whole(u64::MAX / 4);
+        e.cloned().unwrap_or_else(whole).tight()
+    };
+    let (game, second) = (edit(game), edit(second));
+    let begins = offset_ms + second.start_ms;
+    if game.speed != second.speed || begins + NEAR < game.start_ms {
         return None;
     }
-    Some(begins.saturating_sub(game) * 100 / u64::from(speed.max(1)))
+    // Where both have something to show, they have to show the same moments.
+    let ends = game.end_ms.min(offset_ms + second.end_ms);
+    let cuts = |edit: &ClipEdit, later: u64| -> Vec<(u64, u64)> {
+        let cuts = edit
+            .cuts
+            .iter()
+            .map(|c| (c.start_ms + later, c.end_ms + later));
+        let seen = |(start, end): (u64, u64)| (start.max(begins), end.min(ends));
+        let cuts = cuts.map(seen).filter(|(start, end)| start + NEAR < *end);
+        cuts.collect()
+    };
+    let (cuts, same) = (cuts(&game, 0), cuts(&second, offset_ms));
+    let near = |a: u64, b: u64| a.abs_diff(b) <= NEAR;
+    let alike = |((a, b), (c, d)): (&(u64, u64), &(u64, u64))| near(*a, *c) && near(*b, *d);
+    if cuts.len() != same.len() || !cuts.iter().zip(&same).all(alike) {
+        return None;
+    }
+    Some(game.output_at(begins as f64) as u64)
 }
 
 /// One metadata change. For two files recorded together, favourites and albums change in both;
@@ -336,6 +360,18 @@ pub trait ClipLibrary: Send + Sync {
     async fn patch(&self, id: &str, patch: ClipPatch) -> Result<()>;
     /// Copy a foreign video into the library.
     async fn import(&self, source: &Path) -> Result<ClipRecord>;
+    /// Write these clips with their edits, marks and albums to one file (`ARCHIVE`). It appears
+    /// there whole or not at all.
+    async fn export(
+        &self,
+        ids: &[String],
+        to: &Path,
+        progress: RenderProgress,
+        cancel: CancellationToken,
+    ) -> Result<()>;
+    /// Add everything from such a file as new clips, with an answer for each of its files. The
+    /// file may come from anybody.
+    async fn import_archive(&self, source: &Path) -> Result<Vec<Result<ClipRecord>>>;
     /// Where the rendered version of an edited clip is cached until the edit changes.
     fn render_path(&self, id: &str) -> PathBuf;
 
@@ -404,6 +440,19 @@ mod tests {
         assert_eq!(of(0, Some(edit(30, 100)), None), Some(0), "one picture");
         assert_eq!(of(0, Some(edit(4_000, 100)), None), None);
         assert_eq!(of(0, None, Some(edit(0, 200))), None);
+        // The same cut in both moves what comes after it; in one of them they part.
+        let cut = |start_ms| ClipEdit {
+            cuts: vec![crate::edit::Cut {
+                start_ms,
+                end_ms: start_ms + 1_000,
+            }],
+            ..ClipEdit::whole(30_000)
+        };
+        assert_eq!(of(2_000, Some(cut(5_000)), Some(cut(3_020))), Some(2_000));
+        assert_eq!(of(2_000, Some(cut(5_000)), Some(cut(5_000))), None);
+        assert_eq!(of(2_000, Some(cut(5_000)), None), None);
+        // Before the second one begins only the game loses something.
+        assert_eq!(of(2_000, Some(cut(500)), None), Some(1_000));
     }
 
     #[test]

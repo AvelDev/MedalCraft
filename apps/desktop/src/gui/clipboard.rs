@@ -21,32 +21,37 @@ pub enum What<'a> {
 }
 
 impl Gui {
-    /// Whether it is in the clipboard now.
+    /// Only under Wayland.
     #[cfg(all(target_os = "linux", feature = "linux-native"))]
-    pub(super) fn copy_from_window(&mut self, what: What) -> bool {
+    pub(super) fn window_clipboard(&mut self) -> Option<&imp::Clipboard> {
         use super::ComponentHandle;
         use raw_window_handle::{HasDisplayHandle, RawDisplayHandle};
         // The person at the computer keeps the clipboard, see `clipboard`.
         if std::env::var_os("MEDALCRAFT_TEST_CLIPBOARD").is_some() {
-            return false;
+            return None;
         }
         if self.shared_clipboard.0.is_none() {
             let handle = self.ui.window().window_handle();
             let display = match handle.display_handle().map(|d| d.as_raw()) {
                 Ok(RawDisplayHandle::Wayland(d)) => d.display,
-                _ => return false,
+                _ => return None,
             };
             // SAFETY: the connection belongs to the event loop, which outlives `Gui`.
             match unsafe { imp::Clipboard::new(display.as_ptr()) } {
                 Ok(clipboard) => self.shared_clipboard.0 = Some(clipboard),
                 Err(e) => {
                     tracing::warn!(error = %e, "no clipboard of the window");
-                    return false;
+                    return None;
                 }
             }
         }
-        let clipboard = self.shared_clipboard.0.as_ref();
-        clipboard.is_some_and(|c| {
+        self.shared_clipboard.0.as_ref()
+    }
+
+    /// Whether it is in the clipboard now.
+    #[cfg(all(target_os = "linux", feature = "linux-native"))]
+    pub(super) fn copy_from_window(&mut self, what: What) -> bool {
+        self.window_clipboard().is_some_and(|c| {
             c.set(match what {
                 What::Text(text) => imp::Content::Text(text.into()),
                 What::Png(data) => imp::Content::Png(data),

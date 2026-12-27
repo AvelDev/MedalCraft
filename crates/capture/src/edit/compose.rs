@@ -4,7 +4,7 @@ use super::{
     fit::{Picture, Plan, TOO_LONG, Work},
     held_filter, held_input, inspect,
     layers::LABEL,
-    os, seconds, speed_filter,
+    os, output_fps, output_size, seconds, time_filter,
 };
 use crate::ffmpeg::Ffmpeg;
 use medalcraft_core::{
@@ -160,12 +160,12 @@ fn arguments(
     to: &Path,
 ) -> Vec<OsString> {
     let start = game.edit.start_ms;
-    let length = game.edit.length_ms();
-    let fps = game.info.fps;
+    let length = game.edit.span_ms();
+    let fps = output_fps(&game.edit, &game.info);
     // The time in the second file where the film begins, or how much later than the film it
     // begins itself. Until then its first picture is shown, and at the end the last one.
     let begins = start.saturating_sub(offset_ms);
-    let late = offset_ms.saturating_sub(start) * 100 / u64::from(game.edit.speed.max(1));
+    let late = offset_ms.saturating_sub(start);
     let picture = |input: &Input, size, from, second: bool| {
         // The times of its texts are in its own file.
         let crop = match layout {
@@ -177,12 +177,10 @@ fn arguments(
         if second {
             filters = filters.replace(LABEL, &format!("{LABEL}s"));
         }
-        let speed = ClipEdit {
-            speed: game.edit.speed,
-            ..ClipEdit::default()
-        };
-        format!("{filters}{},fps={fps:.3}", speed_filter(&speed, fps))
+        format!("{filters},fps={fps:.3}")
     };
+    // The cuts and the speed of the game count for both.
+    let time = time_filter(&game.edit, &game.info, start);
     let join = match layout {
         Layout::Corner => {
             let margin = margin(sizes.canvas);
@@ -207,9 +205,13 @@ fn arguments(
     let measured = matches!(coding, Coding::Limited(_, p) if p.is_measured());
     let sound = audio_filters(&game.edit, &game.info.sounds);
     let mut graph = vec![
-        format!("[0:v:0]{}[g]", picture(game, sizes.game, start, false)),
         format!(
-            "[1:v:0]{}{},tpad=start_duration={late}ms:start_mode=clone:stop=-1:stop_mode=clone[s]",
+            "[0:v:0]{}{time}[g]",
+            picture(game, sizes.game, start, false)
+        ),
+        format!(
+            "[1:v:0]{}{},tpad=start_duration={late}ms:start_mode=clone{time},\
+             tpad=stop=-1:stop_mode=clone[s]",
             picture(second, sizes.second, begins, true),
             match layout {
                 // A narrow one stands in the middle.
@@ -273,7 +275,7 @@ pub fn render(
             separate_tracks: false,
             ..edit.clone()
         };
-        Ok((edit.clamped(info.duration_ms), info))
+        Ok((edit.clamped(info.duration_ms).tight(), info))
     };
     let (game, second) = (open(&parts.game)?, open(&parts.second)?);
     let input = |path, (edit, info)| Input { path, edit, info };
@@ -282,7 +284,7 @@ pub fn render(
     let sizes = places(
         parts.layout,
         parts.inset,
-        crop_size(&game.edit, &game.info),
+        output_size(&game.edit, &game.info),
         crop_size(&second.edit, &second.info),
     );
     let look = (parts.layout, parts.inset, &sizes);
@@ -293,7 +295,7 @@ pub fn render(
         FfmpegClipEditor::run(ffmpeg, args, length, progress, cancel)?;
         return Ok(length);
     }
-    let (canvas, fps) = (sizes.canvas, game.info.fps);
+    let (canvas, fps) = (sizes.canvas, output_fps(&game.edit, &game.info));
     let tracks = audio_filters(&game.edit, &game.info.sounds).outputs.len();
     let mut plan = fit::plan_of(parts.max_megabytes, length, canvas, fps, tracks)
         .ok_or_else(|| Error::unsupported(TOO_LONG))?;

@@ -1,6 +1,7 @@
 //! The clipboard under Wayland as an ordinary application has it: the selection belongs to our
 //! window that has the keyboard. The other way, which needs no window, is closed in Flatpak.
 //! Files are also given through the portal, because another sandbox does not see their paths.
+//! Files that are dragged out of the window go the same way.
 use ashpd::documents::file_transfer::{AddFilesOptions, FileTransfer, StartTransferOptions};
 use std::{
     ffi::c_void,
@@ -15,20 +16,25 @@ use std::{
 };
 use wayland_client::{
     Connection, Dispatch, EventQueue, Proxy, QueueHandle, WEnum,
-    backend::Backend,
+    backend::{Backend, ObjectId},
     delegate_noop,
     globals::{GlobalListContents, registry_queue_init},
     protocol::{
         wl_callback::WlCallback,
         wl_data_device::{self, WlDataDevice},
-        wl_data_device_manager::WlDataDeviceManager,
+        wl_data_device_manager::{DndAction, WlDataDeviceManager},
         wl_data_offer::WlDataOffer,
         wl_data_source::{self, WlDataSource},
         wl_keyboard::{self, WlKeyboard},
+        wl_pointer::{self, ButtonState, WlPointer},
         wl_registry::{self, WlRegistry},
         wl_seat::{self, WlSeat},
+        wl_surface::WlSurface,
     },
 };
+
+/// The left button, as Linux numbers them.
+const LEFT: u32 = 0x110;
 
 const PORTAL: &str = "application/vnd.portal.filetransfer";
 
@@ -142,7 +148,10 @@ impl Copied {
 struct State {
     /// Number of the event that gave the keyboard to our window or of the last key.
     serial: Arc<Mutex<Option<u32>>>,
+    /// The press of the left button that has not ended.
+    press: Arc<Mutex<Option<u32>>>,
     keyboard: Option<WlKeyboard>,
+    pointer: Option<WlPointer>,
 }
 
 impl Dispatch<WlRegistry, GlobalListContents> for State {
@@ -169,10 +178,13 @@ impl Dispatch<WlSeat, ()> for State {
         if let wl_seat::Event::Capabilities {
             capabilities: WEnum::Value(has),
         } = event
-            && has.contains(wl_seat::Capability::Keyboard)
-            && state.keyboard.is_none()
         {
-            state.keyboard = Some(seat.get_keyboard(queue, ()));
+            if has.contains(wl_seat::Capability::Keyboard) && state.keyboard.is_none() {
+                state.keyboard = Some(seat.get_keyboard(queue, ()));
+            }
+            if has.contains(wl_seat::Capability::Pointer) && state.pointer.is_none() {
+                state.pointer = Some(seat.get_pointer(queue, ()));
+            }
         }
     }
 }
@@ -197,6 +209,31 @@ impl Dispatch<WlKeyboard, ()> for State {
     }
 }
 
+impl Dispatch<WlPointer, ()> for State {
+    fn event(
+        state: &mut Self,
+        _: &WlPointer,
+        event: wl_pointer::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+        let mut press = state.press.lock().unwrap_or_else(PoisonError::into_inner);
+        match event {
+            wl_pointer::Event::Button {
+                serial,
+                button: LEFT,
+                state: WEnum::Value(ButtonState::Pressed),
+                ..
+            } => *press = Some(serial),
+            wl_pointer::Event::Button { button: LEFT, .. } | wl_pointer::Event::Leave { .. } => {
+                *press = None;
+            }
+            _ => {}
+        }
+    }
+}
+
 impl Dispatch<WlDataSource, Arc<Copied>> for State {
     fn event(
         _: &mut Self,
@@ -212,7 +249,9 @@ impl Dispatch<WlDataSource, Arc<Copied>> for State {
                 // A slow reader must not hold back the next one.
                 std::thread::spawn(move || copied.give(&mime_type, fd));
             }
-            wl_data_source::Event::Cancelled => source.destroy(),
+            wl_data_source::Event::Cancelled | wl_data_source::Event::DndFinished => {
+                source.destroy();
+            }
             _ => {}
         }
     }
@@ -252,6 +291,7 @@ pub struct Clipboard {
     manager: WlDataDeviceManager,
     device: WlDataDevice,
     serial: Arc<Mutex<Option<u32>>>,
+    press: Arc<Mutex<Option<u32>>>,
     leaving: Arc<AtomicBool>,
     thread: Option<JoinHandle<()>>,
 }
@@ -265,10 +305,12 @@ impl Clipboard {
         let connection = Connection::from_backend(backend);
         let (globals, mut events) = registry_queue_init::<State>(&connection)?;
         let queue = events.handle();
-        let serial = Arc::new(Mutex::new(None));
+        let (serial, press) = (Arc::default(), Arc::default());
         let mut state = State {
             serial: Arc::clone(&serial),
+            press: Arc::clone(&press),
             keyboard: None,
+            pointer: None,
         };
         let seat: WlSeat = globals.bind(&queue, 1..=5, ())?;
         let manager: WlDataDeviceManager = globals.bind(&queue, 1..=3, ())?;
@@ -288,6 +330,7 @@ impl Clipboard {
             manager,
             device,
             serial,
+            press,
             leaving,
             thread: Some(thread),
         })
@@ -299,6 +342,12 @@ impl Clipboard {
         let Some(serial) = known else {
             return false;
         };
+        let source = self.source(content);
+        self.device.set_selection(Some(&source), serial);
+        self.connection.flush().is_ok()
+    }
+
+    fn source(&self, content: Content) -> WlDataSource {
         let kinds = content.kinds();
         let copied = Copied {
             content,
@@ -310,7 +359,31 @@ impl Clipboard {
         for kind in kinds {
             source.offer((*kind).into());
         }
-        self.device.set_selection(Some(&source), serial);
+        source
+    }
+
+    /// Lets the desktop carry the files until the button goes up; only copies can be taken.
+    /// False when the button is not down any more.
+    ///
+    /// # Safety
+    /// `surface` is the `wl_surface` of an open window on the display of `new`.
+    pub unsafe fn drag(&self, surface: *mut c_void, files: Vec<PathBuf>) -> bool {
+        let press = *self.press.lock().unwrap_or_else(PoisonError::into_inner);
+        let Some(serial) = press else {
+            return false;
+        };
+        // SAFETY: the caller promises it.
+        let id = unsafe { ObjectId::from_ptr(WlSurface::interface(), surface.cast()) };
+        let surface = id.map(|id| WlSurface::from_id(&self.connection, id));
+        let Ok(Ok(surface)) = surface else {
+            return false;
+        };
+        let source = self.source(Content::Files(files));
+        if source.version() >= 3 {
+            source.set_actions(DndAction::Copy);
+        }
+        self.device
+            .start_drag(Some(&source), &surface, None, serial);
         self.connection.flush().is_ok()
     }
 }

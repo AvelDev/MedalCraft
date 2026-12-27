@@ -61,7 +61,7 @@ impl Gui {
         let marks = clip.iter().flat_map(|c| c.marked());
         let mut marks: Vec<_> = marks
             .map(|(m, kind)| (m as f64 / 1000.0, kind))
-            .filter(|(m, _)| (from..=to).contains(m))
+            .filter(|(m, _)| (from..=to).contains(m) && !self.viewer.is_hidden(*m))
             .collect();
         marks.sort_by(|a, b| a.0.total_cmp(&b.0));
         marks
@@ -69,12 +69,11 @@ impl Gui {
 
     pub(super) fn show_marks(&self) {
         let m = self.ui.global::<Marks>();
-        let (from, speed) = (self.viewer.range().0, self.viewer.shown_speed());
-        let shown = |mark: f64| ((mark - from) / speed) as f32;
         let marks = self.marked();
         // Before the places: a flag without a look would be one of the player.
         m.set_looks(model(marks.iter().map(|m| look(m.1).into()).collect()));
         m.set_names(model(marks.iter().map(|m| mark_name(m.1).into()).collect()));
+        let shown = |mark: f64| self.viewer.shown(mark) as f32;
         m.set_at(model(marks.iter().map(|m| shown(m.0)).collect()));
         let before = self.settings.clips.clip_seconds;
         let place = tr!(

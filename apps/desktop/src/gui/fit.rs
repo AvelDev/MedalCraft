@@ -3,7 +3,7 @@
 //! `medalcraft_capture::edit::fit`.
 use super::{Fit, Gui, MainWindow, lang::tr, pair::Copy, text, with};
 use crate::form;
-use medalcraft_capture::edit::{MediaInfo, fit};
+use medalcraft_capture::edit::{MediaInfo, fit, output_fps, output_size};
 use medalcraft_core::{edit::ClipEdit, library::ClipRecord};
 use medalcraft_engine::Command;
 use slint::ComponentHandle;
@@ -31,9 +31,20 @@ struct File<'a> {
     tracks: usize,
 }
 
+fn picture_text((width, height): (u32, u32), fps: Option<f32>) -> String {
+    let fps = fps.map_or(String::new(), |f| format!(", {f:.0} {}", tr!("fps")));
+    tr!("Picture: {size}.", size = format!("{width}×{height}{fps}"))
+}
+
 /// What the limit means for the file, and whether the clip is too long for it.
 fn note(file: &File, limit: u32) -> (String, bool) {
     if limit == 0 {
+        if let Some(info) = file.info
+            && file.edit.max_lines + file.edit.max_fps > 0
+        {
+            let (size, fps) = (output_size(&file.edit, info), output_fps(&file.edit, info));
+            return (picture_text(size, Some(fps)), false);
+        }
         return (tr!("Best quality, the file may be large.").into(), false);
     }
     let edit = ClipEdit {
@@ -61,11 +72,8 @@ fn note(file: &File, limit: u32) -> (String, bool) {
     }
     let plan = file.info.and_then(|i| fit::plan(&edit, i, file.tracks));
     let picture = plan.map(|p| {
-        let fps = p
-            .fps
-            .map_or(String::new(), |f| format!(", {f:.0} {}", tr!("fps")));
-        let size = format!("{}×{}{fps}", p.size.0, p.size.1);
-        format!(" {}", tr!("Picture: {size}.", size = size))
+        let less = (edit.max_fps > 0).then(|| file.info.map(|i| output_fps(&edit, i)));
+        format!(" {}", picture_text(p.size, p.fps.or(less.flatten())))
     });
     let picture = picture.unwrap_or_default();
     let text = tr!("The file stays below {limit} MB.", limit = limit);
@@ -199,7 +207,9 @@ impl Gui {
                 let clip = self.editing_id().and_then(|id| self.clip(&id));
                 clip.map_or((String::new(), None), |clip| {
                     let tracks = usize::try_from(tracks).unwrap_or(1);
-                    let (text, long) = note(&self.file(&clip, tracks), mb);
+                    let mut file = self.file(&clip, tracks);
+                    file.edit = self.with_picture(file.edit);
+                    let (text, long) = note(&file, mb);
                     (text, long.then_some(clip.id))
                 })
             }

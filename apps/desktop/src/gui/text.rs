@@ -632,6 +632,7 @@ pub fn translate(message: &str) -> String {
             ),
         ),
         ("cannot import ", text_id!("Not imported: {why}")),
+        ("cannot export: ", text_id!("Not exported: {why}")),
         (
             "cannot delete clip: ",
             text_id!("The clip was not deleted: {why}"),
@@ -887,6 +888,22 @@ fn translate_cause(message: &str) -> String {
             text_id!(
                 "The picture cannot be read. The file is damaged or its format is not supported."
             ),
+        ),
+        (
+            "format error: the archive is damaged",
+            text_id!("The file is damaged."),
+        ),
+        (
+            "unsupported capability: an archive of a newer version",
+            text_id!("The file was made by a newer version of MedalCraft."),
+        ),
+        (
+            "unsupported capability: a packed archive",
+            text_id!("The file was changed by another program."),
+        ),
+        (
+            "storage: not enough free disk space",
+            text_id!("There is not enough disk space."),
         ),
         (
             "unsupported capability: this file type",

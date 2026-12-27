@@ -48,7 +48,7 @@ const BUSY: Error = Error::InvalidState("the clip is being prepared or uploaded"
 pub(crate) enum Change {
     Trash,
     Restore,
-    Patch(ClipPatch),
+    Patch(Box<ClipPatch>),
 }
 
 impl Engine {
@@ -136,17 +136,18 @@ impl Engine {
         let (mut done, mut failed) = (Vec::new(), Vec::new());
         for id in ids {
             // These need the file that is just being read.
-            if let Change::Trash | Change::Patch(ClipPatch::Edit(_)) = &change {
+            let edited = matches!(&change, Change::Patch(p) if matches!(**p, ClipPatch::Edit(_)));
+            if edited || matches!(&change, Change::Trash) {
                 let files = self.ids_of(id);
                 self.stop_shrinking(&files).await;
             }
             let library = &self.library;
             let result = match &change {
                 Change::Trash if self.is_clip_busy(id) => Err(BUSY),
-                Change::Patch(ClipPatch::Edit(_)) if self.is_busy(id) => Err(BUSY),
+                Change::Patch(_) if edited && self.is_busy(id) => Err(BUSY),
                 Change::Trash => library.trash(id).await,
                 Change::Restore => library.restore(id).await,
-                Change::Patch(patch) => library.patch(id, patch.clone()).await,
+                Change::Patch(patch) => library.patch(id, (**patch).clone()).await,
             };
             match result {
                 Ok(()) => done.extend(self.clip(id)),
