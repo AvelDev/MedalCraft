@@ -232,7 +232,11 @@ mod tests {
         let pages = include_str!("../../ui/settings.slint");
         let mut texts = std::collections::BTreeSet::new();
         for c in changes() {
-            assert!(c.text.ends_with(['.', '!']) && c.text.len() > 10, "{}", c.text);
+            assert!(
+                c.text.ends_with(['.', '!']) && c.text.len() > 10,
+                "{}",
+                c.text
+            );
             assert!(c.text.chars().count() <= 110, "too long: {}", c.text);
             assert!(texts.insert(c.text), "twice: {}", c.text);
             let page = format!("{{ id: \"{}\"", c.section);

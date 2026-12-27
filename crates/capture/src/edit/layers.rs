@@ -335,6 +335,52 @@ mod tests {
         assert_eq!(seen(&l, &copy, &plain, 1_900, &[LEFT]), ["blue"]);
     }
 
+    /// Without the middle of the clip, alone and in one film with a second picture.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn the_camera_follows_the_cuts() {
+        let Some(l) = Library::new() else { return };
+        let edit = ClipEdit {
+            cuts: vec![medalcraft_core::edit::Cut {
+                start_ms: 1_000,
+                end_ms: 3_000,
+            }],
+            layers: vec![camera(-500, place())],
+            ..ClipEdit::whole(4_000)
+        };
+        let copy = export(&l, edit.clone(), "middle.mp4").await;
+        let to = l.dir.path().join("film.mp4");
+        let parts = Composition {
+            game: (l.clip.clone(), edit),
+            second: (
+                l.clip.clone(),
+                ClipEdit {
+                    layers: vec![camera(3_000, place())],
+                    ..ClipEdit::whole(4_000)
+                },
+            ),
+            offset_ms: 0,
+            layout: Layout::Stacked,
+            inset: Inset::default(),
+            max_megabytes: 0,
+        };
+        let progress: RenderProgress = Arc::new(|_| {});
+        FfmpegClipEditor::new(l.ffmpeg.clone())
+            .compose(parts, to.clone(), progress, CancellationToken::new())
+            .await
+            .unwrap();
+        let plain = ClipEdit::whole(2_000);
+        for file in [&copy, &to] {
+            let length = inspect(&l.ffmpeg, file).unwrap().duration_ms;
+            assert!((1_950..2_080).contains(&length), "{length}");
+            assert_eq!(seen(&l, file, &plain, 700, &[LEFT]), ["green"]);
+            assert_eq!(seen(&l, file, &plain, 1_300, &[LEFT]), ["blue"]);
+        }
+        // The camera of the second picture is there only behind the cut.
+        let below = [(LEFT.0, LEFT.1 + 360)];
+        assert_eq!(seen(&l, &to, &plain, 700, &below), ["blue"]);
+        assert_eq!(seen(&l, &to, &plain, 1_400, &below), ["green"]);
+    }
+
     #[test]
     fn the_camera_is_cut_mirrored_and_rounded() {
         let Some(l) = Library::new() else { return };
