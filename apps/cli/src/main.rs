@@ -247,6 +247,9 @@ async fn run(settings: Settings, config: &Path) -> Result<()> {
                 EngineEvent::SecondMissing(why) => {
                     eprintln!("⚠ the second screen is not recorded: {why:?}");
                 }
+                EngineEvent::CameraMissing(why) => {
+                    eprintln!("⚠ the camera is not recorded: {why:?}");
+                }
                 EngineEvent::SecondNotSaved(m) => {
                     eprintln!("✖ the second screen was not saved (the clip of the game was): {m}");
                 }

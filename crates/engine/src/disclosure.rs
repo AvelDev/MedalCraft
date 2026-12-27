@@ -1,11 +1,12 @@
 //! Which settings may leave the computer in a report. A new field stays out of it until
 //! somebody adds it here.
-use crate::{EngineStatus, SecondStatus};
+use crate::{CameraStatus, EngineStatus, SecondStatus};
 use medalcraft_core::{
     config::{
         HotkeyEntry, LANGUAGES, ProgramAudio, ScreenPart, SecondSettings, Settings, VoiceSettings,
     },
     hotkey::Hotkey,
+    layers::Place,
     library::ClipKind,
 };
 use std::{collections::BTreeMap, fmt::Debug, path::Path};
@@ -25,6 +26,28 @@ const LAST_PART: [&str; 5] = [
     "ui.last_part.region.y",
     "ui.last_part.region.width",
     "ui.last_part.region.height",
+];
+const CAMERA_PLACE: [&str; 9] = [
+    "layers.camera.place.x",
+    "layers.camera.place.y",
+    "layers.camera.place.size",
+    "layers.camera.place.aspect",
+    "layers.camera.place.round",
+    "layers.camera.place.mirror",
+    "layers.camera.place.zoom",
+    "layers.camera.place.pan_x",
+    "layers.camera.place.pan_y",
+];
+const PICTURE_PLACE: [&str; 9] = [
+    "layers.picture.place.x",
+    "layers.picture.place.y",
+    "layers.picture.place.size",
+    "layers.picture.place.aspect",
+    "layers.picture.place.round",
+    "layers.picture.place.mirror",
+    "layers.picture.place.zoom",
+    "layers.picture.place.pan_x",
+    "layers.picture.place.pan_y",
 ];
 
 /// Settings that say nothing about the user, with their values.
@@ -179,6 +202,43 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
             ("second.choice.region.height", v(choice.region.height)),
         ]);
     }
+    if !second.film.is_default() {
+        let film = &second.film;
+        all.extend([
+            ("second.film.layout", v(film.layout)),
+            ("second.film.inset.corner", v(film.inset.corner)),
+            ("second.film.inset.size", v(film.inset.size)),
+        ]);
+    }
+    // Never the name of a camera, a file or the text.
+    let layers = &s.layers;
+    if !layers.is_default() {
+        let (camera, picture, text) = (&layers.camera, &layers.picture, &layers.text);
+        all.extend([
+            ("layers.camera.enabled", v(camera.enabled)),
+            ("layers.camera.device", chosen(!camera.device.is_empty())),
+            ("layers.camera.fps", v(camera.fps)),
+            ("layers.camera.width", v(camera.width)),
+            ("layers.camera.height", v(camera.height)),
+            ("layers.camera.bitrate", v(camera.bitrate)),
+            ("layers.picture.enabled", v(picture.enabled)),
+            ("layers.picture.file", path(&picture.file)),
+            ("layers.text.enabled", v(text.enabled)),
+            ("layers.text.text.text", chosen(!text.text.text.is_empty())),
+            ("layers.text.text.x", v(text.text.x)),
+            ("layers.text.text.y", v(text.text.y)),
+            ("layers.text.text.size", v(text.text.size)),
+            ("layers.text.text.color", v(text.text.color)),
+            ("layers.text.text.style", v(text.text.style)),
+        ]);
+        let place = |p: &Place| {
+            let shape = [v(p.x), v(p.y), v(p.size), v(p.aspect), v(p.round)];
+            let cut = [v(p.mirror), v(p.zoom), v(p.pan_x), v(p.pan_y)];
+            shape.into_iter().chain(cut)
+        };
+        all.extend(CAMERA_PLACE.into_iter().zip(place(&camera.place)));
+        all.extend(PICTURE_PLACE.into_iter().zip(place(&picture.place)));
+    }
     all
 }
 
@@ -191,6 +251,12 @@ pub fn status(s: &EngineStatus) -> Vec<Shown> {
         SecondStatus::Recording => "recorded".into(),
         SecondStatus::Missing(why) => crate::journal::no_second(why),
     };
+    let camera = match &s.camera {
+        CameraStatus::Off => "off".into(),
+        CameraStatus::Starting => "starting".into(),
+        CameraStatus::Recording => "recorded".into(),
+        CameraStatus::Missing(why) => format!("missing: {why:?}"),
+    };
     let mib = |bytes: u64| format!("{} MiB", bytes >> 20);
     let yes = |yes: bool| if yes { "yes" } else { "no" }.to_owned();
     vec![
@@ -199,6 +265,7 @@ pub fn status(s: &EngineStatus) -> Vec<Shown> {
         ("evidence", format!("{:?}", s.game_why)),
         ("encoder", format!("{:?}", s.encoder)),
         ("second picture", second),
+        ("camera", camera),
         (
             "pairs",
             s.clips
@@ -287,13 +354,16 @@ mod tests {
     };
 
     /// Fields that never go into a report.
-    const PRIVATE: [&str; 7] = [
+    const PRIVATE: [&str; 10] = [
         "cloud.client_id",
         "cloud.folder_name",
         "cloud.max_parallel_uploads",
         "cloud.provider",
         "community.project",
         "community.server",
+        "layers.camera.name",
+        "layers.text.text.end_ms",
+        "layers.text.text.start_ms",
         "ui.tray_explained",
     ];
 
@@ -318,6 +388,11 @@ mod tests {
         s.voice.phrases = vec![medalcraft_core::voice::Phrase::new("Secret")];
         s.second.choice.monitor = secret();
         s.second.choice.program = secret();
+        s.second.film.inset.size = 40;
+        s.layers.camera.device = secret();
+        s.layers.camera.name = secret();
+        s.layers.picture.file = "C:/Secret/me.png".into();
+        s.layers.text.text.text = secret();
         s.capture.part.monitor = secret();
         s.ui.last_part.monitor = secret();
         s.second.set_game("Secret", Some(SecondChoice::default()));

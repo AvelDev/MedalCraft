@@ -198,6 +198,16 @@ pub fn buffers(settings: &Settings, memory: Option<u64>) -> (ReplayConfig, Repla
     )
 }
 
+/// Limits of the buffer of the camera.
+pub fn camera_buffer(settings: &Settings, memory: Option<u64>) -> ReplayConfig {
+    let seconds = settings.reach_seconds() + memory::SECOND_SPARE;
+    let bytes = memory::budget(settings, memory).camera;
+    ReplayConfig {
+        duration: Duration::from_secs(seconds.into()),
+        max_bytes: usize::try_from(bytes).unwrap_or(usize::MAX).max(1),
+    }
+}
+
 pub fn mux_options(settings: &Settings) -> MuxOptions {
     MuxOptions {
         mix_audio: settings.clips.mix_audio_on_export,
@@ -214,6 +224,7 @@ pub fn capture_changed(old: &Settings, new: &Settings) -> bool {
         || old.ffmpeg != new.ffmpeg
         // The game is recorded with another clock next to a second picture.
         || old.second.is_used() != new.second.is_used()
+        || old.layers.camera.enabled != new.layers.camera.enabled
 }
 
 #[cfg(test)]

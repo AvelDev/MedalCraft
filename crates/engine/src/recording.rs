@@ -1,7 +1,7 @@
 //! Long recordings: the engine hands every encoded packet to a writer thread. A recording
 //! outlives the capture session, so a restarted source continues it.
 use crate::{
-    Engine, EngineEvent, Saved, now_unix_ms, policy,
+    Engine, EngineEvent, Saved, camera, now_unix_ms, policy,
     saving::{Tail, new_pair_id, note},
 };
 use medalcraft_core::{
@@ -24,7 +24,7 @@ use std::{
 use tokio::sync::mpsc;
 
 /// Packets on the way to the disk; about half a minute.
-const QUEUE: usize = 4096;
+pub(crate) const QUEUE: usize = 4096;
 /// A recording ends when the picture has been gone for this long.
 const PATIENCE: Duration = Duration::from_secs(if cfg!(test) { 3 } else { 60 });
 /// Free space below which a recording ends: the system and other programs need some too.
@@ -53,23 +53,25 @@ pub struct RecordingStatus {
 }
 
 /// A file of a recording: one, or more when the format of the picture changes on the way.
-struct Part {
+pub(crate) struct Part {
     path: std::path::PathBuf,
     created_unix_ms: u64,
     /// Its beginning in the time of the session, like that of the marks.
-    at: Duration,
+    pub at: Duration,
     pair: Option<Pair>,
     /// A file of the second picture belongs to this one already.
     taken: bool,
 }
 
 #[derive(Default)]
-struct Moments {
+pub(crate) struct Moments {
     /// Files of the game.
-    parts: Vec<Part>,
+    pub parts: Vec<Part>,
     /// Those of the second picture, which has the same marks.
     seconds: Vec<Part>,
     marks: Vec<Duration>,
+    /// The camera, for the files of the game.
+    pub films: Vec<camera::FilmPart>,
 }
 
 impl Moments {
@@ -124,7 +126,9 @@ pub(crate) struct Recording {
     programs: TrackNames,
     /// How they were in the last note for a crash.
     noted: BTreeMap<u8, Program>,
-    moments: Arc<Mutex<Moments>>,
+    pub moments: Arc<Mutex<Moments>>,
+    /// Films of the camera in the note for a crash.
+    noted_films: usize,
     /// The recording ends with this game.
     game: Option<medalcraft_core::media::ProcessIdentity>,
     /// Capturing was off before; holds the manual switch to bring back.
@@ -173,6 +177,7 @@ fn metadata(
         pair,
         shrink: false,
         slots: BTreeMap::new(),
+        edit: None,
     }
 }
 
@@ -262,6 +267,7 @@ impl Engine {
             programs: game.programs.clone(),
             noted: BTreeMap::new(),
             moments: Arc::clone(&game.moments),
+            noted_films: 0,
             game: None,
             borrowed: None,
             lost: None,
@@ -335,6 +341,7 @@ impl Engine {
             programs: self.audio.programs(),
             noted: BTreeMap::new(),
             moments: Arc::default(),
+            noted_films: 0,
             game: game.map(|g| g.identity),
             borrowed,
             lost: None,
@@ -424,25 +431,29 @@ impl Engine {
             Arc::clone(&recording.label),
             recording.id,
         );
+        let layers = self.settings.layers.clone();
         let writer = tokio::task::spawn_blocking(move || recorder.record(request, packets));
         tokio::spawn(async move {
             let mut files = 0;
             while let Some(clip) = parts.recv().await {
-                let (created, pair, marks) = {
+                let (created, pair, marks, part) = {
                     let mut m = moments.lock().unwrap_or_else(PoisonError::into_inner);
                     let parts = m.parts(second);
                     match parts.iter().position(|p| p.path == clip.path) {
                         Some(i) => {
                             let part = &parts[i];
                             let (created, pair) = (part.created_unix_ms, part.pair.clone());
-                            (created, pair, m.of(second, i))
+                            (created, pair, m.of(second, i), Some(i))
                         }
-                        None => (now_unix_ms(), None, Vec::new()),
+                        None => (now_unix_ms(), None, Vec::new(), None),
                     }
                 };
                 files += 1;
                 let mut metadata = metadata(&label, created, pair);
                 metadata.marks = marks;
+                if let Some(part) = part.filter(|_| !second) {
+                    metadata.edit = camera::edit_of_part(&moments, part, &*library, &layers).await;
+                }
                 let result = library.adopt(clip, metadata).await;
                 let _ = tx.send(Saved::Recording(result)).await;
             }
@@ -470,6 +481,7 @@ impl Engine {
         self.status.saving += 1;
         self.finishing.insert(recording.id);
         self.emit(EngineEvent::RecordingStopped(reason));
+        self.end_film();
         let borrowed = recording.borrowed;
         let second = self.second_recording.take();
         if let Some(second) = &second {
@@ -580,6 +592,7 @@ impl Engine {
         let Some(r) = &self.recording else { return };
         let (moments, label) = (Arc::clone(&r.moments), Arc::clone(&r.label));
         let (library, programs) = (Arc::clone(&self.library), r.programs.clone());
+        let layers = self.settings.layers.clone();
         tokio::task::spawn_blocking(move || {
             // Held to the end: a later mark must not be overwritten by an earlier note.
             let m = moments.lock().unwrap_or_else(PoisonError::into_inner);
@@ -590,6 +603,9 @@ impl Engine {
                 let mut metadata = metadata(&label, part.created_unix_ms, part.pair.clone());
                 metadata.marks = m.of(second, parts.len() - 1);
                 metadata.slots = programs.slots();
+                if !second {
+                    metadata.edit = camera::noted_edit(&m, parts.len() - 1, &*library, &layers);
+                }
                 if let Err(e) = library.note_recording(&part.path, &metadata) {
                     tracing::warn!(error = %e, "nothing kept for a crash");
                 }
@@ -602,13 +618,13 @@ impl Engine {
         let Some(r) = &mut self.recording else { return };
         r.ticks += 1;
         // The first file is there only after the first pictures.
-        let begun = {
+        let (begun, films) = {
             let moments = r.moments.lock().unwrap_or_else(PoisonError::into_inner);
-            !moments.parts.is_empty()
+            (!moments.parts.is_empty(), moments.films.len())
         };
         let slots = r.programs.slots();
-        if begun && slots != r.noted {
-            r.noted = slots;
+        if begun && (slots != r.noted || films > r.noted_films) {
+            (r.noted, r.noted_films) = (slots, films);
             self.keep_note();
         }
         let Some(r) = &mut self.recording else { return };
@@ -675,7 +691,7 @@ impl Engine {
         tokio::spawn(async move {
             // FFmpeg may still be finishing a file after its parent died.
             tokio::time::sleep(Duration::from_secs(if cfg!(test) { 0 } else { 5 })).await;
-            for (path, metadata) in left {
+            for (path, mut metadata) in left {
                 let size = |p: &std::path::Path| std::fs::metadata(p).map_or(0, |m| m.len());
                 let before = size(&path);
                 tokio::time::sleep(Duration::from_millis(500)).await;
@@ -686,11 +702,22 @@ impl Engine {
                 }
                 let (worker, file) = (Arc::clone(&recorder), path.clone());
                 let programs = TrackNames::from_slots(&metadata.slots);
-                let repaired = tokio::task::spawn_blocking(move || worker.repair(&file, &programs))
+                let mut edit = metadata.edit.take();
+                let work = move || {
+                    let clip = worker.repair(&file, &programs)?;
+                    if let Some(edit) = &mut edit {
+                        camera::repair_films(&*worker, &file, edit);
+                    }
+                    Ok((clip, edit))
+                };
+                let repaired = tokio::task::spawn_blocking(work)
                     .await
                     .unwrap_or_else(|e| Err(Error::backend(e.to_string())));
                 let result = match repaired {
-                    Ok(clip) => library.adopt(clip, metadata).await,
+                    Ok((clip, edit)) => {
+                        metadata.edit = edit;
+                        library.adopt(clip, metadata).await
+                    }
                     Err(e) => {
                         // Only when there is really nothing in it. FFmpeg may be missing now.
                         if matches!(e, Error::Format(_)) {
@@ -733,6 +760,7 @@ mod tests {
             parts: vec![part("a", 100), part("b", 160)],
             seconds: vec![part("c", 130)],
             marks: [110, 159, 160, 200].map(Duration::from_secs).to_vec(),
+            films: Vec::new(),
         };
         assert_eq!(moments.of(false, 0), [10_000, 59_000]);
         assert_eq!(moments.of(false, 1), [0, 40_000]);

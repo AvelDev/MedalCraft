@@ -8,6 +8,7 @@ use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
     edit::ClipEdit,
+    layers::{self, Layer},
     library::{
         ClipKind, ClipLibrary, ClipMetadata, ClipPatch, ClipRecord, DiskSpace, FileStamp, Pair,
         Remade, join_pairs,
@@ -34,6 +35,8 @@ const PICTURE_EXTENSION: &str = "png";
 /// Ends the name of the file with the second picture of a clip.
 const SECOND_SUFFIX: &str = " - second screen";
 const RECORDINGS: &str = "recordings";
+/// How long a file of a layer waits for its clip: a long recording is described at its end.
+const LONELY_LAYER: Duration = Duration::from_secs(48 * 3600);
 /// Smaller versions of clips that have not taken their place yet.
 const SMALLER: &str = "smaller";
 const IMPORT_FOLDER: &str = "Imported";
@@ -374,6 +377,7 @@ impl FsClipLibrary {
             promised: Mutex::default(),
             space: Box::new(disk_space),
         };
+        std::fs::create_dir_all(layers::folder(&library.root))?;
         library.clean_up();
         library.convert_trash();
         Ok(library)
@@ -857,16 +861,59 @@ impl FsClipLibrary {
         clip.files().find(|c| c.id != key).map(|c| c.id.clone())
     }
 
+    /// Names of the files of the layers of a clip.
+    fn layers_of(&self, id: &str) -> Vec<String> {
+        let sidecar = self.read_sidecar(id).ok().flatten().unwrap_or_default();
+        let edits = sidecar.edit.iter().chain(&sidecar.draft);
+        let layers = edits.flat_map(|e| &e.layers).flat_map(Layer::files);
+        layers.map(str::to_owned).collect()
+    }
+
+    /// Deletes these files of layers, and those that nobody has needed for long, as far as no
+    /// clip has them any more: a copy in the trash may need them, and one picture is in many.
+    fn drop_layers(&self, names: &[String]) {
+        if names.is_empty() {
+            return;
+        }
+        let _guard = self.lock();
+        let folder = layers::folder(&self.root);
+        let old = std::fs::read_dir(&folder).into_iter().flatten().flatten();
+        let old = old
+            .filter(|e| untouched_for(&e.path(), LONELY_LAYER))
+            .filter_map(|e| e.file_name().into_string().ok());
+        let mut unused: HashSet<String> = old.chain(names.iter().cloned()).collect();
+        unused.retain(|n| layers::is_plain_name(n));
+        let notes = [self.root.join(META_DIR).join("meta"), self.recordings()];
+        for note in notes
+            .iter()
+            .flat_map(|dir| std::fs::read_dir(dir).into_iter().flatten().flatten())
+            .map(|e| e.path())
+            .filter(|p| p.extension().is_some_and(|e| e == "json"))
+        {
+            match std::fs::read_to_string(&note) {
+                Ok(text) => unused.retain(|n| !text.contains(n.as_str())),
+                Err(e) if e.kind() == ErrorKind::NotFound => {}
+                // It could be the one that needs them.
+                Err(_) => return,
+            }
+        }
+        for name in unused {
+            let _ = std::fs::remove_file(folder.join(name));
+        }
+    }
+
     fn delete_file(&self, id: &str) -> Result<()> {
         let path = self.path_for(id)?;
         if !path.is_file() {
             return Err(Error::NotFound(format!("clip \"{id}\"")));
         }
+        let layers = self.layers_of(id);
         std::fs::remove_file(&path)?;
         let _ = std::fs::remove_file(self.meta_path(id));
         let _ = std::fs::remove_file(self.thumb_path(id));
         let _ = std::fs::remove_dir_all(self.render_dir(id));
         self.remove_empty_folder(&path);
+        self.drop_layers(&layers);
         Ok(())
     }
 
@@ -931,11 +978,21 @@ impl FsClipLibrary {
                 }
             }
             ClipPatch::Edit(edit) => {
+                // What was recorded with the clip is not a change of it.
+                let edit = edit.or_else(|| {
+                    let layers = s.edit.take().map(|e| e.layers).unwrap_or_default();
+                    (!layers.is_empty()).then(|| ClipEdit {
+                        layers,
+                        ..ClipEdit::whole(s.duration_ms)
+                    })
+                });
                 if s.edit != edit {
                     s.remote_id = None;
                     s.link = None;
                 }
-                s.shrink &= edit.is_none();
+                s.shrink &= edit
+                    .as_ref()
+                    .is_none_or(|e| e.has_only_layers(s.duration_ms));
                 s.edit = edit;
                 s.draft = None;
             }
@@ -1035,6 +1092,35 @@ impl ClipLibrary for FsClipLibrary {
         )
     }
 
+    fn film_path(&self) -> Result<PathBuf> {
+        let folder = layers::folder(&self.root);
+        std::fs::create_dir_all(&folder)?;
+        let mut promised = self.promised();
+        (now_ms()..)
+            .map(|ms| folder.join(format!("camera-{ms}.mp4")))
+            .find(|p| !p.exists() && promised.insert(p.clone()))
+            .ok_or_else(|| Error::Storage("could not allocate a film".into()))
+    }
+
+    fn keep_picture(&self, picture: &Path) -> Result<String> {
+        let data = std::fs::read(picture)?;
+        let extension = match data.as_slice() {
+            [0x89, b'P', b'N', b'G', ..] => "png",
+            [0xff, 0xd8, 0xff, ..] => "jpg",
+            _ => return Err(Error::unsupported("a picture that is not a PNG or a JPG")),
+        };
+        // The same picture is kept once, and a changed one under another name.
+        let hash = data.iter().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
+            (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3)
+        });
+        let name = format!("picture-{hash:016x}.{extension}");
+        let path = layers::folder(&self.root).join(&name);
+        if !path.is_file() {
+            write_whole(&path, &data)?;
+        }
+        Ok(name)
+    }
+
     fn recording_path(&self, metadata: &ClipMetadata) -> Result<PathBuf> {
         let path = free_name(
             &self.recordings(),
@@ -1123,6 +1209,7 @@ impl ClipLibrary for FsClipLibrary {
             programs: clip.programs.clone(),
             pair: metadata.pair,
             shrink: metadata.shrink,
+            edit: metadata.edit.map(|e| e.clamped(duration_ms)),
             // The last pictures of a recording may be missing.
             marks: metadata
                 .marks
@@ -1358,16 +1445,19 @@ impl ClipLibrary for FsClipLibrary {
             }
             None => self.trashed_files()?.into_iter().map(|r| r.id).collect(),
         };
-        let mut failed = None;
+        let (mut failed, mut layers) = (None, Vec::new());
         for key in keys {
+            let own = self.layers_of(&key);
             if let Err(e) = std::fs::remove_file(self.trash_path(&key)) {
                 // One file in use does not keep the others.
                 failed.get_or_insert(e);
                 continue;
             }
+            layers.extend(own);
             let _ = std::fs::remove_file(self.meta_path(&key));
             let _ = std::fs::remove_file(self.thumb_path(&key));
         }
+        self.drop_layers(&layers);
         failed.map_or(Ok(()), |e| Err(e.into()))
     }
 
@@ -1492,6 +1582,65 @@ mod tests {
             ..Clip::default()
         };
         lib.add(&clip, metadata).await.unwrap()
+    }
+
+    /// Camera films and own pictures live as long as some clip has them, also in the trash.
+    #[tokio::test]
+    async fn the_files_of_the_layers_go_with_their_last_clip() {
+        use medalcraft_core::layers::{Film, LayerSettings};
+        let dir = tempfile::tempdir().unwrap();
+        let lib = FsClipLibrary::new(dir.path(), None).unwrap();
+        let source = dir.path().join("logo of mine.png");
+        std::fs::write(&source, b"\x89PNG picture").unwrap();
+        let add = async |name: &str| {
+            let film = lib.film_path().unwrap();
+            std::fs::write(&film, "film").unwrap();
+            let file = film.file_name().unwrap().to_string_lossy().into_owned();
+            let films = vec![Film { file, offset_ms: 5 }];
+            let picture = lib.keep_picture(&source).unwrap();
+            let metadata = ClipMetadata {
+                game: Some(name.into()),
+                shrink: true,
+                edit: LayerSettings::default().edit(films, Some(picture.clone())),
+                ..ClipMetadata::default()
+            };
+            let path = lib.allocate(&metadata).unwrap();
+            std::fs::write(&path, "clip").unwrap();
+            let clip = Clip {
+                path,
+                duration: Duration::from_secs(5),
+                ..Clip::default()
+            };
+            (lib.add(&clip, metadata).await.unwrap(), film, picture)
+        };
+        let ((a, film_a, picture), (b, film_b, same)) = (add("A").await, add("B").await);
+        assert_eq!(picture, same, "kept once");
+        assert_ne!(film_a, film_b);
+        let picture = layers::folder(dir.path()).join(picture);
+        let edit = a.edit.clone().unwrap();
+        assert_eq!((edit.end_ms, edit.layers.len()), (5_000, 2));
+        assert!(edit.has_only_layers(5_000) && a.shrink);
+
+        // The changes of the user go, what was recorded stays.
+        let changed = ClipEdit {
+            start_ms: 1_000,
+            ..edit.clone()
+        };
+        lib.patch(&a.id, ClipPatch::Edit(Some(changed))).await.unwrap();
+        lib.patch(&a.id, ClipPatch::Edit(None)).await.unwrap();
+        let list = lib.list().await.unwrap();
+        let again = list.iter().find(|c| c.id == a.id).unwrap();
+        assert_eq!(again.edit.as_ref(), Some(&edit));
+
+        lib.trash(&a.id).await.unwrap();
+        assert!(film_a.exists());
+        lib.purge(None).await.unwrap();
+        assert!(!film_a.exists() && film_b.exists() && picture.exists());
+        lib.delete(&b.id).await.unwrap();
+        assert!(!film_b.exists() && !picture.exists());
+        assert!(lib.keep_picture(&dir.path().join("none.png")).is_err());
+        std::fs::write(&source, "text").unwrap();
+        assert!(lib.keep_picture(&source).is_err());
     }
 
     /// Two files recorded together, the way the engine adds them.

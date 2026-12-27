@@ -1,13 +1,15 @@
 //! One film of the two pictures of a clip.
 use super::{
-    FfmpegClipEditor, MediaInfo, audio_filters, crop_size, even, fit,
+    FfmpegClipEditor, MediaInfo, audio_filters, crop_rect, crop_size, even, filters_of, fit,
     fit::{Picture, Plan, TOO_LONG, Work},
-    held_filter, held_input, inspect, os, seconds, speed_filter, video_filters,
+    held_filter, held_input, inspect,
+    layers::LABEL,
+    os, seconds, speed_filter,
 };
 use crate::ffmpeg::Ffmpeg;
 use medalcraft_core::{
     Error, Result,
-    edit::{ClipEdit, Composition, Layout, RenderProgress},
+    edit::{ClipEdit, Composition, Inset, Layout, RenderProgress},
 };
 use std::{ffi::OsString, path::Path};
 use tokio_util::sync::CancellationToken;
@@ -22,13 +24,19 @@ struct Places {
     canvas: (u32, u32),
 }
 
+/// 9:16, as phones show films.
+const TALL: (u32, u32) = (1080, 1920);
+
 /// Sizes of both pictures in the film.
-fn places(layout: Layout, game: (u32, u32), second: (u32, u32)) -> Places {
+fn places(layout: Layout, inset: Inset, game: (u32, u32), second: (u32, u32)) -> Places {
     let scaled = |v: u32, by: u32, of: u32| u64::from(v) * u64::from(by) / u64::from(of.max(1));
     match layout {
         Layout::Corner => {
             let game = fit(game, LARGEST);
-            let second = fit(second, (game.0 * 3 / 10, game.1 * 2 / 5));
+            // A tall one takes no more of the height than a wide one of the width, and a third more.
+            let size = u32::from(inset.size);
+            let most = (game.0 * size / 100, game.1 * (size * 4 / 3).min(90) / 100);
+            let second = scale(second, most);
             Places {
                 game,
                 second,
@@ -46,6 +54,15 @@ fn places(layout: Layout, game: (u32, u32), second: (u32, u32)) -> Places {
                 canvas: whole,
             }
         }
+        Layout::Tall => {
+            // The second one is as wide as the film, and the game never gets less than a half.
+            let low = scale(second, (TALL.0, TALL.1 / 2));
+            Places {
+                game: (TALL.0, TALL.1 - low.1),
+                second: low,
+                canvas: TALL,
+            }
+        }
         Layout::Stacked => {
             let height = u64::from(game.1) + scaled(second.1, game.0, second.0);
             let whole = fit((game.0, height as u32), LARGEST);
@@ -57,6 +74,21 @@ fn places(layout: Layout, game: (u32, u32), second: (u32, u32)) -> Places {
             }
         }
     }
+}
+
+/// The largest size with this shape in the box, also larger than the source.
+fn scale((w, h): (u32, u32), (max_w, max_h): (u32, u32)) -> (u32, u32) {
+    let k = (f64::from(max_w) / f64::from(w)).min(f64::from(max_h) / f64::from(h));
+    let side = |v: u32, most: u32| even((f64::from(v) * k).round() as u32).min(even(most));
+    (side(w, max_w), side(h, max_h))
+}
+
+/// The part of a picture that fills a place of another shape.
+fn cut_to((w, h): (u32, u32), info: &MediaInfo, pan: u8) -> (u32, u32, u32, u32) {
+    let (cw, ch) = scale((w, h), (info.width, info.height));
+    let spare = |all: u32, part: u32| all.saturating_sub(part);
+    let x = spare(info.width, cw) * u32::from(pan) / 100;
+    (cw, ch, x, spare(info.height, ch) / 2)
 }
 
 struct Input<'a> {
@@ -82,7 +114,7 @@ fn arguments(
     game: &Input,
     second: &Input,
     offset_ms: u64,
-    (layout, sizes): (Layout, &Places),
+    (layout, inset, sizes): (Layout, Inset, &Places),
     coding: &Coding,
     to: &Path,
 ) -> Vec<OsString> {
@@ -93,10 +125,17 @@ fn arguments(
     // begins itself. Until then its first picture is shown, and at the end the last one.
     let begins = start.saturating_sub(offset_ms);
     let late = offset_ms.saturating_sub(start) * 100 / u64::from(game.edit.speed.max(1));
-    let picture = |input: &Input, size, from| {
+    let picture = |input: &Input, size, from, second: bool| {
         // The times of its texts are in its own file.
-        let filters =
-            held_filter(&input.info, length) + &video_filters(&input.edit, &input.info, size, from);
+        let crop = match layout {
+            Layout::Tall if !second => cut_to(size, &input.info, input.edit.pan),
+            _ => crop_rect(&input.edit, &input.info),
+        };
+        let mut filters = held_filter(&input.info, length)
+            + &filters_of(&input.edit, &input.info, crop, size, from);
+        if second {
+            filters = filters.replace(LABEL, &format!("{LABEL}s"));
+        }
         let speed = ClipEdit {
             speed: game.edit.speed,
             ..ClipEdit::default()
@@ -106,10 +145,16 @@ fn arguments(
     let join = match layout {
         Layout::Corner => {
             let margin = sizes.canvas.0 / 60;
-            format!("overlay=x=W-w-{margin}:y=H-h-{margin}:shortest=1,format=yuv420p")
+            let place = |far: bool, side: &str| match far {
+                true => format!("{}-{}-{margin}", side.to_uppercase(), side),
+                false => margin.to_string(),
+            };
+            let x = place(inset.corner.is_right(), "w");
+            let y = place(inset.corner.is_bottom(), "h");
+            format!("overlay=x={x}:y={y}:shortest=1,format=yuv420p")
         }
         Layout::SideBySide => "hstack=inputs=2:shortest=1,format=yuv420p".into(),
-        Layout::Stacked => "vstack=inputs=2:shortest=1,format=yuv420p".into(),
+        Layout::Stacked | Layout::Tall => "vstack=inputs=2:shortest=1,format=yuv420p".into(),
     };
     let join = match coding {
         Coding::Free(_) => join,
@@ -121,10 +166,15 @@ fn arguments(
     let measured = matches!(coding, Coding::Limited(_, p) if p.is_measured());
     let sound = audio_filters(&game.edit, &game.info.sounds);
     let mut graph = vec![
-        format!("[0:v:0]{}[g]", picture(game, sizes.game, start)),
+        format!("[0:v:0]{}[g]", picture(game, sizes.game, start, false)),
         format!(
-            "[1:v:0]{},tpad=start_duration={late}ms:start_mode=clone:stop=-1:stop_mode=clone[s]",
-            picture(second, sizes.second, begins)
+            "[1:v:0]{}{},tpad=start_duration={late}ms:start_mode=clone:stop=-1:stop_mode=clone[s]",
+            picture(second, sizes.second, begins, true),
+            match layout {
+                // A narrow one stands in the middle.
+                Layout::Tall => format!(",pad={}:{}:(ow-iw)/2:0", sizes.canvas.0, sizes.second.1),
+                _ => String::new(),
+            }
         ),
         format!("[g][s]{join}[v]"),
     ];
@@ -190,10 +240,11 @@ pub fn render(
     let second = input(parts.second.0.as_path(), second);
     let sizes = places(
         parts.layout,
+        parts.inset,
         crop_size(&game.edit, &game.info),
         crop_size(&second.edit, &second.info),
     );
-    let look = (parts.layout, &sizes);
+    let look = (parts.layout, parts.inset, &sizes);
     let arguments = |coding: Coding| arguments(&game, &second, parts.offset_ms, look, &coding, to);
     let length = game.edit.output_ms();
     if parts.max_megabytes == 0 {
@@ -223,13 +274,14 @@ pub fn render(
 mod tests {
     use super::*;
     use crate::edit::{ClipEditor, frame};
+    use medalcraft_core::layers::Corner;
     use std::sync::Arc;
 
     #[test]
     fn both_pictures_fit_into_the_film() {
         let (game, second) = ((1920, 804), (1920, 1080));
         assert_eq!(
-            places(Layout::Corner, game, second),
+            places(Layout::Corner, Inset::default(), game, second),
             Places {
                 game: (1920, 804),
                 second: (570, 320),
@@ -243,20 +295,39 @@ mod tests {
                 ((1080, 1920), (640, 200)),
                 ((640, 360), (3840, 2160)),
             ] {
-                let p = places(layout, g, s);
+                let p = places(layout, Inset::default(), g, s);
                 let sides = [p.game, p.second, p.canvas].map(|(w, h)| [w, h]).concat();
                 assert!(sides.iter().all(|v| v % 2 == 0 && *v >= 2), "{p:?}");
                 assert!(p.canvas.0 <= 3840 && p.canvas.1 <= 2160, "{p:?}");
+                assert!(p.second.0 <= p.canvas.0 && p.second.1 <= p.canvas.1, "{p:?}");
                 match layout {
                     Layout::Corner => assert_eq!(p.canvas, p.game),
                     Layout::SideBySide => assert_eq!(p.game.0 + p.second.0, p.canvas.0),
                     Layout::Stacked => assert_eq!(p.game.1 + p.second.1, p.canvas.1),
+                    Layout::Tall => {
+                        assert_eq!(p.canvas, (1080, 1920));
+                        assert_eq!(p.game, (1080, 1920 - p.second.1));
+                        assert!(p.game.1 >= 960, "{p:?}");
+                    }
                 }
                 // Nobody looks stretched.
                 let shape = |(w, h): (u32, u32)| f64::from(w) / f64::from(h);
                 assert!((shape(p.second) / shape(s) - 1.0).abs() < 0.03, "{p:?}");
             }
         }
+    }
+
+    #[test]
+    fn the_friends_go_to_the_chosen_corner_in_the_chosen_size() {
+        let at = |corner, size| {
+            let inset = Inset { corner, size };
+            let (game, second) = ((1920, 1080), (1280, 720));
+            (places(Layout::Corner, inset, game, second).second, inset)
+        };
+        assert_eq!(at(Corner::TopLeft, 20).0, (384, 216));
+        assert_eq!(at(Corner::TopLeft, 50).0, (960, 540));
+        // Also larger than it was recorded, when somebody wants that.
+        assert_eq!(scale((320, 180), (960, 700)), (960, 540));
     }
 
     /// Two pictures of noise are the hardest film there is.
@@ -290,6 +361,7 @@ mod tests {
                 second: (second.clone(), ClipEdit::default()),
                 offset_ms: 300,
                 layout,
+                inset: Inset::default(),
                 max_megabytes,
             };
             let progress: RenderProgress = Arc::new(|_| {});
@@ -343,6 +415,7 @@ mod tests {
                 second: (second.clone(), ClipEdit::default()),
                 offset_ms: 500,
                 layout,
+                inset: Inset::default(),
                 max_megabytes: 0,
             };
             let progress: RenderProgress = Arc::new(|_| {});

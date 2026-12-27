@@ -5,6 +5,7 @@ pub mod report;
 pub mod voice;
 
 use medalcraft_capture::{
+    camera::FfmpegCameras,
     audio::{FfmpegAudioEncoder, TestToneAudioCapturer},
     denoise,
     edit::FfmpegClipEditor,
@@ -24,9 +25,9 @@ use medalcraft_core::{
     audio::AudioCapturer,
     community::Community,
     config::{GameAudio, Settings, TargetMode},
-    video::{EncoderBackend, HardwareEncoder, Picture, Pictures, ScreenAccess, VideoCapturer},
+    video::{Cameras, EncoderBackend, HardwareEncoder, Picture, Pictures, ScreenAccess, VideoCapturer},
 };
-use medalcraft_engine::{EngineServices, SecondServices, config::clip_directory};
+use medalcraft_engine::{CameraServices, EngineServices, SecondServices, config::clip_directory};
 use medalcraft_platform::{
     catalog::GameCatalog, detection::ProcessGameDetector, displays, hotkeys::default_hotkeys,
     icons::LocalIcons, screens::SystemScreens,
@@ -177,6 +178,10 @@ pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
             buffer: Box::new(GopReplayBuffer::default()),
             screens: Arc::new(SystemScreens),
         }),
+        camera: Some(CameraServices {
+            video: Box::new(FfmpegVideoCapturer::new(ffmpeg.clone())),
+            buffer: Box::new(GopReplayBuffer::default()),
+        }),
         audio: audio_capturer(settings, &ffmpeg),
         audio_encoder: Box::new(move |s: &Settings| {
             let encoder = FfmpegAudioEncoder::new(encoder_ffmpeg.clone(), s.audio.bitrate);
@@ -207,6 +212,11 @@ pub fn build(settings: &Settings, config: &Path) -> Result<EngineServices> {
         #[cfg(not(feature = "cloud"))]
         uploads: None,
     })
+}
+
+/// Cameras for the settings. None is opened before somebody asks for its picture.
+pub fn cameras(settings: &Settings) -> Result<Arc<dyn Cameras>> {
+    Ok(Arc::new(FfmpegCameras::new(locate_ffmpeg(settings)?)))
 }
 
 /// Human-readable environment report for `probe` and the settings screen.

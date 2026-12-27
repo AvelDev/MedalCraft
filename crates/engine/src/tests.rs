@@ -673,6 +673,7 @@ struct Harness {
     games: mpsc::Sender<GameEvent>,
     video: VideoControl,
     second: VideoControl,
+    camera: VideoControl,
     screens: FakeScreens,
     audio: AudioControl,
     hotkeys: HotkeyControl,
@@ -794,7 +795,17 @@ fn harness_with_sound(
                 total: 500 << 30,
             })
         }));
+    let camera = VideoControl::default();
     let services = EngineServices {
+        camera: Some(crate::CameraServices {
+            video: Box::new(FakeVideo {
+                control: camera.clone(),
+                replay: GopReplayBuffer::default(),
+                probe: Probe::default(),
+                task: None,
+            }),
+            buffer: Box::new(GopReplayBuffer::default()),
+        }),
         second: Some(SecondServices {
             video: Box::new(FakeVideo {
                 control: second.clone(),
@@ -838,6 +849,7 @@ fn harness_with_sound(
         games: games_tx,
         video,
         second,
+        camera,
         screens,
         audio,
         hotkeys,
@@ -2300,6 +2312,14 @@ async fn a_recording_starts_the_capture_and_shutdown_finishes_it() {
 async fn recordings_of_a_killed_application_are_recovered() {
     let dir = tempfile::tempdir().unwrap();
     let library = FsClipLibrary::new(dir.path(), None).unwrap();
+    let film = |data: &str| {
+        let path = library.film_path().unwrap();
+        std::fs::write(&path, data).unwrap();
+        let file = path.file_name().unwrap().to_string_lossy().into_owned();
+        medalcraft_core::layers::Film { file, offset_ms: 9 }
+    };
+    let films = vec![film("camera"), film("broken")];
+    let edit = medalcraft_core::layers::LayerSettings::default().edit(films, None);
     let left = |name: &str, data: &str| {
         let metadata = ClipMetadata {
             game: Some(name.into()),
@@ -2309,6 +2329,7 @@ async fn recordings_of_a_killed_application_are_recovered() {
             pair: None,
             shrink: false,
             slots: Default::default(),
+            edit: edit.clone(),
         };
         let path = library.recording_path(&metadata).unwrap();
         std::fs::write(&path, data).unwrap();
@@ -2327,6 +2348,7 @@ async fn recordings_of_a_killed_application_are_recovered() {
     };
     assert_eq!(record.game.as_deref(), Some("Hades II"));
     assert_eq!(record.created_unix_ms, 1_700_000_000_000);
+    assert_eq!(films_of(&record).len(), 1, "only the whole film");
     assert_eq!(
         (record.kind, record.duration_ms),
         (ClipKind::Recording, 9000)
@@ -2888,6 +2910,141 @@ async fn with_both(h: &Harness) {
 fn end_of(clip: &ClipRecord) -> u64 {
     let text = std::fs::read_to_string(&clip.path).unwrap();
     text.split_once(' ').unwrap().0.parse().unwrap()
+}
+
+/// The camera next to the test pattern of the game.
+fn with_camera() -> Settings {
+    let mut settings = always();
+    settings.clips.clip_seconds = 1;
+    settings.capture.target = TargetMode::TestPattern;
+    settings.layers.camera.enabled = true;
+    settings.layers.camera.device = "a private name".into();
+    settings
+}
+
+fn films_of(clip: &ClipRecord) -> Vec<(PathBuf, i64)> {
+    use medalcraft_core::layers::{Shown, folder_of};
+    let folder = folder_of(&clip.path).unwrap();
+    let layers = clip.edit.iter().flat_map(|e| &e.layers);
+    let films = layers.filter_map(|l| match &l.what {
+        Shown::Camera(films) => Some(films),
+        Shown::Picture(_) => None,
+    });
+    let place = |f: &medalcraft_core::layers::Film| (folder.join(&f.file), f.offset_ms);
+    films.flatten().map(place).collect()
+}
+
+async fn films_wait(h: &Harness) {
+    wait_for(&h.handle, "the camera", |s| {
+        s.camera == CameraStatus::Recording && s.buffered > Duration::from_millis(700)
+    })
+    .await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_camera_is_a_layer_of_the_clip() {
+    let h = harness(with_camera());
+    let mut events = h.handle.events();
+    films_wait(&h).await;
+    // Never the real one next to a test picture.
+    let pattern = CaptureTarget::Camera(medalcraft_core::video::Camera::PATTERN.into());
+    assert_eq!(*h.camera.targets.lock().unwrap(), [pattern]);
+    press(&h, HotkeyAction::SaveClip).await;
+    let clip = saved(&mut events).await;
+    let films = films_of(&clip);
+    assert!(clip.second.is_none() && clip.pair.is_none());
+    assert_eq!(films.len(), 1);
+    assert!(films[0].0.is_file() && films[0].1.abs() < 700, "{films:?}");
+
+    // It is unplugged: the game goes on and the user hears about it once.
+    let starts = h.video.starts.load(Ordering::SeqCst);
+    h.camera.fail_displays.store(true, Ordering::SeqCst);
+    h.camera.running.store(false, Ordering::SeqCst);
+    next_event(&mut events, |e| {
+        matches!(e, EngineEvent::CameraMissing(_))
+    })
+    .await;
+    let tries = h.camera.targets.lock().unwrap().len();
+    eventually("more tries", || {
+        h.camera.targets.lock().unwrap().len() > tries + 1
+    })
+    .await;
+    assert!(h.handle.status().is_capturing());
+    tokio::time::sleep(Duration::from_millis(1_200)).await;
+    press(&h, HotkeyAction::SaveClip).await;
+    let without = saved(&mut events).await;
+    assert!(without.edit.is_none(), "{:?}", without.edit);
+    h.camera.fail_displays.store(false, Ordering::SeqCst);
+    films_wait(&h).await;
+    assert_eq!(h.video.starts.load(Ordering::SeqCst), starts);
+
+    // Closed as soon as it is not wanted.
+    h.handle
+        .send(Command::ReloadSettings(Box::new(always())))
+        .await
+        .unwrap();
+    eventually("a closed camera", || {
+        !h.camera.running.load(Ordering::SeqCst)
+    })
+    .await;
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_long_recording_has_films_of_the_camera() {
+    let h = harness(with_camera());
+    let mut events = h.handle.events();
+    films_wait(&h).await;
+    h.handle.send(Command::StartRecording).await.unwrap();
+    wait_for(&h.handle, "a recording", |s| {
+        s.recording.as_ref().is_some_and(|r| r.seconds >= 1)
+    })
+    .await;
+    // The camera breaks for a while: a second film.
+    h.camera.fail_displays.store(true, Ordering::SeqCst);
+    h.camera.running.store(false, Ordering::SeqCst);
+    next_event(&mut events, |e| {
+        matches!(e, EngineEvent::CameraMissing(_))
+    })
+    .await;
+    tokio::time::sleep(Duration::from_millis(1_200)).await;
+    h.camera.fail_displays.store(false, Ordering::SeqCst);
+    films_wait(&h).await;
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    h.handle.send(Command::StopRecording).await.unwrap();
+    let saved = |e: &EngineEvent| matches!(e, EngineEvent::RecordingSaved(_));
+    let EngineEvent::RecordingSaved(record) = next_event(&mut events, saved).await else {
+        unreachable!()
+    };
+    let films = films_of(&record);
+    assert_eq!(films.len(), 2, "{:?}", record.edit);
+    assert!(films.iter().all(|f| f.0.is_file()));
+    assert!(films[0].1 < 700 && films[1].1 > 1_500, "{films:?}");
+    finish(h).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn own_pictures_and_texts_come_with_new_clips() {
+    let mut settings = with_camera();
+    settings.layers.camera.enabled = false;
+    settings.layers.text.enabled = true;
+    settings.layers.text.text.text = "My channel".into();
+    settings.layers.picture.enabled = true;
+    // A picture that is gone does not stop the clip.
+    settings.layers.picture.file = "C:/nothing/here.png".into();
+    let h = harness(settings);
+    let mut events = h.handle.events();
+    wait_for(&h.handle, "a buffer", |s| {
+        s.buffered > Duration::from_millis(500)
+    })
+    .await;
+    assert!(h.camera.targets.lock().unwrap().is_empty(), "stays closed");
+    press(&h, HotkeyAction::SaveClip).await;
+    let clip = saved(&mut events).await;
+    let edit = clip.edit.expect("the text");
+    assert_eq!(edit.texts[0].text, "My channel");
+    assert!(edit.layers.is_empty() && edit.has_only_layers(clip.duration_ms));
+    finish(h).await;
 }
 
 async fn saved(events: &mut broadcast::Receiver<EngineEvent>) -> ClipRecord {
