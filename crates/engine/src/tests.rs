@@ -2960,10 +2960,7 @@ async fn the_camera_is_a_layer_of_the_clip() {
     let starts = h.video.starts.load(Ordering::SeqCst);
     h.camera.fail_displays.store(true, Ordering::SeqCst);
     h.camera.running.store(false, Ordering::SeqCst);
-    next_event(&mut events, |e| {
-        matches!(e, EngineEvent::CameraMissing(_))
-    })
-    .await;
+    next_event(&mut events, |e| matches!(e, EngineEvent::CameraMissing(_))).await;
     let tries = h.camera.targets.lock().unwrap().len();
     eventually("more tries", || {
         h.camera.targets.lock().unwrap().len() > tries + 1
@@ -3003,10 +3000,7 @@ async fn a_long_recording_has_films_of_the_camera() {
     // The camera breaks for a while: a second film.
     h.camera.fail_displays.store(true, Ordering::SeqCst);
     h.camera.running.store(false, Ordering::SeqCst);
-    next_event(&mut events, |e| {
-        matches!(e, EngineEvent::CameraMissing(_))
-    })
-    .await;
+    next_event(&mut events, |e| matches!(e, EngineEvent::CameraMissing(_))).await;
     tokio::time::sleep(Duration::from_millis(1_200)).await;
     h.camera.fail_displays.store(false, Ordering::SeqCst);
     films_wait(&h).await;

@@ -361,8 +361,14 @@ mod tests {
             for corner in Corner::ALL {
                 place.to_corner(corner, picture, 1.0);
                 let (x, y) = place.middle_in(picture);
-                assert!(x >= w / 2 && x + w / 2 <= picture.0, "{corner:?} {picture:?}");
-                assert!(y >= h / 2 && y + h / 2 <= picture.1, "{corner:?} {picture:?}");
+                assert!(
+                    x >= w / 2 && x + w / 2 <= picture.0,
+                    "{corner:?} {picture:?}"
+                );
+                assert!(
+                    y >= h / 2 && y + h / 2 <= picture.1,
+                    "{corner:?} {picture:?}"
+                );
                 assert_eq!(x > picture.0 / 2, corner.is_right());
                 assert_eq!(y > picture.1 / 2, corner.is_bottom());
             }

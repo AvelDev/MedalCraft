@@ -135,11 +135,12 @@ fn thousandths(v: f32) -> u16 {
 /// the shape. Also gives the corner that stays.
 fn pulled([x, y, w, h]: Area, i: i32, (to_x, to_y): (f32, f32)) -> (f32, (f32, f32)) {
     let (right, low) = (i % 2 == 1, i > 1);
-    let stays = (
-        if right { x } else { x + w },
-        if low { y } else { y + h },
-    );
-    let wide = if right { to_x - stays.0 } else { stays.0 - to_x };
+    let stays = (if right { x } else { x + w }, if low { y } else { y + h });
+    let wide = if right {
+        to_x - stays.0
+    } else {
+        stays.0 - to_x
+    };
     let high = if low { to_y - stays.1 } else { stays.1 - to_y };
     (wide.max(high * w / h).max(0.01), stays)
 }
@@ -161,7 +162,11 @@ fn cut(from: &Pixels, place: &Place) -> Pixels {
     let source = from.as_slice();
     for (i, p) in out.make_mut_slice().iter_mut().enumerate() {
         let (column, row) = (i as u32 % tw, i as u32 / tw);
-        let column = if place.mirror { tw - 1 - column } else { column };
+        let column = if place.mirror {
+            tw - 1 - column
+        } else {
+            column
+        };
         let sx = (x + (column as f32 + 0.5) / tw as f32 * cw) as u32;
         let sy = (y + (row as f32 + 0.5) / th as f32 * ch) as u32;
         let (sx, sy) = (sx.min(from.width() - 1), sy.min(from.height() - 1));
@@ -207,7 +212,9 @@ pub fn is_discord(program: &str) -> bool {
 
 /// The Discord that is open now; one of its versions is enough for most people.
 fn find_discord() -> (String, bool) {
-    let open = DISCORD.iter().find(|d| SystemScreens.window_of(d).is_some());
+    let open = DISCORD
+        .iter()
+        .find(|d| SystemScreens.window_of(d).is_some());
     if let Some(program) = open {
         return ((*program).into(), true);
     }
@@ -376,7 +383,11 @@ impl Gui {
         let mut names: Vec<SharedString> = cameras.iter().map(|c| c.name.as_str().into()).collect();
         let mut chosen = cameras.iter().position(|x| x.id == c.device);
         if chosen.is_none() && !c.device.is_empty() {
-            let name = if c.name.is_empty() { &c.device } else { &c.name };
+            let name = if c.name.is_empty() {
+                &c.device
+            } else {
+                &c.name
+            };
             chosen = Some(names.len());
             names.push(tr!("{camera} (not connected)", camera = name).into());
         }
@@ -440,7 +451,10 @@ impl Gui {
             let place = &mut c.place;
             let at = place_index(place, STAGE, 1.0);
             let index = usize::try_from(l.get_shape()).ok();
-            place.aspect = index.and_then(|i| SHAPES.get(i)).copied().unwrap_or(place.aspect);
+            place.aspect = index
+                .and_then(|i| SHAPES.get(i))
+                .copied()
+                .unwrap_or(place.aspect);
             place.round = u8::try_from(l.get_round()).unwrap_or(0);
             place.mirror = l.get_mirror();
             place.zoom = u16::try_from(l.get_zoom()).unwrap_or(100);
@@ -455,7 +469,10 @@ impl Gui {
             t.enabled = l.get_text();
             t.text.text = l.get_words().into();
             let style = usize::try_from(l.get_text_style()).ok();
-            t.text.style = style.and_then(|i| STYLES.get(i)).copied().unwrap_or_default();
+            t.text.style = style
+                .and_then(|i| STYLES.get(i))
+                .copied()
+                .unwrap_or_default();
             t.text.color = l.get_text_color().as_argb_encoded() & 0xff_ff_ff;
         });
         if !on {
@@ -638,7 +655,11 @@ impl Gui {
                 p.size = size_of(width, STAGE);
                 let [_, _, w, h] = area(p, own);
                 let side = |stays: f32, size: f32, far: bool| {
-                    let middle = if far { stays + size / 2.0 } else { stays - size / 2.0 };
+                    let middle = if far {
+                        stays + size / 2.0
+                    } else {
+                        stays - size / 2.0
+                    };
                     (middle.clamp(0.0, 1.0) * 1000.0).round() as u16
                 };
                 p.x = side(stays.0, w, corner % 2 == 1);
@@ -699,7 +720,10 @@ impl Gui {
         if id == "text" {
             return self.change_layers(|d| {
                 let t = &mut d.layers.text.text;
-                if let Some((x, y)) = usize::try_from(index).ok().map(|i| text_places(t)[i.min(5)]) {
+                if let Some((x, y)) = usize::try_from(index)
+                    .ok()
+                    .map(|i| text_places(t)[i.min(5)])
+                {
                     (t.x, t.y) = (x, y);
                 }
             });
@@ -714,7 +738,9 @@ impl Gui {
             post(move |g| {
                 g.record_program(&program);
                 if !open {
-                    let text = tr!("Discord is not open now. Its window is recorded as soon as you open it.");
+                    let text = tr!(
+                        "Discord is not open now. Its window is recorded as soon as you open it."
+                    );
                     g.toast("info", text, None);
                 }
             });
@@ -934,7 +960,11 @@ pub mod tests {
             .map(|(i, _)| (i as u32 % wide, i as u32 / wide))
             .collect();
         let (left, right) = (
-            places.iter().map(|p| p.0).min().expect("the camera is seen"),
+            places
+                .iter()
+                .map(|p| p.0)
+                .min()
+                .expect("the camera is seen"),
             places.iter().map(|p| p.0).max().unwrap(),
         );
         let (top, low) = (places[0].1, places[places.len() - 1].1);

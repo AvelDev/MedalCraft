@@ -585,6 +585,7 @@ export component ClipLayers inherits VerticalLayout {
         if l.on: HorizontalLayout {
             alignment: start;
             PlacePicker {
+                width: 208px;
                 title: l.name;
                 index: l.place;
                 picked(at) => {

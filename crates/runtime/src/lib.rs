@@ -5,8 +5,8 @@ pub mod report;
 pub mod voice;
 
 use medalcraft_capture::{
-    camera::FfmpegCameras,
     audio::{FfmpegAudioEncoder, TestToneAudioCapturer},
+    camera::FfmpegCameras,
     denoise,
     edit::FfmpegClipEditor,
     encoder::encoder_name,
@@ -25,7 +25,9 @@ use medalcraft_core::{
     audio::AudioCapturer,
     community::Community,
     config::{GameAudio, Settings, TargetMode},
-    video::{Cameras, EncoderBackend, HardwareEncoder, Picture, Pictures, ScreenAccess, VideoCapturer},
+    video::{
+        Cameras, EncoderBackend, HardwareEncoder, Picture, Pictures, ScreenAccess, VideoCapturer,
+    },
 };
 use medalcraft_engine::{CameraServices, EngineServices, SecondServices, config::clip_directory};
 use medalcraft_platform::{

@@ -195,9 +195,9 @@ impl Engine {
             let edit = c.edit.as_ref();
             edit.is_some_and(|e| !e.has_only_layers(c.duration_ms))
         };
-        let (done, waiting): (Vec<_>, Vec<_>) = waiting.into_iter().partition(|(_, c)| {
-            c.size_bytes <= limit || edited(c) || c.kind != ClipKind::Clip
-        });
+        let (done, waiting): (Vec<_>, Vec<_>) = waiting
+            .into_iter()
+            .partition(|(_, c)| c.size_bytes <= limit || edited(c) || c.kind != ClipKind::Clip);
         for (_, clip) in &done {
             self.no_more_shrinking(&clip.id).await;
         }

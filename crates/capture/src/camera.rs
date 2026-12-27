@@ -233,11 +233,20 @@ fn read_picture(from: &mut impl BufRead, number: u64) -> Option<Picture> {
         }
         words.extend(line.split_whitespace().map(str::to_owned));
     }
-    let side = |i: usize| words[i].parse::<u32>().ok().filter(|v| (1..=4096).contains(v));
+    let side = |i: usize| {
+        words[i]
+            .parse::<u32>()
+            .ok()
+            .filter(|v| (1..=4096).contains(v))
+    };
     let (width, height) = (side(1)?, side(2)?);
     let mut rgb = vec![0; (width * height * 3) as usize];
     from.read_exact(&mut rgb).ok()?;
-    let data = rgb.chunks_exact(3).flat_map(|p| [p[0], p[1], p[2], 255]);
+    let data = rgb
+        .as_chunks::<3>()
+        .0
+        .iter()
+        .flat_map(|p| [p[0], p[1], p[2], 255]);
     Some(Picture {
         number,
         width,
@@ -255,7 +264,15 @@ impl Cameras for FfmpegCameras {
                 let out = self
                     .ffmpeg
                     .command()
-                    .args(["-nostdin", "-list_devices", "true", "-f", "dshow", "-i", "none"])
+                    .args([
+                        "-nostdin",
+                        "-list_devices",
+                        "true",
+                        "-f",
+                        "dshow",
+                        "-i",
+                        "none",
+                    ])
                     .stdin(Stdio::null())
                     .output()?;
                 Ok(parse_devices(&String::from_utf8_lossy(&out.stderr)))
@@ -372,7 +389,10 @@ Error opening input file none.
         };
         cameras.watch(Camera::PATTERN, &stop, &mut look).unwrap();
         assert_eq!(seen.len(), 3);
-        assert!(seen.iter().all(|(w, h)| *w == 480 && h.abs_diff(270) <= 4), "{seen:?}");
+        assert!(
+            seen.iter().all(|(w, h)| *w == 480 && h.abs_diff(270) <= 4),
+            "{seen:?}"
+        );
         // Cancelled from outside, with no picture on the way.
         stop.cancel();
         let mut none = |_: Picture| panic!("not wanted");

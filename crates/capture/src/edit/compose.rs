@@ -340,7 +340,10 @@ mod tests {
                 let sides = [p.game, p.second, p.canvas].map(|(w, h)| [w, h]).concat();
                 assert!(sides.iter().all(|v| v % 2 == 0 && *v >= 2), "{p:?}");
                 assert!(p.canvas.0 <= 3840 && p.canvas.1 <= 2160, "{p:?}");
-                assert!(p.second.0 <= p.canvas.0 && p.second.1 <= p.canvas.1, "{p:?}");
+                assert!(
+                    p.second.0 <= p.canvas.0 && p.second.1 <= p.canvas.1,
+                    "{p:?}"
+                );
                 match layout {
                     Layout::Corner => assert_eq!(p.canvas, p.game),
                     Layout::SideBySide => assert_eq!(p.game.0 + p.second.0, p.canvas.0),

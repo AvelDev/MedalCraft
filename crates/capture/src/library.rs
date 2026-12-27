@@ -1626,7 +1626,9 @@ mod tests {
             start_ms: 1_000,
             ..edit.clone()
         };
-        lib.patch(&a.id, ClipPatch::Edit(Some(changed))).await.unwrap();
+        lib.patch(&a.id, ClipPatch::Edit(Some(changed)))
+            .await
+            .unwrap();
         lib.patch(&a.id, ClipPatch::Edit(None)).await.unwrap();
         let list = lib.list().await.unwrap();
         let again = list.iter().find(|c| c.id == a.id).unwrap();

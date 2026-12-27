@@ -70,10 +70,7 @@ fn add(graph: &mut String, n: usize, size: (u32, u32), source: &Source) {
     let base = format!("{LABEL}{n}]");
     let own = format!("{LABEL}{n}o]");
     graph.push_str(&format!("{base};movie=filename={path}"));
-    let (cut, flip) = (
-        cut(place, (w, h)),
-        if place.mirror { ",hflip" } else { "" },
-    );
+    let (cut, flip) = (cut(place, (w, h)), if place.mirror { ",hflip" } else { "" });
     let Some(begins) = source.begins_ms else {
         graph.push_str(&format!(
             ",format=rgba,{cut}{scale},setsar=1{flip}{own};\
@@ -83,10 +80,7 @@ fn add(graph: &mut String, n: usize, size: (u32, u32), source: &Source) {
     };
     // Reading begins at the keyframe before; older pictures are thrown away by their times.
     if begins < -1000 {
-        graph.push_str(&format!(
-            ":seek_point={}",
-            seconds((-begins) as u64)
-        ));
+        graph.push_str(&format!(":seek_point={}", seconds((-begins) as u64)));
     }
     graph.push_str(&format!(
         ",setpts=PTS+({:.3})/TB,tpad=stop_mode=clone:stop_duration={STAYS},\
@@ -250,7 +244,13 @@ mod tests {
     }
 
     /// Colours at these places of one picture.
-    fn seen(l: &Library, file: &Path, edit: &ClipEdit, at: u64, spots: &[(u32, u32)]) -> Vec<&'static str> {
+    fn seen(
+        l: &Library,
+        file: &Path,
+        edit: &ClipEdit,
+        at: u64,
+        spots: &[(u32, u32)],
+    ) -> Vec<&'static str> {
         let info = inspect(&l.ffmpeg, file).unwrap();
         let size = (info.width, info.height);
         let data = frame(&l.ffmpeg, file, edit, &info, at, size).unwrap();
@@ -262,7 +262,13 @@ mod tests {
         let to = l.dir.path().join(name);
         let progress: RenderProgress = Arc::new(|_| {});
         FfmpegClipEditor::new(l.ffmpeg.clone())
-            .render(l.clip.clone(), edit, to.clone(), progress, CancellationToken::new())
+            .render(
+                l.clip.clone(),
+                edit,
+                to.clone(),
+                progress,
+                CancellationToken::new(),
+            )
             .await
             .unwrap();
         to
@@ -310,7 +316,10 @@ mod tests {
         };
         let copy = export(&l, edit.clone(), "cut.mp4").await;
         let plain = ClipEdit::whole(2_800);
-        assert_eq!(seen(&l, &copy, &plain, 100, &[LEFT, RIGHT]), ["green", "red"]);
+        assert_eq!(
+            seen(&l, &copy, &plain, 100, &[LEFT, RIGHT]),
+            ["green", "red"]
+        );
         assert_eq!(seen(&l, &copy, &plain, 1_500, &[LEFT, RIGHT]), ["blue"; 2]);
         assert_eq!(seen(&l, &l.clip, &edit, 300, &[LEFT]), ["green"]);
         // Twice as fast: so is the camera.
@@ -338,7 +347,10 @@ mod tests {
             }
         };
         let look = |edit: &ClipEdit, spots: &[(u32, u32)]| seen(&l, &l.clip, edit, 500, spots);
-        assert_eq!(look(&of(|p| p.mirror = true), &[LEFT, RIGHT]), ["red", "green"]);
+        assert_eq!(
+            look(&of(|p| p.mirror = true), &[LEFT, RIGHT]),
+            ["red", "green"]
+        );
         // Enlarged to its right part, only red is left.
         let zoomed = of(|p| (p.zoom, p.pan_x) = (250, 100));
         assert_eq!(look(&zoomed, &[LEFT, RIGHT]), ["red", "red"]);
@@ -346,7 +358,10 @@ mod tests {
         let corner = (390, 90);
         assert_eq!(look(&of(|_| {}), &[corner]), ["green"]);
         let round = of(|p| p.round = 100);
-        assert_eq!(look(&round, &[corner, LEFT, RIGHT]), ["blue", "green", "red"]);
+        assert_eq!(
+            look(&round, &[corner, LEFT, RIGHT]),
+            ["blue", "green", "red"]
+        );
     }
 
     #[tokio::test(flavor = "multi_thread")]
@@ -363,7 +378,10 @@ mod tests {
         };
         let copy = export(&l, edit, "without.mp4").await;
         let plain = ClipEdit::whole(4_000);
-        assert_eq!(seen(&l, &copy, &plain, 1_000, &[LEFT, LOGO]), ["blue", "yellow"]);
+        assert_eq!(
+            seen(&l, &copy, &plain, 1_000, &[LEFT, LOGO]),
+            ["blue", "yellow"]
+        );
     }
 
     /// The camera is a part of the game, next to a second picture with layers of its own.
@@ -401,7 +419,14 @@ mod tests {
     async fn a_screenshot_gets_the_layers_for_good() {
         let Some(l) = Library::new() else { return };
         let shot = l.clip.with_file_name("shot.png");
-        let mut args = os(["-loglevel", "error", "-f", "lavfi", "-i", "color=blue:s=640x360"]);
+        let mut args = os([
+            "-loglevel",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=blue:s=640x360",
+        ]);
         args.extend(os(["-frames:v", "1", "-update", "1"]));
         args.push((&shot).into());
         l.ffmpeg.run(args).unwrap();
@@ -410,7 +435,10 @@ mod tests {
             ..ClipEdit::default()
         };
         let editor = FfmpegClipEditor::new(l.ffmpeg.clone());
-        editor.frame(shot.clone(), edit, 0, shot.clone()).await.unwrap();
+        editor
+            .frame(shot.clone(), edit, 0, shot.clone())
+            .await
+            .unwrap();
         let plain = ClipEdit::default();
         assert_eq!(
             seen(&l, &shot, &plain, 0, &[LEFT, RIGHT, LOGO, GAME]),
