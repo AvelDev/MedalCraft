@@ -8,6 +8,8 @@
 *.sqlite*
 *.token
 *.pem
+# The public root of Riot, for the local interface of League of Legends.
+!/crates/events/src/riotgames.pem
 /.impeccable/review/
 /.impeccable/hook.cache.json
 /server/.env*.local
