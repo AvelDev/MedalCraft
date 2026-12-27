@@ -245,7 +245,7 @@ export component VoiceCard inherits VerticalLayout {
                 Line { }
                 Part {
                     title: @tr("Voice Trigger Phrases");
-                    text: @tr("Enter the full phrases, in English, that will trigger a clip.");
+                    text: @tr("Enter the full phrases, in English or Polish, that will trigger a clip.");
                 }
                 if Voice.phrases.length > 0: VerticalLayout {
                     for item[i] in Voice.phrases: PhraseRow {

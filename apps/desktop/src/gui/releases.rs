@@ -43,7 +43,7 @@ pub const RELEASES: &[Release] = &[
             at(
                 "keys",
                 text_id!(
-                    "Voice clipping: say “Medal clip that” to save a clip. It works on your computer and is off by default."
+                    "Voice clipping: save a clip with your own phrase, in English or Polish. It is off by default."
                 ),
             ),
             at("look", text_id!("A turquoise palette and accent color.")),

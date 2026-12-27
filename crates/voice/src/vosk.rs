@@ -1,5 +1,5 @@
 //! The C interface of VOSK 0.3.45 (vosk_api.h), found when it runs.
-use crate::files;
+use crate::files::{self, Language};
 use libloading::Library;
 use medalcraft_core::{Error, Result, voice::Word};
 use std::{
@@ -14,6 +14,7 @@ type Handle = *mut c_void;
 struct Api {
     model_new: unsafe extern "C" fn(*const c_char) -> Handle,
     model_free: unsafe extern "C" fn(Handle),
+    #[cfg(test)]
     model_find_word: unsafe extern "C" fn(Handle, *const c_char) -> c_int,
     recognizer_new_grm: unsafe extern "C" fn(Handle, c_float, *const c_char) -> Handle,
     recognizer_set_words: unsafe extern "C" fn(Handle, c_int),
@@ -55,6 +56,7 @@ impl Api {
         Ok(Self {
             model_new: function!("model_new"),
             model_free: function!("model_free"),
+            #[cfg(test)]
             model_find_word: function!("model_find_word"),
             recognizer_new_grm: function!("recognizer_new_grm"),
             recognizer_set_words: function!("recognizer_set_words"),
@@ -144,6 +146,7 @@ fn native(path: &Path) -> Option<CString> {
 pub struct Model {
     api: &'static Api,
     handle: NonNull<c_void>,
+    language: Language,
 }
 
 // SAFETY: VOSK counts the users of a model with atomic operations and only reads it.
@@ -152,16 +155,21 @@ unsafe impl Send for Model {}
 unsafe impl Sync for Model {}
 
 impl Model {
-    pub fn load(folder: &Path) -> Result<Self> {
+    pub fn load(folder: &Path, language: Language) -> Result<Self> {
         let api = Api::get(folder)?;
-        let path = native(&files::model(folder));
+        let path = native(&files::model(folder, language));
         let path = path.ok_or_else(|| failed("it cannot open this folder"))?;
         // SAFETY: the text ends with a zero and lives through the call.
         let handle = NonNull::new(unsafe { (api.model_new)(path.as_ptr()) });
         let handle = handle.ok_or_else(|| failed("the model does not load"))?;
-        Ok(Self { api, handle })
+        Ok(Self {
+            api,
+            handle,
+            language,
+        })
     }
 
+    #[cfg(test)]
     pub fn knows(&self, word: &str) -> bool {
         let Ok(word) = CString::new(word) else {
             return false;
@@ -180,7 +188,14 @@ impl Drop for Model {
 
 /// Short words that surround the phrases in ordinary sentences. Without them the recogniser
 /// makes them a part of the phrase: "the metal clip on that" became "medal clip that".
-const AROUND: &str = "the a on in of to and is you i we he was for this what";
+fn around(language: Language) -> &'static str {
+    match language {
+        Language::English => "the a on in of to and is you i we he was for this what",
+        Language::Polish => {
+            "a i o w z na do to jest nie tak się co no ja ty on my za po ale jak że"
+        }
+    }
+}
 
 /// Hears only the given phrases and tells other speech from them.
 pub struct Recognizer {
@@ -194,7 +209,7 @@ unsafe impl Send for Recognizer {}
 impl Recognizer {
     /// `phrases` of known words. Another rate than 16 kHz is converted inside.
     pub fn new(model: Arc<Model>, rate: u32, phrases: &[String]) -> Result<Self> {
-        let around = AROUND.split(' ').chain(["[unk]"]);
+        let around = around(model.language).split(' ').chain(["[unk]"]);
         let phrases: Vec<&str> = phrases.iter().map(String::as_str).chain(around).collect();
         let grammar = serde_json::json!(phrases).to_string();
         let grammar = CString::new(grammar).map_err(|_| failed("a wrong phrase"))?;

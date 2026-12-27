@@ -49,11 +49,11 @@ impl Default for Listening {
     }
 }
 
-fn about() -> String {
+fn about((disk, memory): (u64, u64)) -> String {
     tr!(
         "Clip using your voice! Runs VOSK locally on your PC, requires {disk} MB of disk space and {memory} MB of RAM.",
-        disk = files::DISK_MB,
-        memory = files::MEMORY_MB
+        disk = disk,
+        memory = memory
     )
 }
 
@@ -96,10 +96,10 @@ impl Gui {
             return;
         }
         let (s, own) = (&self.settings.voice, &self.listening);
-        v.set_about(about().into());
+        v.set_about(about(files::needs(&self.config_path)).into());
         v.set_on(s.enabled);
         v.set_full(s.phrases.len() >= Phrase::MOST || own.adding.is_some());
-        v.set_phrases(rows(s, own.adding.as_ref(), &own.unknown));
+        v.set_phrases(self.phrase_rows());
         if v.get_levels().row_count() != BARS {
             v.set_levels(ModelRc::from(Rc::clone(&own.levels)));
         }
@@ -120,6 +120,17 @@ impl Gui {
         self.check_words();
     }
 
+    /// Nothing is wrong with a phrase whose language is just on its way.
+    fn phrase_rows(&self) -> ModelRc<VoicePhrase> {
+        let (own, none) = (&self.listening, Unknown::new());
+        let unknown = if own.download.is_some() {
+            &none
+        } else {
+            &own.unknown
+        };
+        rows(&self.settings.voice, own.adding.as_ref(), unknown)
+    }
+
     /// Reads a file of the model, so not here.
     fn check_words(&self) {
         let phrases = &self.settings.voice.phrases;
@@ -129,17 +140,20 @@ impl Gui {
         }
         let (phrases, config) = (phrases.clone(), self.config_path.clone());
         std::thread::spawn(move || {
-            let Ok(unknown) = files::unknown_words(&config, &phrases) else {
+            let Ok(plan) = files::plan(&config, &phrases) else {
                 return;
             };
             post(move |g| {
                 let texts = phrases.into_iter().map(|p| p.text);
-                g.listening.unknown = texts.zip(unknown).collect();
+                g.listening.unknown = texts.zip(plan.unknown).collect();
                 let v = g.ui.global::<Voice>();
                 // A text being written would lose its field. It is shown again afterwards.
-                if v.get_editing() < 0 {
-                    let own = &g.listening;
-                    v.set_phrases(rows(&g.settings.voice, own.adding.as_ref(), &own.unknown));
+                let writing = v.get_editing() >= 0;
+                if plan.polish_missing && g.settings.voice.enabled {
+                    g.download_voice(true);
+                }
+                if !writing {
+                    g.ui.global::<Voice>().set_phrases(g.phrase_rows());
                 }
             });
         });
@@ -161,11 +175,21 @@ impl Gui {
             self.stop_voice_test();
             return self.save_voice(|s| s.enabled = false);
         }
+        // A download that failed begins again.
+        self.listening.unknown.clear();
         if files::is_installed(&self.config_path) {
             return self.save_voice(|s| s.enabled = true);
         }
         // Off until it is there. The engine then starts with the new files.
         self.save_voice(|s| s.enabled = false);
+        self.download_voice(false);
+    }
+
+    /// Polish comes by itself with the first phrase that needs it; the rest works meanwhile.
+    fn download_voice(&mut self, polish: bool) {
+        if self.listening.download.is_some() {
+            return;
+        }
         let v = self.ui.global::<Voice>();
         v.set_state("downloading".into());
         v.set_progress(0.0);
@@ -183,7 +207,7 @@ impl Gui {
                     post(move |g| g.show_download(done, all));
                 }
             };
-            let result = files::install(&config, &progress, &cancel);
+            let result = files::install(&config, polish, &progress, &cancel);
             post(move |g| g.voice_downloaded(result));
         });
     }
@@ -205,6 +229,11 @@ impl Gui {
         let why = match result {
             Ok(()) => {
                 v.set_state("idle".into());
+                self.listening.unknown.clear();
+                // The engine takes the new files only when it starts to listen anew.
+                if self.settings.voice.enabled {
+                    self.save_voice(|s| s.enabled = false);
+                }
                 return self.save_voice(|s| s.enabled = true);
             }
             Err(Error::Cancelled) => {
@@ -407,7 +436,7 @@ mod tests {
         if !unknown.is_empty() {
             s.phrases.push(Phrase::new("Medalcraft zapisz"));
         }
-        v.set_about(about().into());
+        v.set_about(about((125, 150)).into());
         v.set_on(on);
         v.set_phrases(rows(&s, None, unknown));
         v.set_levels(model(vec![0.0; BARS]));

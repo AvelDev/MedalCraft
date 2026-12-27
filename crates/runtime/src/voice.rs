@@ -10,7 +10,7 @@ use medalcraft_voice::{VoskListener, files};
 use std::{path::Path, sync::Arc};
 use tokio_util::sync::CancellationToken;
 
-pub use files::{DISK_MB, MEMORY_MB};
+pub use files::Plan;
 
 /// The Flatpak has no access to the network, so nothing could be downloaded there.
 pub fn is_available() -> bool {
@@ -21,6 +21,11 @@ pub fn is_available() -> bool {
     files::SUPPORTED && cfg!(any(target_os = "linux", feature = "windows-native"))
 }
 
+/// Room on the disk and memory while it listens, in MB.
+pub fn needs(config: &Path) -> (u64, u64) {
+    files::needs(&voice_path(config))
+}
+
 pub fn is_installed(config: &Path) -> bool {
     files::installed(&voice_path(config))
 }
@@ -28,19 +33,25 @@ pub fn is_installed(config: &Path) -> bool {
 /// See `files::install`. Not inside a Tokio runtime.
 pub fn install(
     config: &Path,
+    polish: bool,
     progress: &(dyn Fn(u64, u64) + Sync),
     cancel: &CancellationToken,
 ) -> Result<()> {
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()?;
-    runtime.block_on(files::install(&voice_path(config), progress, cancel))
+    runtime.block_on(files::install(
+        &voice_path(config),
+        polish,
+        progress,
+        cancel,
+    ))
 }
 
-/// Words of each phrase that can never be heard. Reads a file.
-pub fn unknown_words(config: &Path, phrases: &[Phrase]) -> Result<Vec<Vec<String>>> {
+/// What of the phrases can be heard. Reads files.
+pub fn plan(config: &Path, phrases: &[Phrase]) -> Result<Plan> {
     let texts: Vec<_> = phrases.iter().map(|p| p.text.clone()).collect();
-    files::unknown_words(&voice_path(config), &texts)
+    files::plan(&voice_path(config), &texts)
 }
 
 pub(crate) fn forget(config: &Path) -> Result<()> {

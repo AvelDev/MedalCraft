@@ -1,4 +1,5 @@
-Voice Clipping in MedalCraft uses VOSK 0.3.45 and its model vosk-model-small-en-us-0.15.
+Voice Clipping in MedalCraft uses VOSK 0.3.45 and its models vosk-model-small-en-us-0.15 and
+vosk-model-small-pl-0.22 (only when a phrase needs it).
 They are not a part of this package. MedalCraft downloads them, unchanged, only after the
 feature is turned on:
 
@@ -6,7 +7,7 @@ https://github.com/alphacep/vosk-api/releases/tag/v0.3.45
 https://alphacephei.com/vosk/models
 
 VOSK: Copyright 2019-2022 Alpha Cephei Inc., Apache License 2.0
-The model: Alpha Cephei Inc., Apache License 2.0
+The models: Alpha Cephei Inc., Apache License 2.0
 Built into the library of VOSK: Kaldi (Apache License 2.0), OpenFst (Apache License 2.0)
 and OpenBLAS (BSD 3-Clause). On Windows it comes with the runtime libraries of GCC
 (GPL 3 with the GCC Runtime Library Exception) and winpthreads (MIT).

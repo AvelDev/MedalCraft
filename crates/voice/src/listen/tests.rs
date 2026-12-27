@@ -3,8 +3,6 @@
 //! Speech is made by Windows straight into files; nothing is played or recorded.
 use super::*;
 use medalcraft_core::audio::{AudioCapabilities, AudioStream};
-#[cfg(windows)]
-use std::path::Path;
 use std::time::Instant;
 
 const PHRASES: [&str; 3] = ["Medal clip that", "Medal clip it", "Medal clip at"];
@@ -25,7 +23,7 @@ fn installed() -> PathBuf {
     let progress = |done, all| *last.lock().unwrap() = (done, all);
     let begun = Instant::now();
     runtime()
-        .block_on(files::install(&folder, &progress, &cancel))
+        .block_on(files::install(&folder, true, &progress, &cancel))
         .unwrap();
     let (done, all) = *last.lock().unwrap();
     assert_eq!(done, all);
@@ -33,8 +31,8 @@ fn installed() -> PathBuf {
     folder
 }
 
-/// (name, 16 kHz mono) of each text said by every English voice, slowly and fast.
-fn speech(texts: &[&str]) -> Vec<(String, Vec<i16>)> {
+/// (name, 16 kHz mono) of each text said by every voice of the language, slowly and fast.
+fn speech(language: &str, texts: &[&str]) -> Vec<(String, Vec<i16>)> {
     const SCRIPT: &str = r"
         Add-Type -AssemblyName System.Speech
         $format = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000, 'Sixteen', 'Mono')
@@ -42,7 +40,7 @@ fn speech(texts: &[&str]) -> Vec<(String, Vec<i16>)> {
         $s.SetOutputToNull()
         $texts = [IO.File]::ReadAllLines(($env:SPEECH + '\texts.txt'))
         $n = 0
-        foreach ($v in $s.GetInstalledVoices() | ? { $_.VoiceInfo.Culture.Name -like 'en*' }) {
+        foreach ($v in $s.GetInstalledVoices() | ? { $_.VoiceInfo.Culture.Name -like ($env:LANGUAGE + '*') }) {
             foreach ($rate in 0, 3) { for ($i = 0; $i -lt $texts.Count; $i++) {
                 $s.SelectVoice($v.VoiceInfo.Name); $s.Rate = $rate
                 $s.SetOutputToWaveFile(($env:SPEECH + '\' + $i + '-' + $n + '.wav'), $format)
@@ -54,6 +52,7 @@ fn speech(texts: &[&str]) -> Vec<(String, Vec<i16>)> {
     let made = std::process::Command::new("powershell.exe")
         .args(["-NoProfile", "-NonInteractive", "-Command", SCRIPT])
         .env("SPEECH", dir.path())
+        .env("LANGUAGE", language)
         .output()
         .unwrap();
     assert!(
@@ -73,7 +72,7 @@ fn speech(texts: &[&str]) -> Vec<(String, Vec<i16>)> {
         })
         .collect();
     out.sort();
-    assert!(!out.is_empty(), "no English voice");
+    assert!(!out.is_empty(), "no voice: {language}");
     out
 }
 
@@ -104,9 +103,9 @@ fn packets(speech: &[i16]) -> Vec<AudioPacket> {
 }
 
 /// Phrases with the time of the sound when they were heard.
-fn heard(model: &Arc<Model>, speech: &[i16]) -> Vec<(usize, Duration)> {
-    let phrases: Vec<_> = PHRASES.map(Into::into).into();
-    let mut ear = Ear::new(Arc::clone(model), &phrases);
+fn heard(folder: &Path, phrases: &[&str], speech: &[i16]) -> Vec<(usize, Duration)> {
+    let phrases: Vec<_> = phrases.iter().map(|p| (*p).to_owned()).collect();
+    let mut ear = Ear::new(folder, &phrases).unwrap();
     let mut out = Vec::new();
     for packet in packets(speech) {
         for event in ear.take(&packet).unwrap() {
@@ -140,7 +139,7 @@ fn hears_the_phrases_and_nothing_else() {
     let folder = installed();
     let before = memory();
     let begun = Instant::now();
-    let model = Arc::new(Model::load(&folder).unwrap());
+    let model = Model::load(&folder, Language::English).unwrap();
     println!("the model loads in {:?}", begun.elapsed());
 
     let wanted = [
@@ -151,8 +150,8 @@ fn hears_the_phrases_and_nothing_else() {
         "medal clip that please",
     ];
     let mut missed = 0;
-    for (name, sound) in speech(&wanted) {
-        let heard = heard(&model, &sound);
+    for (name, sound) in speech("en", &wanted) {
+        let heard = heard(&folder, &PHRASES, &sound);
         println!(
             "{}: {heard:?} of {} ms",
             text_of(&name, &wanted),
@@ -174,10 +173,10 @@ fn hears_the_phrases_and_nothing_else() {
         "Stop it. Drop that. Pick it up. Medic, heal me. Flip it at that wall.",
     ];
     let (mut wrong, mut seconds) = (0, 0.0);
-    let sounds = speech(&others);
+    let sounds = speech("en", &others);
     let begun = Instant::now();
     for (name, sound) in &sounds {
-        let heard = heard(&model, sound);
+        let heard = heard(&folder, &PHRASES, sound);
         seconds += sound.len() as f64 / 16_000.0 + 1.0;
         if !heard.is_empty() {
             println!("wrongly in {:?}: {heard:?}", text_of(name, &others));
@@ -187,11 +186,71 @@ fn hears_the_phrases_and_nothing_else() {
     let part = begun.elapsed().as_secs_f64() / seconds * 100.0;
     let working = memory();
     drop(model);
-    println!("{seconds:.0} s of sound, {part:.1} % of one core");
+    println!("{seconds:.0} s of sound, {part:.1} % of one core, with loading each time");
     println!(
         "MB (working set, private): {before:?}, working {working:?}, after {:?}",
         memory()
     );
+    assert_eq!((missed, wrong), (0, 0));
+}
+
+#[cfg(windows)]
+#[test]
+#[ignore = "downloads VOSK and needs the voices of Windows"]
+fn hears_polish_and_english_together() {
+    let folder = installed();
+    let phrases = [
+        "Medal clip that",
+        "Absolutne kino",
+        "klipuj to",
+        "Nagrywaj!",
+        "zapisz klip",
+        "ale akcja",
+        "sklipuj to",
+    ];
+    let before = memory();
+    let mut missed = 0;
+    for (language, places) in [("en", 0..1), ("pl", 1..phrases.len())] {
+        let own = &phrases[places.clone()];
+        for (name, sound) in speech(language, own) {
+            let heard = heard(&folder, &phrases, &sound);
+            let text = text_of(&name, own);
+            println!("{text}: {heard:?} of {} ms", sound.len() / 16);
+            // "klipuj" and "sklipuj" sound the same to it, and save the same moment.
+            let place = |at: usize| phrases[at].trim_start_matches('s');
+            let right = heard.len() == 1 && place(heard[0].0) == text.trim_start_matches('s');
+            missed += usize::from(!right);
+        }
+    }
+    let others = [
+        "Uwaga, jeden jest po lewej stronie za drzwiami.",
+        "Muszę zmienić ustawienia i uruchomić grę jeszcze raz.",
+        "Byliśmy wczoraj w kinie na bardzo dobrym filmie.",
+        "To jest absolutnie najlepsza runda w tym tygodniu.",
+        "Zapisz się na ten turniej, bo zaraz nie będzie miejsc.",
+        "Ale mi się nudzi, chodźmy na środek mapy.",
+        "Klip z wczoraj był całkiem śmieszny, pokaż go jeszcze komuś.",
+        "Dobra, dzięki. Nie, tak, czekaj. Idę do sklepu po amunicję.",
+    ];
+    let mut wrong = 0;
+    for (name, sound) in speech("pl", &others) {
+        let heard = heard(&folder, &phrases, &sound);
+        if !heard.is_empty() {
+            println!("wrongly in {:?}: {heard:?}", text_of(&name, &others));
+            wrong += 1;
+        }
+    }
+    let texts = phrases.map(Into::into);
+    let begun = Instant::now();
+    let mut ear = Ear::new(&folder, &texts).unwrap();
+    println!("both load in {:?}", begun.elapsed());
+    let sound = packets(&speech("pl", &others[..1])[0].1);
+    let (begun, count) = (Instant::now(), sound.len());
+    for packet in sound {
+        ear.take(&packet).unwrap();
+    }
+    let part = begun.elapsed().as_secs_f64() / (count as f64 / 100.0) * 100.0;
+    println!("{part:.1} % of one core, MB: {before:?}, {:?}", memory());
     assert_eq!((missed, wrong), (0, 0));
 }
 
@@ -244,7 +303,7 @@ fn the_listener_waits_for_the_microphone_and_frees_the_model() {
         .tempdir()
         .unwrap();
     copy(&installed(), odd.path());
-    let sound = packets(&speech(&["Medal clip it"])[0].1);
+    let sound = packets(&speech("en", &["Medal clip it"])[0].1);
     let tries = Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let counter = Arc::clone(&tries);
     let microphone: Microphone = Arc::new(move || {
@@ -278,22 +337,18 @@ fn the_listener_waits_for_the_microphone_and_frees_the_model() {
 #[ignore = "downloads VOSK"]
 fn both_lists_of_words_agree() {
     let folder = installed();
-    let model = Model::load(&folder).unwrap();
-    let phrases = [
-        "Medal clip that",
-        "Medalcraft, zapisz klip!",
-        "don't stop",
-        "zażółć 7",
-    ];
-    let unknown = files::unknown_words(&folder, &phrases.map(Into::into)).unwrap();
-    for (phrase, unknown) in phrases.iter().zip(&unknown) {
-        for word in words(phrase) {
-            assert_eq!(model.knows(&word), !unknown.contains(&word), "{word}");
-        }
+    let phrases = ["Medal clip that", "absolutne kino", "klipuj", "Hmpf qxz"];
+    let plan = files::plan(&folder, &phrases.map(Into::into)).unwrap();
+    println!("{plan:?}");
+    assert!(!plan.polish_missing);
+    assert_eq!(plan.unknown[..3], [const { Vec::<String>::new() }; 3]);
+    assert!(!plan.unknown[3].is_empty() && plan.spoken[3].is_empty());
+    assert_eq!(plan.spoken[0][0].0, Language::English);
+    assert_eq!(plan.spoken[0].len(), 1);
+    for (language, words) in plan.spoken.iter().flatten() {
+        let model = Model::load(&folder, *language).unwrap();
+        assert!(words.iter().all(|w| model.knows(w)), "{words:?}");
     }
-    println!("{unknown:?}");
-    assert_eq!(unknown[0], Vec::<String>::new());
-    assert!(unknown[1].contains(&"medalcraft".to_owned()));
 }
 
 #[test]

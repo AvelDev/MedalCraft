@@ -16,7 +16,7 @@ Jak to działa: [architecture.md](../architecture.md).
 **Decyzje w trakcie**
 
 - Na Windows 10 okno gry lub programu nadal ma żółtą obramówkę: bez niej da się tam nagrać tylko cały monitor, a po Alt+Tab byłoby na nim wszystko.
-- Klipy głosem rozumieją tylko angielskie frazy, jak w Medal.tv. VOSK i model (56 MB) pobierają się przy pierwszym włączeniu.
+- Klipy głosem rozumieją frazy angielskie i polskie, inaczej niż Medal.tv. VOSK z angielskim modelem (56 MB) pobiera się przy włączeniu, polski model (53 MB) przy pierwszej polskiej frazie.
 - Klawisz z naciśnięciem i przytrzymaniem zapisuje krótki klip dopiero po puszczeniu.
 
 **Próby, które czekają**

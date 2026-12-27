@@ -10,7 +10,7 @@ Numer wersji jest tylko w `Cargo.toml` (`workspace.package`); stąd bierze go pr
 
 - Kilka skrótów do jednej czynności, na przykład jeden na ostatnie 30 sekund, a drugi na 2 minuty.
 - Jeden klawisz może robić dwie rzeczy: krótkie naciśnięcie zapisze krótki klip, a przytrzymanie długi.
-- Klipy głosem: powiedz „Medal clip that”, a klip się zapisze. Działa na Twoim komputerze i jest domyślnie wyłączone.
+- Klipy głosem: zapisz klip własną frazą, po polsku lub angielsku. Domyślnie wyłączone.
 - Turkusowa paleta i turkusowy kolor akcentu.
 
 ### Zmienione

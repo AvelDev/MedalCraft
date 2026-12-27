@@ -72,23 +72,56 @@ const MODEL: Package = Package {
     ],
     unpacked: 70_898_967,
 };
-const PACKAGES: [&Package; 2] = [&PROGRAM, &MODEL];
+const POLISH: Package = Package {
+    url: "https://alphacephei.com/vosk/models/vosk-model-small-pl-0.22.zip",
+    bytes: 52_979_372,
+    sha256: "c4cd16498ea544f446f9e9a55cbd602b71cfe5a2b6f2b0834d81e1b6fce15f0d",
+    folder: "vosk-model-small-pl-0.22",
+    files: MODEL.files,
+    unpacked: 95_652_517,
+};
+/// Polish comes only when a phrase needs it.
+const PACKAGES: [&Package; 3] = [&PROGRAM, &MODEL, &POLISH];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Language {
+    English,
+    Polish,
+}
+
+impl Language {
+    pub const ALL: [Self; 2] = [Self::English, Self::Polish];
+
+    fn package(self) -> &'static Package {
+        match self {
+            Self::English => &MODEL,
+            Self::Polish => &POLISH,
+        }
+    }
+}
 
 /// There are ready files for this system.
 pub const SUPPORTED: bool = cfg!(all(
     any(windows, target_os = "linux"),
     target_arch = "x86_64"
 ));
+
 /// On the disk, and while it listens (measured on Windows), in millions of bytes.
-pub const DISK_MB: u64 = (PROGRAM.unpacked + MODEL.unpacked).div_ceil(1_000_000);
-pub const MEMORY_MB: u64 = 150;
+pub fn needs(folder: &Path) -> (u64, u64) {
+    let base = PROGRAM.unpacked + MODEL.unpacked;
+    let (bytes, memory) = match POLISH.is_in(folder) {
+        true => (base + POLISH.unpacked, 350),
+        false => (base, 150),
+    };
+    (bytes.div_ceil(1_000_000), memory)
+}
 
 pub(crate) fn library(folder: &Path) -> PathBuf {
     folder.join(PROGRAM.folder).join(PROGRAM.files[0])
 }
 
-pub(crate) fn model(folder: &Path) -> PathBuf {
-    folder.join(MODEL.folder)
+pub(crate) fn model(folder: &Path, language: Language) -> PathBuf {
+    folder.join(language.package().folder)
 }
 
 impl Package {
@@ -98,8 +131,9 @@ impl Package {
     }
 }
 
+/// Enough to listen to English phrases.
 pub fn installed(folder: &Path) -> bool {
-    PACKAGES.iter().all(|p| p.is_in(folder))
+    PROGRAM.is_in(folder) && MODEL.is_in(folder)
 }
 
 /// Takes the pieces of a file as they come and lets only the expected one through.
@@ -154,6 +188,7 @@ fn network(e: reqwest::Error) -> Error {
 /// stays after an error; a part that is complete stays and is not downloaded again.
 pub async fn install(
     folder: &Path,
+    polish: bool,
     progress: &(dyn Fn(u64, u64) + Sync),
     cancel: &CancellationToken,
 ) -> Result<()> {
@@ -162,7 +197,7 @@ pub async fn install(
     }
     std::fs::create_dir_all(folder)?;
     let result = tokio::select! {
-        result = install_missing(folder, progress) => result,
+        result = install_missing(folder, polish, progress) => result,
         () = cancel.cancelled() => Err(Error::Cancelled),
     };
     for package in PACKAGES {
@@ -171,7 +206,11 @@ pub async fn install(
     result
 }
 
-async fn install_missing(folder: &Path, progress: &(dyn Fn(u64, u64) + Sync)) -> Result<()> {
+async fn install_missing(
+    folder: &Path,
+    polish: bool,
+    progress: &(dyn Fn(u64, u64) + Sync),
+) -> Result<()> {
     let client = reqwest::Client::builder()
         .https_only(true)
         .user_agent("MedalCraft")
@@ -180,7 +219,8 @@ async fn install_missing(folder: &Path, progress: &(dyn Fn(u64, u64) + Sync)) ->
         .read_timeout(Duration::from_secs(60))
         .build()
         .map_err(network)?;
-    let missing: Vec<_> = PACKAGES.into_iter().filter(|p| !p.is_in(folder)).collect();
+    let wanted = &PACKAGES[..if polish { 3 } else { 2 }];
+    let missing: Vec<_> = wanted.iter().filter(|p| !p.is_in(folder)).collect();
     let all = missing.iter().map(|p| p.bytes).sum();
     let mut before = 0;
     progress(0, all);
@@ -195,6 +235,7 @@ async fn install_missing(folder: &Path, progress: &(dyn Fn(u64, u64) + Sync)) ->
         }
         before += package.bytes;
         let folder = folder.to_owned();
+        let package: &'static Package = package;
         tokio::task::spawn_blocking(move || {
             incoming.finish(package.bytes, package.sha256)?;
             unpack(&path, package, &folder)
@@ -239,22 +280,133 @@ pub fn forget(folder: &Path) -> Result<()> {
     }
 }
 
-/// Words of each phrase that the model does not know, so it can never hear them. They come
-/// from the list in one of its files: loading the model takes much more time and memory.
-pub fn unknown_words(folder: &Path, phrases: &[String]) -> Result<Vec<Vec<String>>> {
-    let mut wanted: HashSet<Vec<u8>> = phrases
-        .iter()
-        .flat_map(|p| words(p))
-        .map(String::into_bytes)
-        .collect();
-    let mut file = BufReader::new(File::open(model(folder).join("graph/Gr.fst"))?);
-    remove_known(&mut file, &mut wanted)?;
-    let unknown = |phrase: &String| {
-        let mut unknown = words(phrase);
-        unknown.retain(|w| wanted.contains(w.as_bytes()));
-        unknown
+/// How each phrase can be heard.
+#[derive(Debug, Default, PartialEq)]
+pub struct Plan {
+    /// For each phrase the words to listen to in each language. They differ from the phrase
+    /// when a word had to be put together from others.
+    pub(crate) spoken: Vec<Vec<(Language, Vec<String>)>>,
+    /// Words of each phrase that can never be heard.
+    pub unknown: Vec<Vec<String>>,
+    /// The Polish model is not here, and some phrase is not English.
+    pub polish_missing: bool,
+}
+
+/// The words come from the list in one file of each model: loading the models takes much more
+/// time and memory.
+pub fn plan(folder: &Path, phrases: &[String]) -> Result<Plan> {
+    let phrases: Vec<_> = phrases.iter().map(|p| words(p)).collect();
+    let whole = || phrases.iter().flatten().cloned().collect::<HashSet<_>>();
+    let english = known(folder, Language::English, whole())?;
+    let polish = match POLISH.is_in(folder) {
+        true => Some(known(
+            folder,
+            Language::Polish,
+            whole().iter().flat_map(|w| parts(w)).collect(),
+        )?),
+        false => None,
     };
-    Ok(phrases.iter().map(unknown).collect())
+    let mut plan = Plan::default();
+    for phrase in &phrases {
+        let has = |known: &HashSet<String>| phrase.iter().all(|w| known.contains(w));
+        let (mut spoken, mut unknown) = (Vec::new(), Vec::new());
+        if has(&english) {
+            spoken.push((Language::English, phrase.clone()));
+        }
+        match &polish {
+            // Some Polish words are also on the English list, so both listen. But "clip" is
+            // English, and the Polish model took other sentences for "medal clip at".
+            Some(polish)
+                if has(polish) && (spoken.is_empty() || !phrase.iter().any(|w| w == "clip")) =>
+            {
+                spoken.push((Language::Polish, phrase.clone()));
+            }
+            Some(polish) if spoken.is_empty() => {
+                let mut built = Vec::new();
+                for word in phrase {
+                    match build(word, polish) {
+                        Some(parts) => built.extend(parts),
+                        None => unknown.push(word.clone()),
+                    }
+                }
+                if unknown.is_empty() {
+                    spoken.push((Language::Polish, built));
+                }
+            }
+            None if spoken.is_empty() => {
+                plan.polish_missing = true;
+                unknown.extend(phrase.iter().filter(|w| !english.contains(*w)).cloned());
+            }
+            _ => {}
+        }
+        if phrase.is_empty() {
+            spoken.clear();
+        }
+        plan.spoken.push(spoken);
+        plan.unknown.push(unknown);
+    }
+    Ok(plan)
+}
+
+fn known(folder: &Path, language: Language, all: HashSet<String>) -> Result<HashSet<String>> {
+    let mut wanted = all.iter().map(|w| w.clone().into_bytes()).collect();
+    let mut file = BufReader::new(File::open(model(folder, language).join("graph/Gr.fst"))?);
+    remove_known(&mut file, &mut wanted)?;
+    let known = all.into_iter().filter(|w| !wanted.contains(w.as_bytes()));
+    Ok(known.collect())
+}
+
+/// Every piece of the word that could be a word.
+fn parts(word: &str) -> Vec<String> {
+    let letters: Vec<char> = word.chars().collect();
+    let from = |a: usize| (a + 1..=letters.len()).map(move |b| (a, b));
+    (0..letters.len())
+        .flat_map(from)
+        .map(|(a, b)| letters[a..b].iter().collect())
+        .collect()
+}
+
+/// Polish is read as it is written, so a word that the model does not have, like "klipuj",
+/// sounds like two that it has: "klip uj". At most one letter at an end is left out.
+fn build(word: &str, known: &HashSet<String>) -> Option<Vec<String>> {
+    if known.contains(word) {
+        return Some(vec![word.to_owned()]);
+    }
+    let letters: Vec<char> = word.chars().collect();
+    let n = letters.len();
+    let shorter = [(0, n), (0, n.saturating_sub(1)), (1, n)];
+    let mut tries = shorter
+        .iter()
+        .filter(|(a, b)| (*a, *b) == (0, n) || *b >= a + 4);
+    tries.find_map(|(a, b)| join(&letters[*a..*b], known))
+}
+
+/// The fewest known pieces, and of those the least even: long ones are heard best.
+fn join(letters: &[char], known: &HashSet<String>) -> Option<Vec<String>> {
+    const VOWELS: &str = "aeiouyąęó";
+    let mut best: Vec<Option<(usize, usize, Vec<String>)>> = vec![None; letters.len() + 1];
+    best[0] = Some((0, usize::MAX, Vec::new()));
+    for end in 1..=letters.len() {
+        for start in 0..end {
+            let piece: String = letters[start..end].iter().collect();
+            let speakable = end - start > 1 && piece.contains(|c| VOWELS.contains(c));
+            let Some((count, rest, before)) = &best[start] else {
+                continue;
+            };
+            if !speakable || !known.contains(&piece) {
+                continue;
+            }
+            let (count, rest) = (count + 1, rest - (end - start).pow(2));
+            if best[end]
+                .as_ref()
+                .is_none_or(|b| (count, rest) < (b.0, b.1))
+            {
+                let pieces = before.iter().cloned().chain([piece]).collect();
+                best[end] = Some((count, rest, pieces));
+            }
+        }
+    }
+    best.pop()?.map(|b| b.2).filter(|p| !p.is_empty())
 }
 
 /// Reads the list of symbols at the beginning of an OpenFst file.
@@ -337,7 +489,11 @@ mod tests {
         cancel.cancel();
         // Whichever is first: without a network it could also fail.
         if SUPPORTED {
-            assert!(install(dir.path(), &|_, _| {}, &cancel).await.is_err());
+            assert!(
+                install(dir.path(), true, &|_, _| {}, &cancel)
+                    .await
+                    .is_err()
+            );
         }
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
         assert!(!installed(dir.path()));
@@ -350,6 +506,23 @@ mod tests {
         std::fs::write(&path, "not a ZIP").unwrap();
         assert!(unpack(&path, &MODEL, dir.path()).is_err());
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn a_missing_word_is_put_together() {
+        let known: HashSet<String> = ["klip", "kli", "uj", "pa", "nagrywa", "kino", "w"]
+            .map(Into::into)
+            .into();
+        let build = |word| build(word, &known).map(|p| p.join(" "));
+        assert_eq!(build("kino").as_deref(), Some("kino"));
+        assert_eq!(build("klipuj").as_deref(), Some("klip uj"));
+        assert_eq!(build("klipa").as_deref(), Some("kli pa"));
+        assert_eq!(build("sklipuj").as_deref(), Some("klip uj"));
+        assert_eq!(build("nagrywaj").as_deref(), Some("nagrywa"));
+        for word in ["clutch", "s", "ujx", ""] {
+            assert_eq!(build(word), None, "{word}");
+        }
+        assert!(parts("żół").contains(&"ół".to_owned()));
     }
 
     #[test]

@@ -4198,8 +4198,8 @@ msgstr "Kilka skrótów do jednej czynności, na przykład jeden na ostatnie 30 
 msgid "One key can do two jobs: tap it for a short clip, hold it for a long one."
 msgstr "Jeden klawisz może robić dwie rzeczy: krótkie naciśnięcie zapisze krótki klip, a przytrzymanie długi."
 
-msgid "Voice clipping: say “Medal clip that” to save a clip. It works on your computer and is off by default."
-msgstr "Klipy głosem: powiedz „Medal clip that”, a klip się zapisze. Działa na Twoim komputerze i jest domyślnie wyłączone."
+msgid "Voice clipping: save a clip with your own phrase, in English or Polish. It is off by default."
+msgstr "Klipy głosem: zapisz klip własną frazą, po polsku lub angielsku. Domyślnie wyłączone."
 
 msgid "A turquoise palette and accent color."
 msgstr "Turkusowa paleta i turkusowy kolor akcentu."
@@ -4236,8 +4236,8 @@ msgstr "Pobierz"
 msgid "Voice Trigger Phrases"
 msgstr "Frazy zapisujące klip"
 
-msgid "Enter the full phrases, in English, that will trigger a clip."
-msgstr "Wpisz całe frazy po angielsku, które zapiszą klip."
+msgid "Enter the full phrases, in English or Polish, that will trigger a clip."
+msgstr "Wpisz całe frazy, po polsku lub angielsku, które zapiszą klip."
 
 msgid "Add Phrase"
 msgstr "Dodaj frazę"

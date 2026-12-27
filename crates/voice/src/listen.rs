@@ -1,15 +1,19 @@
 //! From the microphone to the phrase, in a thread of its own that gives way to the game.
 use crate::{
-    files,
+    files::{self, Language},
     vosk::{Model, Recognizer},
 };
 use medalcraft_core::{
     Error, Result,
     audio::{AudioCapturer, AudioPacket, AudioSource, TrackRoute},
     media::TrackId,
-    voice::{Spotter, VoiceEvent, VoiceListener, Wanted, loudness, words},
+    voice::{COOLDOWN, Spotter, VoiceEvent, VoiceListener, Wanted, loudness},
 };
-use std::{path::PathBuf, sync::Arc, time::Duration};
+use std::{
+    path::{Path, PathBuf},
+    sync::Arc,
+    time::Duration,
+};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
@@ -55,8 +59,8 @@ impl VoiceListener for VoskListener {
             .name("voice".into())
             .spawn(move || {
                 give_way();
-                let result = Model::load(&folder)
-                    .and_then(|model| run(Arc::new(model), &wanted, &microphone, &events, &stop));
+                let result = Ear::new(&folder, &wanted.phrases)
+                    .and_then(|ear| run(ear, &wanted, &microphone, &events, &stop));
                 if let Err(e) = result {
                     let _ = events.blocking_send(VoiceEvent::Failed(e.to_string()));
                 }
@@ -90,7 +94,7 @@ fn give_way() {}
 
 /// Until it is stopped. An error means that trying again would not help.
 fn run(
-    model: Arc<Model>,
+    mut ear: Ear,
     wanted: &Wanted,
     microphone: &Microphone,
     events: &mpsc::Sender<VoiceEvent>,
@@ -99,7 +103,6 @@ fn run(
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()?;
-    let mut ear = Ear::new(model, &wanted.phrases);
     runtime.block_on(async {
         while !stop.is_cancelled() && !events.is_closed() {
             let mut capturer = microphone();
@@ -171,48 +174,64 @@ async fn hear(
 
 /// Turns the sound into events.
 struct Ear {
-    model: Arc<Model>,
-    phrases: Vec<String>,
-    spotter: Spotter,
-    /// With the rate it was made for.
-    recognizer: Option<(u32, Recognizer)>,
+    voices: Vec<Voice>,
+    /// Two languages may hear the same phrase.
+    quiet_until: Duration,
+    rate: u32,
     waiting: Vec<i16>,
     /// Of the sound that went through.
     now: Duration,
 }
 
+/// The phrases of one language.
+struct Voice {
+    model: Arc<Model>,
+    phrases: Vec<String>,
+    spotter: Spotter,
+    recognizer: Option<Recognizer>,
+}
+
 impl Ear {
-    fn new(model: Arc<Model>, phrases: &[String]) -> Self {
-        let mut known = Vec::new();
-        for (place, phrase) in phrases.iter().enumerate() {
-            let words = words(phrase);
-            // An unknown word can never be heard, and without it this is another phrase.
-            if !words.is_empty() && words.iter().all(|w| model.knows(w)) {
-                known.push((place, words));
+    /// Loads only the languages that some phrase has.
+    fn new(folder: &Path, phrases: &[String]) -> Result<Self> {
+        let plan = files::plan(folder, phrases)?;
+        let mut voices = Vec::new();
+        for language in Language::ALL {
+            let mut own = Vec::new();
+            for (place, spoken) in plan.spoken.iter().enumerate() {
+                let words = spoken.iter().find(|(l, _)| *l == language);
+                own.extend(words.map(|(_, words)| (place, words.clone())));
             }
+            if own.is_empty() {
+                continue;
+            }
+            tracing::info!(?language, phrases = own.len(), "phrases to hear");
+            voices.push(Voice {
+                model: Arc::new(Model::load(folder, language)?),
+                phrases: own.iter().map(|(_, words)| words.join(" ")).collect(),
+                spotter: Spotter::new(own),
+                recognizer: None,
+            });
         }
-        tracing::info!(phrases = known.len(), of = phrases.len(), "phrases to hear");
-        Self {
-            model,
-            phrases: known.iter().map(|(_, words)| words.join(" ")).collect(),
-            spotter: Spotter::new(known),
-            recognizer: None,
+        Ok(Self {
+            voices,
+            quiet_until: Duration::ZERO,
+            rate: 0,
             waiting: Vec::new(),
             now: Duration::ZERO,
-        }
+        })
     }
 
     fn take(&mut self, packet: &AudioPacket) -> Result<Vec<VoiceEvent>> {
         let channels = usize::from(packet.channels.max(1));
         let rate = packet.sample_rate.max(1);
-        let recognizer = match &mut self.recognizer {
-            Some((of, r)) if *of == rate => r,
-            other => {
-                self.waiting.clear();
-                let new = Recognizer::new(Arc::clone(&self.model), rate, &self.phrases)?;
-                &mut other.insert((rate, new)).1
+        if rate != self.rate {
+            self.waiting.clear();
+            for v in &mut self.voices {
+                v.recognizer = Some(Recognizer::new(Arc::clone(&v.model), rate, &v.phrases)?);
             }
-        };
+            self.rate = rate;
+        }
         let mono = packet.samples.chunks_exact(channels).map(|frame| {
             let sample = frame.iter().sum::<f32>() / channels as f32;
             (sample.clamp(-1.0, 1.0) * f32::from(i16::MAX)) as i16
@@ -225,19 +244,31 @@ impl Ear {
             self.now += PIECE;
             let floats = piece.iter().map(|s| f32::from(*s) / f32::from(i16::MAX));
             events.push(VoiceEvent::Level(loudness(floats)));
-            let said = if recognizer.accept(piece) {
-                recognizer.result()
-            } else if self.spotter.partial(&recognizer.partial(), self.now) {
-                recognizer.finish()
-            } else {
-                continue;
-            };
-            if let Some(place) = self.spotter.whole(&said, self.now) {
-                events.push(VoiceEvent::Heard(place));
+            for voice in &mut self.voices {
+                if let Some(place) = voice.hear(piece, self.now)
+                    && self.now >= self.quiet_until
+                {
+                    self.quiet_until = self.now + COOLDOWN;
+                    events.push(VoiceEvent::Heard(place));
+                }
             }
         }
         self.waiting.drain(..whole);
         Ok(events)
+    }
+}
+
+impl Voice {
+    fn hear(&mut self, piece: &[i16], now: Duration) -> Option<usize> {
+        let recognizer = self.recognizer.as_mut()?;
+        let said = if recognizer.accept(piece) {
+            recognizer.result()
+        } else if self.spotter.partial(&recognizer.partial(), now) {
+            recognizer.finish()
+        } else {
+            return None;
+        };
+        self.spotter.whole(&said, now)
     }
 }
 
