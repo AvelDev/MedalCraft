@@ -10,7 +10,7 @@ use medalcraft_core::{
     config::{
         DetectionSettings, HotkeyEntry, Region, SecondChoice, SecondSource, TargetMode, Trigger,
     },
-    detection::{Evidence, GameWindow, GraphicsApi, Runtime},
+    detection::{Evidence, GameWindow, Runtime},
     events::{AutoClip, Followed, Happened, Happening, MarkKind},
     library::{ClipKind, DiskSpace},
     media::{Clip, Codec, MuxOptions, ProcessIdentity, RecordingRequest, TrackId},
@@ -910,7 +910,7 @@ fn game(pid: u32, name: &str) -> ProcessInfo {
         parent: None,
         why: Evidence::Known,
         runtime: Runtime::Native,
-        graphics: GraphicsApi::Unknown,
+        protected: false,
         steam_app_id: None,
         window: Some(GameWindow {
             handle: u64::from(pid),

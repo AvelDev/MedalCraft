@@ -3013,9 +3013,6 @@ msgstr "Pune un fișier mic de setări în folderul jocului. Adaugă -gamestatei
 msgid "Works at once. In Teamfight Tactics only the end of a match."
 msgstr "Funcționează imediat. În Teamfight Tactics doar la sfârșitul unui meci."
 
-msgid "Needs the program tosu or gosumemory running next to the game."
-msgstr "Are nevoie de programul tosu sau gosumemory pornit lângă joc."
-
 msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
 msgstr "Setează PacketSendRate=10 în TAGame\\Config\\DefaultStatsAPI.ini din folderul jocului, apoi pornește din nou jocul."
 
@@ -3280,12 +3277,6 @@ msgstr "Până la 540 de cadre pe secundă, dacă placa video este suficient de 
 msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
 msgstr "Mișcare fluidă și culorile corecte în clipuri și capturi de ecran de pe ecrane HDR."
 
-msgid "Shortened clips save much faster and keep their original quality."
-msgstr "Clipurile scurtate se salvează mult mai repede și își păstrează calitatea inițială."
-
-msgid "Saving a frame in the editor is now Shift+S."
-msgstr "Salvarea unui cadru în editor este acum Shift+S."
-
 msgid "Sound"
 msgstr "Sunet"
 
@@ -3306,3 +3297,21 @@ msgstr "Fereastra de distribuire nu s-a deschis."
 
 msgid "Preparing the file. The share window opens by itself."
 msgstr "Pregătesc fișierul. Fereastra de distribuire se va deschide singură."
+
+msgid "Nothing above protected games"
+msgstr "Nimic peste jocurile protejate"
+
+msgid "In games with a protection system, MedalCraft shows no messages and no quick settings above the game. The save sound stays."
+msgstr "În jocurile cu sistem de protecție, MedalCraft nu afișează mesaje și nici setări rapide peste joc. Sunetul de salvare rămâne."
+
+msgid "Quick settings do not open above a protected game."
+msgstr "Setările rapide nu se deschid peste un joc protejat."
+
+msgid "Needs the program tosu or gosumemory running next to the game. They read the memory of the game, so check the rules of osu! first."
+msgstr "Necesită ca programul tosu sau gosumemory să ruleze alături de joc. Aceste programe citesc memoria jocului, așa că verifică mai întâi regulile osu!"
+
+msgid "Nothing appears above protected games any more. You can change this in the settings."
+msgstr "Nu mai apare nimic peste jocurile protejate. Poți schimba acest lucru în setări."
+
+msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
+msgstr "Clipurile scurtate se salvează mult mai rapid la calitatea originală. Salvarea unui cadru se face acum cu Shift+S."

@@ -233,9 +233,27 @@ fn in_front() -> bool {
 }
 
 impl Gui {
-    /// The window exists only while the overlay is on.
+    /// A game with a protection system runs, and nothing should appear above it. The engine
+    /// is asked, because its event may be here before its status.
+    pub(super) fn is_quiet(&self) -> bool {
+        !self.settings.ui.above_protected && self.engine.as_ref().is_some_and(|e| e.is_protected())
+    }
+
+    /// Only after a change, so an overlay that cannot start is not tried again and again.
+    pub(super) fn follow_quiet(&mut self) {
+        let now = self.is_quiet();
+        if std::mem::replace(&mut self.quiet, now) != now {
+            self.follow_overlay();
+        }
+    }
+
+    /// The window exists only while the overlay is on and may be used.
     pub(super) fn follow_overlay(&mut self) {
-        if !SUPPORTED || !self.settings.ui.overlay {
+        self.quiet = self.is_quiet();
+        if self.quiet {
+            self.close_panel(true);
+        }
+        if !SUPPORTED || !self.settings.ui.overlay || self.quiet {
             self.overlay = None;
         } else if self.overlay.is_none() {
             match Overlay::start() {
@@ -247,6 +265,7 @@ impl Gui {
 
     /// True when the player was told.
     pub(super) fn show_overlay(&mut self, event: &EngineEvent) -> bool {
+        self.follow_quiet();
         let new_game = self.new_game;
         match event {
             EngineEvent::GameDetected(_) => self.new_game = true,

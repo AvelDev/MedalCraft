@@ -24,8 +24,8 @@ The version number is only in `Cargo.toml` (`workspace.package`); the program, t
 
 ### Changed
 
-- Shortened clips save much faster and keep their original quality.
-- Saving a frame in the editor is now Shift+S.
+- Shortened clips save much faster in their original quality. Saving a frame is now Shift+S.
+- Nothing appears above protected games any more. You can change this in the settings.
 
 ## [0.1.0-alpha.7] - 2026-12-27
 

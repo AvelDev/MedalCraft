@@ -3008,9 +3008,6 @@ msgstr "Coloca um pequeno arquivo de configurações na pasta do jogo. Adicione 
 msgid "Works at once. In Teamfight Tactics only the end of a match."
 msgstr "Funciona na hora. No Teamfight Tactics, só no fim de uma partida."
 
-msgid "Needs the program tosu or gosumemory running next to the game."
-msgstr "Precisa que o programa tosu ou gosumemory esteja rodando ao lado do jogo."
-
 msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
 msgstr "Defina PacketSendRate=10 no arquivo TAGame\\Config\\DefaultStatsAPI.ini na pasta do jogo e inicie o jogo de novo."
 
@@ -3273,12 +3270,6 @@ msgstr "Até 540 quadros por segundo, se a sua placa de vídeo for rápida o bas
 msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
 msgstr "Movimento suave e as cores certas em clipes e capturas de telas HDR."
 
-msgid "Shortened clips save much faster and keep their original quality."
-msgstr "Clipes encurtados são salvos muito mais rápido e mantêm a qualidade original."
-
-msgid "Saving a frame in the editor is now Shift+S."
-msgstr "Salvar um quadro no editor agora é Shift+S."
-
 msgid "Sound"
 msgstr "Som"
 
@@ -3299,3 +3290,21 @@ msgstr "A janela de compartilhamento não abriu."
 
 msgid "Preparing the file. The share window opens by itself."
 msgstr "Preparando o arquivo. A janela de compartilhamento abre sozinha."
+
+msgid "Nothing above protected games"
+msgstr "Nada sobre jogos protegidos"
+
+msgid "In games with a protection system, MedalCraft shows no messages and no quick settings above the game. The save sound stays."
+msgstr "Em jogos com sistema de proteção, o MedalCraft não mostra mensagens nem configurações rápidas sobre o jogo. O som de salvamento permanece."
+
+msgid "Quick settings do not open above a protected game."
+msgstr "As configurações rápidas não abrem sobre um jogo protegido."
+
+msgid "Needs the program tosu or gosumemory running next to the game. They read the memory of the game, so check the rules of osu! first."
+msgstr "Precisa que o programa tosu ou gosumemory esteja rodando junto com o jogo. Esses programas leem a memória do jogo, então verifique as regras do osu! primeiro."
+
+msgid "Nothing appears above protected games any more. You can change this in the settings."
+msgstr "Não aparece mais nada sobre jogos protegidos. Você pode mudar isso nas configurações."
+
+msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
+msgstr "Clipes encurtados são salvos muito mais rápido na qualidade original. Para salvar um quadro, agora use Shift+S."

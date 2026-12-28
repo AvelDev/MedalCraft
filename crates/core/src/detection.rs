@@ -11,14 +11,6 @@ pub enum Runtime {
     Proton,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum GraphicsApi {
-    DirectX,
-    Vulkan,
-    OpenGl,
-    Unknown,
-}
-
 /// Why a program counts as a game.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Evidence {
@@ -79,8 +71,8 @@ pub struct ProcessInfo {
     pub parent: Option<ProcessIdentity>,
     pub why: Evidence,
     pub runtime: Runtime,
-    /// A hint, never proof that the process renders with this API.
-    pub graphics: GraphicsApi,
+    /// Has a protection system of its own, so nothing is shown above it.
+    pub protected: bool,
     pub steam_app_id: Option<String>,
     /// Appears some time after the process and may be replaced while it runs.
     pub window: Option<GameWindow>,

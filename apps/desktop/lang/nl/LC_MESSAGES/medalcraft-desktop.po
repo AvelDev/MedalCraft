@@ -3008,9 +3008,6 @@ msgstr "Zet een klein instellingenbestand in de map van het spel. Voeg -gamestat
 msgid "Works at once. In Teamfight Tactics only the end of a match."
 msgstr "Werkt meteen. In Teamfight Tactics alleen het einde van een wedstrijd."
 
-msgid "Needs the program tosu or gosumemory running next to the game."
-msgstr "Vereist dat het programma tosu of gosumemory naast het spel draait."
-
 msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
 msgstr "Zet PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in de map van het spel en start het spel opnieuw."
 
@@ -3273,12 +3270,6 @@ msgstr "Tot 540 beelden per seconde, als je videokaart snel genoeg is."
 msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
 msgstr "Vloeiende beweging, en de juiste kleuren in clips en schermafbeeldingen van HDR-schermen."
 
-msgid "Shortened clips save much faster and keep their original quality."
-msgstr "Ingekorte clips worden veel sneller opgeslagen en behouden hun oorspronkelijke kwaliteit."
-
-msgid "Saving a frame in the editor is now Shift+S."
-msgstr "Een beeld opslaan in de editor is nu Shift+S."
-
 msgid "Sound"
 msgstr "Geluid"
 
@@ -3299,3 +3290,21 @@ msgstr "Het deelvenster is niet geopend."
 
 msgid "Preparing the file. The share window opens by itself."
 msgstr "Het bestand wordt voorbereid. Het deelvenster opent vanzelf."
+
+msgid "Nothing above protected games"
+msgstr "Niets boven beveiligde games"
+
+msgid "In games with a protection system, MedalCraft shows no messages and no quick settings above the game. The save sound stays."
+msgstr "In games met een beveiligingssysteem toont MedalCraft geen berichten en geen snelle instellingen boven de game. Het opslaggeluid blijft."
+
+msgid "Quick settings do not open above a protected game."
+msgstr "De snelle instellingen openen niet boven een beveiligde game."
+
+msgid "Needs the program tosu or gosumemory running next to the game. They read the memory of the game, so check the rules of osu! first."
+msgstr "Vereist dat het programma tosu of gosumemory naast de game draait. Deze programma's lezen het geheugen van de game uit, dus controleer eerst de regels van osu!"
+
+msgid "Nothing appears above protected games any more. You can change this in the settings."
+msgstr "Er verschijnt niets meer boven beveiligde games. Je kunt dit aanpassen in de instellingen."
+
+msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
+msgstr "Ingekorte clips worden veel sneller opgeslagen in hun originele kwaliteit. Een frame opslaan doe je nu met Shift+S."

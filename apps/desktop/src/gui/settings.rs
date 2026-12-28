@@ -226,6 +226,7 @@ impl Gui {
         f.set_overlay_ready(overlay::SUPPORTED);
         f.set_overlay(v.overlay);
         f.set_overlay_place(v.overlay_place);
+        f.set_quiet(v.quiet);
         self.screen.part.replace(self.settings.capture.part.clone());
         self.show_part();
         self.load_second();
@@ -492,6 +493,7 @@ impl Gui {
             save_sound_volume: f.get_save_sound_volume(),
             overlay: f.get_overlay(),
             overlay_place: f.get_overlay_place(),
+            quiet: f.get_quiet(),
         };
         let mut settings = form::to_settings(&self.settings, &values, &self.microphones);
         settings.look = self.current_look().clone();

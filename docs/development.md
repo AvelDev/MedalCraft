@@ -146,6 +146,11 @@ and `--remove-autostart` (removes the entry for starting with the system and exi
 `--quit` (ends running copies of the same file; code 0: nothing was running, 10: ended, 1: still running)
 and `--remove-data` (removes the settings, upload list, logs and sign-in, never clips).
 
+### Quick builds
+
+Use `--profile fast` for trying the program: it is optimized like a release, but a build after a small change takes about half a minute instead of over five.
+`--release` is only for packages, because it optimizes the whole program at once. Without a profile the build is for tests and debugging.
+
 ### Texts and languages
 
 The source text is in English, in the code: `@tr("Save")` in Slint, `tr!("Clip saved: {title}", title = t)` in Rust,
@@ -154,6 +159,9 @@ built into the exe: `slint-build` does it for Slint, `build.rs` for Rust. A miss
 
 - **New text:** write it in English in the code and add it to the `.po` files of all languages. The `pl` file is complete and a test makes sure of it.
   Mark a text kept in a constant with `text_id!`. Plurals work only in Rust. A word with two meanings gets a context: `@tr("after" => "…")`.
+- **Translating:** `python3 scripts/translate.py "New text" "Another one"` asks the `agy` command (Antigravity CLI, after `agy login`) for all languages at once,
+  with the rules and the glossary from [translations.md](translations.md), and adds the answers to the `.po` files. `--drop "Old text"` removes a text that the code no longer uses.
+  Read the result before a commit. Texts with a context and plurals are written by hand.
 - **Text kept in Rust** (not in `@tr`) must be refreshed after the language changes: `Gui::relabel` does it.
 - **New language:** a `.po` file with a `Plural-Forms` header, the code and name in `LANGUAGES` in `crates/core/src/config.rs`, the code in a comment in `config/default.toml`.
   Write plural conditions as `a ? 0 : b ? 1 : 2`, without outer parentheses.

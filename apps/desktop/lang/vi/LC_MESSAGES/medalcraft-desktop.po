@@ -3003,9 +3003,6 @@ msgstr "Đặt một tệp cài đặt nhỏ vào thư mục của game. Thêm -
 msgid "Works at once. In Teamfight Tactics only the end of a match."
 msgstr "Hoạt động ngay. Trong Teamfight Tactics chỉ ở cuối trận."
 
-msgid "Needs the program tosu or gosumemory running next to the game."
-msgstr "Cần chạy chương trình tosu hoặc gosumemory bên cạnh game."
-
 msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
 msgstr "Đặt PacketSendRate=10 trong TAGame\\Config\\DefaultStatsAPI.ini ở thư mục của game, rồi khởi động lại game."
 
@@ -3266,12 +3263,6 @@ msgstr "Đến 540 khung hình mỗi giây, nếu card đồ họa đủ nhanh."
 msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
 msgstr "Chuyển động mượt, và màu đúng trong clip và ảnh chụp từ màn hình HDR."
 
-msgid "Shortened clips save much faster and keep their original quality."
-msgstr "Clip đã cắt được lưu nhanh hơn nhiều và giữ nguyên chất lượng gốc."
-
-msgid "Saving a frame in the editor is now Shift+S."
-msgstr "Lưu khung hình trong trình chỉnh sửa giờ là Shift+S."
-
 msgid "Sound"
 msgstr "Âm thanh"
 
@@ -3292,3 +3283,21 @@ msgstr "Cửa sổ chia sẻ không mở được."
 
 msgid "Preparing the file. The share window opens by itself."
 msgstr "Đang chuẩn bị tệp. Cửa sổ chia sẻ sẽ tự mở."
+
+msgid "Nothing above protected games"
+msgstr "Không hiện gì trên trò chơi được bảo vệ"
+
+msgid "In games with a protection system, MedalCraft shows no messages and no quick settings above the game. The save sound stays."
+msgstr "Trong các trò chơi có hệ thống bảo vệ, MedalCraft không hiển thị thông báo hay cài đặt nhanh nào trên trò chơi. Âm thanh khi lưu vẫn giữ nguyên."
+
+msgid "Quick settings do not open above a protected game."
+msgstr "Cài đặt nhanh không mở được trên trò chơi được bảo vệ."
+
+msgid "Needs the program tosu or gosumemory running next to the game. They read the memory of the game, so check the rules of osu! first."
+msgstr "Cần chạy chương trình tosu hoặc gosumemory cùng với trò chơi. Chúng đọc bộ nhớ của trò chơi, vì vậy bạn hãy kiểm tra quy tắc của osu! trước."
+
+msgid "Nothing appears above protected games any more. You can change this in the settings."
+msgstr "Không còn gì xuất hiện trên trò chơi được bảo vệ nữa. Bạn có thể thay đổi điều này trong cài đặt."
+
+msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
+msgstr "Các clip đã rút ngắn được lưu nhanh hơn nhiều với chất lượng gốc. Lưu khung hình giờ là Shift+S."

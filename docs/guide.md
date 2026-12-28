@@ -78,6 +78,7 @@ The program sends nothing by itself. Live streaming sends only after “Go live�
 - Game events (Settings → Games, off by default) work with Counter-Strike 2, Dota 2, League of Legends, Teamfight Tactics, Rocket League and osu! with tosu.
   Names of clips from the games are in English. Your own replay in osu! from the last 24 hours counts like a played map.
 - Picture protected against recording (for example films from streaming services) is black. The overlay may not be visible in a game in exclusive full screen.
+- In games with a protection system nothing appears above the game: no messages and no quick settings. The save sound stays. You can change this in the settings.
 - Separating the game sound from the voice chat needs Windows 11 or an up-to-date Windows 10.
 - A change of the clip folder works after the program is restarted.
 - The camera, your picture and the text over a clip are not in the file in the folder. They are added when you copy or share the clip, which takes a moment.

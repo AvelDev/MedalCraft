@@ -1083,6 +1083,9 @@ pub struct UiSettings {
     /// Short messages above the game. Recordings leave them out.
     pub overlay: bool,
     pub overlay_place: OverlayPlace,
+    /// Messages and quick settings also above games with a protection system.
+    #[serde(skip_serializing_if = "is_default")]
+    pub above_protected: bool,
     pub editor_save: EditorSave,
     /// Ask before an original is overwritten.
     pub confirm_overwrite: bool,
@@ -1143,6 +1146,7 @@ impl Default for UiSettings {
             save_sound_volume: 60,
             overlay: true,
             overlay_place: OverlayPlace::TopRight,
+            above_protected: false,
             editor_save: EditorSave::New,
             confirm_overwrite: true,
             language: LANGUAGES[0].into(),

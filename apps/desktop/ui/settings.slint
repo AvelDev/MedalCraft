@@ -975,6 +975,15 @@ export component SettingsView inherits Rectangle {
                         picked => { Form.changed(); }
                     }
                 }
+                Row {
+                    title: @tr("Nothing above protected games");
+                    text: @tr("In games with a protection system, MedalCraft shows no messages and no quick settings above the game. The save sound stays.");
+                    Switch {
+                        label: @tr("Nothing above protected games");
+                        on <=> Form.quiet;
+                        toggled => { Form.changed(); }
+                    }
+                }
                 if Form.autostart-ready: Row {
                     title: @tr("Start with the system");
                     text: @tr("After you sign in, MedalCraft waits for a game in the tray, without a window.");

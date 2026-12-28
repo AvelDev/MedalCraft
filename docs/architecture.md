@@ -158,6 +158,9 @@ a record has a type (clip, recording, screenshot); no type in old metadata means
 The overlay (`crates/platform/src/windows/overlay.rs`) is a separate window with its own thread. It does not enter the game process and does not take focus or clicks,
 and `WDA_EXCLUDEFROMCAPTURE` excludes it from capture. GDI+ draws the card (`card.rs`) once per message; after that the window only moves and fades. `gui/overlay.rs` decides on the content from engine events, so it also works without the program window.
 
+While a game with a protection system runs (`ProcessInfo::protected`, from the names of files in `catalog::is_protected`), the overlay window does not exist,
+the quick settings do not open and only errors go to the notifications of the system. The sounds stay. `ui.above_protected` turns this off.
+
 Quick settings over the game (`gui/panel.rs`, `ui/panel.slint`) are a regular Slint window covering the whole monitor of the game, transparent in the middle. The `hotkeys.overlay` hotkey
 (off by default) opens it through the `OverlayAsked` event; the same hotkey, Esc or a click in the empty middle closes it. The window takes the keyboard and mouse, and returns focus to the game after closing.
 A change takes the same path as in the settings: validation, file, `ReloadSettings`. What the system requires (a place over the game, no taskbar entry, exclusion from recordings) is done by
@@ -277,8 +280,7 @@ independently of the limited observation of windows; the user can select the gam
 The detector combines the process tree, the metadata of the executable file, Steam information,
 the Wine prefix and Proton. A launcher is not automatically a game. The identity is PID + start
 time, because a PID can be reused. DirectX under Proton may mean DXVK
-or VKD3D/Vulkan on the host. GraphicsApi is a hint with an Unknown level,
-not proof that a game is running. DLL injection, hooks and interaction with anti-cheat are
+or VKD3D/Vulkan on the host. DLL injection, hooks and interaction with anti-cheat are
 out of scope for the first version. Scanning must work with normal permissions.
 
 **How a game is recognized.** The first matching answer wins:

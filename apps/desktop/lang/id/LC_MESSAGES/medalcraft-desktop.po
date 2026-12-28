@@ -3003,9 +3003,6 @@ msgstr "Menaruh file pengaturan kecil di folder game. Tambahkan -gamestateintegr
 msgid "Works at once. In Teamfight Tactics only the end of a match."
 msgstr "Langsung berfungsi. Di Teamfight Tactics hanya di akhir pertandingan."
 
-msgid "Needs the program tosu or gosumemory running next to the game."
-msgstr "Perlu program tosu atau gosumemory yang berjalan di samping game."
-
 msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
 msgstr "Atur PacketSendRate=10 di TAGame\\Config\\DefaultStatsAPI.ini di folder game, lalu jalankan game lagi."
 
@@ -3266,12 +3263,6 @@ msgstr "Hingga 540 bingkai per detik, jika kartu grafis Anda cukup cepat."
 msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
 msgstr "Gerakan halus, dan warna yang tepat di klip dan tangkapan layar dari layar HDR."
 
-msgid "Shortened clips save much faster and keep their original quality."
-msgstr "Klip yang dipersingkat tersimpan jauh lebih cepat dan mempertahankan kualitas aslinya."
-
-msgid "Saving a frame in the editor is now Shift+S."
-msgstr "Menyimpan bingkai di editor sekarang Shift+S."
-
 msgid "Sound"
 msgstr "Suara"
 
@@ -3292,3 +3283,21 @@ msgstr "Jendela berbagi tidak terbuka."
 
 msgid "Preparing the file. The share window opens by itself."
 msgstr "Menyiapkan file. Jendela berbagi akan terbuka sendiri."
+
+msgid "Nothing above protected games"
+msgstr "Tidak ada apa pun di atas game yang dilindungi"
+
+msgid "In games with a protection system, MedalCraft shows no messages and no quick settings above the game. The save sound stays."
+msgstr "Di game dengan sistem perlindungan, MedalCraft tidak menampilkan pesan maupun pengaturan cepat di atas game. Suara penyimpanan tetap aktif."
+
+msgid "Quick settings do not open above a protected game."
+msgstr "Pengaturan cepat tidak dapat dibuka di atas game yang dilindungi."
+
+msgid "Needs the program tosu or gosumemory running next to the game. They read the memory of the game, so check the rules of osu! first."
+msgstr "Memerlukan program tosu atau gosumemory yang berjalan bersama game. Keduanya membaca memori game, jadi periksa aturan osu! terlebih dahulu."
+
+msgid "Nothing appears above protected games any more. You can change this in the settings."
+msgstr "Tidak ada lagi yang muncul di atas game yang dilindungi. Anda dapat mengubahnya di pengaturan."
+
+msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
+msgstr "Klip yang diperpendek disimpan jauh lebih cepat dalam kualitas aslinya. Menyimpan frame kini menggunakan Shift+S."

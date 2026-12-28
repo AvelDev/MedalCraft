@@ -212,6 +212,7 @@ save_sound = true            # short sound after a clip is saved, another after 
 save_sound_volume = 60       # 0-100
 overlay = true               # short messages above the game, left out of recordings (Windows, KDE Plasma 6.6)
 overlay_place = "top-right"  # "top-left" | "top" | "top-right" | "bottom-left" | "bottom" | "bottom-right"
+# above_protected = true     # messages and quick settings also above games with a protection system
 editor_save = "new"          # saving in the editor: "new" (another clip) | "overwrite" (the original goes to the trash)
 confirm_overwrite = true     # ask before an original is overwritten
 # The part of the screen recorded last without a game, which the menu offers again:

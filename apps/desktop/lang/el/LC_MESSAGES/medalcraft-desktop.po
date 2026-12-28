@@ -3008,9 +3008,6 @@ msgstr "Τοποθετεί ένα μικρό αρχείο ρυθμίσεων σ�
 msgid "Works at once. In Teamfight Tactics only the end of a match."
 msgstr "Λειτουργεί αμέσως. Στο Teamfight Tactics μόνο στο τέλος του αγώνα."
 
-msgid "Needs the program tosu or gosumemory running next to the game."
-msgstr "Χρειάζεται να τρέχει δίπλα στο παιχνίδι το πρόγραμμα tosu ή gosumemory."
-
 msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
 msgstr "Ορίστε PacketSendRate=10 στο αρχείο TAGame\\Config\\DefaultStatsAPI.ini στο φάκελο του παιχνιδιού και ξεκινήστε ξανά το παιχνίδι."
 
@@ -3273,12 +3270,6 @@ msgstr "Έως 540 καρέ το δευτερόλεπτο, αν η κάρτα γ
 msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
 msgstr "Ομαλή κίνηση και σωστά χρώματα σε κλιπ και στιγμιότυπα από οθόνες HDR."
 
-msgid "Shortened clips save much faster and keep their original quality."
-msgstr "Τα συντομευμένα κλιπ αποθηκεύονται πολύ πιο γρήγορα και διατηρούν την αρχική ποιότητα."
-
-msgid "Saving a frame in the editor is now Shift+S."
-msgstr "Η αποθήκευση καρέ στον επεξεργαστή είναι πλέον Shift+S."
-
 msgid "Sound"
 msgstr "Ήχος"
 
@@ -3299,3 +3290,21 @@ msgstr "Το παράθυρο κοινής χρήσης δεν άνοιξε."
 
 msgid "Preparing the file. The share window opens by itself."
 msgstr "Προετοιμασία του αρχείου. Το παράθυρο κοινής χρήσης θα ανοίξει μόνο του."
+
+msgid "Nothing above protected games"
+msgstr "Τίποτα πάνω από προστατευμένα παιχνίδια"
+
+msgid "In games with a protection system, MedalCraft shows no messages and no quick settings above the game. The save sound stays."
+msgstr "Σε παιχνίδια με σύστημα προστασίας, το MedalCraft δεν εμφανίζει μηνύματα ούτε γρήγορες ρυθμίσεις πάνω από το παιχνίδι. Ο ήχος αποθήκευσης παραμένει."
+
+msgid "Quick settings do not open above a protected game."
+msgstr "Οι γρήγορες ρυθμίσεις δεν ανοίγουν πάνω από ένα προστατευμένο παιχνίδι."
+
+msgid "Needs the program tosu or gosumemory running next to the game. They read the memory of the game, so check the rules of osu! first."
+msgstr "Απαιτεί να εκτελείται το πρόγραμμα tosu ή gosumemory δίπλα στο παιχνίδι. Διαβάζουν τη μνήμη του παιχνιδιού, γι’ αυτό ελέγξτε πρώτα τους κανόνες του osu!"
+
+msgid "Nothing appears above protected games any more. You can change this in the settings."
+msgstr "Δεν εμφανίζεται πλέον τίποτα πάνω από προστατευμένα παιχνίδια. Μπορείτε να το αλλάξετε στις ρυθμίσεις."
+
+msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
+msgstr "Τα συντομευμένα κλιπ αποθηκεύονται πολύ πιο γρήγορα στην αρχική τους ποιότητα. Η αποθήκευση καρέ γίνεται πλέον με Shift+S."

@@ -3008,9 +3008,6 @@ msgstr "Oyunun klasörüne küçük bir ayar dosyası koyar. Steam'de Dota 2'nin
 msgid "Works at once. In Teamfight Tactics only the end of a match."
 msgstr "Hemen çalışır. Teamfight Tactics'te yalnızca maçın sonunda."
 
-msgid "Needs the program tosu or gosumemory running next to the game."
-msgstr "Oyunun yanında tosu ya da gosumemory programının çalışması gerekir."
-
 msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
 msgstr "Oyunun klasöründeki TAGame\\Config\\DefaultStatsAPI.ini dosyasında PacketSendRate=10 ayarlayın, sonra oyunu yeniden başlatın."
 
@@ -3273,12 +3270,6 @@ msgstr "Ekran kartınız yeterince hızlıysa saniyede 540 kareye kadar."
 msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
 msgstr "Akıcı hareket ve HDR ekranların klip ve ekran görüntülerinde doğru renkler."
 
-msgid "Shortened clips save much faster and keep their original quality."
-msgstr "Kısaltılmış klipler çok daha hızlı kaydedilir ve özgün kalitelerini korur."
-
-msgid "Saving a frame in the editor is now Shift+S."
-msgstr "Düzenleyicide bir kareyi kaydetmek artık Shift+S."
-
 msgid "Sound"
 msgstr "Ses"
 
@@ -3299,3 +3290,21 @@ msgstr "Paylaşım penceresi açılmadı."
 
 msgid "Preparing the file. The share window opens by itself."
 msgstr "Dosya hazırlanıyor. Paylaşım penceresi kendiliğinden açılacak."
+
+msgid "Nothing above protected games"
+msgstr "Korumalı oyunların üzerinde hiçbir şey gösterilmesin"
+
+msgid "In games with a protection system, MedalCraft shows no messages and no quick settings above the game. The save sound stays."
+msgstr "Koruma sistemi olan oyunlarda MedalCraft, oyunun üzerinde mesaj ve hızlı ayar göstermez. Kaydetme sesi kalır."
+
+msgid "Quick settings do not open above a protected game."
+msgstr "Hızlı ayarlar korumalı bir oyunun üzerinde açılmaz."
+
+msgid "Needs the program tosu or gosumemory running next to the game. They read the memory of the game, so check the rules of osu! first."
+msgstr "Oyunun yanında çalışan tosu veya gosumemory programını gerektirir. Bu programlar oyunun belleğini okuduğu için önce osu! kurallarını kontrol edin."
+
+msgid "Nothing appears above protected games any more. You can change this in the settings."
+msgstr "Artık korumalı oyunların üzerinde hiçbir şey görünmez. Bunu ayarlardan değiştirebilirsiniz."
+
+msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
+msgstr "Kısaltılmış klipler orijinal kalitesinde çok daha hızlı kaydedilir. Kare kaydetmek için artık Shift+S kullanılır."

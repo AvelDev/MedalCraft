@@ -3003,9 +3003,6 @@ msgstr "ゲームのフォルダーに小さな設定ファイルを配置しま
 msgid "Works at once. In Teamfight Tactics only the end of a match."
 msgstr "すぐに動作します。Teamfight Tacticsでは試合終了時のみ。"
 
-msgid "Needs the program tosu or gosumemory running next to the game."
-msgstr "ゲームの隣で tosu または gosumemory を実行する必要があります。"
-
 msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
 msgstr "ゲームのフォルダー内の TAGame\\Config\\DefaultStatsAPI.ini で PacketSendRate=10 を設定し、ゲームを再起動してください。"
 
@@ -3266,12 +3263,6 @@ msgstr "グラフィックカードが十分に速ければ、最大540fpsまで
 msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
 msgstr "滑らかな動きと、HDR画面のクリップやスクリーンショットでの正しい色。"
 
-msgid "Shortened clips save much faster and keep their original quality."
-msgstr "短くしたクリップは保存がずっと速く、元の画質を保ちます。"
-
-msgid "Saving a frame in the editor is now Shift+S."
-msgstr "エディターでのフレーム保存は、今はShift+Sです。"
-
 msgid "Sound"
 msgstr "音声"
 
@@ -3292,3 +3283,21 @@ msgstr "共有ウィンドウを開けませんでした。"
 
 msgid "Preparing the file. The share window opens by itself."
 msgstr "ファイルを準備しています。共有ウィンドウは自動で開きます。"
+
+msgid "Nothing above protected games"
+msgstr "保護されたゲームの上には何も表示しない"
+
+msgid "In games with a protection system, MedalCraft shows no messages and no quick settings above the game. The save sound stays."
+msgstr "保護システムを備えたゲームでは、MedalCraftはメッセージもクイック設定もゲームの上に表示しません。保存音はそのまま鳴ります。"
+
+msgid "Quick settings do not open above a protected game."
+msgstr "保護されたゲームの上ではクイック設定を開けません。"
+
+msgid "Needs the program tosu or gosumemory running next to the game. They read the memory of the game, so check the rules of osu! first."
+msgstr "ゲームの横でtosuまたはgosumemoryが起動している必要があります。これらのプログラムはゲームのメモリを読み取るため、先にosu!のルールを確認してください。"
+
+msgid "Nothing appears above protected games any more. You can change this in the settings."
+msgstr "保護されたゲームの上には何も表示されなくなりました。これは設定で変更できます。"
+
+msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
+msgstr "短くしたクリップは、元の画質のままはるかに速く保存できます。フレームの保存は Shift+S に変更されました。"

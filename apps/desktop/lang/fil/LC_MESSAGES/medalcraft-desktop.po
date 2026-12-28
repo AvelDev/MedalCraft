@@ -3008,9 +3008,6 @@ msgstr "Naglalagay ng maliit na settings file sa folder ng laro. Idagdag ang -ga
 msgid "Works at once. In Teamfight Tactics only the end of a match."
 msgstr "Gumagana agad. Sa Teamfight Tactics, sa dulo lang ng match."
 
-msgid "Needs the program tosu or gosumemory running next to the game."
-msgstr "Kailangang tumatakbo ang programang tosu o gosumemory sa tabi ng laro."
-
 msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
 msgstr "Itakda ang PacketSendRate=10 sa TAGame\\Config\\DefaultStatsAPI.ini sa folder ng laro, saka i-restart ang laro."
 
@@ -3273,12 +3270,6 @@ msgstr "Hanggang 540 frame kada segundo, kung sapat ang bilis ng graphics card m
 msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
 msgstr "Makinis na galaw, at tamang kulay sa mga clip at screenshot mula sa HDR screen."
 
-msgid "Shortened clips save much faster and keep their original quality."
-msgstr "Mas mabilis na nase-save ang mga pinaikling clip at pinananatili ang orihinal nilang kalidad."
-
-msgid "Saving a frame in the editor is now Shift+S."
-msgstr "Ang pag-save ng frame sa editor ay Shift+S na ngayon."
-
 msgid "Sound"
 msgstr "Tunog"
 
@@ -3299,3 +3290,21 @@ msgstr "Hindi nagbukas ang window ng pagbabahagi."
 
 msgid "Preparing the file. The share window opens by itself."
 msgstr "Inihahanda ang file. Kusang magbubukas ang window ng pagbabahagi."
+
+msgid "Nothing above protected games"
+msgstr "Wala sa ibabaw ng mga protektadong laro"
+
+msgid "In games with a protection system, MedalCraft shows no messages and no quick settings above the game. The save sound stays."
+msgstr "Sa mga larong may sistema ng proteksyon, hindi nagpapakita ang MedalCraft ng mga mensahe o mabilisang setting sa ibabaw ng laro. Mananatili ang tunog ng pag-save."
+
+msgid "Quick settings do not open above a protected game."
+msgstr "Hindi bumubukas ang mabilisang setting sa ibabaw ng protektadong laro."
+
+msgid "Needs the program tosu or gosumemory running next to the game. They read the memory of the game, so check the rules of osu! first."
+msgstr "Kailangang tumatakbo ang programang tosu o gosumemory kasabay ng laro. Binabasa nila ang memorya ng laro, kaya suriin muna ang mga patakaran ng osu!"
+
+msgid "Nothing appears above protected games any more. You can change this in the settings."
+msgstr "Wala nang lumalabas sa ibabaw ng mga protektadong laro. Maaari mo itong baguhin sa mga setting."
+
+msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
+msgstr "Mas mabilis nang naise-save ang mga pinaikling clip sa orihinal na kalidad. Shift+S na ngayon ang pag-save ng frame."

@@ -142,6 +142,11 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
             v(a.microphone_mono),
         ),
         ("audio.limiter", a.limiter, v(a.limiter)),
+        (
+            "ui.above_protected",
+            u.above_protected,
+            v(u.above_protected),
+        ),
     ];
     let used = news.into_iter().filter(|(_, used, _)| *used);
     all.extend(used.map(|(key, _, value)| (key, value)));
@@ -462,6 +467,7 @@ mod tests {
         s.sizes.copy_mb = Some(20);
         s.capture.blend = medalcraft_core::config::Blend::Light;
         (s.capture.hdr, s.audio.microphone_mono, s.audio.limiter) = (true, true, true);
+        s.ui.above_protected = true;
         s.voice.enabled = true;
         s.events.cs2.enabled = true;
         s.voice.phrases = vec![medalcraft_core::voice::Phrase::new("Secret")];

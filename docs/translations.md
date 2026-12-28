@@ -3,6 +3,7 @@
 All 22 languages are kept up to date with new texts. Older texts that are still missing in a language show in English.
 
 English is the source and default language. Polish is complete.
+New texts are translated with `scripts/translate.py`, which uses the `agy` command and the rules below.
 How to add a text or a language: [development.md](development.md#texts-and-languages).
 
 ## Rules

@@ -3003,9 +3003,6 @@ msgstr "게임 폴더에 작은 설정 파일을 넣습니다. Steam에서 Dota 
 msgid "Works at once. In Teamfight Tactics only the end of a match."
 msgstr "바로 작동합니다. Teamfight Tactics에서는 경기가 끝날 때만 작동합니다."
 
-msgid "Needs the program tosu or gosumemory running next to the game."
-msgstr "게임 옆에서 tosu 또는 gosumemory 프로그램이 실행 중이어야 합니다."
-
 msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
 msgstr "게임 폴더의 TAGame\\Config\\DefaultStatsAPI.ini에 PacketSendRate=10을 설정한 뒤, 게임을 다시 시작하세요."
 
@@ -3266,12 +3263,6 @@ msgstr "그래픽 카드가 충분히 빠르면 초당 최대 540프레임."
 msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
 msgstr "부드러운 움직임과 HDR 화면의 클립 및 스크린샷에서 올바른 색."
 
-msgid "Shortened clips save much faster and keep their original quality."
-msgstr "줄인 클립은 훨씬 빨리 저장되며 원래 화질을 유지합니다."
-
-msgid "Saving a frame in the editor is now Shift+S."
-msgstr "편집기에서 프레임 저장은 이제 Shift+S입니다."
-
 msgid "Sound"
 msgstr "소리"
 
@@ -3292,3 +3283,21 @@ msgstr "공유 창이 열리지 않았습니다."
 
 msgid "Preparing the file. The share window opens by itself."
 msgstr "파일을 준비하고 있습니다. 공유 창이 자동으로 열립니다."
+
+msgid "Nothing above protected games"
+msgstr "보호된 게임 위에 아무것도 표시하지 않음"
+
+msgid "In games with a protection system, MedalCraft shows no messages and no quick settings above the game. The save sound stays."
+msgstr "보호 시스템이 있는 게임에서는 MedalCraft가 게임 위에 메시지나 빠른 설정을 표시하지 않습니다. 저장 소리는 유지됩니다."
+
+msgid "Quick settings do not open above a protected game."
+msgstr "보호된 게임 위에서는 빠른 설정이 열리지 않습니다."
+
+msgid "Needs the program tosu or gosumemory running next to the game. They read the memory of the game, so check the rules of osu! first."
+msgstr "게임과 함께 tosu 또는 gosumemory 프로그램이 실행되고 있어야 합니다. 이 프로그램들은 게임의 메모리를 읽으므로 먼저 osu!의 규칙을 확인하세요."
+
+msgid "Nothing appears above protected games any more. You can change this in the settings."
+msgstr "이제 보호된 게임 위에 아무것도 표시되지 않습니다. 설정에서 변경할 수 있습니다."
+
+msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
+msgstr "길이를 줄인 클립은 원본 화질로 훨씬 더 빠르게 저장됩니다. 프레임 저장은 이제 Shift+S입니다."

@@ -178,6 +178,9 @@ impl Gui {
 
     /// Stands in for a toast while there is no window.
     pub(super) fn notify(&mut self, kind: &str, text: &str, clip: Option<&ClipRecord>) {
+        if kind != "error" && self.is_quiet() {
+            return;
+        }
         // A recording that cannot start is tried again and again.
         let repeated = self
             .notified

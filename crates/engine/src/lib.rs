@@ -407,6 +407,8 @@ pub struct EngineStatus {
     pub game_file: Option<String>,
     /// Why it counts as a game.
     pub game_why: Option<Evidence>,
+    /// A game with a protection system runs, also when another one is recorded.
+    pub protected: bool,
     /// Running programs that wait for the answer of the user. They are not recorded.
     pub unsure: Vec<Unsure>,
     pub pipeline: String,
@@ -517,6 +519,10 @@ impl EngineHandle {
     }
     pub fn status(&self) -> EngineStatus {
         self.status.borrow().clone()
+    }
+    /// Already true when `GameDetected` comes.
+    pub fn is_protected(&self) -> bool {
+        self.status.borrow().protected
     }
     pub fn watch(&self) -> watch::Receiver<EngineStatus> {
         self.status.clone()
@@ -827,6 +833,7 @@ impl Engine {
         self.status.settings = self.settings.clone();
         self.status.game_file = self.current_game().map(|g| g.file.clone());
         self.status.game_why = self.current_game().map(|g| g.why);
+        self.status.protected = self.games.iter().any(|g| g.protected);
         self.status.renders = self.render_status();
         self.status.shrinking = self.shrink_status();
         self.status.cloud = self.uploads.as_ref().map(|u| u.state()).unwrap_or_default();
@@ -2008,11 +2015,10 @@ impl Engine {
                     program = %label::program(&game.file),
                     why = ?game.why,
                     runtime = ?game.runtime,
-                    graphics = ?game.graphics,
+                    protected = game.protected,
                     window = game.window.is_some(),
                     "game detected"
                 );
-                self.emit(EngineEvent::GameDetected(game.name.clone()));
                 self.keep_game_icon(&game);
                 self.games.retain(|g| g.identity != game.identity);
                 self.games.push(game.clone());
@@ -2022,7 +2028,10 @@ impl Engine {
                 if self.settings.detection.trigger != medalcraft_core::config::Trigger::Manual {
                     self.manual = None;
                 }
-                self.status.game = Some(game.name);
+                self.status.game = Some(game.name.clone());
+                // The status first: it says whether the message may be shown.
+                self.publish();
+                self.emit(EngineEvent::GameDetected(game.name));
                 if self.session.is_some() && self.follows_the_game() {
                     self.stop_capture("another game").await;
                 }

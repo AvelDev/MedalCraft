@@ -3003,9 +3003,6 @@ msgstr "วางไฟล์ตั้งค่าขนาดเล็กไว
 msgid "Works at once. In Teamfight Tactics only the end of a match."
 msgstr "ทำงานทันที ใน Teamfight Tactics เฉพาะตอนจบแมตช์"
 
-msgid "Needs the program tosu or gosumemory running next to the game."
-msgstr "ต้องเปิดโปรแกรม tosu หรือ gosumemory ไว้ข้างเกม"
-
 msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
 msgstr "ตั้งค่า PacketSendRate=10 ในไฟล์ TAGame\\Config\\DefaultStatsAPI.ini ในโฟลเดอร์ของเกม แล้วเปิดเกมใหม่"
 
@@ -3266,12 +3263,6 @@ msgstr "สูงสุด 540 เฟรมต่อวินาที หาก
 msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
 msgstr "การเคลื่อนไหวที่นุ่มนวล และสีที่ถูกต้องในคลิปและภาพหน้าจอจากจอ HDR"
 
-msgid "Shortened clips save much faster and keep their original quality."
-msgstr "คลิปที่ตัดให้สั้นลงจะบันทึกได้เร็วกว่ามากและยังคงคุณภาพเดิม"
-
-msgid "Saving a frame in the editor is now Shift+S."
-msgstr "การบันทึกเฟรมในตัวแก้ไขตอนนี้คือ Shift+S"
-
 msgid "Sound"
 msgstr "เสียง"
 
@@ -3292,3 +3283,21 @@ msgstr "หน้าต่างแชร์ไม่เปิดขึ้นม
 
 msgid "Preparing the file. The share window opens by itself."
 msgstr "กำลังเตรียมไฟล์ หน้าต่างแชร์จะเปิดขึ้นเอง"
+
+msgid "Nothing above protected games"
+msgstr "ไม่แสดงอะไรเหนือเกมที่มีการป้องกัน"
+
+msgid "In games with a protection system, MedalCraft shows no messages and no quick settings above the game. The save sound stays."
+msgstr "ในเกมที่มีระบบป้องกัน MedalCraft จะไม่แสดงข้อความและการตั้งค่าด่วนเหนือเกม ส่วนเสียงเมื่อบันทึกจะยังคงอยู่"
+
+msgid "Quick settings do not open above a protected game."
+msgstr "การตั้งค่าด่วนจะไม่เปิดขึ้นเหนือเกมที่มีการป้องกัน"
+
+msgid "Needs the program tosu or gosumemory running next to the game. They read the memory of the game, so check the rules of osu! first."
+msgstr "ต้องมีโปรแกรม tosu หรือ gosumemory ทำงานอยู่ข้างเกม โปรแกรมเหล่านี้อ่านหน่วยความจำของเกม ดังนั้นโปรดตรวจสอบกฎของ osu! ก่อน"
+
+msgid "Nothing appears above protected games any more. You can change this in the settings."
+msgstr "ไม่มีอะไรปรากฏเหนือเกมที่มีการป้องกันอีกต่อไป คุณสามารถเปลี่ยนสิ่งนี้ได้ในการตั้งค่า"
+
+msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
+msgstr "คลิปที่ทำให้สั้นลงจะบันทึกในคุณภาพต้นฉบับได้เร็วขึ้นมาก การบันทึกเฟรมเปลี่ยนเป็น Shift+S แล้ว"

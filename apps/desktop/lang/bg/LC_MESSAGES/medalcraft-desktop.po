@@ -3008,9 +3008,6 @@ msgstr "Поставя малък файл с настройки в папкат
 msgid "Works at once. In Teamfight Tactics only the end of a match."
 msgstr "Работи веднага. В Teamfight Tactics само в края на мача."
 
-msgid "Needs the program tosu or gosumemory running next to the game."
-msgstr "Изисква програмата tosu или gosumemory да работи до играта."
-
 msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
 msgstr "Задайте PacketSendRate=10 във файла TAGame\\Config\\DefaultStatsAPI.ini в папката на играта и после стартирайте играта отново."
 
@@ -3273,12 +3270,6 @@ msgstr "До 540 кадъра в секунда, ако видеокартата
 msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
 msgstr "Плавно движение и правилни цветове в клипове и екранни снимки от HDR екрани."
 
-msgid "Shortened clips save much faster and keep their original quality."
-msgstr "Съкратените клипове се запазват много по-бързо и запазват първоначалното си качество."
-
-msgid "Saving a frame in the editor is now Shift+S."
-msgstr "Запазването на кадър в редактора е вече Shift+S."
-
 msgid "Sound"
 msgstr "Звук"
 
@@ -3299,3 +3290,21 @@ msgstr "Прозорецът за споделяне не се отвори."
 
 msgid "Preparing the file. The share window opens by itself."
 msgstr "Файлът се подготвя. Прозорецът за споделяне ще се отвори сам."
+
+msgid "Nothing above protected games"
+msgstr "Нищо над защитените игри"
+
+msgid "In games with a protection system, MedalCraft shows no messages and no quick settings above the game. The save sound stays."
+msgstr "В игри със система за защита MedalCraft не показва съобщения и бързи настройки над играта. Звукът при запазване остава."
+
+msgid "Quick settings do not open above a protected game."
+msgstr "Бързите настройки не се отварят над защитена игра."
+
+msgid "Needs the program tosu or gosumemory running next to the game. They read the memory of the game, so check the rules of osu! first."
+msgstr "Изисква програмата tosu или gosumemory да работи до играта. Те четат паметта на играта, затова първо проверете правилата на osu!"
+
+msgid "Nothing appears above protected games any more. You can change this in the settings."
+msgstr "Вече нищо не се показва над защитените игри. Можете да промените това в настройките."
+
+msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
+msgstr "Съкратените клипове се запазват много по-бързо в оригиналното си качество. Запазването на кадър вече е с Shift+S."

@@ -102,9 +102,16 @@ pub const RELEASES: &[Release] = &[
         changed: &[
             at(
                 "",
-                text_id!("Shortened clips save much faster and keep their original quality."),
+                text_id!(
+                    "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
+                ),
             ),
-            at("", text_id!("Saving a frame in the editor is now Shift+S.")),
+            at(
+                "app",
+                text_id!(
+                    "Nothing appears above protected games any more. You can change this in the settings."
+                ),
+            ),
         ],
         fixed: &[],
         thanks: &[],

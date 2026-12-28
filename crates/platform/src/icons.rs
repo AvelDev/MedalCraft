@@ -346,7 +346,7 @@ mod tests {
     use crate::{pictures::made::*, stores::Installed};
     use image::ImageFormat;
     use medalcraft_core::{
-        detection::{Evidence, GraphicsApi, Runtime},
+        detection::{Evidence, Runtime},
         library::program_icon_key,
         media::ProcessIdentity,
     };
@@ -385,7 +385,7 @@ mod tests {
             parent: None,
             why: Evidence::Known,
             runtime: Runtime::Native,
-            graphics: GraphicsApi::Unknown,
+            protected: false,
             steam_app_id: None,
             window: None,
         }

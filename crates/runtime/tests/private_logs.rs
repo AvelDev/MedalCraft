@@ -4,7 +4,7 @@ use async_trait::async_trait;
 use medalcraft_core::{
     Result,
     config::{EncoderChoice, Settings, TargetMode, Trigger},
-    detection::{Evidence, GameDetector, GameEvent, GraphicsApi, ProcessInfo, Runtime, Unsure},
+    detection::{Evidence, GameDetector, GameEvent, ProcessInfo, Runtime, Unsure},
     edit::{ClipEdit, TextOverlay},
     hotkey::NoHotkeys,
     library::{ClipPatch, ClipRecord},
@@ -41,7 +41,7 @@ impl GameDetector for OneGame {
             parent: None,
             why: Evidence::Added,
             runtime: Runtime::Native,
-            graphics: GraphicsApi::Unknown,
+            protected: false,
             steam_app_id: None,
             window: None,
         }])

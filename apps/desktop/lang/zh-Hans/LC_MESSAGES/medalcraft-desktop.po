@@ -3003,9 +3003,6 @@ msgstr "在游戏文件夹中放置一个小型设置文件。请在 Steam 中�
 msgid "Works at once. In Teamfight Tactics only the end of a match."
 msgstr "立即生效。在 Teamfight Tactics 中仅在比赛结束时。"
 
-msgid "Needs the program tosu or gosumemory running next to the game."
-msgstr "需要在游戏旁运行 tosu 或 gosumemory 程序。"
-
 msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
 msgstr "在游戏文件夹中的 TAGame\\Config\\DefaultStatsAPI.ini 里设置 PacketSendRate=10，然后重新启动游戏。"
 
@@ -3266,12 +3263,6 @@ msgstr "若显卡足够快，最高可达每秒 540 帧。"
 msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
 msgstr "流畅动态，以及 HDR 屏幕剪辑和截图中正确的色彩。"
 
-msgid "Shortened clips save much faster and keep their original quality."
-msgstr "缩短后的剪辑保存得快得多，并保持原始画质。"
-
-msgid "Saving a frame in the editor is now Shift+S."
-msgstr "在编辑器中保存帧现在是 Shift+S。"
-
 msgid "Sound"
 msgstr "声音"
 
@@ -3292,3 +3283,21 @@ msgstr "分享窗口未能打开。"
 
 msgid "Preparing the file. The share window opens by itself."
 msgstr "正在准备文件。分享窗口会自动打开。"
+
+msgid "Nothing above protected games"
+msgstr "不在受保护的游戏上方显示任何内容"
+
+msgid "In games with a protection system, MedalCraft shows no messages and no quick settings above the game. The save sound stays."
+msgstr "在带有保护系统的游戏中，MedalCraft 不会在游戏上方显示任何消息或快速设置。保存提示音会保留。"
+
+msgid "Quick settings do not open above a protected game."
+msgstr "无法在受保护的游戏上方打开快速设置。"
+
+msgid "Needs the program tosu or gosumemory running next to the game. They read the memory of the game, so check the rules of osu! first."
+msgstr "需要在游戏旁运行 tosu 或 gosumemory 程序。它们会读取游戏内存，因此请先查看 osu! 的规则。"
+
+msgid "Nothing appears above protected games any more. You can change this in the settings."
+msgstr "受保护的游戏上方将不再显示任何内容。你可以在设置中更改此项。"
+
+msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
+msgstr "缩短后的剪辑以原始画质保存时会快得多。保存帧现已改为 Shift+S。"

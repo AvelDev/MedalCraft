@@ -3028,9 +3028,6 @@ msgstr "يضع ملف إعدادات صغيراً في مجلد اللعبة. أ
 msgid "Works at once. In Teamfight Tactics only the end of a match."
 msgstr "يعمل فوراً. في Teamfight Tactics فقط عند نهاية المباراة."
 
-msgid "Needs the program tosu or gosumemory running next to the game."
-msgstr "يحتاج تشغيل برنامج tosu أو gosumemory بجانب اللعبة."
-
 msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
 msgstr "اضبط PacketSendRate=10 في الملف TAGame\\Config\\DefaultStatsAPI.ini داخل مجلد اللعبة، ثم أعد تشغيل اللعبة."
 
@@ -3301,12 +3298,6 @@ msgstr "حتى 540 إطاراً في الثانية، إذا كانت بطاقة
 msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
 msgstr "حركة سلسة وألوان صحيحة في المقاطع ولقطات الشاشة لشاشات HDR."
 
-msgid "Shortened clips save much faster and keep their original quality."
-msgstr "المقاطع المختصرة تُحفظ أسرع بكثير وتحتفظ بجودتها الأصلية."
-
-msgid "Saving a frame in the editor is now Shift+S."
-msgstr "حفظ إطار في المحرر أصبح Shift+S الآن."
-
 msgid "Sound"
 msgstr "الصوت"
 
@@ -3327,3 +3318,21 @@ msgstr "لم تُفتح نافذة المشاركة."
 
 msgid "Preparing the file. The share window opens by itself."
 msgstr "جارٍ تجهيز الملف. ستُفتح نافذة المشاركة من تلقاء نفسها."
+
+msgid "Nothing above protected games"
+msgstr "عدم إظهار أي شيء فوق الألعاب المحمية"
+
+msgid "In games with a protection system, MedalCraft shows no messages and no quick settings above the game. The save sound stays."
+msgstr "في الألعاب التي تحتوي على نظام حماية، لا يعرض MedalCraft أي رسائل أو إعدادات سريعة فوق اللعبة. يبقى صوت الحفظ."
+
+msgid "Quick settings do not open above a protected game."
+msgstr "لا تُفتح الإعدادات السريعة فوق لعبة محمية."
+
+msgid "Needs the program tosu or gosumemory running next to the game. They read the memory of the game, so check the rules of osu! first."
+msgstr "يتطلب تشغيل برنامج tosu أو gosumemory بجانب اللعبة. يقرأ هذان البرنامجان ذاكرة اللعبة، لذا تحقّق من قواعد osu! أولًا."
+
+msgid "Nothing appears above protected games any more. You can change this in the settings."
+msgstr "لم يعد يظهر أي شيء فوق الألعاب المحمية. يمكن تغيير هذا في الإعدادات."
+
+msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
+msgstr "تُحفظ المقاطع التي تم تقصيرها بسرعة أكبر بكثير وبجودتها الأصلية. أصبح حفظ الإطار الآن عبر Shift+S."

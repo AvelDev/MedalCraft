@@ -51,7 +51,9 @@ fn needs(game: EventGame) -> &'static str {
             "Puts a small settings file in the folder of the game. Add -gamestateintegration to the launch options of Dota 2 in Steam."
         ),
         EventGame::League => tr!("Works at once. In Teamfight Tactics only the end of a match."),
-        EventGame::Osu => tr!("Needs the program tosu or gosumemory running next to the game."),
+        EventGame::Osu => tr!(
+            "Needs the program tosu or gosumemory running next to the game. They read the memory of the game, so check the rules of osu! first."
+        ),
         EventGame::RocketLeague => tr!(
             "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
         ),

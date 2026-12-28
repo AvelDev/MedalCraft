@@ -83,6 +83,8 @@ pub struct FormValues {
     pub save_sound_volume: i32,
     pub overlay: bool,
     pub overlay_place: i32,
+    /// Nothing above games with a protection system.
+    pub quiet: bool,
 }
 
 /// Bounding boxes offered in the UI; index 5 = custom values from the file.
@@ -364,6 +366,7 @@ pub fn from_settings(
         save_sound_volume: s.ui.save_sound_volume.into(),
         overlay: s.ui.overlay,
         overlay_place: index_of(&OVERLAY_PLACES, &s.ui.overlay_place),
+        quiet: !s.ui.above_protected,
     }
 }
 
@@ -481,6 +484,7 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.ui.save_sound_volume = f.save_sound_volume.clamp(0, 100) as u8;
     s.ui.overlay = f.overlay;
     s.ui.overlay_place = pick(&OVERLAY_PLACES, f.overlay_place, OverlayPlace::TopRight);
+    s.ui.above_protected = !f.quiet;
     memory::make_room(&mut s, base);
     s
 }
@@ -544,6 +548,7 @@ mod tests {
         s.ui.save_sound_volume = 35;
         s.ui.overlay = false;
         s.ui.overlay_place = OverlayPlace::Bottom;
+        s.ui.above_protected = true;
         s.hotkeys.recording = String::new();
         s.hotkeys.screenshot = "Alt+F2".into();
         s.hotkeys.mark = "Alt+F3".into();

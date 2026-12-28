@@ -4685,9 +4685,6 @@ msgstr "Umieszcza mały plik ustawień w folderze gry. Dodaj -gamestateintegrati
 msgid "Works at once. In Teamfight Tactics only the end of a match."
 msgstr "Działa od razu. W Teamfight Tactics tylko koniec meczu."
 
-msgid "Needs the program tosu or gosumemory running next to the game."
-msgstr "Wymaga programu tosu lub gosumemory uruchomionego obok gry."
-
 msgid "Set PacketSendRate=10 in TAGame\\Config\\DefaultStatsAPI.ini in the folder of the game, then start the game again."
 msgstr "Ustaw PacketSendRate=10 w pliku TAGame\\Config\\DefaultStatsAPI.ini w folderze gry i uruchom grę ponownie."
 
@@ -4952,12 +4949,6 @@ msgstr "Do 540 klatek na sekundę, jeśli karta graficzna nadąża."
 msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
 msgstr "Płynny ruch oraz właściwe kolory w klipach i zrzutach z ekranów HDR."
 
-msgid "Shortened clips save much faster and keep their original quality."
-msgstr "Skrócone klipy zapisują się dużo szybciej i zachowują pierwotną jakość."
-
-msgid "Saving a frame in the editor is now Shift+S."
-msgstr "Zapisanie klatki w edytorze to teraz Shift+S."
-
 msgid "Sound"
 msgstr "Dźwięk"
 
@@ -4978,3 +4969,21 @@ msgstr "Okno udostępniania się nie otworzyło."
 
 msgid "Preparing the file. The share window opens by itself."
 msgstr "Przygotowuję plik. Okno udostępniania otworzy się samo."
+
+msgid "Nothing above protected games"
+msgstr "Nic nad chronionymi grami"
+
+msgid "In games with a protection system, MedalCraft shows no messages and no quick settings above the game. The save sound stays."
+msgstr "W grach z systemem ochrony MedalCraft nie pokazuje komunikatów ani szybkich ustawień nad grą. Dźwięk zapisu pozostaje."
+
+msgid "Quick settings do not open above a protected game."
+msgstr "Szybkie ustawienia nie otwierają się nad chronioną grą."
+
+msgid "Needs the program tosu or gosumemory running next to the game. They read the memory of the game, so check the rules of osu! first."
+msgstr "Wymaga uruchomionego obok gry programu tosu lub gosumemory. Odczytują one pamięć gry, więc najpierw sprawdź zasady osu!"
+
+msgid "Nothing appears above protected games any more. You can change this in the settings."
+msgstr "Nad chronionymi grami nic się już nie pojawia. Możesz to zmienić w ustawieniach."
+
+msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
+msgstr "Skrócone klipy zapisują się znacznie szybciej w oryginalnej jakości. Zapisywanie klatki to teraz Shift+S."

@@ -96,6 +96,25 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 debug = false
 
+# It runs in every build after a change of the window.
+[profile.dev.package.i-slint-compiler]
+opt-level = 2
+
+# As quick to use as a release and much quicker to build: `cargo run --profile fast …`.
+# The packages are still made with `release`.
+[profile.fast]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
+
+# Most of it is made from the .slint files and does not have to be fast.
+[profile.fast.package.medalcraft-desktop]
+opt-level = 1
+
+[profile.fast.package.i-slint-compiler]
+opt-level = 2
+
 [profile.release]
 lto = "thin"
 codegen-units = 1

@@ -3,12 +3,12 @@
 use crate::stores::{Found, Stores};
 use medalcraft_core::{
     config::plain_name,
-    detection::{Evidence, GraphicsApi, Runtime},
+    detection::{Evidence, Runtime},
     programs::Category,
 };
 use std::{
     collections::{HashMap, HashSet},
-    path::PathBuf,
+    path::{Path, PathBuf},
 };
 
 /// What the detector knows about a process, independent of the OS API used.
@@ -741,29 +741,74 @@ fn wine_target(p: &ProcessFacts) -> Option<(String, String)> {
     Some((file, path))
 }
 
-/// Graphics API hint from `/proc/<pid>/maps` (Linux). Unknown when nothing matches.
-pub fn graphics_from_maps(maps: &str) -> GraphicsApi {
-    let mut vulkan = false;
-    let mut gl = false;
-    for line in maps.lines() {
-        let lower = line.to_lowercase();
-        if lower.ends_with("/d3d11.dll")
-            || lower.ends_with("/d3d12.dll")
-            || lower.ends_with("/d3d9.dll")
-            || lower.ends_with("/dxgi.dll")
-        {
-            return GraphicsApi::DirectX;
-        }
-        vulkan |= lower.contains("libvulkan.so");
-        gl |= lower.contains("libgl.so") || lower.contains("libglx");
-    }
-    if vulkan {
-        GraphicsApi::Vulkan
-    } else if gl {
-        GraphicsApi::OpenGl
-    } else {
-        GraphicsApi::Unknown
-    }
+/// Titles with a protection system that leaves no trace next to the program.
+const PROTECTED: &[&str] = &[
+    "bf6.exe",
+    "cod.exe",
+    "cs2",
+    "cs2.exe",
+    "csgo_linux64",
+    "deadlock.exe",
+    "project8.exe",
+    "destiny2.exe",
+    "diablo iv.exe",
+    "dota2",
+    "dota2.exe",
+    "genshinimpact.exe",
+    "gta5.exe",
+    "gta5_enhanced.exe",
+    "helldivers2.exe",
+    "league of legends.exe",
+    "marvel-win64-shipping.exe",
+    "overwatch.exe",
+    "robloxplayerbeta.exe",
+    "rocketleague.exe",
+    "starrail.exe",
+    "valorant-win64-shipping.exe",
+    "wow.exe",
+    "wowclassic.exe",
+    "zenlesszonezero.exe",
+];
+
+/// Files and folders of protection systems in the folder of a game.
+const PROTECTION: &[&str] = &[
+    "AntiCheatExpert",
+    "BattlEye",
+    "EAAntiCheat.GameServiceLauncher.exe",
+    "EasyAntiCheat",
+    "GameGuard",
+    "start_protected_game.exe",
+];
+
+/// Folders with many programs: what lies in them belongs to no single game.
+const SHARED_FOLDERS: &[&str] = &[
+    "common",
+    "drive_c",
+    "ea games",
+    "epic games",
+    "games",
+    "program files",
+    "program files (x86)",
+    "riot games",
+    "xboxgames",
+];
+
+/// Whether the game has a protection system. Looks only at names on the disk; `program` is
+/// often a few folders below the one with the game.
+pub fn is_protected(file: &str, program: &Path) -> bool {
+    const LEVELS: usize = 5;
+    let own = |folder: &&Path| {
+        folder
+            .file_name()
+            .is_some_and(|n| !SHARED_FOLDERS.contains(&n.to_string_lossy().to_lowercase().as_str()))
+    };
+    PROTECTED.contains(&file.to_lowercase().as_str())
+        || program
+            .ancestors()
+            .skip(1)
+            .take(LEVELS)
+            .take_while(own)
+            .any(|folder| PROTECTION.iter().any(|p| folder.join(p).exists()))
 }
 
 #[cfg(test)]
@@ -928,16 +973,20 @@ mod tests {
     }
 
     #[test]
-    fn graphics_hints_from_maps() {
-        let dx = "7f00-7f10 r-xp 0 08:01 1 /home/u/pfx/drive_c/windows/system32/d3d11.dll\n";
-        assert_eq!(graphics_from_maps(dx), GraphicsApi::DirectX);
-        let vk = "7f00 r-xp /usr/lib/x86_64-linux-gnu/libvulkan.so.1.3\n";
-        assert_eq!(graphics_from_maps(vk), GraphicsApi::Vulkan);
-        assert_eq!(
-            graphics_from_maps("/usr/lib/libGLX_mesa.so.0"),
-            GraphicsApi::OpenGl
-        );
-        assert_eq!(graphics_from_maps(""), GraphicsApi::Unknown);
+    fn protected_games_are_known_by_name_or_by_their_files() {
+        assert!(is_protected("CS2.exe", Path::new("")));
+        assert!(!is_protected("witcher3.exe", Path::new("")));
+        let dir = tempfile::tempdir().unwrap();
+        let common = dir.path().join("steamapps/common");
+        let deep = "Shooter/Shooter/Binaries/Win64";
+        std::fs::create_dir_all(common.join(deep)).unwrap();
+        std::fs::create_dir_all(common.join("Other")).unwrap();
+        std::fs::create_dir_all(common.join("Shooter/EasyAntiCheat")).unwrap();
+        // Of no single game.
+        std::fs::create_dir_all(common.join("BattlEye")).unwrap();
+        let check = |place: &str| is_protected("a.exe", &common.join(place).join("a.exe"));
+        assert!(check(deep));
+        assert!(!check("Other"));
     }
 
     fn open(p: &ProcessFacts) -> bool {

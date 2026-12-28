@@ -138,8 +138,8 @@ You need [Rust](https://rustup.rs) and FFmpeg 8.1 or newer in `PATH`. Linux also
 ```sh
 git clone https://github.com/AvelDev/MedalCraft
 cd MedalCraft
-cargo run --release -p medalcraft-desktop --features gui --locked   # the application
-cargo run --release -p medalcraft-cli --locked -- help              # the command line version
+cargo run --profile fast -p medalcraft-desktop --features gui --locked   # the application
+cargo run --profile fast -p medalcraft-cli --locked -- help              # the command line version
 ```
 
 `pwsh scripts/fetch-ffmpeg.ps1 -To <folder>` or `scripts/fetch-ffmpeg.sh <folder>` downloads the same FFmpeg that is in the packages.

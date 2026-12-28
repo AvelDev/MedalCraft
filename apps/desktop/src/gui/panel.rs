@@ -2,7 +2,8 @@
 //! clear in the middle. It changes the same settings as the settings page and saves them the
 //! same way, so the engine and the main window follow at once.
 use super::{
-    Gui, Icons, Quick, QuickPanel, T, lang, model, second, settings_io, text, tr, tray, with,
+    Gui, Icons, Quick, QuickPanel, T, lang, model, second, settings_io, sound::Sound, text, tr,
+    tray, with,
 };
 use crate::form;
 use medalcraft_core::{
@@ -345,6 +346,11 @@ impl Gui {
     pub(super) fn toggle_panel(&mut self) {
         if self.panel.open.is_some() {
             return self.close_panel(true);
+        }
+        if self.is_quiet() {
+            self.signal_sound(Sound::Failed);
+            let text = tr!("Quick settings do not open above a protected game.");
+            return self.notice("info", text, "");
         }
         match self.open_panel(Behind::now()) {
             Ok(open) => {

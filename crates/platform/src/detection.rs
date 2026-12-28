@@ -10,7 +10,7 @@ use crate::{
 use async_trait::async_trait;
 use medalcraft_core::{
     Error, Result,
-    detection::{Evidence, GameDetector, GameEvent, GameWindow, GraphicsApi, ProcessInfo, Unsure},
+    detection::{Evidence, GameDetector, GameEvent, GameWindow, ProcessInfo, Unsure},
     media::ProcessIdentity,
 };
 use std::{
@@ -131,22 +131,31 @@ fn title(program: &Path, traces: &Traces) -> Option<String> {
     traces.title.clone().or_else(product)
 }
 
-fn graphics_hint(pid: u32) -> GraphicsApi {
+/// Whether the program has the graphics card open at all.
+fn opened_card(pid: u32) -> bool {
     #[cfg(target_os = "linux")]
     {
         #[cfg(feature = "linux-native")]
         if crate::linux::sandbox::inside() {
-            return GraphicsApi::Unknown;
+            return false;
         }
-        std::fs::read_to_string(format!("/proc/{pid}/maps"))
-            .map(|maps| crate::catalog::graphics_from_maps(&maps))
-            .unwrap_or(GraphicsApi::Unknown)
+        let files = std::fs::read_dir(format!("/proc/{pid}/fd"));
+        files.is_ok_and(|files| {
+            let mut places = files.flatten().filter_map(|f| f.path().read_link().ok());
+            places.any(|p| is_card(&p))
+        })
     }
     #[cfg(not(target_os = "linux"))]
     {
         let _ = pid;
-        GraphicsApi::Unknown
+        false
     }
+}
+
+#[cfg(any(target_os = "linux", test))]
+fn is_card(file: &Path) -> bool {
+    let file = file.to_string_lossy();
+    file.starts_with("/dev/dri/") || file.starts_with("/dev/nvidia")
 }
 
 /// Use of the graphics card by one process, from `/proc`.
@@ -426,11 +435,11 @@ impl Watcher {
                 None
             }
         };
-        // Wayland with a driver that does not tell the use: the libraries have to do.
+        // Wayland with a driver that does not tell the use: an open card has to do.
         if hint == Hint::Engine
             && whole_screen.is_none()
             && suspect.meter.is_none()
-            && graphics_hint(entry.row.pid) != GraphicsApi::Unknown
+            && opened_card(entry.row.pid)
         {
             load = Some(Load {
                 draws: 100.,
@@ -533,12 +542,25 @@ impl Watcher {
                 executable: entry.exe.clone().map(PathBuf::from).unwrap_or_default(),
                 parent: self.entries.get(&entry.row.parent).map(Entry::identity),
                 runtime: class.runtime,
-                graphics: graphics_hint(entry.row.pid),
+                protected: self.is_protected(entry, class),
                 steam_app_id: class.steam_app_id.clone(),
                 window: window.map(|w| w.window),
             });
         }
         games
+    }
+
+    /// The disk is asked once for each game.
+    fn is_protected(&self, entry: &Entry, class: &Classification) -> bool {
+        let identity = entry.identity();
+        let mut reported = self.reported.iter();
+        match reported.find(|g| g.identity == identity) {
+            Some(known) => known.protected,
+            None => {
+                let program = Path::new(entry.exe.as_deref().unwrap_or_default());
+                crate::catalog::is_protected(&class.file, program)
+            }
+        }
     }
 
     /// The program that draws, not the one that started it. It stays the same as long as it
@@ -729,7 +751,7 @@ mod tests {
             parent: None,
             why: Evidence::Known,
             runtime: Runtime::Native,
-            graphics: GraphicsApi::Unknown,
+            protected: false,
             steam_app_id: None,
             window: None,
         }
@@ -880,6 +902,14 @@ mod tests {
         assert_eq!(check("window", Some("UnityPlayer.dll"), false), None);
         assert_eq!(check("film", Some("libcef.dll"), true), None);
         assert_eq!(check("show", None, true), None);
+    }
+
+    #[test]
+    fn a_card_is_told_from_other_files() {
+        for card in ["/dev/dri/renderD128", "/dev/nvidia0", "/dev/nvidiactl"] {
+            assert!(is_card(Path::new(card)));
+        }
+        assert!(!is_card(Path::new("/dev/null")) && !is_card(Path::new("socket:[7]")));
     }
 
     #[test]
