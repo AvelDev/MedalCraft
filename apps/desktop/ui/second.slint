@@ -4,7 +4,7 @@ import { Icons } from "icons.slint";
 import { Form, MonitorItem } from "state.slint";
 import { Txt, Icon, Press, Btn, Seg, Select, Row, Head, Note } from "widgets.slint";
 import { Amount, ProgramPicker } from "rows.slint";
-import { FilmCard, FriendsRow } from "layers.slint";
+import { FilmCard } from "layers.slint";
 
 component MonitorTile inherits Press {
     in property <MonitorItem> item;
@@ -100,7 +100,6 @@ export component SecondSection inherits VerticalLayout {
                 }
             }
         }
-        FriendsRow { }
         Row {
             title: @tr("What to record");
             text: Form.second-source == 0 ? @tr("Only the game is recorded.") : Form.second-source == 2 ? @tr("Only the window of this program. When it is closed or minimized, nothing else is recorded in its place.") : @tr("Everything visible there is recorded, also private messages and notifications.");
@@ -154,16 +153,7 @@ export component SecondSection inherits VerticalLayout {
         }
         if Form.second-used: VerticalLayout {
             Head { text: @tr("Saving"); }
-            Row {
-                title: @tr("“Save clip” saves");
-                text: @tr("Separate shortcuts for the game alone and the second screen alone are in “Shortcuts”.");
-                Seg {
-                    title: @tr("“Save clip” saves");
-                    model: [@tr("save" => "Both"), @tr("save" => "Game"), @tr("save" => "Second screen")];
-                    index <=> Form.second-save;
-                    picked => { Form.changed(); }
-                }
-            }
+            Note { text: @tr("Separate shortcuts for the game alone and the second screen alone are in “Shortcuts”."); }
             FilmCard { }
             Head { text: @tr("Quality of the second screen"); }
             Row {
@@ -241,7 +231,7 @@ export component RegionPicker inherits Window {
     property <length> high: self.region-height * self.unit-y;
 
     title: @tr("Draw the part of the screen");
-    icon: @image-url("logo.svg");
+    icon: T.emblem;
     no-frame: true;
     always-on-top: true;
     background: T.screen;

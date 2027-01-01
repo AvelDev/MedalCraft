@@ -3,6 +3,8 @@
 // a control in the other files comes from here: a test in src/gui/look.rs keeps it so.
 export global T {
     in property <bool> light;
+    // The icon of the windows, in the accent like `Logo`
+    in property <image> emblem: @image-url("logo.svg");
     in property <color> bg: #0f0f12;
     in property <color> shell: #131317;
     // The list next to a view

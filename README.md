@@ -45,7 +45,7 @@ See [installing on Windows](docs/install-windows.md) and [installing on Linux](d
 - Hardware encoding with NVENC, AMF, Quick Sync or VAAPI
 
 **You and your friends in the clip**
-- A second screen or program as its own film, in sync with the game. "Record friends" picks Discord with one click
+- A second screen or program as its own film, in sync with the game, for example the window of Discord
 - One film of both: in the corner, side by side, one above the other or 9:16
 - Your camera, a picture and a text over new clips. All of them can be moved or turned off after recording
 

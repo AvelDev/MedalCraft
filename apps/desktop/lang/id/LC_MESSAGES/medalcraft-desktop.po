@@ -569,9 +569,6 @@ msgstr "Tidak ada. Tambahkan game yang tidak dikenali MedalCraft."
 msgid "Ignored programs"
 msgstr "Program yang diabaikan"
 
-msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
-msgstr "Tidak ada. Jika MedalCraft menganggap program biasa sebagai game, pilih “Ini bukan game” di menu perekaman."
-
 msgid "In the recording"
 msgstr "Dalam rekaman"
 
@@ -628,9 +625,6 @@ msgstr "Program obrolan suara"
 msgid "Their sound is the voice chat. Changes to this list work at once."
 msgstr "Suaranya dianggap obrolan suara. Perubahan pada daftar ini langsung berlaku."
 
-msgid "Save sound"
-msgstr "Bunyi saat menyimpan"
-
 msgid "Sound after a clip is saved"
 msgstr "Bunyi setelah klip disimpan"
 
@@ -651,12 +645,6 @@ msgstr "Memulai dan menghentikan rekaman tanpa batas durasi."
 
 msgid "Marker"
 msgstr "Penanda"
-
-msgid "Keep in memory"
-msgstr "Simpan di memori"
-
-msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
-msgstr "Klip yang lebih panjang memperpanjangnya secara otomatis. Pilih lebih banyak agar bisa menyimpan klip yang lebih panjang dari menu di samping “Simpan klip”."
 
 msgid "s"
 msgstr "dtk"
@@ -1264,9 +1252,6 @@ msgstr "File rusak atau tidak berisi video."
 msgid "This clip is no longer on the disk."
 msgstr "Klip ini sudah tidak ada di disk."
 
-msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
-msgstr "FFmpeg tidak ditemukan. Pilih di Pengaturan → Diagnostik."
-
 msgid "There is no access to the file or folder."
 msgstr "Tidak ada akses ke file atau folder."
 
@@ -1323,15 +1308,6 @@ msgstr "Salin gamenya saja"
 
 msgid "Copy only the second screen"
 msgstr "Salin layar kedua saja"
-
-msgid "Copy one film: second screen in the corner"
-msgstr "Salin satu video: layar kedua di sudut"
-
-msgid "Copy one film: side by side"
-msgstr "Salin satu video: berdampingan"
-
-msgid "Copy one film: one above the other"
-msgstr "Salin satu video: atas dan bawah"
 
 msgid "Picture, V switches"
 msgstr "Gambar, V untuk beralih"
@@ -1414,21 +1390,6 @@ msgstr "Tidak ada program baru. Jalankan programnya lalu coba lagi."
 
 msgid "Saving"
 msgstr "Penyimpanan"
-
-msgid "“Save clip” saves"
-msgstr "“Simpan klip” menyimpan"
-
-msgctxt "save"
-msgid "Both"
-msgstr "Keduanya"
-
-msgctxt "save"
-msgid "Game"
-msgstr "Game"
-
-msgctxt "save"
-msgid "Second screen"
-msgstr "Layar kedua"
 
 msgid "Quality of the second screen"
 msgstr "Kualitas layar kedua"
@@ -1768,15 +1729,6 @@ msgstr "Menit"
 msgid "Seconds"
 msgstr "Detik"
 
-msgid "Save the last {time}"
-msgstr "Simpan {time} terakhir"
-
-msgid "Save a clip of another length"
-msgstr "Simpan klip dengan durasi lain"
-
-msgid "As long as the clip"
-msgstr "Sepanjang klip"
-
 msgid "The last {time} take about {size} of memory while recording."
 msgstr "Saat merekam, {time} terakhir memakai sekitar {size} memori."
 
@@ -1892,12 +1844,6 @@ msgstr "Musim panas"
 
 msgid "Halloween"
 msgstr "Halloween"
-
-msgid "Turn on by itself in its season"
-msgstr "Aktif sendiri pada musimnya"
-
-msgid "Suggest a decoration once a season"
-msgstr "Sarankan dekorasi sekali per musim"
 
 msgid "Moving decorations"
 msgstr "Dekorasi bergerak"
@@ -2285,24 +2231,6 @@ msgstr "Membuat klip lain, dan klip ini tetap seperti semula"
 
 msgid "What saving does"
 msgstr "Yang dilakukan saat menyimpan"
-
-msgid "Shorter clip"
-msgstr "Klip lebih pendek"
-
-msgid "Longer clip"
-msgstr "Klip lebih panjang"
-
-msgid "“Save clip” will save the last {}."
-msgstr "“Simpan klip” akan menyimpan {} terakhir."
-
-msgid "Holding {0} will save the last {1}."
-msgstr "Menahan {0} akan menyimpan {1} terakhir."
-
-msgid "{0} will save the last {1}."
-msgstr "{0} akan menyimpan {1} terakhir."
-
-msgid "Start a long recording with the button in the top bar or by holding {}."
-msgstr "Mulai rekaman panjang dengan tombol di bilah atas atau dengan menahan {}."
 
 msgid "During a game hold {}."
 msgstr "Saat bermain, tahan {}."
@@ -2747,12 +2675,6 @@ msgstr "Matikan kamera"
 msgid "Copy one film"
 msgstr "Salin satu film"
 
-msgid "Copy one film: for a phone, 9:16"
-msgstr "Salin satu film: untuk ponsel, 9:16"
-
-msgid "Discord is not open now. Its window is recorded as soon as you open it."
-msgstr "Discord sedang tidak dibuka. Jendelanya direkam begitu Anda membukanya."
-
 msgid "Drag the friends to a corner. Pull a handle to change their size."
 msgstr "Seret teman ke sudut. Tarik pegangan untuk mengubah ukurannya."
 
@@ -2764,9 +2686,6 @@ msgstr "Misalnya nama Anda. Anda dapat mengubahnya di editor setiap klip."
 
 msgid "For “Copy one film” in the menu of a clip."
 msgstr "Untuk “Salin satu film” di menu klip."
-
-msgid "Friends on Discord"
-msgstr "Teman di Discord"
 
 msgid "In the corner"
 msgstr "Di sudut"
@@ -2801,12 +2720,6 @@ msgstr "Gambar sendiri"
 msgid "Place in the picture"
 msgstr "Posisi di gambar"
 
-msgid "Record friends"
-msgstr "Rekam teman"
-
-msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
-msgstr "Merekam jendela Discord di samping game. Juga berfungsi dengan PTB, Canary, dan Vesktop."
-
 msgid "Round corners"
 msgstr "Sudut membulat"
 
@@ -2836,9 +2749,6 @@ msgstr "Kamera tidak direkam: {why}. Game-nya direkam."
 
 msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
 msgstr "File klip menyimpan gambar polos. Sisanya ditambahkan saat Anda memutar, menyalin, atau membagikannya, jadi Anda tetap bisa memindahkan atau menyembunyikannya di editor."
-
-msgid "The window of Discord is recorded next to the game."
-msgstr "Jendela Discord direkam di samping game."
 
 msgid "Up or down"
 msgstr "Ke atas atau ke bawah"
@@ -3230,38 +3140,14 @@ msgstr "Siaran langsung ke Twitch, YouTube, Kick, atau server sendiri, beberapa 
 msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
 msgstr "Kamera Anda di atas klip, rekaman, dan tangkapan layar. Anda masih bisa memindahkannya setelah merekam."
 
-msgid "\"Record friends\": Discord next to the game with one click."
-msgstr "“Rekam teman”: Discord di samping game dengan satu klik."
-
-msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
-msgstr "Satu film dari kedua layar: di sudut, berdampingan, satu di atas yang lain, atau 9:16."
-
-msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
-msgstr "Klip dinamai sesuai kejadian di Counter-Strike 2, Dota 2, League of Legends, Rocket League, dan osu!"
-
-msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
-msgstr "Penanda untuk eliminasi, kematian, dan gol, serta klip yang tersimpan sendiri setelah peristiwa yang Anda pilih."
-
 msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
 msgstr "Potong bagian dari tengah klip dan kembalikan kapan saja (S dan Delete)."
-
-msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
-msgstr "Seret klip langsung dari MedalCraft ke obrolan, browser, atau folder."
-
-msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
-msgstr "Ekspor klip beserta suntingan, penanda, dan album ke satu file, lalu impor di komputer lain."
 
 msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
 msgstr "Potong ke 16:9, 4:3, atau bentuk apa pun, dan simpan dengan resolusi atau frame rate yang lebih rendah."
 
 msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
 msgstr "Klip hingga 60 menit. Yang tidak muat di memori menunggu di disk."
-
-msgid "Up to 540 frames per second, when your graphics card is fast enough."
-msgstr "Hingga 540 bingkai per detik, jika kartu grafis Anda cukup cepat."
-
-msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
-msgstr "Gerakan halus, dan warna yang tepat di klip dan tangkapan layar dari layar HDR."
 
 msgid "Sound"
 msgstr "Suara"
@@ -3301,3 +3187,123 @@ msgstr "Tidak ada lagi yang muncul di atas game yang dilindungi. Anda dapat meng
 
 msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
 msgstr "Klip yang diperpendek disimpan jauh lebih cepat dalam kualitas aslinya. Menyimpan frame kini menggunakan Shift+S."
+
+msgid "The game was closed"
+msgstr "Game ditutup"
+
+msgid "The recording ended, because the game was closed."
+msgstr "Perekaman berakhir karena game ditutup."
+
+msgid "\"Record friends\": Discord next to the game with one click, and one film with both screens."
+msgstr "“Rekam teman”: Discord di samping game dengan satu klik, dan satu video yang menampilkan kedua layar."
+
+msgid "Markers and automatic clips for events in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Penanda dan klip otomatis untuk kejadian di Counter-Strike 2, Dota 2, League of Legends, Rocket League, dan osu!"
+
+msgid "Drag clips into a chat, a browser or a folder, and move them with their edits to another computer."
+msgstr "Seret klip ke obrolan, browser, atau folder, lalu pindahkan beserta hasil suntingannya ke komputer lain."
+
+msgid "Up to 540 frames per second, smooth motion, and the right colors from HDR screens."
+msgstr "Hingga 540 frame per detik, gerakan mulus, dan warna yang akurat dari layar HDR."
+
+msgid "Save only the sound of a clip as an MP3. On Windows, clips also open in the share window."
+msgstr "Simpan hanya suara klip sebagai MP3. Di Windows, klip juga terbuka di jendela berbagi."
+
+msgid "Level meters, the same microphone sound on both sides, and a limiter for loud moments."
+msgstr "Pengukur level, suara mikrofon yang sama di kedua sisi, dan pembatas untuk momen keras."
+
+msgid "F2 renames a clip, B adds a marker while you watch, and the logo takes your accent color."
+msgstr "F2 mengganti nama klip, B menambahkan penanda saat Anda menonton, dan logo mengikuti warna aksen Anda."
+
+msgid "Long recordings survive a quick restart of the game. In \"Always\" mode, those of the whole screen outlive it."
+msgstr "Perekaman panjang tetap berjalan saat game dimulai ulang cepat. Dalam mode \"Selalu\", perekaman seluruh layar berlanjut setelah game ditutup."
+
+msgid "\"Copy one film\" uses the layout from the settings. Choose Discord like any other program."
+msgstr "“Salin satu film” menggunakan tata letak dari pengaturan. Pilih Discord seperti program lainnya."
+
+msgid "\"Save clip\" always saves both screens. The game or the second screen alone have their own shortcuts."
+msgstr "“Simpan klip” selalu menyimpan kedua layar. Game atau layar kedua saja memiliki pintasan sendiri."
+
+msgid "Diagnostics and the choice of FFmpeg are now in \"Report a problem\"."
+msgstr "Diagnostik dan pilihan FFmpeg kini ada di “Laporkan masalah”."
+
+msgid "Do nothing"
+msgstr "Jangan lakukan apa pun"
+
+msgid "During a game"
+msgstr "Saat bermain game"
+
+msgid "FFmpeg is missing. Choose it in Settings → Report a problem."
+msgstr "FFmpeg tidak ditemukan. Pilih di Pengaturan → Laporkan masalah."
+
+msgid "Fewer repeated buttons: on clip cards, in the recording menu and in the settings."
+msgstr "Lebih sedikit tombol berulang: di kartu klip, di menu perekaman, dan di pengaturan."
+
+msgid "Long recordings start from the recording menu. A counter in the top bar shows that one is on."
+msgstr "Perekaman panjang dimulai dari menu perekaman. Penghitung di bilah atas menunjukkan perekaman sedang aktif."
+
+msgid "MedalCraft keeps in memory only as much as your longest clip needs, so it often takes less."
+msgstr "MedalCraft hanya menyimpan di memori sebanyak yang dibutuhkan klip terpanjang Anda, sehingga sering kali lebih hemat."
+
+msgid "None. If MedalCraft takes an ordinary program for a game, start it and choose “This is not a game” on this page."
+msgstr "Tidak ada. Jika MedalCraft menganggap program biasa sebagai game, jalankan program itu lalu pilih “Ini bukan game” di halaman ini."
+
+msgid "Start a long recording from the recording menu in the top bar or by holding {}."
+msgstr "Mulai perekaman panjang dari menu perekaman di bilah atas atau dengan menahan {}."
+
+msgid "Start a long recording from the recording menu in the top bar or with {}."
+msgstr "Mulai perekaman panjang dari menu perekaman di bilah atas atau dengan {}."
+
+msgid "Start a long recording from the recording menu in the top bar."
+msgstr "Mulai perekaman panjang dari menu perekaman di bilah atas."
+
+msgid "Suggest it once"
+msgstr "Sarankan sekali"
+
+msgid "The clip length is now set only in Shortcuts, next to the keys."
+msgstr "Durasi klip kini hanya diatur di Pintasan, di sebelah tombol."
+
+msgid "The graphics card does not encode video here. You can turn on Settings → Recording → Advanced → Processor as a fallback."
+msgstr "Kartu grafis tidak mengenkode video di sini. Anda dapat mengaktifkan Pengaturan → Perekaman → Lanjutan → Prosesor sebagai cadangan."
+
+msgid "The save sound is now in App, next to the in-game overlay."
+msgstr "Suara penyimpanan kini ada di Aplikasi, di sebelah overlay dalam game."
+
+msgid "Turn it on"
+msgstr "Aktifkan"
+
+msgid "When its season comes"
+msgstr "Saat musimnya tiba"
+
+msgid "Wide screens such as 21:9 are recorded in their own shape, in full height and without black bars."
+msgstr "Layar lebar seperti 21:9 direkam dalam proporsinya sendiri, dengan tinggi penuh, dan tanpa bilah hitam."
+
+msgid "Tray icon"
+msgstr "Ikon baki sistem"
+
+msgid "White or dark, to match the taskbar. A colored dot shows recording and problems."
+msgstr "Putih atau gelap, menyesuaikan bilah tugas. Titik berwarna menunjukkan perekaman dan masalah."
+
+msgid "In your accent color, like the icon of the program."
+msgstr "Dalam warna aksen Anda, seperti ikon program."
+
+msgid "In color"
+msgstr "Berwarna"
+
+msgid "One color"
+msgstr "Satu warna"
+
+msgid "The tray icon can be white or dark, to match the taskbar. Choose it in App."
+msgstr "Ikon baki sistem dapat berwarna putih atau gelap, menyesuaikan bilah tugas. Pilih di Aplikasi."
+
+msgid "The icons on the taskbar, in the tray, in shortcuts and above games take your accent color."
+msgstr "Ikon di bilah tugas, di baki sistem, di pintasan, dan di atas game mengikuti warna aksen Anda."
+
+msgid "Clips open faster: the picture from the library shows at once, and opened clips are remembered."
+msgstr "Klip terbuka lebih cepat: gambar dari pustaka langsung tampil, dan klip yang pernah dibuka diingat."
+
+msgid "Playing a clip and opening the editor need less of the processor."
+msgstr "Memutar klip dan membuka editor kini lebih ringan bagi prosesor."
+
+msgid "MedalCraft reads the disk less often while you play, and on Linux finds games with less work."
+msgstr "MedalCraft lebih jarang membaca disk saat Anda bermain, dan di Linux menemukan game dengan beban lebih ringan."

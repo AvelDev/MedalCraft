@@ -29,6 +29,19 @@ export component Icon inherits Image {
     colorize: color;
 }
 
+// The logo in the accent color. In the default skin it looks like logo.svg.
+export component Logo inherits Rectangle {
+    height: self.width;
+    border-radius: self.width / 4;
+    background: T.pri;
+    Image {
+        width: 100%;
+        height: 100%;
+        source: @image-url("logo-sign.svg");
+        colorize: T.on-pri;
+    }
+}
+
 // Clickable, focusable base of every control.
 export component Press inherits Rectangle {
     in property <string> label;

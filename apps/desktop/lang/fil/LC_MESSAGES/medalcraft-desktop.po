@@ -569,9 +569,6 @@ msgstr "Wala. Magdagdag ng larong hindi nakilala ng MedalCraft."
 msgid "Ignored programs"
 msgstr "Mga binabalewalang program"
 
-msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
-msgstr "Wala. Kung napagkamalan ng MedalCraft na laro ang isang karaniwang program, piliin ang “Hindi ito laro” sa menu ng pag-record."
-
 msgid "In the recording"
 msgstr "Sa recording"
 
@@ -628,9 +625,6 @@ msgstr "Mga program para sa voice chat"
 msgid "Their sound is the voice chat. Changes to this list work at once."
 msgstr "Itinuturing na voice chat ang tunog ng mga ito. Agad na gumagana ang mga pagbabago sa listahang ito."
 
-msgid "Save sound"
-msgstr "Tunog sa pag-save"
-
 msgid "Sound after a clip is saved"
 msgstr "Tunog pagkatapos ma-save ang clip"
 
@@ -651,12 +645,6 @@ msgstr "Sinisimulan at itinitigil ang recording na walang limitasyon sa haba."
 
 msgid "Marker"
 msgstr "Marker"
-
-msgid "Keep in memory"
-msgstr "Panatilihin sa memory"
-
-msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
-msgstr "Kusa itong pinahahaba ng mas mahabang clip. Pumili ng mas mahaba para makapag-save ng mas mahahabang clip mula sa menu sa tabi ng “I-save ang clip”."
 
 msgid "s"
 msgstr "s"
@@ -1269,9 +1257,6 @@ msgstr "Sira ang file o wala itong video."
 msgid "This clip is no longer on the disk."
 msgstr "Wala na sa disk ang clip na ito."
 
-msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
-msgstr "Wala ang FFmpeg. Piliin ito sa Mga setting → Diagnostics."
-
 msgid "There is no access to the file or folder."
 msgstr "Walang access sa file o folder."
 
@@ -1328,15 +1313,6 @@ msgstr "Kopyahin ang laro lang"
 
 msgid "Copy only the second screen"
 msgstr "Kopyahin ang pangalawang screen lang"
-
-msgid "Copy one film: second screen in the corner"
-msgstr "Isang video: pangalawang screen sa sulok"
-
-msgid "Copy one film: side by side"
-msgstr "Isang video: magkatabi"
-
-msgid "Copy one film: one above the other"
-msgstr "Isang video: magkapatong"
 
 msgid "Picture, V switches"
 msgstr "Larawan, V ang pampalit"
@@ -1419,21 +1395,6 @@ msgstr "Walang nakitang bagong program. Buksan ang program at subukan ulit."
 
 msgid "Saving"
 msgstr "Pag-save"
-
-msgid "“Save clip” saves"
-msgstr "Sine-save ng “I-save ang clip”"
-
-msgctxt "save"
-msgid "Both"
-msgstr "Pareho"
-
-msgctxt "save"
-msgid "Game"
-msgstr "Laro"
-
-msgctxt "save"
-msgid "Second screen"
-msgstr "Pangalawang screen"
 
 msgid "Quality of the second screen"
 msgstr "Kalidad ng pangalawang screen"
@@ -1773,15 +1734,6 @@ msgstr "Minuto"
 msgid "Seconds"
 msgstr "Segundo"
 
-msgid "Save the last {time}"
-msgstr "I-save ang huling {time}"
-
-msgid "Save a clip of another length"
-msgstr "Mag-save ng clip na iba ang haba"
-
-msgid "As long as the clip"
-msgstr "Kasinghaba ng clip"
-
 msgid "The last {time} take about {size} of memory while recording."
 msgstr "Gumagamit ang huling {time} ng humigit-kumulang {size} na memory habang nagre-record."
 
@@ -1897,12 +1849,6 @@ msgstr "Tag-init"
 
 msgid "Halloween"
 msgstr "Halloween"
-
-msgid "Turn on by itself in its season"
-msgstr "Kusang i-on sa panahon nito"
-
-msgid "Suggest a decoration once a season"
-msgstr "Magmungkahi ng dekorasyon minsan bawat panahon"
 
 msgid "Moving decorations"
 msgstr "Gumagalaw na dekorasyon"
@@ -2290,24 +2236,6 @@ msgstr "Gagawa ng isa pang clip, at mananatiling ganito ang isang ito"
 
 msgid "What saving does"
 msgstr "Ano ang ginagawa ng pag-save"
-
-msgid "Shorter clip"
-msgstr "Mas maikling clip"
-
-msgid "Longer clip"
-msgstr "Mas mahabang clip"
-
-msgid "“Save clip” will save the last {}."
-msgstr "Ise-save ng “I-save ang clip” ang huling {}."
-
-msgid "Holding {0} will save the last {1}."
-msgstr "Kapag na-hold ang {0}, mase-save ang huling {1}."
-
-msgid "{0} will save the last {1}."
-msgstr "Ise-save ng {0} ang huling {1}."
-
-msgid "Start a long recording with the button in the top bar or by holding {}."
-msgstr "Magsimula ng mahabang recording gamit ang button sa itaas na bar o sa pag-hold ng {}."
 
 msgid "During a game hold {}."
 msgstr "Habang naglalaro, i-hold ang {}."
@@ -2752,12 +2680,6 @@ msgstr "Isara ang kamera"
 msgid "Copy one film"
 msgstr "Kopyahin ang isang pelikula"
 
-msgid "Copy one film: for a phone, 9:16"
-msgstr "Kopyahin ang isang pelikula: para sa phone, 9:16"
-
-msgid "Discord is not open now. Its window is recorded as soon as you open it."
-msgstr "Hindi bukas ang Discord ngayon. Ire-record ang window nito sa sandaling buksan mo ito."
-
 msgid "Drag the friends to a corner. Pull a handle to change their size."
 msgstr "I-drag ang mga kaibigan sa isang sulok. Hilahin ang handle para baguhin ang laki."
 
@@ -2769,9 +2691,6 @@ msgstr "Halimbawa ang iyong pangalan. Maaari mo itong baguhin sa editor ng bawat
 
 msgid "For “Copy one film” in the menu of a clip."
 msgstr "Para sa “Kopyahin ang isang pelikula” sa menu ng clip."
-
-msgid "Friends on Discord"
-msgstr "Mga kaibigan sa Discord"
 
 msgid "In the corner"
 msgstr "Sa sulok"
@@ -2806,12 +2725,6 @@ msgstr "Sariling larawan"
 msgid "Place in the picture"
 msgstr "Puwesto sa larawan"
 
-msgid "Record friends"
-msgstr "I-record ang mga kaibigan"
-
-msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
-msgstr "Nire-record ang window ng Discord sa tabi ng laro. Gumagana rin sa PTB, Canary at Vesktop."
-
 msgid "Round corners"
 msgstr "Bilog na sulok"
 
@@ -2841,9 +2754,6 @@ msgstr "Hindi nire-record ang kamera: {why}. Nire-record ang laro."
 
 msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
 msgstr "Ang file ng clip ay nananatili sa payak na larawan. Ang iba pa ay idinadagdag kapag pinatugtog, kinopya o ibinahagi mo ito, kaya maaari mo pa rin itong ilipat o itago sa editor."
-
-msgid "The window of Discord is recorded next to the game."
-msgstr "Nire-record ang window ng Discord sa tabi ng laro."
 
 msgid "Up or down"
 msgstr "Pataas o pababa"
@@ -3237,38 +3147,14 @@ msgstr "Live streaming sa Twitch, YouTube, Kick o sariling server, ilan nang sab
 msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
 msgstr "Ang kamera mo sa mga clip, recording at screenshot. Maaari mo pa rin itong ilipat pagkatapos mag-record."
 
-msgid "\"Record friends\": Discord next to the game with one click."
-msgstr "“I-record ang mga kaibigan”: Discord sa tabi ng laro sa isang click."
-
-msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
-msgstr "Isang pelikula mula sa parehong screen: sa sulok, magkatabi, isa sa ibabaw ng isa o 9:16."
-
-msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
-msgstr "Mga clip na pinangalanan ayon sa nangyari sa Counter-Strike 2, Dota 2, League of Legends, Rocket League at osu!"
-
-msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
-msgstr "Mga marker para sa kills, kamatayan at goals, at mga clip na awtomatikong sine-save pagkatapos ng mga pangyayaring pipiliin mo."
-
 msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
 msgstr "Gupitin ang mga bahagi sa gitna ng clip at ibalik ito anumang oras (S at Delete)."
-
-msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
-msgstr "I-drag ang mga clip diretso mula sa MedalCraft papunta sa chat, browser o folder."
-
-msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
-msgstr "I-export ang mga clip kasama ang mga edit, marker at album sa isang file, at i-import ito sa ibang computer."
 
 msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
 msgstr "I-crop sa 16:9, 4:3 o anumang hugis, at i-save sa mas mababang resolution o frame rate."
 
 msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
 msgstr "Mga clip hanggang 60 minuto. Ang hindi kasya sa memorya ay naghihintay sa disk."
-
-msgid "Up to 540 frames per second, when your graphics card is fast enough."
-msgstr "Hanggang 540 frame kada segundo, kung sapat ang bilis ng graphics card mo."
-
-msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
-msgstr "Makinis na galaw, at tamang kulay sa mga clip at screenshot mula sa HDR screen."
 
 msgid "Sound"
 msgstr "Tunog"
@@ -3308,3 +3194,123 @@ msgstr "Wala nang lumalabas sa ibabaw ng mga protektadong laro. Maaari mo itong 
 
 msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
 msgstr "Mas mabilis nang naise-save ang mga pinaikling clip sa orihinal na kalidad. Shift+S na ngayon ang pag-save ng frame."
+
+msgid "The game was closed"
+msgstr "Isinara ang laro"
+
+msgid "The recording ended, because the game was closed."
+msgstr "Natapos ang pag-record dahil isinara ang laro."
+
+msgid "\"Record friends\": Discord next to the game with one click, and one film with both screens."
+msgstr "“Mag-record ng mga kaibigan”: Discord sa tabi ng laro sa isang click, at isang video na may parehong screen."
+
+msgid "Markers and automatic clips for events in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Mga marker at awtomatikong clip para sa mga pangyayari sa Counter-Strike 2, Dota 2, League of Legends, Rocket League at osu!"
+
+msgid "Drag clips into a chat, a browser or a folder, and move them with their edits to another computer."
+msgstr "I-drag ang mga clip sa chat, browser o folder, at ilipat ang mga ito kasama ang mga edit nito sa ibang computer."
+
+msgid "Up to 540 frames per second, smooth motion, and the right colors from HDR screens."
+msgstr "Hanggang 540 frame bawat segundo, makinis na galaw, at tamang kulay mula sa mga HDR screen."
+
+msgid "Save only the sound of a clip as an MP3. On Windows, clips also open in the share window."
+msgstr "I-save lang ang tunog ng isang clip bilang MP3. Sa Windows, nagbubukas din ang mga clip sa share window."
+
+msgid "Level meters, the same microphone sound on both sides, and a limiter for loud moments."
+msgstr "Mga level meter, parehong tunog ng mikropono sa magkabilang panig, at limiter para sa malalakas na sandali."
+
+msgid "F2 renames a clip, B adds a marker while you watch, and the logo takes your accent color."
+msgstr "Pinapalitan ng F2 ang pangalan ng clip, nagdadagdag ang B ng marker habang nanonood ka, at kinukuha ng logo ang accent color mo."
+
+msgid "Long recordings survive a quick restart of the game. In \"Always\" mode, those of the whole screen outlive it."
+msgstr "Tuloy ang mahabang pag-record sa mabilis na pag-restart ng laro. Sa mode na \"Palagi\", tuloy ang buong screen kahit sarado na ang laro."
+
+msgid "\"Copy one film\" uses the layout from the settings. Choose Discord like any other program."
+msgstr "Ginagamit ng “Kopyahin ang isang film” ang layout mula sa mga setting. Piliin ang Discord tulad ng ibang program."
+
+msgid "\"Save clip\" always saves both screens. The game or the second screen alone have their own shortcuts."
+msgstr "Palaging sine-save ng “I-save ang clip” ang parehong screen. May sariling mga shortcut ang laro o ang pangalawang screen lang."
+
+msgid "Diagnostics and the choice of FFmpeg are now in \"Report a problem\"."
+msgstr "Nasa “Mag-ulat ng problema” na ngayon ang diagnostics at ang pagpili ng FFmpeg."
+
+msgid "Do nothing"
+msgstr "Walang gagawin"
+
+msgid "During a game"
+msgstr "Habang naglalaro"
+
+msgid "FFmpeg is missing. Choose it in Settings → Report a problem."
+msgstr "Nawawala ang FFmpeg. Piliin ito sa Mga setting → Mag-ulat ng problema."
+
+msgid "Fewer repeated buttons: on clip cards, in the recording menu and in the settings."
+msgstr "Mas kaunting nauulit na button: sa mga card ng clip, sa menu ng pag-record at sa mga setting."
+
+msgid "Long recordings start from the recording menu. A counter in the top bar shows that one is on."
+msgstr "Nagsisimula ang mahahabang pag-record mula sa menu ng pag-record. Ipinapakita ng counter sa itaas na bar na may nakabukas."
+
+msgid "MedalCraft keeps in memory only as much as your longest clip needs, so it often takes less."
+msgstr "Pinapanatili lang ng MedalCraft sa memorya kung gaano ang kailangan ng pinakamahaba mong clip, kaya madalas mas kaunti ang nagagamit nito."
+
+msgid "None. If MedalCraft takes an ordinary program for a game, start it and choose “This is not a game” on this page."
+msgstr "Wala. Kung napagkamalan ng MedalCraft na laro ang isang karaniwang program, buksan ito at piliin ang “Hindi ito laro” sa pahinang ito."
+
+msgid "Start a long recording from the recording menu in the top bar or by holding {}."
+msgstr "Magsimula ng mahabang pag-record mula sa menu ng pag-record sa itaas na bar o sa pagpindot nang matagal sa {}."
+
+msgid "Start a long recording from the recording menu in the top bar or with {}."
+msgstr "Magsimula ng mahabang pag-record mula sa menu ng pag-record sa itaas na bar o gamit ang {}."
+
+msgid "Start a long recording from the recording menu in the top bar."
+msgstr "Magsimula ng mahabang pag-record mula sa menu ng pag-record sa itaas na bar."
+
+msgid "Suggest it once"
+msgstr "Imungkahi nang isang beses"
+
+msgid "The clip length is now set only in Shortcuts, next to the keys."
+msgstr "Sa Mga Shortcut na lang itinatakda ang haba ng clip, sa tabi ng mga key."
+
+msgid "The graphics card does not encode video here. You can turn on Settings → Recording → Advanced → Processor as a fallback."
+msgstr "Hindi nag-e-encode ng video ang graphics card dito. Puwede mong i-on ang Mga setting → Pag-record → Advanced → Processor bilang reserba."
+
+msgid "The save sound is now in App, next to the in-game overlay."
+msgstr "Nasa App na ngayon ang tunog ng pag-save, sa tabi ng overlay sa laro."
+
+msgid "Turn it on"
+msgstr "I-on"
+
+msgid "When its season comes"
+msgstr "Kapag dumating ang season nito"
+
+msgid "Wide screens such as 21:9 are recorded in their own shape, in full height and without black bars."
+msgstr "Nire-record ang malalapad na screen gaya ng 21:9 sa sarili nitong hugis, sa buong taas, at nang walang itim na bar."
+
+msgid "Tray icon"
+msgstr "Icon sa system tray"
+
+msgid "White or dark, to match the taskbar. A colored dot shows recording and problems."
+msgstr "Puti o madilim, para bumagay sa taskbar. May kulay na tuldok ang nagpapakita ng pag-record at mga problema."
+
+msgid "In your accent color, like the icon of the program."
+msgstr "Sa accent color mo, tulad ng icon ng programa."
+
+msgid "In color"
+msgstr "May kulay"
+
+msgid "One color"
+msgstr "Isang kulay"
+
+msgid "The tray icon can be white or dark, to match the taskbar. Choose it in App."
+msgstr "Puwedeng puti o madilim ang icon sa system tray para bumagay sa taskbar. Piliin ito sa App."
+
+msgid "The icons on the taskbar, in the tray, in shortcuts and above games take your accent color."
+msgstr "Gagamitin ng mga icon sa taskbar, sa system tray, sa mga shortcut, at sa ibabaw ng mga laro ang accent color mo."
+
+msgid "Clips open faster: the picture from the library shows at once, and opened clips are remembered."
+msgstr "Mas mabilis bumukas ang mga clip: lumalabas agad ang larawan mula sa library, at natatandaan ang mga nabuksang clip."
+
+msgid "Playing a clip and opening the editor need less of the processor."
+msgstr "Mas magaan na sa processor ang pag-play ng clip at pagbukas ng editor."
+
+msgid "MedalCraft reads the disk less often while you play, and on Linux finds games with less work."
+msgstr "Mas madalang magbasa ng disk ang MedalCraft habang naglalaro ka, at mas magaan ang paghanap ng laro sa Linux."

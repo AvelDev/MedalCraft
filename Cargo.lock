@@ -3397,7 +3397,7 @@ dependencies = [
 
 [[package]]
 name = "medalcraft-capture"
-version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.11"
 dependencies = [
  "async-trait",
  "chrono",
@@ -3419,7 +3419,7 @@ dependencies = [
 
 [[package]]
 name = "medalcraft-cli"
-version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.11"
 dependencies = [
  "medalcraft-capture",
  "medalcraft-cloud",
@@ -3434,7 +3434,7 @@ dependencies = [
 
 [[package]]
 name = "medalcraft-cloud"
-version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.11"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -3457,7 +3457,7 @@ dependencies = [
 
 [[package]]
 name = "medalcraft-core"
-version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.11"
 dependencies = [
  "async-trait",
  "serde",
@@ -3470,7 +3470,7 @@ dependencies = [
 
 [[package]]
 name = "medalcraft-desktop"
-version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.11"
 dependencies = [
  "arboard",
  "chrono",
@@ -3499,7 +3499,7 @@ dependencies = [
 
 [[package]]
 name = "medalcraft-engine"
-version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.11"
 dependencies = [
  "async-trait",
  "directories",
@@ -3519,7 +3519,7 @@ dependencies = [
 
 [[package]]
 name = "medalcraft-events"
-version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.11"
 dependencies = [
  "chrono",
  "getrandom 0.3.4",
@@ -3534,7 +3534,7 @@ dependencies = [
 
 [[package]]
 name = "medalcraft-logs"
-version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.11"
 dependencies = [
  "chrono",
  "flate2",
@@ -3546,7 +3546,7 @@ dependencies = [
 
 [[package]]
 name = "medalcraft-platform"
-version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.11"
 dependencies = [
  "ashpd",
  "async-trait",
@@ -3577,7 +3577,7 @@ dependencies = [
 
 [[package]]
 name = "medalcraft-runtime"
-version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.11"
 dependencies = [
  "async-trait",
  "medalcraft-capture",
@@ -3596,7 +3596,7 @@ dependencies = [
 
 [[package]]
 name = "medalcraft-updates"
-version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.11"
 dependencies = [
  "async-trait",
  "minisign-verify",
@@ -3613,7 +3613,7 @@ dependencies = [
 
 [[package]]
 name = "medalcraft-voice"
-version = "0.1.0-alpha.7"
+version = "0.1.0-alpha.11"
 dependencies = [
  "async-trait",
  "flate2",

@@ -40,8 +40,16 @@ mod native {
                 let opened = Opened::new(pid);
                 let started = opened.as_ref().and_then(Opened::started_at_unix_ms);
                 let started = started.unwrap_or(0);
-                // The number may belong to another process by now.
-                let same = old.remove(&pid).filter(|r| r.started_at_unix_ms == started);
+                // The number may belong to another process by now. When the system does not tell
+                // the time for a moment, the name has to do: a game must not seem to end.
+                let same = old.remove(&pid).filter(|r| {
+                    r.started_at_unix_ms == started
+                        || (started == 0
+                            && names
+                                .get_or_insert_with(list)
+                                .iter()
+                                .any(|n| (n.pid, n.parent, &n.file) == (pid, r.parent, &r.file)))
+                });
                 same.or_else(|| {
                     let known = opened.as_ref().and_then(|o| {
                         let path = o.path()?;
@@ -109,7 +117,9 @@ mod portable {
             let mut kind = ProcessRefreshKind::nothing()
                 .with_exe(UpdateKind::OnlyIfNotSet)
                 .with_cmd(UpdateKind::OnlyIfNotSet)
-                .with_user(UpdateKind::OnlyIfNotSet);
+                .with_user(UpdateKind::OnlyIfNotSet)
+                // Read by default: thousands of files every time, for rows that are left out.
+                .without_tasks();
             if cfg!(target_os = "linux") {
                 kind = kind.with_environ(UpdateKind::OnlyIfNotSet);
             }

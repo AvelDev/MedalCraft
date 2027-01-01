@@ -1,14 +1,13 @@
-//! Length of a clip: what the settings say about it and about the memory that it takes, and
-//! the menu with other lengths next to the save button.
-use super::{App, Form, Gui, MenuItem, lang::tr, model, text};
+//! Length of a clip: what the settings say about it and about the memory that it takes.
+use super::{Form, Gui, lang::tr, text};
 use crate::form;
 use medalcraft_core::{
     config::Settings,
-    length::{self, OFFERED, Refused},
+    length::{self, Refused},
     memory::{self, LONGEST_CLIP, Room, SHORTEST_CLIP, Short},
 };
 use medalcraft_engine::storage;
-use slint::{ComponentHandle, Model};
+use slint::ComponentHandle;
 
 /// Why these settings cannot be used, when it is about the length of a clip.
 pub fn refused(new: &Settings, old: &Settings, room: impl Into<Room>) -> Option<String> {
@@ -71,52 +70,17 @@ fn note(new: &Settings, room: impl Into<Room>) -> (String, bool) {
     (note, much || short.is_some())
 }
 
-/// Lengths for one clip, all of which the memory reaches.
-fn menu(settings: &Settings) -> Vec<MenuItem> {
-    let reach = settings.reach_seconds();
-    let usual = settings.clips.clip_seconds;
-    let mut lengths: Vec<u32> = OFFERED.into_iter().filter(|s| *s < reach).collect();
-    lengths.extend([usual, reach]);
-    lengths.sort_unstable();
-    lengths.dedup();
-    let entry = |seconds: &u32| MenuItem {
-        id: seconds.to_string().into(),
-        text: tr!("Save the last {time}", time = text::length(*seconds)).into(),
-        checked: *seconds == usual,
-        danger: false,
-        hidden: false,
-    };
-    lengths.iter().map(entry).collect()
-}
-
 impl Gui {
     /// What the last moments may take on this computer.
     pub(super) fn room(&self) -> Room {
         storage::room(&self.latest().usage, self.memory, &self.settings.storage)
     }
 
-    /// Names of the lengths, without touching the choices.
-    pub(super) fn show_lengths(&self) {
-        let f = self.ui.global::<Form>();
-        let lengths = OFFERED.iter().map(|s| text::length(*s).into());
-        f.set_clips(model(lengths.collect()));
-        f.set_last_stop(length::last_stop() as f32);
-        let kept = self.settings.replay.duration_seconds;
-        let own = (!form::KEPT.contains(&kept)).then_some(kept);
-        let kept = form::KEPT.into_iter().chain(own).map(|s| match s {
-            0 => tr!("As long as the clip").into(),
-            s => text::length(s).into(),
-        });
-        f.set_kept_model(model(kept.collect()));
-    }
-
-    /// Follows the form at once, also while a length is being written.
+    /// Follows the form at once.
     pub(super) fn follow_lengths(&self) {
         let f = self.ui.global::<Form>();
         let new = self.read_form();
         let seconds = new.clips.clip_seconds;
-        let offered = OFFERED.iter().position(|s| *s == seconds);
-        f.set_clip(offered.map_or(-1, |i| i as i32));
         let refused = refused(&new, &self.settings, self.room());
         f.set_clip_error(refused.unwrap_or_default().into());
         if seconds == form::NO_LENGTH {
@@ -124,35 +88,18 @@ impl Gui {
             return;
         }
         f.set_clip_length(i32::try_from(seconds).unwrap_or(i32::MAX));
-        f.set_clip_text(text::length(seconds).into());
-        f.set_clip_stop(length::stop_of(seconds) as f32);
         let (note, warns) = note(&new, self.room());
         f.set_memory_note(note.into());
         f.set_memory_warns(warns);
     }
 
-    /// From a button or the slider; it waits for saving like the rest of the form.
+    /// From the row of the main shortcut; it waits for saving like the rest of the form.
     pub(super) fn choose_length(&self, seconds: u32) {
         let f = self.ui.global::<Form>();
         let (minutes, seconds) = length::texts(seconds);
         f.set_clip_minutes(minutes.into());
         f.set_clip_seconds(seconds.into());
         self.form_changed();
-    }
-
-    pub(super) fn step_length(&self, longer: bool) {
-        // With nonsense in the fields it goes on from the last good length.
-        let now = u32::try_from(self.ui.global::<Form>().get_clip_length()).unwrap_or(0);
-        self.choose_length(length::next(now, longer));
-    }
-
-    /// Only after a change, because a new list would close the open menu.
-    pub(super) fn show_save_menu(&self, settings: &Settings) {
-        let app = self.ui.global::<App>();
-        let items = menu(settings);
-        if !app.get_save_lengths().iter().eq(items.iter().cloned()) {
-            app.set_save_lengths(model(items));
-        }
     }
 }
 
@@ -162,16 +109,10 @@ pub(super) fn show(ui: &super::MainWindow, seconds: u32, kept: u32) {
     let mut s = Settings::default();
     (s.clips.clip_seconds, s.replay.duration_seconds) = (seconds, kept);
     let form = ui.global::<Form>();
-    let names = OFFERED.iter().map(|s| text::length(*s).into());
-    form.set_clips(model(names.collect()));
-    let offered = OFFERED.iter().position(|s| *s == seconds);
-    form.set_clip(offered.map_or(-1, |i| i as i32));
     let (minutes, rest) = length::texts(seconds);
     form.set_clip_minutes(minutes.into());
     form.set_clip_seconds(rest.into());
-    form.set_clip_text(text::length(seconds).into());
-    form.set_last_stop(length::last_stop() as f32);
-    form.set_clip_stop(length::stop_of(seconds) as f32);
+    form.set_clip_length(seconds as i32);
     let (note, warns) = note(&s, Some(8 << 30));
     form.set_memory_note(note.into());
     form.set_memory_warns(warns);
@@ -180,9 +121,7 @@ pub(super) fn show(ui: &super::MainWindow, seconds: u32, kept: u32) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::gui::{lang, offscreen::Offscreen};
-    use slint::platform::Key;
-    use std::{cell::RefCell, rc::Rc};
+    use crate::gui::{App, hotkeys, lang, offscreen::Offscreen};
 
     const GB: u64 = 1 << 30;
 
@@ -236,171 +175,27 @@ mod tests {
         );
     }
 
+    /// The length is chosen on the page of the shortcuts, so what it takes is told there.
     #[test]
-    fn the_menu_offers_what_the_memory_reaches() {
+    fn the_page_of_the_shortcuts_tells_what_a_length_takes() {
         lang::use_language("en");
-        let of = |s: &Settings| -> Vec<(String, bool)> {
-            let items = menu(s).into_iter();
-            items.map(|i| (i.text.to_string(), i.checked)).collect()
-        };
-        let saves = |time: &str, usual| (format!("Save the last {time}"), usual);
-        assert_eq!(
-            of(&clip(45, 90)),
-            [
-                saves("15 s", false),
-                saves("30 s", false),
-                saves("45 s", true),
-                saves("1 min", false),
-                saves("1 min 30 s", false)
-            ]
-        );
-        assert_eq!(of(&clip(7, 0)), [saves("7 s", true)]);
-    }
-
-    #[test]
-    fn the_choice_of_a_length_looks_right() {
-        for code in ["en", "pl", "de", "ja", "ar"] {
-            let draw = move || {
-                let o = Offscreen::new(1100, 1500);
-                lang::use_language(code);
-                lang::show();
-                let form = o.ui.global::<Form>();
-                form.set_kept_model(model(vec![
-                    tr!("As long as the clip").into(),
-                    text::length(120).into(),
-                ]));
-                form.set_kept(1);
-                let app = o.ui.global::<App>();
-                app.set_view("settings".into());
-                app.set_capturing(true);
-                app.set_save_key("F8".into());
-                app.set_save_text(tr!("Save clip").into());
-                show(&o.ui, 90, 0);
-                form.set_section("record".into());
-                o.press_nothing();
-                o.picture(&format!("length-record-{code}"));
-                form.set_more(true);
-                show(&o.ui, 600, 0);
-                form.set_clip_minutes("75".into());
-                form.set_clip(-1);
-                form.set_clip_error(why(Refused::Range).into());
-                o.press_nothing();
-                o.picture(&format!("length-wrong-{code}"));
-            };
-            std::thread::spawn(draw).join().unwrap();
-        }
-    }
-
-    /// A short press does nothing then, so the sentence must not promise it.
-    #[test]
-    fn the_sentence_tells_to_hold_the_keys() {
-        let o = Offscreen::new(1100, 1500);
+        let o = Offscreen::new(1100, 900);
         let form = o.ui.global::<Form>();
-        crate::gui::hotkeys::show(&o.ui, &Settings::default());
-        show(&o.ui, 30, 0);
-        // The choice between pressing and holding itself is not in this section.
-        form.set_section("record".into());
+        hotkeys::show(&o.ui, &Settings::default());
+        form.set_section("keys".into());
         o.ui.global::<App>().set_view("settings".into());
-        let drawn = |hold| {
-            let mut row = form.get_hotkeys().row_data(0).unwrap();
-            row.hold = hold;
-            form.get_hotkeys().set_row_data(0, row);
+        let drawn = |name: &str| {
             o.press_nothing();
+            o.picture(name);
             o.draw().as_bytes().to_vec()
         };
-        let pressed = drawn(false);
-        assert!(drawn(true) != pressed);
-        assert!(drawn(false) == pressed);
-    }
-
-    /// The fields, the slider and the buttons work with the keyboard alone.
-    #[test]
-    fn a_length_is_chosen_with_the_keyboard() {
-        let o = Offscreen::new(1100, 1500);
-        let form = o.ui.global::<Form>();
         show(&o.ui, 30, 0);
-        let seen = Rc::new(RefCell::new(Vec::new()));
-        let (log, ui) = (Rc::clone(&seen), o.ui.as_weak());
-        form.on_changed(move || {
-            let ui = ui.unwrap();
-            let f = ui.global::<Form>();
-            let texts = (f.get_clip_minutes(), f.get_clip_seconds());
-            let length = length::written(&texts.0, &texts.1, 30);
-            log.borrow_mut().push(format!("written {length:?}"));
-        });
-        let log = Rc::clone(&seen);
-        form.on_pick_length(move |i| log.borrow_mut().push(format!("picked {i}")));
-        let log = Rc::clone(&seen);
-        form.on_slide_length(move |v| {
-            let seconds = length::at(v as u32);
-            log.borrow_mut().push(format!("slid to {seconds}"));
-        });
-        let log = Rc::clone(&seen);
-        form.on_step_length(move |longer| log.borrow_mut().push(format!("longer {longer}")));
-        form.set_section("record".into());
-        o.ui.global::<App>().set_view("settings".into());
-        o.press_nothing();
-        for _ in 0..80 {
-            o.press("4");
-            if !seen.borrow().is_empty() {
-                break;
-            }
-            o.press(Key::Tab);
-        }
-        o.press(Key::Tab);
-        o.press("9");
-        // And back, through the rest of it.
-        for key in [Key::Backtab, Key::Backtab, Key::Space, Key::Backtab] {
-            o.press(key);
-        }
-        for key in [Key::RightArrow, Key::Backtab, Key::Space] {
-            o.press(key);
-        }
-        for key in [Key::Backtab, Key::Space] {
-            o.press(key);
-        }
-        let wanted = [
-            "written Some(270)",
-            "written Some(249)",
-            "longer true",
-            "slid to 35",
-            "longer false",
-            "picked 5",
-        ];
-        assert_eq!(*seen.borrow(), wanted);
-    }
-
-    #[test]
-    fn the_menu_next_to_the_button_saves_another_length() {
-        let o = Offscreen::new(960, 620);
-        lang::use_language("de");
-        lang::show();
-        let app = o.ui.global::<App>();
-        app.set_capturing(true);
-        app.set_game("Counter-Strike 2: Global Offensive".into());
-        app.set_recording(true);
-        app.set_recording_time("1:07:05".into());
-        app.set_save_key("Ctrl+Shift+F8".into());
-        app.set_save_text(tr!("Save clip").into());
-        app.set_save_lengths(model(menu(&clip(45, 600))));
-        let saved = Rc::new(RefCell::new(None));
-        let to = Rc::clone(&saved);
-        app.on_save_last(move |s| *to.borrow_mut() = Some(s.to_string()));
-        o.press_nothing();
-        for _ in 0..40 {
-            o.press(Key::Tab);
-            o.press(Key::Space);
-            o.picture("length-menu");
-            o.press(Key::DownArrow);
-            o.press(Key::Return);
-            if saved.borrow().is_some() {
-                break;
-            }
-        }
-        assert_eq!(
-            saved.borrow().as_deref(),
-            Some("30"),
-            "the first two entries"
-        );
+        let usual = drawn("length-usual");
+        show(&o.ui, 3600, 0);
+        assert!(form.get_memory_warns());
+        let much = drawn("length-much");
+        assert!(much != usual);
+        form.set_clip_error(why(Refused::Memory { longest: 600 }).into());
+        assert!(drawn("length-wrong") != much);
     }
 }

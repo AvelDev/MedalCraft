@@ -3,7 +3,7 @@
 import { ScrollView, Palette } from "std-widgets.slint";
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
-import { Txt, Icon, Press, IconBtn, Select, Seg, Switch, Slide } from "widgets.slint";
+import { Txt, Icon, Logo, Press, IconBtn, Select, Seg, Switch, Slide } from "widgets.slint";
 
 export global Quick {
     // rec | starting | saving | error | idle, as in the main window
@@ -22,8 +22,6 @@ export global Quick {
     in property <string> screenshot-key;
     in property <string> own-key;
 
-    in property <[string]> lengths;
-    in-out property <int> length;
     in property <[string]> resolutions;
     in-out property <int> resolution;
     in property <[string]> rates;
@@ -262,16 +260,6 @@ component Settings inherits VerticalLayout {
     property <length> wide: 158 * T.pt;
     alignment: start;
     Setting {
-        text: @tr("Clip length");
-        Select {
-            width: root.wide;
-            title: @tr("Clip length");
-            model: Quick.lengths;
-            index <=> Quick.length;
-            picked => { Quick.change("length"); }
-        }
-    }
-    Setting {
         text: @tr("Sound after a clip is saved");
         Switch {
             label: @tr("Sound after a clip is saved");
@@ -402,7 +390,7 @@ export component QuickPanel inherits Window {
     property <length> gap: 12px;
 
     title: "MedalCraft";
-    icon: @image-url("logo.svg");
+    icon: T.emblem;
     no-frame: true;
     always-on-top: true;
     background: root.solid ? T.shell : transparent;
@@ -452,11 +440,7 @@ export component QuickPanel inherits Window {
                     VerticalLayout {
                         alignment: center;
                         horizontal-stretch: 0;
-                        Image {
-                            source: @image-url("logo.svg");
-                            width: 22 * T.pt;
-                            height: self.width;
-                        }
+                        Logo { width: 22 * T.pt; }
                     }
                     StateLine { }
                     if Quick.game != "": Divider { }

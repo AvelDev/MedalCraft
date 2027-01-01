@@ -329,6 +329,7 @@ fn config(settings: &Settings, target: CaptureTarget, backend: EncoderBackend) -
     let c = &settings.layers.camera;
     let keyframes = settings.capture.keyframe_interval_seconds;
     VideoConfig {
+        canvas: None,
         target,
         width: c.width,
         height: c.height,

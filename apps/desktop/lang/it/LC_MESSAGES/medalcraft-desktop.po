@@ -569,9 +569,6 @@ msgstr "Nessuno. Aggiungi un gioco che MedalCraft non ha riconosciuto."
 msgid "Ignored programs"
 msgstr "Programmi ignorati"
 
-msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
-msgstr "Nessuno. Se MedalCraft scambia un normale programma per un gioco, scegli “Non è un gioco” nel menu di registrazione."
-
 msgid "In the recording"
 msgstr "Nella registrazione"
 
@@ -628,9 +625,6 @@ msgstr "Programmi di chat vocale"
 msgid "Their sound is the voice chat. Changes to this list work at once."
 msgstr "Il loro audio è quello della chat vocale. Le modifiche a questo elenco valgono subito."
 
-msgid "Save sound"
-msgstr "Suono di salvataggio"
-
 msgid "Sound after a clip is saved"
 msgstr "Suono dopo il salvataggio di una clip"
 
@@ -651,12 +645,6 @@ msgstr "Avvia e termina una registrazione senza limiti di durata."
 
 msgid "Marker"
 msgstr "Marcatore"
-
-msgid "Keep in memory"
-msgstr "Tieni in memoria"
-
-msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
-msgstr "Una clip più lunga la estende da sola. Scegli di più per poter salvare clip più lunghe dal menu accanto a “Salva clip”."
 
 msgid "s"
 msgstr "s"
@@ -1269,9 +1257,6 @@ msgstr "Il file è danneggiato o non contiene video."
 msgid "This clip is no longer on the disk."
 msgstr "Questa clip non è più sul disco."
 
-msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
-msgstr "FFmpeg non trovato. Sceglilo in Impostazioni → Diagnostica."
-
 msgid "There is no access to the file or folder."
 msgstr "Accesso al file o alla cartella negato."
 
@@ -1328,15 +1313,6 @@ msgstr "Copia solo il gioco"
 
 msgid "Copy only the second screen"
 msgstr "Copia solo il secondo schermo"
-
-msgid "Copy one film: second screen in the corner"
-msgstr "Un video: secondo schermo nell’angolo"
-
-msgid "Copy one film: side by side"
-msgstr "Un video: affiancati"
-
-msgid "Copy one film: one above the other"
-msgstr "Un video: uno sopra l’altro"
 
 msgid "Picture, V switches"
 msgstr "Immagine, V per cambiare"
@@ -1419,21 +1395,6 @@ msgstr "Nessun nuovo programma trovato. Avvia il programma e riprova."
 
 msgid "Saving"
 msgstr "Salvataggio"
-
-msgid "“Save clip” saves"
-msgstr "“Salva clip” salva"
-
-msgctxt "save"
-msgid "Both"
-msgstr "Entrambi"
-
-msgctxt "save"
-msgid "Game"
-msgstr "Gioco"
-
-msgctxt "save"
-msgid "Second screen"
-msgstr "Secondo schermo"
 
 msgid "Quality of the second screen"
 msgstr "Qualità del secondo schermo"
@@ -1773,15 +1734,6 @@ msgstr "Minuti"
 msgid "Seconds"
 msgstr "Secondi"
 
-msgid "Save the last {time}"
-msgstr "Salva gli ultimi {time}"
-
-msgid "Save a clip of another length"
-msgstr "Salva una clip di un’altra durata"
-
-msgid "As long as the clip"
-msgstr "Quanto la clip"
-
 msgid "The last {time} take about {size} of memory while recording."
 msgstr "Gli ultimi {time} occupano circa {size} di memoria durante la registrazione."
 
@@ -1897,12 +1849,6 @@ msgstr "Estate"
 
 msgid "Halloween"
 msgstr "Halloween"
-
-msgid "Turn on by itself in its season"
-msgstr "Attiva da sola nella sua stagione"
-
-msgid "Suggest a decoration once a season"
-msgstr "Proponi una decorazione una volta a stagione"
 
 msgid "Moving decorations"
 msgstr "Decorazioni in movimento"
@@ -2290,24 +2236,6 @@ msgstr "Crea un’altra clip e questa resta com’è"
 
 msgid "What saving does"
 msgstr "Che cosa fa il salvataggio"
-
-msgid "Shorter clip"
-msgstr "Clip più corta"
-
-msgid "Longer clip"
-msgstr "Clip più lunga"
-
-msgid "“Save clip” will save the last {}."
-msgstr "“Salva clip” salverà gli ultimi {}."
-
-msgid "Holding {0} will save the last {1}."
-msgstr "Tenere premuto {0} salverà gli ultimi {1}."
-
-msgid "{0} will save the last {1}."
-msgstr "{0} salverà gli ultimi {1}."
-
-msgid "Start a long recording with the button in the top bar or by holding {}."
-msgstr "Avvia una registrazione lunga con il pulsante nella barra in alto o tenendo premuto {}."
 
 msgid "During a game hold {}."
 msgstr "Durante un gioco tieni premuto {}."
@@ -2752,12 +2680,6 @@ msgstr "Chiudi la fotocamera"
 msgid "Copy one film"
 msgstr "Copia un film"
 
-msgid "Copy one film: for a phone, 9:16"
-msgstr "Copia un film: per il telefono, 9:16"
-
-msgid "Discord is not open now. Its window is recorded as soon as you open it."
-msgstr "Discord non è aperto ora. La sua finestra verrà registrata appena lo apri."
-
 msgid "Drag the friends to a corner. Pull a handle to change their size."
 msgstr "Trascina gli amici in un angolo. Tira una maniglia per cambiarne le dimensioni."
 
@@ -2769,9 +2691,6 @@ msgstr "Per esempio il tuo nickname. Puoi cambiarlo nell'editor di ogni clip."
 
 msgid "For “Copy one film” in the menu of a clip."
 msgstr "Per «Copia un film» nel menu di un clip."
-
-msgid "Friends on Discord"
-msgstr "Amici su Discord"
 
 msgid "In the corner"
 msgstr "Nell'angolo"
@@ -2806,12 +2725,6 @@ msgstr "Immagine personale"
 msgid "Place in the picture"
 msgstr "Posizione nell'immagine"
 
-msgid "Record friends"
-msgstr "Registra gli amici"
-
-msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
-msgstr "Registra la finestra di Discord accanto al gioco. Funziona anche con PTB, Canary e Vesktop."
-
 msgid "Round corners"
 msgstr "Angoli arrotondati"
 
@@ -2841,9 +2754,6 @@ msgstr "La fotocamera non viene registrata: {why}. Il gioco sì."
 
 msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
 msgstr "Il file di un clip conserva solo l'immagine del gioco. Il resto viene aggiunto quando lo riproduci, lo copi o lo condividi, così puoi ancora spostarlo o nasconderlo nell'editor."
-
-msgid "The window of Discord is recorded next to the game."
-msgstr "La finestra di Discord viene registrata accanto al gioco."
 
 msgid "Up or down"
 msgstr "In alto o in basso"
@@ -3237,38 +3147,14 @@ msgstr "Diretta su Twitch, YouTube, Kick o un tuo server, anche più di uno insi
 msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
 msgstr "La tua fotocamera su clip, registrazioni e screenshot. Puoi spostarla anche dopo la registrazione."
 
-msgid "\"Record friends\": Discord next to the game with one click."
-msgstr "«Registra gli amici»: Discord accanto al gioco con un clic."
-
-msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
-msgstr "Un film con entrambi gli schermi: nell'angolo, affiancati, uno sopra l'altro o 9:16."
-
-msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
-msgstr "Clip con nome in base a ciò che è successo in Counter-Strike 2, Dota 2, League of Legends, Rocket League e osu!"
-
-msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
-msgstr "Marcatori per uccisioni, morti e gol, e clip salvati da soli dopo gli eventi che scegli."
-
 msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
 msgstr "Taglia parti dal centro di un clip e ripristinale quando vuoi (S e Canc)."
-
-msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
-msgstr "Trascina i clip direttamente da MedalCraft in una chat, un browser o una cartella."
-
-msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
-msgstr "Esporta i clip con modifiche, marcatori e album in un unico file, e importali su un altro computer."
 
 msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
 msgstr "Ritaglia in 16:9, 4:3 o in qualsiasi forma, e salva con risoluzione o frame rate più bassi."
 
 msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
 msgstr "Clip fino a 60 minuti. Ciò che non entra in memoria aspetta sul disco."
-
-msgid "Up to 540 frames per second, when your graphics card is fast enough."
-msgstr "Fino a 540 fotogrammi al secondo, se la scheda grafica è abbastanza veloce."
-
-msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
-msgstr "Movimento fluido e colori giusti nei clip e negli screenshot di schermi HDR."
 
 msgid "Sound"
 msgstr "Suono"
@@ -3308,3 +3194,123 @@ msgstr "Non appare più nulla sopra i giochi protetti. Puoi cambiarlo nelle impo
 
 msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
 msgstr "Le clip accorciate vengono salvate molto più velocemente nella loro qualità originale. Per salvare un fotogramma ora si usa Shift+S."
+
+msgid "The game was closed"
+msgstr "Il gioco è stato chiuso"
+
+msgid "The recording ended, because the game was closed."
+msgstr "La registrazione è terminata perché il gioco è stato chiuso."
+
+msgid "\"Record friends\": Discord next to the game with one click, and one film with both screens."
+msgstr "«Registra gli amici»: Discord accanto al gioco con un clic e un unico video con entrambi gli schermi."
+
+msgid "Markers and automatic clips for events in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Marcatori e clip automatiche per gli eventi in Counter-Strike 2, Dota 2, League of Legends, Rocket League e osu!"
+
+msgid "Drag clips into a chat, a browser or a folder, and move them with their edits to another computer."
+msgstr "Trascina le clip in una chat, in un browser o in una cartella e spostale con le loro modifiche su un altro computer."
+
+msgid "Up to 540 frames per second, smooth motion, and the right colors from HDR screens."
+msgstr "Fino a 540 fotogrammi al secondo, movimento fluido e i colori giusti dagli schermi HDR."
+
+msgid "Save only the sound of a clip as an MP3. On Windows, clips also open in the share window."
+msgstr "Salva solo l’audio di una clip come MP3. Su Windows, le clip si aprono anche nella finestra di condivisione."
+
+msgid "Level meters, the same microphone sound on both sides, and a limiter for loud moments."
+msgstr "Indicatori di livello, lo stesso audio del microfono su entrambi i lati e un limitatore per i momenti più forti."
+
+msgid "F2 renames a clip, B adds a marker while you watch, and the logo takes your accent color."
+msgstr "F2 rinomina una clip, B aggiunge un marcatore mentre guardi e il logo assume il tuo colore d’accento."
+
+msgid "Long recordings survive a quick restart of the game. In \"Always\" mode, those of the whole screen outlive it."
+msgstr "Le registrazioni lunghe sopravvivono a un riavvio rapido del gioco. In modalità «Sempre», quelle dello schermo intero proseguono dopo la chiusura."
+
+msgid "\"Copy one film\" uses the layout from the settings. Choose Discord like any other program."
+msgstr "«Copia un film» usa il layout delle impostazioni. Scegli Discord come qualsiasi altro programma."
+
+msgid "\"Save clip\" always saves both screens. The game or the second screen alone have their own shortcuts."
+msgstr "«Salva clip» salva sempre entrambi gli schermi. Il gioco o il secondo schermo da soli hanno le proprie scorciatoie."
+
+msgid "Diagnostics and the choice of FFmpeg are now in \"Report a problem\"."
+msgstr "La diagnostica e la scelta di FFmpeg ora sono in «Segnala un problema»."
+
+msgid "Do nothing"
+msgstr "Non fare nulla"
+
+msgid "During a game"
+msgstr "Durante un gioco"
+
+msgid "FFmpeg is missing. Choose it in Settings → Report a problem."
+msgstr "FFmpeg manca. Sceglilo in Impostazioni → Segnala un problema."
+
+msgid "Fewer repeated buttons: on clip cards, in the recording menu and in the settings."
+msgstr "Meno pulsanti ripetuti: sulle schede delle clip, nel menu di registrazione e nelle impostazioni."
+
+msgid "Long recordings start from the recording menu. A counter in the top bar shows that one is on."
+msgstr "Le registrazioni lunghe si avviano dal menu di registrazione. Un contatore nella barra superiore indica che ce n’è una attiva."
+
+msgid "MedalCraft keeps in memory only as much as your longest clip needs, so it often takes less."
+msgstr "MedalCraft tiene in memoria solo quanto serve alla tua clip più lunga, quindi spesso ne usa meno."
+
+msgid "None. If MedalCraft takes an ordinary program for a game, start it and choose “This is not a game” on this page."
+msgstr "Nessuno. Se MedalCraft scambia un programma comune per un gioco, avvialo e scegli «Non è un gioco» in questa pagina."
+
+msgid "Start a long recording from the recording menu in the top bar or by holding {}."
+msgstr "Avvia una registrazione lunga dal menu di registrazione nella barra superiore o tenendo premuto {}."
+
+msgid "Start a long recording from the recording menu in the top bar or with {}."
+msgstr "Avvia una registrazione lunga dal menu di registrazione nella barra superiore o con {}."
+
+msgid "Start a long recording from the recording menu in the top bar."
+msgstr "Avvia una registrazione lunga dal menu di registrazione nella barra superiore."
+
+msgid "Suggest it once"
+msgstr "Suggeriscilo una volta"
+
+msgid "The clip length is now set only in Shortcuts, next to the keys."
+msgstr "La durata della clip ora si imposta solo in Scorciatoie, accanto ai tasti."
+
+msgid "The graphics card does not encode video here. You can turn on Settings → Recording → Advanced → Processor as a fallback."
+msgstr "La scheda grafica non codifica video qui. Puoi attivare Impostazioni → Registrazione → Avanzate → Processore come riserva."
+
+msgid "The save sound is now in App, next to the in-game overlay."
+msgstr "Il suono di salvataggio ora è in App, accanto all’overlay di gioco."
+
+msgid "Turn it on"
+msgstr "Attiva"
+
+msgid "When its season comes"
+msgstr "Quando arriva la stagione"
+
+msgid "Wide screens such as 21:9 are recorded in their own shape, in full height and without black bars."
+msgstr "Gli schermi larghi, come i 21:9, vengono registrati nelle proprie proporzioni, a piena altezza e senza barre nere."
+
+msgid "Tray icon"
+msgstr "Icona dell’area di notifica"
+
+msgid "White or dark, to match the taskbar. A colored dot shows recording and problems."
+msgstr "Bianca o scura, abbinata alla barra delle applicazioni. Un punto colorato indica la registrazione e i problemi."
+
+msgid "In your accent color, like the icon of the program."
+msgstr "Nel tuo colore d’accento, come l’icona del programma."
+
+msgid "In color"
+msgstr "A colori"
+
+msgid "One color"
+msgstr "Monocolore"
+
+msgid "The tray icon can be white or dark, to match the taskbar. Choose it in App."
+msgstr "L’icona dell’area di notifica può essere bianca o scura, abbinata alla barra delle applicazioni. Sceglila in App."
+
+msgid "The icons on the taskbar, in the tray, in shortcuts and above games take your accent color."
+msgstr "Le icone sulla barra delle applicazioni, nell’area di notifica, nei collegamenti e sopra i giochi assumono il tuo colore d’accento."
+
+msgid "Clips open faster: the picture from the library shows at once, and opened clips are remembered."
+msgstr "Le clip si aprono più in fretta: l’immagine della libreria appare subito e le clip aperte vengono ricordate."
+
+msgid "Playing a clip and opening the editor need less of the processor."
+msgstr "Riprodurre una clip e aprire l’editor richiedono meno processore."
+
+msgid "MedalCraft reads the disk less often while you play, and on Linux finds games with less work."
+msgstr "MedalCraft legge meno spesso il disco mentre giochi e, su Linux, rileva i giochi con meno lavoro."

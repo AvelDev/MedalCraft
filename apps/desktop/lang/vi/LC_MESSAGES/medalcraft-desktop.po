@@ -569,9 +569,6 @@ msgstr "Chưa có. Hãy thêm trò chơi mà MedalCraft không nhận ra."
 msgid "Ignored programs"
 msgstr "Chương trình bị bỏ qua"
 
-msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
-msgstr "Chưa có. Nếu MedalCraft nhầm một chương trình thường là trò chơi, hãy chọn “Đây không phải là trò chơi” trong menu ghi hình."
-
 msgid "In the recording"
 msgstr "Trong bản ghi"
 
@@ -628,9 +625,6 @@ msgstr "Chương trình trò chuyện thoại"
 msgid "Their sound is the voice chat. Changes to this list work at once."
 msgstr "Âm thanh của chúng là trò chuyện thoại. Thay đổi trong danh sách này có hiệu lực ngay."
 
-msgid "Save sound"
-msgstr "Âm báo khi lưu"
-
 msgid "Sound after a clip is saved"
 msgstr "Âm báo sau khi lưu clip"
 
@@ -651,12 +645,6 @@ msgstr "Bắt đầu và dừng một bản ghi không giới hạn thời lư�
 
 msgid "Marker"
 msgstr "Đánh dấu"
-
-msgid "Keep in memory"
-msgstr "Giữ trong bộ nhớ"
-
-msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
-msgstr "Clip dài hơn sẽ tự kéo dài mức này. Chọn nhiều hơn để có thể lưu clip dài hơn từ menu bên cạnh “Lưu clip”."
 
 msgid "s"
 msgstr "giây"
@@ -1264,9 +1252,6 @@ msgstr "Tệp bị hỏng hoặc không có video."
 msgid "This clip is no longer on the disk."
 msgstr "Clip này không còn trên ổ đĩa."
 
-msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
-msgstr "Thiếu FFmpeg. Hãy chọn nó trong Cài đặt → Chẩn đoán."
-
 msgid "There is no access to the file or folder."
 msgstr "Không có quyền truy cập tệp hoặc thư mục."
 
@@ -1323,15 +1308,6 @@ msgstr "Chỉ sao chép trò chơi"
 
 msgid "Copy only the second screen"
 msgstr "Chỉ sao chép màn hình thứ hai"
-
-msgid "Copy one film: second screen in the corner"
-msgstr "Một video: màn hình thứ hai ở góc"
-
-msgid "Copy one film: side by side"
-msgstr "Một video: cạnh nhau"
-
-msgid "Copy one film: one above the other"
-msgstr "Một video: trên và dưới"
 
 msgid "Picture, V switches"
 msgstr "Hình, V để chuyển"
@@ -1414,21 +1390,6 @@ msgstr "Không tìm thấy chương trình mới. Hãy mở chương trình rồ
 
 msgid "Saving"
 msgstr "Lưu"
-
-msgid "“Save clip” saves"
-msgstr "“Lưu clip” sẽ lưu"
-
-msgctxt "save"
-msgid "Both"
-msgstr "Cả hai"
-
-msgctxt "save"
-msgid "Game"
-msgstr "Trò chơi"
-
-msgctxt "save"
-msgid "Second screen"
-msgstr "Màn hình thứ hai"
 
 msgid "Quality of the second screen"
 msgstr "Chất lượng của màn hình thứ hai"
@@ -1768,15 +1729,6 @@ msgstr "Phút"
 msgid "Seconds"
 msgstr "Giây"
 
-msgid "Save the last {time}"
-msgstr "Lưu {time} gần nhất"
-
-msgid "Save a clip of another length"
-msgstr "Lưu clip có độ dài khác"
-
-msgid "As long as the clip"
-msgstr "Bằng độ dài clip"
-
 msgid "The last {time} take about {size} of memory while recording."
 msgstr "Khi ghi hình, {time} gần nhất chiếm khoảng {size} bộ nhớ."
 
@@ -1892,12 +1844,6 @@ msgstr "Mùa hè"
 
 msgid "Halloween"
 msgstr "Halloween"
-
-msgid "Turn on by itself in its season"
-msgstr "Tự bật khi đến mùa"
-
-msgid "Suggest a decoration once a season"
-msgstr "Gợi ý trang trí mỗi mùa một lần"
 
 msgid "Moving decorations"
 msgstr "Trang trí chuyển động"
@@ -2285,24 +2231,6 @@ msgstr "Tạo thêm một clip, còn clip này giữ nguyên"
 
 msgid "What saving does"
 msgstr "Khi lưu sẽ làm gì"
-
-msgid "Shorter clip"
-msgstr "Clip ngắn hơn"
-
-msgid "Longer clip"
-msgstr "Clip dài hơn"
-
-msgid "“Save clip” will save the last {}."
-msgstr "“Lưu clip” sẽ lưu {} gần nhất."
-
-msgid "Holding {0} will save the last {1}."
-msgstr "Giữ {0} sẽ lưu {1} gần nhất."
-
-msgid "{0} will save the last {1}."
-msgstr "{0} sẽ lưu {1} gần nhất."
-
-msgid "Start a long recording with the button in the top bar or by holding {}."
-msgstr "Bắt đầu một bản ghi dài bằng nút trên thanh phía trên hoặc bằng cách giữ {}."
 
 msgid "During a game hold {}."
 msgstr "Khi đang chơi, hãy giữ {}."
@@ -2747,12 +2675,6 @@ msgstr "Tắt camera"
 msgid "Copy one film"
 msgstr "Sao chép một phim"
 
-msgid "Copy one film: for a phone, 9:16"
-msgstr "Sao chép một phim: cho điện thoại, 9:16"
-
-msgid "Discord is not open now. Its window is recorded as soon as you open it."
-msgstr "Discord hiện chưa mở. Cửa sổ của nó sẽ được ghi ngay khi bạn mở."
-
 msgid "Drag the friends to a corner. Pull a handle to change their size."
 msgstr "Kéo bạn bè vào một góc. Kéo tay cầm để đổi kích thước."
 
@@ -2764,9 +2686,6 @@ msgstr "Ví dụ tên của bạn. Bạn có thể đổi trong trình chỉnh s
 
 msgid "For “Copy one film” in the menu of a clip."
 msgstr "Dành cho “Sao chép một phim” trong menu của clip."
-
-msgid "Friends on Discord"
-msgstr "Bạn bè trên Discord"
 
 msgid "In the corner"
 msgstr "Ở góc"
@@ -2801,12 +2720,6 @@ msgstr "Ảnh riêng"
 msgid "Place in the picture"
 msgstr "Vị trí trên ảnh"
 
-msgid "Record friends"
-msgstr "Ghi hình bạn bè"
-
-msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
-msgstr "Ghi cửa sổ Discord bên cạnh game. Cũng hoạt động với PTB, Canary và Vesktop."
-
 msgid "Round corners"
 msgstr "Bo góc"
 
@@ -2836,9 +2749,6 @@ msgstr "Camera không được ghi: {why}. Game vẫn được ghi."
 
 msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
 msgstr "Tệp của clip giữ nguyên hình gốc của game. Phần còn lại được thêm khi bạn phát, sao chép hoặc chia sẻ, nên bạn vẫn có thể di chuyển hoặc ẩn trong trình chỉnh sửa."
-
-msgid "The window of Discord is recorded next to the game."
-msgstr "Cửa sổ Discord được ghi bên cạnh game."
 
 msgid "Up or down"
 msgstr "Lên hoặc xuống"
@@ -3230,38 +3140,14 @@ msgstr "Phát trực tiếp lên Twitch, YouTube, Kick hoặc máy chủ riêng,
 msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
 msgstr "Camera của bạn trên clip, bản ghi và ảnh chụp. Bạn vẫn có thể di chuyển sau khi ghi."
 
-msgid "\"Record friends\": Discord next to the game with one click."
-msgstr "“Ghi hình bạn bè”: Discord bên cạnh game chỉ với một cú nhấp."
-
-msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
-msgstr "Một phim từ cả hai màn hình: ở góc, cạnh nhau, trên dưới hoặc 9:16."
-
-msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
-msgstr "Clip được đặt tên theo những gì xảy ra trong Counter-Strike 2, Dota 2, League of Legends, Rocket League và osu!"
-
-msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
-msgstr "Đánh dấu hạ gục, tử vong và bàn thắng, và clip tự động lưu sau những sự kiện bạn chọn."
-
 msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
 msgstr "Cắt các đoạn giữa clip và khôi phục bất cứ lúc nào (S và Delete)."
-
-msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
-msgstr "Kéo clip trực tiếp từ MedalCraft vào trò chuyện, trình duyệt hoặc thư mục."
-
-msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
-msgstr "Xuất clip cùng chỉnh sửa, đánh dấu và album thành một tệp, rồi nhập trên máy tính khác."
 
 msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
 msgstr "Cắt khung về 16:9, 4:3 hoặc hình dạng bất kỳ, và lưu ở độ phân giải hoặc tốc độ khung hình thấp hơn."
 
 msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
 msgstr "Clip đến 60 phút. Phần không vừa bộ nhớ sẽ chờ trên đĩa."
-
-msgid "Up to 540 frames per second, when your graphics card is fast enough."
-msgstr "Đến 540 khung hình mỗi giây, nếu card đồ họa đủ nhanh."
-
-msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
-msgstr "Chuyển động mượt, và màu đúng trong clip và ảnh chụp từ màn hình HDR."
 
 msgid "Sound"
 msgstr "Âm thanh"
@@ -3301,3 +3187,123 @@ msgstr "Không còn gì xuất hiện trên trò chơi được bảo vệ nữa
 
 msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
 msgstr "Các clip đã rút ngắn được lưu nhanh hơn nhiều với chất lượng gốc. Lưu khung hình giờ là Shift+S."
+
+msgid "The game was closed"
+msgstr "Trò chơi đã đóng"
+
+msgid "The recording ended, because the game was closed."
+msgstr "Quá trình ghi hình đã kết thúc vì trò chơi đã đóng."
+
+msgid "\"Record friends\": Discord next to the game with one click, and one film with both screens."
+msgstr "“Ghi hình bạn bè”: Discord cạnh trò chơi chỉ với một cú nhấp và một video gồm cả hai màn hình."
+
+msgid "Markers and automatic clips for events in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Đánh dấu và clip tự động cho các sự kiện trong Counter-Strike 2, Dota 2, League of Legends, Rocket League và osu!"
+
+msgid "Drag clips into a chat, a browser or a folder, and move them with their edits to another computer."
+msgstr "Kéo clip vào cuộc trò chuyện, trình duyệt hoặc thư mục, rồi chuyển chúng cùng các chỉnh sửa sang máy tính khác."
+
+msgid "Up to 540 frames per second, smooth motion, and the right colors from HDR screens."
+msgstr "Lên đến 540 khung hình mỗi giây, chuyển động mượt mà và màu sắc chính xác từ màn hình HDR."
+
+msgid "Save only the sound of a clip as an MP3. On Windows, clips also open in the share window."
+msgstr "Chỉ lưu âm thanh của clip dưới dạng MP3. Trên Windows, clip cũng mở trong cửa sổ chia sẻ."
+
+msgid "Level meters, the same microphone sound on both sides, and a limiter for loud moments."
+msgstr "Thước đo mức âm, âm thanh micrô giống nhau ở cả hai bên và bộ giới hạn cho những lúc âm thanh lớn."
+
+msgid "F2 renames a clip, B adds a marker while you watch, and the logo takes your accent color."
+msgstr "F2 đổi tên clip, B thêm đánh dấu khi bạn xem và logo lấy màu nhấn của bạn."
+
+msgid "Long recordings survive a quick restart of the game. In \"Always\" mode, those of the whole screen outlive it."
+msgstr "Bản ghi hình dài vẫn tiếp tục khi khởi động lại nhanh trò chơi. Ở chế độ \"Luôn luôn\", bản ghi toàn màn hình tiếp tục cả sau khi đóng trò chơi."
+
+msgid "\"Copy one film\" uses the layout from the settings. Choose Discord like any other program."
+msgstr "“Sao chép một phim” dùng bố cục trong cài đặt. Chọn Discord như mọi chương trình khác."
+
+msgid "\"Save clip\" always saves both screens. The game or the second screen alone have their own shortcuts."
+msgstr "“Lưu clip” luôn lưu cả hai màn hình. Chỉ riêng trò chơi hoặc màn hình thứ hai có phím tắt riêng."
+
+msgid "Diagnostics and the choice of FFmpeg are now in \"Report a problem\"."
+msgstr "Chẩn đoán và lựa chọn FFmpeg giờ nằm trong “Báo cáo sự cố”."
+
+msgid "Do nothing"
+msgstr "Không làm gì"
+
+msgid "During a game"
+msgstr "Trong khi chơi"
+
+msgid "FFmpeg is missing. Choose it in Settings → Report a problem."
+msgstr "Thiếu FFmpeg. Hãy chọn trong Cài đặt → Báo cáo sự cố."
+
+msgid "Fewer repeated buttons: on clip cards, in the recording menu and in the settings."
+msgstr "Ít nút trùng lặp hơn: trên thẻ clip, trong menu ghi hình và trong cài đặt."
+
+msgid "Long recordings start from the recording menu. A counter in the top bar shows that one is on."
+msgstr "Bản ghi hình dài bắt đầu từ menu ghi hình. Một bộ đếm ở thanh trên cùng cho biết đang ghi."
+
+msgid "MedalCraft keeps in memory only as much as your longest clip needs, so it often takes less."
+msgstr "MedalCraft chỉ giữ trong bộ nhớ đúng mức clip dài nhất của bạn cần, nên thường tốn ít hơn."
+
+msgid "None. If MedalCraft takes an ordinary program for a game, start it and choose “This is not a game” on this page."
+msgstr "Không có. Nếu MedalCraft nhầm một chương trình bình thường là trò chơi, hãy mở nó và chọn “Đây không phải là trò chơi” trên trang này."
+
+msgid "Start a long recording from the recording menu in the top bar or by holding {}."
+msgstr "Bắt đầu ghi hình dài từ menu ghi hình ở thanh trên cùng hoặc bằng cách giữ {}."
+
+msgid "Start a long recording from the recording menu in the top bar or with {}."
+msgstr "Bắt đầu ghi hình dài từ menu ghi hình ở thanh trên cùng hoặc bằng {}."
+
+msgid "Start a long recording from the recording menu in the top bar."
+msgstr "Bắt đầu ghi hình dài từ menu ghi hình ở thanh trên cùng."
+
+msgid "Suggest it once"
+msgstr "Gợi ý một lần"
+
+msgid "The clip length is now set only in Shortcuts, next to the keys."
+msgstr "Độ dài clip giờ chỉ được đặt trong Phím tắt, cạnh các phím."
+
+msgid "The graphics card does not encode video here. You can turn on Settings → Recording → Advanced → Processor as a fallback."
+msgstr "Card đồ họa không mã hóa video tại đây. Bạn có thể bật Cài đặt → Ghi hình → Nâng cao → Dùng bộ xử lý làm dự phòng."
+
+msgid "The save sound is now in App, next to the in-game overlay."
+msgstr "Âm thanh khi lưu giờ nằm trong Ứng dụng, cạnh lớp phủ trong trò chơi."
+
+msgid "Turn it on"
+msgstr "Bật"
+
+msgid "When its season comes"
+msgstr "Khi đến mùa"
+
+msgid "Wide screens such as 21:9 are recorded in their own shape, in full height and without black bars."
+msgstr "Màn hình rộng như 21:9 được ghi hình đúng theo tỷ lệ riêng, với chiều cao đầy đủ và không có dải đen."
+
+msgid "Tray icon"
+msgstr "Biểu tượng khay hệ thống"
+
+msgid "White or dark, to match the taskbar. A colored dot shows recording and problems."
+msgstr "Màu trắng hoặc tối để khớp với thanh tác vụ. Một chấm màu cho biết trạng thái ghi hình và sự cố."
+
+msgid "In your accent color, like the icon of the program."
+msgstr "Theo màu nhấn của bạn, giống biểu tượng của chương trình."
+
+msgid "In color"
+msgstr "Có màu"
+
+msgid "One color"
+msgstr "Một màu"
+
+msgid "The tray icon can be white or dark, to match the taskbar. Choose it in App."
+msgstr "Biểu tượng khay hệ thống có thể có màu trắng hoặc tối để khớp với thanh tác vụ. Chọn trong mục Ứng dụng."
+
+msgid "The icons on the taskbar, in the tray, in shortcuts and above games take your accent color."
+msgstr "Các biểu tượng trên thanh tác vụ, trong khay hệ thống, trên lối tắt và phía trên trò chơi sẽ dùng màu nhấn của bạn."
+
+msgid "Clips open faster: the picture from the library shows at once, and opened clips are remembered."
+msgstr "Clip mở nhanh hơn: hình trong thư viện hiện ngay và các clip đã mở được ghi nhớ."
+
+msgid "Playing a clip and opening the editor need less of the processor."
+msgstr "Phát clip và mở trình chỉnh sửa tốn ít bộ xử lý hơn."
+
+msgid "MedalCraft reads the disk less often while you play, and on Linux finds games with less work."
+msgstr "MedalCraft đọc ổ đĩa ít hơn khi bạn chơi và trên Linux tìm trò chơi nhẹ nhàng hơn."

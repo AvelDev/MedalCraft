@@ -569,9 +569,6 @@ msgstr "Niciunul. Adaugă un joc pe care MedalCraft nu l-a recunoscut."
 msgid "Ignored programs"
 msgstr "Programe ignorate"
 
-msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
-msgstr "Niciunul. Dacă MedalCraft ia un program obișnuit drept joc, alege „Nu este un joc” în meniul de înregistrare."
-
 msgid "In the recording"
 msgstr "În înregistrare"
 
@@ -628,9 +625,6 @@ msgstr "Programe de chat vocal"
 msgid "Their sound is the voice chat. Changes to this list work at once."
 msgstr "Sunetul lor este chatul vocal. Modificările din această listă se aplică imediat."
 
-msgid "Save sound"
-msgstr "Sunet la salvare"
-
 msgid "Sound after a clip is saved"
 msgstr "Sunet după salvarea unui clip"
 
@@ -651,12 +645,6 @@ msgstr "Pornește și oprește o înregistrare fără limită de durată."
 
 msgid "Marker"
 msgstr "Marcaj"
-
-msgid "Keep in memory"
-msgstr "Păstrează în memorie"
-
-msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
-msgstr "Un clip mai lung o extinde singur. Alege mai mult ca să poți salva clipuri mai lungi din meniul de lângă „Salvează clipul”."
 
 msgid "s"
 msgstr "s"
@@ -1274,9 +1262,6 @@ msgstr "Fișierul este deteriorat sau nu conține video."
 msgid "This clip is no longer on the disk."
 msgstr "Acest clip nu mai este pe disc."
 
-msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
-msgstr "Lipsește FFmpeg. Alege-l în Setări → Diagnosticare."
-
 msgid "There is no access to the file or folder."
 msgstr "Nu există acces la fișier sau la dosar."
 
@@ -1333,15 +1318,6 @@ msgstr "Copiază doar jocul"
 
 msgid "Copy only the second screen"
 msgstr "Copiază doar al doilea ecran"
-
-msgid "Copy one film: second screen in the corner"
-msgstr "Un singur video: al doilea ecran în colț"
-
-msgid "Copy one film: side by side"
-msgstr "Un singur video: alăturate"
-
-msgid "Copy one film: one above the other"
-msgstr "Un singur video: unul deasupra celuilalt"
 
 msgid "Picture, V switches"
 msgstr "Imagine, V comută"
@@ -1424,21 +1400,6 @@ msgstr "Nu s-au găsit programe noi. Pornește programul și încearcă din nou.
 
 msgid "Saving"
 msgstr "Salvare"
-
-msgid "“Save clip” saves"
-msgstr "„Salvează clipul” salvează"
-
-msgctxt "save"
-msgid "Both"
-msgstr "Ambele"
-
-msgctxt "save"
-msgid "Game"
-msgstr "Joc"
-
-msgctxt "save"
-msgid "Second screen"
-msgstr "Al doilea ecran"
 
 msgid "Quality of the second screen"
 msgstr "Calitatea celui de-al doilea ecran"
@@ -1778,15 +1739,6 @@ msgstr "Minute"
 msgid "Seconds"
 msgstr "Secunde"
 
-msgid "Save the last {time}"
-msgstr "Salvează ultimele {time}"
-
-msgid "Save a clip of another length"
-msgstr "Salvează un clip de altă durată"
-
-msgid "As long as the clip"
-msgstr "Cât clipul"
-
 msgid "The last {time} take about {size} of memory while recording."
 msgstr "Ultimele {time} ocupă aproximativ {size} de memorie în timpul înregistrării."
 
@@ -1902,12 +1854,6 @@ msgstr "Vară"
 
 msgid "Halloween"
 msgstr "Halloween"
-
-msgid "Turn on by itself in its season"
-msgstr "Pornește singur în sezonul lui"
-
-msgid "Suggest a decoration once a season"
-msgstr "Propune un decor o dată pe sezon"
 
 msgid "Moving decorations"
 msgstr "Decoruri în mișcare"
@@ -2295,24 +2241,6 @@ msgstr "Creează alt clip, iar acesta rămâne așa cum este"
 
 msgid "What saving does"
 msgstr "Ce face salvarea"
-
-msgid "Shorter clip"
-msgstr "Clip mai scurt"
-
-msgid "Longer clip"
-msgstr "Clip mai lung"
-
-msgid "“Save clip” will save the last {}."
-msgstr "„Salvează clipul” va salva ultimele {}."
-
-msgid "Holding {0} will save the last {1}."
-msgstr "Dacă ții apăsat {0}, se vor salva ultimele {1}."
-
-msgid "{0} will save the last {1}."
-msgstr "{0} va salva ultimele {1}."
-
-msgid "Start a long recording with the button in the top bar or by holding {}."
-msgstr "Pornește o înregistrare lungă cu butonul din bara de sus sau ținând apăsat {}."
 
 msgid "During a game hold {}."
 msgstr "În timpul jocului ține apăsat {}."
@@ -2757,12 +2685,6 @@ msgstr "Închide camera"
 msgid "Copy one film"
 msgstr "Copiază un film"
 
-msgid "Copy one film: for a phone, 9:16"
-msgstr "Copiază un film: pentru telefon, 9:16"
-
-msgid "Discord is not open now. Its window is recorded as soon as you open it."
-msgstr "Discord nu este deschis acum. Fereastra lui se înregistrează imediat ce o deschizi."
-
 msgid "Drag the friends to a corner. Pull a handle to change their size."
 msgstr "Trage prietenii într-un colț. Trage de un reper ca să le schimbi dimensiunea."
 
@@ -2774,9 +2696,6 @@ msgstr "De exemplu numele tău. Îl poți schimba în editorul fiecărui clip."
 
 msgid "For “Copy one film” in the menu of a clip."
 msgstr "Pentru „Copiază un film” din meniul unui clip."
-
-msgid "Friends on Discord"
-msgstr "Prieteni pe Discord"
 
 msgid "In the corner"
 msgstr "În colț"
@@ -2811,12 +2730,6 @@ msgstr "Imagine proprie"
 msgid "Place in the picture"
 msgstr "Locul în imagine"
 
-msgid "Record friends"
-msgstr "Înregistrează prietenii"
-
-msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
-msgstr "Înregistrează fereastra Discord lângă joc. Funcționează și cu PTB, Canary și Vesktop."
-
 msgid "Round corners"
 msgstr "Colțuri rotunjite"
 
@@ -2846,9 +2759,6 @@ msgstr "Camera nu se înregistrează: {why}. Jocul se înregistrează."
 
 msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
 msgstr "Fișierul unui clip păstrează imaginea simplă a jocului. Restul se adaugă când îl redai, copiezi sau trimiți, așa că îl poți muta sau ascunde în continuare în editor."
-
-msgid "The window of Discord is recorded next to the game."
-msgstr "Fereastra Discord se înregistrează lângă joc."
 
 msgid "Up or down"
 msgstr "Sus sau jos"
@@ -3244,38 +3154,14 @@ msgstr "Transmisie live pe Twitch, YouTube, Kick sau pe serverul tău, chiar și
 msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
 msgstr "Camera ta peste clipuri, înregistrări și capturi de ecran. O poți muta și după înregistrare."
 
-msgid "\"Record friends\": Discord next to the game with one click."
-msgstr "„Înregistrează prietenii”: Discord lângă joc dintr-un singur clic."
-
-msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
-msgstr "Un film cu ambele ecrane: în colț, unul lângă altul, unul deasupra altuia sau 9:16."
-
-msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
-msgstr "Clipuri numite după ce s-a întâmplat în Counter-Strike 2, Dota 2, League of Legends, Rocket League și osu!"
-
-msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
-msgstr "Marcaje pentru eliminări, morți și goluri și clipuri salvate singure după evenimentele pe care le alegi."
-
 msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
 msgstr "Taie părți din mijlocul unui clip și readu-le oricând (S și Delete)."
-
-msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
-msgstr "Trage clipuri direct din MedalCraft într-un chat, un browser sau un folder."
-
-msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
-msgstr "Exportă clipuri cu modificările, marcajele și albumele lor într-un singur fișier și importă-le pe alt computer."
 
 msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
 msgstr "Decupează la 16:9, 4:3 sau orice formă și salvează la o rezoluție sau o rată de cadre mai mică."
 
 msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
 msgstr "Clipuri de până la 60 de minute. Ce nu încape în memorie așteaptă pe disc."
-
-msgid "Up to 540 frames per second, when your graphics card is fast enough."
-msgstr "Până la 540 de cadre pe secundă, dacă placa video este suficient de rapidă."
-
-msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
-msgstr "Mișcare fluidă și culorile corecte în clipuri și capturi de ecran de pe ecrane HDR."
 
 msgid "Sound"
 msgstr "Sunet"
@@ -3315,3 +3201,123 @@ msgstr "Nu mai apare nimic peste jocurile protejate. Poți schimba acest lucru �
 
 msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
 msgstr "Clipurile scurtate se salvează mult mai rapid la calitatea originală. Salvarea unui cadru se face acum cu Shift+S."
+
+msgid "The game was closed"
+msgstr "Jocul a fost închis"
+
+msgid "The recording ended, because the game was closed."
+msgstr "Înregistrarea s-a încheiat pentru că jocul a fost închis."
+
+msgid "\"Record friends\": Discord next to the game with one click, and one film with both screens."
+msgstr "„Înregistrează prietenii”: Discord lângă joc cu un singur clic și un singur videoclip cu ambele ecrane."
+
+msgid "Markers and automatic clips for events in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Marcaje și clipuri automate pentru evenimente din Counter-Strike 2, Dota 2, League of Legends, Rocket League și osu!"
+
+msgid "Drag clips into a chat, a browser or a folder, and move them with their edits to another computer."
+msgstr "Trage clipuri într-un chat, într-un browser sau într-un dosar și mută-le cu tot cu modificări pe alt calculator."
+
+msgid "Up to 540 frames per second, smooth motion, and the right colors from HDR screens."
+msgstr "Până la 540 de cadre pe secundă, mișcare fluidă și culorile corecte de pe ecranele HDR."
+
+msgid "Save only the sound of a clip as an MP3. On Windows, clips also open in the share window."
+msgstr "Salvează doar sunetul unui clip ca MP3. În Windows, clipurile se deschid și în fereastra de partajare."
+
+msgid "Level meters, the same microphone sound on both sides, and a limiter for loud moments."
+msgstr "Indicatoare de nivel, același sunet al microfonului pe ambele părți și un limitator pentru momentele cu volum mare."
+
+msgid "F2 renames a clip, B adds a marker while you watch, and the logo takes your accent color."
+msgstr "F2 redenumește un clip, B adaugă un marcaj în timp ce te uiți, iar sigla preia culoarea ta de accent."
+
+msgid "Long recordings survive a quick restart of the game. In \"Always\" mode, those of the whole screen outlive it."
+msgstr "Înregistrările lungi supraviețuiesc unei reporniri rapide a jocului. În modul „Întotdeauna”, cele ale întregului ecran continuă după închidere."
+
+msgid "\"Copy one film\" uses the layout from the settings. Choose Discord like any other program."
+msgstr "„Copiază un film” folosește aspectul din setări. Alege Discord ca pe orice alt program."
+
+msgid "\"Save clip\" always saves both screens. The game or the second screen alone have their own shortcuts."
+msgstr "„Salvează clip” salvează mereu ambele ecrane. Jocul sau al doilea ecran separat au propriile scurtături."
+
+msgid "Diagnostics and the choice of FFmpeg are now in \"Report a problem\"."
+msgstr "Diagnosticarea și alegerea FFmpeg sunt acum în „Raportează o problemă”."
+
+msgid "Do nothing"
+msgstr "Nu face nimic"
+
+msgid "During a game"
+msgstr "În timpul unui joc"
+
+msgid "FFmpeg is missing. Choose it in Settings → Report a problem."
+msgstr "FFmpeg lipsește. Alege-l în Setări → Raportează o problemă."
+
+msgid "Fewer repeated buttons: on clip cards, in the recording menu and in the settings."
+msgstr "Mai puține butoane repetate: pe cardurile de clipuri, în meniul de înregistrare și în setări."
+
+msgid "Long recordings start from the recording menu. A counter in the top bar shows that one is on."
+msgstr "Înregistrările lungi pornesc din meniul de înregistrare. Un contor din bara de sus arată că una este activă."
+
+msgid "MedalCraft keeps in memory only as much as your longest clip needs, so it often takes less."
+msgstr "MedalCraft păstrează în memorie doar cât are nevoie cel mai lung clip al tău, așa că adesea ocupă mai puțin."
+
+msgid "None. If MedalCraft takes an ordinary program for a game, start it and choose “This is not a game” on this page."
+msgstr "Niciunul. Dacă MedalCraft confundă un program obișnuit cu un joc, pornește-l și alege „Nu este un joc” pe această pagină."
+
+msgid "Start a long recording from the recording menu in the top bar or by holding {}."
+msgstr "Pornește o înregistrare lungă din meniul de înregistrare din bara de sus sau ținând apăsat {}."
+
+msgid "Start a long recording from the recording menu in the top bar or with {}."
+msgstr "Pornește o înregistrare lungă din meniul de înregistrare din bara de sus sau cu {}."
+
+msgid "Start a long recording from the recording menu in the top bar."
+msgstr "Pornește o înregistrare lungă din meniul de înregistrare din bara de sus."
+
+msgid "Suggest it once"
+msgstr "Sugerează o dată"
+
+msgid "The clip length is now set only in Shortcuts, next to the keys."
+msgstr "Durata clipului se setează acum doar în Scurtături, lângă taste."
+
+msgid "The graphics card does not encode video here. You can turn on Settings → Recording → Advanced → Processor as a fallback."
+msgstr "Placa grafică nu codează video aici. Poți activa Setări → Înregistrare → Avansat → Procesorul ca rezervă."
+
+msgid "The save sound is now in App, next to the in-game overlay."
+msgstr "Sunetul de salvare este acum în Aplicație, lângă interfața suprapusă din joc."
+
+msgid "Turn it on"
+msgstr "Activează"
+
+msgid "When its season comes"
+msgstr "Când îi vine sezonul"
+
+msgid "Wide screens such as 21:9 are recorded in their own shape, in full height and without black bars."
+msgstr "Ecranele late, precum 21:9, sunt înregistrate în propriile proporții, la înălțime completă și fără bare negre."
+
+msgid "Tray icon"
+msgstr "Pictogramă din bara de sistem"
+
+msgid "White or dark, to match the taskbar. A colored dot shows recording and problems."
+msgstr "Albă sau închisă, potrivită cu bara de activități. Un punct colorat indică înregistrarea și problemele."
+
+msgid "In your accent color, like the icon of the program."
+msgstr "În culoarea ta de accent, la fel ca pictograma programului."
+
+msgid "In color"
+msgstr "Color"
+
+msgid "One color"
+msgstr "O culoare"
+
+msgid "The tray icon can be white or dark, to match the taskbar. Choose it in App."
+msgstr "Pictograma din bara de sistem poate fi albă sau închisă, potrivită cu bara de activități. Alege-o în Aplicație."
+
+msgid "The icons on the taskbar, in the tray, in shortcuts and above games take your accent color."
+msgstr "Pictogramele de pe bara de activități, din bara de sistem, din scurtături și de deasupra jocurilor preiau culoarea ta de accent."
+
+msgid "Clips open faster: the picture from the library shows at once, and opened clips are remembered."
+msgstr "Clipurile se deschid mai repede: imaginea din bibliotecă apare imediat, iar clipurile deschise sunt reținute."
+
+msgid "Playing a clip and opening the editor need less of the processor."
+msgstr "Redarea unui clip și deschiderea editorului solicită mai puțin procesorul."
+
+msgid "MedalCraft reads the disk less often while you play, and on Linux finds games with less work."
+msgstr "MedalCraft citește mai rar discul în timp ce te joci, iar pe Linux găsește jocurile cu mai puțin efort."

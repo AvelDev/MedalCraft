@@ -1,8 +1,12 @@
 //! The picture of a message: a small card drawn into memory with GDI+, which every Windows
 //! has. The corners are transparent, so the window that shows it needs no shape of its own.
-use crate::overlay::{Message, Tone};
+use crate::{
+    emblem::Emblem,
+    overlay::{Message, Tone},
+};
 use ::windows::Win32::Graphics::GdiPlus::{self as gdip, *};
 use ::windows::core::{HSTRING, PCWSTR, w};
+use medalcraft_core::color::Rgb;
 use std::{path::Path, ptr};
 
 /// Sizes at 96 DPI.
@@ -26,7 +30,10 @@ const LINE: u32 = 0x2eff_ffff;
 const TEXT: u32 = 0xffff_ffff;
 const TEXT_2: u32 = 0xffd0_d0da;
 const KEY_CARD: u32 = 0x24ff_ffff;
-const BRAND: u32 = 0xff6d_28d9;
+
+fn solid(color: Rgb) -> u32 {
+    0xff00_0000 | color.0
+}
 
 fn dot(tone: Tone) -> u32 {
     match tone {
@@ -261,8 +268,11 @@ impl Canvas {
         unsafe { GdipFillEllipse(self.graphics.0, brush.0, x, y, size, size) };
     }
 
-    fn logo(&self, x: f32, y: f32, size: f32) {
-        self.fill(&Self::rounded(x, y, size, size, size / 4.0), BRAND);
+    fn logo(&self, logo: Emblem, x: f32, y: f32, size: f32) {
+        self.fill(
+            &Self::rounded(x, y, size, size, size / 4.0),
+            solid(logo.tile),
+        );
         let path = Self::path();
         let at = |(px, py): (f32, f32)| (x + px * size / 32.0, y + py * size / 32.0);
         for figure in [&BADGE[..], &PLAY[..]] {
@@ -284,7 +294,7 @@ impl Canvas {
             // SAFETY: as above.
             unsafe { GdipClosePathFigure(path.0) };
         }
-        self.fill(&path, 0xffff_ffff);
+        self.fill(&path, solid(logo.sign));
     }
 
     /// Fills the area and cuts what does not fit. False when there is no such picture.
@@ -457,7 +467,7 @@ pub fn draw(_library: &Library, message: &Message, scale: f32) -> Card {
     if !picture.is_some_and(|p| canvas.picture(p, left, top, mark, px(6.0))) {
         let size = px(LOGO);
         let middle = left + (mark.0 - size) / 2.0;
-        canvas.logo(middle, ((height - size) / 2.0).round(), size);
+        canvas.logo(message.logo, middle, ((height - size) / 2.0).round(), size);
     }
 
     let x = left + mark.0 + px(GAP);
@@ -517,6 +527,7 @@ mod tests {
             key: key.map(Into::into),
             tone: Tone::Recording,
             place: OverlayPlace::TopRight,
+            logo: Emblem::default(),
             picture: None,
             shown: Duration::from_secs(3),
         }
@@ -532,7 +543,7 @@ mod tests {
         let card = draw(&library, &message("Game detected: Żółw", Some("F8")), 1.0);
         assert_eq!(card.pixels.len(), (card.width * card.height) as usize);
         assert_eq!(card.pixels[0], 0);
-        assert!(count(&card, BRAND) > 500);
+        assert!(count(&card, solid(Emblem::default().tile)) > 500);
         assert!(count(&card, dot(Tone::Recording)) > 20);
         let light = card.pixels.iter().filter(|p| **p & 0xff > 0xd0).count();
         assert!(light > 200, "{light}");
@@ -657,13 +668,13 @@ mod tests {
         let mut m = message("Clip saved, 0:30", None);
         m.picture = Some(file.clone());
         let card = draw(&library, &m, 1.0);
-        assert_eq!(count(&card, BRAND), 0);
+        assert_eq!(count(&card, solid(Emblem::default().tile)), 0);
         // The resampling fades the edges of so small a picture.
         assert!(count(&card, 0xff20_c010) > 1500);
         // A file that is no picture, or is gone, leaves the logo.
         std::fs::write(&file, b"x").unwrap();
-        assert!(count(&draw(&library, &m, 1.0), BRAND) > 500);
+        assert!(count(&draw(&library, &m, 1.0), solid(Emblem::default().tile)) > 500);
         std::fs::remove_file(&file).unwrap();
-        assert!(count(&draw(&library, &m, 1.0), BRAND) > 500);
+        assert!(count(&draw(&library, &m, 1.0), solid(Emblem::default().tile)) > 500);
     }
 }

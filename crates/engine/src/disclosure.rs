@@ -143,6 +143,11 @@ pub fn settings(s: &Settings) -> Vec<Shown> {
         ),
         ("audio.limiter", a.limiter, v(a.limiter)),
         (
+            "ui.tray_icon",
+            u.tray_icon != quiet.ui.tray_icon,
+            v(u.tray_icon),
+        ),
+        (
             "ui.above_protected",
             u.above_protected,
             v(u.above_protected),
@@ -468,6 +473,7 @@ mod tests {
         s.capture.blend = medalcraft_core::config::Blend::Light;
         (s.capture.hdr, s.audio.microphone_mono, s.audio.limiter) = (true, true, true);
         s.ui.above_protected = true;
+        s.ui.tray_icon = medalcraft_core::config::TrayIcon::Mono;
         s.voice.enabled = true;
         s.events.cs2.enabled = true;
         s.voice.phrases = vec![medalcraft_core::voice::Phrase::new("Secret")];

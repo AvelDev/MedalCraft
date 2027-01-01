@@ -2,7 +2,7 @@
 import { T, HotkeyTones } from "theme.slint";
 import { Icons } from "icons.slint";
 import { Form, HotkeyRow } from "state.slint";
-import { Txt, Icon, Press, Btn, IconBtn, Dropdown, Menu, MenuItem, MenuKeys, Row } from "widgets.slint";
+import { Txt, Icon, Press, Btn, IconBtn, Dropdown, Menu, MenuItem, MenuKeys, Row, Note } from "widgets.slint";
 import { Live } from "live.slint";
 import { LengthDrop } from "length.slint";
 
@@ -505,5 +505,14 @@ export component HotkeySection inherits VerticalLayout {
                 }
             }
         }
+    }
+    // A length is chosen above, so what it takes is told here.
+    if Form.clip-error != "": Note {
+        text: Form.clip-error;
+        color: T.bad;
+    }
+    if Form.clip-error == "" && Form.memory-note != "": Note {
+        text: Form.memory-note;
+        color: Form.memory-warns ? T.warn : T.tx2;
     }
 }

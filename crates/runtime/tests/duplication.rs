@@ -19,6 +19,7 @@ use tokio_util::sync::CancellationToken;
 
 fn config(target: CaptureTarget, backend: EncoderBackend, bound: (u32, u32)) -> VideoConfig {
     VideoConfig {
+        canvas: None,
         target,
         width: bound.0,
         height: bound.1,

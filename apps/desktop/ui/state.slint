@@ -230,9 +230,6 @@ export global App {
     // Everything that concerns one clip: (action, clip id).
     callback act(string, string);
     callback save-clip();
-    // Other lengths for one clip: seconds
-    in property <[MenuItem]> save-lengths;
-    callback save-last(string);
     callback toggle-capture();
     callback not-a-game();
     // yes | no | later; program
@@ -624,25 +621,12 @@ export global Form {
     in property <string> av1-note;
     in-out property <bool> software;
     in-out property <bool> cursor: true;
-    // The least that is kept in the memory; 0 = as long as the clip
-    in-out property <int> kept: 2;
-    in property <[string]> kept-model;
     // The rarely needed choices of the recording are open.
     in-out property <bool> more;
     // Length of a clip: these two texts. The rest follows them.
     in-out property <string> clip-minutes;
     in-out property <string> clip-seconds;
-    // Which of the offered ones it is; -1 = none
-    in-out property <int> clip: 1;
-    in property <[string]> clips;
     in property <int> clip-length: 30;
-    in property <string> clip-text;
-    // Place on the slider
-    in-out property <float> clip-stop;
-    in property <float> last-stop: 1;
-    callback pick-length(int);
-    callback slide-length(float);
-    callback step-length(bool);
     in property <string> clip-error;
     in property <string> memory-note;
     in property <bool> memory-warns;
@@ -707,6 +691,8 @@ export global Form {
     in-out property <bool> community: true;
     // 0 tray, 1 quit
     in-out property <int> on-close;
+    // 0 in color, 1 white or dark
+    in-out property <int> tray-icon;
     in-out property <bool> confirm-overwrite: true;
     // Kept by the system, not in the settings file.
     in-out property <bool> autostart;
@@ -760,7 +746,6 @@ export global Form {
     in property <bool> second-used;
     // Why it does not work in this system
     in property <string> second-unsupported;
-    in-out property <int> second-save;
     in-out property <int> second-fps: 30;
     in-out property <int> second-resolution: 1;
     in-out property <int> second-bitrate: 6;

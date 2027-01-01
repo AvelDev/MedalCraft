@@ -6,7 +6,7 @@ import { Palette } from "std-widgets.slint";
 import { T, Tip } from "theme.slint";
 import { Icons } from "icons.slint";
 import { App, Lib, Player, Edit, Mix, Form, Demo, Welcome, Account, Friends, Report, News } from "state.slint";
-import { Txt, Icon, Press, Btn, IconBtn, Field, Menu, Seg, Select, Switch } from "widgets.slint";
+import { Txt, Icon, Logo, Press, Btn, IconBtn, Field, Menu, Seg, Select, Switch } from "widgets.slint";
 import { Games, GameMarkBox } from "games.slint";
 import { LibraryPanel, LibraryView } from "library.slint";
 import { ClipView } from "player.slint";
@@ -148,12 +148,10 @@ component Rail inherits Rectangle {
             }
         }
     }
-    Image {
+    Logo {
         x: (T.rail - self.width) / 2;
         y: (T.top - self.height) / 2;
         width: 32px;
-        height: 32px;
-        source: @image-url("logo.svg");
     }
 }
 
@@ -194,17 +192,6 @@ component RecorderMenu inherits PopupWindow {
                         text: App.game-why;
                         font-size: 12.5 * T.pt;
                         color: T.tx3;
-                    }
-                }
-                VerticalLayout {
-                    alignment: center;
-                    Btn {
-                        small: true;
-                        text: @tr("This is not a game");
-                        clicked => {
-                            App.not-a-game();
-                            root.close();
-                        }
                     }
                 }
             }
@@ -486,41 +473,16 @@ component TopBar inherits Rectangle {
                 }
             }
         }
-        more := Press {
-            width: 26px;
-            label: @tr("Save a clip of another length");
+        // Here only to be seen: the recording ends in the menu, like a stream.
+        if App.recording: Press {
+            horizontal-stretch: 0;
+            label: @tr("Long recording: {0}, {1}", App.recording-time, App.recording-size);
             tip: self.label;
-            enabled: App.capturing;
-            opacity: self.enabled ? 1 : 0.5;
-            clicked => { lengths.show(); }
+            clicked => { recorder.show(); }
             Rectangle {
                 border-radius: T.r;
-                background: more.hover || lengths.is-open ? T.up2 : transparent;
-            }
-            Icon {
-                x: (parent.width - self.width) / 2;
-                y: (parent.height - self.height) / 2;
-                size: 16px;
-                source: Icons.chevron-down;
-            }
-            lengths := Menu {
-                y: more.height + 8px;
-                long: 260 * T.pt;
-                items: App.save-lengths;
-                by-key: more.by-key;
-                picked(seconds) => { App.save-last(seconds); }
-            }
-        }
-        record := Press {
-            label: App.recording ? @tr("Stop the long recording, running for {}", App.recording-time) : @tr("Start a long recording");
-            tip: (App.recording ? @tr("Stop the long recording") : @tr("Long recording")) + (App.recording-hotkey == "" ? "" : "  " + App.recording-hotkey);
-            enabled: App.engine-ready;
-            opacity: self.enabled ? 1 : 0.5;
-            clicked => { App.toggle-recording(); }
-            Rectangle {
-                border-radius: T.r;
-                background: record.hover ? T.up2 : App.recording ? T.up : transparent;
-                border-width: App.recording ? 1px : 0px;
+                background: parent.hover ? T.up2 : T.up;
+                border-width: 1px;
                 border-color: T.rec;
             }
             HorizontalLayout {
@@ -530,11 +492,11 @@ component TopBar inherits Rectangle {
                 VerticalLayout {
                     alignment: center;
                     Icon {
-                        source: App.recording ? Icons.square-fill : Icons.video;
-                        color: App.recording ? T.rec : T.tx2;
+                        source: Icons.video;
+                        color: T.rec;
                     }
                 }
-                if App.recording: Txt {
+                Txt {
                     text: App.recording-time;
                     font-weight: 600;
                     min-width: self.preferred-width;
@@ -542,9 +504,9 @@ component TopBar inherits Rectangle {
             }
         }
         screen := Press {
-            // Stopping has its own button, and there is one long recording at a time.
+            // There is one long recording at a time.
             visible: !App.recording;
-            width: App.recording ? 0px : 26px;
+            width: App.recording ? 0px : 52px;
             label: @tr("Record the screen or a part of it");
             tip: self.label;
             enabled: App.engine-ready && !App.recording;
@@ -558,7 +520,12 @@ component TopBar inherits Rectangle {
                 background: screen.hover || screens.is-open ? T.up2 : transparent;
             }
             Icon {
-                x: (parent.width - self.width) / 2;
+                x: 8px;
+                y: (parent.height - self.height) / 2;
+                source: Icons.monitor;
+            }
+            Icon {
+                x: parent.width - self.width - 6px;
                 y: (parent.height - self.height) / 2;
                 size: 16px;
                 source: Icons.chevron-down;
@@ -878,7 +845,7 @@ component Dialog inherits PopupWindow {
 
 export component MainWindow inherits Window {
     title: "MedalCraft";
-    icon: @image-url("logo.svg");
+    icon: T.emblem;
     min-width: 960px;
     min-height: 620px;
     preferred-width: 1280px;

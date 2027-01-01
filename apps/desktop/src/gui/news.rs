@@ -451,12 +451,13 @@ The version number is only in `Cargo.toml` (`workspace.package`); the program, t
         let links: Vec<&str> = links.into_iter().filter(|s| !s.is_empty()).collect();
         assert_eq!(*opened.borrow(), links[0]);
         // The focus is never out of sight.
-        // The other links of the newest version, then four headings.
-        for _ in 0..links.len() - 1 + 4 {
+        // The other links of the newest version, then the headings to the oldest one.
+        let last = news.get_releases().row_count() - 1;
+        for _ in 0..links.len() - 1 + last {
             o.press(Key::Tab);
         }
         o.press(Key::Return);
-        assert!(news.get_releases().row_data(4).unwrap().open);
+        assert!(news.get_releases().row_data(last).unwrap().open);
         assert!(news.get_at() < 0.0);
     }
 }

@@ -366,6 +366,7 @@ struct Gui {
     /// Latest status that the hidden window has not shown yet.
     unseen: Option<EngineStatus>,
     tray: Option<Tray>,
+    logo: tray::Logo,
     /// Last message of the system: its text, time and clip.
     notified: Option<(String, Instant, String)>,
     ticker: slint::Timer,
@@ -743,7 +744,6 @@ impl Gui {
             .into(),
         );
         app.set_buffer_fraction((buffered / replay) as f32);
-        self.show_save_menu(&s.settings);
         app.set_hotkey(s.hotkey.clone().unwrap_or_default().into());
         app.set_save_key(
             s.save_key()
@@ -1256,10 +1256,16 @@ impl Gui {
         match place.view.as_str() {
             // The file is not touched before the work ends; then this comes again.
             "clip" | "editor" if self.is_overwritten(&place.clip) => self.reset_stage(),
-            "clip" => self.open_player(&place.clip),
+            "clip" => {
+                self.open_player(&place.clip);
+                self.show_poster(&place.clip);
+            }
             "friends" => self.load_friends(),
             "news" => self.read_news(),
-            "editor" if !place.clip.is_empty() => self.open_editor(&place.clip),
+            "editor" if !place.clip.is_empty() => {
+                self.open_editor(&place.clip);
+                self.show_poster(&place.clip);
+            }
             "settings" => {
                 settings::measure_logs(settings_io::logs_path(&self.config_path));
                 // Trial encodings wake the graphics card, so not at every start.
@@ -1299,6 +1305,25 @@ impl Gui {
         player.set_playing(false);
         player.set_position(0.0);
         self.ui.global::<Mix>().set_tracks(0);
+    }
+
+    /// The picture from the card, until the first one of the film is ready.
+    fn show_poster(&self, id: &str) {
+        let Some(c) = self.clip(id) else { return };
+        // An edit may change the picture, and then another one would flash.
+        let changed = [&c.draft, &c.edit]
+            .into_iter()
+            .flatten()
+            .any(|e| !e.is_noop(c.duration_ms));
+        if changed || c.kind == ClipKind::Screenshot {
+            return;
+        }
+        let poster = c.thumbnail.and_then(|path| self.thumbnails.find(&path));
+        if let Some(poster) = poster {
+            let player = self.ui.global::<crate::gui::Player>();
+            player.set_frame(poster);
+            player.set_has_frame(true);
+        }
     }
 
     fn open_player(&mut self, id: &str) {
@@ -1674,6 +1699,9 @@ impl Gui {
                     None,
                 );
             }
+            EngineEvent::RecordingStopped(StopReason::GameEnded) => {
+                self.toast("info", tr!("The recording ended, because the game was closed."), None);
+            }
             EngineEvent::RecordingStopped(StopReason::LowSpace) => {
                 self.problem(tr!("The recording ended, because the disk is running out of space."));
             }
@@ -1837,11 +1865,6 @@ impl Gui {
             "film" => {
                 if let Some(card) = card {
                     let layout = self.settings.second.film.layout;
-                    self.copy(Copy::Film(card.id, layout));
-                }
-            }
-            "film-corner" | "film-side" | "film-stacked" | "film-tall" => {
-                if let (Some(card), Some(layout)) = (card, pair::layout(action)) {
                     self.copy(Copy::Film(card.id, layout));
                 }
             }
@@ -2230,7 +2253,7 @@ impl Gui {
         self.keep_full_screen();
         let window = self.ui.window();
         let (size, at) = (window.size(), window.position());
-        tray::sharpen_icon(window);
+        tray::sharpen_icon(window, self.logo.emblem());
         // It has to hear about the press that begins a drag.
         #[cfg(all(target_os = "linux", feature = "linux-native"))]
         if self.window_look.is_none() {
@@ -2565,10 +2588,6 @@ fn connect(ui: &MainWindow) {
     app.on_forward(|| with(|g| g.travel(1)));
     app.on_act(|action, id| with(|g| g.act(&action, &id)));
     app.on_save_clip(|| with(|g| g.send(Command::SaveClip { seconds: None })));
-    app.on_save_last(|seconds| {
-        let seconds = seconds.parse().ok();
-        with(|g| g.send(Command::SaveClip { seconds }));
-    });
     app.on_toggle_capture(|| with(Gui::toggle_capture));
     app.on_not_a_game(|| with(Gui::not_a_game));
     app.on_answer(|answer, file| with(|g| g.answer_question(&answer, &file)));
@@ -2838,6 +2857,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
             }
         }
     };
+    settings.drop_retired();
     // Before anything is written to the folders.
     let newcomer = welcome::is_first_run(&config_path, &settings_io::clip_directory(&settings));
     // Saved with the first change of the settings; an update finds it there. Whoever has clips
@@ -2930,6 +2950,7 @@ pub fn run(options: crate::Options) -> Result<(), Box<dyn std::error::Error>> {
         told: false,
         unseen: None,
         tray,
+        logo: tray::Logo::default(),
         notified: None,
         ticker,
         autostart_on: autostart.as_ref().is_some_and(Autostart::enabled),

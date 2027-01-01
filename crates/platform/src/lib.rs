@@ -5,6 +5,7 @@ pub mod catalog;
 pub mod closing;
 pub mod detection;
 pub mod displays;
+pub mod emblem;
 pub mod hotkeys;
 pub mod icons;
 pub mod instance;

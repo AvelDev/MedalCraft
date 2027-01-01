@@ -569,9 +569,6 @@ msgstr "없음. MedalCraft가 인식하지 못한 게임을 추가하세요."
 msgid "Ignored programs"
 msgstr "무시하는 프로그램"
 
-msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
-msgstr "없음. MedalCraft가 일반 프로그램을 게임으로 잘못 인식하면 녹화 메뉴에서 “게임이 아닙니다”를 선택하세요."
-
 msgid "In the recording"
 msgstr "녹화에 포함할 소리"
 
@@ -628,9 +625,6 @@ msgstr "음성 채팅 프로그램"
 msgid "Their sound is the voice chat. Changes to this list work at once."
 msgstr "이 프로그램의 소리를 음성 채팅으로 처리합니다. 이 목록의 변경 사항은 바로 적용됩니다."
 
-msgid "Save sound"
-msgstr "저장 소리"
-
 msgid "Sound after a clip is saved"
 msgstr "클립을 저장한 뒤 나는 소리"
 
@@ -651,12 +645,6 @@ msgstr "길이 제한 없는 녹화를 시작하고 중지합니다."
 
 msgid "Marker"
 msgstr "마커"
-
-msgid "Keep in memory"
-msgstr "메모리에 보관"
-
-msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
-msgstr "클립이 더 길면 자동으로 늘어납니다. 더 길게 선택하면 “클립 저장” 옆 메뉴에서 더 긴 클립을 저장할 수 있습니다."
 
 msgid "s"
 msgstr "초"
@@ -1264,9 +1252,6 @@ msgstr "파일이 손상되었거나 동영상이 없습니다."
 msgid "This clip is no longer on the disk."
 msgstr "이 클립은 더 이상 디스크에 없습니다."
 
-msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
-msgstr "FFmpeg이 없습니다. 설정 → 진단에서 선택하세요."
-
 msgid "There is no access to the file or folder."
 msgstr "파일 또는 폴더에 접근할 수 없습니다."
 
@@ -1323,15 +1308,6 @@ msgstr "게임만 복사"
 
 msgid "Copy only the second screen"
 msgstr "두 번째 화면만 복사"
-
-msgid "Copy one film: second screen in the corner"
-msgstr "영상 하나로 복사: 두 번째 화면을 구석에"
-
-msgid "Copy one film: side by side"
-msgstr "영상 하나로 복사: 좌우로 나란히"
-
-msgid "Copy one film: one above the other"
-msgstr "영상 하나로 복사: 위아래로"
 
 msgid "Picture, V switches"
 msgstr "화면, V로 전환"
@@ -1414,21 +1390,6 @@ msgstr "새 프로그램을 찾지 못했습니다. 프로그램을 실행한 �
 
 msgid "Saving"
 msgstr "저장"
-
-msgid "“Save clip” saves"
-msgstr "“클립 저장”이 저장하는 것"
-
-msgctxt "save"
-msgid "Both"
-msgstr "둘 다"
-
-msgctxt "save"
-msgid "Game"
-msgstr "게임"
-
-msgctxt "save"
-msgid "Second screen"
-msgstr "두 번째 화면"
 
 msgid "Quality of the second screen"
 msgstr "두 번째 화면의 품질"
@@ -1768,15 +1729,6 @@ msgstr "분"
 msgid "Seconds"
 msgstr "초"
 
-msgid "Save the last {time}"
-msgstr "마지막 {time} 저장"
-
-msgid "Save a clip of another length"
-msgstr "다른 길이로 클립 저장"
-
-msgid "As long as the clip"
-msgstr "클립 길이만큼"
-
 msgid "The last {time} take about {size} of memory while recording."
 msgstr "녹화하는 동안 마지막 {time} 분량이 메모리를 약 {size} 사용합니다."
 
@@ -1892,12 +1844,6 @@ msgstr "여름"
 
 msgid "Halloween"
 msgstr "핼러윈"
-
-msgid "Turn on by itself in its season"
-msgstr "계절이 되면 자동으로 켜기"
-
-msgid "Suggest a decoration once a season"
-msgstr "계절마다 한 번 장식 제안"
 
 msgid "Moving decorations"
 msgstr "움직이는 장식"
@@ -2285,24 +2231,6 @@ msgstr "새 클립을 하나 더 만들고 이 클립은 그대로 둡니다"
 
 msgid "What saving does"
 msgstr "저장 방식"
-
-msgid "Shorter clip"
-msgstr "더 짧은 클립"
-
-msgid "Longer clip"
-msgstr "더 긴 클립"
-
-msgid "“Save clip” will save the last {}."
-msgstr "“클립 저장”을 누르면 마지막 {}를 저장합니다."
-
-msgid "Holding {0} will save the last {1}."
-msgstr "{0} 키를 길게 누르면 마지막 {1}를 저장합니다."
-
-msgid "{0} will save the last {1}."
-msgstr "{0} 키는 마지막 {1}를 저장합니다."
-
-msgid "Start a long recording with the button in the top bar or by holding {}."
-msgstr "위쪽 막대의 버튼을 누르거나 {} 키를 길게 눌러 긴 녹화를 시작하세요."
 
 msgid "During a game hold {}."
 msgstr "게임 중에 {} 키를 길게 누르세요."
@@ -2747,12 +2675,6 @@ msgstr "카메라 끄기"
 msgid "Copy one film"
 msgstr "동영상 하나 복사"
 
-msgid "Copy one film: for a phone, 9:16"
-msgstr "동영상 하나 복사: 휴대폰용, 9:16"
-
-msgid "Discord is not open now. Its window is recorded as soon as you open it."
-msgstr "Discord가 지금 열려 있지 않습니다. 여는 순간 그 창이 녹화됩니다."
-
 msgid "Drag the friends to a corner. Pull a handle to change their size."
 msgstr "친구들을 모서리로 끌어 옮기세요. 손잡이를 당기면 크기가 바뀝니다."
 
@@ -2764,9 +2686,6 @@ msgstr "예: 닉네임. 각 클립의 편집기에서 바꿀 수 있습니다."
 
 msgid "For “Copy one film” in the menu of a clip."
 msgstr "클립 메뉴의 “동영상 하나 복사”용입니다."
-
-msgid "Friends on Discord"
-msgstr "Discord 친구"
 
 msgid "In the corner"
 msgstr "모서리에"
@@ -2801,12 +2720,6 @@ msgstr "내 이미지"
 msgid "Place in the picture"
 msgstr "화면 속 위치"
 
-msgid "Record friends"
-msgstr "친구 녹화"
-
-msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
-msgstr "게임 옆에 Discord 창을 녹화합니다. PTB, Canary, Vesktop에서도 작동합니다."
-
 msgid "Round corners"
 msgstr "모서리 둥글게"
 
@@ -2836,9 +2749,6 @@ msgstr "카메라는 녹화되지 않습니다: {why}. 게임은 녹화됩니다
 
 msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
 msgstr "클립 파일에는 게임 화면만 저장됩니다. 나머지는 재생, 복사 또는 공유할 때 추가되므로, 편집기에서 여전히 옮기거나 숨길 수 있습니다."
-
-msgid "The window of Discord is recorded next to the game."
-msgstr "Discord 창이 게임 옆에 녹화됩니다."
 
 msgid "Up or down"
 msgstr "위 또는 아래"
@@ -3230,38 +3140,14 @@ msgstr "Twitch, YouTube, Kick 또는 직접 운영하는 서버로 라이브 방
 msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
 msgstr "클립, 녹화, 스크린샷에 카메라 화면을 겹칩니다. 녹화 후에도 옮길 수 있습니다."
 
-msgid "\"Record friends\": Discord next to the game with one click."
-msgstr "“친구 녹화”: 한 번의 클릭으로 게임 옆에 Discord를 녹화합니다."
-
-msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
-msgstr "두 화면을 담은 영상 하나: 모서리, 나란히, 위아래 또는 9:16."
-
-msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
-msgstr "Counter-Strike 2, Dota 2, League of Legends, Rocket League, osu!에서 일어난 일에 따라 이름이 붙는 클립."
-
-msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
-msgstr "킬, 데스, 골 마커와 선택한 이벤트 뒤에 자동 저장되는 클립."
-
 msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
 msgstr "클립 중간 부분을 잘라내고 언제든 되돌릴 수 있습니다 (S와 Delete)."
-
-msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
-msgstr "MedalCraft에서 클립을 바로 채팅, 브라우저 또는 폴더로 끌어다 놓을 수 있습니다."
-
-msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
-msgstr "편집, 마커, 앨범과 함께 클립을 파일 하나로 내보내고 다른 컴퓨터에서 가져올 수 있습니다."
 
 msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
 msgstr "16:9, 4:3 또는 원하는 모양으로 자르고, 더 낮은 해상도나 프레임 속도로 저장할 수 있습니다."
 
 msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
 msgstr "최대 60분 길이의 클립. 메모리에 들어가지 않는 부분은 디스크에서 기다립니다."
-
-msgid "Up to 540 frames per second, when your graphics card is fast enough."
-msgstr "그래픽 카드가 충분히 빠르면 초당 최대 540프레임."
-
-msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
-msgstr "부드러운 움직임과 HDR 화면의 클립 및 스크린샷에서 올바른 색."
 
 msgid "Sound"
 msgstr "소리"
@@ -3301,3 +3187,123 @@ msgstr "이제 보호된 게임 위에 아무것도 표시되지 않습니다. �
 
 msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
 msgstr "길이를 줄인 클립은 원본 화질로 훨씬 더 빠르게 저장됩니다. 프레임 저장은 이제 Shift+S입니다."
+
+msgid "The game was closed"
+msgstr "게임이 종료되었습니다"
+
+msgid "The recording ended, because the game was closed."
+msgstr "게임이 종료되어 녹화가 끝났습니다."
+
+msgid "\"Record friends\": Discord next to the game with one click, and one film with both screens."
+msgstr "“친구 녹화”: 클릭 한 번으로 게임 옆에 Discord를 배치해 두 화면을 하나의 영상으로 담습니다."
+
+msgid "Markers and automatic clips for events in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Counter-Strike 2, Dota 2, League of Legends, Rocket League 및 osu!의 이벤트용 마커와 자동 클립"
+
+msgid "Drag clips into a chat, a browser or a folder, and move them with their edits to another computer."
+msgstr "클립을 채팅, 브라우저 또는 폴더로 드래그해 편집 내용과 함께 다른 컴퓨터로 옮기세요."
+
+msgid "Up to 540 frames per second, smooth motion, and the right colors from HDR screens."
+msgstr "초당 최대 540프레임, 부드러운 움직임, HDR 화면의 정확한 색상."
+
+msgid "Save only the sound of a clip as an MP3. On Windows, clips also open in the share window."
+msgstr "클립의 소리만 MP3로 저장하세요. Windows에서는 공유 창에서도 클립을 열 수 있습니다."
+
+msgid "Level meters, the same microphone sound on both sides, and a limiter for loud moments."
+msgstr "레벨 미터, 양쪽에 똑같이 들리는 마이크 소리, 큰 소리를 잡아 주는 리미터."
+
+msgid "F2 renames a clip, B adds a marker while you watch, and the logo takes your accent color."
+msgstr "F2로 클립 이름을 바꾸고, 시청 중 B로 마커를 추가하며, 로고에는 강조 색상이 적용됩니다."
+
+msgid "Long recordings survive a quick restart of the game. In \"Always\" mode, those of the whole screen outlive it."
+msgstr "긴 녹화는 게임을 빠르게 다시 시작해도 중단되지 않습니다. “항상” 모드에서는 전체 화면 녹화가 게임을 종료해도 계속됩니다."
+
+msgid "\"Copy one film\" uses the layout from the settings. Choose Discord like any other program."
+msgstr "“영상 하나 복사”는 설정의 레이아웃을 사용합니다. 다른 프로그램처럼 Discord를 선택하세요."
+
+msgid "\"Save clip\" always saves both screens. The game or the second screen alone have their own shortcuts."
+msgstr "“클립 저장”은 항상 두 화면을 모두 저장합니다. 게임이나 보조 화면만 따로 저장하는 단축키가 각각 있습니다."
+
+msgid "Diagnostics and the choice of FFmpeg are now in \"Report a problem\"."
+msgstr "진단과 FFmpeg 선택은 이제 “문제 신고”에 있습니다."
+
+msgid "Do nothing"
+msgstr "아무것도 하지 않음"
+
+msgid "During a game"
+msgstr "게임 중"
+
+msgid "FFmpeg is missing. Choose it in Settings → Report a problem."
+msgstr "FFmpeg가 없습니다. 설정 → 문제 신고에서 선택하세요."
+
+msgid "Fewer repeated buttons: on clip cards, in the recording menu and in the settings."
+msgstr "중복 버튼 감소: 클립 카드, 녹화 메뉴 및 설정."
+
+msgid "Long recordings start from the recording menu. A counter in the top bar shows that one is on."
+msgstr "긴 녹화는 녹화 메뉴에서 시작합니다. 진행 중이면 상단 표시줄에 카운터가 표시됩니다."
+
+msgid "MedalCraft keeps in memory only as much as your longest clip needs, so it often takes less."
+msgstr "MedalCraft는 가장 긴 클립에 필요한 만큼만 메모리에 보관하므로, 보통 더 적게 사용합니다."
+
+msgid "None. If MedalCraft takes an ordinary program for a game, start it and choose “This is not a game” on this page."
+msgstr "없음. MedalCraft가 일반 프로그램을 게임으로 인식하면 해당 프로그램을 실행한 뒤 이 페이지에서 “게임이 아닙니다”를 선택하세요."
+
+msgid "Start a long recording from the recording menu in the top bar or by holding {}."
+msgstr "상단 표시줄의 녹화 메뉴나 {} 길게 누르기로 긴 녹화를 시작하세요."
+
+msgid "Start a long recording from the recording menu in the top bar or with {}."
+msgstr "상단 표시줄의 녹화 메뉴나 {}(으)로 긴 녹화를 시작하세요."
+
+msgid "Start a long recording from the recording menu in the top bar."
+msgstr "상단 표시줄의 녹화 메뉴에서 긴 녹화를 시작하세요."
+
+msgid "Suggest it once"
+msgstr "한 번만 제안"
+
+msgid "The clip length is now set only in Shortcuts, next to the keys."
+msgstr "클립 길이는 이제 “단축키”의 키 옆에서만 설정할 수 있습니다."
+
+msgid "The graphics card does not encode video here. You can turn on Settings → Recording → Advanced → Processor as a fallback."
+msgstr "여기에서는 그래픽 카드가 비디오를 인코딩하지 않습니다. 설정 → 녹화 → 고급 → 프로세서를 예비로 사용을 켤 수 있습니다."
+
+msgid "The save sound is now in App, next to the in-game overlay."
+msgstr "저장 소리는 이제 “앱”의 게임 내 오버레이 옆에 있습니다."
+
+msgid "Turn it on"
+msgstr "켜기"
+
+msgid "When its season comes"
+msgstr "해당 시즌이 되면"
+
+msgid "Wide screens such as 21:9 are recorded in their own shape, in full height and without black bars."
+msgstr "21:9 같은 와이드 화면은 고유 비율 그대로, 전체 높이로 검은 띠 없이 녹화됩니다."
+
+msgid "Tray icon"
+msgstr "시스템 트레이 아이콘"
+
+msgid "White or dark, to match the taskbar. A colored dot shows recording and problems."
+msgstr "흰색 또는 어두운 색으로 작업 표시줄에 맞춥니다. 색이 있는 점으로 녹화와 문제를 표시합니다."
+
+msgid "In your accent color, like the icon of the program."
+msgstr "프로그램 아이콘처럼 강조 색을 사용합니다."
+
+msgid "In color"
+msgstr "컬러"
+
+msgid "One color"
+msgstr "단색"
+
+msgid "The tray icon can be white or dark, to match the taskbar. Choose it in App."
+msgstr "시스템 트레이 아이콘은 작업 표시줄에 맞춰 흰색 또는 어두운 색으로 설정할 수 있습니다. 앱에서 선택하세요."
+
+msgid "The icons on the taskbar, in the tray, in shortcuts and above games take your accent color."
+msgstr "작업 표시줄, 시스템 트레이, 바로 가기, 게임 위의 아이콘에 강조 색이 적용됩니다."
+
+msgid "Clips open faster: the picture from the library shows at once, and opened clips are remembered."
+msgstr "클립이 더 빨리 열립니다. 라이브러리의 이미지가 바로 표시되고, 열었던 클립은 기억됩니다."
+
+msgid "Playing a clip and opening the editor need less of the processor."
+msgstr "클립 재생과 편집기 열기에 프로세서를 덜 사용합니다."
+
+msgid "MedalCraft reads the disk less often while you play, and on Linux finds games with less work."
+msgstr "MedalCraft가 플레이 중에 디스크를 덜 읽고, Linux에서는 더 가볍게 게임을 찾습니다."

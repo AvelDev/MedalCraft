@@ -570,10 +570,18 @@ pub(crate) mod tests {
         seconds: u32,
         at: Duration,
     ) -> Vec<EncodedPacket> {
+        let mut all = packets_of(ffmpeg, "libx264 -preset ultrafast -bf 0", size, seconds);
+        for p in &mut all {
+            (p.pts, p.dts) = (p.pts + at, p.dts + at);
+        }
+        all
+    }
+
+    fn packets_of(ffmpeg: &Ffmpeg, encoder: &str, size: &str, seconds: u32) -> Vec<EncodedPacket> {
         let args = format!(
             "-loglevel error -f lavfi -i testsrc2=s={size}:r=30:d={seconds} \
-             -f lavfi -i sine=440:r=48000:d={seconds} -c:v libx264 -preset ultrafast \
-             -bf 0 -g 30 -c:a aac -ac 2 -f mpegts pipe:1"
+             -f lavfi -i sine=440:r=48000:d={seconds} -c:v {encoder} \
+             -g 30 -c:a aac -ac 2 -f mpegts pipe:1"
         );
         let stream = ffmpeg.run(args.split_whitespace()).unwrap();
         let mut demux = ts::demux::TsDemuxer::new();
@@ -585,7 +593,7 @@ pub(crate) mod tests {
         for u in units {
             let codec = ts::codec_for_stream_type(u.stream_type).unwrap();
             let pts = u.pts.unwrap();
-            let time = at + ticks(pts - first);
+            let time = ticks(pts - first);
             if codec.is_video() {
                 out.push(EncodedPacket {
                     track: TrackId::VIDEO,
@@ -1104,5 +1112,107 @@ pub(crate) mod tests {
             .unwrap_err()
             .to_string();
         assert!(e.contains("No such file"), "{e}");
+    }
+
+    /// Hours of a recording in a minute. `MEDALCRAFT_TEST_LONG` chooses one kind of it, so that
+    /// all of them can run at once; `MEDALCRAFT_TEST_HOURS` its length and `MEDALCRAFT_TEST_DIR`
+    /// the folder for the file.
+    #[test]
+    #[ignore = "writes long files"]
+    fn hours_fit_in_one_file() {
+        let Some(ffmpeg) = ffmpeg() else { return };
+        let set = |name: &str| std::env::var(name).ok();
+        let hours = set("MEDALCRAFT_TEST_HOURS").map_or(3.0, |h| h.parse::<f64>().unwrap());
+        let chosen = set("MEDALCRAFT_TEST_LONG");
+        for kind in ["plain", "large", "programs", "mix", "av1", "still"] {
+            if chosen.as_deref().is_none_or(|c| c == kind) {
+                long_recording(&ffmpeg, kind, hours);
+            }
+        }
+    }
+
+    fn long_recording(ffmpeg: &Ffmpeg, kind: &str, hours: f64) {
+        const PIECE: u32 = 10;
+        let mut how = MuxOptions::default();
+        let mut tracks = vec![TrackId::GAME_AUDIO];
+        let mut piece = match kind {
+            "av1" => packets_of(ffmpeg, "libsvtav1 -preset 12", "320x180", PIECE),
+            "programs" => {
+                let (all, names) = with_programs(ffmpeg, PIECE);
+                (how, tracks) = (options(names), slots());
+                all
+            }
+            _ => packets(ffmpeg, "320x180", PIECE, Duration::ZERO),
+        };
+        match kind {
+            "large" => enlarge(&mut piece),
+            "mix" => {
+                let game = piece.iter().filter(|p| !p.codec.is_video());
+                let voice = game.cloned().map(|p| EncodedPacket {
+                    track: TrackId::MICROPHONE,
+                    ..p
+                });
+                let voice: Vec<_> = voice.collect();
+                piece.extend(voice);
+                piece.sort_by_key(|p| p.dts);
+                tracks.push(TrackId::MICROPHONE);
+                how.mix_audio = true;
+            }
+            "still" => {
+                piece.retain(|p| !p.codec.is_video() || p.keyframe);
+                how.held_fps = Some(60);
+            }
+            _ => {}
+        }
+        let turns = (hours * 3600.0 / f64::from(PIECE)) as u32;
+        let dir = match std::env::var_os("MEDALCRAFT_TEST_DIR") {
+            Some(folder) => tempfile::tempdir_in(folder),
+            None => tempfile::tempdir(),
+        }
+        .unwrap();
+        let clips = Arc::new(Mutex::new(Vec::new()));
+        let (tx, rx) = mpsc::channel(4096);
+        let feeder = std::thread::spawn(move || {
+            for turn in 0..turns {
+                let later = Duration::from_secs(u64::from(PIECE)) * turn;
+                for p in &piece {
+                    let mut p = p.clone();
+                    (p.pts, p.dts) = (p.pts + later, p.dts + later);
+                    if tx.blocking_send(p).is_err() {
+                        return Some(later);
+                    }
+                }
+            }
+            None
+        });
+        let (list, folder) = (Arc::clone(&clips), dir.path().to_path_buf());
+        let mut n = 0;
+        let result = FfmpegRecorder::new(ffmpeg.clone()).record(
+            RecordingRequest {
+                tracks,
+                options: how,
+                next_file: Box::new(move |_| {
+                    n += 1;
+                    Ok(folder.join(format!("{n}.mp4")))
+                }),
+                finished: Arc::new(move |c| list.lock().unwrap().push(c)),
+                bytes: Arc::default(),
+            },
+            rx,
+        );
+        let stopped = feeder.join().unwrap();
+        assert!(result.is_ok(), "{kind}: {result:?} at {stopped:?}");
+        let clips = clips.lock().unwrap();
+        let [clip] = clips.as_slice() else {
+            panic!("{kind}: {clips:?}")
+        };
+        let whole = f64::from(turns * PIECE);
+        let written = inspect(ffmpeg, &clip.path).unwrap().duration_ms as f64 / 1000.0;
+        for length in [clip.duration.as_secs_f64(), written] {
+            assert!(
+                (length - whole).abs() < 2.0,
+                "{kind}: {length} s of {whole}"
+            );
+        }
     }
 }

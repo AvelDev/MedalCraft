@@ -303,6 +303,15 @@ impl Watcher {
 
     fn follow_processes(&mut self) {
         let rows = self.table.refresh();
+        self.follow(rows);
+    }
+
+    fn follow(&mut self, rows: Vec<Row>) {
+        // This program runs too, so the system did not answer: the games did not end.
+        if rows.is_empty() {
+            tracing::warn!("the system gave no list of programs");
+            return;
+        }
         let mut old = std::mem::take(&mut self.entries);
         for row in rows {
             let same =
@@ -843,6 +852,21 @@ mod tests {
         assert_eq!(found(&mut w, Some(&[hidden])), [(2, 20)]);
         w.entries.clear();
         assert!(found(&mut w, Some(&[])).is_empty());
+    }
+
+    #[test]
+    fn a_missing_list_of_programs_ends_no_game() {
+        let mut w = watcher(&[(1, 0, Some("Forest"))]);
+        w.follow(Vec::new());
+        assert_eq!(found(&mut w, Some(&[shown(1, 50)])), [(1, 10)]);
+        let other = Row {
+            pid: 2,
+            parent: 0,
+            file: "a.exe".into(),
+            started_at_unix_ms: 5,
+        };
+        w.follow(vec![other]);
+        assert!(found(&mut w, Some(&[shown(1, 50)])).is_empty());
     }
 
     #[test]

@@ -144,7 +144,8 @@ pub struct CaptureSettings {
     /// Monitor index for display capture.
     pub display: u32,
     pub fps: u32,
-    /// Bounding box of the encoded picture; aspect ratio is preserved. 0 = native.
+    /// Size of the encoded picture, see `video::picture_size`; its shape is that of the source.
+    /// 0 = native.
     pub width: u32,
     pub height: u32,
     pub codec: CodecChoice,
@@ -974,15 +975,6 @@ impl DetectionSettings {
     }
 }
 
-/// Programs with the window of a conversation on Discord, the usual ones first.
-pub const DISCORD: [&str; 5] = [
-    "Discord.exe",
-    "DiscordPTB.exe",
-    "DiscordCanary.exe",
-    "Vesktop.exe",
-    "DiscordDevelopment.exe",
-];
-
 /// Name of a program for comparisons: "Discord.exe" and "discord" are the same.
 pub fn plain_name(file: &str) -> String {
     let name = file.trim().to_lowercase();
@@ -1046,6 +1038,17 @@ pub enum CloseAction {
     Quit,
 }
 
+/// The icon in the notification area.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum TrayIcon {
+    /// In the accent, like the icon of the program.
+    #[default]
+    Color,
+    /// White or dark, whichever is seen on the taskbar.
+    Mono,
+}
+
 /// What saving in the editor does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -1074,6 +1077,8 @@ pub struct UiSettings {
     /// Show the planned community screens filled with sample data.
     pub community_preview: bool,
     pub on_close: CloseAction,
+    #[serde(skip_serializing_if = "is_default")]
+    pub tray_icon: TrayIcon,
     /// The user has been told that closing the window does not end the application.
     pub tray_explained: bool,
     /// Sound after a clip is saved, and another one when it is not.
@@ -1141,6 +1146,7 @@ impl Default for UiSettings {
         Self {
             community_preview: true,
             on_close: CloseAction::Tray,
+            tray_icon: TrayIcon::Color,
             tray_explained: false,
             save_sound: true,
             save_sound_volume: 60,
@@ -1216,6 +1222,13 @@ impl CommunitySettings {
 }
 
 impl Settings {
+    /// Choices that older versions offered and the window has no controls for any more go back
+    /// to the only thing it does now; otherwise nobody could change them.
+    pub fn drop_retired(&mut self) {
+        self.replay.duration_seconds = 0;
+        self.second.save = SaveScreens::Both;
+    }
+
     /// How far back a clip can reach. Never less than the few seconds of the first test clip.
     pub fn reach_seconds(&self) -> u32 {
         let longest = self.replay.duration_seconds.max(self.longest_clip());
@@ -1580,6 +1593,19 @@ mod tests {
         assert_eq!(s.reach_seconds(), 5);
         s.replay.duration_seconds = 4;
         assert!(s.validate().is_err());
+    }
+
+    #[test]
+    fn retired_choices_go_back_to_what_the_window_does() {
+        let mut s = Settings::default();
+        s.replay.duration_seconds = 1200;
+        s.replay.max_bytes = 99_999_999;
+        s.second.save = SaveScreens::Game;
+        s.clips.clip_seconds = 45;
+        s.drop_retired();
+        s.validate().unwrap();
+        assert_eq!((s.reach_seconds(), s.second.save), (45, SaveScreens::Both));
+        assert_eq!(s.replay.max_bytes, 99_999_999, "a limit written by hand");
     }
 
     #[test]

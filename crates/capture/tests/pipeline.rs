@@ -70,6 +70,7 @@ async fn synthetic_capture_to_mp4_clip() {
     video
         .start(
             VideoConfig {
+                canvas: None,
                 target: CaptureTarget::TestPattern,
                 width: 640,
                 height: 360,
@@ -242,6 +243,7 @@ async fn start_reports_ffmpeg_errors() {
     let result = video
         .start(
             VideoConfig {
+                canvas: None,
                 target,
                 width: 0,
                 height: 0,
@@ -271,6 +273,7 @@ async fn start_reports_ffmpeg_errors() {
 fn a_source_faster_than_the_encoder_has_no_two_pictures_at_once() {
     let Some(ffmpeg) = ffmpeg() else { return };
     let config = VideoConfig {
+        canvas: None,
         target: CaptureTarget::TestPattern,
         width: 320,
         height: 180,

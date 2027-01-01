@@ -569,9 +569,6 @@ msgstr "Yok. MedalCraft’ın tanımadığı bir oyunu ekleyin."
 msgid "Ignored programs"
 msgstr "Yok sayılan programlar"
 
-msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
-msgstr "Yok. MedalCraft sıradan bir programı oyun sanırsa kayıt menüsünden “Bu bir oyun değil” seçeneğini seçin."
-
 msgid "In the recording"
 msgstr "Kayıtta"
 
@@ -628,9 +625,6 @@ msgstr "Sesli sohbet programları"
 msgid "Their sound is the voice chat. Changes to this list work at once."
 msgstr "Bunların sesi sesli sohbet sayılır. Bu listedeki değişiklikler hemen geçerli olur."
 
-msgid "Save sound"
-msgstr "Kayıt sesi"
-
 msgid "Sound after a clip is saved"
 msgstr "Klip kaydedildikten sonra ses"
 
@@ -651,12 +645,6 @@ msgstr "Süre sınırı olmayan bir kaydı başlatır ve durdurur."
 
 msgid "Marker"
 msgstr "İşaret"
-
-msgid "Keep in memory"
-msgstr "Bellekte tut"
-
-msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
-msgstr "Daha uzun bir klip bunu kendiliğinden uzatır. “Klibi kaydet” yanındaki menüden daha uzun klipler kaydedebilmek için daha fazlasını seçin."
 
 msgid "s"
 msgstr "sn"
@@ -1269,9 +1257,6 @@ msgstr "Dosya bozuk veya video içermiyor."
 msgid "This clip is no longer on the disk."
 msgstr "Bu klip artık diskte değil."
 
-msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
-msgstr "FFmpeg eksik. Ayarlar → Tanılama bölümünden seçin."
-
 msgid "There is no access to the file or folder."
 msgstr "Dosyaya veya klasöre erişim yok."
 
@@ -1328,15 +1313,6 @@ msgstr "Yalnızca oyunu kopyala"
 
 msgid "Copy only the second screen"
 msgstr "Yalnızca ikinci ekranı kopyala"
-
-msgid "Copy one film: second screen in the corner"
-msgstr "Tek video: ikinci ekran köşede"
-
-msgid "Copy one film: side by side"
-msgstr "Tek video: yan yana"
-
-msgid "Copy one film: one above the other"
-msgstr "Tek video: üst üste"
 
 msgid "Picture, V switches"
 msgstr "Görüntü, V değiştirir"
@@ -1419,21 +1395,6 @@ msgstr "Yeni program bulunamadı. Programı başlatıp yeniden deneyin."
 
 msgid "Saving"
 msgstr "Kaydetme"
-
-msgid "“Save clip” saves"
-msgstr "“Klibi kaydet” şunu kaydeder"
-
-msgctxt "save"
-msgid "Both"
-msgstr "İkisi de"
-
-msgctxt "save"
-msgid "Game"
-msgstr "Oyun"
-
-msgctxt "save"
-msgid "Second screen"
-msgstr "İkinci ekran"
 
 msgid "Quality of the second screen"
 msgstr "İkinci ekranın kalitesi"
@@ -1773,15 +1734,6 @@ msgstr "Dakika"
 msgid "Seconds"
 msgstr "Saniye"
 
-msgid "Save the last {time}"
-msgstr "Son {time} için klip kaydet"
-
-msgid "Save a clip of another length"
-msgstr "Başka uzunlukta klip kaydet"
-
-msgid "As long as the clip"
-msgstr "Klip kadar"
-
 msgid "The last {time} take about {size} of memory while recording."
 msgstr "Kayıt sırasında son {time} yaklaşık {size} bellek kullanır."
 
@@ -1897,12 +1849,6 @@ msgstr "Yaz"
 
 msgid "Halloween"
 msgstr "Cadılar Bayramı"
-
-msgid "Turn on by itself in its season"
-msgstr "Mevsiminde kendiliğinden aç"
-
-msgid "Suggest a decoration once a season"
-msgstr "Her mevsim bir kez süsleme öner"
 
 msgid "Moving decorations"
 msgstr "Hareketli süslemeler"
@@ -2290,24 +2236,6 @@ msgstr "Yeni bir klip oluşturur, bu klip olduğu gibi kalır"
 
 msgid "What saving does"
 msgstr "Kaydetme ne yapar"
-
-msgid "Shorter clip"
-msgstr "Daha kısa klip"
-
-msgid "Longer clip"
-msgstr "Daha uzun klip"
-
-msgid "“Save clip” will save the last {}."
-msgstr "“Klibi kaydet” son {} için klip kaydedecek."
-
-msgid "Holding {0} will save the last {1}."
-msgstr "{0} tuşunu basılı tutmak son {1} için klip kaydedecek."
-
-msgid "{0} will save the last {1}."
-msgstr "{0} son {1} için klip kaydedecek."
-
-msgid "Start a long recording with the button in the top bar or by holding {}."
-msgstr "Üst çubuktaki düğmeyle veya {} tuşunu basılı tutarak uzun bir kayıt başlatın."
 
 msgid "During a game hold {}."
 msgstr "Oyun sırasında {} tuşunu basılı tutun."
@@ -2752,12 +2680,6 @@ msgstr "Kamerayı kapat"
 msgid "Copy one film"
 msgstr "Bir filmi kopyala"
 
-msgid "Copy one film: for a phone, 9:16"
-msgstr "Bir filmi kopyala: telefon için, 9:16"
-
-msgid "Discord is not open now. Its window is recorded as soon as you open it."
-msgstr "Discord şu an açık değil. Açtığınız anda penceresi kaydedilir."
-
 msgid "Drag the friends to a corner. Pull a handle to change their size."
 msgstr "Arkadaşları bir köşeye sürükleyin. Boyutlarını değiştirmek için bir tutamağı çekin."
 
@@ -2769,9 +2691,6 @@ msgstr "Örneğin adınız. Her kliptin düzenleyicisinde değiştirebilirsiniz.
 
 msgid "For “Copy one film” in the menu of a clip."
 msgstr "Bir klibin menüsündeki „Bir filmi kopyala” için."
-
-msgid "Friends on Discord"
-msgstr "Discord'daki arkadaşlar"
 
 msgid "In the corner"
 msgstr "Köşede"
@@ -2806,12 +2725,6 @@ msgstr "Kendi resmim"
 msgid "Place in the picture"
 msgstr "Resimdeki yer"
 
-msgid "Record friends"
-msgstr "Arkadaşları kaydet"
-
-msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
-msgstr "Oyunun yanındaki Discord penceresini kaydeder. PTB, Canary ve Vesktop ile de çalışır."
-
 msgid "Round corners"
 msgstr "Yuvarlak köşeler"
 
@@ -2841,9 +2754,6 @@ msgstr "Kamera kaydedilmiyor: {why}. Oyun kaydediliyor."
 
 msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
 msgstr "Bir klibin dosyası düz resmi tutar. Geri kalanı onu oynattığınızda, kopyaladığınızda ya da paylaştığınızda eklenir; böylece düzenleyicide yine de taşıyabilir ya da gizleyebilirsiniz."
-
-msgid "The window of Discord is recorded next to the game."
-msgstr "Discord penceresi oyunun yanında kaydedilir."
 
 msgid "Up or down"
 msgstr "Yukarı ya da aşağı"
@@ -3237,38 +3147,14 @@ msgstr "Twitch, YouTube, Kick ya da kendi sunucunuza canlı yayın; aynı anda b
 msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
 msgstr "Kameranız klipler, kayıtlar ve ekran görüntüleri üzerinde. Kayıttan sonra da taşıyabilirsiniz."
 
-msgid "\"Record friends\": Discord next to the game with one click."
-msgstr "„Arkadaşları kaydet”: Discord'u tek tıkla oyunun yanında."
-
-msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
-msgstr "İki ekrandan tek film: köşede, yan yana, biri diğerinin üstünde ya da 9:16."
-
-msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
-msgstr "Counter-Strike 2, Dota 2, League of Legends, Rocket League ve osu!'da olanlara göre adlandırılmış klipler"
-
-msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
-msgstr "Öldürme, ölüm ve goller için işaretler ve seçtiğiniz olaylardan sonra kendiliğinden kaydedilen klipler."
-
 msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
 msgstr "Bir klibin ortasından parçalar kesin ve istediğiniz zaman geri getirin (S ve Delete)."
-
-msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
-msgstr "Klipleri doğrudan MedalCraft'tan bir sohbete, tarayıcıya ya da klasöre sürükleyin."
-
-msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
-msgstr "Klipleri düzenlemeleri, işaretleri ve albümleriyle tek bir dosyaya aktarın, başka bir bilgisayarda içe aktarın."
 
 msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
 msgstr "16:9, 4:3 ya da istediğiniz şekle kırpın; daha düşük çözünürlükte ya da kare hızında kaydedin."
 
 msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
 msgstr "60 dakikaya kadar klipler. Belleğe sığmayan kısım diskte bekler."
-
-msgid "Up to 540 frames per second, when your graphics card is fast enough."
-msgstr "Ekran kartınız yeterince hızlıysa saniyede 540 kareye kadar."
-
-msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
-msgstr "Akıcı hareket ve HDR ekranların klip ve ekran görüntülerinde doğru renkler."
 
 msgid "Sound"
 msgstr "Ses"
@@ -3308,3 +3194,123 @@ msgstr "Artık korumalı oyunların üzerinde hiçbir şey görünmez. Bunu ayar
 
 msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
 msgstr "Kısaltılmış klipler orijinal kalitesinde çok daha hızlı kaydedilir. Kare kaydetmek için artık Shift+S kullanılır."
+
+msgid "The game was closed"
+msgstr "Oyun kapatıldı"
+
+msgid "The recording ended, because the game was closed."
+msgstr "Oyun kapatıldığı için kayıt sonlandı."
+
+msgid "\"Record friends\": Discord next to the game with one click, and one film with both screens."
+msgstr "“Arkadaşları kaydet”: Tek tıkla oyunun yanında Discord ve her iki ekranı içeren tek bir video."
+
+msgid "Markers and automatic clips for events in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Counter-Strike 2, Dota 2, League of Legends, Rocket League ve osu! içindeki olaylar için işaretler ve otomatik klipler"
+
+msgid "Drag clips into a chat, a browser or a folder, and move them with their edits to another computer."
+msgstr "Klipleri bir sohbete, tarayıcıya veya klasöre sürükleyin ve düzenlemeleriyle birlikte başka bir bilgisayara taşıyın."
+
+msgid "Up to 540 frames per second, smooth motion, and the right colors from HDR screens."
+msgstr "Saniyede 540 kareye kadar, akıcı hareket ve HDR ekranlardan doğru renkler."
+
+msgid "Save only the sound of a clip as an MP3. On Windows, clips also open in the share window."
+msgstr "Bir klibin yalnızca sesini MP3 olarak kaydedin. Windows’ta klipler paylaşım penceresinde de açılır."
+
+msgid "Level meters, the same microphone sound on both sides, and a limiter for loud moments."
+msgstr "Seviye göstergeleri, her iki tarafta aynı mikrofon sesi ve yüksek sesli anlar için bir sınırlayıcı."
+
+msgid "F2 renames a clip, B adds a marker while you watch, and the logo takes your accent color."
+msgstr "F2 bir klibi yeniden adlandırır, B izlerken bir işaret ekler ve logo vurgu renginizi alır."
+
+msgid "Long recordings survive a quick restart of the game. In \"Always\" mode, those of the whole screen outlive it."
+msgstr "Uzun kayıtlar, oyun hızlıca yeniden başlatıldığında kesilmez. “Her zaman” modunda tüm ekran kayıtları oyun kapandıktan sonra da devam eder."
+
+msgid "\"Copy one film\" uses the layout from the settings. Choose Discord like any other program."
+msgstr "“Tek film kopyala” ayarlardaki düzeni kullanır. Discord’u diğer programlar gibi seçin."
+
+msgid "\"Save clip\" always saves both screens. The game or the second screen alone have their own shortcuts."
+msgstr "“Klibi kaydet” her zaman her iki ekranı da kaydeder. Yalnızca oyunun veya ikinci ekranın kendi kısayolları vardır."
+
+msgid "Diagnostics and the choice of FFmpeg are now in \"Report a problem\"."
+msgstr "Tanılama ve FFmpeg seçimi artık “Sorun bildir” bölümünde."
+
+msgid "Do nothing"
+msgstr "Hiçbir şey yapma"
+
+msgid "During a game"
+msgstr "Oyun sırasında"
+
+msgid "FFmpeg is missing. Choose it in Settings → Report a problem."
+msgstr "FFmpeg eksik. Ayarlar → Sorun bildir bölümünden seçin."
+
+msgid "Fewer repeated buttons: on clip cards, in the recording menu and in the settings."
+msgstr "Daha az yinelenen düğme: klip kartlarında, kayıt menüsünde ve ayarlarda."
+
+msgid "Long recordings start from the recording menu. A counter in the top bar shows that one is on."
+msgstr "Uzun kayıtlar kayıt menüsünden başlatılır. Üst çubuktaki bir sayaç kaydın açık olduğunu gösterir."
+
+msgid "MedalCraft keeps in memory only as much as your longest clip needs, so it often takes less."
+msgstr "MedalCraft bellekte yalnızca en uzun klibinizin ihtiyaç duyduğu kadar yer tutar, bu yüzden çoğu zaman daha az kullanır."
+
+msgid "None. If MedalCraft takes an ordinary program for a game, start it and choose “This is not a game” on this page."
+msgstr "Yok. MedalCraft sıradan bir programı oyun sanırsa onu başlatın ve bu sayfada “Bu bir oyun değil”i seçin."
+
+msgid "Start a long recording from the recording menu in the top bar or by holding {}."
+msgstr "Üst çubuktaki kayıt menüsünden veya {} tuşunu basılı tutarak uzun kayıt başlatın."
+
+msgid "Start a long recording from the recording menu in the top bar or with {}."
+msgstr "Üst çubuktaki kayıt menüsünden veya {} ile uzun kayıt başlatın."
+
+msgid "Start a long recording from the recording menu in the top bar."
+msgstr "Üst çubuktaki kayıt menüsünden uzun kayıt başlatın."
+
+msgid "Suggest it once"
+msgstr "Bir kez öner"
+
+msgid "The clip length is now set only in Shortcuts, next to the keys."
+msgstr "Klip uzunluğu artık yalnızca Kısayollar’da, tuşların yanında ayarlanır."
+
+msgid "The graphics card does not encode video here. You can turn on Settings → Recording → Advanced → Processor as a fallback."
+msgstr "Ekran kartı burada video kodlamıyor. Ayarlar → Kayıt → Gelişmiş → Yedek olarak işlemci seçeneğini açabilirsiniz."
+
+msgid "The save sound is now in App, next to the in-game overlay."
+msgstr "Kaydetme sesi artık Uygulama’da, oyun içi arayüzün yanında."
+
+msgid "Turn it on"
+msgstr "Aç"
+
+msgid "When its season comes"
+msgstr "Mevsimi geldiğinde"
+
+msgid "Wide screens such as 21:9 are recorded in their own shape, in full height and without black bars."
+msgstr "21:9 gibi geniş ekranlar kendi oranlarında, tam yükseklikte ve siyah çubuklar olmadan kaydedilir."
+
+msgid "Tray icon"
+msgstr "Sistem tepsisi simgesi"
+
+msgid "White or dark, to match the taskbar. A colored dot shows recording and problems."
+msgstr "Görev çubuğuna uyması için beyaz veya koyu. Renkli bir nokta kaydı ve sorunları gösterir."
+
+msgid "In your accent color, like the icon of the program."
+msgstr "Programın simgesi gibi vurgu renginizde."
+
+msgid "In color"
+msgstr "Renkli"
+
+msgid "One color"
+msgstr "Tek renk"
+
+msgid "The tray icon can be white or dark, to match the taskbar. Choose it in App."
+msgstr "Sistem tepsisi simgesi görev çubuğuna uyması için beyaz veya koyu olabilir. Uygulama bölümünden seçin."
+
+msgid "The icons on the taskbar, in the tray, in shortcuts and above games take your accent color."
+msgstr "Görev çubuğundaki, sistem tepsisindeki, kısayollardaki ve oyunların üzerindeki simgeler vurgu renginizi alır."
+
+msgid "Clips open faster: the picture from the library shows at once, and opened clips are remembered."
+msgstr "Klipler daha hızlı açılır: kitaplıktaki görüntü hemen görünür ve açılan klipler hatırlanır."
+
+msgid "Playing a clip and opening the editor need less of the processor."
+msgstr "Klip oynatmak ve düzenleyiciyi açmak işlemciyi daha az yorar."
+
+msgid "MedalCraft reads the disk less often while you play, and on Linux finds games with less work."
+msgstr "MedalCraft siz oynarken diski daha seyrek okur ve Linux'ta oyunları daha az yükle bulur."

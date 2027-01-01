@@ -20,6 +20,10 @@ pub fn icon_present() -> bool {
     }
 }
 
+/// From the menu of applications, so it has the colours of the skin; `linux::APP_ID`.
+#[cfg(target_os = "linux")]
+const ICON: &str = "--icon=io.github.aveldev.MedalCraft";
+
 /// Message of the system for a time without a window. Makes no sound.
 /// Call it on the thread of the event loop.
 pub fn notify(title: &str, text: &str, error: bool) {
@@ -34,7 +38,7 @@ pub fn notify(title: &str, text: &str, error: bool) {
         command
             .args(["--app-name=MedalCraft", "--urgency"])
             .arg(if error { "critical" } else { "normal" })
-            .args(["--", title, text]);
+            .args([ICON, "--", title, text]);
         std::thread::spawn(move || {
             if let Err(e) = command.status() {
                 tracing::debug!(error = %e, "no notification");
@@ -65,11 +69,11 @@ pub fn bring_to_front(hwnd: isize) {
     let _ = hwnd;
 }
 
-/// Give a window the icons of the program file in the sizes of its screen.
+/// Give a window the logo in these colours and in the sizes of its screen.
 #[cfg(windows)]
-pub fn sharpen_icon(hwnd: isize) {
+pub fn sharpen_icon(hwnd: isize, emblem: crate::emblem::Emblem) {
     #[cfg(feature = "windows-native")]
-    crate::windows::icon::sharpen(hwnd);
+    crate::windows::icon::sharpen(hwnd, emblem);
     #[cfg(not(feature = "windows-native"))]
-    let _ = hwnd;
+    let _ = (hwnd, emblem);
 }

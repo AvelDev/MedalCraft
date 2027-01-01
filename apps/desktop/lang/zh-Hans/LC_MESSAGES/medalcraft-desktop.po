@@ -569,9 +569,6 @@ msgstr "无。可以添加 MedalCraft 未能识别的游戏。"
 msgid "Ignored programs"
 msgstr "忽略的程序"
 
-msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
-msgstr "无。如果 MedalCraft 把普通程序当成游戏，请在录制菜单中选择“这不是游戏”。"
-
 msgid "In the recording"
 msgstr "录制的声音"
 
@@ -628,9 +625,6 @@ msgstr "语音聊天程序"
 msgid "Their sound is the voice chat. Changes to this list work at once."
 msgstr "这些程序的声音视为语音聊天。此列表的更改立即生效。"
 
-msgid "Save sound"
-msgstr "保存提示音"
-
 msgid "Sound after a clip is saved"
 msgstr "保存剪辑后的提示音"
 
@@ -651,12 +645,6 @@ msgstr "开始和停止不限时长的录制。"
 
 msgid "Marker"
 msgstr "标记"
-
-msgid "Keep in memory"
-msgstr "保留在内存中"
-
-msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
-msgstr "剪辑更长时会自动延长。选择更长的时间，就能从“保存剪辑”旁边的菜单保存更长的剪辑。"
 
 msgid "s"
 msgstr "秒"
@@ -1264,9 +1252,6 @@ msgstr "文件已损坏或不包含视频。"
 msgid "This clip is no longer on the disk."
 msgstr "磁盘上已没有这个剪辑。"
 
-msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
-msgstr "缺少 FFmpeg。请在“设置 → 诊断”中选择。"
-
 msgid "There is no access to the file or folder."
 msgstr "无法访问文件或文件夹。"
 
@@ -1323,15 +1308,6 @@ msgstr "只复制游戏"
 
 msgid "Copy only the second screen"
 msgstr "只复制第二屏幕"
-
-msgid "Copy one film: second screen in the corner"
-msgstr "复制为一个视频：第二屏幕在角落"
-
-msgid "Copy one film: side by side"
-msgstr "复制为一个视频：左右并排"
-
-msgid "Copy one film: one above the other"
-msgstr "复制为一个视频：上下排列"
 
 msgid "Picture, V switches"
 msgstr "画面，按 V 切换"
@@ -1414,21 +1390,6 @@ msgstr "没有找到新程序。请启动程序后重试。"
 
 msgid "Saving"
 msgstr "保存"
-
-msgid "“Save clip” saves"
-msgstr "“保存剪辑”会保存"
-
-msgctxt "save"
-msgid "Both"
-msgstr "两者"
-
-msgctxt "save"
-msgid "Game"
-msgstr "游戏"
-
-msgctxt "save"
-msgid "Second screen"
-msgstr "第二屏幕"
 
 msgid "Quality of the second screen"
 msgstr "第二屏幕的画质"
@@ -1768,15 +1729,6 @@ msgstr "分钟"
 msgid "Seconds"
 msgstr "秒"
 
-msgid "Save the last {time}"
-msgstr "保存最后 {time}"
-
-msgid "Save a clip of another length"
-msgstr "保存其他时长的剪辑"
-
-msgid "As long as the clip"
-msgstr "与剪辑一样长"
-
 msgid "The last {time} take about {size} of memory while recording."
 msgstr "录制时，最后 {time}约占用 {size} 内存。"
 
@@ -1892,12 +1844,6 @@ msgstr "夏季"
 
 msgid "Halloween"
 msgstr "万圣节"
-
-msgid "Turn on by itself in its season"
-msgstr "到季节时自动开启"
-
-msgid "Suggest a decoration once a season"
-msgstr "每个季节建议一次装饰"
 
 msgid "Moving decorations"
 msgstr "动态装饰"
@@ -2285,24 +2231,6 @@ msgstr "另外生成一个剪辑，此剪辑保持不变"
 
 msgid "What saving does"
 msgstr "保存方式"
-
-msgid "Shorter clip"
-msgstr "缩短剪辑"
-
-msgid "Longer clip"
-msgstr "加长剪辑"
-
-msgid "“Save clip” will save the last {}."
-msgstr "“保存剪辑”会保存最后 {}。"
-
-msgid "Holding {0} will save the last {1}."
-msgstr "按住 {0} 会保存最后 {1}。"
-
-msgid "{0} will save the last {1}."
-msgstr "{0} 会保存最后 {1}。"
-
-msgid "Start a long recording with the button in the top bar or by holding {}."
-msgstr "使用顶部栏的按钮或按住 {} 开始长录制。"
 
 msgid "During a game hold {}."
 msgstr "玩游戏时按住 {}。"
@@ -2747,12 +2675,6 @@ msgstr "关闭摄像头"
 msgid "Copy one film"
 msgstr "复制一个视频"
 
-msgid "Copy one film: for a phone, 9:16"
-msgstr "复制一个视频：用于手机，9:16"
-
-msgid "Discord is not open now. Its window is recorded as soon as you open it."
-msgstr "Discord 现在未打开。一旦打开，其窗口就会被录制。"
-
 msgid "Drag the friends to a corner. Pull a handle to change their size."
 msgstr "将好友拖到角落。拖动把手可更改大小。"
 
@@ -2764,9 +2686,6 @@ msgstr "例如你的昵称。可以在每个剪辑的编辑器中更改。"
 
 msgid "For “Copy one film” in the menu of a clip."
 msgstr "用于剪辑菜单中的“复制一个视频”。"
-
-msgid "Friends on Discord"
-msgstr "Discord 好友"
 
 msgid "In the corner"
 msgstr "在角落"
@@ -2801,12 +2720,6 @@ msgstr "自定义图片"
 msgid "Place in the picture"
 msgstr "画面中的位置"
 
-msgid "Record friends"
-msgstr "录制好友"
-
-msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
-msgstr "在游戏旁录制 Discord 窗口。也适用于 PTB、Canary 和 Vesktop。"
-
 msgid "Round corners"
 msgstr "圆角"
 
@@ -2836,9 +2749,6 @@ msgstr "摄像头未录制：{why}。游戏正在录制。"
 
 msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
 msgstr "剪辑文件只保存纯画面。其余内容在播放、复制或分享时才添加，因此你仍可在编辑器中移动或隐藏它。"
-
-msgid "The window of Discord is recorded next to the game."
-msgstr "Discord 窗口与游戏一起录制。"
 
 msgid "Up or down"
 msgstr "上或下"
@@ -3230,38 +3140,14 @@ msgstr "可同时直播到 Twitch、YouTube、Kick 或自建服务器，剪辑�
 msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
 msgstr "在剪辑、录制和截图上显示你的摄像头画面。录制后仍可移动。"
 
-msgid "\"Record friends\": Discord next to the game with one click."
-msgstr "“录制好友”：一键在游戏旁录制 Discord。"
-
-msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
-msgstr "同时包含两个屏幕的一个视频：角落、并排、上下排列或 9:16。"
-
-msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
-msgstr "以 Counter-Strike 2、Dota 2、League of Legends、Rocket League 和 osu! 中发生的事情命名的剪辑。"
-
-msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
-msgstr "击杀、死亡和进球的标记，以及在你选择的事件后自动保存的剪辑。"
-
 msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
 msgstr "从剪辑中间剪掉部分，并可随时恢复（S 和 Delete）。"
-
-msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
-msgstr "直接将剪辑从 MedalCraft 拖到聊天、浏览器或文件夹中。"
-
-msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
-msgstr "将剪辑连同其编辑、标记和相册导出为一个文件，并在另一台电脑上导入。"
 
 msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
 msgstr "裁剪为 16:9、4:3 或任意形状，并以较低分辨率或帧率保存。"
 
 msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
 msgstr "剪辑最长可达 60 分钟。超出内存的部分会暂存在磁盘上。"
-
-msgid "Up to 540 frames per second, when your graphics card is fast enough."
-msgstr "若显卡足够快，最高可达每秒 540 帧。"
-
-msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
-msgstr "流畅动态，以及 HDR 屏幕剪辑和截图中正确的色彩。"
 
 msgid "Sound"
 msgstr "声音"
@@ -3301,3 +3187,123 @@ msgstr "受保护的游戏上方将不再显示任何内容。你可以在设置
 
 msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
 msgstr "缩短后的剪辑以原始画质保存时会快得多。保存帧现已改为 Shift+S。"
+
+msgid "The game was closed"
+msgstr "游戏已关闭"
+
+msgid "The recording ended, because the game was closed."
+msgstr "录制已结束，因为游戏已关闭。"
+
+msgid "\"Record friends\": Discord next to the game with one click, and one film with both screens."
+msgstr "“录制好友”：一键将 Discord 放在游戏旁，并把两个画面合为一个视频。"
+
+msgid "Markers and automatic clips for events in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Counter-Strike 2、Dota 2、League of Legends、Rocket League 和 osu! 事件的标记和自动剪辑"
+
+msgid "Drag clips into a chat, a browser or a folder, and move them with their edits to another computer."
+msgstr "将剪辑拖到聊天窗口、浏览器或文件夹中，并连同编辑内容一起移动到另一台电脑。"
+
+msgid "Up to 540 frames per second, smooth motion, and the right colors from HDR screens."
+msgstr "最高 540 帧/秒，画面流畅，并还原 HDR 屏幕的准确色彩。"
+
+msgid "Save only the sound of a clip as an MP3. On Windows, clips also open in the share window."
+msgstr "可将剪辑的声音单独保存为 MP3。在 Windows 上，剪辑也会在共享窗口中打开。"
+
+msgid "Level meters, the same microphone sound on both sides, and a limiter for loud moments."
+msgstr "电平表、左右两侧相同的麦克风声音，以及用于大音量瞬间的限制器。"
+
+msgid "F2 renames a clip, B adds a marker while you watch, and the logo takes your accent color."
+msgstr "F2 重命名剪辑，观看时按 B 添加标记，徽标会使用你的强调色。"
+
+msgid "Long recordings survive a quick restart of the game. In \"Always\" mode, those of the whole screen outlive it."
+msgstr "长时间录制不会因游戏快速重启而中断。在“始终”模式下，整个屏幕的录制在游戏关闭后仍会继续。"
+
+msgid "\"Copy one film\" uses the layout from the settings. Choose Discord like any other program."
+msgstr "“复制单个影片”会使用设置中的布局。像选择其他程序一样选择 Discord。"
+
+msgid "\"Save clip\" always saves both screens. The game or the second screen alone have their own shortcuts."
+msgstr "“保存剪辑”始终会同时保存两个屏幕。仅游戏或仅副屏有各自独立的快捷键。"
+
+msgid "Diagnostics and the choice of FFmpeg are now in \"Report a problem\"."
+msgstr "诊断和 FFmpeg 选择现在位于“报告问题”中。"
+
+msgid "Do nothing"
+msgstr "不执行任何操作"
+
+msgid "During a game"
+msgstr "游戏期间"
+
+msgid "FFmpeg is missing. Choose it in Settings → Report a problem."
+msgstr "缺少 FFmpeg。请在“设置 → 报告问题”中选择。"
+
+msgid "Fewer repeated buttons: on clip cards, in the recording menu and in the settings."
+msgstr "减少重复按钮：剪辑卡片、录制菜单和设置中。"
+
+msgid "Long recordings start from the recording menu. A counter in the top bar shows that one is on."
+msgstr "长时间录制从录制菜单开始。顶部栏中的计数器会显示当前正在录制。"
+
+msgid "MedalCraft keeps in memory only as much as your longest clip needs, so it often takes less."
+msgstr "MedalCraft 在内存中仅保留你最长剪辑所需的容量，因此通常占用更少。"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, start it and choose “This is not a game” on this page."
+msgstr "无。如果 MedalCraft 将普通程序误认为游戏，请启动该程序并在本页选择“这不是游戏”。"
+
+msgid "Start a long recording from the recording menu in the top bar or by holding {}."
+msgstr "从顶部栏的录制菜单或按住 {} 开始长时间录制。"
+
+msgid "Start a long recording from the recording menu in the top bar or with {}."
+msgstr "从顶部栏的录制菜单或使用 {} 开始长时间录制。"
+
+msgid "Start a long recording from the recording menu in the top bar."
+msgstr "从顶部栏的录制菜单开始长时间录制。"
+
+msgid "Suggest it once"
+msgstr "仅提示一次"
+
+msgid "The clip length is now set only in Shortcuts, next to the keys."
+msgstr "剪辑时长现在仅在“快捷键”中设置，位于按键旁。"
+
+msgid "The graphics card does not encode video here. You can turn on Settings → Recording → Advanced → Processor as a fallback."
+msgstr "显卡在此无法编码视频。你可以开启“设置 → 录制 → 高级 → 以处理器作为后备”。"
+
+msgid "The save sound is now in App, next to the in-game overlay."
+msgstr "保存提示音现在位于“应用”中，紧邻游戏内叠加界面。"
+
+msgid "Turn it on"
+msgstr "开启"
+
+msgid "When its season comes"
+msgstr "当季到来时"
+
+msgid "Wide screens such as 21:9 are recorded in their own shape, in full height and without black bars."
+msgstr "21:9 等宽屏会按自身比例和完整高度录制，没有黑边。"
+
+msgid "Tray icon"
+msgstr "系统托盘图标"
+
+msgid "White or dark, to match the taskbar. A colored dot shows recording and problems."
+msgstr "白色或深色，以匹配任务栏。彩色圆点用于显示录制状态和问题。"
+
+msgid "In your accent color, like the icon of the program."
+msgstr "使用你的强调色，与程序图标一致。"
+
+msgid "In color"
+msgstr "彩色"
+
+msgid "One color"
+msgstr "单色"
+
+msgid "The tray icon can be white or dark, to match the taskbar. Choose it in App."
+msgstr "系统托盘图标可以是白色或深色，以匹配任务栏。请在“应用”中选择。"
+
+msgid "The icons on the taskbar, in the tray, in shortcuts and above games take your accent color."
+msgstr "任务栏、系统托盘、快捷方式以及游戏上方的图标都会使用你的强调色。"
+
+msgid "Clips open faster: the picture from the library shows at once, and opened clips are remembered."
+msgstr "剪辑打开得更快：库中的画面会立即显示，打开过的剪辑会被记住。"
+
+msgid "Playing a clip and opening the editor need less of the processor."
+msgstr "播放剪辑和打开编辑器时占用的处理器更少。"
+
+msgid "MedalCraft reads the disk less often while you play, and on Linux finds games with less work."
+msgstr "你玩游戏时 MedalCraft 更少读取磁盘，在 Linux 上检测游戏的开销也更低。"

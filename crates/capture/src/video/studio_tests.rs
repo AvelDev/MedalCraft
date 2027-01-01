@@ -61,6 +61,7 @@ impl Studio for FakeStudio {
 
 fn wanted(backend: EncoderBackend, codec: Codec, fps: u32) -> VideoConfig {
     VideoConfig {
+        canvas: None,
         target: CaptureTarget::Display("0".into()),
         width: SIZE.0,
         height: SIZE.1,

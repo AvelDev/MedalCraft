@@ -569,9 +569,6 @@ msgstr "لا يوجد. أضف لعبة لم يتعرف عليها MedalCraft."
 msgid "Ignored programs"
 msgstr "البرامج المتجاهلة"
 
-msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
-msgstr "لا يوجد. إذا اعتبر MedalCraft برنامجًا عاديًا لعبة، فاختر \"هذه ليست لعبة\" في قائمة التسجيل."
-
 msgid "In the recording"
 msgstr "في التسجيل"
 
@@ -628,9 +625,6 @@ msgstr "برامج الدردشة الصوتية"
 msgid "Their sound is the voice chat. Changes to this list work at once."
 msgstr "صوت هذه البرامج هو الدردشة الصوتية. تسري التغييرات في هذه القائمة فورًا."
 
-msgid "Save sound"
-msgstr "صوت الحفظ"
-
 msgid "Sound after a clip is saved"
 msgstr "صوت بعد حفظ مقطع"
 
@@ -651,12 +645,6 @@ msgstr "يبدأ ويوقف تسجيلًا بلا حد للمدة."
 
 msgid "Marker"
 msgstr "علامة"
-
-msgid "Keep in memory"
-msgstr "الاحتفاظ في الذاكرة"
-
-msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
-msgstr "المقطع الأطول يمددها تلقائيًا. اختر مدة أطول لتتمكن من حفظ مقاطع أطول من القائمة بجوار “حفظ المقطع”."
 
 msgid "s"
 msgstr "ث"
@@ -1289,9 +1277,6 @@ msgstr "الملف تالف أو لا يحتوي على فيديو."
 msgid "This clip is no longer on the disk."
 msgstr "لم يعد هذا المقطع على القرص."
 
-msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
-msgstr "FFmpeg غير موجود. اختره في الإعدادات ← التشخيص."
-
 msgid "There is no access to the file or folder."
 msgstr "لا يمكن الوصول إلى الملف أو المجلد."
 
@@ -1348,15 +1333,6 @@ msgstr "نسخ اللعبة فقط"
 
 msgid "Copy only the second screen"
 msgstr "نسخ الشاشة الثانية فقط"
-
-msgid "Copy one film: second screen in the corner"
-msgstr "نسخ كفيديو واحد: الشاشة الثانية في الزاوية"
-
-msgid "Copy one film: side by side"
-msgstr "نسخ كفيديو واحد: جنبًا إلى جنب"
-
-msgid "Copy one film: one above the other"
-msgstr "نسخ كفيديو واحد: واحدة فوق الأخرى"
 
 msgid "Picture, V switches"
 msgstr "الصورة، V للتبديل"
@@ -1439,21 +1415,6 @@ msgstr "لم يُعثر على برامج جديدة. شغّل البرنامج 
 
 msgid "Saving"
 msgstr "الحفظ"
-
-msgid "“Save clip” saves"
-msgstr "“حفظ المقطع” يحفظ"
-
-msgctxt "save"
-msgid "Both"
-msgstr "الاثنان"
-
-msgctxt "save"
-msgid "Game"
-msgstr "اللعبة"
-
-msgctxt "save"
-msgid "Second screen"
-msgstr "الشاشة الثانية"
 
 msgid "Quality of the second screen"
 msgstr "جودة الشاشة الثانية"
@@ -1793,15 +1754,6 @@ msgstr "الدقائق"
 msgid "Seconds"
 msgstr "الثواني"
 
-msgid "Save the last {time}"
-msgstr "حفظ آخر {time}"
-
-msgid "Save a clip of another length"
-msgstr "حفظ مقطع بمدة أخرى"
-
-msgid "As long as the clip"
-msgstr "بطول المقطع"
-
 msgid "The last {time} take about {size} of memory while recording."
 msgstr "تستخدم آخر {time} نحو {size} من الذاكرة أثناء التسجيل."
 
@@ -1917,12 +1869,6 @@ msgstr "الصيف"
 
 msgid "Halloween"
 msgstr "الهالوين"
-
-msgid "Turn on by itself in its season"
-msgstr "التشغيل تلقائيًا في موسمها"
-
-msgid "Suggest a decoration once a season"
-msgstr "اقتراح زينة مرة كل موسم"
 
 msgid "Moving decorations"
 msgstr "زينة متحركة"
@@ -2310,24 +2256,6 @@ msgstr "ينشئ مقطعًا آخر، ويبقى هذا المقطع كما ه�
 
 msgid "What saving does"
 msgstr "ما يفعله الحفظ"
-
-msgid "Shorter clip"
-msgstr "مقطع أقصر"
-
-msgid "Longer clip"
-msgstr "مقطع أطول"
-
-msgid "“Save clip” will save the last {}."
-msgstr "سيحفظ \"حفظ المقطع\" آخر {}."
-
-msgid "Holding {0} will save the last {1}."
-msgstr "سيحفظ الضغط المطول على {0} آخر {1}."
-
-msgid "{0} will save the last {1}."
-msgstr "سيحفظ {0} آخر {1}."
-
-msgid "Start a long recording with the button in the top bar or by holding {}."
-msgstr "ابدأ تسجيلًا طويلًا بالزر في الشريط العلوي أو بالضغط المطول على {}."
 
 msgid "During a game hold {}."
 msgstr "أثناء اللعب اضغط مطولًا على {}."
@@ -2772,12 +2700,6 @@ msgstr "إغلاق الكاميرا"
 msgid "Copy one film"
 msgstr "نسخ فيلم واحد"
 
-msgid "Copy one film: for a phone, 9:16"
-msgstr "نسخ فيلم واحد: للهاتف، 9:16"
-
-msgid "Discord is not open now. Its window is recorded as soon as you open it."
-msgstr "ديسكورد غير مفتوح الآن. تُسجَّل نافذته بمجرد فتحه."
-
 msgid "Drag the friends to a corner. Pull a handle to change their size."
 msgstr "اسحب الأصدقاء إلى زاوية. اسحب مقبضاً لتغيير حجمهم."
 
@@ -2789,9 +2711,6 @@ msgstr "مثل اسمك المستعار. يمكن تغييره في محرر ك
 
 msgid "For “Copy one film” in the menu of a clip."
 msgstr "لخيار «نسخ فيلم واحد» في قائمة المقطع."
-
-msgid "Friends on Discord"
-msgstr "الأصدقاء على ديسكورد"
 
 msgid "In the corner"
 msgstr "في الزاوية"
@@ -2826,12 +2745,6 @@ msgstr "صورة خاصة"
 msgid "Place in the picture"
 msgstr "المكان في الصورة"
 
-msgid "Record friends"
-msgstr "تسجيل الأصدقاء"
-
-msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
-msgstr "يسجّل نافذة ديسكورد بجانب اللعبة. يعمل أيضاً مع PTB وCanary وVesktop."
-
 msgid "Round corners"
 msgstr "زوايا مستديرة"
 
@@ -2861,9 +2774,6 @@ msgstr "الكاميرا غير مسجَّلة: {why}. اللعبة مسجَّل
 
 msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
 msgstr "يحتفظ ملف المقطع بصورة اللعبة وحدها. تُضاف البقية عند التشغيل أو النسخ أو المشاركة، لذا يمكنك تحريكها أو إخفاؤها في المحرر."
-
-msgid "The window of Discord is recorded next to the game."
-msgstr "نافذة ديسكورد مسجَّلة بجانب اللعبة."
 
 msgid "Up or down"
 msgstr "لأعلى أو لأسفل"
@@ -3265,38 +3175,14 @@ msgstr "بث مباشر إلى Twitch أو YouTube أو Kick أو خادمك ا�
 msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
 msgstr "كاميرتك فوق المقاطع والتسجيلات ولقطات الشاشة. يمكنك تحريكها حتى بعد التسجيل."
 
-msgid "\"Record friends\": Discord next to the game with one click."
-msgstr "«تسجيل الأصدقاء»: ديسكورد بجانب اللعبة بنقرة واحدة."
-
-msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
-msgstr "فيلم واحد من الشاشتين: في الزاوية، أو جنباً إلى جنب، أو واحدة فوق الأخرى، أو 9:16."
-
-msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
-msgstr "مقاطع تُسمّى بحسب ما حدث في Counter-Strike 2 وDota 2 وLeague of Legends وRocket League وosu!"
-
-msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
-msgstr "علامات للقتل والموت والأهداف، ومقاطع تُحفظ تلقائياً بعد الأحداث التي تختارها."
-
 msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
 msgstr "اقتطع أجزاء من وسط المقطع واستعدها في أي وقت (S وDelete)."
-
-msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
-msgstr "اسحب المقاطع مباشرة من MedalCraft إلى محادثة أو متصفح أو مجلد."
-
-msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
-msgstr "صدّر المقاطع مع تعديلاتها وعلاماتها وألبوماتها في ملف واحد، واستوردها على كمبيوتر آخر."
 
 msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
 msgstr "اقتصّ إلى 16:9 أو 4:3 أو أي شكل، واحفظ بدقة أو معدل إطارات أقل."
 
 msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
 msgstr "مقاطع حتى 60 دقيقة. ما لا يتسع في الذاكرة ينتظر على القرص."
-
-msgid "Up to 540 frames per second, when your graphics card is fast enough."
-msgstr "حتى 540 إطاراً في الثانية، إذا كانت بطاقة الرسوميات سريعة بما يكفي."
-
-msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
-msgstr "حركة سلسة وألوان صحيحة في المقاطع ولقطات الشاشة لشاشات HDR."
 
 msgid "Sound"
 msgstr "الصوت"
@@ -3336,3 +3222,123 @@ msgstr "لم يعد يظهر أي شيء فوق الألعاب المحمية. �
 
 msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
 msgstr "تُحفظ المقاطع التي تم تقصيرها بسرعة أكبر بكثير وبجودتها الأصلية. أصبح حفظ الإطار الآن عبر Shift+S."
+
+msgid "The game was closed"
+msgstr "تم إغلاق اللعبة"
+
+msgid "The recording ended, because the game was closed."
+msgstr "انتهى التسجيل بسبب إغلاق اللعبة."
+
+msgid "\"Record friends\": Discord next to the game with one click, and one film with both screens."
+msgstr "«تسجيل الأصدقاء»: Discord بجانب اللعبة بنقرة واحدة، وفيديو واحد يجمع الشاشتين."
+
+msgid "Markers and automatic clips for events in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "علامات ومقاطع تلقائية للأحداث في Counter-Strike 2 وDota 2 وLeague of Legends وRocket League وosu!"
+
+msgid "Drag clips into a chat, a browser or a folder, and move them with their edits to another computer."
+msgstr "اسحب المقاطع إلى دردشة أو متصفح أو مجلد، وانقلها مع تعديلاتها إلى حاسوب آخر."
+
+msgid "Up to 540 frames per second, smooth motion, and the right colors from HDR screens."
+msgstr "حتى 540 إطارًا في الثانية، وحركة سلسة، وألوان صحيحة من شاشات HDR."
+
+msgid "Save only the sound of a clip as an MP3. On Windows, clips also open in the share window."
+msgstr "احفظ صوت المقطع فقط بصيغة MP3. وعلى Windows، تُفتح المقاطع أيضًا في نافذة المشاركة."
+
+msgid "Level meters, the same microphone sound on both sides, and a limiter for loud moments."
+msgstr "مقاييس مستوى الصوت، وصوت الميكروفون نفسه في كلا الجانبين، ومُحدِّد للحظات الصاخبة."
+
+msgid "F2 renames a clip, B adds a marker while you watch, and the logo takes your accent color."
+msgstr "يُعيد F2 تسمية المقطع، ويُضيف B علامة أثناء المشاهدة، ويتخذ الشعار لون التمييز."
+
+msgid "Long recordings survive a quick restart of the game. In \"Always\" mode, those of the whole screen outlive it."
+msgstr "لا تنقطع التسجيلات الطويلة عند إعادة تشغيل اللعبة بسرعة. وفي وضع «دائمًا»، تستمر تسجيلات الشاشة الكاملة حتى بعد إغلاق اللعبة."
+
+msgid "\"Copy one film\" uses the layout from the settings. Choose Discord like any other program."
+msgstr "يستخدم «نسخ فيلم واحد» التخطيط من الإعدادات. اختر Discord مثل أي برنامج آخر."
+
+msgid "\"Save clip\" always saves both screens. The game or the second screen alone have their own shortcuts."
+msgstr "«حفظ مقطع» يحفظ الشاشتين دائمًا. أما حفظ اللعبة أو الشاشة الثانية وحدها فله اختصاراته الخاصة."
+
+msgid "Diagnostics and the choice of FFmpeg are now in \"Report a problem\"."
+msgstr "التشخيص واختيار FFmpeg أصبحا الآن في «الإبلاغ عن مشكلة»."
+
+msgid "Do nothing"
+msgstr "عدم فعل شيء"
+
+msgid "During a game"
+msgstr "أثناء اللعب"
+
+msgid "FFmpeg is missing. Choose it in Settings → Report a problem."
+msgstr "FFmpeg مفقود. اختره من الإعدادات ← الإبلاغ عن مشكلة."
+
+msgid "Fewer repeated buttons: on clip cards, in the recording menu and in the settings."
+msgstr "أزرار مكررة أقل: في بطاقات المقاطع وفي قائمة التسجيل وفي الإعدادات."
+
+msgid "Long recordings start from the recording menu. A counter in the top bar shows that one is on."
+msgstr "تبدأ التسجيلات الطويلة من قائمة التسجيل. يوضح عدّاد في الشريط العلوي أن أحدها قيد التشغيل."
+
+msgid "MedalCraft keeps in memory only as much as your longest clip needs, so it often takes less."
+msgstr "يحتفظ MedalCraft في الذاكرة فقط بالقدر الذي يحتاجه أطول مقطع لديك، لذا غالبًا ما يستهلك أقل."
+
+msgid "None. If MedalCraft takes an ordinary program for a game, start it and choose “This is not a game” on this page."
+msgstr "لا يوجد. إذا اعتبر MedalCraft برنامجًا عاديًا لعبةً، فشغّله واختر «هذه ليست لعبة» في هذه الصفحة."
+
+msgid "Start a long recording from the recording menu in the top bar or by holding {}."
+msgstr "ابدأ تسجيلًا طويلًا من قائمة التسجيل في الشريط العلوي أو بالضغط المطوّل على {}."
+
+msgid "Start a long recording from the recording menu in the top bar or with {}."
+msgstr "ابدأ تسجيلًا طويلًا من قائمة التسجيل في الشريط العلوي أو باستخدام {}."
+
+msgid "Start a long recording from the recording menu in the top bar."
+msgstr "ابدأ تسجيلًا طويلًا من قائمة التسجيل في الشريط العلوي."
+
+msgid "Suggest it once"
+msgstr "اقتراحه مرة واحدة"
+
+msgid "The clip length is now set only in Shortcuts, next to the keys."
+msgstr "يُضبط طول المقطع الآن في «الاختصارات» فقط، بجانب المفاتيح."
+
+msgid "The graphics card does not encode video here. You can turn on Settings → Recording → Advanced → Processor as a fallback."
+msgstr "بطاقة الرسومات لا ترمّز الفيديو هنا. يمكنك تفعيل الإعدادات ← التسجيل ← متقدم ← المعالج كبديل احتياطي."
+
+msgid "The save sound is now in App, next to the in-game overlay."
+msgstr "صوت الحفظ الآن في «التطبيق»، بجانب الواجهة فوق اللعبة."
+
+msgid "Turn it on"
+msgstr "تفعيل"
+
+msgid "When its season comes"
+msgstr "عند حلول موسمه"
+
+msgid "Wide screens such as 21:9 are recorded in their own shape, in full height and without black bars."
+msgstr "تُسجَّل الشاشات العريضة مثل 21:9 بنسبة أبعادها الخاصة، وبكامل الارتفاع ودون أشرطة سوداء."
+
+msgid "Tray icon"
+msgstr "أيقونة منطقة الإشعارات"
+
+msgid "White or dark, to match the taskbar. A colored dot shows recording and problems."
+msgstr "بيضاء أو داكنة لتناسب شريط المهام. توضح نقطة ملونة التسجيل والمشكلات."
+
+msgid "In your accent color, like the icon of the program."
+msgstr "بلون التمييز، مثل أيقونة البرنامج."
+
+msgid "In color"
+msgstr "ملونة"
+
+msgid "One color"
+msgstr "بلون واحد"
+
+msgid "The tray icon can be white or dark, to match the taskbar. Choose it in App."
+msgstr "يمكن أن تكون أيقونة منطقة الإشعارات بيضاء أو داكنة لتناسب شريط المهام. اختر ذلك في التطبيق."
+
+msgid "The icons on the taskbar, in the tray, in shortcuts and above games take your accent color."
+msgstr "تأخذ الأيقونات في شريط المهام ومنطقة الإشعارات والاختصارات وفوق الألعاب لون التمييز."
+
+msgid "Clips open faster: the picture from the library shows at once, and opened clips are remembered."
+msgstr "تُفتح المقاطع أسرع: تظهر الصورة من المكتبة فورًا، ويتم تذكّر المقاطع المفتوحة."
+
+msgid "Playing a clip and opening the editor need less of the processor."
+msgstr "تشغيل مقطع وفتح المحرر يستهلكان قدرًا أقل من المعالج."
+
+msgid "MedalCraft reads the disk less often while you play, and on Linux finds games with less work."
+msgstr "يقرأ MedalCraft القرص بوتيرة أقل أثناء اللعب، ويكتشف الألعاب على Linux بجهد أقل."

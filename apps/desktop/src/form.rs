@@ -2,8 +2,8 @@
 //! Pure code so it is unit-tested without building the GUI.
 use medalcraft_core::config::{
     AudioSettings, Blend, CloseAction, CodecChoice, EncoderChoice, GameAudio, HotkeyEntry,
-    OverlayPlace, ProgramRule, SIZE_RANGE, SIZES, SaveScreens, ScreenPart, SecondChoice,
-    SecondGame, Settings, TargetMode, Trigger, USUAL_FPS, VoiceAudio,
+    OverlayPlace, ProgramRule, SIZE_RANGE, SIZES, ScreenPart, SecondChoice, SecondGame, Settings,
+    TargetMode, TrayIcon, Trigger, USUAL_FPS, VoiceAudio,
 };
 use medalcraft_core::hotkey::HotkeyAction;
 use medalcraft_core::{length, memory};
@@ -34,13 +34,10 @@ pub struct FormValues {
     /// 0 off, 1 light, 2 strong
     pub blend: i32,
     pub hdr: bool,
-    /// Place in `KEPT`; the one after them is the file's value.
-    pub kept: i32,
     pub clip_minutes: String,
     pub clip_seconds: String,
     /// Those of one action are next to each other, the main one first.
     pub hotkeys: Vec<Hotkey>,
-    pub second_save: i32,
     pub second_fps: i32,
     pub second_resolution: i32,
     pub second_bitrate_mbps: i32,
@@ -78,6 +75,7 @@ pub struct FormValues {
     pub project: String,
     pub community_preview: bool,
     pub on_close: i32,
+    pub tray_icon: i32,
     pub confirm_overwrite: bool,
     pub save_sound: bool,
     pub save_sound_volume: i32,
@@ -87,7 +85,7 @@ pub struct FormValues {
     pub quiet: bool,
 }
 
-/// Bounding boxes offered in the UI; index 5 = custom values from the file.
+/// Sizes offered in the UI, see `picture_size`; index 5 = custom values from the file.
 pub const RESOLUTIONS: [(u32, u32); 5] = [
     (0, 0),
     (1280, 720),
@@ -98,7 +96,7 @@ pub const RESOLUTIONS: [(u32, u32); 5] = [
 /// The same for the second picture; the index after the last one keeps the file's value.
 pub const SECOND_RESOLUTIONS: [(u32, u32); 4] =
     [(1280, 720), (1920, 1080), (2560, 1440), (3840, 2160)];
-const SAVED_SCREENS: [SaveScreens; 3] = [SaveScreens::Both, SaveScreens::Game, SaveScreens::Second];
+
 /// Limits for clips in GiB and days in the trash; the index after the last one keeps a
 /// value from the file.
 pub const LIMITS: [u32; 8] = [0, 10, 20, 50, 100, 200, 500, 1000];
@@ -115,8 +113,6 @@ const HOTKEYS: [HotkeyAction; 8] = [
     HotkeyAction::Overlay,
 ];
 
-/// The least that is kept in the memory, 0 = as long as the clip.
-pub const KEPT: [u32; 8] = [0, 60, 120, 300, 600, 1200, 1800, 3600];
 const BLENDS: [Blend; 3] = [Blend::Off, Blend::Light, Blend::Strong];
 const RATES: [u32; 9] = [30, 60, 90, 120, 144, 240, 360, 480, 540];
 
@@ -144,6 +140,7 @@ const OVERLAY_PLACES: [OverlayPlace; 6] = [
 /// In the order of the names in the window.
 const CODECS: [CodecChoice; 3] = [CodecChoice::H264, CodecChoice::Hevc, CodecChoice::Av1];
 const CLOSE_ACTIONS: [CloseAction; 2] = [CloseAction::Tray, CloseAction::Quit];
+const TRAY_ICONS: [TrayIcon; 2] = [TrayIcon::Color, TrayIcon::Mono];
 
 /// Only what the capture tries on this system. The window translates the first and the last.
 #[cfg(windows)]
@@ -318,11 +315,9 @@ pub fn from_settings(
         draw_cursor: c.draw_cursor,
         blend: index_of(&BLENDS, &c.blend),
         hdr: c.hdr,
-        kept: offered(&KEPT, s.replay.duration_seconds),
         clip_minutes,
         clip_seconds,
         hotkeys: hotkeys(s),
-        second_save: index_of(&SAVED_SCREENS, &s.second.save),
         second_fps: clamp_i32(s.second.fps),
         second_resolution: SECOND_RESOLUTIONS
             .iter()
@@ -361,6 +356,7 @@ pub fn from_settings(
         project: s.community.project.clone(),
         community_preview: s.ui.community_preview,
         on_close: index_of(&CLOSE_ACTIONS, &s.ui.on_close),
+        tray_icon: index_of(&TRAY_ICONS, &s.ui.tray_icon),
         confirm_overwrite: s.ui.confirm_overwrite,
         save_sound: s.ui.save_sound,
         save_sound_volume: s.ui.save_sound_volume.into(),
@@ -419,11 +415,9 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.capture.draw_cursor = f.draw_cursor;
     s.capture.blend = pick(&BLENDS, f.blend, Blend::Off);
     s.capture.hdr = f.hdr;
-    s.replay.duration_seconds = pick(&KEPT, f.kept, s.replay.duration_seconds);
     s.clips.clip_seconds = length::written(&f.clip_minutes, &f.clip_seconds, s.clips.clip_seconds)
         .unwrap_or(NO_LENGTH);
     take_hotkeys(&mut s, &f.hotkeys);
-    s.second.save = pick(&SAVED_SCREENS, f.second_save, SaveScreens::Both);
     s.second.fps = to_u32(f.second_fps);
     (s.second.width, s.second.height) = pick(
         &SECOND_RESOLUTIONS,
@@ -479,6 +473,7 @@ pub fn to_settings(base: &Settings, f: &FormValues, microphones: &[(String, Stri
     s.community.project = f.project.trim().to_owned();
     s.ui.community_preview = f.community_preview;
     s.ui.on_close = pick(&CLOSE_ACTIONS, f.on_close, CloseAction::Tray);
+    s.ui.tray_icon = pick(&TRAY_ICONS, f.tray_icon, TrayIcon::Color);
     s.ui.confirm_overwrite = f.confirm_overwrite;
     s.ui.save_sound = f.save_sound;
     s.ui.save_sound_volume = f.save_sound_volume.clamp(0, 100) as u8;
@@ -543,6 +538,7 @@ mod tests {
         s.ui.community_preview = false;
         s.ffmpeg.path = "C:/narzędzia/ffmpeg.exe".into();
         s.ui.on_close = CloseAction::Quit;
+        s.ui.tray_icon = TrayIcon::Mono;
         s.ui.confirm_overwrite = false;
         s.ui.save_sound = false;
         s.ui.save_sound_volume = 35;
@@ -567,7 +563,6 @@ mod tests {
             more(HotkeyAction::SaveClip, "", true, Some(47)),
             more(HotkeyAction::Overlay, "Alt+F9", false, None),
         ];
-        s.second.save = SaveScreens::Second;
         s.second.fps = 60;
         (s.second.width, s.second.height) = (1280, 720);
         s.second.bitrate = 9_000_000;
@@ -669,8 +664,8 @@ mod tests {
     fn a_length_is_what_the_two_fields_say() {
         let mut s = Settings::default();
         let f = from_settings(&s, &[], 1);
-        let texts = (&*f.clip_minutes, &*f.clip_seconds, f.kept);
-        assert_eq!(texts, ("0", "30", 2), "30 seconds of the 2 minutes");
+        let texts = (&*f.clip_minutes, &*f.clip_seconds);
+        assert_eq!(texts, ("0", "30"));
         // Whatever is in the file stays, also when it is more than the form allows.
         for (clip, kept) in [(47, 90), (1, 0), (3600, 3600), (90, 7)] {
             (s.clips.clip_seconds, s.replay.duration_seconds) = (clip, kept);
@@ -689,7 +684,10 @@ mod tests {
         };
         let long = write("3", "20");
         assert_eq!(long.clips.clip_seconds, 200);
-        assert_eq!(long.replay.duration_seconds, 7, "the other choice is kept");
+        assert_eq!(
+            long.replay.duration_seconds, 7,
+            "what the window does not show stays"
+        );
         assert_ne!(long.replay.max_bytes, 20 << 20, "the limit gave way");
         assert_eq!(write("0", "20").replay.max_bytes, 20 << 20);
         assert!(write("", "").validate().is_err(), "nothing takes its place");

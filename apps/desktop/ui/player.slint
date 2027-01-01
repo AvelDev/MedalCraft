@@ -321,10 +321,6 @@ export component ClipView inherits Rectangle {
                             { id: "copy-game", text: @tr("Copy only the game") },
                             { id: "copy-second", text: @tr("Copy only the second screen") },
                             { id: "film", text: @tr("Copy one film") },
-                            { id: "film-corner", text: @tr("Copy one film: second screen in the corner") },
-                            { id: "film-side", text: @tr("Copy one film: side by side") },
-                            { id: "film-stacked", text: @tr("Copy one film: one above the other") },
-                            { id: "film-tall", text: @tr("Copy one film: for a phone, 9:16") },
                         ];
                         picked(id) => { App.act(id, Player.clip.id); }
                     }

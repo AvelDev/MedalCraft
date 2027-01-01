@@ -1,5 +1,6 @@
 //! A short message above the game. A separate window that never takes the focus or clicks
 //! and that screen captures leave out; nothing is loaded into the game.
+use crate::emblem::Emblem;
 use medalcraft_core::config::OverlayPlace;
 use std::{path::PathBuf, time::Duration};
 
@@ -18,6 +19,7 @@ pub struct Message {
     pub key: Option<String>,
     pub tone: Tone,
     pub place: OverlayPlace,
+    pub logo: Emblem,
     /// Instead of the logo.
     pub picture: Option<PathBuf>,
     pub shown: Duration,

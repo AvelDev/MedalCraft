@@ -46,7 +46,7 @@ lost frames, latency, queue lengths and the estimated cost of copies.
 Replay stores compressed GOPs and the related audio packets within limits
 of time and bytes. A save starts at a keyframe, keeps the codec extradata
 and correct PTS/DTS, rebases timestamps to the new container and aligns the audio.
-It reaches back as far as the longer of two values: `clips.clip_seconds` and `replay.duration_seconds` (`Settings::reach_seconds`). A longer clip
+It reaches back as far as the longer of two values: `clips.clip_seconds` and `replay.duration_seconds` (`Settings::reach_seconds`). The desktop program has no control for the second one, so it uses 0 there and the first one or the longest shortcut decides (`Settings::drop_retired`). A longer clip
 therefore extends the buffer by itself, and a shorter one does not change what someone chose deliberately. The byte limit is calculated in `core/src/memory.rs`: the video bitrate
 times 1.5 (as much as the encoder may produce for a difficult picture), all audio tracks and the parts between keyframes, separately for both pictures, together at most 1/3
 of the computer's memory. When the clip needs more, a small part (1/16 of the memory, 256 MiB–2 GiB) stays in memory and the older GOPs go to disk (`capture/src/spill.rs`):
@@ -98,6 +98,9 @@ A monitor and its region are therefore captured there by `ddagrab` (Desktop Dupl
 Without scaling the picture stays on the card. Scaling, a rotated monitor and a monitor of another card go through memory (`hwdownload`), because `scale_d3d11` does not work on every card. When `ddagrab` does not start, `gfxcapture` with the border remains.
 A game or program window is still captured by `gfxcapture`, with the border: Desktop Duplication knows only the whole monitor, so after Alt+Tab it would record other programs.
 
+**Size of the picture.** 720p, 1080p, 1440p and 4K tell the height (`video::picture_size`), so 3440×1440 at 1080p gives 2580×1080. The width ends at 4096, the most that H.264 encoders take, and nothing is enlarged.
+A size written by hand that is not 16:9 stays a limit of both sides. A window gets a picture of its own shape. When its size changes during a long recording, it is scaled into the size from the beginning (`VideoConfig::canvas`), and the source starts again after the recording ends.
+
 Every 2 s the engine checks monitors and windows through `Screens`. A monitor is remembered by its model and connector, not by its number. A closed or minimized program window, a disconnected monitor, a region outside the screen
 and a game on the same screen give the `NoSecond` state and one message; something else is never recorded instead. On Wayland the second picture has its own consent in the portal (`linux/second.rs`).
 
@@ -105,7 +108,6 @@ In the library a pair is two files with the same `Pair::id` in the metadata. `li
 Edits and drafts belong to the files. When one file is missing, the other is a regular clip. `capture/src/edit/compose.rs` makes a video of two pictures from the saved edits of both.
 
 The layout of that film and the corner and size of the small picture are settings (`second.film`); `compose::sketch` gives the same arrangement to the small stage in the settings.
-"Friends on Discord" only fills in the program of the second picture: the first Discord with a window from the list `config::DISCORD`.
 
 **Camera, own picture and text over a clip** (`core/src/layers.rs`). The camera is recorded like the second picture (`engine/src/camera.rs` uses `second::Second`): its own FFmpeg, buffer and errors, and times from the common clock.
 It is not a second card in the library. A save writes the camera of that interval as a film into `.medalcraft/layers`, and the edit of the clip gets a layer with the name of the film, how much later it begins (`Film::offset_ms`) and its place.
@@ -430,6 +432,8 @@ by default, and files are never shared publicly on their own.
 
 The GUI runs on the main thread and the engine in Tokio; commands and events connect them. An FFmpeg process
 decodes the player and thumbnails: frames go through a pipe to `slint::Image`, sound through cpal.
+The player shows the thumbnail of a clip without edits until its first frame is ready, and remembers what FFmpeg said about the last 64 files. Playback scales with `flags=bilinear` (`playing_filters`); still pictures and finished files use the usual scaling.
+Pictures of the timeline and waveforms are made with the lowest priority; from 30 s on, the pictures are single keyframes instead of the whole file.
 An edit is a record of parameters next to the clip and does not change the original. The finished file is made
 in the engine's job queue when copying, uploading or saving a new clip; the result is stored
 in `.medalcraft/renders` in the clips folder. A change in the editor followed by a second without any activity is saved as a draft,
@@ -513,7 +517,7 @@ and thumbnail, because another clip may get its former name in the meantime. `.j
 A damaged one stays next to it as `.bad`, and a description that cannot be read because of a disk error is never overwritten with an empty one.
 
 Commands to the engine have no queue limit. An action on many clips is one command with a list: an error of one clip does not
-stop the rest, and the library is read again once. The engine notices outside changes within 20 s (`engine/src/library.rs`),
+stop the rest, and the library is read again once. The engine notices outside changes within 20 s, or 2 min while a game runs (`engine/src/library.rs`),
 reading the folder outside its own task. The first read works the same way, so recording does not wait for a large library. When the folder disappears, the last list and one message remain. When it is already missing at startup,
 the GUI tries to start the engine every 10 s.
 A rejected settings file (unknown key, wrong value, read error) holds the start: the engine is not created,

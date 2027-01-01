@@ -10,7 +10,6 @@ import { SecondSection } from "second.slint";
 import { AccountSection } from "account.slint";
 import { LookSection } from "look.slint";
 import { ReportSection, ReportPreview } from "report.slint";
-import { LengthPicker } from "length.slint";
 import { VoiceCard } from "voice.slint";
 import { GameEvents, GameEventsCard } from "events.slint";
 import { HotkeySection } from "hotkeys.slint";
@@ -232,7 +231,6 @@ export component SettingsPanel inherits Rectangle {
                 for s in [
                     { id: "look", text: @tr("Appearance"), icon: Icons.palette },
                     { id: "app", text: @tr("App"), icon: Icons.panel-left },
-                    { id: "probe", text: @tr("Diagnostics"), icon: Icons.gauge },
                     { id: "help", text: @tr("Report a problem"), icon: Icons.message-circle },
                 ]: SectionItem {
                     text: s.text;
@@ -292,14 +290,12 @@ export component SettingsView inherits Rectangle {
             padding-bottom: 36px;
             alignment: start;
             Txt {
-                text: Form.section == "record" ? @tr("Recording") : Form.section == "second" ? @tr("Second screen") : Form.section == "games" ? @tr("Games") : Form.section == "audio" ? @tr("Audio") : Form.section == "keys" ? @tr("Shortcuts") : Form.section == "storage" ? @tr("Storage") : Form.section == "drive" ? "Google Drive" : Form.section == "account" ? @tr("Community") : Form.section == "look" ? @tr("Appearance") : Form.section == "app" ? @tr("App") : Form.section == "help" ? @tr("Report a problem") : @tr("Diagnostics");
+                text: Form.section == "record" ? @tr("Recording") : Form.section == "second" ? @tr("Second screen") : Form.section == "games" ? @tr("Games") : Form.section == "audio" ? @tr("Audio") : Form.section == "keys" ? @tr("Shortcuts") : Form.section == "storage" ? @tr("Storage") : Form.section == "drive" ? "Google Drive" : Form.section == "account" ? @tr("Community") : Form.section == "look" ? @tr("Appearance") : Form.section == "app" ? @tr("App") : @tr("Report a problem");
                 font-size: 22 * T.pt;
                 font-weight: 600;
                 height: 36 * T.u;
             }
             if Form.section == "record": VerticalLayout {
-                Head { text: @tr("Clip length"); }
-                LengthPicker { }
                 Head { text: @tr("When and what to record"); }
                 Row {
                     title: @tr("Mode");
@@ -426,25 +422,6 @@ export component SettingsView inherits Rectangle {
                         value <=> Form.bitrate;
                     }
                 }
-                Row {
-                    title: @tr("Encoder");
-                    text: @tr("Automatic picks the first one that works on the graphics card.");
-                    Select {
-                        title: @tr("Encoder");
-                        model: Form.encoders;
-                        index <=> Form.encoder;
-                        picked => { Form.changed(); }
-                    }
-                }
-                Row {
-                    title: @tr("Processor as a fallback");
-                    text: @tr("For when the graphics card cannot encode video. It loads the processor while you play.");
-                    Switch {
-                        label: @tr("Processor as a fallback");
-                        on <=> Form.software;
-                        toggled => { Form.changed(); }
-                    }
-                }
                 Rectangle { height: 18px; }
                 HorizontalLayout {
                     alignment: start;
@@ -456,14 +433,25 @@ export component SettingsView inherits Rectangle {
                         clicked => { root.more = !root.more; }
                     }
                 }
-                if root.more: Row {
-                    title: @tr("Keep in memory");
-                    text: @tr("A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”.");
-                    Select {
-                        title: @tr("Keep in memory");
-                        model: Form.kept-model;
-                        index <=> Form.kept;
-                        picked => { Form.changed(); }
+                if root.more: VerticalLayout {
+                    Row {
+                        title: @tr("Encoder");
+                        text: @tr("Automatic picks the first one that works on the graphics card.");
+                        Select {
+                            title: @tr("Encoder");
+                            model: Form.encoders;
+                            index <=> Form.encoder;
+                            picked => { Form.changed(); }
+                        }
+                    }
+                    Row {
+                        title: @tr("Processor as a fallback");
+                        text: @tr("For when the graphics card cannot encode video. It loads the processor while you play.");
+                        Switch {
+                            label: @tr("Processor as a fallback");
+                            on <=> Form.software;
+                            toggled => { Form.changed(); }
+                        }
                     }
                 }
                 if Live.available: LiveCard {
@@ -510,7 +498,7 @@ export component SettingsView inherits Rectangle {
                     picked(name) => { Form.change-game("add", name); }
                 }
                 Head { text: @tr("Ignored programs"); }
-                if Form.ignored-games.length == 0: Note { text: @tr("None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."); }
+                if Form.ignored-games.length == 0: Note { text: @tr("None. If MedalCraft takes an ordinary program for a game, start it and choose “This is not a game” on this page."); }
                 VerticalLayout {
                     for g in Form.ignored-games: GameRow {
                         name: g.name;
@@ -719,38 +707,6 @@ export component SettingsView inherits Rectangle {
                         picked(name) => { Form.change-rule(name, 3); }
                     }
                 }
-                Rectangle { height: 14px; }
-                Head { text: @tr("Save sound"); }
-                Row {
-                    title: @tr("Sound after a clip is saved");
-                    text: Form.save-sound && Form.game-audio == 0 ? @tr("An error has a different sound. With “Whole system” the sound is recorded and may end up in the next clip. “Game only” leaves it out.") : @tr("An error has a different sound.");
-                    Switch {
-                        label: @tr("Sound after a clip is saved");
-                        on <=> Form.save-sound;
-                        toggled => { Form.changed(); }
-                    }
-                }
-                if Form.save-sound: Row {
-                    title: @tr("Volume of the sound");
-                    HorizontalLayout {
-                        spacing: 12px;
-                        Btn {
-                            text: @tr("Listen");
-                            clicked => { Form.try-sound(); }
-                        }
-                        VerticalLayout {
-                            alignment: center;
-                            Amount {
-                                label: @tr("Volume of the sound");
-                                minimum: 5;
-                                maximum: 100;
-                                step: 5;
-                                unit: "%";
-                                value <=> Form.save-sound-volume;
-                            }
-                        }
-                    }
-                }
             }
             if Form.section == "keys": VerticalLayout {
                 HotkeySection { space: page.width - 72px; }
@@ -761,17 +717,9 @@ export component SettingsView inherits Rectangle {
                 Row {
                     title: @tr("Clip folder");
                     text: Form.directory == "" ? Form.clip-dir : Form.directory;
-                    HorizontalLayout {
-                        spacing: 8px;
-                        Btn {
-                            text: @tr("Change");
-                            clicked => { Form.pick-folder(); }
-                        }
-                        Btn {
-                            kind: "ghost";
-                            text: @tr("Open");
-                            clicked => { App.open-folder(); }
-                        }
+                    Btn {
+                        text: @tr("Change");
+                        clicked => { Form.pick-folder(); }
                     }
                 }
                 if Form.directory != "": Row {
@@ -938,6 +886,16 @@ export component SettingsView inherits Rectangle {
                         picked => { Form.changed(); }
                     }
                 }
+                if Form.tray-ready: Row {
+                    title: @tr("Tray icon");
+                    text: Form.tray-icon == 1 ? @tr("White or dark, to match the taskbar. A colored dot shows recording and problems.") : @tr("In your accent color, like the icon of the program.");
+                    Seg {
+                        title: @tr("Tray icon");
+                        model: [@tr("In color"), @tr("One color")];
+                        index <=> Form.tray-icon;
+                        picked => { Form.changed(); }
+                    }
+                }
                 Row {
                     title: @tr("Ask before overwriting");
                     text: @tr("When “Overwrite the original” is chosen in the editor. The old version goes to the trash either way.");
@@ -955,6 +913,55 @@ export component SettingsView inherits Rectangle {
                         model: Form.languages;
                         index <=> Form.language;
                         picked(i) => { Form.pick-language(i); }
+                    }
+                }
+                if Form.autostart-ready: Row {
+                    title: @tr("Start with the system");
+                    text: @tr("After you sign in, MedalCraft waits for a game in the tray, without a window.");
+                    Switch {
+                        label: @tr("Start with the system");
+                        on <=> Form.autostart;
+                        toggled => { Form.changed(); }
+                    }
+                }
+                if App.online: Row {
+                    title: @tr("Preview of the community part");
+                    text: @tr("Home and a profile with sample data. These screens do not connect to any server yet. When off, Home shows only your clips.");
+                    Switch {
+                        label: @tr("Preview of the community part");
+                        on <=> Form.community;
+                        toggled => { Form.changed(); }
+                    }
+                }
+                Head { text: @tr("During a game"); }
+                Row {
+                    title: @tr("Sound after a clip is saved");
+                    text: Form.save-sound && Form.game-audio == 0 ? @tr("An error has a different sound. With “Whole system” the sound is recorded and may end up in the next clip. “Game only” leaves it out.") : @tr("An error has a different sound.");
+                    Switch {
+                        label: @tr("Sound after a clip is saved");
+                        on <=> Form.save-sound;
+                        toggled => { Form.changed(); }
+                    }
+                }
+                if Form.save-sound: Row {
+                    title: @tr("Volume of the sound");
+                    HorizontalLayout {
+                        spacing: 12px;
+                        Btn {
+                            text: @tr("Listen");
+                            clicked => { Form.try-sound(); }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Amount {
+                                label: @tr("Volume of the sound");
+                                minimum: 5;
+                                maximum: 100;
+                                step: 5;
+                                unit: "%";
+                                value <=> Form.save-sound-volume;
+                            }
+                        }
                     }
                 }
                 if Form.overlay-ready: Row {
@@ -984,28 +991,11 @@ export component SettingsView inherits Rectangle {
                         toggled => { Form.changed(); }
                     }
                 }
-                if Form.autostart-ready: Row {
-                    title: @tr("Start with the system");
-                    text: @tr("After you sign in, MedalCraft waits for a game in the tray, without a window.");
-                    Switch {
-                        label: @tr("Start with the system");
-                        on <=> Form.autostart;
-                        toggled => { Form.changed(); }
-                    }
-                }
-                if App.online: Row {
-                    title: @tr("Preview of the community part");
-                    text: @tr("Home and a profile with sample data. These screens do not connect to any server yet. When off, Home shows only your clips.");
-                    Switch {
-                        label: @tr("Preview of the community part");
-                        on <=> Form.community;
-                        toggled => { Form.changed(); }
-                    }
-                }
             }
-            if Form.section == "probe": VerticalLayout {
+            if Form.section == "help": VerticalLayout {
                 spacing: 12px;
                 padding-top: 12px;
+                Head { text: @tr("Diagnostics"); }
                 Rectangle {
                     background: T.card;
                     border-radius: T.r2;

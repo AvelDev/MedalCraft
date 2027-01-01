@@ -569,9 +569,6 @@ msgstr "無。可以加入 MedalCraft 未能辨識的遊戲。"
 msgid "Ignored programs"
 msgstr "忽略的程式"
 
-msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
-msgstr "無。如果 MedalCraft 把一般程式當成遊戲，請在錄製選單中選擇「這不是遊戲」。"
-
 msgid "In the recording"
 msgstr "錄製的聲音"
 
@@ -628,9 +625,6 @@ msgstr "語音聊天程式"
 msgid "Their sound is the voice chat. Changes to this list work at once."
 msgstr "這些程式的聲音視為語音聊天。此清單的變更會立即生效。"
 
-msgid "Save sound"
-msgstr "儲存音效"
-
 msgid "Sound after a clip is saved"
 msgstr "儲存剪輯後的音效"
 
@@ -651,12 +645,6 @@ msgstr "開始和停止不限長度的錄製。"
 
 msgid "Marker"
 msgstr "標記"
-
-msgid "Keep in memory"
-msgstr "保留在記憶體中"
-
-msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
-msgstr "剪輯更長時會自動延長。選擇更長的時間，就能從「儲存剪輯」旁邊的選單儲存更長的剪輯。"
 
 msgid "s"
 msgstr "秒"
@@ -1264,9 +1252,6 @@ msgstr "檔案已損毀或不含影片。"
 msgid "This clip is no longer on the disk."
 msgstr "磁碟上已沒有這個剪輯。"
 
-msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
-msgstr "找不到 FFmpeg。請在「設定 → 診斷」中選擇。"
-
 msgid "There is no access to the file or folder."
 msgstr "無法存取檔案或資料夾。"
 
@@ -1323,15 +1308,6 @@ msgstr "只複製遊戲"
 
 msgid "Copy only the second screen"
 msgstr "只複製第二螢幕"
-
-msgid "Copy one film: second screen in the corner"
-msgstr "複製成一部影片：第二螢幕在角落"
-
-msgid "Copy one film: side by side"
-msgstr "複製成一部影片：左右並排"
-
-msgid "Copy one film: one above the other"
-msgstr "複製成一部影片：上下排列"
 
 msgid "Picture, V switches"
 msgstr "畫面，按 V 切換"
@@ -1414,21 +1390,6 @@ msgstr "沒有找到新的程式。請啟動程式後再試一次。"
 
 msgid "Saving"
 msgstr "儲存"
-
-msgid "“Save clip” saves"
-msgstr "「儲存剪輯」會儲存"
-
-msgctxt "save"
-msgid "Both"
-msgstr "兩者"
-
-msgctxt "save"
-msgid "Game"
-msgstr "遊戲"
-
-msgctxt "save"
-msgid "Second screen"
-msgstr "第二螢幕"
 
 msgid "Quality of the second screen"
 msgstr "第二螢幕的畫質"
@@ -1768,15 +1729,6 @@ msgstr "分鐘"
 msgid "Seconds"
 msgstr "秒"
 
-msgid "Save the last {time}"
-msgstr "儲存最後 {time}"
-
-msgid "Save a clip of another length"
-msgstr "儲存其他長度的剪輯"
-
-msgid "As long as the clip"
-msgstr "與剪輯一樣長"
-
 msgid "The last {time} take about {size} of memory while recording."
 msgstr "錄製時，最後 {time}約使用 {size} 記憶體。"
 
@@ -1892,12 +1844,6 @@ msgstr "夏季"
 
 msgid "Halloween"
 msgstr "萬聖節"
-
-msgid "Turn on by itself in its season"
-msgstr "到了季節自動開啟"
-
-msgid "Suggest a decoration once a season"
-msgstr "每個季節建議一次裝飾"
 
 msgid "Moving decorations"
 msgstr "動態裝飾"
@@ -2285,24 +2231,6 @@ msgstr "另外產生一個剪輯，這個剪輯保持不變"
 
 msgid "What saving does"
 msgstr "儲存方式"
-
-msgid "Shorter clip"
-msgstr "縮短剪輯"
-
-msgid "Longer clip"
-msgstr "加長剪輯"
-
-msgid "“Save clip” will save the last {}."
-msgstr "「儲存剪輯」會儲存最後 {}。"
-
-msgid "Holding {0} will save the last {1}."
-msgstr "按住 {0} 會儲存最後 {1}。"
-
-msgid "{0} will save the last {1}."
-msgstr "{0} 會儲存最後 {1}。"
-
-msgid "Start a long recording with the button in the top bar or by holding {}."
-msgstr "使用頂端列的按鈕或按住 {} 開始長時間錄製。"
 
 msgid "During a game hold {}."
 msgstr "玩遊戲時按住 {}。"
@@ -2747,12 +2675,6 @@ msgstr "關閉攝影機"
 msgid "Copy one film"
 msgstr "複製一部影片"
 
-msgid "Copy one film: for a phone, 9:16"
-msgstr "複製一部影片：用於手機，9:16"
-
-msgid "Discord is not open now. Its window is recorded as soon as you open it."
-msgstr "Discord 目前未開啟。一開啟，視窗就會開始錄製。"
-
 msgid "Drag the friends to a corner. Pull a handle to change their size."
 msgstr "把朋友拖到角落。拖曳把手可改變大小。"
 
@@ -2764,9 +2686,6 @@ msgstr "例如你的暱稱。可在每個剪輯的編輯器中更改。"
 
 msgid "For “Copy one film” in the menu of a clip."
 msgstr "用於剪輯選單中的「複製一部影片」。"
-
-msgid "Friends on Discord"
-msgstr "Discord 上的朋友"
 
 msgid "In the corner"
 msgstr "在角落"
@@ -2801,12 +2720,6 @@ msgstr "自己的圖片"
 msgid "Place in the picture"
 msgstr "在畫面中的位置"
 
-msgid "Record friends"
-msgstr "錄製朋友"
-
-msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
-msgstr "錄製遊戲旁的 Discord 視窗。也支援 PTB、Canary 和 Vesktop。"
-
 msgid "Round corners"
 msgstr "圓角"
 
@@ -2836,9 +2749,6 @@ msgstr "攝影機不錄製：{why}。遊戲有錄製。"
 
 msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
 msgstr "剪輯檔案只保存遊戲畫面。其餘內容會在播放、複製或分享時才加上，因此你在編輯器中仍可移動或隱藏它。"
-
-msgid "The window of Discord is recorded next to the game."
-msgstr "Discord 視窗與遊戲一起錄製。"
 
 msgid "Up or down"
 msgstr "向上或向下"
@@ -3230,38 +3140,14 @@ msgstr "可同時直播到 Twitch、YouTube、Kick 或自架伺服器，剪輯�
 msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
 msgstr "在剪輯、錄影與截圖上顯示你的攝影機。錄製後仍可移動。"
 
-msgid "\"Record friends\": Discord next to the game with one click."
-msgstr "「錄製朋友」：一鍵錄製遊戲旁的 Discord。"
-
-msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
-msgstr "一部包含兩個畫面的影片：在角落、並排、上下排列或 9:16。"
-
-msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
-msgstr "依 Counter-Strike 2、Dota 2、League of Legends、Rocket League 與 osu! 中發生的事命名的剪輯。"
-
-msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
-msgstr "擊殺、死亡與進球的標記，以及在你選擇的事件後自動儲存的剪輯。"
-
 msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
 msgstr "從剪輯中間剪掉部分，並可隨時復原（S 與 Delete）。"
-
-msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
-msgstr "直接把剪輯從 MedalCraft 拖到聊天、瀏覽器或資料夾。"
-
-msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
-msgstr "將剪輯連同其編輯、標記與相簿匯出成一個檔案，並可在另一台電腦上匯入。"
 
 msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
 msgstr "裁切為 16:9、4:3 或任意形狀，並以較低解析度或影格率儲存。"
 
 msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
 msgstr "剪輯最長 60 分鐘。超出記憶體的部分會暫存在硬碟上。"
-
-msgid "Up to 540 frames per second, when your graphics card is fast enough."
-msgstr "若顯示卡夠快，最高可達每秒 540 個影格。"
-
-msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
-msgstr "流暢動態，以及 HDR 螢幕的剪輯與截圖中正確的色彩。"
 
 msgid "Sound"
 msgstr "聲音"
@@ -3301,3 +3187,123 @@ msgstr "受保護的遊戲上方將不再顯示任何內容。你可以在設定
 
 msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
 msgstr "縮短後的剪輯以原始畫質儲存時會快得多。儲存影格現已改為 Shift+S。"
+
+msgid "The game was closed"
+msgstr "遊戲已關閉"
+
+msgid "The recording ended, because the game was closed."
+msgstr "錄製已結束，因為遊戲已關閉。"
+
+msgid "\"Record friends\": Discord next to the game with one click, and one film with both screens."
+msgstr "「錄製好友」：一鍵將 Discord 放在遊戲旁，並將兩個畫面合成一部影片。"
+
+msgid "Markers and automatic clips for events in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Counter-Strike 2、Dota 2、League of Legends、Rocket League 和 osu! 事件的標記與自動剪輯"
+
+msgid "Drag clips into a chat, a browser or a folder, and move them with their edits to another computer."
+msgstr "將剪輯拖曳至聊天室、瀏覽器或資料夾，並連同編輯內容一起移至另一部電腦。"
+
+msgid "Up to 540 frames per second, smooth motion, and the right colors from HDR screens."
+msgstr "最高 540 幀/秒，畫面流暢，並正確呈現 HDR 螢幕的色彩。"
+
+msgid "Save only the sound of a clip as an MP3. On Windows, clips also open in the share window."
+msgstr "可將剪輯的聲音單獨儲存為 MP3。在 Windows 上，剪輯也會在分享視窗中開啟。"
+
+msgid "Level meters, the same microphone sound on both sides, and a limiter for loud moments."
+msgstr "電平表、左右兩側相同的麥克風聲音，以及用於大音量時刻的限制器。"
+
+msgid "F2 renames a clip, B adds a marker while you watch, and the logo takes your accent color."
+msgstr "F2 重新命名剪輯，觀看時按 B 新增標記，標誌會採用你的強調色。"
+
+msgid "Long recordings survive a quick restart of the game. In \"Always\" mode, those of the whole screen outlive it."
+msgstr "長時間錄製不會因遊戲快速重啟而中斷。在「始終」模式下，整個螢幕的錄製在遊戲關閉後仍會繼續。"
+
+msgid "\"Copy one film\" uses the layout from the settings. Choose Discord like any other program."
+msgstr "「複製單一影片」會使用設定中的版面配置。像選擇其他程式一樣選擇 Discord。"
+
+msgid "\"Save clip\" always saves both screens. The game or the second screen alone have their own shortcuts."
+msgstr "「儲存剪輯」一律會同時儲存兩個螢幕。僅遊戲或僅第二螢幕各有獨立的快速鍵。"
+
+msgid "Diagnostics and the choice of FFmpeg are now in \"Report a problem\"."
+msgstr "診斷與 FFmpeg 選擇現在位於「回報問題」中。"
+
+msgid "Do nothing"
+msgstr "不執行任何動作"
+
+msgid "During a game"
+msgstr "遊戲期間"
+
+msgid "FFmpeg is missing. Choose it in Settings → Report a problem."
+msgstr "找不到 FFmpeg。請在「設定 → 回報問題」中選擇。"
+
+msgid "Fewer repeated buttons: on clip cards, in the recording menu and in the settings."
+msgstr "減少重複按鈕：剪輯卡片、錄製選單與設定中。"
+
+msgid "Long recordings start from the recording menu. A counter in the top bar shows that one is on."
+msgstr "長時間錄製從錄製選單開始。頂端列中的計數器會顯示目前正在錄製。"
+
+msgid "MedalCraft keeps in memory only as much as your longest clip needs, so it often takes less."
+msgstr "MedalCraft 在記憶體中只會保留最長剪輯所需的容量，因此通常佔用較少。"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, start it and choose “This is not a game” on this page."
+msgstr "無。如果 MedalCraft 將一般程式誤判為遊戲，請啟動該程式並在此頁面選擇「這不是遊戲」。"
+
+msgid "Start a long recording from the recording menu in the top bar or by holding {}."
+msgstr "從頂端列的錄製選單或按住 {} 開始長時間錄製。"
+
+msgid "Start a long recording from the recording menu in the top bar or with {}."
+msgstr "從頂端列的錄製選單或使用 {} 開始長時間錄製。"
+
+msgid "Start a long recording from the recording menu in the top bar."
+msgstr "從頂端列的錄製選單開始長時間錄製。"
+
+msgid "Suggest it once"
+msgstr "僅建議一次"
+
+msgid "The clip length is now set only in Shortcuts, next to the keys."
+msgstr "剪輯長度現在僅於「快速鍵」中設定，位於按鍵旁。"
+
+msgid "The graphics card does not encode video here. You can turn on Settings → Recording → Advanced → Processor as a fallback."
+msgstr "顯示卡在此無法編碼影片。你可以開啟「設定 → 錄製 → 進階 → 以處理器作為備援」。"
+
+msgid "The save sound is now in App, next to the in-game overlay."
+msgstr "儲存提示音現在位於「應用程式」中，緊鄰遊戲中的內嵌介面。"
+
+msgid "Turn it on"
+msgstr "開啟"
+
+msgid "When its season comes"
+msgstr "當季來臨時"
+
+msgid "Wide screens such as 21:9 are recorded in their own shape, in full height and without black bars."
+msgstr "21:9 等寬螢幕會依自身比例與完整高度錄製，沒有黑邊。"
+
+msgid "Tray icon"
+msgstr "系統匣圖示"
+
+msgid "White or dark, to match the taskbar. A colored dot shows recording and problems."
+msgstr "白色或深色，以配合工作列。彩色圓點會顯示錄製狀態與問題。"
+
+msgid "In your accent color, like the icon of the program."
+msgstr "使用你的輔色，與程式圖示相同。"
+
+msgid "In color"
+msgstr "彩色"
+
+msgid "One color"
+msgstr "單色"
+
+msgid "The tray icon can be white or dark, to match the taskbar. Choose it in App."
+msgstr "系統匣圖示可以是白色或深色，以配合工作列。請在「應用程式」中選擇。"
+
+msgid "The icons on the taskbar, in the tray, in shortcuts and above games take your accent color."
+msgstr "工作列、系統匣、捷徑以及遊戲上方的圖示都會套用你的輔色。"
+
+msgid "Clips open faster: the picture from the library shows at once, and opened clips are remembered."
+msgstr "剪輯開啟得更快：媒體庫中的畫面會立即顯示，開啟過的剪輯會被記住。"
+
+msgid "Playing a clip and opening the editor need less of the processor."
+msgstr "播放剪輯和開啟編輯器時占用的處理器更少。"
+
+msgid "MedalCraft reads the disk less often while you play, and on Linux finds games with less work."
+msgstr "你玩遊戲時 MedalCraft 更少讀取磁碟，在 Linux 上偵測遊戲的負擔也更低。"

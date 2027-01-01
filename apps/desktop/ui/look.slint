@@ -57,8 +57,8 @@ export global Look {
 
     // 0 = none
     in-out property <int> event;
-    in-out property <bool> auto;
-    in-out property <bool> offer: true;
+    // 0 the decoration goes on by itself, 1 it is suggested, 2 nothing
+    in-out property <int> in-season: 1;
     in-out property <bool> motion: true;
     in-out property <int> hemisphere;
     // The system has animations switched off.
@@ -614,19 +614,12 @@ component Events inherits VerticalLayout {
         }
     }
     Row {
-        title: @tr("Turn on by itself in its season");
-        Switch {
-            label: @tr("Turn on by itself in its season");
-            on <=> Look.auto;
-            toggled => { Look.switched("auto", self.on); }
-        }
-    }
-    if !Look.auto: Row {
-        title: @tr("Suggest a decoration once a season");
-        Switch {
-            label: @tr("Suggest a decoration once a season");
-            on <=> Look.offer;
-            toggled => { Look.switched("offer", self.on); }
+        title: @tr("When its season comes");
+        Select {
+            title: @tr("When its season comes");
+            model: [@tr("Turn it on"), @tr("Suggest it once"), @tr("Do nothing")];
+            index <=> Look.in-season;
+            picked(i) => { Look.pick("in-season", i); }
         }
     }
     Row {

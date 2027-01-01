@@ -9,7 +9,6 @@ use crate::form;
 use medalcraft_core::{
     config::{GameAudio, SecondChoice, SecondGame, SecondSource, Settings, VoiceAudio, plain_name},
     hotkey::HotkeyAction,
-    length::OFFERED,
     memory,
     video::Screens,
 };
@@ -80,7 +79,6 @@ fn place(list: &[u32], value: u32) -> i32 {
 /// The state of the controls.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Values {
-    length: i32,
     resolution: i32,
     rate: i32,
     bitrate: i32,
@@ -104,9 +102,7 @@ struct Around<'a> {
 
 fn values(s: &Settings, game: Option<&str>) -> Values {
     let f = form::from_settings(s, &[], usize::MAX);
-    let clip = s.clips.clip_seconds;
     Values {
-        length: place(&with_own(&OFFERED, clip), clip),
         resolution: f.resolution,
         rate: place(&with_own(&RATES, s.capture.fps), s.capture.fps),
         bitrate: f.bitrate_mbps,
@@ -158,10 +154,6 @@ fn changed(old: &Settings, what: &str, v: &Values, around: &Around) -> Settings 
     let mut s = old.clone();
     let at = |list: &[u32], i: i32| usize::try_from(i).ok().and_then(|i| list.get(i).copied());
     match what {
-        "length" => {
-            let list = with_own(&OFFERED, old.clips.clip_seconds);
-            s.clips.clip_seconds = at(&list, v.length).unwrap_or(old.clips.clip_seconds);
-        }
         "resolution" => {
             let chosen = usize::try_from(v.resolution).ok();
             if let Some(size) = chosen.and_then(|i| form::RESOLUTIONS.get(i)) {
@@ -262,9 +254,6 @@ fn show_state(q: &Quick, s: &EngineStatus) {
 }
 
 fn show_values(q: &Quick, s: &Settings, game: Option<&str>) {
-    let lengths = with_own(&OFFERED, s.clips.clip_seconds);
-    let lengths = lengths.iter().map(|l| text::length(*l).into());
-    q.set_lengths(model(lengths.collect()));
     let rates = with_own(&RATES, s.capture.fps);
     q.set_rates(model(rates.iter().map(|r| r.to_string().into()).collect()));
     let v = values(s, game);
@@ -275,7 +264,6 @@ fn show_values(q: &Quick, s: &Settings, game: Option<&str>) {
     }
     q.set_resolutions(model(names));
     // The lists reset the choices, so the choices come after them.
-    q.set_length(v.length);
     q.set_resolution(v.resolution);
     q.set_rate(v.rate);
     q.set_bitrate(v.bitrate as f32);
@@ -288,7 +276,6 @@ fn show_values(q: &Quick, s: &Settings, game: Option<&str>) {
 
 fn read_values(q: &Quick) -> Values {
     Values {
-        length: q.get_length(),
         resolution: q.get_resolution(),
         rate: q.get_rate(),
         bitrate: q.get_bitrate().round() as i32,
@@ -837,15 +824,12 @@ mod tests {
         s.capture.fps = 144;
         s.clips.clip_seconds = 45;
         (s.capture.width, s.capture.height) = (1600, 900);
-        for what in ["length", "resolution", "rate", "sound", "save-sound"] {
+        for what in ["resolution", "rate", "sound", "save-sound"] {
             assert_eq!(moved(&s, what, &a, |_| {}), s, "{what}");
         }
         let v = values(&s, None);
         assert_eq!((v.rate, v.resolution), (3, 5));
 
-        let longer = moved(&s, "length", &a, |v| v.length += 1);
-        assert_eq!(longer.clips.clip_seconds, 60);
-        assert_eq!(longer.capture, s.capture);
         let slower = moved(&s, "rate", &a, |v| v.rate = 1).capture;
         assert_eq!((slower.fps, slower.bitrate), (60, 16_500_000));
         let small = moved(&s, "resolution", &a, |v| v.resolution = 1).capture;
@@ -864,7 +848,6 @@ mod tests {
         let restarts = |what: &str, change: fn(&mut Values)| {
             policy::capture_changed(&s, &moved(&s, what, &a, change))
         };
-        assert!(!restarts("length", |v| v.length = 0));
         assert!(!restarts("save-sound", |v| v.save_sound = !v.save_sound));
         assert!(restarts("rate", |v| v.rate = 0));
         assert!(restarts("resolution", |v| v.resolution = 1));

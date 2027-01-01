@@ -70,16 +70,6 @@ fn size_used(megabytes: u32) -> String {
     }
 }
 
-pub fn layout(action: &str) -> Option<Layout> {
-    Some(match action {
-        "film-corner" => Layout::Corner,
-        "film-side" => Layout::SideBySide,
-        "film-stacked" => Layout::Stacked,
-        "film-tall" => Layout::Tall,
-        _ => return None,
-    })
-}
-
 /// A time in one picture as a time in the other, in milliseconds. The second one begins
 /// `offset_ms` after the game.
 fn moved(ms: u64, offset_ms: u64, to_second: bool) -> u64 {
@@ -424,14 +414,5 @@ mod tests {
             assert!(in_step(&card));
         }
         assert!(!in_step(&ClipRecord::default()));
-    }
-
-    #[test]
-    fn every_layout_has_its_action() {
-        for all in Layout::ALL {
-            let found = ["film-corner", "film-side", "film-stacked", "film-tall"].map(layout);
-            assert!(found.contains(&Some(all)));
-        }
-        assert_eq!(layout("copy-both"), None);
     }
 }

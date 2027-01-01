@@ -176,10 +176,6 @@ impl Gallery<'_> {
         app.set_buffer_text("1:24 / 2:00, 210 MB".into());
         app.set_pipeline("1920×1080, 60 fps, H.264".into());
         app.set_unread(3);
-        app.set_save_lengths(model(vec![
-            entry("15", "15 s", false, false),
-            entry("60", "1 min", true, false),
-        ]));
         app.set_engine_ready(true);
         app.set_screens(model(vec![
             entry(
@@ -344,7 +340,7 @@ impl Gallery<'_> {
         }
     }
 
-    /// The menu next to the button of the long recording, found with the keyboard.
+    /// The menu that records a screen, found with the keyboard.
     fn screens(&self) {
         if !self.wants("screen-menu") {
             return;
@@ -545,7 +541,6 @@ impl Gallery<'_> {
         form.set_encoders(strings(&[tr!("Automatic"), "NVIDIA NVENC"]));
         form.set_displays(strings(&["DISPLAY1 (2560×1440)"]));
         super::length::show(ui, 90, 120);
-        form.set_kept_model(strings(&["30 s", "1 min", "2 min"]));
         form.set_limits(strings(&["10 GB", "100 GB"]));
         form.set_trash_days_model(strings(&["7", "30"]));
         form.set_languages(model(lang::NAMES.map(Into::into).to_vec()));
@@ -645,7 +640,7 @@ impl Gallery<'_> {
         self.show("settings-look-advanced");
         self.size(1500);
         for section in [
-            "record", "second", "games", "audio", "keys", "storage", "app", "probe", "help",
+            "record", "second", "games", "audio", "keys", "storage", "app", "help",
         ] {
             form.set_section(section.into());
             if section == "keys" {

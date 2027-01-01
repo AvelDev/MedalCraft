@@ -1,7 +1,7 @@
 // Icon in the notification area. It does not share globals with the window.
 export component Tray inherits SystemTrayIcon {
-    // rec | idle | error
-    in property <string> state: "idle";
+    // Drawn by Rust for the state and the skin
+    in property <image> picture;
     in property <string> text: "MedalCraft";
     in property <bool> capturing;
     in property <bool> recording;
@@ -21,7 +21,7 @@ export component Tray inherits SystemTrayIcon {
 
     title: "MedalCraft";
     tooltip: root.text;
-    icon: root.state == "rec" ? @image-url("tray/rec.png") : root.state == "error" ? @image-url("tray/error.png") : @image-url("tray/idle.png");
+    icon: root.picture;
     clicked => { root.open(); }
     Menu {
         MenuItem {

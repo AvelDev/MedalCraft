@@ -361,6 +361,8 @@ impl Gui {
         let Some(path) = self.clip(&id).map(|c| c.path) else {
             return;
         };
+        // The picture of the clip goes first.
+        let ffmpeg = ffmpeg.in_background();
         std::thread::spawn(move || {
             let show = |id: &str, set: Box<dyn FnOnce(&Edit) + Send>| {
                 let id = id.to_owned();

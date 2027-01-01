@@ -67,6 +67,7 @@ fn recorded(ffmpeg: &Ffmpeg, codec: &str, seconds: u32, at: Duration) -> Vec<Enc
 fn source(codec: Codec, encoder: EncoderBackend, tracks: &[TrackId]) -> LiveSource {
     LiveSource {
         video: VideoConfig {
+            canvas: None,
             blend: Default::default(),
             hdr: false,
             target: CaptureTarget::TestPattern,

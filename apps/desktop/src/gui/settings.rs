@@ -17,7 +17,6 @@ use medalcraft_core::{
     },
     detection::Unsure,
     hotkey::{Hotkey, HotkeyAction, HotkeyOwner},
-    length::{OFFERED, at as length_at},
     library::{ClipKind, ClipRecord},
     video::EncoderBackend,
 };
@@ -189,11 +188,9 @@ impl Gui {
         f.set_blend(v.blend);
         f.set_hdr(v.hdr);
         self.show_rates();
-        f.set_kept(v.kept);
         f.set_clip_minutes(v.clip_minutes.into());
         f.set_clip_seconds(v.clip_seconds.into());
         self.show_hotkeys(&v.hotkeys);
-        f.set_second_save(v.second_save);
         f.set_second_fps(v.second_fps);
         f.set_second_resolution(v.second_resolution);
         f.set_second_bitrate(v.second_bitrate_mbps);
@@ -220,6 +217,7 @@ impl Gui {
         f.set_project(v.project.into());
         f.set_community(v.community_preview);
         f.set_on_close(v.on_close);
+        f.set_tray_icon(v.tray_icon);
         f.set_confirm_overwrite(v.confirm_overwrite);
         f.set_save_sound(v.save_sound);
         f.set_save_sound_volume(v.save_sound_volume);
@@ -244,6 +242,7 @@ impl Gui {
         f.set_error(SharedString::default());
         f.set_dirty(false);
         self.load_look();
+        self.follow_tray_icon();
         self.show_voice();
         self.show_live();
         self.show_events();
@@ -383,7 +382,6 @@ impl Gui {
         let f = self.ui.global::<Form>();
         f.set_languages(model(lang::NAMES.map(Into::into).to_vec()));
         f.set_language(self.settings.ui.language_index() as i32);
-        self.show_lengths();
         let encoders = form::ENCODERS.iter().map(|(choice, name)| match choice {
             EncoderChoice::AutoHardware => tr!("Automatic").into(),
             EncoderChoice::Software => tr!("Processor (x264/x265)").into(),
@@ -451,11 +449,9 @@ impl Gui {
             draw_cursor: f.get_cursor(),
             blend: f.get_blend(),
             hdr: f.get_hdr(),
-            kept: f.get_kept(),
             clip_minutes: f.get_clip_minutes().to_string(),
             clip_seconds: f.get_clip_seconds().to_string(),
             hotkeys: self.read_hotkeys(),
-            second_save: f.get_second_save(),
             second_fps: f.get_second_fps(),
             second_resolution: f.get_second_resolution(),
             second_bitrate_mbps: f.get_second_bitrate(),
@@ -488,6 +484,7 @@ impl Gui {
             project: f.get_project().to_string(),
             community_preview: f.get_community(),
             on_close: f.get_on_close(),
+            tray_icon: f.get_tray_icon(),
             confirm_overwrite: f.get_confirm_overwrite(),
             save_sound: f.get_save_sound(),
             save_sound_volume: f.get_save_sound_volume(),
@@ -1035,17 +1032,9 @@ pub fn connect(ui: &MainWindow) {
     let f = ui.global::<Form>();
     f.on_changed(|| with(|g| g.form_changed()));
     f.on_save(|| with(|g| g.save_form(false)));
-    f.on_pick_length(|i| {
-        let offered = usize::try_from(i).ok().and_then(|i| OFFERED.get(i));
-        if let Some(seconds) = offered {
-            with(|g| g.choose_length(*seconds));
-        }
-    });
-    f.on_slide_length(|stop| with(|g| g.choose_length(length_at(stop.max(0.0) as u32))));
     f.on_choose_length(|seconds| with(|g| g.choose_length(seconds.max(1) as u32)));
     f.on_add_hotkey(|action| with(|g| g.add_hotkey(&action)));
     f.on_remove_hotkey(|at| with(|g| g.remove_hotkey(at)));
-    f.on_step_length(|longer| with(|g| g.step_length(longer)));
     f.on_reset(|| with(|g| g.load_form()));
     f.on_pick_folder(pick_folder);
     f.on_pick_ffmpeg(pick_ffmpeg);

@@ -331,6 +331,7 @@ pub fn same_monitor<'a>(monitors: &'a [Monitor], id: &str) -> Option<&'a Monitor
 fn config(settings: &Settings, target: CaptureTarget) -> VideoConfig {
     let s = &settings.second;
     VideoConfig {
+        canvas: None,
         sparse: target != CaptureTarget::SecondPattern,
         target,
         width: s.width,

@@ -1,7 +1,9 @@
-//! The icon of a window, taken from the program file in the size the screen needs. Slint
-//! gives Windows one picture for every place, and Windows makes the small ones from it.
+//! The icon of a window in the size the screen needs, taken from the program file or drawn in
+//! the colours of the skin. Slint gives Windows one picture for every place, and Windows makes
+//! the small ones from it.
 //! Also the icons and names of other programs, read from their files as plain data: nothing
 //! of them runs, and nothing is asked over the network.
+use crate::emblem::Emblem;
 use ::windows::Win32::{
     Foundation::{HWND, LPARAM, WPARAM},
     Graphics::Gdi::{
@@ -15,8 +17,8 @@ use ::windows::Win32::{
     UI::{
         HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi},
         WindowsAndMessaging::{
-            DestroyIcon, GetIconInfo, HICON, ICON_BIG, ICON_SMALL, ICONINFO, IMAGE_ICON,
-            LR_DEFAULTCOLOR, LoadImageW, PrivateExtractIconsW, SM_CXICON, SM_CXSMICON,
+            CreateIcon, DestroyIcon, GetIconInfo, HICON, ICON_BIG, ICON_SMALL, ICONINFO,
+            IMAGE_ICON, LR_DEFAULTCOLOR, LoadImageW, PrivateExtractIconsW, SM_CXICON, SM_CXSMICON,
             SendMessageW, WM_GETICON, WM_SETICON,
         },
     },
@@ -29,17 +31,34 @@ use std::{cell::RefCell, collections::HashMap, ffi::c_void, path::Path};
 const ICON: PCWSTR = PCWSTR(1 as _);
 
 thread_local! {
-    /// By size; kept for the life of the program, because windows use them.
-    static LOADED: RefCell<HashMap<i32, HICON>> = RefCell::default();
+    /// By size and colours; kept as long as a window may use them.
+    static LOADED: RefCell<HashMap<(i32, Emblem), HICON>> = RefCell::default();
 }
 
-fn load(size: i32) -> Option<HICON> {
+fn painted(size: i32, emblem: Emblem) -> Option<HICON> {
+    let mut icon = emblem.draw(u32::try_from(size).ok()?);
+    for pixel in icon.rgba.as_chunks_mut::<4>().0 {
+        pixel.swap(0, 2);
+    }
+    // Windows ignores the mask of an icon with transparency of its own, but wants to have it.
+    let mask = vec![0u8; (size as usize).div_ceil(16) * 2 * size as usize];
+    // SAFETY: both buffers have rows for `size` lines, of 32 bits and of 1 bit for a pixel,
+    // and Windows copies them.
+    unsafe { CreateIcon(None, size, size, 1, 32, mask.as_ptr(), icon.rgba.as_ptr()) }.ok()
+}
+
+fn load(size: i32, emblem: Emblem) -> Option<HICON> {
     LOADED.with_borrow_mut(|loaded| {
-        if let Some(icon) = loaded.get(&size) {
+        if let Some(icon) = loaded.get(&(size, emblem)) {
             return Some(*icon);
         }
+        if emblem != Emblem::default() {
+            let icon = painted(size, emblem)?;
+            loaded.insert((size, emblem), icon);
+            return Some(icon);
+        }
         // SAFETY: a null name means the program itself, whose handle needs no release; the
-        // icon is named by a number. The result is owned by `LOADED`, never destroyed.
+        // icon is named by a number. The result is owned by `LOADED`.
         let icon = unsafe {
             let program = GetModuleHandleW(None).ok()?;
             LoadImageW(
@@ -53,13 +72,29 @@ fn load(size: i32) -> Option<HICON> {
             .ok()?
         };
         let icon = HICON(icon.0);
-        loaded.insert(size, icon);
+        loaded.insert((size, emblem), icon);
         Some(icon)
     })
 }
 
-/// Call it on the thread of the window; does nothing when the icons are already right.
-pub fn sharpen(hwnd: isize) {
+/// Icons in colours that the window no longer has; a slider of colours makes many of them.
+/// Those of the program file stay, because other windows may use them.
+fn forget_others(emblem: Emblem) {
+    LOADED.with_borrow_mut(|loaded| {
+        loaded.retain(|(_, of), icon| {
+            let used = *of == emblem || *of == Emblem::default();
+            if !used {
+                // SAFETY: made by `painted`, and the only window that had it has another one.
+                let _ = unsafe { DestroyIcon(*icon) };
+            }
+            used
+        });
+    });
+}
+
+/// Call it on the thread of the window; does nothing when the icons are already right. Only
+/// one window may have colours of its own.
+pub fn sharpen(hwnd: isize, emblem: Emblem) {
     let hwnd = HWND(hwnd as *mut _);
     for (place, metric) in [(ICON_SMALL, SM_CXSMICON), (ICON_BIG, SM_CXICON)] {
         // SAFETY: plain queries; an invalid window gives 0.
@@ -67,14 +102,19 @@ pub fn sharpen(hwnd: isize) {
         if size <= 0 {
             return;
         }
-        let Some(icon) = load(size) else { return };
+        let Some(icon) = load(size, emblem) else {
+            return;
+        };
         let place = WPARAM(place as usize);
-        // SAFETY: the window belongs to this thread, and the icon lives as long as the program.
+        // SAFETY: the window belongs to this thread, and the icon lives as long as it is there.
         unsafe {
             if SendMessageW(hwnd, WM_GETICON, Some(place), None).0 != icon.0 as isize {
                 SendMessageW(hwnd, WM_SETICON, Some(place), Some(LPARAM(icon.0 as isize)));
             }
         }
+    }
+    if emblem != Emblem::default() {
+        forget_others(emblem);
     }
 }
 
@@ -228,6 +268,31 @@ pub fn product_name(path: &Path) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use medalcraft_core::color::Rgb;
+
+    #[test]
+    fn an_icon_has_the_colours_of_the_skin() {
+        let emblem = Emblem {
+            tile: Rgb(0x12_8844),
+            ..Emblem::default()
+        };
+        let icon = load(32, emblem).unwrap();
+        let mut info = ICONINFO::default();
+        // SAFETY: the icon is live; the two bitmaps are deleted below.
+        unsafe { GetIconInfo(icon, &mut info) }.unwrap();
+        let (width, height, data) = pixels(info.hbmColor).unwrap();
+        // SAFETY: both belong to this test.
+        unsafe {
+            let _ = DeleteObject(info.hbmColor.into());
+            let _ = DeleteObject(info.hbmMask.into());
+        }
+        assert_eq!((width, height), (32, 32));
+        let at = (16 * 32 + 2) * 4;
+        assert_eq!(data[at..at + 4], [0x44, 0x88, 0x12, 255]);
+        assert_eq!(data[3], 0, "a round corner");
+        forget_others(Emblem::default());
+        LOADED.with_borrow(|l| assert!(l.keys().all(|(_, of)| *of == Emblem::default())));
+    }
 
     /// Files of Windows itself, so the test needs nothing else and shows nothing.
     #[test]

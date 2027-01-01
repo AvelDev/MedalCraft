@@ -33,13 +33,21 @@ fn read<const N: usize>(key: PCWSTR, name: PCWSTR, kind: REG_ROUTINE_FLAGS) -> O
     status.is_ok().then_some(buffer)
 }
 
-pub fn is_light() -> Option<bool> {
+fn theme(name: PCWSTR) -> Option<bool> {
     let bytes = read::<4>(
         w!(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"),
-        w!("AppsUseLightTheme"),
+        name,
         RRF_RT_REG_DWORD,
     )?;
     Some(u32::from_le_bytes(bytes) != 0)
+}
+
+pub fn is_light() -> Option<bool> {
+    theme(w!("AppsUseLightTheme"))
+}
+
+pub fn is_panel_light() -> Option<bool> {
+    theme(w!("SystemUsesLightTheme"))
 }
 
 pub fn animates() -> bool {

@@ -12,6 +12,8 @@ use std::{
 
 /// Files that others add, change and delete show up after this time at the latest.
 const LOOK_EVERY: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 20 });
+/// The same while a game runs: the folder may be on the disk that the game reads from.
+const LOOK_EVERY_IN_GAME: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 120 });
 
 #[derive(Debug)]
 pub(crate) struct Listed {
@@ -85,8 +87,12 @@ impl Engine {
 
     /// Reading a big folder takes a while, so the recording does not wait for it.
     pub(crate) fn watch_library(&mut self) {
+        let every = match self.status.game {
+            Some(_) => LOOK_EVERY_IN_GAME,
+            None => LOOK_EVERY,
+        };
         let watch = &mut self.library_watch;
-        if watch.looking || watch.last.is_some_and(|t| t.elapsed() < LOOK_EVERY) {
+        if watch.looking || watch.last.is_some_and(|t| t.elapsed() < every) {
             return;
         }
         watch.looking = true;

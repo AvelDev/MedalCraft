@@ -92,8 +92,6 @@ export global Layers {
     in property <int> film-size: 30;
     callback pick-film(int);
     // The window of Discord is the second picture.
-    in property <bool> friends;
-    callback pick-friends();
 }
 
 component Level inherits HorizontalLayout {
@@ -486,23 +484,6 @@ export component LayersCard inherits VerticalLayout {
         }
     }
     if root.any: Note { text: @tr("The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."); }
-}
-
-// In the settings of the second screen: one press for the most usual choice.
-export component FriendsRow inherits Row {
-    title: @tr("Friends on Discord");
-    text: Layers.friends ? @tr("The window of Discord is recorded next to the game.") : @tr("Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop.");
-    if !Layers.friends: Btn {
-        kind: "pri";
-        icon: Icons.users;
-        text: @tr("Record friends");
-        clicked => { Layers.pick-friends(); }
-    }
-    if Layers.friends: Icon {
-        size: 20px;
-        source: Icons.check;
-        color: T.ok;
-    }
 }
 
 export component FilmCard inherits VerticalLayout {

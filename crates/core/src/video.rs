@@ -240,12 +240,28 @@ pub fn fit_within(source: (u32, u32), bound: (u32, u32)) -> (u32, u32) {
     (even(sw * scale), even(sh * scale))
 }
 
+/// The widest picture that every encoder of H.264 takes.
+const WIDEST: u32 = 4096;
+
+/// The size of a recorded picture. 1080p and the like tell its height, so a source wider than
+/// 16:9 gets a wider picture instead of a lower one. Never upscales; even sizes.
+pub fn picture_size(source: (u32, u32), chosen: (u32, u32)) -> (u32, u32) {
+    let ((sw, sh), (w, h)) = (source, chosen);
+    // Any other shape was written into the settings by hand and stays a limit of both.
+    let usual = w != 0 && u64::from(w) * 9 == u64::from(h) * 16;
+    let wide = (u64::from(h) * u64::from(sw)).div_ceil(u64::from(sh.max(1)));
+    let wide = wide.min(u64::from(WIDEST)) as u32;
+    fit_within(source, if usual { (w.max(wide), h) } else { chosen })
+}
+
 #[derive(Clone, Debug)]
 pub struct VideoConfig {
     pub target: CaptureTarget,
-    /// Bounding box; 0 keeps the native size. Aspect ratio is preserved.
+    /// See `picture_size`; 0 keeps the native size. Aspect ratio is preserved.
     pub width: u32,
     pub height: u32,
+    /// The size that a window has to keep, whatever its shape is now: a file has only one.
+    pub canvas: Option<(u32, u32)>,
     pub fps: u32,
     pub encoder: EncoderConfig,
     pub draw_cursor: bool,
@@ -291,6 +307,8 @@ pub struct CaptureHealth {
     pub last_error: Option<String>,
     /// Concrete encoder/source description for UI (e.g. "ddagrab → h264_nvenc").
     pub pipeline: String,
+    /// Size of the picture of a window, where it is known.
+    pub canvas: Option<(u32, u32)>,
     /// Pictures the encoder repeated and left out to keep an even stream.
     pub repeated: u64,
     pub skipped: u64,

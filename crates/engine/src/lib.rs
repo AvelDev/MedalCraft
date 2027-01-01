@@ -1446,6 +1446,7 @@ impl Engine {
         );
         let begun = Instant::now();
         let mut config = VideoConfig {
+            canvas: None,
             target,
             width: s.capture.width,
             height: s.capture.height,
@@ -1775,6 +1776,12 @@ impl Engine {
             return Ok(());
         };
         tracing::info!(to = %journal::target(&target), "switching the video source");
+        // A file has one size of the picture, so until its end the window is scaled into it.
+        let health = self.video.health();
+        session.video.canvas = match self.status.recording {
+            Some(_) => session.video.canvas.or(health.canvas),
+            None => None,
+        };
         session.video.target = target;
         if let Err(e) = self.video.stop().await {
             tracing::warn!(error = %e, "video stop");
@@ -1879,6 +1886,25 @@ impl Engine {
         }
     }
 
+    /// After a long recording the window gets back a picture of its own shape.
+    async fn follow_shape(&mut self) {
+        let Some(session) = &mut self.session else {
+            return;
+        };
+        if self.status.recording.is_some() || session.video.canvas.is_none() {
+            return;
+        }
+        let kept = session.video.canvas.take();
+        if self.video.health().canvas == kept {
+            return;
+        }
+        let target = session.video.target.clone();
+        if let Err(e) = self.switch_video(target).await {
+            // The health of the source tells the rest.
+            tracing::warn!(error = %e, "the picture did not get its own shape");
+        }
+    }
+
     fn window_failed(&mut self, error: &Error) {
         self.warn(format!(
             "game window capture failed, recording the display instead: {error}"
@@ -1912,6 +1938,7 @@ impl Engine {
         if self.resize_waits && self.status.recording.is_none() {
             self.follow_window().await;
         }
+        self.follow_shape().await;
         self.follow_monitor().await;
         self.watch_storage().await;
         self.watch_shrinking().await;
@@ -2023,6 +2050,7 @@ impl Engine {
                 self.games.retain(|g| g.identity != game.identity);
                 self.games.push(game.clone());
                 self.last_game = Some(game.clone());
+                self.recorded_game_returns(&game).await;
                 self.recording_follows(&game);
                 // In the manual mode a game changes nothing about what the user started.
                 if self.settings.detection.trigger != medalcraft_core::config::Trigger::Manual {
@@ -2039,7 +2067,8 @@ impl Engine {
                 self.reconcile().await;
             }
             GameEvent::GameExited(identity) => {
-                if let Some(game) = self.games.iter().find(|g| g.identity == identity) {
+                let left = self.games.iter().find(|g| g.identity == identity).cloned();
+                if let Some(game) = &left {
                     tracing::info!(game = %label::game(&game.name), "game exited");
                     self.emit(EngineEvent::GameExited(game.name.clone()));
                 }
@@ -2058,10 +2087,12 @@ impl Engine {
                 }
                 self.reconcile().await;
                 if self.recording_ends_with(&identity) {
-                    self.end_recording(StopReason::GameEnded).await;
+                    self.recorded_game_left(left.as_ref()).await;
                 }
-                self.end_recording_without_capture(StopReason::GameEnded)
-                    .await;
+                if !self.waits_for_its_game() {
+                    self.end_recording_without_capture(StopReason::GameEnded)
+                        .await;
+                }
             }
             GameEvent::WindowChanged(game) => {
                 let window = game.window.is_some();

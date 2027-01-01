@@ -826,7 +826,7 @@ fn translate_cause(message: &str) -> String {
         (
             "unsupported capability: no hardware ",
             text_id!(
-                "The graphics card does not encode video here. You can turn on Settings → Recording → Processor as a fallback."
+                "The graphics card does not encode video here. You can turn on Settings → Recording → Advanced → Processor as a fallback."
             ),
         ),
         (
@@ -951,7 +951,7 @@ fn translate_cause(message: &str) -> String {
         ("storage: album ", text_id!("This album already exists.")),
         (
             "not found: ffmpeg",
-            text_id!("FFmpeg is missing. Choose it in Settings → Diagnostics."),
+            text_id!("FFmpeg is missing. Choose it in Settings → Report a problem."),
         ),
         (
             "backend failure: ffmpeg stopped responding",

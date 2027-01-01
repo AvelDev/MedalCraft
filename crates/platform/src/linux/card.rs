@@ -28,8 +28,6 @@ const TEXT: Paint = [0xf3, 0xf3, 0xf6, 0xff];
 const TEXT_2: Paint = [0xc4, 0xc4, 0xce, 0xff];
 const KEY_CARD: Paint = [0xff, 0xff, 0xff, 0x24];
 
-const LOGO_PNG: &[u8] = include_bytes!("../../../../assets/icon/medalcraft-512.png");
-
 fn dot(tone: Tone) -> Paint {
     match tone {
         Tone::Good => [0x4a, 0xde, 0x80, 0xff],
@@ -227,8 +225,10 @@ impl Painter {
         match &picture {
             Some(p) => card.picture(p, place, px(6.0)),
             None => {
-                if let Ok(logo) = image::load_from_memory(LOGO_PNG) {
-                    card.picture(&logo, place, 0.0);
+                let logo = message.logo.draw(mark.0 as u32);
+                let logo = image::RgbaImage::from_raw(logo.width, logo.height, logo.rgba);
+                if let Some(logo) = logo {
+                    card.picture(&logo.into(), place, 0.0);
                 }
             }
         }
@@ -271,6 +271,7 @@ fn open(file: &Path) -> Option<image::DynamicImage> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::emblem::Emblem;
     use medalcraft_core::config::OverlayPlace;
     use std::time::Duration;
 
@@ -281,6 +282,7 @@ mod tests {
             key: Some("F8".into()),
             tone: Tone::Recording,
             place: OverlayPlace::TopRight,
+            logo: Emblem::default(),
             picture: None,
             shown: Duration::ZERO,
         }

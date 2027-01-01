@@ -4,28 +4,66 @@ This file is made from `apps/desktop/src/gui/releases.rs`, like the page "What's
 [docs/development.md](docs/development.md#release) says how to refresh it.
 The version number is only in `Cargo.toml` (`workspace.package`); the program, the exe file and the installer take it from there.
 
-## [Unreleased]
+## [0.1.0-alpha.11] - 2027-01-01
+
+### Changed
+
+- Clips open faster: the picture from the library shows at once, and opened clips are remembered.
+- Playing a clip and opening the editor need less of the processor.
+- MedalCraft reads the disk less often while you play, and on Linux finds games with less work.
+
+## [0.1.0-alpha.10] - 2026-12-29
+
+### Added
+
+- The tray icon can be white or dark, to match the taskbar. Choose it in App.
+
+### Changed
+
+- The icons on the taskbar, in the tray, in shortcuts and above games take your accent color.
+
+## [0.1.0-alpha.9] - 2026-12-29
+
+### Changed
+
+- The clip length is now set only in Shortcuts, next to the keys.
+- MedalCraft keeps in memory only as much as your longest clip needs, so it often takes less.
+- Long recordings start from the recording menu. A counter in the top bar shows that one is on.
+- "Save clip" always saves both screens. The game or the second screen alone have their own shortcuts.
+- "Copy one film" uses the layout from the settings. Choose Discord like any other program.
+- The save sound is now in App, next to the in-game overlay.
+- Diagnostics and the choice of FFmpeg are now in "Report a problem".
+- Fewer repeated buttons: on clip cards, in the recording menu and in the settings.
+
+### Fixed
+
+- Wide screens such as 21:9 are recorded in their own shape, in full height and without black bars.
+
+## [0.1.0-alpha.8] - 2026-12-29
 
 ### Added
 
 - Live streaming to Twitch, YouTube, Kick or your own server, several at once, while clips keep working.
 - Your camera over clips, recordings and screenshots. You can still move it after recording.
-- "Record friends": Discord next to the game with one click.
-- One film with both screens: in the corner, side by side, one above the other or 9:16.
-- Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!
-- Markers for kills, deaths and goals, and clips saved by themselves after the events you choose.
+- "Record friends": Discord next to the game with one click, and one film with both screens.
+- Markers and automatic clips for events in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!
 - Cut parts out of the middle of a clip and bring them back at any time (S and Delete).
-- Drag clips straight from MedalCraft into a chat, a browser or a folder.
-- Export clips with their edits, markers and albums to one file, and import them on another computer.
+- Drag clips into a chat, a browser or a folder, and move them with their edits to another computer.
 - Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate.
 - Clips up to 60 minutes. What does not fit in memory waits on the disk.
-- Up to 540 frames per second, when your graphics card is fast enough.
-- Smooth motion, and the right colors in clips and screenshots of HDR screens.
+- Up to 540 frames per second, smooth motion, and the right colors from HDR screens.
+- Save only the sound of a clip as an MP3. On Windows, clips also open in the share window.
+- Level meters, the same microphone sound on both sides, and a limiter for loud moments.
 
 ### Changed
 
 - Shortened clips save much faster in their original quality. Saving a frame is now Shift+S.
 - Nothing appears above protected games any more. You can change this in the settings.
+- F2 renames a clip, B adds a marker while you watch, and the logo takes your accent color.
+
+### Fixed
+
+- Long recordings survive a quick restart of the game. In "Always" mode, those of the whole screen outlive it.
 
 ## [0.1.0-alpha.7] - 2026-12-27
 

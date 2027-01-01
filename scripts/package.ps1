@@ -38,10 +38,14 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "build failed" }
         $Exe = Join-Path $metadata.target_directory "release/medalcraft-desktop.exe"
     }
-    $info = (Get-Item $Exe).VersionInfo
-    if ($info.FileVersion -ne $version) { throw "the program is $($info.FileVersion), Cargo.toml says $version" }
-
     $bytes = [IO.File]::ReadAllBytes($Exe)
+    $built = (Get-Item $Exe).VersionInfo.FileVersion
+    if (-not $IsWindows) {
+        # Only Windows reads the version of a program; the resource has it as UTF-16 text.
+        $built = [regex]::Match([Text.Encoding]::Unicode.GetString($bytes), "FileVersion\0+([^\0]+)\0").Groups[1].Value
+    }
+    if ($built -ne $version) { throw "the program is $built, Cargo.toml says $version" }
+
     foreach ($encoding in [Text.Encoding]::Latin1, [Text.Encoding]::Unicode) {
         $text = $encoding.GetString($bytes)
         foreach ($folder in $HOME, $root) {

@@ -49,11 +49,16 @@ impl HardwareEncoder for Probe {
     }
 }
 
+type Shape = Option<(u32, u32)>;
+
 #[derive(Clone, Default)]
 struct VideoControl {
     running: Arc<AtomicBool>,
     starts: Arc<AtomicUsize>,
     targets: Arc<Mutex<Vec<CaptureTarget>>>,
+    /// The size of the window, and the ones that had to stay.
+    shape: Arc<Mutex<Shape>>,
+    kept: Arc<Mutex<Vec<Shape>>>,
     codecs: Arc<Mutex<Vec<Codec>>>,
     fail_windows: Arc<AtomicBool>,
     fail_displays: Arc<AtomicBool>,
@@ -67,6 +72,8 @@ struct FakeVideo {
     replay: GopReplayBuffer,
     probe: Probe,
     task: Option<tokio::task::JoinHandle<()>>,
+    /// The shape of the window when the capture began.
+    seen: Shape,
 }
 
 #[async_trait]
@@ -82,6 +89,8 @@ impl VideoCapturer for FakeVideo {
             .lock()
             .unwrap()
             .push(config.target.clone());
+        self.control.kept.lock().unwrap().push(config.canvas);
+        self.seen = *self.control.shape.lock().unwrap();
         self.control
             .codecs
             .lock()
@@ -154,6 +163,7 @@ impl VideoCapturer for FakeVideo {
             frames: 0,
             last_error: Some("fake device lost".into()),
             pipeline: "fake → nvenc".into(),
+            canvas: self.seen,
             ..CaptureHealth::default()
         }
     }
@@ -836,6 +846,7 @@ fn harness_with_sound(
                 replay: GopReplayBuffer::default(),
                 probe: Probe::default(),
                 task: None,
+                seen: None,
             }),
             buffer: Box::new(GopReplayBuffer::default()),
         }),
@@ -845,6 +856,7 @@ fn harness_with_sound(
                 replay: GopReplayBuffer::default(),
                 probe: Probe::default(),
                 task: None,
+                seen: None,
             }),
             buffer: Box::new(GopReplayBuffer::default()),
             screens: Arc::new(screens.clone()),
@@ -854,6 +866,7 @@ fn harness_with_sound(
             replay: GopReplayBuffer::default(),
             probe: video.probe.clone(),
             task: None,
+            seen: None,
         }),
         audio: Box::new(FakeAudio(audio.clone())),
         audio_encoder: Box::new(move |_| Box::new(FakeEncoder(sound.clone()))),
@@ -1384,6 +1397,41 @@ async fn a_lost_picture_resumes_and_keeps_the_buffer() {
     while let Ok(e) = events.try_recv() {
         assert!(!matches!(e, EngineEvent::CaptureFailed(_)), "{e:?}");
     }
+    h.handle.send(Command::Shutdown).await.unwrap();
+    h.task.await.unwrap();
+}
+
+#[cfg(not(windows))]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_long_recording_keeps_the_size_of_its_picture() {
+    let mut settings = Settings::default();
+    settings.capture.target = medalcraft_core::config::TargetMode::GameWindow;
+    let h = harness(settings);
+    let (wide, small) = (Some((2580, 1080)), Some((1280, 720)));
+    *h.video.shape.lock().unwrap() = wide;
+    let started = GameEvent::GameStarted(game(9, "Deadlock"));
+    h.games.send(started).await.unwrap();
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    h.handle.send(Command::StartRecording).await.unwrap();
+    wait_for(&h.handle, "recording", |s| s.recording.is_some()).await;
+    let starts = Arc::clone(&h.video.starts);
+    let kept = Arc::clone(&h.video.kept);
+    // Twice, so the size is the one from the beginning and not the last one.
+    for again in [2, 3] {
+        *h.video.shape.lock().unwrap() = small;
+        h.video.running.store(false, Ordering::SeqCst);
+        wait_for(&h.handle, "back", |_| {
+            starts.load(Ordering::SeqCst) == again
+        })
+        .await;
+    }
+    assert_eq!(*kept.lock().unwrap(), [None, wide, wide]);
+    h.handle.send(Command::StopRecording).await.unwrap();
+    wait_for(&h.handle, "own shape", |_| {
+        starts.load(Ordering::SeqCst) == 4
+    })
+    .await;
+    assert_eq!(kept.lock().unwrap().last(), Some(&None));
     h.handle.send(Command::Shutdown).await.unwrap();
     h.task.await.unwrap();
 }
@@ -2105,6 +2153,78 @@ async fn a_recording_ends_with_its_game() {
     assert_eq!(e, EngineEvent::RecordingStopped(StopReason::GameEnded));
     let record = recorded(&mut events).await;
     assert_eq!(record.game.as_deref(), Some("Hades II"));
+    finish(h).await;
+}
+
+/// The screen is recorded all the time. Only the window of a game takes its recording along.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_recording_of_the_screen_outlives_the_game() {
+    let bytes = |s: &EngineStatus| s.recording.as_ref().map_or(0, |r| r.bytes);
+    for target in [TargetMode::Display, TargetMode::GameWindow] {
+        let mut settings = always();
+        settings.capture.target = target;
+        let h = harness(settings);
+        let mut events = h.handle.events();
+        let started = GameEvent::GameStarted(game(5, "Hades II"));
+        h.games.send(started).await.unwrap();
+        wait_for(&h.handle, "the game", |s| {
+            s.game.is_some() && s.is_capturing()
+        })
+        .await;
+        h.handle.send(Command::StartRecording).await.unwrap();
+        wait_for(&h.handle, "recording", |s| bytes(s) > 5000).await;
+        let exited = GameEvent::GameExited(game(5, "Hades II").identity);
+        h.games.send(exited).await.unwrap();
+        if target == TargetMode::Display {
+            // Longer than a recording waits for its game.
+            tokio::time::sleep(Duration::from_millis(1800)).await;
+            let before = bytes(&h.handle.status());
+            assert!(before > 0, "it ended with the game");
+            wait_for(&h.handle, "more", |s| bytes(s) > before + 5000).await;
+            h.handle.send(Command::StopRecording).await.unwrap();
+        }
+        let stopped = |e: &EngineEvent| matches!(e, EngineEvent::RecordingStopped(_));
+        let reason = match target {
+            TargetMode::Display => StopReason::User,
+            _ => StopReason::GameEnded,
+        };
+        let e = next_event(&mut events, stopped).await;
+        assert_eq!(e, EngineEvent::RecordingStopped(reason));
+        let record = recorded(&mut events).await;
+        assert_eq!(record.game.as_deref(), Some("Hades II"));
+        finish(h).await;
+    }
+}
+
+/// It was missed in one look at the list of programs, or it goes on in another process.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_recording_waits_for_a_game_that_comes_back() {
+    let h = harness(Settings::default());
+    let mut events = h.handle.events();
+    let send = |e: GameEvent| async { h.games.send(e).await.unwrap() };
+    let bytes = |s: &EngineStatus| s.recording.as_ref().map_or(0, |r| r.bytes);
+    send(GameEvent::GameStarted(game(5, "Hades II"))).await;
+    wait_for(&h.handle, "capturing", |s| s.is_capturing()).await;
+    h.handle.send(Command::StartRecording).await.unwrap();
+    let mut before = bytes(&wait_for(&h.handle, "recording", |s| bytes(s) > 5000).await);
+    for (old, new) in [(5, 5), (5, 6)] {
+        send(GameEvent::GameExited(game(old, "Hades II").identity)).await;
+        send(GameEvent::GameStarted(game(new, "Hades II"))).await;
+        // Longer than it waits for the game.
+        tokio::time::sleep(Duration::from_millis(1800)).await;
+        let s = wait_for(&h.handle, "more", |s| bytes(s) > before + 5000).await;
+        before = bytes(&s);
+    }
+    // Another game does not get into it.
+    send(GameEvent::GameExited(game(6, "Hades II").identity)).await;
+    send(GameEvent::GameStarted(game(7, "Deadlock"))).await;
+    let stopped = |e: &EngineEvent| matches!(e, EngineEvent::RecordingStopped(_));
+    let e = next_event(&mut events, stopped).await;
+    assert_eq!(e, EngineEvent::RecordingStopped(StopReason::GameEnded));
+    let record = recorded(&mut events).await;
+    assert_eq!(record.game.as_deref(), Some("Hades II"));
+    let s = wait_for(&h.handle, "one file", |s| s.clips.len() == 1).await;
+    assert!(s.recording.is_none());
     finish(h).await;
 }
 

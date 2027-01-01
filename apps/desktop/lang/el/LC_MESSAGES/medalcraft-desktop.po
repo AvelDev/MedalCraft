@@ -569,9 +569,6 @@ msgstr "Κανένα. Προσθέστε ένα παιχνίδι που δεν �
 msgid "Ignored programs"
 msgstr "Προγράμματα που αγνοούνται"
 
-msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
-msgstr "Κανένα. Αν το MedalCraft περάσει ένα απλό πρόγραμμα για παιχνίδι, επιλέξτε «Δεν είναι παιχνίδι» στο μενού καταγραφής."
-
 msgid "In the recording"
 msgstr "Στην καταγραφή"
 
@@ -628,9 +625,6 @@ msgstr "Προγράμματα φωνητικής συνομιλίας"
 msgid "Their sound is the voice chat. Changes to this list work at once."
 msgstr "Ο ήχος τους είναι η φωνητική συνομιλία. Οι αλλαγές στη λίστα ισχύουν αμέσως."
 
-msgid "Save sound"
-msgstr "Ήχος αποθήκευσης"
-
 msgid "Sound after a clip is saved"
 msgstr "Ήχος μετά την αποθήκευση ενός κλιπ"
 
@@ -651,12 +645,6 @@ msgstr "Ξεκινά και σταματά μια καταγραφή χωρίς 
 
 msgid "Marker"
 msgstr "Δείκτης"
-
-msgid "Keep in memory"
-msgstr "Διατήρηση στη μνήμη"
-
-msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
-msgstr "Ένα μεγαλύτερο κλιπ την επεκτείνει μόνο του. Επιλέξτε περισσότερο για να αποθηκεύετε μεγαλύτερα κλιπ από το μενού δίπλα στην «Αποθήκευση κλιπ»."
 
 msgid "s"
 msgstr "δ"
@@ -1269,9 +1257,6 @@ msgstr "Το αρχείο είναι κατεστραμμένο ή δεν έχε
 msgid "This clip is no longer on the disk."
 msgstr "Αυτό το κλιπ δεν υπάρχει πια στον δίσκο."
 
-msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
-msgstr "Λείπει το FFmpeg. Επιλέξτε το στις Ρυθμίσεις → Διαγνωστικά."
-
 msgid "There is no access to the file or folder."
 msgstr "Δεν υπάρχει πρόσβαση στο αρχείο ή στον φάκελο."
 
@@ -1328,15 +1313,6 @@ msgstr "Αντιγραφή μόνο του παιχνιδιού"
 
 msgid "Copy only the second screen"
 msgstr "Αντιγραφή μόνο της δεύτερης οθόνης"
-
-msgid "Copy one film: second screen in the corner"
-msgstr "Ένα βίντεο: δεύτερη οθόνη στη γωνία"
-
-msgid "Copy one film: side by side"
-msgstr "Ένα βίντεο: δίπλα δίπλα"
-
-msgid "Copy one film: one above the other"
-msgstr "Ένα βίντεο: η μία πάνω από την άλλη"
 
 msgid "Picture, V switches"
 msgstr "Εικόνα, το V αλλάζει"
@@ -1419,21 +1395,6 @@ msgstr "Δεν βρέθηκαν νέα προγράμματα. Ξεκινήστ�
 
 msgid "Saving"
 msgstr "Αποθήκευση"
-
-msgid "“Save clip” saves"
-msgstr "Η «Αποθήκευση κλιπ» αποθηκεύει"
-
-msgctxt "save"
-msgid "Both"
-msgstr "Και τα δύο"
-
-msgctxt "save"
-msgid "Game"
-msgstr "Παιχνίδι"
-
-msgctxt "save"
-msgid "Second screen"
-msgstr "Δεύτερη οθόνη"
 
 msgid "Quality of the second screen"
 msgstr "Ποιότητα της δεύτερης οθόνης"
@@ -1773,15 +1734,6 @@ msgstr "Λεπτά"
 msgid "Seconds"
 msgstr "Δευτερόλεπτα"
 
-msgid "Save the last {time}"
-msgstr "Αποθήκευση των τελευταίων {time}"
-
-msgid "Save a clip of another length"
-msgstr "Αποθήκευση κλιπ άλλης διάρκειας"
-
-msgid "As long as the clip"
-msgstr "Όσο το κλιπ"
-
 msgid "The last {time} take about {size} of memory while recording."
 msgstr "Τα τελευταία {time} χρειάζονται περίπου {size} μνήμης κατά την καταγραφή."
 
@@ -1897,12 +1849,6 @@ msgstr "Καλοκαίρι"
 
 msgid "Halloween"
 msgstr "Halloween"
-
-msgid "Turn on by itself in its season"
-msgstr "Αυτόματη ενεργοποίηση στην εποχή της"
-
-msgid "Suggest a decoration once a season"
-msgstr "Πρόταση διακόσμησης μία φορά ανά εποχή"
 
 msgid "Moving decorations"
 msgstr "Κινούμενες διακοσμήσεις"
@@ -2290,24 +2236,6 @@ msgstr "Δημιουργεί ένα ακόμη κλιπ και αυτό μένε
 
 msgid "What saving does"
 msgstr "Τι κάνει η αποθήκευση"
-
-msgid "Shorter clip"
-msgstr "Συντομότερο κλιπ"
-
-msgid "Longer clip"
-msgstr "Μεγαλύτερο κλιπ"
-
-msgid "“Save clip” will save the last {}."
-msgstr "Η «Αποθήκευση κλιπ» θα αποθηκεύσει τα τελευταία {}."
-
-msgid "Holding {0} will save the last {1}."
-msgstr "Κρατώντας πατημένο το {0} θα αποθηκευτούν τα τελευταία {1}."
-
-msgid "{0} will save the last {1}."
-msgstr "Το {0} θα αποθηκεύσει τα τελευταία {1}."
-
-msgid "Start a long recording with the button in the top bar or by holding {}."
-msgstr "Ξεκινήστε μια μεγάλη καταγραφή με το κουμπί στην επάνω γραμμή ή κρατώντας πατημένο το {}."
 
 msgid "During a game hold {}."
 msgstr "Κατά τη διάρκεια ενός παιχνιδιού κρατήστε πατημένο το {}."
@@ -2752,12 +2680,6 @@ msgstr "Κλείσιμο κάμερας"
 msgid "Copy one film"
 msgstr "Αντιγραφή μιας ταινίας"
 
-msgid "Copy one film: for a phone, 9:16"
-msgstr "Αντιγραφή μιας ταινίας: για τηλέφωνο, 9:16"
-
-msgid "Discord is not open now. Its window is recorded as soon as you open it."
-msgstr "Το Discord δεν είναι ανοιχτό τώρα. Το παράθυρό του καταγράφεται μόλις το ανοίξετε."
-
 msgid "Drag the friends to a corner. Pull a handle to change their size."
 msgstr "Σύρετε τους φίλους σε μια γωνία. Τραβήξτε μια λαβή για να αλλάξετε το μέγεθός τους."
 
@@ -2769,9 +2691,6 @@ msgstr "Για παράδειγμα το ψευδώνυμό σας. Μπορεί
 
 msgid "For “Copy one film” in the menu of a clip."
 msgstr "Για το «Αντιγραφή μιας ταινίας» στο μενού ενός κλιπ."
-
-msgid "Friends on Discord"
-msgstr "Φίλοι στο Discord"
 
 msgid "In the corner"
 msgstr "Στη γωνία"
@@ -2806,12 +2725,6 @@ msgstr "Δική μου εικόνα"
 msgid "Place in the picture"
 msgstr "Θέση στην εικόνα"
 
-msgid "Record friends"
-msgstr "Καταγραφή φίλων"
-
-msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
-msgstr "Καταγράφει το παράθυρο του Discord δίπλα στο παιχνίδι. Λειτουργεί και με PTB, Canary και Vesktop."
-
 msgid "Round corners"
 msgstr "Στρογγυλεμένες γωνίες"
 
@@ -2841,9 +2754,6 @@ msgstr "Η κάμερα δεν καταγράφεται: {why}. Το παιχν�
 
 msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
 msgstr "Το αρχείο ενός κλιπ κρατά την απλή εικόνα του παιχνιδιού. Τα υπόλοιπα προστίθενται όταν το παίζετε, το αντιγράφετε ή το μοιράζεστε, άρα μπορείτε ακόμα να τα μετακινήσετε ή να τα κρύψετε στον επεξεργαστή."
-
-msgid "The window of Discord is recorded next to the game."
-msgstr "Το παράθυρο του Discord καταγράφεται δίπλα στο παιχνίδι."
 
 msgid "Up or down"
 msgstr "Πάνω ή κάτω"
@@ -3237,38 +3147,14 @@ msgstr "Ζωντανή μετάδοση σε Twitch, YouTube, Kick ή δικό �
 msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
 msgstr "Η κάμερά σας πάνω από κλιπ, καταγραφές και στιγμιότυπα. Μπορείτε να τη μετακινήσετε και μετά την καταγραφή."
 
-msgid "\"Record friends\": Discord next to the game with one click."
-msgstr "«Καταγραφή φίλων»: Discord δίπλα στο παιχνίδι με ένα κλικ."
-
-msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
-msgstr "Μία ταινία και από τις δύο οθόνες: στη γωνία, δίπλα δίπλα, το ένα πάνω από το άλλο ή 9:16."
-
-msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
-msgstr "Κλιπ με ονόματα ανάλογα με όσα έγιναν στο Counter-Strike 2, Dota 2, League of Legends, Rocket League και osu!"
-
-msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
-msgstr "Δείκτες για φόνους, θανάτους και γκολ, και κλιπ που αποθηκεύονται αυτόματα μετά τα γεγονότα που επιλέγετε."
-
 msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
 msgstr "Κόψτε μέρη από τη μέση ενός κλιπ και επαναφέρετέ τα όποτε θέλετε (S και Delete)."
-
-msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
-msgstr "Σύρετε κλιπ κατευθείαν από το MedalCraft σε συνομιλία, περιηγητή ή φάκελο."
-
-msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
-msgstr "Εξαγάγετε κλιπ με τις αλλαγές, τους δείκτες και τα άλμπουμ τους σε ένα αρχείο και εισαγάγετέ τα σε άλλον υπολογιστή."
 
 msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
 msgstr "Περικόψτε σε 16:9, 4:3 ή οποιοδήποτε σχήμα και αποθηκεύστε σε χαμηλότερη ανάλυση ή ρυθμό καρέ."
 
 msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
 msgstr "Κλιπ έως 60 λεπτά. Ό,τι δεν χωράει στη μνήμη περιμένει στο δίσκο."
-
-msgid "Up to 540 frames per second, when your graphics card is fast enough."
-msgstr "Έως 540 καρέ το δευτερόλεπτο, αν η κάρτα γραφικών αντέχει."
-
-msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
-msgstr "Ομαλή κίνηση και σωστά χρώματα σε κλιπ και στιγμιότυπα από οθόνες HDR."
 
 msgid "Sound"
 msgstr "Ήχος"
@@ -3308,3 +3194,123 @@ msgstr "Δεν εμφανίζεται πλέον τίποτα πάνω από π
 
 msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
 msgstr "Τα συντομευμένα κλιπ αποθηκεύονται πολύ πιο γρήγορα στην αρχική τους ποιότητα. Η αποθήκευση καρέ γίνεται πλέον με Shift+S."
+
+msgid "The game was closed"
+msgstr "Το παιχνίδι έκλεισε"
+
+msgid "The recording ended, because the game was closed."
+msgstr "Η καταγραφή τερματίστηκε επειδή το παιχνίδι έκλεισε."
+
+msgid "\"Record friends\": Discord next to the game with one click, and one film with both screens."
+msgstr "«Καταγραφή φίλων»: το Discord δίπλα στο παιχνίδι με ένα κλικ και ένα βίντεο με και τις δύο οθόνες."
+
+msgid "Markers and automatic clips for events in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Δείκτες και αυτόματα κλιπ για συμβάντα στα Counter-Strike 2, Dota 2, League of Legends, Rocket League και osu!"
+
+msgid "Drag clips into a chat, a browser or a folder, and move them with their edits to another computer."
+msgstr "Σύρετε κλιπ σε συνομιλία, πρόγραμμα περιήγησης ή φάκελο και μεταφέρετέ τα μαζί με τις επεξεργασίες τους σε άλλον υπολογιστή."
+
+msgid "Up to 540 frames per second, smooth motion, and the right colors from HDR screens."
+msgstr "Έως 540 καρέ ανά δευτερόλεπτο, ομαλή κίνηση και σωστά χρώματα από οθόνες HDR."
+
+msgid "Save only the sound of a clip as an MP3. On Windows, clips also open in the share window."
+msgstr "Αποθηκεύστε μόνο τον ήχο ενός κλιπ ως MP3. Στα Windows, τα κλιπ ανοίγουν επίσης στο παράθυρο κοινής χρήσης."
+
+msgid "Level meters, the same microphone sound on both sides, and a limiter for loud moments."
+msgstr "Μετρητές στάθμης, ο ίδιος ήχος μικροφώνου και στις δύο πλευρές και περιοριστής για τις δυνατές στιγμές."
+
+msgid "F2 renames a clip, B adds a marker while you watch, and the logo takes your accent color."
+msgstr "Το F2 μετονομάζει ένα κλιπ, το B προσθέτει έναν δείκτη καθώς παρακολουθείτε και το λογότυπο παίρνει το χρώμα έμφασής σας."
+
+msgid "Long recordings survive a quick restart of the game. In \"Always\" mode, those of the whole screen outlive it."
+msgstr "Οι μεγάλες καταγραφές αντέχουν μια γρήγορη επανεκκίνηση. Στη λειτουργία «Πάντα», όσες είναι όλης της οθόνης συνεχίζονται και μετά το παιχνίδι."
+
+msgid "\"Copy one film\" uses the layout from the settings. Choose Discord like any other program."
+msgstr "Η επιλογή «Αντιγραφή μίας ταινίας» χρησιμοποιεί τη διάταξη από τις ρυθμίσεις. Επιλέξτε το Discord όπως οποιοδήποτε άλλο πρόγραμμα."
+
+msgid "\"Save clip\" always saves both screens. The game or the second screen alone have their own shortcuts."
+msgstr "Η «Αποθήκευση κλιπ» αποθηκεύει πάντα και τις δύο οθόνες. Το παιχνίδι ή η δεύτερη οθόνη μόνα τους έχουν δικές τους συντομεύσεις."
+
+msgid "Diagnostics and the choice of FFmpeg are now in \"Report a problem\"."
+msgstr "Τα διαγνωστικά και η επιλογή του FFmpeg βρίσκονται πλέον στην «Αναφορά προβλήματος»."
+
+msgid "Do nothing"
+msgstr "Καμία ενέργεια"
+
+msgid "During a game"
+msgstr "Κατά τη διάρκεια παιχνιδιού"
+
+msgid "FFmpeg is missing. Choose it in Settings → Report a problem."
+msgstr "Το FFmpeg λείπει. Επιλέξτε το στις Ρυθμίσεις → Αναφορά προβλήματος."
+
+msgid "Fewer repeated buttons: on clip cards, in the recording menu and in the settings."
+msgstr "Λιγότερα επαναλαμβανόμενα κουμπιά: στις κάρτες κλιπ, στο μενού καταγραφής και στις ρυθμίσεις."
+
+msgid "Long recordings start from the recording menu. A counter in the top bar shows that one is on."
+msgstr "Οι μεγάλες καταγραφές ξεκινούν από το μενού καταγραφής. Ένας μετρητής στην επάνω γραμμή δείχνει ότι μία είναι ενεργή."
+
+msgid "MedalCraft keeps in memory only as much as your longest clip needs, so it often takes less."
+msgstr "Το MedalCraft κρατά στη μνήμη μόνο όσο χρειάζεται το μεγαλύτερο κλιπ σας, οπότε συχνά καταλαμβάνει λιγότερη."
+
+msgid "None. If MedalCraft takes an ordinary program for a game, start it and choose “This is not a game” on this page."
+msgstr "Κανένα. Αν το MedalCraft εκλάβει ένα συνηθισμένο πρόγραμμα ως παιχνίδι, ξεκινήστε το και επιλέξτε «Δεν είναι παιχνίδι» σε αυτή τη σελίδα."
+
+msgid "Start a long recording from the recording menu in the top bar or by holding {}."
+msgstr "Ξεκινήστε μια μεγάλη καταγραφή από το μενού καταγραφής στην επάνω γραμμή ή κρατώντας πατημένο το {}."
+
+msgid "Start a long recording from the recording menu in the top bar or with {}."
+msgstr "Ξεκινήστε μια μεγάλη καταγραφή από το μενού καταγραφής στην επάνω γραμμή ή με {}."
+
+msgid "Start a long recording from the recording menu in the top bar."
+msgstr "Ξεκινήστε μια μεγάλη καταγραφή από το μενού καταγραφής στην επάνω γραμμή."
+
+msgid "Suggest it once"
+msgstr "Πρόταση μία φορά"
+
+msgid "The clip length is now set only in Shortcuts, next to the keys."
+msgstr "Η διάρκεια του κλιπ ορίζεται πλέον μόνο στις «Συντομεύσεις», δίπλα στα πλήκτρα."
+
+msgid "The graphics card does not encode video here. You can turn on Settings → Recording → Advanced → Processor as a fallback."
+msgstr "Η κάρτα γραφικών δεν κωδικοποιεί βίντεο εδώ. Μπορείτε να ενεργοποιήσετε το Ρυθμίσεις → Καταγραφή → Για προχωρημένους → Επεξεργαστής ως εφεδρεία."
+
+msgid "The save sound is now in App, next to the in-game overlay."
+msgstr "Ο ήχος αποθήκευσης βρίσκεται πλέον στην «Εφαρμογή», δίπλα στην επικάλυψη παιχνιδιού."
+
+msgid "Turn it on"
+msgstr "Ενεργοποίηση"
+
+msgid "When its season comes"
+msgstr "Όταν έρθει η εποχή του"
+
+msgid "Wide screens such as 21:9 are recorded in their own shape, in full height and without black bars."
+msgstr "Οι ευρείες οθόνες, όπως 21:9, καταγράφονται με τη δική τους αναλογία διαστάσεων, σε πλήρες ύψος και χωρίς μαύρες μπάρες."
+
+msgid "Tray icon"
+msgstr "Εικονίδιο περιοχής ειδοποιήσεων"
+
+msgid "White or dark, to match the taskbar. A colored dot shows recording and problems."
+msgstr "Λευκό ή σκούρο, για να ταιριάζει με τη γραμμή εργασιών. Μια έγχρωμη κουκκίδα δείχνει την καταγραφή και τα προβλήματα."
+
+msgid "In your accent color, like the icon of the program."
+msgstr "Στο χρώμα έμφασής σας, όπως το εικονίδιο του προγράμματος."
+
+msgid "In color"
+msgstr "Έγχρωμο"
+
+msgid "One color"
+msgstr "Μονόχρωμο"
+
+msgid "The tray icon can be white or dark, to match the taskbar. Choose it in App."
+msgstr "Το εικονίδιο της περιοχής ειδοποιήσεων μπορεί να είναι λευκό ή σκούρο, για να ταιριάζει με τη γραμμή εργασιών. Επιλέξτε το στην Εφαρμογή."
+
+msgid "The icons on the taskbar, in the tray, in shortcuts and above games take your accent color."
+msgstr "Τα εικονίδια στη γραμμή εργασιών, στην περιοχή ειδοποιήσεων, στις συντομεύσεις και πάνω από τα παιχνίδια παίρνουν το χρώμα έμφασής σας."
+
+msgid "Clips open faster: the picture from the library shows at once, and opened clips are remembered."
+msgstr "Τα κλιπ ανοίγουν πιο γρήγορα: η εικόνα της βιβλιοθήκης φαίνεται αμέσως και τα ανοιγμένα κλιπ απομνημονεύονται."
+
+msgid "Playing a clip and opening the editor need less of the processor."
+msgstr "Η αναπαραγωγή ενός κλιπ και το άνοιγμα του επεξεργαστή επιβαρύνουν λιγότερο τον επεξεργαστή του υπολογιστή."
+
+msgid "MedalCraft reads the disk less often while you play, and on Linux finds games with less work."
+msgstr "Το MedalCraft διαβάζει πιο σπάνια τον δίσκο όταν παίζετε και στο Linux εντοπίζει παιχνίδια με λιγότερο φόρτο."

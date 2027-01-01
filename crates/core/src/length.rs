@@ -1,12 +1,8 @@
-//! The length of a clip as the user chooses it: the offered ones, the stops of a slider and what
-//! is written by hand. Every place that changes the length asks here whether it may be used.
+//! The length of a clip as the user chooses it. Every place that changes the length asks here whether it may be used.
 use crate::{
     config::Settings,
     memory::{self, LONGEST_CLIP, Room, SHORTEST_CLIP},
 };
-
-/// One click for each, in seconds.
-pub const OFFERED: [u32; 6] = [15, 30, 60, 120, 300, 600];
 
 /// Why a length cannot be used.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -46,48 +42,6 @@ pub fn changed(old: &Settings, seconds: u32, room: impl Into<Room>) -> Result<Se
     Ok(new)
 }
 
-/// From where on, and how far apart the stops of the slider are.
-const STEPS: [(u32, u32); 5] = [(1, 1), (10, 5), (60, 15), (300, 60), (1200, 300)];
-
-/// Round lengths, close to each other where a second matters.
-fn stops() -> impl Iterator<Item = u32> {
-    let ends = STEPS[1..].iter().map(|(from, _)| *from);
-    STEPS
-        .iter()
-        .zip(ends.chain([LONGEST_CLIP]))
-        .flat_map(|((from, step), end)| (*from..end).step_by(*step as usize))
-        .chain([LONGEST_CLIP])
-}
-
-/// The number of the last stop; the first one is 0.
-pub fn last_stop() -> u32 {
-    stops().count() as u32 - 1
-}
-
-/// The length at a stop.
-pub fn at(stop: u32) -> u32 {
-    stops().nth(stop as usize).unwrap_or(LONGEST_CLIP)
-}
-
-/// The stop closest to a length.
-pub fn stop_of(seconds: u32) -> u32 {
-    let near = |(_, s): &(usize, u32)| s.abs_diff(seconds);
-    stops()
-        .enumerate()
-        .min_by_key(near)
-        .map_or(0, |(i, _)| i as u32)
-}
-
-/// The next round length, longer or shorter.
-pub fn next(seconds: u32, longer: bool) -> u32 {
-    if longer {
-        stops().find(|s| *s > seconds).unwrap_or(LONGEST_CLIP)
-    } else {
-        let shorter = stops().take_while(|s| *s < seconds).last();
-        shorter.unwrap_or(SHORTEST_CLIP)
-    }
-}
-
 /// Minutes and seconds for two fields.
 pub fn texts(seconds: u32) -> (String, String) {
     ((seconds / 60).to_string(), (seconds % 60).to_string())
@@ -116,22 +70,6 @@ mod tests {
     use super::*;
 
     const GB: u64 = 1 << 30;
-
-    #[test]
-    fn the_slider_goes_through_round_lengths() {
-        let all: Vec<u32> = stops().collect();
-        assert!(all.is_sorted_by(|a, b| a < b), "{all:?}");
-        assert_eq!((all[0], *all.last().unwrap()), (1, 3600));
-        for seconds in OFFERED {
-            assert_eq!(at(stop_of(seconds)), seconds);
-        }
-        assert_eq!((at(last_stop()), at(9999)), (3600, 3600));
-        assert_eq!(at(stop_of(47)), 45);
-        assert_eq!((next(47, true), next(47, false)), (50, 45));
-        assert_eq!((next(60, true), next(60, false)), (75, 55));
-        assert_eq!((next(3600, true), next(1, false)), (3600, 1));
-        assert!(all.iter().all(|s| is_allowed(*s)));
-    }
 
     #[test]
     fn a_length_is_written_by_hand() {

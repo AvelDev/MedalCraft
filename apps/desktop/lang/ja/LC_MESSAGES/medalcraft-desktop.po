@@ -569,9 +569,6 @@ msgstr "ありません。MedalCraft が認識しなかったゲームを追加�
 msgid "Ignored programs"
 msgstr "無視するプログラム"
 
-msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
-msgstr "ありません。MedalCraft が普通のプログラムをゲームと判断したときは、録画メニューで「これはゲームではありません」を選んでください。"
-
 msgid "In the recording"
 msgstr "録画に含める音"
 
@@ -628,9 +625,6 @@ msgstr "ボイスチャットのプログラム"
 msgid "Their sound is the voice chat. Changes to this list work at once."
 msgstr "これらの音をボイスチャットとして扱います。この一覧の変更はすぐに反映されます。"
 
-msgid "Save sound"
-msgstr "保存時の音"
-
 msgid "Sound after a clip is saved"
 msgstr "クリップ保存後に鳴る音"
 
@@ -651,12 +645,6 @@ msgstr "長さの制限なしで録画を開始、停止します。"
 
 msgid "Marker"
 msgstr "マーカー"
-
-msgid "Keep in memory"
-msgstr "メモリに保持する長さ"
-
-msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
-msgstr "クリップを長くすると自動的に延びます。長めにすると、「クリップを保存」の横のメニューからより長いクリップを保存できます。"
 
 msgid "s"
 msgstr "秒"
@@ -1264,9 +1252,6 @@ msgstr "ファイルが壊れているか、動画が含まれていません。
 msgid "This clip is no longer on the disk."
 msgstr "このクリップはもうディスクにありません。"
 
-msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
-msgstr "FFmpeg が見つかりません。「設定 → 診断」で選択してください。"
-
 msgid "There is no access to the file or folder."
 msgstr "ファイルまたはフォルダーにアクセスできません。"
 
@@ -1323,15 +1308,6 @@ msgstr "ゲームだけをコピー"
 
 msgid "Copy only the second screen"
 msgstr "2 つ目の画面だけをコピー"
-
-msgid "Copy one film: second screen in the corner"
-msgstr "1 本の動画でコピー: 2 つ目の画面を隅に"
-
-msgid "Copy one film: side by side"
-msgstr "1 本の動画でコピー: 左右に並べる"
-
-msgid "Copy one film: one above the other"
-msgstr "1 本の動画でコピー: 上下に並べる"
 
 msgid "Picture, V switches"
 msgstr "映像、V で切り替え"
@@ -1414,21 +1390,6 @@ msgstr "新しいプログラムが見つかりません。プログラムを起
 
 msgid "Saving"
 msgstr "保存"
-
-msgid "“Save clip” saves"
-msgstr "「クリップを保存」で保存するもの"
-
-msgctxt "save"
-msgid "Both"
-msgstr "両方"
-
-msgctxt "save"
-msgid "Game"
-msgstr "ゲーム"
-
-msgctxt "save"
-msgid "Second screen"
-msgstr "2 つ目の画面"
 
 msgid "Quality of the second screen"
 msgstr "2 つ目の画面の画質"
@@ -1768,15 +1729,6 @@ msgstr "分"
 msgid "Seconds"
 msgstr "秒"
 
-msgid "Save the last {time}"
-msgstr "直前の {time}を保存"
-
-msgid "Save a clip of another length"
-msgstr "別の長さでクリップを保存"
-
-msgid "As long as the clip"
-msgstr "クリップと同じ長さ"
-
 msgid "The last {time} take about {size} of memory while recording."
 msgstr "直前の {time}は、録画中にメモリを約 {size} 使います。"
 
@@ -1892,12 +1844,6 @@ msgstr "夏"
 
 msgid "Halloween"
 msgstr "ハロウィン"
-
-msgid "Turn on by itself in its season"
-msgstr "季節になったら自動でオンにする"
-
-msgid "Suggest a decoration once a season"
-msgstr "季節ごとに一度、飾りを提案する"
 
 msgid "Moving decorations"
 msgstr "動く飾り"
@@ -2285,24 +2231,6 @@ msgstr "別のクリップを作り、このクリップはそのまま残しま
 
 msgid "What saving does"
 msgstr "保存の動作"
-
-msgid "Shorter clip"
-msgstr "クリップを短く"
-
-msgid "Longer clip"
-msgstr "クリップを長く"
-
-msgid "“Save clip” will save the last {}."
-msgstr "「クリップを保存」で直前の {}を保存します。"
-
-msgid "Holding {0} will save the last {1}."
-msgstr "{0} の長押しで直前の {1}を保存します。"
-
-msgid "{0} will save the last {1}."
-msgstr "{0} で直前の {1}を保存します。"
-
-msgid "Start a long recording with the button in the top bar or by holding {}."
-msgstr "上のバーのボタン、または {} の長押しで長時間録画を始めます。"
 
 msgid "During a game hold {}."
 msgstr "ゲーム中に {} を長押ししてください。"
@@ -2747,12 +2675,6 @@ msgstr "カメラを閉じる"
 msgid "Copy one film"
 msgstr "1つの動画をコピー"
 
-msgid "Copy one film: for a phone, 9:16"
-msgstr "1つの動画をコピー: スマホ用、9:16"
-
-msgid "Discord is not open now. Its window is recorded as soon as you open it."
-msgstr "Discordは現在開いていません。開くと、そのウィンドウが録画されます。"
-
 msgid "Drag the friends to a corner. Pull a handle to change their size."
 msgstr "友達をいずれかの角にドラッグします。ハンドルをドラッグするとサイズを変更できます。"
 
@@ -2764,9 +2686,6 @@ msgstr "例: ニックネーム。各クリップのエディターで変更で�
 
 msgid "For “Copy one film” in the menu of a clip."
 msgstr "クリップのメニューにある「1つの動画をコピー」用です。"
-
-msgid "Friends on Discord"
-msgstr "Discordの友達"
 
 msgid "In the corner"
 msgstr "角に配置"
@@ -2801,12 +2720,6 @@ msgstr "独自の画像"
 msgid "Place in the picture"
 msgstr "画像内の位置"
 
-msgid "Record friends"
-msgstr "友達を録画"
-
-msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
-msgstr "ゲームの隣にDiscordのウィンドウを録画します。PTB、Canary、Vesktopでも動作します。"
-
 msgid "Round corners"
 msgstr "角の丸み"
 
@@ -2836,9 +2749,6 @@ msgstr "カメラは録画されません: {why}。ゲームは録画されて�
 
 msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
 msgstr "クリップのファイルには、ゲームの映像のみが保存されます。それ以外は再生、コピー、共有の際に追加されるため、エディターでまだ移動や非表示にできます。"
-
-msgid "The window of Discord is recorded next to the game."
-msgstr "Discordのウィンドウがゲームの隣に録画されます。"
 
 msgid "Up or down"
 msgstr "上下"
@@ -3230,38 +3140,14 @@ msgstr "Twitch、YouTube、Kick、自分のサーバーへのライブ配信（�
 msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
 msgstr "クリップ、録画、スクリーンショットにカメラ映像を重ねます。録画後にも移動できます。"
 
-msgid "\"Record friends\": Discord next to the game with one click."
-msgstr "「友達を録画」: ワンクリックでゲームの隣にDiscordを録画。"
-
-msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
-msgstr "両方の画面を1つの動画に: 角、左右、上下、または9:16。"
-
-msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
-msgstr "Counter-Strike 2、Dota 2、League of Legends、Rocket League、osu!での出来事にちなんだ名前のクリップ。"
-
-msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
-msgstr "キル、デス、ゴールのマーカーと、選んだイベント後に自動保存されるクリップ。"
-
 msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
 msgstr "クリップの途中の部分を切り取り、いつでも元に戻せます（SとDelete）。"
-
-msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
-msgstr "MedalCraftからチャット、ブラウザー、フォルダーへ直接クリップをドラッグできます。"
-
-msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
-msgstr "編集内容、マーカー、アルバムを含めてクリップを1つのファイルに書き出し、別のコンピューターで読み込めます。"
 
 msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
 msgstr "16:9、4:3、任意の形に切り抜き、低い解像度またはフレームレートで保存できます。"
 
 msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
 msgstr "最長60分のクリップ。メモリに収まらない分はディスクに保存されます。"
-
-msgid "Up to 540 frames per second, when your graphics card is fast enough."
-msgstr "グラフィックカードが十分に速ければ、最大540fpsまで。"
-
-msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
-msgstr "滑らかな動きと、HDR画面のクリップやスクリーンショットでの正しい色。"
 
 msgid "Sound"
 msgstr "音声"
@@ -3301,3 +3187,123 @@ msgstr "保護されたゲームの上には何も表示されなくなりまし
 
 msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
 msgstr "短くしたクリップは、元の画質のままはるかに速く保存できます。フレームの保存は Shift+S に変更されました。"
+
+msgid "The game was closed"
+msgstr "ゲームが終了しました"
+
+msgid "The recording ended, because the game was closed."
+msgstr "ゲームが終了したため、録画が終了しました。"
+
+msgid "\"Record friends\": Discord next to the game with one click, and one film with both screens."
+msgstr "「フレンドを録画」：ワンクリックでゲームの横にDiscordを並べ、両画面を1本の動画にまとめます。"
+
+msgid "Markers and automatic clips for events in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "Counter-Strike 2、Dota 2、League of Legends、Rocket League、osu! のイベント用マーカーと自動クリップ"
+
+msgid "Drag clips into a chat, a browser or a folder, and move them with their edits to another computer."
+msgstr "クリップをチャットやブラウザ、フォルダーにドラッグでき、編集内容ごと別のパソコンへ移動できます。"
+
+msgid "Up to 540 frames per second, smooth motion, and the right colors from HDR screens."
+msgstr "1秒あたり最大540フレームの滑らかな動きと、HDR画面の正確な色。"
+
+msgid "Save only the sound of a clip as an MP3. On Windows, clips also open in the share window."
+msgstr "クリップの音声だけをMP3で保存できます。Windowsでは、共有ウィンドウでクリップを開くこともできます。"
+
+msgid "Level meters, the same microphone sound on both sides, and a limiter for loud moments."
+msgstr "レベルメーター、左右同じマイク音声、大きな音を抑えるリミッター。"
+
+msgid "F2 renames a clip, B adds a marker while you watch, and the logo takes your accent color."
+msgstr "F2でクリップ名を変更、視聴中にBでマーカーを追加、ロゴにはアクセントカラーが反映されます。"
+
+msgid "Long recordings survive a quick restart of the game. In \"Always\" mode, those of the whole screen outlive it."
+msgstr "長時間の録画は、ゲームを素早く再起動しても途切れません。「常に」モードでは、画面全体の録画はゲームを終了しても続きます。"
+
+msgid "\"Copy one film\" uses the layout from the settings. Choose Discord like any other program."
+msgstr "「1本のフィルムをコピー」は設定のレイアウトを使用します。他のプログラムと同じようにDiscordを選んでください。"
+
+msgid "\"Save clip\" always saves both screens. The game or the second screen alone have their own shortcuts."
+msgstr "「クリップを保存」は常に両方の画面を保存します。ゲームのみ、または2つ目の画面のみにはそれぞれ専用のショートカットがあります。"
+
+msgid "Diagnostics and the choice of FFmpeg are now in \"Report a problem\"."
+msgstr "診断とFFmpegの選択は「問題を報告」に移動しました。"
+
+msgid "Do nothing"
+msgstr "何もしない"
+
+msgid "During a game"
+msgstr "ゲーム中"
+
+msgid "FFmpeg is missing. Choose it in Settings → Report a problem."
+msgstr "FFmpegが見つかりません。「設定」→「問題を報告」で選択してください。"
+
+msgid "Fewer repeated buttons: on clip cards, in the recording menu and in the settings."
+msgstr "重複するボタンを削減：クリップカード、録画メニュー、設定。"
+
+msgid "Long recordings start from the recording menu. A counter in the top bar shows that one is on."
+msgstr "長時間録画は録画メニューから開始します。実行中は上部バーにカウンターが表示されます。"
+
+msgid "MedalCraft keeps in memory only as much as your longest clip needs, so it often takes less."
+msgstr "MedalCraftは最長のクリップに必要な分だけをメモリに保持するため、多くの場合、消費量は少なくなります。"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, start it and choose “This is not a game” on this page."
+msgstr "なし。MedalCraftが通常のプログラムをゲームと誤認した場合は、そのプログラムを起動してこのページで「これはゲームではありません」を選んでください。"
+
+msgid "Start a long recording from the recording menu in the top bar or by holding {}."
+msgstr "上部バーの録画メニューから、または{}を長押しして長時間録画を開始します。"
+
+msgid "Start a long recording from the recording menu in the top bar or with {}."
+msgstr "上部バーの録画メニューから、または{}で長時間録画を開始します。"
+
+msgid "Start a long recording from the recording menu in the top bar."
+msgstr "上部バーの録画メニューから長時間録画を開始します。"
+
+msgid "Suggest it once"
+msgstr "1回だけ提案する"
+
+msgid "The clip length is now set only in Shortcuts, next to the keys."
+msgstr "クリップの長さは「ショートカット」のキーの横でのみ設定できるようになりました。"
+
+msgid "The graphics card does not encode video here. You can turn on Settings → Recording → Advanced → Processor as a fallback."
+msgstr "ここではグラフィックカードが動画をエンコードしません。「設定」→「録画」→「詳細設定」→「プロセッサを予備として使う」をオンにできます。"
+
+msgid "The save sound is now in App, next to the in-game overlay."
+msgstr "保存音は「アプリ」のゲーム内オーバーレイの横に移動しました。"
+
+msgid "Turn it on"
+msgstr "オンにする"
+
+msgid "When its season comes"
+msgstr "その季節になったら"
+
+msgid "Wide screens such as 21:9 are recorded in their own shape, in full height and without black bars."
+msgstr "21:9などのワイド画面は、それぞれの比率のまま、高さをフルに保って黒帯なしで録画されます。"
+
+msgid "Tray icon"
+msgstr "システムトレイのアイコン"
+
+msgid "White or dark, to match the taskbar. A colored dot shows recording and problems."
+msgstr "タスクバーに合わせた白またはダークのアイコン。色付きの点で録画と問題を表示します。"
+
+msgid "In your accent color, like the icon of the program."
+msgstr "プログラムのアイコンと同じアクセントカラーにします。"
+
+msgid "In color"
+msgstr "カラー"
+
+msgid "One color"
+msgstr "単色"
+
+msgid "The tray icon can be white or dark, to match the taskbar. Choose it in App."
+msgstr "システムトレイのアイコンは、タスクバーに合わせて白またはダークにできます。「アプリ」で選べます。"
+
+msgid "The icons on the taskbar, in the tray, in shortcuts and above games take your accent color."
+msgstr "タスクバー、システムトレイ、ショートカット、ゲーム上部のアイコンにアクセントカラーが適用されます。"
+
+msgid "Clips open faster: the picture from the library shows at once, and opened clips are remembered."
+msgstr "クリップが速く開くようになりました。ライブラリの画像がすぐに表示され、開いたクリップの情報は記憶されます。"
+
+msgid "Playing a clip and opening the editor need less of the processor."
+msgstr "クリップの再生とエディターの起動で、プロセッサーの負荷が減りました。"
+
+msgid "MedalCraft reads the disk less often while you play, and on Linux finds games with less work."
+msgstr "プレイ中のディスクの読み取りが減り、Linux ではゲームの検出も軽くなりました。"

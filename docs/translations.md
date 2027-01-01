@@ -15,7 +15,7 @@ How to add a text or a language: [development.md](development.md#texts-and-langu
 - "Tap" and "Long press" of a hotkey are pressing and holding it; the words are the same as in Medal.tv.
 - "Quick settings over the game" is the panel opened with a hotkey, and "Overlay" is the short messages over the game.
 - "Overwrite" is overwriting the original in the editor; in a language without a good verb it can be "replace".
-- "Buffer" on the top bar is the length that the program keeps in memory. The settings do not use this word: they say "Keep in memory".
+- "Buffer" on the top bar is the length that the program keeps in memory. The settings do not use this word.
 - `{time}` is a finished length with abbreviations ("1 min 30 s"), so the sentence must fit every number and must not attach endings to it.
 - Text on a button must be short: there is little more space than in English.
 

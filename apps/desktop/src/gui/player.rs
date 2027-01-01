@@ -24,7 +24,7 @@ use std::{
         Arc, Condvar, Mutex, MutexGuard, PoisonError,
         atomic::{AtomicBool, AtomicU32, Ordering},
     },
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime},
 };
 
 pub type Picture = SharedPixelBuffer<Rgb8Pixel>;
@@ -123,6 +123,50 @@ struct Still {
     _worker: Arc<()>,
 }
 
+/// What was read from files before: the editor opens the clip that the player has just shown.
+/// A file with another size or date is read again.
+#[derive(Default)]
+struct Known(VecDeque<(Stamp, MediaInfo)>);
+
+type Stamp = (PathBuf, u64, SystemTime);
+
+impl Known {
+    const KEEP: usize = 64;
+
+    fn stamp(path: &Path) -> Option<Stamp> {
+        let meta = path.metadata().ok()?;
+        Some((path.to_path_buf(), meta.len(), meta.modified().ok()?))
+    }
+
+    fn find(&self, stamp: &Stamp) -> Option<MediaInfo> {
+        let (_, info) = self.0.iter().find(|(s, _)| s == stamp)?;
+        Some(info.clone())
+    }
+
+    fn keep(&mut self, stamp: Stamp, info: MediaInfo) {
+        self.0.retain(|(s, _)| s.0 != stamp.0);
+        if self.0.len() >= Self::KEEP {
+            self.0.pop_front();
+        }
+        self.0.push_back((stamp, info));
+    }
+}
+
+/// Starts FFmpeg only for a file that is not known yet.
+fn inspect(known: &Mutex<Known>, ffmpeg: &Ffmpeg, path: &Path) -> Result<MediaInfo, String> {
+    let stamp = Known::stamp(path);
+    if let Some(mut info) = stamp.as_ref().and_then(|s| lock(known).find(s)) {
+        // The first layer of the library makes this folder, and the clip stays as it was.
+        info.layers = medalcraft_core::layers::folder_of(path);
+        return Ok(info);
+    }
+    let info = edit::inspect(ffmpeg, path).map_err(|e| super::text::translate(&e.to_string()))?;
+    if let Some(stamp) = stamp {
+        lock(known).keep(stamp, info.clone());
+    }
+    Ok(info)
+}
+
 struct Source {
     path: PathBuf,
     info: Option<MediaInfo>,
@@ -147,6 +191,7 @@ pub struct Viewer {
     busy: Arc<AtomicBool>,
     /// Everything that may start a decoder holds a copy.
     workers: Arc<()>,
+    known: Arc<Mutex<Known>>,
 }
 
 /// A process that ends while it starts a decoder leaves that decoder behind for good.
@@ -182,6 +227,7 @@ impl Viewer {
             stills,
             busy: Arc::default(),
             workers: Arc::default(),
+            known: Arc::default(),
         }
     }
 
@@ -211,14 +257,13 @@ impl Viewer {
         });
         let (epoch, sink, path) = (self.epoch, Arc::clone(&self.sink), path.to_path_buf());
         let (ffmpeg, worker) = (self.ffmpeg.clone(), Arc::clone(&self.workers));
+        let known = Arc::clone(&self.known);
         std::thread::spawn(move || {
             let _worker = worker;
             let info = match ffmpeg {
                 None => Err(tr!("FFmpeg is missing. See the settings for details.").into()),
                 Some(_) if !path.is_file() => Err(tr!("The file is no longer on the disk.").into()),
-                Some(f) => {
-                    edit::inspect(&f, &path).map_err(|e| super::text::translate(&e.to_string()))
-                }
+                Some(f) => inspect(&known, &f, &path),
             };
             sink(Signal::Loaded { epoch, info });
         });
@@ -478,7 +523,7 @@ impl Viewer {
             std::thread::spawn(move || task.keep_audio(output.as_ref(), &tracks));
         }
         let fps = info.fps.clamp(1.0, MAX_FPS);
-        let filters = edit::video_filters(&self.edit, &info, size, left.start_ms);
+        let filters = edit::playing_filters(&self.edit, &info, size, left.start_ms);
         let filters = if self.edit.speed == 100 && left.cuts.is_empty() {
             format!("fps={fps:.3},{filters}")
         } else {

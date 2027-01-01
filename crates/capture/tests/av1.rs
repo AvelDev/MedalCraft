@@ -51,6 +51,7 @@ fn ffmpeg() -> Option<Ffmpeg> {
 
 fn config(backend: EncoderBackend, width: u32, height: u32, paired: bool) -> VideoConfig {
     VideoConfig {
+        canvas: None,
         target: CaptureTarget::TestPattern,
         width,
         height,

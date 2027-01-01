@@ -1,7 +1,6 @@
 import { T } from "theme.slint";
 import { Icons } from "icons.slint";
-import { App, Form } from "state.slint";
-import { Txt, IconBtn, Seg, Slide, Field, Note, Dropdown, MenuItem } from "widgets.slint";
+import { Txt, IconBtn, Field, Dropdown, MenuItem } from "widgets.slint";
 
 // A length for one thing among others: a shortcut, or whatever else saves clips.
 export component LengthDrop inherits Rectangle {
@@ -113,96 +112,6 @@ export component LengthDrop inherits Rectangle {
                     clicked => { box.take(); }
                 }
             }
-        }
-    }
-}
-
-// How much of the game one clip has. The two fields are the answer; the offered lengths, the
-// slider and its buttons only write into them. Every place with this choice is this component.
-export component LengthPicker inherits VerticalLayout {
-    // The main shortcut of a clip
-    property <string> key: Form.keys-by == "application" ? Form.hotkeys[0].keys : Form.hotkeys[0].assigned;
-    padding-top: 12px;
-    padding-bottom: 12px;
-    spacing: 12px;
-    HorizontalLayout {
-        alignment: start;
-        Seg {
-            title: @tr("Clip length");
-            model: Form.clips;
-            index <=> Form.clip;
-            picked(i) => { Form.pick-length(i); }
-        }
-    }
-    HorizontalLayout {
-        spacing: 8px;
-        VerticalLayout {
-            alignment: center;
-            IconBtn {
-                icon: Icons.minus;
-                label: @tr("Shorter clip");
-                enabled: Form.clip-stop > 0;
-                clicked => { Form.step-length(false); }
-            }
-        }
-        VerticalLayout {
-            alignment: center;
-            horizontal-stretch: 1;
-            Slide {
-                label: @tr("Clip length");
-                maximum: Form.last-stop;
-                spoken: Form.clip-text;
-                value <=> Form.clip-stop;
-                moved(v) => { Form.slide-length(v); }
-            }
-        }
-        VerticalLayout {
-            alignment: center;
-            IconBtn {
-                icon: Icons.plus;
-                label: @tr("Longer clip");
-                enabled: Form.clip-stop < Form.last-stop;
-                clicked => { Form.step-length(true); }
-            }
-        }
-        Rectangle { width: 8px; }
-        Field {
-            width: 72 * T.pt;
-            label: @tr("Clip length") + ", " + @tr("Minutes");
-            text <=> Form.clip-minutes;
-            edited => { Form.changed(); }
-            escaped => { App.release-focus(); }
-        }
-        Txt {
-            text: @tr("min");
-            color: T.tx2;
-        }
-        Field {
-            width: 72 * T.pt;
-            label: @tr("Clip length") + ", " + @tr("Seconds");
-            text <=> Form.clip-seconds;
-            edited => { Form.changed(); }
-            escaped => { App.release-focus(); }
-        }
-        Txt {
-            text: @tr("s");
-            color: T.tx2;
-        }
-    }
-    if Form.clip-error != "": Note {
-        text: Form.clip-error;
-        color: T.bad;
-    }
-    if Form.clip-error == "": VerticalLayout {
-        spacing: 3px;
-        Txt {
-            text: root.key == "" ? @tr("“Save clip” will save the last {}.", Form.clip-text) : Form.hotkeys[0].hold && Form.keys-by != "nobody" ? @tr("Holding {0} will save the last {1}.", root.key, Form.clip-text) : @tr("{0} will save the last {1}.", root.key, Form.clip-text);
-            font-weight: 600;
-            wrap: word-wrap;
-        }
-        if Form.memory-note != "": Note {
-            text: Form.memory-note;
-            color: Form.memory-warns ? T.warn : T.tx2;
         }
     }
 }

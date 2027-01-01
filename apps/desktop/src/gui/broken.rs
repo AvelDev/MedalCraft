@@ -10,6 +10,7 @@ use medalcraft_core::{
     config::{Settings, UiSettings},
 };
 use medalcraft_engine::config::{self as settings_io, Problem, Rejected};
+use medalcraft_platform::emblem::Emblem;
 use slint::{ComponentHandle, Weak};
 use std::{
     cell::RefCell,
@@ -168,7 +169,7 @@ pub fn ask(
     // The window exists once the loop runs.
     slint::Timer::single_shot(std::time::Duration::from_millis(100), move || {
         if let Some(ui) = window.upgrade() {
-            super::tray::sharpen_icon(ui.window());
+            super::tray::sharpen_icon(ui.window(), Emblem::default());
         }
     });
     let done = ui.run();

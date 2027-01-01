@@ -316,6 +316,20 @@ pub fn video_filters(
     filters_of(edit, info, crop_rect(edit, info), size, offset_ms)
 }
 
+/// The same for playing, where every picture has to be ready in time: the usual scaling costs
+/// much more and the difference cannot be seen in motion.
+pub fn playing_filters(
+    edit: &ClipEdit,
+    info: &MediaInfo,
+    size: (u32, u32),
+    offset_ms: u64,
+) -> String {
+    let scale = format!("scale={}:{},", size.0, size.1);
+    let quick = format!("scale={}:{}:flags=bilinear,", size.0, size.1);
+    // Only the first one: the others belong to the layers.
+    video_filters(edit, info, size, offset_ms).replacen(&scale, &quick, 1)
+}
+
 /// The same with another crop than that of the edit.
 fn filters_of(
     edit: &ClipEdit,
@@ -598,8 +612,9 @@ pub fn frame(
     raw_picture(ffmpeg, args, size, 3)
 }
 
-/// From this length on, reading the whole file for a few pictures takes too long.
-const SEEK_FROM_MS: u64 = 120_000;
+/// From this length on, reading the whole file for a few pictures takes too long. Keyframes are
+/// 2 s apart, so in a shorter clip neighbours would often be the same picture.
+const SEEK_FROM_MS: u64 = 30_000;
 
 /// `count` thumbnails side by side as RGB24, handed to `show` with their size. A long file
 /// comes in parts: the same picture with more and more thumbnails, until `show` returns false.
@@ -624,7 +639,9 @@ pub fn filmstrip(
     let mut found = Err(Error::format("no picture"));
     for i in 0..count {
         let at = info.duration_ms * u64::from(2 * i + 1) / u64::from(2 * count);
-        let mut args = os(["-loglevel", "error", "-nostdin", "-noaccurate_seek", "-ss"]);
+        let mut args = os(["-loglevel", "error", "-nostdin"]);
+        // One keyframe; more threads would first wait for the pictures after it.
+        args.extend(os(["-threads", "1", "-noaccurate_seek", "-ss"]));
         args.push(seconds(at).into());
         args.push("-i".into());
         args.push(path.into());

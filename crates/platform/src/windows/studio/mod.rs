@@ -38,7 +38,7 @@ use medalcraft_core::{
     config::Region,
     video::{
         CaptureTarget, Light, Picture, Pictures, PixelFormat, Screens, Studio, Treatment,
-        fit_within,
+        picture_size,
     },
 };
 use mixer::{Card, Mixer, Part, failed};
@@ -502,7 +502,7 @@ fn run(
     );
     let part = screen.seen.part((width, height));
     let look = Look {
-        size: fit_within((part.2, part.3), t.bound),
+        size: picture_size((part.2, part.3), t.bound),
         format: t.format,
         fps: t.fps,
         open: t.blend.shutter(),

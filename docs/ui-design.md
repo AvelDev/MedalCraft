@@ -35,6 +35,8 @@ A badge with a notch at the top that reads as the letter M, and a play triangle 
 - Clear space: at least 1/4 of the width of the mark on each side.
 - Smallest size: 16 px on the tile, 20 px for the symbol alone. Up to 24 px `make.py` aligns vertical edges to pixels.
 - On photos and busy backgrounds use the version on the tile. No gradients, shadows, outlines, rotation or other colors.
+- Inside the program the tile takes the accent of the skin and the sign the color of texts on it (`Logo` in `widgets.slint`, with `logo-sign.svg`). The icon of the windows, the tray, the shortcuts and the messages above a game follow it; the exe file and the packages stay violet.
+- The tray icon can also be the sign alone, white on a dark taskbar and dark on a light one. Then only the dot of the state has a color: red for recording, amber with an exclamation mark for a problem.
 
 ## Skins
 
@@ -92,7 +94,7 @@ A layer on top of the skin: a few dozen small shapes in the background, lights o
   72        272        rest
 ```
 
-**Components:** recording state with a menu (stop, game, settings), a clip button with a line that shows how full the buffer is and an arrow for saving a clip of another length, a long recording with a counter, search for clips, people and games (`Ctrl+K`), notifications, a save notification with the “Trim” and “Copy link” actions.
+**Components:** recording state with a menu (stop, game, settings), a clip button with a line that shows how full the buffer is, a list of screens to record at once, a counter of the long recording that opens the recording menu, search for clips, people and games (`Ctrl+K`), notifications, a save notification with the “Trim” and “Copy link” actions.
 
 **States:** recording, waiting for a game (clip button disabled), buffer filling up, saved. Below 1100 px the panel hides behind a button. Smallest window: 960×620.
 
@@ -230,19 +232,21 @@ Panel: Recording      │ Recording
        Audio          │ Mode                 [While a game runs|Always|Manually]
        Shortcuts      │ Resolution           [720p|1080p|1440p|4K]
        Storage        │ Frames per second    [30|60|120]
-       Appearance     │ Clip length          [30 s        ▾]
+       Appearance     │ Codec                [H.264|HEVC|AV1]
        Account        │ …
        Google Drive   │ ┌ You have unsaved changes  [Undo]   [Save]   ┐
-       Diagnostics    │ └─────────────────────────────────────────────┘
+       Report         │ └─────────────────────────────────────────────┘
 ```
 
 **Components:** segmented switch, list, slider with a value, toggle, a shortcut field that listens for keys, microphone test, choosing the overlay position on a screen preview, save bar.
 
-**States:** changes unsaved, saved, listening for a shortcut, shortcut conflict, no shortcut, damaged configuration file. Under the clip length you see how much memory the last moments will take; yellow text warns that it is a lot for this computer. A wrong length is explained at once under the fields and cannot be saved.
+**States:** changes unsaved, saved, listening for a shortcut, shortcut conflict, no shortcut, damaged configuration file. Under the shortcuts you see how much memory the last moments will take; yellow text warns that it is a lot for this computer. A length that does not fit is explained there at once and cannot be saved.
 
 **Shortcuts:** a card with a row for each action: the key field, the length (clips only), “Tap” or “Long press” and a menu for clearing or removing. “Add a shortcut” adds another row for the same action.
 
-Google Drive and Diagnostics were not in the brief. They stayed because the app has these features today.
+Google Drive and Diagnostics were not in the brief. They stayed because the app has these features today; Diagnostics is a part of “Report a problem”.
+
+**One place for each choice.** A setting has one control in the settings window. Only the quick settings over the game repeat some of them, because they are for changes without leaving the game.
 
 ## State in the app
 
@@ -252,13 +256,13 @@ Google Drive and Diagnostics were not in the brief. They stayed because the app 
 | Trash, albums, favorites, drafts, import | Works |
 | Player | Works: frames from FFmpeg in `slint::Image`, sound through cpal |
 | Editor | Works: trimming, crop, texts, filters, volume, saving a new clip |
-| Markers | Works: a button next to the long recording counter and a shortcut, flags on the timeline of the player and the editor, “Clip from the marker”, “Around the marker” |
+| Markers | Works: a button next to the counter of the long recording and a shortcut, flags on the timeline of the player and the editor, “Clip from the marker”, “Around the marker” |
 | Game events | Works: Settings → Games, one card with a switch for each game and buttons for clips saved by themselves. What the game marked has smaller flags: a dot for a kill, a goal or a save, a ring for a death, a line for the end of a round or a match |
 | Speed | Works: editor → Trim, 0.25× to 2× for the whole clip; the timeline shows the time of the original, and the text next to it the length after the change |
 | Frame from a clip | Works: the camera icon in the player and the editor, the S key; the PNG file goes to “Screenshots” |
 | GIF | Works: the “GIF” button in the player and the editor, the G key; 3, 5 or 10 s from the playhead, a limit of 10, 20, 25, 50 MB or your own, the file goes to the clipboard |
 | Second screen | Works: Settings → Second screen (monitor tiles with a preview, a list of open programs, drawing a part on the screen, a choice for each game). The card says “Two screens”, and the player and the editor have a switch at the top (the V key). The main button copies both files on a card, and the visible one in the player and the editor; the rest is in the menu |
-| Friends in the film | Works: Settings → Second screen → “Record friends” picks the Discord window. “One film with both screens” has the layouts in the corner, side by side, one above the other and 9:16; in the corner the friends are dragged and resized on a small stage. “Copy one film” in the menu uses it |
+| Friends in the film | Works: the Discord window is chosen in Settings → Second screen like any other program. “One film with both screens” has the layouts in the corner, side by side, one above the other and 9:16; in the corner the friends are dragged and resized on a small stage. “Copy one film” in the menu uses the chosen layout |
 | Over the clips | Works: Settings → Recording → “Over the clips”: camera, own picture, text; dragging, handles, arrow keys and six ready places on a small stage. In the editor, under “Text”, each layer of a clip can be hidden, moved and resized |
 | Size limit | Works: no limit, 10, 20, 25, 50 MB or your own number from 1 to 4000. “Copy” asks at once (the arrow keys change, Enter confirms the last choice) and can remember the answer; “Copy with a limit” in the card menu, next to a clip and in the editor always asks and changes the size only this time. Clip too long: an explanation and “Trim the clip”. The same choice is in the “New clip” and “Copy as a GIF” windows (a GIF always has a limit) |
 | Making new clips smaller | Works: Settings → Storage, off by default. The card and the list show “Waiting to shrink” or “Shrinking 45%”, and the cross next to it keeps the full size; in the player a button does it |
@@ -266,15 +270,15 @@ Google Drive and Diagnostics were not in the brief. They stayed because the app 
 | Appearance | Works: Settings → Appearance, saved skins, event themes and a suggestion once a season |
 | What's new | Works: an item on the side bar above Settings, with a dot after an update |
 | Tray | Works: an icon with the state (recording, waiting, error) and a menu. Closing the window hides it there or quits the program. Starting with the system goes straight to the tray |
-| Save sound | Works: a sound after saving and another after an error, with a volume; a notification when the window is hidden |
-| Long recording | Works: a button with a counter on the top bar, its own shortcut, the “Long recordings” filter |
-| Screen recording | Works: the arrow next to the long recording button and a submenu in the tray. “Record the screen” (separately for each monitor), “Record a part of the screen” and the last part once more; the recording starts at once, also without a game, and the same button or shortcut ends it. A permanent source: Settings → Recording → Picture source |
+| Save sound | Works: Settings → App; a sound after saving and another after an error, with a volume; a notification when the window is hidden |
+| Long recording | Works: the recording menu, a counter on the top bar that opens it, its own shortcut, the “Long recordings” filter |
+| Screen recording | Works: the monitor button on the top bar and a submenu in the tray. “Record the screen” (separately for each monitor), “Record a part of the screen” and the last part once more; the recording starts at once, also without a game, and the recording menu or the shortcut ends it. A permanent source: Settings → Recording → Picture source |
 | Screenshots | Works: a shortcut, the recording and tray menus, the “Screenshots” view, a preview, “Copy picture” |
 | Account | Settings → Community: sign-in, invitation, nickname, picture, export and deletion |
 | Friends | Works with a community server: invitations by nickname, a list, blocking, status and the name of the game (off by default). No messages, activity or last clip |
 | Report a problem | Works: Settings → Report a problem, a button in an error message and one suggestion after a crash. Description, list of files, preview of the whole content, “Save ZIP…” with a choice of place, “Show in folder”, “Copy” |
 | Saving in the editor | Works: one button with a choice of “Save as a new clip” or “Overwrite the original”, which is remembered. A question before overwriting (can be turned off), the old version in the trash |
-| Clip length | Works: Settings → Recording: ready lengths, a slider with − and +, minutes and seconds; “Keep in memory” in Advanced |
+| Clip length | Works: Settings → Shortcuts, next to the keys: ready lengths or your own. The memory follows the longest of them |
 | Home, profile | A preview with sample data; needs a separate server |
 | Game icons | Works: the icon and name of the game in the filter, on cards and the list, next to a clip, in the recording bar, in Settings → Games, Second screen and Storage and next to the game sound. Without an icon there is a tile with a letter; a clip without a game has a monitor symbol |
 | Disk limit and clean-up | Works: Settings → Storage, by default without a limit and without deleting |
@@ -287,7 +291,7 @@ Google Drive and Diagnostics were not in the brief. They stayed because the app 
 | Overlay | Works on Windows: Settings → App; a card with the logo or a thumbnail, the name of the game and the shortcut, for 3 s (game detection 6 s), outside the recording |
 | Audio tracks | Works: Settings → Audio → Voice chat (“Separate”, “With the game”, “Off”) and “Voice chat programs”; bars and the “Audio” tool in the editor. “Copy file” and uploading give one track with what you hear in the editor; “Save as a new clip” asks about the tracks |
 | Sound of programs | Works on Windows 11 and an up-to-date Windows 10: a short list with icons (game, voice chat, browser #1, music, microphone, other) and “Show every program” in the editor and the player. The bar of a group sets all its programs at once. A clip with a link changes only in the editor. Settings → Audio: separate, together, off |
-| Game list | Works: Settings → Games, changes at once; “This is not a game” in the recording menu; the reason for the detection next to each game |
+| Game list | Works: Settings → Games, changes at once; “This is not a game” next to the running one; the reason for the detection next to each game |
 | “Is this a game?” question | Works: a card in the window, a short note on the overlay or a notification, a list in Settings → Games |
 | First run | Works: folder, shortcut, microphone, encoder and a test clip; every step can be skipped |
-| FFmpeg missing | Works: a full screen with “Choose a file”, “Check again” and “Without recording for now”; your own file also in Diagnostics |
+| FFmpeg missing | Works: a full screen with “Choose a file”, “Check again” and “Without recording for now”; your own file also in Settings → Report a problem |

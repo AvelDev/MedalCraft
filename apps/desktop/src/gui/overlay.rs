@@ -7,7 +7,10 @@ use medalcraft_core::{
     live::LiveEnd,
 };
 use medalcraft_engine::{EngineEvent, EngineStatus, Shows, StopReason};
-use medalcraft_platform::overlay::{Message, Overlay, SUPPORTED, Tone};
+use medalcraft_platform::{
+    emblem::Emblem,
+    overlay::{Message, Overlay, SUPPORTED, Tone},
+};
 use std::time::Duration;
 
 const SHOWN: Duration = Duration::from_secs(3);
@@ -31,6 +34,7 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
         key: None,
         tone,
         place: now.settings.ui.overlay_place,
+        logo: Emblem::default(),
         picture: None,
         shown: SHOWN,
     };
@@ -155,10 +159,15 @@ fn message(event: &EngineEvent, now: &Situation) -> Option<Message> {
             }
             m
         }
-        E::RecordingStopped(StopReason::User | StopReason::GameEnded) => say(
+        E::RecordingStopped(StopReason::User) => say(
             Tone::Good,
             tr!("Long recording finished"),
             tr!("It will be in the Library"),
+        ),
+        E::RecordingStopped(StopReason::GameEnded) => say(
+            Tone::Good,
+            tr!("Long recording finished"),
+            tr!("The game was closed"),
         ),
         E::RecordingStopped(_) => bad(tr!("Long recording interrupted")),
         E::MarkAdded { seconds } => say(Tone::Good, tr!("Marker added"), &text::minutes(*seconds)),
@@ -279,9 +288,10 @@ impl Gui {
             status: &self.status,
             new_game,
         };
-        let Some(message) = message(event, &now) else {
+        let Some(mut message) = message(event, &now) else {
             return false;
         };
+        message.logo = self.logo.emblem();
         // The quick settings have a place for it, and a card would lie on them.
         if self.tell_in_panel(&message.title, message.tone == Tone::Bad) {
             return true;
@@ -417,6 +427,11 @@ mod tests {
         assert_ne!(
             message(&EngineEvent::SaveBusy, &now).unwrap().tone,
             Tone::Good
+        );
+        let closed = EngineEvent::RecordingStopped(StopReason::GameEnded);
+        assert_eq!(
+            message(&closed, &now).unwrap().detail,
+            "The game was closed"
         );
         let lost = EngineEvent::RecordingStopped(StopReason::LowSpace);
         assert_eq!(message(&lost, &now).unwrap().tone, Tone::Bad);

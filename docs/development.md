@@ -30,7 +30,7 @@ MEDALCRAFT_FFMPEG=~/ffmpeg/ffmpeg cargo run -p medalcraft-desktop --features gui
 The experimental `ffmpeg` flag also needs the packages `libavcodec-dev libavformat-dev libavutil-dev libswresample-dev`.
 
 In an X11 session a game window is recorded completely only with a compositing manager (GNOME, KDE and Cinnamon always have one).
-Without it (for example plain Openbox) the covered part of the window is black. Resizing the window resumes the source, and the buffer stays.
+Without it (for example plain Openbox) the covered part of the window is black. Resizing the window resumes the source. A picture of another size starts the buffer again; a long recording keeps its size until its end.
 
 In a Wayland session you choose the source in a system window (the ScreenCast portal). The application asks for a window or a monitor, depending on
 the "Picture source" setting, and keeps the consent token in Secret Service, separately for every settings file. Without Secret Service
@@ -243,8 +243,9 @@ Check the metadata with `desktop-file-validate` and `appstreamcli validate --no-
 
 ## Icon and licenses
 
-The Windows icon, the tray icons (`apps/desktop/ui/tray/`) and the other forms of the mark are made from the logo:
+The Windows icon and the other forms of the mark are made from the logo:
 `python assets/icon/make.py apps/desktop/ui/logo.svg` (needs Pillow). `apps/desktop/build.rs` puts the icon into the exe file together with the name and version from `Cargo.toml`.
+Icons in the colors of the skin, also those of the tray, are drawn by the program from the same file (`crates/platform/src/emblem.rs`).
 The interface icons are Lucide (ISC); the fonts Inter, Atkinson Hyperlegible Next, Nunito and JetBrains Mono have the OFL 1.1 license. The license texts are in `assets/fonts` and go to the packages.
 
 ## Release

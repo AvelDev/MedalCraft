@@ -1,4 +1,4 @@
-"""Makes every other form of the logo from logo.svg, also tray/ next to it. Usage: make.py <logo.svg> [folder]
+"""Makes every other form of the logo from logo.svg. Usage: make.py <logo.svg> [folder]
 Needs Pillow. Every size is drawn on its own, so none is a blurred copy of another."""
 import io
 import os
@@ -73,30 +73,6 @@ def draw(svg, size, square=False):
     return image.convert("RGBa").resize((size, size), Image.BOX).convert("RGBA")
 
 
-def draw_tray(svg, state):
-    """The 32-pixel icon of the notification area: the badge without the triangle, which the mark of the state
-    would cut in half."""
-    size, whole = 32, 32 * FINE
-    base = draw(re.sub(r"(Z)M[^Z]*Z", r"\1", svg), size).resize((whole, whole), Image.NEAREST)
-    pen = ImageDraw.Draw(base)
-
-    def disc(radius, color):
-        pen.ellipse([(22.75 + r) * FINE for r in (-radius, -radius, radius, radius)], color)
-
-    if state == "error":
-        shape = [(x * FINE, y * FINE) for x, y in ((22, 11.5), (31, 31), (13, 31))]
-        pen.line(shape + shape[:2], DARK, 4 * FINE, "curve")
-        pen.polygon(shape, "#FBBF24")
-        pen.rounded_rectangle([v * FINE for v in (21, 18, 23, 25)], FINE, DARK)
-        pen.ellipse([v * FINE for v in (20.8, 26.6, 23.2, 29)], DARK)
-    else:
-        disc(10.5, DARK)
-        disc(9, "#EF4444" if state == "rec" else "#D4D4DC")
-        if state == "idle":
-            disc(5, "#3F3F46")
-    return base.convert("RGBa").resize((size, size), Image.BOX).convert("RGBA")
-
-
 def write_ico(svg, target, sizes):
     files = []
     for size in sizes:
@@ -128,9 +104,6 @@ def main(logo, folder=os.path.dirname(os.path.abspath(__file__))):
     bare = re.sub(r"<rect [^>]*/>", "", svg)
     for name, color in (("violet", attributes(svg, "rect")["fill"]), ("white", "#fff"), ("dark", DARK)):
         write(f"symbol-{name}.svg", bare.replace('fill="#fff"', f'fill="{color}"'))
-
-    for state in ("idle", "rec", "error"):
-        draw_tray(svg, state).save(os.path.join(os.path.dirname(logo), "tray", f"{state}.png"), optimize=True)
 
     write("web/icon.svg", svg)
     write_ico(svg, os.path.join(web, "favicon.ico"), (16, 32, 48))

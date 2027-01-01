@@ -10,13 +10,12 @@ use super::{
 };
 use medalcraft_capture::edit::compose::sketch;
 use medalcraft_core::{
-    config::{DISCORD, SecondSource, Settings, TargetMode, plain_name},
+    config::{Settings, TargetMode},
     edit::{ClipEdit, FilmSettings, Inset, Layout, TextOverlay, TextStyle},
     layers::{Corner, Layer, LayerSettings, Place, Shown, WHOLE},
-    video::{Camera, Picture, Screens},
+    video::{Camera, Picture},
 };
 use medalcraft_engine::{CameraStatus, EngineStatus};
-use medalcraft_platform::{detection::running_programs, screens::SystemScreens};
 use slint::{Color, ComponentHandle, Image, Model, SharedString};
 use std::{
     cell::{Cell, RefCell},
@@ -203,24 +202,6 @@ pub fn missing(s: &LayerSettings) -> Option<&'static str> {
 /// Tests and trials never see the user.
 fn is_trial(s: &Settings) -> bool {
     s.capture.target == TargetMode::TestPattern
-}
-
-pub fn is_discord(program: &str) -> bool {
-    let name = plain_name(program);
-    DISCORD.iter().any(|d| plain_name(d) == name)
-}
-
-/// The Discord that is open now; one of its versions is enough for most people.
-fn find_discord() -> (String, bool) {
-    let open = DISCORD
-        .iter()
-        .find(|d| SystemScreens.window_of(d).is_some());
-    if let Some(program) = open {
-        return ((*program).into(), true);
-    }
-    let running = running_programs();
-    let hidden = running.into_iter().find(|p| is_discord(p));
-    (hidden.unwrap_or_else(|| DISCORD[0].into()), false)
 }
 
 /// Draws what is chosen for new clips.
@@ -731,27 +712,6 @@ impl Gui {
         self.change_place(id, |p, own| put(p, index, STAGE, own));
     }
 
-    /// One press for the most usual second picture.
-    fn pick_friends(&self) {
-        std::thread::spawn(|| {
-            let (program, open) = find_discord();
-            post(move |g| {
-                g.record_program(&program);
-                if !open {
-                    let text = tr!(
-                        "Discord is not open now. Its window is recorded as soon as you open it."
-                    );
-                    g.toast("info", text, None);
-                }
-            });
-        });
-    }
-
-    pub(super) fn show_friends(&self, source: SecondSource, program: &str) {
-        let chosen = source == SecondSource::Window && is_discord(program);
-        self.ui.global::<Layers>().set_friends(chosen);
-    }
-
     // ---- the layers of one clip in the editor ------------------------------------------
 
     fn shape_of(&self, layer: &Layer, folder: Option<&Path>) -> f64 {
@@ -882,7 +842,6 @@ pub fn connect(ui: &MainWindow) {
             g.change_layers(|d| d.film.layout = layout.copied().unwrap_or_default());
         });
     });
-    l.on_pick_friends(|| with(|g| g.pick_friends()));
 }
 
 #[cfg(test)]
@@ -1084,13 +1043,5 @@ pub mod tests {
         assert_eq!(missing(&s), None);
         s.picture.enabled = true;
         assert!(missing(&s).unwrap().contains("picture"));
-    }
-
-    #[test]
-    fn every_discord_is_known() {
-        for name in ["Discord.exe", "discordcanary.exe", "DiscordPTB", "vesktop"] {
-            assert!(is_discord(name), "{name}");
-        }
-        assert!(!is_discord("chrome.exe") && !is_discord(""));
     }
 }

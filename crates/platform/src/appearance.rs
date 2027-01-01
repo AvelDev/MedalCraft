@@ -5,6 +5,12 @@ pub fn is_light() -> Option<bool> {
     native::is_light()
 }
 
+/// The taskbar, or the panel with the icons of programs, is light. It can differ from the
+/// windows. Ask outside the event loop: a desktop on Linux may answer late.
+pub fn is_panel_light() -> Option<bool> {
+    native::is_panel_light()
+}
+
 /// The system wants windows to move and fade. Where it does not say, it does.
 pub fn animates() -> bool {
     native::animates()
@@ -27,6 +33,17 @@ use crate::windows::appearance as native;
 mod native {
     pub fn is_light() -> Option<bool> {
         None
+    }
+
+    pub fn is_panel_light() -> Option<bool> {
+        #[cfg(all(target_os = "linux", feature = "linux-native"))]
+        {
+            crate::linux::tray::is_panel_light()
+        }
+        #[cfg(not(all(target_os = "linux", feature = "linux-native")))]
+        {
+            None
+        }
     }
 
     pub fn animates() -> bool {

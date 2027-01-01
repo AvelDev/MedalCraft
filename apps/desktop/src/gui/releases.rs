@@ -26,7 +26,101 @@ const fn at(section: &'static str, text: &'static str) -> Change {
 
 pub const RELEASES: &[Release] = &[
     Release {
-        out: None,
+        out: Some(("0.1.0-alpha.11", (2027, 1, 1))),
+        added: &[],
+        changed: &[
+            at(
+                "",
+                text_id!(
+                    "Clips open faster: the picture from the library shows at once, and opened clips are remembered."
+                ),
+            ),
+            at(
+                "",
+                text_id!("Playing a clip and opening the editor need less of the processor."),
+            ),
+            at(
+                "",
+                text_id!(
+                    "MedalCraft reads the disk less often while you play, and on Linux finds games with less work."
+                ),
+            ),
+        ],
+        fixed: &[],
+        thanks: &[],
+    },
+    Release {
+        out: Some(("0.1.0-alpha.10", (2026, 12, 29))),
+        added: &[at(
+            "app",
+            text_id!("The tray icon can be white or dark, to match the taskbar. Choose it in App."),
+        )],
+        changed: &[at(
+            "look",
+            text_id!(
+                "The icons on the taskbar, in the tray, in shortcuts and above games take your accent color."
+            ),
+        )],
+        fixed: &[],
+        thanks: &[],
+    },
+    Release {
+        out: Some(("0.1.0-alpha.9", (2026, 12, 29))),
+        added: &[],
+        changed: &[
+            at(
+                "keys",
+                text_id!("The clip length is now set only in Shortcuts, next to the keys."),
+            ),
+            at(
+                "keys",
+                text_id!(
+                    "MedalCraft keeps in memory only as much as your longest clip needs, so it often takes less."
+                ),
+            ),
+            at(
+                "",
+                text_id!(
+                    "Long recordings start from the recording menu. A counter in the top bar shows that one is on."
+                ),
+            ),
+            at(
+                "second",
+                text_id!(
+                    "\"Save clip\" always saves both screens. The game or the second screen alone have their own shortcuts."
+                ),
+            ),
+            at(
+                "second",
+                text_id!(
+                    "\"Copy one film\" uses the layout from the settings. Choose Discord like any other program."
+                ),
+            ),
+            at(
+                "app",
+                text_id!("The save sound is now in App, next to the in-game overlay."),
+            ),
+            at(
+                "help",
+                text_id!("Diagnostics and the choice of FFmpeg are now in \"Report a problem\"."),
+            ),
+            at(
+                "",
+                text_id!(
+                    "Fewer repeated buttons: on clip cards, in the recording menu and in the settings."
+                ),
+            ),
+        ],
+        fixed: &[at(
+            "record",
+            text_id!(
+                "Wide screens such as 21:9 are recorded in their own shape, in full height and without black bars."
+            ),
+        )],
+        thanks: &[],
+    },
+    Release {
+        out: Some(("0.1.0-alpha.8", (2026, 12, 29))),
         added: &[
             at(
                 "",
@@ -42,24 +136,14 @@ pub const RELEASES: &[Release] = &[
             ),
             at(
                 "second",
-                text_id!("\"Record friends\": Discord next to the game with one click."),
-            ),
-            at(
-                "second",
                 text_id!(
-                    "One film with both screens: in the corner, side by side, one above the other or 9:16."
+                    "\"Record friends\": Discord next to the game with one click, and one film with both screens."
                 ),
             ),
             at(
                 "games",
                 text_id!(
-                    "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
-                ),
-            ),
-            at(
-                "games",
-                text_id!(
-                    "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
+                    "Markers and automatic clips for events in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
                 ),
             ),
             at(
@@ -70,12 +154,8 @@ pub const RELEASES: &[Release] = &[
             ),
             at(
                 "",
-                text_id!("Drag clips straight from MedalCraft into a chat, a browser or a folder."),
-            ),
-            at(
-                "",
                 text_id!(
-                    "Export clips with their edits, markers and albums to one file, and import them on another computer."
+                    "Drag clips into a chat, a browser or a folder, and move them with their edits to another computer."
                 ),
             ),
             at(
@@ -85,17 +165,25 @@ pub const RELEASES: &[Release] = &[
                 ),
             ),
             at(
-                "record",
+                "keys",
                 text_id!("Clips up to 60 minutes. What does not fit in memory waits on the disk."),
             ),
             at(
                 "record",
-                text_id!("Up to 540 frames per second, when your graphics card is fast enough."),
+                text_id!(
+                    "Up to 540 frames per second, smooth motion, and the right colors from HDR screens."
+                ),
             ),
             at(
-                "record",
+                "",
                 text_id!(
-                    "Smooth motion, and the right colors in clips and screenshots of HDR screens."
+                    "Save only the sound of a clip as an MP3. On Windows, clips also open in the share window."
+                ),
+            ),
+            at(
+                "audio",
+                text_id!(
+                    "Level meters, the same microphone sound on both sides, and a limiter for loud moments."
                 ),
             ),
         ],
@@ -112,8 +200,19 @@ pub const RELEASES: &[Release] = &[
                     "Nothing appears above protected games any more. You can change this in the settings."
                 ),
             ),
+            at(
+                "",
+                text_id!(
+                    "F2 renames a clip, B adds a marker while you watch, and the logo takes your accent color."
+                ),
+            ),
         ],
-        fixed: &[],
+        fixed: &[at(
+            "",
+            text_id!(
+                "Long recordings survive a quick restart of the game. In \"Always\" mode, those of the whole screen outlive it."
+            ),
+        )],
         thanks: &[],
     },
     Release {
@@ -179,7 +278,7 @@ pub const RELEASES: &[Release] = &[
                 ),
             ),
             at(
-                "record",
+                "keys",
                 text_id!(
                     "The clip length can also be set in Recording: with one click, a slider or by hand."
                 ),

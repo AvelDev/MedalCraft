@@ -8,6 +8,7 @@ use medalcraft_core::{
     Error, Result,
     clock::SessionClock,
     config::SaveScreens,
+    detection::ProcessInfo,
     events::MarkKind,
     label,
     library::{ClipKind, ClipLibrary, ClipMetadata, Pair, SCREEN, split_kinds},
@@ -28,6 +29,9 @@ use tokio::sync::mpsc;
 pub(crate) const QUEUE: usize = 4096;
 /// A recording ends when the picture has been gone for this long.
 const PATIENCE: Duration = Duration::from_secs(if cfg!(test) { 3 } else { 60 });
+/// A game that comes back so soon was only missed in the list of programs, or it changed its
+/// process: its recording goes on.
+const RETURN: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 6 });
 /// Free space below which a recording ends: the system and other programs need some too.
 pub const RESERVE: u64 = 1 << 30;
 /// More than a day of a busy game.
@@ -137,6 +141,8 @@ pub(crate) struct Recording {
     noted_films: usize,
     /// The recording ends with this game.
     game: Option<medalcraft_core::media::ProcessIdentity>,
+    /// Name of the game that ended and since when; see `RETURN`.
+    left: Option<(String, Instant)>,
     /// Capturing was off before; holds the manual switch to bring back.
     pub(crate) borrowed: Option<Option<bool>>,
     lost: Option<Instant>,
@@ -151,6 +157,11 @@ pub(crate) struct Recording {
 impl Recording {
     /// Never waits, because the same task also feeds the replay buffer.
     pub(crate) fn push(&mut self, packet: &EncodedPacket) {
+        if self.left.is_some() {
+            // Without the game it could be the desktop.
+            self.skipping = true;
+            return;
+        }
         note(packet, &mut self.video_end, &mut self.sound);
         let key = packet.codec.is_video() && packet.keyframe;
         if self.skipping && !key {
@@ -273,6 +284,7 @@ impl Engine {
             moments: Arc::clone(&game.moments),
             noted_films: 0,
             game: None,
+            left: None,
             borrowed: None,
             lost: None,
             skipping: false,
@@ -347,6 +359,7 @@ impl Engine {
             moments: Arc::default(),
             noted_films: 0,
             game: game.map(|g| g.identity),
+            left: None,
             borrowed,
             lost: None,
             skipping: false,
@@ -527,7 +540,7 @@ impl Engine {
         }
     }
 
-    pub(crate) fn recording_follows(&mut self, game: &medalcraft_core::detection::ProcessInfo) {
+    pub(crate) fn recording_follows(&mut self, game: &ProcessInfo) {
         let by_hand = self.settings.detection.trigger == medalcraft_core::config::Trigger::Manual;
         let alone = self.only_screen.is_some();
         if let Some(r) = &mut self.recording {
@@ -552,9 +565,49 @@ impl Engine {
         &self,
         game: &medalcraft_core::media::ProcessIdentity,
     ) -> bool {
+        use medalcraft_core::config::{TargetMode, Trigger};
+        // The whole screen is recorded all the time, with a game or without one.
+        if self.settings.detection.trigger == Trigger::Always
+            && self.settings.capture.target != TargetMode::GameWindow
+        {
+            return false;
+        }
         self.recording
             .as_ref()
             .is_some_and(|r| r.game.as_ref() == Some(game))
+    }
+
+    /// The game of the recording is not among the running programs any more.
+    pub(crate) async fn recorded_game_left(&mut self, game: Option<&ProcessInfo>) {
+        let returns = game.filter(|g| {
+            // Another game would get into the recording.
+            self.games.is_empty() && !self.settings.detection.ignores(&g.file)
+        });
+        match (returns, &mut self.recording) {
+            (Some(game), Some(r)) => {
+                tracing::info!("the game of the recording is gone; waiting for it");
+                r.left = Some((game.name.clone(), Instant::now()));
+            }
+            _ => self.end_recording(StopReason::GameEnded).await,
+        }
+    }
+
+    /// Before a game that has just started is recorded.
+    pub(crate) async fn recorded_game_returns(&mut self, game: &ProcessInfo) {
+        let Some(r) = &mut self.recording else { return };
+        match r.left.take() {
+            Some((name, since)) if name == game.name => {
+                let ms = since.elapsed().as_millis() as u64;
+                tracing::info!(ms, "the game of the recording is back");
+                r.game = Some(game.identity.clone());
+            }
+            Some(_) => self.end_recording(StopReason::GameEnded).await,
+            None => {}
+        }
+    }
+
+    pub(crate) fn waits_for_its_game(&self) -> bool {
+        self.recording.as_ref().is_some_and(|r| r.left.is_some())
     }
 
     fn show_recording(&mut self) {
@@ -632,6 +685,10 @@ impl Engine {
     pub(crate) async fn watch_recording(&mut self) {
         let captured = self.session.is_some();
         let Some(r) = &mut self.recording else { return };
+        if r.left.as_ref().is_some_and(|l| l.1.elapsed() > RETURN) {
+            self.end_recording(StopReason::GameEnded).await;
+            return;
+        }
         r.ticks += 1;
         // The first file is there only after the first pictures.
         let (begun, films) = {

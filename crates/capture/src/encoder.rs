@@ -86,6 +86,7 @@ fn test_args(backend: EncoderBackend, codec: Codec, name: &str) -> Result<Vec<St
     if codec == Codec::Av1 {
         return encoder_args(
             &VideoConfig {
+                canvas: None,
                 target: CaptureTarget::TestPattern,
                 width: 1280,
                 height: 720,
@@ -288,6 +289,7 @@ pub fn speed(
     const LONGEST: Duration = Duration::from_secs(3);
     let (width, height) = size;
     let config = VideoConfig {
+        canvas: None,
         target: CaptureTarget::TestPattern,
         width,
         height,

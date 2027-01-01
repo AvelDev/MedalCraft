@@ -569,9 +569,6 @@ msgstr "ไม่มี เพิ่มเกมที่ MedalCraft ไม่�
 msgid "Ignored programs"
 msgstr "โปรแกรมที่ละเว้น"
 
-msgid "None. If MedalCraft takes an ordinary program for a game, choose “This is not a game” in the recording menu."
-msgstr "ไม่มี หาก MedalCraft เข้าใจผิดว่าโปรแกรมทั่วไปเป็นเกม ให้เลือก “นี่ไม่ใช่เกม” ในเมนูการบันทึก"
-
 msgid "In the recording"
 msgstr "ในวิดีโอที่บันทึก"
 
@@ -628,9 +625,6 @@ msgstr "โปรแกรมแชทด้วยเสียง"
 msgid "Their sound is the voice chat. Changes to this list work at once."
 msgstr "เสียงของโปรแกรมเหล่านี้คือแชทด้วยเสียง การเปลี่ยนแปลงในรายการนี้มีผลทันที"
 
-msgid "Save sound"
-msgstr "เสียงเมื่อบันทึก"
-
 msgid "Sound after a clip is saved"
 msgstr "เสียงหลังบันทึกคลิป"
 
@@ -651,12 +645,6 @@ msgstr "เริ่มและหยุดการบันทึกแบบ
 
 msgid "Marker"
 msgstr "เครื่องหมาย"
-
-msgid "Keep in memory"
-msgstr "เก็บไว้ในหน่วยความจำ"
-
-msgid "A longer clip extends it by itself. Choose more to be able to save longer clips from the menu next to “Save clip”."
-msgstr "คลิปที่ยาวกว่าจะขยายค่านี้ให้เอง เลือกให้มากขึ้นเพื่อบันทึกคลิปที่ยาวขึ้นจากเมนูข้าง “บันทึกคลิป”"
 
 msgid "s"
 msgstr "วิ"
@@ -1264,9 +1252,6 @@ msgstr "ไฟล์เสียหายหรือไม่มีวิดี
 msgid "This clip is no longer on the disk."
 msgstr "คลิปนี้ไม่อยู่ในดิสก์แล้ว"
 
-msgid "FFmpeg is missing. Choose it in Settings → Diagnostics."
-msgstr "ไม่พบ FFmpeg เลือกได้ที่ ตั้งค่า → การวินิจฉัย"
-
 msgid "There is no access to the file or folder."
 msgstr "ไม่มีสิทธิ์เข้าถึงไฟล์หรือโฟลเดอร์"
 
@@ -1323,15 +1308,6 @@ msgstr "คัดลอกเฉพาะเกม"
 
 msgid "Copy only the second screen"
 msgstr "คัดลอกเฉพาะจอที่สอง"
-
-msgid "Copy one film: second screen in the corner"
-msgstr "คัดลอกเป็นวิดีโอเดียว: จอที่สองอยู่ที่มุม"
-
-msgid "Copy one film: side by side"
-msgstr "คัดลอกเป็นวิดีโอเดียว: วางข้างกัน"
-
-msgid "Copy one film: one above the other"
-msgstr "คัดลอกเป็นวิดีโอเดียว: วางบนล่าง"
 
 msgid "Picture, V switches"
 msgstr "ภาพ กด V เพื่อสลับ"
@@ -1414,21 +1390,6 @@ msgstr "ไม่พบโปรแกรมใหม่ เปิดโปร�
 
 msgid "Saving"
 msgstr "การบันทึกไฟล์"
-
-msgid "“Save clip” saves"
-msgstr "“บันทึกคลิป” จะบันทึก"
-
-msgctxt "save"
-msgid "Both"
-msgstr "ทั้งคู่"
-
-msgctxt "save"
-msgid "Game"
-msgstr "เกม"
-
-msgctxt "save"
-msgid "Second screen"
-msgstr "จอที่สอง"
 
 msgid "Quality of the second screen"
 msgstr "คุณภาพของจอที่สอง"
@@ -1768,15 +1729,6 @@ msgstr "นาที"
 msgid "Seconds"
 msgstr "วินาที"
 
-msgid "Save the last {time}"
-msgstr "บันทึก {time}ล่าสุด"
-
-msgid "Save a clip of another length"
-msgstr "บันทึกคลิปความยาวอื่น"
-
-msgid "As long as the clip"
-msgstr "เท่ากับคลิป"
-
 msgid "The last {time} take about {size} of memory while recording."
 msgstr "ขณะบันทึก {time}ล่าสุดใช้หน่วยความจำประมาณ {size}"
 
@@ -1892,12 +1844,6 @@ msgstr "ฤดูร้อน"
 
 msgid "Halloween"
 msgstr "ฮาโลวีน"
-
-msgid "Turn on by itself in its season"
-msgstr "เปิดเองเมื่อถึงฤดู"
-
-msgid "Suggest a decoration once a season"
-msgstr "แนะนำของตกแต่งฤดูละครั้ง"
 
 msgid "Moving decorations"
 msgstr "ของตกแต่งที่เคลื่อนไหว"
@@ -2285,24 +2231,6 @@ msgstr "สร้างคลิปใหม่อีกคลิป ส่ว�
 
 msgid "What saving does"
 msgstr "การบันทึกทำอะไร"
-
-msgid "Shorter clip"
-msgstr "คลิปสั้นลง"
-
-msgid "Longer clip"
-msgstr "คลิปยาวขึ้น"
-
-msgid "“Save clip” will save the last {}."
-msgstr "“บันทึกคลิป” จะบันทึก {}ล่าสุด"
-
-msgid "Holding {0} will save the last {1}."
-msgstr "การกด {0} ค้างไว้จะบันทึก {1}ล่าสุด"
-
-msgid "{0} will save the last {1}."
-msgstr "{0} จะบันทึก {1}ล่าสุด"
-
-msgid "Start a long recording with the button in the top bar or by holding {}."
-msgstr "เริ่มการบันทึกแบบยาวด้วยปุ่มบนแถบด้านบน หรือกด {} ค้างไว้"
 
 msgid "During a game hold {}."
 msgstr "ระหว่างเล่นเกม ให้กด {} ค้างไว้"
@@ -2747,12 +2675,6 @@ msgstr "ปิดกล้อง"
 msgid "Copy one film"
 msgstr "คัดลอกหนึ่งภาพยนตร์"
 
-msgid "Copy one film: for a phone, 9:16"
-msgstr "คัดลอกหนึ่งภาพยนตร์: สำหรับโทรศัพท์ 9:16"
-
-msgid "Discord is not open now. Its window is recorded as soon as you open it."
-msgstr "ตอนนี้ Discord ยังไม่ได้เปิด หน้าต่างจะถูกบันทึกทันทีที่คุณเปิด"
-
 msgid "Drag the friends to a corner. Pull a handle to change their size."
 msgstr "ลากเพื่อนไปที่มุม ดึงที่จับเพื่อเปลี่ยนขนาด"
 
@@ -2764,9 +2686,6 @@ msgstr "ตัวอย่างเช่นชื่อของคุณ ค�
 
 msgid "For “Copy one film” in the menu of a clip."
 msgstr "สำหรับ “คัดลอกหนึ่งภาพยนตร์” ในเมนูของคลิป"
-
-msgid "Friends on Discord"
-msgstr "เพื่อนบน Discord"
 
 msgid "In the corner"
 msgstr "ที่มุม"
@@ -2801,12 +2720,6 @@ msgstr "รูปของตัวเอง"
 msgid "Place in the picture"
 msgstr "ตำแหน่งบนภาพ"
 
-msgid "Record friends"
-msgstr "บันทึกเพื่อน"
-
-msgid "Records the window of Discord next to the game. Also works with PTB, Canary and Vesktop."
-msgstr "บันทึกหน้าต่าง Discord ข้างเกม ใช้ได้กับ PTB, Canary และ Vesktop ด้วย"
-
 msgid "Round corners"
 msgstr "มุมโค้งมน"
 
@@ -2836,9 +2749,6 @@ msgstr "กล้องไม่ได้ถูกบันทึก: {why} เ�
 
 msgid "The file of a clip keeps the plain picture. The rest is added when you play, copy or share it, so you can still move or hide it in the editor."
 msgstr "ไฟล์ของคลิปเก็บเฉพาะภาพเกมไว้ ส่วนที่เหลือจะถูกเพิ่มเมื่อคุณเล่น คัดลอก หรือแชร์ ดังนั้นคุณยังย้ายหรือซ่อนได้ในตัวแก้ไข"
-
-msgid "The window of Discord is recorded next to the game."
-msgstr "หน้าต่าง Discord ถูกบันทึกข้างเกม"
 
 msgid "Up or down"
 msgstr "ขึ้นหรือลง"
@@ -3230,38 +3140,14 @@ msgstr "ไลฟ์สตรีมไป Twitch, YouTube, Kick หรือเ�
 msgid "Your camera over clips, recordings and screenshots. You can still move it after recording."
 msgstr "กล้องของคุณจะปรากฏในคลิป การบันทึก และภาพหน้าจอ และยังย้ายได้หลังบันทึกด้วย"
 
-msgid "\"Record friends\": Discord next to the game with one click."
-msgstr "“บันทึกเพื่อน”: Discord ข้างเกมด้วยการคลิกครั้งเดียว"
-
-msgid "One film with both screens: in the corner, side by side, one above the other or 9:16."
-msgstr "ภาพยนตร์เดียวจากทั้งสองจอ: ที่มุม เคียงข้างกัน อยู่เหนือกันและกัน หรือ 9:16"
-
-msgid "Clips named after what happened in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
-msgstr "คลิปที่ตั้งชื่อตามสิ่งที่เกิดขึ้นใน Counter-Strike 2, Dota 2, League of Legends, Rocket League และ osu!"
-
-msgid "Markers for kills, deaths and goals, and clips saved by themselves after the events you choose."
-msgstr "เครื่องหมายสำหรับการฆ่า การตาย และประตู และคลิปที่บันทึกเองหลังเหตุการณ์ที่คุณเลือก"
-
 msgid "Cut parts out of the middle of a clip and bring them back at any time (S and Delete)."
 msgstr "ตัดส่วนที่อยู่กลางคลิปออก และนำกลับมาได้ทุกเมื่อ (S และ Delete)"
-
-msgid "Drag clips straight from MedalCraft into a chat, a browser or a folder."
-msgstr "ลากคลิปจาก MedalCraft ไปยังแชต เบราว์เซอร์ หรือโฟลเดอร์ได้ทันที"
-
-msgid "Export clips with their edits, markers and albums to one file, and import them on another computer."
-msgstr "ส่งออกคลิปพร้อมการแก้ไข เครื่องหมาย และอัลบั้มเป็นไฟล์เดียว แล้วนำเข้าบนคอมพิวเตอร์อีกเครื่องได้"
 
 msgid "Crop to 16:9, 4:3 or any shape, and save in a lower resolution or frame rate."
 msgstr "ครอปเป็น 16:9, 4:3 หรือรูปร่างใดก็ได้ และบันทึกที่ความละเอียดหรือเฟรมเรตที่ต่ำกว่าได้"
 
 msgid "Clips up to 60 minutes. What does not fit in memory waits on the disk."
 msgstr "คลิปยาวได้ถึง 60 นาที ส่วนที่ไม่พอในหน่วยความจำจะรอบนดิสก์"
-
-msgid "Up to 540 frames per second, when your graphics card is fast enough."
-msgstr "สูงสุด 540 เฟรมต่อวินาที หากการ์ดจอของคุณเร็วพอ"
-
-msgid "Smooth motion, and the right colors in clips and screenshots of HDR screens."
-msgstr "การเคลื่อนไหวที่นุ่มนวล และสีที่ถูกต้องในคลิปและภาพหน้าจอจากจอ HDR"
 
 msgid "Sound"
 msgstr "เสียง"
@@ -3301,3 +3187,123 @@ msgstr "ไม่มีอะไรปรากฏเหนือเกมที
 
 msgid "Shortened clips save much faster in their original quality. Saving a frame is now Shift+S."
 msgstr "คลิปที่ทำให้สั้นลงจะบันทึกในคุณภาพต้นฉบับได้เร็วขึ้นมาก การบันทึกเฟรมเปลี่ยนเป็น Shift+S แล้ว"
+
+msgid "The game was closed"
+msgstr "เกมถูกปิดแล้ว"
+
+msgid "The recording ended, because the game was closed."
+msgstr "การบันทึกสิ้นสุดลงเนื่องจากเกมถูกปิด"
+
+msgid "\"Record friends\": Discord next to the game with one click, and one film with both screens."
+msgstr "“บันทึกเพื่อน”: Discord ข้างเกมในคลิกเดียว และวิดีโอเดียวที่รวมทั้งสองหน้าจอ"
+
+msgid "Markers and automatic clips for events in Counter-Strike 2, Dota 2, League of Legends, Rocket League and osu!"
+msgstr "เครื่องหมายและคลิปอัตโนมัติสำหรับเหตุการณ์ใน Counter-Strike 2, Dota 2, League of Legends, Rocket League และ osu!"
+
+msgid "Drag clips into a chat, a browser or a folder, and move them with their edits to another computer."
+msgstr "ลากคลิปไปยังแชต เบราว์เซอร์ หรือโฟลเดอร์ แล้วย้ายพร้อมการแก้ไขไปยังคอมพิวเตอร์เครื่องอื่น"
+
+msgid "Up to 540 frames per second, smooth motion, and the right colors from HDR screens."
+msgstr "สูงสุด 540 เฟรมต่อวินาที ภาพเคลื่อนไหวลื่นไหล และสีที่ถูกต้องจากหน้าจอ HDR"
+
+msgid "Save only the sound of a clip as an MP3. On Windows, clips also open in the share window."
+msgstr "บันทึกเฉพาะเสียงของคลิปเป็น MP3 บน Windows คลิปยังเปิดในหน้าต่างแชร์ได้ด้วย"
+
+msgid "Level meters, the same microphone sound on both sides, and a limiter for loud moments."
+msgstr "มาตรวัดระดับเสียง เสียงไมโครโฟนเท่ากันทั้งสองข้าง และตัวจำกัดเสียงสำหรับช่วงที่เสียงดัง"
+
+msgid "F2 renames a clip, B adds a marker while you watch, and the logo takes your accent color."
+msgstr "F2 เปลี่ยนชื่อคลิป B เพิ่มเครื่องหมายขณะที่คุณรับชม และโลโก้ใช้สีเน้นของคุณ"
+
+msgid "Long recordings survive a quick restart of the game. In \"Always\" mode, those of the whole screen outlive it."
+msgstr "การบันทึกแบบยาวจะไม่หยุดแม้รีสตาร์ทเกมอย่างรวดเร็ว ในโหมด “เสมอ” การบันทึกทั้งหน้าจอจะดำเนินต่อไปแม้ปิดเกมแล้ว"
+
+msgid "\"Copy one film\" uses the layout from the settings. Choose Discord like any other program."
+msgstr "“คัดลอกภาพยนตร์หนึ่งเรื่อง” ใช้เค้าโครงจากการตั้งค่า เลือก Discord เหมือนโปรแกรมอื่นทั่วไป"
+
+msgid "\"Save clip\" always saves both screens. The game or the second screen alone have their own shortcuts."
+msgstr "“บันทึกคลิป” จะบันทึกทั้งสองหน้าจอเสมอ ส่วนการบันทึกเฉพาะเกมหรือหน้าจอที่สองจะมีปุ่มลัดแยกต่างหาก"
+
+msgid "Diagnostics and the choice of FFmpeg are now in \"Report a problem\"."
+msgstr "การวินิจฉัยและการเลือก FFmpeg ย้ายไปอยู่ที่ “รายงานปัญหา” แล้ว"
+
+msgid "Do nothing"
+msgstr "ไม่ทำอะไร"
+
+msgid "During a game"
+msgstr "ระหว่างเล่นเกม"
+
+msgid "FFmpeg is missing. Choose it in Settings → Report a problem."
+msgstr "ไม่พบ FFmpeg กรุณาเลือกใน การตั้งค่า → รายงานปัญหา"
+
+msgid "Fewer repeated buttons: on clip cards, in the recording menu and in the settings."
+msgstr "ลดปุ่มที่ซ้ำกัน: บนการ์ดคลิป ในเมนูการบันทึก และในการตั้งค่า"
+
+msgid "Long recordings start from the recording menu. A counter in the top bar shows that one is on."
+msgstr "เริ่มการบันทึกแบบยาวได้จากเมนูการบันทึก ตัวนับที่แถบด้านบนจะแสดงเมื่อกำลังบันทึกอยู่"
+
+msgid "MedalCraft keeps in memory only as much as your longest clip needs, so it often takes less."
+msgstr "MedalCraft เก็บไว้ในหน่วยความจำเท่าที่คลิปที่ยาวที่สุดของคุณต้องใช้เท่านั้น จึงมักใช้พื้นที่น้อยลง"
+
+msgid "None. If MedalCraft takes an ordinary program for a game, start it and choose “This is not a game” on this page."
+msgstr "ไม่มี หาก MedalCraft มองว่าโปรแกรมทั่วไปเป็นเกม ให้เปิดโปรแกรมนั้นแล้วเลือก “นี่ไม่ใช่เกม” ในหน้านี้"
+
+msgid "Start a long recording from the recording menu in the top bar or by holding {}."
+msgstr "เริ่มการบันทึกแบบยาวจากเมนูการบันทึกในแถบด้านบน หรือโดยกด {} ค้างไว้"
+
+msgid "Start a long recording from the recording menu in the top bar or with {}."
+msgstr "เริ่มการบันทึกแบบยาวจากเมนูการบันทึกในแถบด้านบน หรือด้วย {}"
+
+msgid "Start a long recording from the recording menu in the top bar."
+msgstr "เริ่มการบันทึกแบบยาวจากเมนูการบันทึกในแถบด้านบน"
+
+msgid "Suggest it once"
+msgstr "แนะนำครั้งเดียว"
+
+msgid "The clip length is now set only in Shortcuts, next to the keys."
+msgstr "ตอนนี้ตั้งค่าความยาวคลิปได้เฉพาะในปุ่มลัด ข้างปุ่มที่กำหนดเท่านั้น"
+
+msgid "The graphics card does not encode video here. You can turn on Settings → Recording → Advanced → Processor as a fallback."
+msgstr "การ์ดจอไม่ได้เข้ารหัสวิดีโอที่นี่ คุณสามารถเปิด การตั้งค่า → การบันทึก → ขั้นสูง → ใช้หน่วยประมวลผลเป็นตัวสำรอง ได้"
+
+msgid "The save sound is now in App, next to the in-game overlay."
+msgstr "เสียงเมื่อบันทึกอยู่ที่ แอป แล้ว ข้างโอเวอร์เลย์ในเกม"
+
+msgid "Turn it on"
+msgstr "เปิดใช้งาน"
+
+msgid "When its season comes"
+msgstr "เมื่อถึงฤดูกาล"
+
+msgid "Wide screens such as 21:9 are recorded in their own shape, in full height and without black bars."
+msgstr "หน้าจอกว้าง เช่น 21:9 จะถูกบันทึกตามสัดส่วนของหน้าจอเอง เต็มความสูง และไม่มีแถบสีดำ"
+
+msgid "Tray icon"
+msgstr "ไอคอนในถาดระบบ"
+
+msgid "White or dark, to match the taskbar. A colored dot shows recording and problems."
+msgstr "สีขาวหรือสีเข้มให้เข้ากับแถบงาน จุดสีจะแสดงสถานะการบันทึกและปัญหา"
+
+msgid "In your accent color, like the icon of the program."
+msgstr "ใช้สีเน้นของคุณ เหมือนกับไอคอนของโปรแกรม"
+
+msgid "In color"
+msgstr "มีสี"
+
+msgid "One color"
+msgstr "สีเดียว"
+
+msgid "The tray icon can be white or dark, to match the taskbar. Choose it in App."
+msgstr "ไอคอนในถาดระบบสามารถเป็นสีขาวหรือสีเข้มให้เข้ากับแถบงานได้ เลือกได้ในแอป"
+
+msgid "The icons on the taskbar, in the tray, in shortcuts and above games take your accent color."
+msgstr "ไอคอนบนแถบงาน ในถาดระบบ บนทางลัด และเหนือเกมจะใช้สีเน้นของคุณ"
+
+msgid "Clips open faster: the picture from the library shows at once, and opened clips are remembered."
+msgstr "คลิปเปิดเร็วขึ้น: ภาพจากคลังแสดงทันที และระบบจะจำคลิปที่เคยเปิดไว้"
+
+msgid "Playing a clip and opening the editor need less of the processor."
+msgstr "การเล่นคลิปและการเปิดตัวแก้ไขใช้หน่วยประมวลผลน้อยลง"
+
+msgid "MedalCraft reads the disk less often while you play, and on Linux finds games with less work."
+msgstr "MedalCraft อ่านดิสก์น้อยลงขณะที่คุณเล่นเกม และบน Linux ใช้ทรัพยากรน้อยลงในการค้นหาเกม"

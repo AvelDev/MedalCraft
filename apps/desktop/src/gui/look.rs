@@ -4,7 +4,7 @@
 use super::{
     Gui, Icons, Look as Page, MainWindow, PaletteItem, T, icons,
     lang::{self, tr},
-    model, post, text, with,
+    model, post, text, tray, with,
 };
 use medalcraft_core::{
     color::{READABLE, Rgb},
@@ -53,7 +53,8 @@ fn rgb(c: Color) -> Rgb {
 
 /// The tokens of one window.
 pub fn paint(t: &T, skin: &Skin, system_light: bool) {
-    let c = skin.colors(skin.is_light(system_light));
+    let light = skin.is_light(system_light);
+    let c = skin.colors(light);
     t.set_light(c.light);
     macro_rules! colors {
         ($($name:ident: $set:ident),+ $(,)?) => { $(t.$set(color(c.$name));)+ };
@@ -74,6 +75,8 @@ pub fn paint(t: &T, skin: &Skin, system_light: bool) {
     t.set_bar(f32::from(skin.playback_bar));
     t.set_timeline(f32::from(skin.timeline) / 100.0);
     t.set_font(family(skin).into());
+    // Big enough for a taskbar on a dense screen
+    t.set_emblem(tray::image(tray::emblem(skin, light).draw(128)));
 }
 
 fn family(skin: &Skin) -> &str {
@@ -243,8 +246,11 @@ pub fn show_page(ui: &MainWindow, look: &Look, system_light: bool) {
     let events = &look.events;
     let event = events.theme;
     page.set_event(event.map_or(0, |e| e as i32 + 1));
-    page.set_auto(events.auto);
-    page.set_offer(events.offer);
+    page.set_in_season(if events.auto {
+        0
+    } else {
+        2 - i32::from(events.offer)
+    });
     page.set_motion(events.motion);
     page.set_hemisphere(events.hemisphere.index() as i32);
 }
@@ -259,6 +265,10 @@ fn pick(look: &mut Look, id: &str, index: i32) -> bool {
     }
     let skin = &mut look.skin;
     match id {
+        "in-season" => {
+            (look.events.auto, look.events.offer) = (i == 0, i < 2);
+            i < 3
+        }
         "mode" => set(&mut skin.mode, Mode::ALL, i),
         "palette" => {
             // Colours chosen for another palette would not fit this one.
@@ -361,6 +371,7 @@ impl Gui {
         }
         let light = skin.is_light(self.looks.system_light.get());
         self.season.choose(&self.ui, &look.events);
+        self.follow_logo(tray::emblem(skin, light));
         let mut shown = self.looks.shown.borrow_mut();
         let before = shown.clone().unwrap_or_default();
         if before == (skin.clone(), light) {
@@ -650,10 +661,10 @@ pub fn connect(ui: &MainWindow) {
     page.on_number(|id, v| with(|g| g.choose(|l, _| number(&mut l.skin, &id, v))));
     page.on_switched(|id, on| {
         with(|g| {
-            g.choose(|l, _| match id.as_str() {
-                "auto" => l.events.auto = on,
-                "offer" => l.events.offer = on,
-                _ => l.events.motion = on,
+            g.choose(|l, _| {
+                if id == "motion" {
+                    l.events.motion = on;
+                }
             });
         });
     });
@@ -915,6 +926,31 @@ mod tests {
         assert_eq!(painted.borrow().last().unwrap().1, Rgb(0));
         o.press(Key::End);
         assert_eq!(painted.borrow().last().unwrap().1, Rgb(0x00ff04));
+    }
+
+    #[test]
+    fn the_logo_takes_the_accent() {
+        let o = Offscreen::new(960, 620);
+        for accent in [None, Some(Rgb(0x0f_766e)), Some(Rgb(0xfa_cc15))] {
+            let mut look = Look::default();
+            look.skin.accent = accent;
+            dress(&o.ui, &look);
+            let t = o.ui.global::<T>();
+            // The icon of the window has the same colours.
+            let icon = t.get_emblem().to_rgba8().unwrap();
+            let edge =
+                icon.as_slice()[(icon.height() / 2 * icon.width() + icon.width() / 16) as usize];
+            // The edge of the tile, left of the sign
+            let (x, y) = (t.get_rail() / 2.0 - 14.0, t.get_top() / 2.0);
+            let picture = o.draw();
+            let at = y as usize * picture.width() as usize + x as usize;
+            let (seen, pri) = (picture.as_slice()[at], t.get_pri().to_argb_u8());
+            assert_eq!((seen.r, seen.g, seen.b), (pri.red, pri.green, pri.blue));
+            if accent.is_some() {
+                assert_eq!((edge.r, edge.g, edge.b), (pri.red, pri.green, pri.blue));
+            }
+            o.picture(&format!("logo-{}", accent.map_or(0, |c| c.0)));
+        }
     }
 
     /// A colour, a size of text or a font written in a view would not follow the skin.

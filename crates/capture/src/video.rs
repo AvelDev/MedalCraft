@@ -13,7 +13,7 @@ use crate::{
     ts::{self, TimestampUnwrapper, demux::TsDemuxer},
 };
 use async_trait::async_trait;
-pub use medalcraft_core::video::fit_within;
+pub use medalcraft_core::video::{fit_within, picture_size};
 use medalcraft_core::{
     Error, Result,
     clock::{OffsetEstimator, SessionClock},
@@ -67,6 +67,35 @@ fn fit_filter((w, h): (u32, u32), window: bool) -> String {
             "scale=w='min({w},iw)':h='min({h},ih)':force_original_aspect_ratio=decrease:\
              force_divisible_by=2"
         ),
+    }
+}
+
+/// The size of the picture of a window in its own shape, where the size of the window is known.
+fn canvas(
+    target: &CaptureTarget,
+    chosen: (u32, u32),
+    first: Option<&Picture>,
+) -> Option<(u32, u32)> {
+    let size = match target {
+        CaptureTarget::PortalSelection { window: true, .. } => (first?.width, first?.height),
+        CaptureTarget::Window(_) if first.is_some() => (first?.width, first?.height),
+        CaptureTarget::Window(id) => {
+            let (w, h) = id.strip_prefix("id:")?.split_once(':')?.1.split_once('x')?;
+            (w.parse().ok()?, h.parse().ok()?)
+        }
+        _ => return None,
+    };
+    Some(picture_size(size, chosen))
+}
+
+/// Pictures of a window that did not come from the graphics card. `own` is its shape, `kept`
+/// the size that has to stay although the window has another one now.
+fn window_filter(chosen: (u32, u32), own: Option<(u32, u32)>, kept: Option<(u32, u32)>) -> String {
+    match (kept, own) {
+        (Some(kept), own) if own != Some(kept) => fit_filter(kept, true),
+        // Exactly this size: fitting it in once more may leave a black line at the edge.
+        (_, Some((w, h))) if chosen.0 != 0 => format!("scale=w={w}:h={h},setsar=1"),
+        _ => fit_filter(chosen, true),
     }
 }
 
@@ -145,7 +174,7 @@ fn duplication(
         _ => whole,
     };
     let size = (part.width, part.height);
-    let fitted = fit_within(size, bound);
+    let fitted = picture_size(size, bound);
     let turned = out.rotation != 0;
     if !cpu && (out.adapter != 0 || turned || fitted != size) {
         return None;
@@ -312,7 +341,9 @@ fn build_source(
     os: HostOs,
     display: Option<Area>,
     first: Option<&Picture>,
+    kept: Option<(u32, u32)>,
 ) -> Result<Source> {
+    let own = canvas(target, bound, first);
     let cursor = u8::from(draw_cursor);
     // FFmpeg mixes pictures only on the processor.
     let samples = if mixes(target, os) {
@@ -354,7 +385,7 @@ fn build_source(
                 height: area.height,
             };
             let part = part.unwrap_or(whole);
-            let (w, h) = fit_within((part.width, part.height), bound);
+            let (w, h) = picture_size((part.width, part.height), bound);
             let right = area.width.saturating_sub(part.x + part.width);
             let bottom = area.height.saturating_sub(part.y + part.height);
             Ok(Source {
@@ -375,7 +406,7 @@ fn build_source(
                 .map_err(|_| Error::config(format!("display index \"{index}\"")))?;
             let scaled = match display.map(|d| (d.width, d.height)) {
                 Some(size) if bound.0 != 0 => {
-                    let fitted = fit_within(size, bound);
+                    let fitted = picture_size(size, bound);
                     (fitted != (size.0 & !1, size.1 & !1)).then_some(fitted)
                 }
                 None if bound.0 != 0 => Some(bound),
@@ -409,7 +440,7 @@ fn build_source(
                 let size = size.split_once('x');
                 let size = size.and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?)));
                 if let Some(size) = size.filter(|_| bound.0 != 0) {
-                    bound = fit_within(size, bound);
+                    bound = picture_size(size, bound);
                 }
                 let hwnd = parse_handle(hwnd)?;
                 format!("hwnd={hwnd}")
@@ -465,7 +496,13 @@ fn build_source(
             // An empty name means the display of the session.
             args.extend(["-i".into(), String::new()]);
             let window = matches!(target, CaptureTarget::Window(_));
-            let fitted = Some(fit_filter(bound, window));
+            let fitted = Some(match placed.or(display) {
+                _ if window => window_filter(bound, own, kept),
+                Some(d) if bound.0 != 0 => {
+                    fit_filter(picture_size((d.width, d.height), bound), false)
+                }
+                _ => fit_filter(bound, false),
+            });
             let mixed = fitted.iter().cloned().chain(mixed(samples, clip_fps));
             let scale_filter = Some(mixed.collect::<Vec<_>>().join(","));
             Ok(Source {
@@ -482,6 +519,7 @@ fn build_source(
             let first =
                 first.ok_or_else(|| Error::unsupported("recording the screen under Wayland"))?;
             let mut filter = format!("fps={fps},");
+            let mut seen = (first.width, first.height);
             if let CaptureTarget::Monitor {
                 part: Some(part), ..
             } = target
@@ -490,13 +528,19 @@ fn build_source(
                     .within((first.width, first.height))
                     .ok_or_else(|| Error::unsupported("the part is outside the monitor"))?;
                 filter.push_str(&format!("crop={}:{}:{}:{},", r.width, r.height, r.x, r.y));
+                seen = (r.width, r.height);
             }
             let window = matches!(target, CaptureTarget::Window(_));
+            let fitted = match window {
+                true => window_filter(bound, own, kept),
+                false if bound.0 != 0 => fit_filter(picture_size(seen, bound), false),
+                false => fit_filter(bound, false),
+            };
             Ok(Source {
                 args: raw_input(first, true),
                 frames: Frames::Cpu,
                 label: "portal".into(),
-                scale_filter: Some(filter + &fit_filter(bound, window)),
+                scale_filter: Some(filter + &fitted),
             })
         }
         (CaptureTarget::Camera(id), _) => {
@@ -508,6 +552,12 @@ fn build_source(
         )),
         (CaptureTarget::PortalSelection { window, part }, _) => {
             let first = first.ok_or(Error::InvalidState("no picture from the portal"))?;
+            let seen = part.map_or((first.width, first.height), |p| (p.width, p.height));
+            let fitted = match window {
+                true => window_filter(bound, own, kept),
+                false if bound.0 != 0 => fit_filter(picture_size(seen, bound), false),
+                false => fit_filter(bound, false),
+            };
             let cut = match part {
                 Some(part) => cut(*part, (first.width, first.height))? + ",",
                 None => String::new(),
@@ -518,7 +568,7 @@ fn build_source(
                 args: raw_input(first, true),
                 frames: Frames::Cpu,
                 label: "portal".into(),
-                scale_filter: Some(format!("fps={fps},{cut}{}", fit_filter(bound, *window))),
+                scale_filter: Some(format!("fps={fps},{cut}{fitted}")),
             })
         }
         (_, HostOs::Other) => Err(Error::unsupported("screen capture on this OS")),
@@ -731,6 +781,7 @@ pub fn build_args(
         os,
         display,
         first,
+        config.canvas,
     )?;
     plan(config, source)
 }
@@ -826,6 +877,7 @@ pub(crate) fn picture_args(
         false,
         os,
         display,
+        None,
         None,
     )?;
     Ok(copied.into_iter().chain([usual]).map(one_picture).collect())
@@ -1417,6 +1469,8 @@ impl FfmpegVideoCapturer {
         pictures: Option<(Arc<dyn Pictures>, Picture)>,
     ) -> Result<()> {
         let fed = pictures.is_some();
+        let first = pictures.as_ref().map(|(_, first)| first);
+        let own = canvas(&config.target, (config.width, config.height), first);
         tracing::info!(%pipeline, "starting video capture");
         tracing::debug!("ffmpeg {}", without_program(args));
         let mut child = self
@@ -1444,6 +1498,7 @@ impl FfmpegVideoCapturer {
             *h = CaptureHealth {
                 running: true,
                 pipeline: pipeline.clone(),
+                canvas: own,
                 ..CaptureHealth::default()
             };
         });
@@ -1534,6 +1589,7 @@ mod tests {
 
     fn config(target: CaptureTarget, backend: EncoderBackend, w: u32, h: u32) -> VideoConfig {
         VideoConfig {
+            canvas: None,
             target,
             width: w,
             height: h,
@@ -1590,6 +1646,17 @@ mod tests {
     #[test]
     fn fits_aspect_ratio_without_upscaling() {
         assert_eq!(fit_within((3440, 1440), (1920, 1080)), (1920, 802));
+        let hd = (1920, 1080);
+        assert_eq!(picture_size((3440, 1440), hd), (2580, 1080));
+        assert_eq!(picture_size((2560, 1080), hd), (2560, 1080));
+        assert_eq!(picture_size((5120, 1440), hd), (3840, 1080));
+        assert_eq!(picture_size((2560, 1440), hd), (1920, 1080));
+        assert_eq!(picture_size((1920, 1200), hd), (1728, 1080));
+        assert_eq!(picture_size((1080, 1920), hd), (606, 1080));
+        assert_eq!(picture_size((3440, 1440), (0, 0)), (3440, 1440));
+        // No wider than an encoder takes, and a shape written by hand is a limit.
+        assert_eq!(picture_size((7680, 2160), (3840, 2160)), (4096, 1152));
+        assert_eq!(picture_size((3440, 1440), (1920, 1200)), (1920, 802));
         assert_eq!(fit_within((1920, 1080), (1920, 1080)), (1920, 1080));
         assert_eq!(fit_within((1280, 720), (1920, 1080)), (1280, 720));
         assert_eq!(fit_within((2560, 1440), (0, 0)), (2560, 1440));
@@ -1665,7 +1732,7 @@ mod tests {
         );
         let a = joined(&c, HostOs::Windows, Some((3440, 1440)));
         assert!(a.contains(
-            "gfxcapture=monitor_idx=1:max_framerate=60:capture_cursor=1:width=1920:height=802"
+            "gfxcapture=monitor_idx=1:max_framerate=60:capture_cursor=1:width=2580:height=1080"
         ));
         // Display already within the box -> native Desktop Duplication.
         let a = joined(&c, HostOs::Windows, Some((1920, 1080)));
@@ -1739,7 +1806,7 @@ mod tests {
         let scaled = format!("{place},hwdownload,format=bgra,scale=640:400:flags=bilinear -vf");
         assert!(ways[0].contains(&scaled), "{}", ways[0]);
         let whole = config(monitor(&out, None), EncoderBackend::Nvenc, 1920, 1080);
-        assert!(all_ways(&whole, Some(out))[0].contains("bgra,scale=1920:802:"));
+        assert!(all_ways(&whole, Some(out))[0].contains("bgra,scale=2580:1080:"));
         // Encoders take even sizes only.
         let odd = screen(0, 0, (1367, 769));
         let c = config(monitor(&odd, None), EncoderBackend::Amf, 0, 0);
@@ -1815,7 +1882,7 @@ mod tests {
         };
         let full_hd = (1920, 1080);
         let wide = size("id:26:3440x1440", full_hd);
-        assert_eq!(wide.as_deref(), Some("1920:height=802"));
+        assert_eq!(wide.as_deref(), Some("2580:height=1080"));
         let small = size("id:26:641x480", full_hd);
         assert_eq!(small.as_deref(), Some("640:height=480"));
         assert_eq!(size("id:26", full_hd).as_deref(), Some("1920:height=1080"));
@@ -1885,13 +1952,46 @@ mod tests {
         let args = |c: &VideoConfig| build_args(c, HostOs::Wayland, None, Some(&first));
         let a = args(&c).unwrap().0.join(" ");
         assert!(a.contains("-f rawvideo -pixel_format bgr0 -video_size 640x1 "));
-        assert!(a.contains("-i pipe:0 -vf fps=60,scale=w=1920") && a.contains("pad=1920:1080"));
+        assert!(a.contains("-i pipe:0 -vf fps=60,scale=w=640"), "{a}");
         c.target = CaptureTarget::PortalSelection {
             window: false,
             part: None,
         };
         assert!(!args(&c).unwrap().0.join(" ").contains("pad="));
         assert!(build_args(&c, HostOs::Wayland, None, None).is_err());
+    }
+
+    #[test]
+    fn a_window_keeps_its_shape_without_black_bars() {
+        let target = CaptureTarget::PortalSelection {
+            window: true,
+            part: None,
+        };
+        let filter = |(width, height), chosen: (u32, u32), kept| {
+            let mut c = config(target.clone(), EncoderBackend::Software, chosen.0, chosen.1);
+            c.canvas = kept;
+            let first = Picture {
+                height,
+                ..picture(1, width)
+            };
+            let a = build_args(&c, HostOs::Wayland, None, Some(&first)).unwrap();
+            let at = a.0.iter().position(|a| a == "-vf").unwrap();
+            a.0[at + 1].clone()
+        };
+        let full_hd = (1920, 1080);
+        let exact = |size, w, h| {
+            let f = filter(size, full_hd, None);
+            assert!(f.contains(&format!("scale=w={w}:h={h},setsar=1")), "{f}");
+            assert!(!f.contains("pad="), "{f}");
+        };
+        exact((3440, 1440), 2580, 1080);
+        exact((2560, 1440), 1920, 1080);
+        exact((1280, 720), 1280, 720);
+        assert!(filter((3440, 1440), (0, 0), None).contains("crop=trunc"));
+        // A file has one size, although the window is another one now.
+        let kept = Some((2580, 1080));
+        assert!(filter((1280, 720), full_hd, kept).contains("pad=2580:1080"));
+        assert!(!filter((3440, 1440), full_hd, kept).contains("pad="));
     }
 
     #[test]
@@ -1980,7 +2080,7 @@ mod tests {
         c.target = CaptureTarget::Window("id:77:1280x720".into());
         let a = args(&c, HostOs::Linux).unwrap();
         assert!(a.contains("-window_id 77 -i ") && !a.contains("-video_size"));
-        assert!(a.contains("pad=1920:1080"));
+        assert!(a.contains("scale=w=1280:h=720") && !a.contains("pad="));
         (c.width, c.height) = (0, 0);
         assert!(args(&c, HostOs::Linux).unwrap().contains("-vf crop="));
     }
